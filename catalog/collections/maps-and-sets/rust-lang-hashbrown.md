@@ -54,23 +54,23 @@ It is the same SwissTable as std's HashMap: one control byte per slot and group-
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-10-28</summary>
+<summary>7 quotes from the sources, checked 2026-12-05</summary>
 
-> Since Rust 1.36, the Rust standard library has adopted this implementation for
+> This crate provides the implementation of the standard library `HashMap` and
 >
-> — [github.com/rust-lang/hashbrown/blob/main/README.md](https://github.com/rust-lang/hashbrown/blob/main/README.md)
+> — [github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a…](https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md)
 
 > Around 2x faster than the previous standard library `HashMap`.
 >
-> — [github.com/rust-lang/hashbrown/blob/main/README.md](https://github.com/rust-lang/hashbrown/blob/main/README.md)
+> — [github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a…](https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md)
 
 > Uses [foldhash](https://github.com/orlp/foldhash) as the default hasher, which is much faster than SipHash.
 >
-> — [github.com/rust-lang/hashbrown/blob/main/README.md](https://github.com/rust-lang/hashbrown/blob/main/README.md)
+> — [github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a…](https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md)
 
 > as SipHash, so if that is important to you, you might want to consider using a different hasher.
 >
-> — [github.com/rust-lang/hashbrown/blob/main/README.md](https://github.com/rust-lang/hashbrown/blob/main/README.md)
+> — [github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a…](https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md)
 
 > │        geometric_mean       ┆       6.21 ┆       7.01 ┆    7.56 ┆    8.74 ┆   28.70 │
 >

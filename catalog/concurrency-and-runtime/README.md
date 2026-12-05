@@ -20,6 +20,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**std::sync::mpsc (crossbeam-channel implementation, Rust 1.67)**](channels/std-sync-mpsc.md) | Since Rust 1.67 std::sync::mpsc wraps a copy of crossbeam-channel, closing most of the gap that made crossbeam the default recommendation. | D | ✅ Holds up |
+| [**thingbuf (async MPSC channel)**](channels/hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
 | [**kanal**](channels/fereidani-kanal.md) | MPMC channel with sync and async APIs that leads most of its own 2025 charts against std mpsc and crossbeam, though not bounded SPSC. | D | 🟡 Holds up in part |
@@ -42,6 +43,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chili (heartbeat-scheduled fork-join)**](parallelism/dragostis-chili.md) | Rust port of Spice's heartbeat fork-join; several times faster than rayon::join on very fine-grained recursion, the case rayon handles worst. | C | 🟡 Holds up in part |
+| [**orx-parallel (parallel iterators on concurrent iterators)**](parallelism/orxfun-orx-parallel.md) | Parallel iterators where workers pull chunks from a shared concurrent iterator; well ahead of rayon on early-exit and fallible pipelines, behind it on recursion and sorting. | C | 🟡 Holds up in part |
 | [**rayon (work-stealing data parallelism)**](parallelism/rayon-rs-rayon.md) | Work-stealing parallel iterators and join; its published speedups are against sequential code, not against hand-split std::thread. | C | 🟡 Holds up in part |
 
 ## [Lazy statics and one-time init](lazy-and-once/README.md)
@@ -62,3 +64,4 @@
 | [**snmalloc-rs (snmalloc global allocator)**](allocators/microsoft-snmalloc.md) | Rust bindings for Microsoft's message-passing allocator; 7.2x faster than glibc on cross-thread frees and 4-18% faster on real programs. | A | ✅ Holds up |
 | [**rpmalloc (rpmalloc-rs global allocator)**](allocators/embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
+| [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |

@@ -48,15 +48,16 @@ SmartString stores strings up to 23 bytes inside the 24 bytes a String occupies,
 
 - The access result is a remark next to a chart, with no published numbers.
 - Allocation counts come from a 2020 article run in a debug build with smartstring 0.2.2; the current release is 1.0.1 (2022).
+- The GitHub README was replaced in November 2026 by a pointer to Codeberg; the claim is quoted from the last GitHub version.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-10-28</summary>
+<summary>7 quotes from the sources, checked 2026-12-05</summary>
 
 > making strings go faster overall.
 >
-> — [github.com/bodil/smartstring/blob/master/README.md](https://github.com/bodil/smartstring/blob/master/README.md)
+> — [github.com/bodil/smartstring/blob/e407ca23c747257a812d2d2e70bf33641…](https://github.com/bodil/smartstring/blob/e407ca23c747257a812d2d2e70bf336412718c3a/README.md)
 
 > *(`smartstring` is skipped due to how slow it is)*
 >
@@ -77,5 +78,9 @@ SmartString stores strings up to 23 bytes inside the 24 bytes a String occupies,
 > Read 1000 records
 >
 > — [fasterthanli.me/articles/small-strings-in-rust](https://fasterthanli.me/articles/small-strings-in-rust)
+
+> This crate now lives on [Codeberg](https://codeberg.org/bodil/smartstring).
+>
+> — [github.com/bodil/smartstring/blob/77e74dae08c78fc6cd19f00e26b38c948…](https://github.com/bodil/smartstring/blob/77e74dae08c78fc6cd19f00e26b38c948f6724c9/README.md)
 
 </details>

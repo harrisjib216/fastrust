@@ -43,7 +43,7 @@
 |---|---|:-:|---|
 | [**std slice::sort (driftsort, Rust 1.81)**](sorting-and-searching/std-slice-sort.md) | Since Rust 1.81, slice::sort is driftsort: about 2.4x faster on random u64 and far faster on inputs with many duplicates. | A | ✅ Holds up |
 | [**std slice::sort_unstable (ipnsort, Rust 1.81)**](sorting-and-searching/std-slice-sort-unstable.md) | Since Rust 1.81, slice::sort_unstable is ipnsort: a faster, smaller pdqsort successor with a sorting-network small-sort. | A | ✅ Holds up |
-| [**voracious_radix_sort (MSD/LSD radix sorts)**](sorting-and-searching/lakwet-voracious-sort.md) | Radix sorts for Rust primitives and keyed structs; about 3x faster than pre-1.81 sort_unstable on a million u64. | C | 🟡 Holds up in part |
+| [**voracious_radix_sort (MSD/LSD radix sorts)**](sorting-and-searching/lakwet-voracious-sort.md) | Radix sorts for Rust primitives; 2.x beats Rust 1.100's sort_unstable about 2.6x to 3.7x on random u32 and char and about 30x on u16 at a million keys. | A | ✅ Holds up |
 | [**glidesort (stable hybrid merge/quick sort)**](sorting-and-searching/orlp-glidesort.md) | Stable sort mixing powersort run merging with stable quicksort; its ideas now ship in std's driftsort, which narrows the gap. | D | 🟡 Holds up in part |
 
 ## [Concurrent maps](concurrent-maps/README.md)

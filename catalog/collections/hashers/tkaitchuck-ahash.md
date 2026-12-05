@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Beats** | std HashMap's RandomState (SipHash-1-3) for in-memory hash map keys |
-| **Claimed result** | Claimed: nearly 10x faster than SipHash for hash maps. Independent (rapidhash suite, AMD EPYC, target-cpu=native): geometric mean 5.63 vs 25.75 ns per operation for SipHash (about 4.6x, derived from page data); without native flags 6.50 vs 23.66 (about 3.6x, derived from page data); u64 lookup hit 2.81 vs 14.74 ns. Independent (foldhash suite, Intel Xeon): 8.74 vs 28.70 ns geometric mean (about 3.3x, derived from page data). |
+| **Claimed result** | Claimed: 5-10x faster than the default hasher; 8 to 9 times with AES and 5 to 8 times with its fallback for strings of 5 to 32 bytes, hashing alone. Independent (rapidhash suite, AMD EPYC, target-cpu=native): geometric mean 5.63 vs 25.75 ns per operation for SipHash (about 4.6x, derived from page data); without native flags 6.50 vs 23.66 (about 3.6x, derived from page data); u64 lookup hit 2.81 vs 14.74 ns. Independent (foldhash suite, Intel Xeon): 8.74 vs 28.70 ns geometric mean (about 3.3x, derived from page data). |
 | **Workload** | foldhash benchmark suite: hash-only, lookup miss and hit in a 1,000-element map, and building a 1,000-element set from 10,000 inserts, over 16 key distributions (u32, u64, pairs, IPv4/IPv6, short strings, URLs, UUID strings, 1 KB and 10 KB byte strings). |
 | **Metric** | time (ns per operation, geometric mean across distributions) |
 | **Hardware** | AMD EPYC 9R14 (rapidhash suite); Intel Xeon Platinum 8481C and Apple M2 (foldhash suite) |
@@ -23,7 +23,7 @@
 
 ## Verdict
 
-aHash is several times faster than SipHash-1-3 in independent hash-table benchmarks (about 3.3x to 4.6x by geometric mean), not the nearly 10x the project claims, which comes from hash-only measurements. Its 'fastest' claim no longer holds: foldhash and rapidhash beat it on most key types, and it leads only on medium and long strings with AES enabled.
+aHash is several times faster than SipHash-1-3 in independent hash-table benchmarks (about 3.3x to 4.6x by geometric mean), not the 5-10x the project claims, which comes from timing the hash alone. Its 'fastest' claim no longer holds: foldhash and rapidhash beat it on most key types, and it leads only on medium and long strings with AES enabled.
 
 **Why tier A:** Two independent suites (foldhash's and rapidhash's) with public benchmark code, stated hardware and stated flags (Rust 1.80.1, LTO, with and without target-cpu=native).
 
@@ -50,19 +50,26 @@ On x86_64 with AES enabled and on aarch64, aHash mixes input with one or two har
 
 ## Problems with the evidence
 
-- The nearly 10x figure is aHash's own and comes from a chart image comparing raw hash speed, not hash-table operations.
-- The README still says hashbrown uses aHash by default; hashbrown switched its default to foldhash in 0.15.0 (2024-10-01).
+- aHash's own 5-10x figure times hash computation alone, hashing the same value repeatedly (its best case), not hash-table operations.
 - Both independent suites tested aHash 0.8.11; the current release is 0.8.12.
 - The independent suites are run by authors of competing hashers (foldhash and rapidhash).
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-10-28</summary>
+<summary>13 quotes from the sources, checked 2026-12-05</summary>
 
-> For a hashmap: Because aHash nearly **10x** faster.
+> For typical keys it computes a hash 5-10x faster than the default hasher in the standard library.
 >
-> — [github.com/tkaitchuck/aHash/blob/master/compare/readme.md](https://github.com/tkaitchuck/aHash/blob/master/compare/readme.md)
+> — [github.com/tkaitchuck/aHash/blob/911675e4ad1b7b8630ffb92ccf249e422e…](https://github.com/tkaitchuck/aHash/blob/911675e4ad1b7b8630ffb92ccf249e422e48b1e0/README.md)
+
+> strings of 5 to 32 bytes, it computes a hash 8 to 9 times faster with AES, and 5 to 8 times faster with its fallback.
+>
+> — [github.com/tkaitchuck/aHash/blob/911675e4ad1b7b8630ffb92ccf249e422e…](https://github.com/tkaitchuck/aHash/blob/911675e4ad1b7b8630ffb92ccf249e422e48b1e0/compare/readme.md)
+
+> Each time is for hashing the same value over and over, which is the best case
+>
+> — [github.com/tkaitchuck/aHash/blob/911675e4ad1b7b8630ffb92ccf249e422e…](https://github.com/tkaitchuck/aHash/blob/911675e4ad1b7b8630ffb92ccf249e422e48b1e0/compare/readme.md)
 
 > │ geometric_mean ┆        4.68 ┆        5.34 ┆       5.24 ┆       5.91 ┆   5.01 ┆   5.98 ┆  5.63 ┆   25.75 │
 >
@@ -91,10 +98,6 @@ On x86_64 with AES enabled and on aarch64, aHash mixes input with one or two har
 > std::mem::size_of::<ahash::HashMap<u32, u32>>() = 64
 >
 > — [github.com/orlp/foldhash/blob/master/README.md](https://github.com/orlp/foldhash/blob/master/README.md)
-
-> as HashBrown now uses aHash as its hasher by default.
->
-> — [github.com/tkaitchuck/aHash/blob/master/README.md](https://github.com/tkaitchuck/aHash/blob/master/README.md)
 
 > Changed the default hasher to foldhash. (#563)
 >
