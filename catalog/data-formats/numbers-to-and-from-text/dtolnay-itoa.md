@@ -54,7 +54,7 @@ Uses libcore's own two-digits-at-a-time lookup-table routine but writes into a f
 ## Evidence
 
 <details>
-<summary>5 quotes from the sources, checked 2026-10-28</summary>
+<summary>5 quotes from the sources, checked 2026-12-05</summary>
 
 > The implementation comes straight from [libcore] but avoids the performance penalty of going through [`core::fmt::Formatter`].
 >
@@ -72,7 +72,7 @@ Uses libcore's own two-digits-at-a-time lookup-table routine but writes into a f
 >
 > — [github.com/rust-lang/rust/blob/1.99.0/library/core/src/fmt/num.rs](https://github.com/rust-lang/rust/blob/1.99.0/library/core/src/fmt/num.rs)
 
-> A buffer wrapper of which the internal size is based on the maximum number of digits the associated integer can have.
+> Memory for formatting numbers using T::format_into()
 >
 > — [doc.rust-lang.org/stable/core/fmt/struct.NumBuffer.html](https://doc.rust-lang.org/stable/core/fmt/struct.NumBuffer.html)
 
