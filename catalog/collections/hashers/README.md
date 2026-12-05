@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fnv (Fowler-Noll-Vo hasher)**](servo-rust-fnv.md) | Unkeyed, byte-at-a-time FNV-1a Hasher; about 4.6x faster than SipHash on a u64 and ahead up to about 15-byte strings, but far slower on long keys. | A | ✅ Holds up |
 | [**foldhash (folded-multiply hasher, hashbrown's default)**](orlp-foldhash.md) | Portable, seeded hasher built on a folded multiply; about 5x faster than SipHash-1-3 across hash-table workloads. | A | ✅ Holds up |
 | [**rapidhash (wyhash successor)**](hoxxep-rapidhash.md) | Portable rapidhash/wyhash-family hasher with randomized secrets; about 5x faster than SipHash-1-3 and slightly ahead of foldhash. | A | ✅ Holds up |
 | [**aHash (AES-based keyed hasher)**](tkaitchuck-ahash.md) | Keyed, randomly seeded hasher for HashMap that uses AES instructions where available; several times faster than SipHash-1-3. | A | 🟡 Holds up in part |

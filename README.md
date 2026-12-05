@@ -2,8 +2,8 @@
 
 <!-- fastrust:badges -->
 <p align="center">
-  <img alt="entries: 190" src="https://img.shields.io/badge/entries-190-2ea44f">
-  <img alt="tier A: 85" src="https://img.shields.io/badge/tier_A-85-1f6feb">
+  <img alt="entries: 201" src="https://img.shields.io/badge/entries-201-2ea44f">
+  <img alt="tier A: 90" src="https://img.shields.io/badge/tier_A-90-1f6feb">
   <img alt="categories: 42" src="https://img.shields.io/badge/categories-42-8250df">
   <img alt="claims rejected: 20" src="https://img.shields.io/badge/claims_rejected-20-cf222e">
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue">
@@ -22,7 +22,7 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 [fastswift](https://github.com/harrisjib216/fastswift) (Swift).
 
 <!-- fastrust:stats -->
-**190 entries** across **42 categories** in **10 domains** · 85 tier A · 44 tier B · 44 tier C · 17 tier D · 64 hold up · 106 hold up in part · 20 rejected
+**201 entries** across **42 categories** in **10 domains** · 90 tier A · 47 tier B · 46 tier C · 18 tier D · 68 hold up · 113 hold up in part · 20 rejected
 <!-- /fastrust:stats -->
 
 ## Find something faster
@@ -30,16 +30,16 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 <!-- fastrust:index -->
 | Domain | Entries | Categories |
 |---|--:|---|
-| [**Data formats**](catalog/data-formats/README.md) | 33 | [JSON](catalog/data-formats/json/README.md) 6 · [Binary serialization](catalog/data-formats/binary-serialization/README.md) 9 · [Base64, hex and encoding](catalog/data-formats/base64-and-encoding/README.md) 5 · [Numbers to and from text](catalog/data-formats/numbers-to-and-from-text/README.md) 7 · [Parsers and CSV](catalog/data-formats/parsers-and-csv/README.md) 4 · [Dates and times](catalog/data-formats/dates-and-times/README.md) 2 |
-| [**Collections**](catalog/collections/README.md) | 25 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 5 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 4 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 6 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 4 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
+| [**Data formats**](catalog/data-formats/README.md) | 34 | [JSON](catalog/data-formats/json/README.md) 6 · [Binary serialization](catalog/data-formats/binary-serialization/README.md) 10 · [Base64, hex and encoding](catalog/data-formats/base64-and-encoding/README.md) 5 · [Numbers to and from text](catalog/data-formats/numbers-to-and-from-text/README.md) 7 · [Parsers and CSV](catalog/data-formats/parsers-and-csv/README.md) 4 · [Dates and times](catalog/data-formats/dates-and-times/README.md) 2 |
+| [**Collections**](catalog/collections/README.md) | 30 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 6 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 4 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 7 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 7 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
 | [**Concurrency and runtime**](catalog/concurrency-and-runtime/README.md) | 24 | [Locks](catalog/concurrency-and-runtime/locks/README.md) 4 · [Channels](catalog/concurrency-and-runtime/channels/README.md) 6 · [Async runtimes](catalog/concurrency-and-runtime/async-runtimes/README.md) 4 · [Data parallelism](catalog/concurrency-and-runtime/parallelism/README.md) 3 · [Lazy statics and one-time init](catalog/concurrency-and-runtime/lazy-and-once/README.md) 1 · [Memory allocators](catalog/concurrency-and-runtime/allocators/README.md) 6 |
-| [**Text processing**](catalog/text-processing/README.md) | 14 | [Regular expressions](catalog/text-processing/regex/README.md) 4 · [String and byte search](catalog/text-processing/string-search/README.md) 6 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 4 |
+| [**Text processing**](catalog/text-processing/README.md) | 16 | [Regular expressions](catalog/text-processing/regex/README.md) 4 · [String and byte search](catalog/text-processing/string-search/README.md) 8 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 4 |
 | [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 12 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 5 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 4 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 3 |
 | [**Compression**](catalog/compression/README.md) | 12 | [Deflate, zlib and gzip](catalog/compression/deflate-and-gzip/README.md) 6 · [Zstandard, LZ4, Snappy and Brotli](catalog/compression/other-codecs/README.md) 6 |
 | [**Storage**](catalog/storage/README.md) | 14 | [Embedded databases](catalog/storage/embedded-databases/README.md) 6 · [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) 4 · [In-memory caches](catalog/storage/caches/README.md) 3 · [Files and directories](catalog/storage/files-and-directories/README.md) 1 |
 | [**Server and networking**](catalog/server-and-networking/README.md) | 17 | [Web frameworks](catalog/server-and-networking/web-frameworks/README.md) 5 · [HTTP clients](catalog/server-and-networking/http-clients/README.md) 2 · [Protocol Buffers and RPC](catalog/server-and-networking/protobuf-and-rpc/README.md) 4 · [TLS](catalog/server-and-networking/tls/README.md) 2 · [Logging and tracing](catalog/server-and-networking/logging-and-tracing/README.md) 4 |
-| [**Numerics and media**](catalog/numerics-and-media/README.md) | 17 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 3 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 8 · [Big integers and decimals](catalog/numerics-and-media/big-numbers/README.md) 3 |
-| [**Build and tooling**](catalog/tooling/README.md) | 22 | [Linkers](catalog/tooling/linkers/README.md) 6 · [Compile times](catalog/tooling/compile-times/README.md) 8 · [Build settings for faster binaries](catalog/tooling/runtime-build-settings/README.md) 6 · [Test runners and build caching](catalog/tooling/test-runners-and-caching/README.md) 2 |
+| [**Numerics and media**](catalog/numerics-and-media/README.md) | 18 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 3 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 9 · [Big integers and decimals](catalog/numerics-and-media/big-numbers/README.md) 3 |
+| [**Build and tooling**](catalog/tooling/README.md) | 24 | [Linkers](catalog/tooling/linkers/README.md) 6 · [Compile times](catalog/tooling/compile-times/README.md) 9 · [Build settings for faster binaries](catalog/tooling/runtime-build-settings/README.md) 6 · [Test runners and build caching](catalog/tooling/test-runners-and-caching/README.md) 3 |
 <!-- /fastrust:index -->
 
 Browse everything from the [catalog index](catalog/README.md), or query the export,
@@ -107,6 +107,7 @@ Every change to Rust's own defaults in the catalog, newest release first:
 | Release | Change | What it does | Tier |
 |---|---|---|:-:|
 | 1.90 | [**rust-lld as the default linker on x86_64 Linux (Rust 1.90)**](catalog/tooling/linkers/rustc-lld-default-linux.md) | Since Rust 1.90, rustc links x86_64 Linux programs with its bundled lld instead of GNU ld, which cuts link time several-fold. | B |
+| 1.85 | [**Merged doctests in the Rust 2024 edition (Rust 1.85)**](catalog/tooling/test-runners-and-caching/rustc-rustdoc-merged-doctests.md) | Since Rust 1.85, rustdoc builds a 2024-edition crate's doctests into one executable instead of one per example, cutting doctest time 3x to 39x in its author's runs. | B |
 | 1.81 | [**std slice::sort (driftsort, Rust 1.81)**](catalog/collections/sorting-and-searching/std-slice-sort.md) | Since Rust 1.81, slice::sort is driftsort: about 2.4x faster on random u64 and far faster on inputs with many duplicates. | A |
 | 1.81 | [**std slice::sort_unstable (ipnsort, Rust 1.81)**](catalog/collections/sorting-and-searching/std-slice-sort-unstable.md) | Since Rust 1.81, slice::sort_unstable is ipnsort: a faster, smaller pdqsort successor with a sorting-network small-sort. | A |
 | 1.70 | [**Cargo's sparse registry protocol for crates.io (default since Rust 1.70)**](catalog/tooling/compile-times/rustc-cargo-sparse-registry.md) | Since Rust 1.70, Cargo fetches only the crates.io index files a project needs over HTTPS instead of cloning the whole git index, cutting cold index updates from minutes to seconds. | B |
@@ -119,6 +120,7 @@ Every change to Rust's own defaults in the catalog, newest release first:
 | 1.45 | [**std Vec growth skips capacities 1 and 2 (Rust 1.45)**](catalog/collections/small-vectors-and-strings/std-vec-min-non-zero-cap.md) | Since Rust 1.45, a Vec grown by push starts at capacity 4 (8 for bytes) instead of 1, removing two reallocations for small Vecs. | B |
 | 1.38 | [**Pipelined compilation in Cargo (Rust 1.38)**](catalog/tooling/compile-times/rustc-pipelined-compilation.md) | Since Rust 1.38, Cargo starts compiling a crate as soon as its dependencies' metadata is ready, not after they finish. | B |
 | 1.36 | [**std HashMap and HashSet (hashbrown SwissTable, Rust 1.36)**](catalog/collections/maps-and-sets/std-collections-hashmap.md) | Since Rust 1.36, std's HashMap is the hashbrown SwissTable, about 2x faster on lookups than the old Robin Hood table with the same hasher. | C |
+| 1.24 | [**std str::find(char) and [u8]::contains via memchr (Rust 1.24)**](catalog/text-processing/string-search/std-str-find-char-memchr.md) | Since Rust 1.24, str::find(char) and [u8]::contains scan with core's word-at-a-time memchr; claimed 10x and 3x faster, with no benchmark published. | C |
 <!-- /fastrust:caught-up -->
 
 ## Claims that don't hold up

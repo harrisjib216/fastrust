@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fnv (Fowler-Noll-Vo hasher)**](hashers/servo-rust-fnv.md) | Unkeyed, byte-at-a-time FNV-1a Hasher; about 4.6x faster than SipHash on a u64 and ahead up to about 15-byte strings, but far slower on long keys. | A | ✅ Holds up |
 | [**foldhash (folded-multiply hasher, hashbrown's default)**](hashers/orlp-foldhash.md) | Portable, seeded hasher built on a folded multiply; about 5x faster than SipHash-1-3 across hash-table workloads. | A | ✅ Holds up |
 | [**rapidhash (wyhash successor)**](hashers/hoxxep-rapidhash.md) | Portable rapidhash/wyhash-family hasher with randomized secrets; about 5x faster than SipHash-1-3 and slightly ahead of foldhash. | A | ✅ Holds up |
 | [**aHash (AES-based keyed hasher)**](hashers/tkaitchuck-ahash.md) | Keyed, randomly seeded hasher for HashMap that uses AES instructions where available; several times faster than SipHash-1-3. | A | 🟡 Holds up in part |
@@ -36,6 +37,7 @@
 | [**smol_str (inline immutable string)**](small-vectors-and-strings/rust-lang-rust-analyzer-smol-str.md) | Immutable string type that stores up to 23 bytes inline and clones in O(1); far fewer allocations than String for short tokens. | B | 🟡 Holds up in part |
 | [**compact_str (CompactString, 24-byte inline string)**](small-vectors-and-strings/parkmycar-compact-str.md) | Mutable String replacement that stores strings up to 24 bytes inline in the same 24 bytes; avoids allocations for short strings. | D | 🟡 Holds up in part |
 | [**hipstr (HipStr, shared string with 23 bytes inline)**](small-vectors-and-strings/polazarus-hipstr.md) | Shared copy-on-write String alternative with 23 bytes inline: clones in about 0.7 ns vs 18 ns for String, but heap creation costs about 2.5x. | D | 🟡 Holds up in part |
+| [**ustr (global string interner)**](small-vectors-and-strings/anderslanglands-ustr.md) | Global, never-freed string cache whose handles copy, compare and hash at pointer cost; slower than String::from to create, and its only published comparison is a chart. | D | 🟡 Holds up in part |
 | [**smartstring (SmartString inline string)**](small-vectors-and-strings/bodil-smartstring.md) | Archived inline-string String replacement; it saves allocations, but an independent benchmark drops it from access tests for being slow. | D | ❌ Doesn't hold up |
 
 ## [Sorting and searching](sorting-and-searching/README.md)
@@ -46,7 +48,10 @@
 |---|---|:-:|---|
 | [**std slice::sort (driftsort, Rust 1.81)**](sorting-and-searching/std-slice-sort.md) | Since Rust 1.81, slice::sort is driftsort: about 2.4x faster on random u64 and far faster on inputs with many duplicates. | A | ✅ Holds up |
 | [**std slice::sort_unstable (ipnsort, Rust 1.81)**](sorting-and-searching/std-slice-sort-unstable.md) | Since Rust 1.81, slice::sort_unstable is ipnsort: a faster, smaller pdqsort successor with a sorting-network small-sort. | A | ✅ Holds up |
+| [**turbosort (radix sort with SIMD sorting networks)**](sorting-and-searching/ampactor-labs-turbosort.md) | Radix sort with SIMD sorting networks for primitive numbers; 1.8x to 2.4x faster than Rust 1.100's sort_unstable on a million random u32, but slower on few distinct values. | A | ✅ Holds up |
 | [**voracious_radix_sort (MSD/LSD radix sorts)**](sorting-and-searching/lakwet-voracious-sort.md) | Radix sorts for Rust primitives; 2.x beats Rust 1.100's sort_unstable about 2.6x to 3.7x on random u32 and char and about 30x on u16 at a million keys. | A | ✅ Holds up |
+| [**blazing-radix (adaptive hybrid radix sort)**](sorting-and-searching/metacircu1ar-blazing-radix.md) | Adaptive radix sort for integers and f32; about 1.5x to 2.8x faster than Rust 1.100's sort_unstable on a million random u32 and 9x to 22x on u16, slower on skewed duplicates. | A | 🟡 Holds up in part |
+| [**radsort (stable LSD radix sort by scalar keys)**](sorting-and-searching/jakubvaltar-radsort.md) | Stable LSD radix sort for scalar keys; about 1.8x to 4x faster than Rust 1.100's sort_unstable on random i16 and char, but far slower on sorted, few-valued and bool input. | A | 🟡 Holds up in part |
 | [**glidesort (stable hybrid merge/quick sort)**](sorting-and-searching/orlp-glidesort.md) | Stable sort mixing powersort run merging with stable quicksort; its ideas now ship in std's driftsort, which narrows the gap. | D | 🟡 Holds up in part |
 
 ## [Concurrent maps](concurrent-maps/README.md)
