@@ -2,9 +2,9 @@
 
 <!-- fastrust:badges -->
 <p align="center">
-  <img alt="entries: 140" src="https://img.shields.io/badge/entries-140-2ea44f">
-  <img alt="tier A: 63" src="https://img.shields.io/badge/tier_A-63-1f6feb">
-  <img alt="categories: 37" src="https://img.shields.io/badge/categories-37-8250df">
+  <img alt="entries: 145" src="https://img.shields.io/badge/entries-145-2ea44f">
+  <img alt="tier A: 66" src="https://img.shields.io/badge/tier_A-66-1f6feb">
+  <img alt="categories: 39" src="https://img.shields.io/badge/categories-39-8250df">
   <img alt="claims rejected: 16" src="https://img.shields.io/badge/claims_rejected-16-cf222e">
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
@@ -22,7 +22,7 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 [fastswift](https://github.com/harrisjib216/fastswift) (Swift).
 
 <!-- fastrust:stats -->
-**140 entries** across **37 categories** in **10 domains** · 63 tier A · 31 tier B · 32 tier C · 14 tier D · 51 hold up · 73 hold up in part · 16 rejected
+**145 entries** across **39 categories** in **10 domains** · 66 tier A · 31 tier B · 33 tier C · 15 tier D · 52 hold up · 77 hold up in part · 16 rejected
 <!-- /fastrust:stats -->
 
 ## Find something faster
@@ -32,12 +32,12 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 |---|--:|---|
 | [**Data formats**](catalog/data-formats/README.md) | 25 | [JSON](catalog/data-formats/json/README.md) 4 · [Binary serialization](catalog/data-formats/binary-serialization/README.md) 6 · [Base64, hex and encoding](catalog/data-formats/base64-and-encoding/README.md) 5 · [Numbers to and from text](catalog/data-formats/numbers-to-and-from-text/README.md) 7 · [Parsers and CSV](catalog/data-formats/parsers-and-csv/README.md) 3 |
 | [**Collections**](catalog/collections/README.md) | 22 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 5 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 3 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 4 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 4 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
-| [**Concurrency and runtime**](catalog/concurrency-and-runtime/README.md) | 18 | [Locks](catalog/concurrency-and-runtime/locks/README.md) 3 · [Channels](catalog/concurrency-and-runtime/channels/README.md) 4 · [Async runtimes](catalog/concurrency-and-runtime/async-runtimes/README.md) 4 · [Data parallelism](catalog/concurrency-and-runtime/parallelism/README.md) 2 · [Lazy statics and one-time init](catalog/concurrency-and-runtime/lazy-and-once/README.md) 1 · [Memory allocators](catalog/concurrency-and-runtime/allocators/README.md) 4 |
+| [**Concurrency and runtime**](catalog/concurrency-and-runtime/README.md) | 19 | [Locks](catalog/concurrency-and-runtime/locks/README.md) 4 · [Channels](catalog/concurrency-and-runtime/channels/README.md) 4 · [Async runtimes](catalog/concurrency-and-runtime/async-runtimes/README.md) 4 · [Data parallelism](catalog/concurrency-and-runtime/parallelism/README.md) 2 · [Lazy statics and one-time init](catalog/concurrency-and-runtime/lazy-and-once/README.md) 1 · [Memory allocators](catalog/concurrency-and-runtime/allocators/README.md) 4 |
 | [**Text processing**](catalog/text-processing/README.md) | 9 | [Regular expressions](catalog/text-processing/regex/README.md) 3 · [String and byte search](catalog/text-processing/string-search/README.md) 4 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 2 |
-| [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 8 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 4 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 2 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 2 |
-| [**Compression**](catalog/compression/README.md) | 8 | [Deflate, zlib and gzip](catalog/compression/deflate-and-gzip/README.md) 4 · [Zstandard, LZ4, Snappy and Brotli](catalog/compression/other-codecs/README.md) 4 |
+| [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 9 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 4 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 3 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 2 |
+| [**Compression**](catalog/compression/README.md) | 9 | [Deflate, zlib and gzip](catalog/compression/deflate-and-gzip/README.md) 5 · [Zstandard, LZ4, Snappy and Brotli](catalog/compression/other-codecs/README.md) 4 |
 | [**Storage**](catalog/storage/README.md) | 12 | [Embedded databases](catalog/storage/embedded-databases/README.md) 5 · [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) 4 · [In-memory caches](catalog/storage/caches/README.md) 3 |
-| [**Server and networking**](catalog/server-and-networking/README.md) | 10 | [Web frameworks](catalog/server-and-networking/web-frameworks/README.md) 5 · [HTTP clients](catalog/server-and-networking/http-clients/README.md) 1 · [Protocol Buffers and RPC](catalog/server-and-networking/protobuf-and-rpc/README.md) 4 |
+| [**Server and networking**](catalog/server-and-networking/README.md) | 12 | [Web frameworks](catalog/server-and-networking/web-frameworks/README.md) 5 · [HTTP clients](catalog/server-and-networking/http-clients/README.md) 1 · [Protocol Buffers and RPC](catalog/server-and-networking/protobuf-and-rpc/README.md) 4 · [TLS](catalog/server-and-networking/tls/README.md) 1 · [Logging and tracing](catalog/server-and-networking/logging-and-tracing/README.md) 1 |
 | [**Numerics and media**](catalog/numerics-and-media/README.md) | 9 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 2 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 4 |
 | [**Build and tooling**](catalog/tooling/README.md) | 19 | [Linkers](catalog/tooling/linkers/README.md) 6 · [Compile times](catalog/tooling/compile-times/README.md) 5 · [Build settings for faster binaries](catalog/tooling/runtime-build-settings/README.md) 6 · [Test runners and build caching](catalog/tooling/test-runners-and-caching/README.md) 2 |
 <!-- /fastrust:index -->
@@ -59,6 +59,7 @@ The strongest entry in each domain whose claim holds up as stated.
 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) | [**ring (BoringSSL-derived crypto primitives)**](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/briansmith-ring.md) | Rust API over BoringSSL's assembly: about 3x RustCrypto's AES-GCM throughput and 8x its ECDSA P-256 signing rate on a Ryzen 9 7940HS. | **B** |
 | [Deflate, zlib and gzip](catalog/compression/deflate-and-gzip/README.md) | [**zlib-rs (flate2 zlib-rs backend)**](catalog/compression/deflate-and-gzip/trifectatechfoundation-zlib-rs.md) | Rust port of zlib-ng as a flate2 backend; inflates about 1.3x and deflates 1.9x to 2.6x faster than flate2's default miniz_oxide. | **A** |
 | [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) | [**rusqlite (synchronous SQLite driver)**](catalog/storage/sql-drivers/rusqlite-rusqlite.md) | Synchronous SQLite bindings; queries ran 11x to 49x faster than sqlx's async SQLite driver in Diesel's nightly suite. | **A** |
+| [TLS](catalog/server-and-networking/tls/README.md) | [**rustls (with the aws-lc-rs provider)**](catalog/server-and-networking/tls/rustls-rustls.md) | Memory-safe TLS stack that out-handshakes OpenSSL 3.6 by 1.3x to 3.2x and moves 18-27% more TLS 1.3 data on x86_64; bulk transfer is at parity on arm64. | **A** |
 | [Images](catalog/numerics-and-media/images/README.md) | [**fast_image_resize (SIMD image resizing)**](catalog/numerics-and-media/images/cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | **A** |
 | [Linkers](catalog/tooling/linkers/README.md) | [**mold (ELF linker)**](catalog/tooling/linkers/rui314-mold.md) | Parallel ELF linker by lld's original author; links large programs several times faster than lld and far faster than GNU ld. | **A** |
 <!-- /fastrust:featured -->

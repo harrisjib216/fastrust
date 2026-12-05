@@ -39,7 +39,7 @@ With SSE4.1/AVX2 target features enabled it parses u64 1.7x faster than str::par
 
 ## How it is fast
 
-Loads up to 16 or 32 digit bytes into a vector register, validates them all at once and combines them with multiply-add shuffles instead of a per-digit loop, so long numbers cost about the same as short ones.
+Loads up to 16 or 32 digit bytes into a vector register, validates them all at once with a compare and movemask, and combines them with multiply-add instructions (pmaddubsw, pmaddwd) instead of a per-digit loop, so long numbers cost about the same as short ones.
 
 ## What it costs
 

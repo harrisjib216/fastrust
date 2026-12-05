@@ -32,7 +32,7 @@ It is much faster than xml-rs, but not by the 50x its README states: roxmltree's
 
 ## Skip it when
 
-- You need DTD handling or entity expansion beyond the predefined entities; quick-xml does not process DTDs
+- You need DTD validation or automatic expansion of DTD-declared entities; quick-xml hands the DOCTYPE back as raw text
 - You want a DOM-style tree: roxmltree builds one at near quick-xml speed in the same run
 
 ## How it is fast
@@ -42,7 +42,7 @@ It borrows event slices from the input buffer instead of allocating strings per 
 ## What it costs
 
 - Lower-level API than xml-rs: events borrow from the buffer and unescaping is explicit
-- Less validation of well-formedness by default than a conforming parser
+- Not a validating parser: comments are unchecked by default and DTDs are not processed
 
 ## Problems with the evidence
 

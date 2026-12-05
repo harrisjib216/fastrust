@@ -21,7 +21,7 @@
 
 ## Verdict
 
-Only the opt-in musli_packed setup (fixed-width native-endian integers, no field tags, no upgrades, preallocated buffer) beats bincode 1, by 1.4x-21x. The self-describing musli_storage format is slower than bincode 1 in 11 of 12 cases, about 2.8x on the large struct, and the only published run is from March 2025 on a mislabelled machine.
+Like for like it holds: the packed mode (no field tags, fixed-width native-endian integers, preallocated buffer) beats bincode 1 by 1.4x-21x. But musli_storage, which tolerates reordered and missing fields, is slower than bincode 1 in 11 of 12 cases (about 2.8x on the large struct), and the only published run is first-party, from March 2025, on a mislabelled machine.
 
 **Why tier C:** First-party criterion suite with public code (the tools crate), but no rustc version or flags are stated and the published CPU line names a different machine from the one that produced the numbers.
 
@@ -32,7 +32,7 @@ Only the opt-in musli_packed setup (fixed-width native-endian integers, no field
 
 ## Skip it when
 
-- You need a self-describing or upgradable format and expect bincode speed: musli_storage and musli_wire were slower than bincode 1 in nearly every published case
+- You want Müsli's schema-evolution formats at bincode speed: musli_storage and musli_wire were slower than bincode 1 in nearly every published case
 - You need data readable across architectures; the fastest mode uses native byte order
 - You want third-party numbers: rust_serialization_benchmark does not include Müsli
 
