@@ -1,0 +1,129 @@
+{
+  "id": "https://github.com/guppy-rs/guppy#cargo-hakari",
+  "name": "cargo-hakari (workspace-hack crate manager)",
+  "domain": "tooling",
+  "category": "compile-times",
+  "baseline": "cargo build in the same workspace without a workspace-hack crate (Cargo's default per-invocation feature unification), Rust 1.80.1",
+  "verdict": "downgrade",
+  "verdict_reason": "On Oxide's Omicron workspace, a session of 14 cargo build commands, each series starting from cargo clean, took 418 s with hakari vs 717 s without, matching the cumulative 1.7x claim. The 'up to 100x' headline rounds up the largest measured gap (about 90x, a sub-second no-op against a 48 s rebuild); full workspace builds were only 3-9% faster and one command was slightly slower. The gain depends on a large workspace with diverging feature sets, and it is one first-party run on one repository from 2024.",
+  "evidence_tier": "A",
+  "tier_reason": "The data repository gives the Omicron commit, the exact commands, the Rust version, linker, CPU, OS and raw timings, so the run can be repeated; it was measured by hakari's maintainer on her employer's repository.",
+  "claimed_speedup": "Cumulative wall-clock time over 14 cargo build commands on Omicron, each series from cargo clean: 418 seconds with hakari vs 717 seconds without, \"a roughly 1.7x speedup\". Per command: cargo build -p nexus-db-queries 0.630 vs 48.048 s and cargo build -p reconfigurator-cli 0.530 vs 47.856 s (76x and 90x) (derived from page data). Full cargo build 123.04 vs 126.17 s, cargo build --all-targets 138.07 vs 150.49 s; cargo build -p 'nexus-db-*' --all-targets 17.566 s with hakari vs 17.06 s without. target/debug 55GB vs 78GB",
+  "workload": "Oxide's Omicron workspace at commit f0b804818b89: a fixed sequence of 14 cargo build commands (whole workspace, --all-targets and single packages) taken from the author's own week of work, run after cargo clean, with and without the hakari-managed workspace-hack; best of three runs.",
+  "metric": "build time (wall clock), target directory size",
+  "hardware": "AMD Ryzen 9 7950X, 16 cores/32 threads, 64 GB DDR5, NVMe drives",
+  "os": "Pop!_OS 22.04, Linux kernel 6.9.3",
+  "toolchain": "Rust 1.80.1 (pinned by Omicron's rust-toolchain.toml), dev profile, mold linker",
+  "benchmark_date": "2024-10",
+  "benchmark_url": "https://github.com/guppy-rs/hakari-on-omicron-perf",
+  "repo_url": "https://github.com/guppy-rs/guppy",
+  "docs_url": "https://docs.rs/cargo-hakari",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix; Windows works, but the workspace-hack Cargo.toml must use LF line endings",
+  "install": "cargo install --locked cargo-hakari (or cargo binstall cargo-hakari), then cargo hakari init and cargo hakari generate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-16",
+  "one_liner": "Generates and maintains a workspace-hack crate so dependencies keep one feature set; 1.7x less cumulative build time on a large workspace.",
+  "how_it_is_fast": "Cargo unifies a dependency's features only across the packages selected for the current command, so building a different subset of a workspace can change the features of a shared dependency such as syn and force it, and everything that depends on it, to rebuild. hakari simulates Cargo's resolver for every package and platform, writes a workspace-hack crate that depends on each such dependency with the union of features, and adds it to every workspace member, so all commands see one feature set and reuse the cached artifacts.",
+  "use_it_when": [
+    "Large workspaces with hundreds of third-party dependencies where you often build or check individual packages or subsets.",
+    "Repositories whose crates are not published to crates.io, or where you can run hakari's publish workflow."
+  ],
+  "skip_it_when": [
+    "Small workspaces or single-crate projects: the documented benefit grows with workspace size.",
+    "Builds that are almost always full workspace builds from scratch, such as clean CI runs: those were only 3-9% faster.",
+    "You can use Cargo's own workspace-wide feature unification, which is available on nightly as -Z feature-unification with resolver.feature-unification = \"workspace\"."
+  ],
+  "caveats": [
+    "First-party: measured by hakari's maintainer on Omicron, the repository of her employer, which already used hakari.",
+    "One repository and one command sequence; the ratios for single commands compare sub-second no-op builds with full rebuilds.",
+    "Measured with Rust 1.80.1 in October 2024; the gap will shrink if Cargo stabilizes workspace feature unification (RFC 3692)."
+  ],
+  "tradeoffs": [
+    "The first build after cargo clean or a Rust upgrade can take longer, since more dependencies and features are built.",
+    "Crates can silently depend on features that only the workspace-hack turns on, which shows up when they are published or built alone.",
+    "Publishing to a registry and consuming crates by git path need extra steps to keep the workspace-hack out of their dependencies."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/guppy-rs/guppy/blob/0cbe52c4cbf4ac55bc2fa9ba7f8f5d14288fe478/tools/cargo-hakari/README.md",
+      "quote": "local `cargo build` and `cargo check` commands by up to **100x**, and cumulatively by up to"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- **With hakari:** 418 seconds"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- **Without hakari**: 717 seconds"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "With hakari, this is a roughly 1.7x speedup."
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "14. `cargo build -p 'oximeter*'`"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "Before each series of commands, `cargo clean` was run."
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/input_data.txt",
+      "quote": "1 123.04 131.51 126.17"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/input_data.txt",
+      "quote": "2 138.07 143.39 150.49"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/input_data.txt",
+      "quote": "4 0.630 38.644 48.048"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/input_data.txt",
+      "quote": "9 0.530 5.120 47.856"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/input_data.txt",
+      "quote": "12 17.566 17.717 17.06"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- With hakari, `target/debug` is 55GB after all of the above commands."
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- Without hakari, `target/debug` is 78GB."
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- Processor: AMD Ryzen 7950x, 16c/32t"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- Rust version: 1.80.1 (pinned via"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "- Best of three runs. The measurements were all within 2-3% of each other"
+    },
+    {
+      "url": "https://github.com/guppy-rs/hakari-on-omicron-perf/blob/1ca8b8837c94f936f5db58c514c7da2b75601b38/README.md",
+      "quote": "(Oxide is Rain's employer as of October 2024.)"
+    },
+    {
+      "url": "https://doc.rust-lang.org/cargo/reference/unstable.html",
+      "quote": "The -Z feature-unification enables the resolver.feature-unification configuration option to control how features are unified across a workspace."
+    },
+    {
+      "url": "https://doc.rust-lang.org/cargo/reference/unstable.html",
+      "quote": "workspace: Merge dependency features across all workspace members,"
+    }
+  ],
+  "checked": "2026-12-05"
+}
