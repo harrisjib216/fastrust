@@ -63,8 +63,8 @@
     },
     {
       "url": "https://doc.rust-lang.org/stable/core/fmt/struct.NumBuffer.html",
-      "quote": "A buffer wrapper of which the internal size is based on the maximum number of digits the associated integer can have."
+      "quote": "Memory for formatting numbers using T::format_into()"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-05"
 }
