@@ -1,0 +1,157 @@
+{
+  "id": "https://github.com/cmpute/dashu",
+  "name": "dashu (dashu-int arbitrary-precision integers)",
+  "domain": "numerics-and-media",
+  "category": "big-numbers",
+  "baseline": "num-bigint 0.5.1 in bigint-benchmark-rs; num 0.4.3 (num-bigint 0.4.x) in dashu's own report. Both after num-bigint's July 2026 division and base-conversion speedups.",
+  "verdict": "downgrade",
+  "verdict_reason": "dashu 0.6.2 still beats num-bigint, but only on large inputs and by less than 2x: 1.77x for 10 million digits of e and 1.94x for fib_hex 100m in the independent run, a tie at 100k digits. The 24x lead it had in 2024 came from num-bigint 0.4.6's slow division and base conversion, which num-bigint fixed in July 2026. At the largest sizes malachite is 5.6x to 11.6x and rug 4.2x to 5.8x faster than dashu.",
+  "evidence_tier": "A",
+  "tier_reason": "Independent, runnable benchmark (tczajka/bigint-benchmark-rs) with a committed Cargo.lock, exact crate versions, lto = true and the CPU stated; rustc version not stated. dashu's own report adds a second machine with CPU, OS, rustc 1.98.1 and the run script.",
+  "claimed_speedup": "Xeon w7-3565X, seconds, dashu 0.6.2 / num-bigint 0.5.1: e 100k 0.019 / 0.019; e 1m 0.497 / 0.582; e 10m 10.324 / 18.261; fib 10m 0.609 / 0.741; fib 100m 14.500 / 23.821; fib_hex 100m 2.798 / 5.430; malachite e 10m 1.854. That is 1.0x, 1.17x, 1.77x, 1.22x, 1.64x and 1.94x, with malachite 5.6x faster than dashu on e 10m (derived from page data); Ryzen 5 7535U (dashu's report), dashu vs num 0.4.3: e 100k 0.035 vs 0.036, e 4M 3.71 vs 5.21, fib_hex 100M 3.44 vs 6.11, io_int 5M 2.60 vs 22.2, factor 5k 2.68 vs 4.19 s; the earlier run against num-bigint 0.4.6: e 10m 19.943 vs 482.383 s",
+  "workload": "bigint-benchmark-rs: n digits of e by binary splitting (addition, multiplication, division, exponentiation, base conversion), the n-th Fibonacci number by matrix exponentiation in decimal and in hex; best of 5 runs of at least 10 seconds. dashu's report adds integer parsing and printing (io_int), Pollard-rho factoring and rational arithmetic, best of 3 process runs.",
+  "metric": "time",
+  "hardware": "Intel Xeon w7-3565X (bigint-benchmark-rs); AMD Ryzen 5 7535U, 12 threads (dashu's report)",
+  "os": "Not stated for bigint-benchmark-rs; Pop!_OS 24.04 LTS, Linux 7.1.5 for dashu's report",
+  "toolchain": "bigint-benchmark-rs: cargo release profile with lto = true, rustc version not stated; dashu's report: rustc 1.98.1 (2026-09-01), cargo build --release",
+  "benchmark_date": "2026-10-12",
+  "benchmark_url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+  "repo_url": "https://github.com/cmpute/dashu",
+  "docs_url": "https://docs.rs/dashu",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Pure Rust, full no_std support; MSRV 1.68",
+  "install": "cargo add dashu (or dashu-int for integers only)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that.",
+  "how_it_is_fast": "dashu-int switches from schoolbook to Karatsuba, Toom-3 and Toom-4 multiplication and, for the largest operands, number-theoretic-transform (NTT) multiplication, added in dashu-int 0.4.3 in 2026; num-bigint stops at Toom-3, so the gap grows with operand size.",
+  "use_it_when": [
+    "You need numbers of a million digits or more and want a pure-Rust, MIT/Apache-licensed library that is faster than num-bigint",
+    "You want integers, floats, decimals, rationals and complex numbers from one no_std family with an old MSRV (1.68)"
+  ],
+  "skip_it_when": [
+    "Your numbers are below roughly 100k digits: dashu and num-bigint tie there",
+    "Raw speed on very large numbers is what matters and LGPL is acceptable: malachite (pure Rust) and rug (GMP) were 4x to 12x faster than dashu at the largest e and Fibonacci sizes in both benchmarks (dashu did beat malachite at factoring)",
+    "You depend on the num-traits/num-integer ecosystem built around num-bigint's types"
+  ],
+  "caveats": [
+    "The gap shrank in 2026: num-bigint 0.4.7 and 0.5 (July 2026) added Burnikel-Ziegler division and divide-and-conquer base conversion. The 2024 run of the same benchmark, against num-bigint 0.4.6, showed dashu 24x faster on e 10m; that comparison is obsolete",
+    "The README's library table still lists dashu 0.4.2 and num-bigint 0.4.6, but the Cargo.toml and Cargo.lock at the pinned commit use dashu 0.6.2 and num-bigint 0.5.1, and the results changed in the same commit as that version bump",
+    "dashu's own report is first-party, builds dashu from the working tree rather than a release, and uses num 0.4.3 with no lockfile, so the num-bigint 0.4.x version is not recorded",
+    "Few tasks, all dominated by multiplication, division and base conversion of very large numbers; nothing measures small-number arithmetic, where most programs spend their time"
+  ],
+  "tradeoffs": [
+    "Several times slower than malachite and GMP on very large inputs",
+    "Pre-1.0: the API changed between 0.4 and 0.6"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "All benchmarks are run on Intel(R) Xeon(R) w7-3565X."
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "Each benchmark is run 5 times, with the calculation repeated for at least 10 seconds each time. The fastest attempt is used as the result."
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "| Library | e 100k | e 1m | e 10m | fib 10m | fib 100m | fib_hex 100m |"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "| [dashu](https://crates.io/crates/dashu) | 0.019 | 0.497 | 10.324 | 0.609 | 14.500 | 2.798 |"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "| [num-bigint](https://crates.io/crates/num-bigint) | 0.019 | 0.582 | 18.261 | 0.741 | 23.821 | 5.430 |"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "| [malachite](https://crates.io/crates/malachite) | 0.008 | 0.130 | 1.854 | 0.154 | 2.071 | 0.242 |"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "Times in seconds."
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/README.md",
+      "quote": "| [dashu](https://crates.io/crates/dashu) | 0.4.2 | MIT or Apache 2.0 | Fork of [ibig](https://crates.io/crates/ibig). Pure Rust, no_std |"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/Cargo.toml",
+      "quote": "num-bigint = \"=0.5.1\""
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/Cargo.toml",
+      "quote": "dashu = \"=0.6.2\""
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/0ee2089102b5a4f45b186fa86b466c2ce677f191/Cargo.toml",
+      "quote": "[profile.release]\nlto = true"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/84216ce297fd4f6016eaccc6387cc4a3adb358af/README.md",
+      "quote": "| [dashu](https://crates.io/crates/dashu) | 0.019 | 0.756 | 19.943 | 0.773 | 26.224 | 6.718 |"
+    },
+    {
+      "url": "https://github.com/tczajka/bigint-benchmark-rs/blob/84216ce297fd4f6016eaccc6387cc4a3adb358af/README.md",
+      "quote": "| [num-bigint](https://crates.io/crates/num-bigint) | 0.058 | 5.037 | 482.383 | 7.007 | 671.809 | 6.312 |"
+    },
+    {
+      "url": "https://github.com/rust-num/num-bigint/blob/41f0b035d12971c5c7f7501917e31f0f6439c26c/RELEASES.md",
+      "quote": "# Release 0.4.7 (2026-07-02)"
+    },
+    {
+      "url": "https://github.com/rust-num/num-bigint/blob/41f0b035d12971c5c7f7501917e31f0f6439c26c/RELEASES.md",
+      "quote": "[Use divide and conquer in `to_radix_digits`,][316] also implementing the Burnikel-Ziegler algorithm to speed up large divisions in general."
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| OS | Pop!_OS 24.04 LTS · Linux 7.1.5-76070105-generic x86_64 |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| CPU | AMD Ryzen 5 7535U with Radeon Graphics (12 threads) |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| Rust | rustc 1.98.1 (48a229cea 2026-09-01) |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| n | dashu | rug | rust-gmp | malachite | ibig | num |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| 100k | 0.035 | **0.011** | 0.011 | 0.018 | 0.036 | 0.036 |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| 4M | 3.71 | 0.846 | 0.868 | **0.601** | 5.38 | 5.21 |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| 100M | 3.44 | 0.525 | 0.510 | **0.288** | 5.83 | 6.11 |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| 5M | 2.60 | 0.593 | 0.582 | **0.444** | 4.07 | 22.2 |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/REPORT.md",
+      "quote": "| 5k | 2.68 | **1.74** | 1.74 | 3.80 | 3.56 | 4.19 |"
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/benchmark/Cargo.toml",
+      "quote": "num = \"0.4.3\""
+    },
+    {
+      "url": "https://github.com/cmpute/dashu/blob/dcdebfd9b4ba44adfb88c49179c24899a3502485/README.md",
+      "quote": "Focus on ergonomics & readability, and then efficiency."
+    }
+  ],
+  "checked": "2026-12-05"
+}
