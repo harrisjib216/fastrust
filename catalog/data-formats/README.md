@@ -23,6 +23,7 @@
 | [**rkyv (zero-copy deserialization)**](binary-serialization/rkyv-rkyv.md) | Zero-copy archive format: reads data in place in nanoseconds instead of deserializing, and serializes plain-data arrays 35x faster than bincode 1.3. | A | ✅ Holds up |
 | [**wincode (bincode-compatible serializer)**](binary-serialization/anza-xyz-wincode.md) | Drop-in for bincode 1's wire format that serializes 3x-33x and deserializes 1.1x-26x faster than bincode 1.3.3 through serde. | A | ✅ Holds up |
 | [**speedy (binary serialization)**](binary-serialization/koute-speedy.md) | Fast custom-derive binary serializer, 3x-34x faster than bincode 1.3 to serialize, but unmaintained and dropped from the main benchmark. | A | 🟡 Holds up in part |
+| [**Müsli (binary serialization)**](binary-serialization/udoprog-musli.md) | Serde-like binary serialization framework whose packed mode beats bincode 1 by 1.4x-21x; its default storage and wire formats are slower than bincode. | C | 🟡 Holds up in part |
 | [**borsh (Binary Object Representation Serializer for Hashing)**](binary-serialization/near-borsh-rs.md) | Canonical binary format from NEAR for hashing and consensus; benchmarks at the same speed as bincode 1.3, not faster. | A | ❌ Doesn't hold up |
 
 ## [Base64, hex and encoding](base64-and-encoding/README.md)
@@ -46,6 +47,7 @@
 | [**ryu (Ryū float-to-string)**](numbers-to-and-from-text/dtolnay-ryu.md) | Ryū shortest float-to-string: 2.2x-2.4x faster than std's float Display, now overtaken by zmij. | A | ✅ Holds up |
 | [**std float parsing (Eisel-Lemire, Rust 1.55)**](numbers-to-and-from-text/std-num-f64-from-str.md) | Since Rust 1.55, str::parse::<f64> uses Eisel-Lemire and runs within about 1.2x of fast-float, down from 7x-8x behind. | A | ✅ Holds up |
 | [**zmij (Żmij float-to-string)**](numbers-to-and-from-text/dtolnay-zmij.md) | Rust port of Victor Zverovich's Żmij float printer: 8x-11x faster than std's float Display and about 4x faster than ryu. | A | ✅ Holds up |
+| [**atoi_simd (integer parsing)**](numbers-to-and-from-text/rodmitry-atoi-simd.md) | SIMD &[u8]-to-integer parser, 1.7x-4.3x faster than str::parse::<u64>() when built with SSE4.1/AVX2 target features. | A | 🟡 Holds up in part |
 | [**lexical-core (number parsing and formatting)**](numbers-to-and-from-text/alexhuszagh-rust-lexical.md) | Configurable number parsing and formatting; 2.8x faster than std at printing floats, but no longer the fastest and only 1.1x-1.5x ahead at parsing. | A | 🟡 Holds up in part |
 | [**itoa (integer-to-string)**](numbers-to-and-from-text/dtolnay-itoa.md) | Integer-to-decimal formatting without core::fmt::Formatter; std 1.98's NumBuffer::format_into now offers the same path built in. | D | 🟡 Holds up in part |
 | [**fast-float (Eisel-Lemire float parsing)**](numbers-to-and-from-text/aldanor-fast-float-rust.md) | Port of Lemire's fast_float that beat std's float parsing 2-8x on Rust 1.49; std absorbed the algorithm in 1.55 and the gap is now 1.0x-1.3x. | A | ❌ Doesn't hold up |
@@ -57,4 +59,5 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**simd-csv (SIMD CSV reader)**](parsers-and-csv/medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
+| [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
 | [**winnow (parser combinators)**](parsers-and-csv/winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
