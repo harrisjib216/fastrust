@@ -46,19 +46,19 @@
   ],
   "evidence": [
     {
-      "url": "https://github.com/rust-lang/hashbrown/blob/main/README.md",
-      "quote": "Since Rust 1.36, the Rust standard library has adopted this implementation for"
+      "url": "https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md",
+      "quote": "This crate provides the implementation of the standard library `HashMap` and"
     },
     {
-      "url": "https://github.com/rust-lang/hashbrown/blob/main/README.md",
+      "url": "https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md",
       "quote": "Around 2x faster than the previous standard library `HashMap`."
     },
     {
-      "url": "https://github.com/rust-lang/hashbrown/blob/main/README.md",
+      "url": "https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md",
       "quote": "Uses [foldhash](https://github.com/orlp/foldhash) as the default hasher, which is much faster than SipHash."
     },
     {
-      "url": "https://github.com/rust-lang/hashbrown/blob/main/README.md",
+      "url": "https://github.com/rust-lang/hashbrown/blob/f5c588ae047169f30474a541668cc1a57cab2650/README.md",
       "quote": "as SipHash, so if that is important to you, you might want to consider using a different hasher."
     },
     {
@@ -74,5 +74,5 @@
       "quote": "one with a 2023 Apple M2 CPU, one with a 2023 Intel Xeon Platinum 8481C server CPU, both with stable Rust 1.80.1."
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-05"
 }
