@@ -1,0 +1,179 @@
+{
+  "id": "https://github.com/seanmonstar/warp",
+  "name": "warp",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "axum on hyper and Tokio's default multi-threaded runtime: the-benchmarker/web-frameworks November 2026 run (axum 0.8) and TechEmpower Round 22 entry (axum 0.6.16, hyper 0.14)",
+  "verdict": "reject",
+  "verdict_reason": "warp promises 'warp speeds' on the strength of hyper, but axum runs on the same hyper and Tokio and the two are level: warp was 3% ahead on the-benchmarker's routing test and 2% ahead on TechEmpower Round 22 JSON, both within noise, and 2.7x behind on pipelined plaintext. warp's TechEmpower entry failed to start in Round 23, so there is no newer TechEmpower comparison.",
+  "evidence_tier": "A",
+  "tier_reason": "Two public benchmarks with published implementation code, toolchain and hardware: the-benchmarker/web-frameworks (data.json pinned to a commit) and TechEmpower Round 22. Neither is run by warp's or axum's authors.",
+  "claimed_speedup": "the-benchmarker/web-frameworks, mean req/s over three routes at 256 connections, warp vs axum: 152468.49 vs 147567.44666666666 (1.03x) (ratios derived from page data). TechEmpower Round 22 peak total requests per 15 s, warp vs axum: plaintext 21587120 vs 57504288, JSON 11916783 vs 11657647 (0.38x, 1.02x) (ratios derived from page data)",
+  "workload": "the-benchmarker: GET /, GET /user/:id and POST /user over keep-alive with a closed-loop load generator, 15 seconds per route, averaged over the three routes. TechEmpower Framework Benchmarks: plaintext (\"Hello, World!\" with HTTP/1.1 pipelining at 256 to 16,384 connections) and JSON (one small object per request at 16 to 512 connections); peak requests per second, 15-second runs.",
+  "metric": "throughput",
+  "hardware": "the-benchmarker: one AMD Ryzen 7 5700U (16 threads) running server and load generator, the server using about 4 cores. TechEmpower Round 22 (Citrine): three machines with 28 HT cores Intel Xeon Gold 5120 @ 2.20GHz, switched 10-gigabit Ethernet.",
+  "os": "Linux, in Docker",
+  "toolchain": "the-benchmarker: warp 0.4 and axum 0.8, both #[tokio::main], rust:1.100, lto, panic=abort, codegen-units 1. TechEmpower Round 22: warp 0.3.3 on rust:1.70 and axum 0.6.16 on rust:1.67, both target-cpu=native, lto, codegen-units 1, default multi-threaded runtime.",
+  "benchmark_date": "2026-11-30",
+  "benchmark_url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+  "repo_url": "https://github.com/seanmonstar/warp",
+  "docs_url": "https://docs.rs/warp",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Tokio supports",
+  "install": "cargo add warp --features server",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext.",
+  "how_it_is_fast": "warp composes requests through Filter combinators that compile into nested futures on top of hyper and Tokio. Its speed is hyper's; axum sits on the same hyper and Tokio, so neither has a structural advantage.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You are choosing it over axum for speed: the measured difference is within noise on ordinary requests.",
+    "You want short compile times or readable type errors; deeply nested Filter types are slow to compile and hard to debug."
+  ],
+  "caveats": [
+    "The TechEmpower comparison is Round 22 (October 2023, older hardware, warp 0.3 vs axum 0.6 on hyper 0.14). In Round 23 warp's entry reported \"ERROR: Problem starting warp-rust\", and Round 23 is the latest round.",
+    "TechEmpower fortunes is not a usable comparison: warp's entry runs sqlx 0.5 and reached 201501 total requests, against 644178 for axum's sqlx entry and far more for axum's tokio-postgres entry, which reflects driver and pool setup more than the framework.",
+    "The plaintext test uses HTTP pipelining, which real clients rarely use. TechEmpower requests per second are derived from totalRequests over the 15-second duration.",
+    "the-benchmarker runs server and load generator on one 16-thread laptop-class CPU over loopback, with trivial handlers; both servers stayed at 97-99% of their CPU allotment, so a 3% gap is within run-to-run noise.",
+    "HttpArena's 'warp' entry is Haskell's Warp server, not this crate, so HttpArena has no comparison.",
+    "warp's 'one of the fastest HTTP implementations' bullet describes hyper, which axum shares."
+  ],
+  "tradeoffs": [
+    "Filter-heavy code produces very long types, slower builds and opaque compiler errors.",
+    "warp 0.4 moved the server behind a feature flag and has a smaller ecosystem than axum and tower."
+  ],
+  "checked": "2026-12-05",
+  "evidence": [
+    {
+      "url": "https://github.com/seanmonstar/warp/blob/677eec047cf52144cdc010ddc0e56abb54dd7c00/README.md",
+      "quote": "A super-easy, composable, web server framework for warp speeds."
+    },
+    {
+      "url": "https://github.com/seanmonstar/warp/blob/677eec047cf52144cdc010ddc0e56abb54dd7c00/README.md",
+      "quote": "One of the fastest HTTP implementations"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "{ \"id\": 421, \"version\": 0.4, \"label\": \"warp\","
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"total_requests_per_s\", \"value\": 152468.49, \"framework_id\": 421 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"server_cpu_saturation\", \"value\": 0.9738, \"framework_id\": 421 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"server_cpu_saturation\", \"value\": 0.9759, \"framework_id\": 392 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/rust/warp/Cargo.toml",
+      "quote": "warp = {version = \"0.4\", features = [\"server\"]}"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "\"cpu_name\": \"AMD Ryzen 7 5700U with Radeon Graphics\""
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "\"updated_at\": \"2026-11-30 21:36:47 UTC\""
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "{ \"id\": 392, \"version\": 0.8, \"label\": \"axum\","
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"total_requests_per_s\", \"value\": 147567.44666666666, \"framework_id\": 392 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/rust/Dockerfile",
+      "quote": "FROM rust:1.100-slim AS build"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/rust/Dockerfile",
+      "quote": "--config 'profile.release.lto=true'"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/README.md",
+      "quote": "The default v1 benchmark runs all three routes for 15 seconds each using `zrk --closed` and keep-alive"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/b45db44f08cf726c9c48ffcf9178273080264bca/rust/axum/src/main.rs",
+      "quote": "axum::serve(listener, router.into_make_service())"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"name\": \"Continuous Benchmarking Run 2023-10-11 08:00:48\""
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"warp-rust\": [ { \"latencyAvg\": \"1.74ms\", \"latencyStdev\": \"1.10ms\", \"latencyMax\": \"22.82ms\", \"totalRequests\": 21587120"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"axum\": [ { \"latencyAvg\": \"637.44us\", \"latencyStdev\": \"364.39us\", \"latencyMax\": \"13.47ms\", \"totalRequests\": 56247808, \"startTime\": 1697063215, \"endTime\": 1697063230 }, { \"latencyAvg\": \"2.97ms\", \"latencyStdev\": \"2.17ms\", \"latencyMax\": \"27.48ms\", \"totalRequests\": 57504288"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"warp-rust\": [ { \"latencyAvg\": \"136.01us\", \"latencyStdev\": \"21.07us\", \"latencyMax\": \"414.00us\", \"totalRequests\": 1700058, \"startTime\": 1697559869, \"endTime\": 1697559884 }, { \"latencyAvg\": \"153.39us\", \"latencyStdev\": \"28.89us\", \"latencyMax\": \"1.71ms\", \"totalRequests\": 2658482, \"startTime\": 1697559886, \"endTime\": 1697559901 }, { \"latencyAvg\": \"254.72us\", \"latencyStdev\": \"67.60us\", \"latencyMax\": \"2.78ms\", \"totalRequests\": 3248282, \"startTime\": 1697559903, \"endTime\": 1697559918 }, { \"latencyAvg\": \"419.07us\", \"latencyStdev\": \"132.16us\", \"latencyMax\": \"2.74ms\", \"totalRequests\": 3984205, \"startTime\": 1697559920, \"endTime\": 1697559936 }, { \"latencyAvg\": \"432.39us\", \"latencyStdev\": \"148.92us\", \"latencyMax\": \"9.93ms\", \"totalRequests\": 8667030, \"startTime\": 1697559938, \"endTime\": 1697559953 }, { \"latencyAvg\": \"626.34us\", \"latencyStdev\": \"169.66us\", \"latencyMax\": \"18.78ms\", \"totalRequests\": 11916783"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"axum\": [ { \"latencyAvg\": \"142.47us\", \"latencyStdev\": \"29.12us\", \"latencyMax\": \"3.07ms\", \"totalRequests\": 1626056, \"startTime\": 1697063082, \"endTime\": 1697063097 }, { \"latencyAvg\": \"156.53us\", \"latencyStdev\": \"29.25us\", \"latencyMax\": \"1.95ms\", \"totalRequests\": 2605570, \"startTime\": 1697063099, \"endTime\": 1697063114 }, { \"latencyAvg\": \"251.76us\", \"latencyStdev\": \"64.42us\", \"latencyMax\": \"1.91ms\", \"totalRequests\": 3286364, \"startTime\": 1697063116, \"endTime\": 1697063131 }, { \"latencyAvg\": \"417.03us\", \"latencyStdev\": \"130.45us\", \"latencyMax\": \"2.32ms\", \"totalRequests\": 4002174, \"startTime\": 1697063133, \"endTime\": 1697063148 }, { \"latencyAvg\": \"414.57us\", \"latencyStdev\": \"146.85us\", \"latencyMax\": \"10.55ms\", \"totalRequests\": 9038101, \"startTime\": 1697063150, \"endTime\": 1697063165 }, { \"latencyAvg\": \"641.72us\", \"latencyStdev\": \"180.33us\", \"latencyMax\": \"20.93ms\", \"totalRequests\": 11657647"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"warp-rust\": [ { \"latencyAvg\": \"1.20ms\", \"latencyStdev\": \"124.11us\", \"latencyMax\": \"1.95ms\", \"totalRequests\": 198526, \"startTime\": 1697560119, \"endTime\": 1697560134 }, { \"latencyAvg\": \"2.11ms\", \"latencyStdev\": \"154.50us\", \"latencyMax\": \"3.11ms\", \"totalRequests\": 198034, \"startTime\": 1697560136, \"endTime\": 1697560151 }, { \"latencyAvg\": \"4.29ms\", \"latencyStdev\": \"199.79us\", \"latencyMax\": \"5.09ms\", \"totalRequests\": 195471, \"startTime\": 1697560153, \"endTime\": 1697560168 }, { \"latencyAvg\": \"8.51ms\", \"latencyStdev\": \"489.79us\", \"latencyMax\": \"11.26ms\", \"totalRequests\": 197159, \"startTime\": 1697560170, \"endTime\": 1697560186 }, { \"latencyAvg\": \"19.03ms\", \"latencyStdev\": \"576.51us\", \"latencyMax\": \"22.75ms\", \"totalRequests\": 199721, \"startTime\": 1697560188, \"endTime\": 1697560203 }, { \"latencyAvg\": \"37.61ms\", \"latencyStdev\": \"2.17ms\", \"latencyMax\": \"40.83ms\", \"totalRequests\": 201501"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"axum-sqlx\": [ { \"latencyAvg\": \"843.81us\", \"latencyStdev\": \"82.99us\", \"latencyMax\": \"2.58ms\", \"totalRequests\": 283093, \"startTime\": 1697068978, \"endTime\": 1697068993 }, { \"latencyAvg\": \"0.90ms\", \"latencyStdev\": \"127.76us\", \"latencyMax\": \"13.73ms\", \"totalRequests\": 465621, \"startTime\": 1697068995, \"endTime\": 1697069010 }, { \"latencyAvg\": \"1.35ms\", \"latencyStdev\": \"213.67us\", \"latencyMax\": \"4.49ms\", \"totalRequests\": 620964, \"startTime\": 1697069012, \"endTime\": 1697069027 }, { \"latencyAvg\": \"2.71ms\", \"latencyStdev\": \"366.46us\", \"latencyMax\": \"7.90ms\", \"totalRequests\": 619704, \"startTime\": 1697069029, \"endTime\": 1697069044 }, { \"latencyAvg\": \"5.96ms\", \"latencyStdev\": \"630.40us\", \"latencyMax\": \"8.87ms\", \"totalRequests\": 637197, \"startTime\": 1697069046, \"endTime\": 1697069062 }, { \"latencyAvg\": \"11.76ms\", \"latencyStdev\": \"1.21ms\", \"latencyMax\": \"18.53ms\", \"totalRequests\": 644178"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"warp-rust\": \"ERROR: Problem starting warp-rust\""
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/warp-rust/Cargo.toml",
+      "quote": "warp = \"0.3.3\""
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/warp-rust/Cargo.toml",
+      "quote": "sqlx = { version = \"0.5.1\", features = [\"runtime-tokio-rustls\", \"postgres\"] }"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/warp-rust/warp-rust.dockerfile",
+      "quote": "FROM rust:1.70"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/warp-rust/warp-rust.dockerfile",
+      "quote": "RUN RUSTFLAGS=\"-C target-cpu=native\" cargo build --release"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/axum/Cargo.toml",
+      "quote": "axum = { version = \"0.6.16\", default-features = false, features = [\"json\", \"query\", \"headers\", \"http1\", \"tokio\"] }"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/axum/axum.dockerfile",
+      "quote": "FROM rust:1.67-slim-buster"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/wiki/Project-Information-Environment",
+      "quote": "28 HT Cores Intel(R) Xeon(R) Gold 5120 CPU @ 2.20GHz"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/wiki/Project-Information-Framework-Tests-Overview",
+      "quote": "Requests will be sent using HTTP pipelining."
+    },
+    {
+      "url": "https://github.com/MDA2AV/HttpArena/blob/d2df064173444ef3ca9e234bddf2263b6fc6f938/frameworks/warp/meta.json",
+      "quote": "Warp 3.3 serving a plain WAI Application on the threaded GHC runtime"
+    }
+  ]
+}
