@@ -11,3 +11,4 @@
 | [**memchr (memchr::memmem substring search)**](burntsushi-memchr.md) | SIMD substring search for &[u8] that runs about 5x to 6x faster than std's str::find across 53 benchmarks. | C | ✅ Holds up |
 | [**StringZilla (Rust bindings, substring search)**](ashvardanian-stringzilla.md) | SIMD string library in C with Rust bindings; reverse search is 3.5x-4.9x faster than memchr, but forward search beats memmem only on AVX-512 x86. | A | 🟡 Holds up in part |
 | [**bstr (byte strings with reusable Finder and line iteration)**](burntsushi-bstr.md) | Byte-string extension traits for &[u8]; a line-by-line grep ran 2.8x faster than String plus str::contains, measured before Rust 1.67. | C | 🟡 Holds up in part |
+| [**bytecount (byte and UTF-8 char counting)**](llogiq-bytecount.md) | Counts a byte or UTF-8 chars in a slice; 5x to 8x faster than a naive count on 2016 rustc, but memchr's count beat it on x86_64 in 2026. | C | 🟡 Holds up in part |

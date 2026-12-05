@@ -24,6 +24,7 @@
 | [**memchr (memchr::memmem substring search)**](string-search/burntsushi-memchr.md) | SIMD substring search for &[u8] that runs about 5x to 6x faster than std's str::find across 53 benchmarks. | C | ✅ Holds up |
 | [**StringZilla (Rust bindings, substring search)**](string-search/ashvardanian-stringzilla.md) | SIMD string library in C with Rust bindings; reverse search is 3.5x-4.9x faster than memchr, but forward search beats memmem only on AVX-512 x86. | A | 🟡 Holds up in part |
 | [**bstr (byte strings with reusable Finder and line iteration)**](string-search/burntsushi-bstr.md) | Byte-string extension traits for &[u8]; a line-by-line grep ran 2.8x faster than String plus str::contains, measured before Rust 1.67. | C | 🟡 Holds up in part |
+| [**bytecount (byte and UTF-8 char counting)**](string-search/llogiq-bytecount.md) | Counts a byte or UTF-8 chars in a slice; 5x to 8x faster than a naive count on 2016 rustc, but memchr's count beat it on x86_64 in 2026. | C | 🟡 Holds up in part |
 
 ## [UTF-8 and Unicode](utf8-and-unicode/README.md)
 
@@ -31,5 +32,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**simdutf (Rust bindings to the simdutf C++ library)**](utf8-and-unicode/nugine-simdutf-rs.md) | Rust bindings to the simdutf C++ library: 10x to 15x faster UTF-8 validation than std on non-Latin text and 4.5x to 21x faster UTF-8 to UTF-16 than an encode_utf16 loop. | A | ✅ Holds up |
 | [**simdutf8 (SIMD UTF-8 validation)**](utf8-and-unicode/rusticstuff-simdutf8.md) | SIMD drop-in for std::str::from_utf8: up to 23x faster on valid non-ASCII text and up to 4x on ASCII for inputs of 64 bytes or more. | A | ✅ Holds up |
 | [**std str::chars().count() word-at-a-time counting (Rust 1.60)**](utf8-and-unicode/std-str-chars-count.md) | Rust 1.60 made str::chars().count() about 4x to 5x faster on medium and large strings by counting a machine word at a time. | B | ✅ Holds up |
+| [**encoding_rs (WHATWG character encodings)**](utf8-and-unicode/hsivonen-encoding-rs.md) | Firefox's WHATWG encoding library: legacy decode 3x to 48x as fast as rust-encoding in 2018, but default CJK legacy encode is up to 100x slower. | A | 🟡 Holds up in part |
