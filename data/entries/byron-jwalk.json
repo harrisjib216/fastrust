@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/byron/jwalk",
+  "name": "jwalk (parallel directory walk)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "walkdir 2.2.8 (single-threaded), and ignore 0.4.7's parallel walker",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's \"about 4x walkdir\" works out to about 3.6x in the published table, and only with 8 threads against walkdir's one: run single-threaded, jwalk is slightly slower than walkdir. The only numbers are from 2019, on a 2015 iMac, for jwalk 0.4.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The criterion benchmark is in the repository and the machine is named, but no OS, rustc version or flags are stated, and the results have not been rerun since 2019.",
+  "claimed_speedup": "About 4x walkdir speed for sorted results with metadata (author's tests). Linux source tree, sorted with metadata: 86.985 ms with 8 threads vs 310.26 ms for walkdir (3.6x, derived from page data); unsorted: 54.631 ms with 8 threads vs 134.28 ms for walkdir. Single-threaded jwalk is no faster: 141.66 ms vs 134.28 ms unsorted, 313.91 ms vs 310.26 ms sorted with metadata. Against ignore's parallel walker at 8 threads: 54.631 ms vs 70.848 ms unsorted, 86.985 ms vs 122.08 ms sorted with metadata.",
+  "workload": "Walk a checkout of the Linux kernel source tree, unsorted, sorted by name, and sorted with metadata loaded for each entry, at 1, 2 and 8 threads.",
+  "metric": "time",
+  "hardware": "iMac (Retina 5K, 27-inch, Late 2015)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-06-10",
+  "benchmark_url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/benches/benchmarks.md",
+  "repo_url": "https://github.com/Byron/jwalk",
+  "docs_url": "https://docs.rs/jwalk",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with std::fs and threads (uses rayon)",
+  "install": "cargo add jwalk",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-05",
+  "one_liner": "Parallel, sorted, streaming directory walker on rayon; about 3.6x walkdir on deep trees with 8 threads, no faster on one thread.",
+  "how_it_is_fast": "Each directory is read as a separate rayon task, so many read_dir and metadata calls are in flight at once across the thread pool, while results are reordered and streamed back through an iterator in walkdir's depth-first, optionally sorted order. Parallelism is per directory, so it helps deep trees with many directories, not one huge directory.",
+  "use_it_when": [
+    "Walking large, deep trees (source checkouts, build outputs, home directories) where directory reads dominate",
+    "You want ignore-style parallelism but walkdir's sorted, streaming iterator API, or a hook to sort, filter and skip entries per directory"
+  ],
+  "skip_it_when": [
+    "Single-threaded or small trees: one thread measured 141.66 ms vs walkdir's 134.28 ms",
+    "Reading one directory with many files, which the README says the per-directory parallelism doesn't help",
+    "You need .gitignore handling, which the ignore crate's walker provides"
+  ],
+  "caveats": [
+    "Numbers are from 2019 for jwalk 0.4.1-alpha against walkdir 2.2.8 and ignore 0.4.7; jwalk is now 0.9.0",
+    "One machine (a 2015 iMac with an unstated disk) and one tree; results depend heavily on the file system, the page cache and the storage device",
+    "The headline compares 8 jwalk threads with single-threaded walkdir",
+    "No OS, rustc version or build flags stated"
+  ],
+  "tradeoffs": [
+    "Pulls in rayon and runs on its global pool by default, competing with other rayon work",
+    "Larger and less tested than walkdir, as the README itself notes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/README.md",
+      "quote": "In my\ntests it's about 4x `walkdir` speed for sorted results with metadata."
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/README.md",
+      "quote": "This crate's parallelism happens at the directory level. It will help when\nwalking deep file systems with many directories. It wont help when reading a\nsingle directory with many files."
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/README.md",
+      "quote": "then `walkdir` provides a smaller and more tested single threaded\nimplementation."
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/benches/benchmarks.md",
+      "quote": "Time to walk Linux's source tree on iMac (Retina 5K, 27-inch, Late 2015):"
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/benches/benchmarks.md",
+      "quote": "| unsorted           | 8        | 54.631 ms  | 70.848 ms  | -            |"
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/benches/benchmarks.md",
+      "quote": "| sorted, metadata   | 8        | 86.985 ms  | 122.08 ms  | -            |"
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/benches/benchmarks.md",
+      "quote": "| unsorted           | 1        | 141.66 ms  | -          | 134.28 ms    |"
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/a5b1ea634fcacee06f7ef6e9411e0cfecfccb128/benches/benchmarks.md",
+      "quote": "| sorted, metadata   | 1        | 313.91 ms  | -          | 310.26 ms    |"
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/fd9af20e6e523449f07f3810fd8eb2987812ec13/Cargo.toml",
+      "quote": "version = \"0.4.1-alpha.0\""
+    },
+    {
+      "url": "https://github.com/Byron/jwalk/blob/fd9af20e6e523449f07f3810fd8eb2987812ec13/Cargo.toml",
+      "quote": "walkdir = \"2.2.8\"\nignore = \"0.4.7\""
+    }
+  ],
+  "checked": "2026-12-05"
+}
