@@ -20,6 +20,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**std::sync::mpsc (crossbeam-channel implementation, Rust 1.67)**](channels/std-sync-mpsc.md) | Since Rust 1.67 std::sync::mpsc wraps a copy of crossbeam-channel, closing most of the gap that made crossbeam the default recommendation. | D | ✅ Holds up |
+| [**tachyonix (async bounded MPSC channel)**](channels/asynchronics-tachyonix.md) | Async bounded MPSC channel that moved 1.6-2.4x as many messages as tokio::sync::mpsc in its author's 2022 benchmark; behind futures::mpsc only at capacity 1. | A | 🟡 Holds up in part |
 | [**thingbuf (async MPSC channel)**](channels/hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
@@ -62,6 +63,7 @@
 |---|---|:-:|---|
 | [**mimalloc (global allocator)**](allocators/purpleprotocol-mimalloc-rust.md) | Rust global allocator for Microsoft's mimalloc: 25x faster than musl's malloc in a 48-core test, 4-54% faster than glibc on most real programs. | A | ✅ Holds up |
 | [**snmalloc-rs (snmalloc global allocator)**](allocators/microsoft-snmalloc.md) | Rust bindings for Microsoft's message-passing allocator; 7.2x faster than glibc on cross-thread frees and 4-18% faster on real programs. | A | ✅ Holds up |
+| [**talc (no_std and WebAssembly allocator)**](allocators/sfbdragon-talc.md) | no_std and WebAssembly allocator; 2.4x the allocation throughput of Rust's default wasm allocator, dlmalloc, in its own benchmark, at about a quarter of the code size. | C | ✅ Holds up |
 | [**rpmalloc (rpmalloc-rs global allocator)**](allocators/embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
 | [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |

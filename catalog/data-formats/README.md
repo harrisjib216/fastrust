@@ -9,6 +9,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**flexon (SIMD JSON parser)**](json/cyruspyre-flexon.md) | Young SIMD JSON parser with serde support; an independent benchmark has it deserializing 1.5x-1.9x faster than serde_json. | A | ✅ Holds up |
+| [**serde_json_borrow (borrowed JSON Value)**](json/pseitz-serde-json-borrow.md) | A serde_json::Value replacement that borrows strings from the input and stores objects as vectors, parsing NDJSON 1.16x-2.48x faster than serde_json::Value. | A | ✅ Holds up |
 | [**simd-json (SIMD JSON parser with a serde-style API)**](json/simd-lite-simd-json.md) | Rust port of simdjson with serde support; in an independent benchmark it deserializes 1.2x-1.5x and serializes about 1.6x faster than serde_json. | A | ✅ Holds up |
 | [**sonic-rs (SIMD JSON parser and serializer)**](json/cloudwego-sonic-rs.md) | ByteDance's SIMD JSON library; its own runs parse 1.7x-2.3x (structs) and 3.4x-5.2x (untyped) faster than serde_json with target-cpu=native. | A | 🟡 Holds up in part |
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
