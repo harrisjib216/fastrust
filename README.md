@@ -2,9 +2,9 @@
 
 <!-- fastrust:badges -->
 <p align="center">
-  <img alt="entries: 151" src="https://img.shields.io/badge/entries-151-2ea44f">
-  <img alt="tier A: 69" src="https://img.shields.io/badge/tier_A-69-1f6feb">
-  <img alt="categories: 39" src="https://img.shields.io/badge/categories-39-8250df">
+  <img alt="entries: 165" src="https://img.shields.io/badge/entries-165-2ea44f">
+  <img alt="tier A: 74" src="https://img.shields.io/badge/tier_A-74-1f6feb">
+  <img alt="categories: 42" src="https://img.shields.io/badge/categories-42-8250df">
   <img alt="claims rejected: 16" src="https://img.shields.io/badge/claims_rejected-16-cf222e">
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
@@ -22,7 +22,7 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 [fastswift](https://github.com/harrisjib216/fastswift) (Swift).
 
 <!-- fastrust:stats -->
-**151 entries** across **39 categories** in **10 domains** · 69 tier A · 31 tier B · 36 tier C · 15 tier D · 53 hold up · 82 hold up in part · 16 rejected
+**165 entries** across **42 categories** in **10 domains** · 74 tier A · 34 tier B · 40 tier C · 17 tier D · 57 hold up · 92 hold up in part · 16 rejected
 <!-- /fastrust:stats -->
 
 ## Find something faster
@@ -30,15 +30,15 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 <!-- fastrust:index -->
 | Domain | Entries | Categories |
 |---|--:|---|
-| [**Data formats**](catalog/data-formats/README.md) | 26 | [JSON](catalog/data-formats/json/README.md) 5 · [Binary serialization](catalog/data-formats/binary-serialization/README.md) 6 · [Base64, hex and encoding](catalog/data-formats/base64-and-encoding/README.md) 5 · [Numbers to and from text](catalog/data-formats/numbers-to-and-from-text/README.md) 7 · [Parsers and CSV](catalog/data-formats/parsers-and-csv/README.md) 3 |
-| [**Collections**](catalog/collections/README.md) | 22 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 5 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 3 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 4 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 4 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
+| [**Data formats**](catalog/data-formats/README.md) | 32 | [JSON](catalog/data-formats/json/README.md) 5 · [Binary serialization](catalog/data-formats/binary-serialization/README.md) 9 · [Base64, hex and encoding](catalog/data-formats/base64-and-encoding/README.md) 5 · [Numbers to and from text](catalog/data-formats/numbers-to-and-from-text/README.md) 7 · [Parsers and CSV](catalog/data-formats/parsers-and-csv/README.md) 4 · [Dates and times](catalog/data-formats/dates-and-times/README.md) 2 |
+| [**Collections**](catalog/collections/README.md) | 24 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 5 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 3 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 6 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 4 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
 | [**Concurrency and runtime**](catalog/concurrency-and-runtime/README.md) | 22 | [Locks](catalog/concurrency-and-runtime/locks/README.md) 4 · [Channels](catalog/concurrency-and-runtime/channels/README.md) 5 · [Async runtimes](catalog/concurrency-and-runtime/async-runtimes/README.md) 4 · [Data parallelism](catalog/concurrency-and-runtime/parallelism/README.md) 3 · [Lazy statics and one-time init](catalog/concurrency-and-runtime/lazy-and-once/README.md) 1 · [Memory allocators](catalog/concurrency-and-runtime/allocators/README.md) 5 |
-| [**Text processing**](catalog/text-processing/README.md) | 10 | [Regular expressions](catalog/text-processing/regex/README.md) 3 · [String and byte search](catalog/text-processing/string-search/README.md) 5 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 2 |
-| [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 10 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 4 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 4 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 2 |
+| [**Text processing**](catalog/text-processing/README.md) | 11 | [Regular expressions](catalog/text-processing/regex/README.md) 4 · [String and byte search](catalog/text-processing/string-search/README.md) 5 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 2 |
+| [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 11 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 4 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 4 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 3 |
 | [**Compression**](catalog/compression/README.md) | 9 | [Deflate, zlib and gzip](catalog/compression/deflate-and-gzip/README.md) 5 · [Zstandard, LZ4, Snappy and Brotli](catalog/compression/other-codecs/README.md) 4 |
-| [**Storage**](catalog/storage/README.md) | 12 | [Embedded databases](catalog/storage/embedded-databases/README.md) 5 · [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) 4 · [In-memory caches](catalog/storage/caches/README.md) 3 |
+| [**Storage**](catalog/storage/README.md) | 13 | [Embedded databases](catalog/storage/embedded-databases/README.md) 5 · [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) 4 · [In-memory caches](catalog/storage/caches/README.md) 3 · [Files and directories](catalog/storage/files-and-directories/README.md) 1 |
 | [**Server and networking**](catalog/server-and-networking/README.md) | 12 | [Web frameworks](catalog/server-and-networking/web-frameworks/README.md) 5 · [HTTP clients](catalog/server-and-networking/http-clients/README.md) 1 · [Protocol Buffers and RPC](catalog/server-and-networking/protobuf-and-rpc/README.md) 4 · [TLS](catalog/server-and-networking/tls/README.md) 1 · [Logging and tracing](catalog/server-and-networking/logging-and-tracing/README.md) 1 |
-| [**Numerics and media**](catalog/numerics-and-media/README.md) | 9 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 2 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 4 |
+| [**Numerics and media**](catalog/numerics-and-media/README.md) | 12 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 2 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 4 · [Big integers and decimals](catalog/numerics-and-media/big-numbers/README.md) 3 |
 | [**Build and tooling**](catalog/tooling/README.md) | 19 | [Linkers](catalog/tooling/linkers/README.md) 6 · [Compile times](catalog/tooling/compile-times/README.md) 5 · [Build settings for faster binaries](catalog/tooling/runtime-build-settings/README.md) 6 · [Test runners and build caching](catalog/tooling/test-runners-and-caching/README.md) 2 |
 <!-- /fastrust:index -->
 

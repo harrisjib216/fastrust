@@ -31,3 +31,13 @@
 | [**image 0.25: JPEG decoding switched to zune-jpeg**](images/image-rs-image-zune-jpeg-decoder.md) | Since 0.25.0 the image crate decodes JPEG with zune-jpeg instead of jpeg-decoder; upgrading gets the 1.5-2x faster decoder for free. | C | ✅ Holds up |
 | [**zune-png (PNG decoder)**](images/etemesi254-zune-image-zune-png.md) | Pure-Rust PNG/APNG decoder; faster than the png crate on 8-bit and interlaced images, slower on 16-bit and palette images. | C | 🟡 Holds up in part |
 | [**zune-jpeg (JPEG decoder)**](images/etemesi254-zune-image-zune-jpeg.md) | Pure-Rust JPEG decoder, 1.5-2x faster than jpeg-decoder per its author; it is now the image crate's default JPEG decoder. | C | ❌ Doesn't hold up |
+
+## [Big integers and decimals](big-numbers/README.md)
+
+**The default:** num-bigint and rust_decimal.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**malachite (arbitrary-precision integers)**](big-numbers/mhogrefe-malachite.md) | Pure-Rust port of GMP and FLINT algorithms; 2.4x to 22x faster than num-bigint 0.5 in an independent benchmark, and ahead of GMP via rug on large inputs. | A | ✅ Holds up |
+| [**dashu (dashu-int arbitrary-precision integers)**](big-numbers/cmpute-dashu.md) | Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that. | A | 🟡 Holds up in part |
+| [**fastnum (fixed-width decimals)**](big-numbers/neogenie-fastnum.md) | Copyable fixed-width decimals (64 to 512+ bits); 1.4x to 145x faster than heap-allocated bigdecimal, but slower than rust_decimal in independent tests. | B | 🟡 Holds up in part |

@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/polazarus/hipstr",
+  "name": "hipstr (HipStr, shared string with 23 bytes inline)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "String for creating, cloning and comparing strings",
+  "verdict": "downgrade",
+  "verdict_reason": "An independent benchmark shows the cheap clone: about 0.7 ns against about 18 ns for String up to 23 bytes, and flat for heap strings of any length. But creating a heap HipStr from &str took about 2.5 times as long as String, equality on inline strings was slower, the results are charts only, and they were measured on 0.8.0, before the 0.9.0 rewrite.",
+  "evidence_tier": "D",
+  "tier_reason": "Independent criterion benchmark with public code, but the results are SVG charts with no hardware or toolchain stated; the figures here are read from the charts' plotted point coordinates.",
+  "claimed_speedup": "No numbers published in text. Chart readings, clone: about 0.7 ns vs 18 ns for String at 1 to 23 bytes, about 14 ns vs 18 to 24 ns for 24- to 504-byte heap strings (derived from page data); create from &str: about 3 to 6 ns vs 14 ns inline, about 35 to 40 ns vs 14 to 19 ns on the heap (derived from page data); equality with a clone: about 5 ns vs 2 ns inline, about 2.5 ns vs 6 ns at 504 bytes (derived from page data).",
+  "workload": "string-rosetta-rs criterion groups: HipStr::from(&str) vs String::from, cloning an existing value, == against a clone, and access, for strings of 0 to 504 bytes.",
+  "metric": "time (charts only)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-03-09",
+  "benchmark_url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+  "repo_url": "https://github.com/polazarus/hipstr",
+  "docs_url": "https://docs.rs/hipstr",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "32- and 64-bit, little- and big-endian targets (23-byte inline limit on 64-bit); no_std with alloc",
+  "install": "cargo add hipstr",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Shared copy-on-write String alternative with 23 bytes inline: clones in about 0.7 ns vs 18 ns for String, but heap creation costs about 2.5x.",
+  "how_it_is_fast": "A 24-byte value that holds up to 23 bytes inline, borrows a &'static str, or points to a reference-counted heap buffer. Cloning an inline value copies the 24 bytes and cloning a heap value bumps a count, where String allocates and copies; slicing a heap value shares the buffer instead of copying.",
+  "use_it_when": [
+    "Strings are cloned or sliced far more often than they are created, such as names and tokens shared across data structures",
+    "Many strings are 23 bytes or shorter and you want them stored without an allocation"
+  ],
+  "skip_it_when": [
+    "Strings are built once from &str and rarely cloned: heap HipStr creation charted at about 2.5 times String's cost",
+    "Hot equality checks on short strings: inline comparisons charted slower than String",
+    "You need a settled API: 0.9.0 is a rewrite and 0.10 is in alpha"
+  ],
+  "caveats": [
+    "Results are SVG charts only; the figures are read from plotted point coordinates on a log axis, accurate to a few percent",
+    "The run (2026-03-09) used hipstr 0.8.0; 0.9.0 (2026-11-28) rewrote the crate, so current performance is unmeasured",
+    "No hardware, OS or rustc version stated",
+    "Microbenchmarks on fixed strings, not application workloads"
+  ],
+  "tradeoffs": [
+    "Uses unsafe code for tagged pointers and bit-packed inline storage (tested with Miri and loom)",
+    "Atomic reference counting on heap clones and drops by default; the Local* aliases use Rc",
+    "Mutating a shared value copies it first (copy-on-write)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[`hipstr`](https://crates.io/crates/hipstr)           | 24 bytes | **Y** | 23 bytes | **Y**          | **Y**   | **Y** (miri) | O(1) clone, O(1) substring"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "O(1) clones are important when doing a lot of clones.  For one-off allocations, they are slower."
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[![`clone`](runs/2026-03-09/clone/report/lines.svg)]"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "Average time (ns)"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "HipStr::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/da18eba7da94904bbd14ab9c86bd1d01294521ae/Cargo.lock",
+      "quote": "name = \"hipstr\" version = \"0.8.0\""
+    },
+    {
+      "url": "https://github.com/polazarus/hipstr/blob/67769c555f2d4818a265136f2bae7739617bc6af/README.md",
+      "quote": "cheap to clone, to borrow and to slice, with small strings stored inline"
+    },
+    {
+      "url": "https://github.com/polazarus/hipstr/blob/67769c555f2d4818a265136f2bae7739617bc6af/README.md",
+      "quote": "| 3 words (`Hip*`) | 23 bytes | yes | yes | yes (no copy) |"
+    },
+    {
+      "url": "https://github.com/polazarus/hipstr/blob/67769c555f2d4818a265136f2bae7739617bc6af/CHANGELOG.md",
+      "quote": "## [0.9.0] - 2026-11-28"
+    },
+    {
+      "url": "https://github.com/polazarus/hipstr/blob/67769c555f2d4818a265136f2bae7739617bc6af/CHANGELOG.md",
+      "quote": "A rewrite of the crate around one generic type"
+    }
+  ],
+  "checked": "2026-12-05"
+}
