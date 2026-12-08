@@ -70,6 +70,17 @@
 | [**sockudo-ws**](websockets/sockudo-sockudo-ws.md) | WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18. | C | 🟡 Holds up in part |
 | [**yawc (Yet Another WebSocket Crate)**](websockets/infinitefield-yawc.md) | WebSocket library with compression and HTTP/2 support; 1.25-1.41x tokio-tungstenite's throughput in its authors' run, with tuned buffers and batched replies. | C | 🟡 Holds up in part |
 
+## [HTTP, DNS and wire-protocol parsing](protocol-parsing/README.md)
+
+**The default:** httparse for HTTP/1 heads, h2's built-in HPACK, hickory-proto for DNS messages.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**verilith-dns (Verus-verified DNS message parser and serializer)**](protocol-parsing/crates-io-crates-verilith-dns.md) | A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto. | C | 🟡 Holds up in part |
+| [**verilith-hpack (Verus-verified HPACK encoder and decoder)**](protocol-parsing/crates-io-crates-verilith-hpack.md) | A formally verified HPACK codec whose encoder is about 3x faster than h2's on warm connections in its own benchmark, but which hyper and reqwest users cannot plug in. | C | 🟡 Holds up in part |
+| [**verilith-http (Verus-verified HTTP/1.1 parser)**](protocol-parsing/crates-io-crates-verilith-http.md) | A formally verified HTTP/1.1 head parser whose own table has it 1.3x to 1.8x faster than httparse through its native API, but not through the httparse-compatible API hyper would use. | C | 🟡 Holds up in part |
+| [**thhp (Totemo-Hayai HTTP/1 parser)**](protocol-parsing/kei10in-thhp.md) | A 2018 HTTP/1 head parser whose README shows it level with httparse in a default build and ahead only when SSE4.2 is forced at compile time. | C | ❌ Doesn't hold up |
+
 ## [Metrics](metrics/README.md)
 
 **The default:** The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus.

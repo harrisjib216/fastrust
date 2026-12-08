@@ -1,0 +1,90 @@
+{
+  "id": "https://crates.io/crates/verilith-dns",
+  "name": "verilith-dns (Verus-verified DNS message parser and serializer)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "hickory-proto 0.26 (Message::from_vec and Message::to_vec)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's table has verilith-dns reading messages with typed RDATA 2.9x to 4.9x faster than hickory-proto and writing them with name compression 4.6x to 5.0x faster, on three messages of 45 to 948 bytes. The table states no machine and the harness is not public, and hickory-proto builds owned records where verilith-dns hands out views into one reused buffer, so the gap mixes parser speed with a different memory model.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The README states the build settings (Rust with fat LTO, c-ares at -O3) and the method, but not the CPU, OS or rustc version, and the bench/ harness is in neither the published crate nor a public repository.",
+  "claimed_speedup": "ns per message (small 45 B, typical 278 B, large 948 B). Reading with typed RDATA: verilith-dns 86, 428, 1399 against hickory-proto 247, 1923, 6894 and simple-dns 230, 1756, 6964 (2.87x, 4.49x, 4.93x faster than hickory-proto) (derived from page data). Writing with compression: 66, 647, 1983 against hickory-proto 306, 3087, 9907 (4.64x, 4.77x, 5.00x) (derived from page data). Reading with names decoded: 66, 303, 971 against domain 0.12's 77, 632, 2337.",
+  "workload": "Parse a DNS response and read every question and record, decoding typed RDATA, or serialize the parsed message back to wire form with name compression. Three messages: 45 bytes with 2 entries, 278 bytes with 14, 948 bytes with 57. Each row ran in three separate processes, each taking the best of 30 sustained runs of 20k iterations after a warm-up; the table gives the best of the three.",
+  "metric": "time per message (ns)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust with lto = \"fat\"; rustc version not stated (the crate's MSRV is 1.89). c-ares 4c60465 at -O3, glibc 2.39 libresolv",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/verilith-dns",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (verified with Verus)",
+  "platforms": "Any target; no_std with alloc; also a C library and a patch that makes c-ares use it",
+  "install": "cargo add verilith-dns",
+  "maintenance_status": "unknown (first release 0.1.0 on 2026-11-27; the repository it names is not public)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto.",
+  "how_it_is_fast": "It parses into a Message the caller reuses: names are stored decompressed in one arena and records are offsets into it, so reading a question or record allocates and copies nothing, and typed RDATA is decoded on demand. hickory-proto's Message::from_vec builds owned Record and Name values for every entry.",
+  "use_it_when": [
+    "DNS message parsing is hot (a resolver, a DNS proxy, passive DNS capture) and you can work with borrowed views instead of owned records",
+    "You want parsing proven free of panics, out-of-bounds reads and compression-pointer loops, with linear work on any input"
+  ],
+  "skip_it_when": [
+    "You need a resolver or server: verilith-dns only parses and builds messages, where hickory provides the whole stack",
+    "You need owned, editable record types that plug into hickory-resolver or hickory-server"
+  ],
+  "caveats": [
+    "First-party; the README says the numbers come from one machine and have not been reproduced independently, and does not name the machine",
+    "The bench/ harness is not in the published crate and github.com/verilith/verilith is not publicly reachable, so the exact work per row cannot be checked",
+    "Different memory models: verilith-dns reuses one message buffer and returns views, while hickory-proto allocates owned records, so much of the gap is allocation rather than parsing",
+    "Released on 2026-11-27 as 0.1.0, with 5 downloads when checked",
+    "The domain crate is measured at 0.12; it is at 0.13 now"
+  ],
+  "tradeoffs": [
+    "Views into the message are valid only until the Message is parsed into again or freed",
+    "Stricter than some parsers in places (pointers to pointers, names over 255 octets), as listed in its DEPARTURES.md",
+    "Depends on vstd, the Verus standard library"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "It is also fast: parsing is allocation-free per label and per record, and in\nthe benchmarks below it is the fastest at every message size, for reading\nand for writing, against c-ares, glibc's libresolv, hickory-proto, `domain`,\nsimple-dns and dns-parser"
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "| What is measured | small (45 B, 2 entries) | typical (278 B, 14) | large (948 B, 57) |"
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "| verilith-dns `parse` + `data()` on every record | **86** | **428** | **1399** |\n| simple-dns 0.12 `Packet::parse` | 230 | 1756 | 6964 |\n| hickory-proto 0.26 `Message::from_vec` | 247 | 1923 | 6894 |"
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "| verilith-dns `to_bytes_compressed` | **66** | **647** | **1983** |\n| simple-dns 0.12 `build_bytes_vec_compressed` | 85 | 1278 | 3073 |\n| hickory-proto 0.26 `Message::to_vec` | 306 | 3087 | 9907 |"
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "| verilith-dns `parse` (every name decoded, including names in RDATA; other RDATA kept as bytes) | **66** | **303** | **971** |"
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "| `domain` 0.12: walk every record, copy each owner name | 77 | 632 | 2337 |"
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "Each row ran on its own in three separate processes (`dnsbench ROW`), each\ntaking the best of 30 sustained runs of 20k iterations after a warm-up; the\ntable gives the best of the three. Every library is built with\noptimizations: Rust with `lto = \"fat\"`, c-ares 4c60465 with CMake's Release\nflags (`-O3`), glibc 2.39's libresolv as shipped."
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "The\nnumbers come from one machine and have not been reproduced independently."
+    },
+    {
+      "url": "https://docs.rs/crate/verilith-dns/0.1.0/source/README.md",
+      "quote": "Reading a question or a record allocates nothing and copies nothing: names\nand RDATA are pointers into the message, valid until it is parsed into\nagain or freed."
+    }
+  ],
+  "checked": "2026-12-08"
+}

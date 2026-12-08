@@ -6,6 +6,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Luau through mlua (luau and luau-jit features)**](luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | D | ✅ Holds up |
+| [**Mun (AOT-compiled, hot-reloadable scripting language)**](mun-lang-mun.md) | Statically typed, LLVM-compiled, hot-reloadable scripting language; a 2020 chart put it near Rust and about 2.2x faster than LuaJIT on a biased loop benchmark. | D | 🟡 Holds up in part |
 | [**Roto (statically typed, Cranelift-JIT scripting language)**](codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |
 | [**Rhai (embedded scripting, AST interpreter and Grain bytecode VM)**](rhaiscript-rhai.md) | Pure-Rust scripting engine built for easy Rust integration; its own book puts it 2-3x slower than Python 3, and it sorted Rust objects 7.2x slower than Lua 5.5 via mlua. | C | ❌ Doesn't hold up |
 | [**Koto (embedded scripting language)**](koto-lang-koto.md) | Lua-influenced scripting language in pure Rust that claims performance similar to other Rust engines; it sorted Rust objects 3.2x slower than Lua 5.5 via mlua. | D | ❌ Doesn't hold up |

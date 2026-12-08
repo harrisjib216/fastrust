@@ -1,0 +1,115 @@
+{
+  "id": "https://github.com/mun-lang/mun",
+  "name": "Mun (AOT-compiled, hot-reloadable scripting language)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded-scripting",
+  "baseline": "LuaJIT through mlua 0.2 (vendored, luajit feature) in Mun's own March 2020 Criterion benchmarks, alongside plain Rust and Wasm on Wasmer 0.16. There is no published comparison with PUC Lua 5.4/5.5, the category default.",
+  "verdict": "downgrade",
+  "verdict_reason": "Mun's README promises 'the best possible performance' from LLVM AOT compilation. The only numbers are a March 2020 blog chart: on an iterative Fibonacci(8000) Mun was close to Rust and about 2.2x faster than LuaJIT, and an empty call cost about 0.03 µs against 0.72 µs for LuaJIT (read from the SVG charts). But the Lua script assigns to globals instead of locals, and the harness looks up the Lua function in the globals table inside every timed iteration, both of which inflate LuaJIT's time. The numbers are six years old and there has been no newer run.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the numbers exist only as SVG chart points in a 2020 blog post. The CPU is stated and the benchmark code is in the repository, but the rustc version is not stated and the Lua side of the harness is unfair.",
+  "claimed_speedup": "Mun's March progress blog post: 'performance comparable to Rust', and Rust's empty call takes around 675 ps; fibonacci(8000) read from the SVG chart: about 4.7 µs for Mun, 4.4 µs for Rust, 10.3 µs for LuaJIT (Mun 2.2x faster) and 16.7 µs for Wasm on Wasmer (derived from page data); fibonacci(100): about 0.08 µs for Mun vs 0.9 µs for LuaJIT (derived from page data); empty-function call: about 0.03 µs for Mun, 0.33 µs for Wasm and 0.72 µs for LuaJIT (derived from page data)",
+  "workload": "Criterion benchmarks in mun_runtime: (1) 'empty', calling from Rust a script function that returns its integer argument; (2) 'fibonacci', calling a script function that computes the n-th Fibonacci number with an iterative loop, for n = 100, 200, 500, 1000, 4000 and 8000. Mun is compiled ahead of time with OptimizationLevel::Aggressive; the Lua scripts run on LuaJIT through mlua 0.2, and each timed Lua iteration also fetches the function from the globals table.",
+  "metric": "time",
+  "hardware": "Intel Core i7-6700HQ @ 2.6 GHz, 16 GB DDR4",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-04-02",
+  "benchmark_url": "https://mun-lang.org/blog/2020/04/02/this-month-march/",
+  "repo_url": "https://github.com/mun-lang/mun",
+  "docs_url": "https://docs.mun-lang.org",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Windows, macOS and Linux hosts; the compiler needs LLVM, and compiled Mun libraries are loaded by mun_runtime",
+  "install": "cargo add mun_runtime (scripts are compiled separately with the mun CLI)",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2026-10-02",
+  "one_liner": "Statically typed, LLVM-compiled, hot-reloadable scripting language; a 2020 chart put it near Rust and about 2.2x faster than LuaJIT on a biased loop benchmark.",
+  "how_it_is_fast": "Mun is statically typed and compiled ahead of time to native machine code by LLVM, so there is no interpreter or dynamic type dispatch at run time; the runtime loads the compiled shared library and calls functions through a dispatch table that hot reloading can swap. Calls from Rust go through a typed function lookup instead of pushing values onto a Lua stack.",
+  "use_it_when": [
+    "You want hot-reloadable game or simulation logic with statically typed, natively compiled scripts",
+    "Script code is numeric and loop-heavy, where AOT compilation matters most"
+  ],
+  "skip_it_when": [
+    "You need a mature, released ecosystem: the last crates.io release, 0.4.0, dates from December 2022",
+    "You need to run untrusted scripts; Mun compiles to native code instead of running in a sandboxed VM",
+    "You need to load source code at run time without an LLVM-based compile step"
+  ],
+  "caveats": [
+    "The only published numbers are from March 2020 (Mun 0.2 development) and exist only as SVG charts",
+    "The Lua Fibonacci script assigns to globals (a, b, i, sum) rather than locals, which slows LuaJIT; the same script is still in the repository",
+    "Every timed LuaJIT iteration also calls lua.globals().get(\"main\") before the call, so call overhead includes a table lookup the Mun and Wasm arms do not pay",
+    "The comparison is with LuaJIT, not PUC Lua 5.4/5.5 through mlua, the category default",
+    "No rustc, LLVM or OS version is stated"
+  ],
+  "tradeoffs": [
+    "Scripts must be compiled with the Mun compiler (LLVM) before the runtime can load them",
+    "Hot reloading adds a slight runtime overhead unless disabled for production builds",
+    "Small, young language with far fewer libraries and users than Lua"
+  ],
+  "evidence": [
+    {
+      "url": "https://mun-lang.org/blog/2020/04/02/this-month-march/",
+      "quote": "The violin plot above compares function invocation overhead of embedded languages (Mun, LuaJIT, Wasm) with the raw performance of Rust by invoking an empty function that merely returns the input argument."
+    },
+    {
+      "url": "https://mun-lang.org/blog/2020/04/02/this-month-march/",
+      "quote": "Please note that Rust takes around 675 ps and is thus not visible on the above scale."
+    },
+    {
+      "url": "https://mun-lang.org/blog/2020/04/02/this-month-march/",
+      "quote": "The line chart below shows the mean measured time for each language as the input argument increases (100, 200, 500, 1000, 4000, 8000)."
+    },
+    {
+      "url": "https://mun-lang.org/blog/2020/04/02/this-month-march/",
+      "quote": "Even at this early stage, Mun's dependence on LLVM as compiler backend allows us to achieve performance comparable to Rust."
+    },
+    {
+      "url": "https://mun-lang.org/blog/2020/04/02/this-month-march/",
+      "quote": "All benchmarks were run on an Intel(R) Core(TM) i7-6700HQ CPU @ 2.6 GHz with 16 GB DDR4 RAM."
+    },
+    {
+      "url": "https://mun-lang.org/b0f9b6ebde6a0c0a4b908b0a40c2c7bc/fibonacci-lines.svg",
+      "quote": "fibonacci: Comparision"
+    },
+    {
+      "url": "https://mun-lang.org/a0a51c1487face6dc51f5c37c44b8c78/empty-violin.svg",
+      "quote": "empty: Violin plot"
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/4af343caea7c185eb973c1bb38ca0238d89d2774/crates/mun_runtime/Cargo.toml",
+      "quote": "mlua = { package =\"mlua\", version=\"0.2\", default-features = false, features=[\"vendored\", \"luajit\"]  }"
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/4af343caea7c185eb973c1bb38ca0238d89d2774/crates/mun_runtime/benches/benchmarks.rs",
+      "quote": "let f: mlua::Function = lua.globals().get(\"main\").unwrap();\n                let _: i64 = f.call(*i).unwrap();"
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/4af343caea7c185eb973c1bb38ca0238d89d2774/crates/mun_runtime/benches/resources/fibonacci.lua",
+      "quote": "a, b, i = 0,0,0"
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/4af343caea7c185eb973c1bb38ca0238d89d2774/crates/mun_runtime/benches/resources/fibonacci.lua",
+      "quote": "sum = a+b\n        a,b = b,sum"
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/4af343caea7c185eb973c1bb38ca0238d89d2774/crates/mun_runtime/benches/util/mod.rs",
+      "quote": "optimization_lvl: OptimizationLevel::Aggressive,"
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/b90dfbd13ce79d677d6908aa3cf52038390f29f8/README.md",
+      "quote": "LLVM is used for compilation and optimization, guaranteeing the best\n  possible performance. Hot reloading does introduce a slight runtime overhead,\n  but it can be disabled for production builds to ensure the best possible\n  runtime performance."
+    },
+    {
+      "url": "https://github.com/mun-lang/mun/blob/b90dfbd13ce79d677d6908aa3cf52038390f29f8/benches/benches/resources/fibonacci.lua",
+      "quote": "a, b, i = 0,0,0"
+    },
+    {
+      "url": "https://crates.io/api/v1/crates/mun_runtime",
+      "quote": "\"max_version\":\"0.4.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

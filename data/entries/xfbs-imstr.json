@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/xfbs/imstr",
+  "name": "imstr (ImString)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "String, with std's Arc<str> as the obvious shared alternative",
+  "verdict": "downgrade",
+  "verdict_reason": "In string-rosetta-rs's March 2026 run, cloning an ImString charted at a flat 10.9 ns at every length against 18 to 19 ns for String (24 ns at 500 bytes), so the cheap clone holds; but std's Arc<str> charted the same 10.9 ns, and creating an ImString from &str cost about 33 to 34 ns against 14 to 15 ns for String, since it allocates a String and then the Arc around it. Its one advantage over Arc<str>, zero-copy slicing, was not benchmarked, and the crate has had no release since April 2023.",
+  "evidence_tier": "D",
+  "tier_reason": "Independent criterion benchmark with public code, but the results are SVG charts with no hardware or toolchain stated; the figures here are read from the charts' plotted point coordinates.",
+  "claimed_speedup": "No numbers published in text. Chart readings, clone: about 10.9 ns at every length, the same as Arc<str>, vs 18 to 19 ns for String at 1 to 64 bytes and 24 ns at 500 bytes (derived from page data); create from &str: about 33 to 34 ns vs 14 to 15 ns for String at 1 to 64 bytes, 38 vs 19 ns at 500 bytes and 22 vs under 1 ns for an empty string (derived from page data); equality about 2.8 ns vs 1.9 ns (derived from page data). Size: 24 bytes, like String.",
+  "workload": "string-rosetta-rs criterion benchmarks, one thread: create from a &str (new), clone an existing value, and compare a value with itself (self_eq), for fixtures of 0, 1, 8, 15, 16, 22, 23, 24, 25, 64 and 500 bytes.",
+  "metric": "time (ns per operation, read from charts)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Not stated; criterion 0.8 with the repository's release profile; imstr 0.2.0",
+  "benchmark_date": "2026-03-09",
+  "benchmark_url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+  "repo_url": "https://github.com/xfbs/imstr",
+  "docs_url": "https://docs.rs/imstr",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std; storage generic over Arc<String> or Rc<String>",
+  "install": "cargo add imstr",
+  "maintenance_status": "stale (last commit January 2024; last release 0.2.0 in April 2023)",
+  "stars": null,
+  "last_commit": "2024-01-28",
+  "one_liner": "Arc<String> plus a range: clones charted 1.7-2.2x faster than String but no faster than std's Arc<str>, and creation about 2.3x slower.",
+  "how_it_is_fast": "An ImString is a shared pointer to a String plus a byte range into it, so cloning bumps a reference count and slicing narrows the range, neither copying bytes. Mutating a string that is not shared happens in place; a shared one is copied first.",
+  "use_it_when": [
+    "A parser cuts one large input into many owned substrings that must outlive the borrow of the input",
+    "You want an owned, cheaply cloned string with String's API and copy-on-write mutation, with Rc storage where atomics are not needed"
+  ],
+  "skip_it_when": [
+    "You only need cheap clones: std's Arc<str> or Rc<str> charted the same clone time and allocates once instead of twice",
+    "Strings are created far more often than cloned",
+    "You want a maintained dependency"
+  ],
+  "caveats": [
+    "Only chart data, read from plotted coordinates on log-scale axes, with no hardware or toolchain stated",
+    "The README lists the features that set it apart (zero-copy slices, generic storage) but publishes no numbers; the rosetta benchmark measures only create, clone, access and equality",
+    "The rosetta README's feature table still shows question marks for imstr"
+  ],
+  "tradeoffs": [
+    "Two allocations per new string (the String buffer and the shared pointer around it), and no small-string inline storage",
+    "A slice keeps the whole original buffer alive"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "`String`                                              | 24 bytes | **Y** | \\-       | N              | **Y**   | \\-     | Universal"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "O(1) clones are important when doing a lot of clones.  For one-off allocations, they are slower."
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[![`clone`](runs/2026-03-09/clone/report/lines.svg)]"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "Average time (ns)"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[`imstr`](https://crates.io/crates/imstr)             | 24 bytes | ?     | ?        | ?              | ?       | ?  | ?"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/benches/clone.rs",
+      "quote": "group.bench_with_input(BenchmarkId::new(\"Arc<str>\", len), &len, |b, _| {"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "ImString::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/new/report/lines.svg",
+      "quote": "ImString::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/da18eba7da94904bbd14ab9c86bd1d01294521ae/Cargo.lock",
+      "quote": "name = \"imstr\"\nversion = \"0.2.0\""
+    },
+    {
+      "url": "https://github.com/xfbs/imstr/blob/e9c1cf95efc403c84401e35db3a1dff8ee573a72/README.md",
+      "quote": "Internally, the crate uses a standard library string stored in a smart pointer, and a range into that `String`.  This allows for cheap zero-copy cloning and slicing of the string."
+    },
+    {
+      "url": "https://github.com/xfbs/imstr/blob/e9c1cf95efc403c84401e35db3a1dff8ee573a72/README.md",
+      "quote": "**Efficient Cloning**: The crate's architecture enables low-cost (zero-copy) clone and slice creation, making it ideal for parsing strings that are widely shared."
+    }
+  ],
+  "checked": "2026-12-08"
+}
