@@ -1,0 +1,140 @@
+{
+  "id": "https://github.com/oxc-project/oxc#minifier",
+  "name": "oxc_minifier (JavaScript minifier)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "SWC's minifier (swc_ecma_minifier), called through @swc/core 1.16.22 with compress and mangle on; terser 5.51.2 as the JavaScript-ecosystem default",
+  "verdict": "confirm",
+  "verdict_reason": "In privatenumber's independent minification benchmark (November 2026), oxc-minify 0.159.0 was faster than @swc/core on all 12 artifacts, 3.4x to 4.7x (derived from page data), with minzipped output within about 1.7% of swc's either way. oxc was also the fastest of all minifiers on the five smallest artifacts; on larger ones cminify, bun or @tdewolff/minify were faster, but with larger output.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent of both oxc and swc: a third-party benchmark that runs every minifier in CI on GitHub Actions ubuntu-latest with public code and pinned versions; the runner's CPU is not stated.",
+  "claimed_speedup": "Minification time (average of 5 runs), oxc-minify vs @swc/core: react 3 ms vs 11 ms, moment 7 ms vs 30 ms, jquery 11 ms vs 46 ms, vue 14 ms vs 60 ms, lodash 11 ms vs 52 ms, d3 38 ms vs 158 ms, terser 35 ms vs 138 ms, three 63 ms vs 224 ms, victory 74 ms vs 324 ms, echarts 141 ms vs 643 ms, antd 197 ms vs 756 ms, typescript 459 ms vs 1,543 ms; 3.4x to 4.7x faster (derived from page data). Minzipped size: 8.29 KB vs 8.19 KB on react, 121.88 KB vs 123.28 KB on terser, 846.30 KB vs 859.03 KB on typescript. terser took 252 ms on react and 5,999 ms on echarts",
+  "workload": "Minifying 12 published npm bundles from react 17 (72 KB) to typescript 4.9.5 (10.95 MB) with default compress and mangle, sourcemaps and comments off; each minifier in its own Node.js process, output validated by running the artifact's test before and after.",
+  "metric": "time (mean of 5 runs); minified and minzipped size",
+  "hardware": "GitHub Actions ubuntu-latest runner (CPU not stated)",
+  "os": "Linux (ubuntu-latest)",
+  "toolchain": "Node.js v26.13.0; oxc-minify 0.159.0 and @swc/core 1.16.22 prebuilt npm binaries",
+  "benchmark_date": "2026-11-20",
+  "benchmark_url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+  "repo_url": "https://github.com/oxc-project/oxc",
+  "docs_url": "https://docs.rs/oxc_minifier",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; also published to npm as oxc-minify and used by default in Rolldown",
+  "install": "cargo add oxc --features minifier,codegen",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Oxc's JavaScript minifier; an independent benchmark ran it 3.4x-4.7x faster than swc's minifier on 12 real bundles with output within about 1.7% of swc's size.",
+  "how_it_is_fast": "The minifier runs on the same arena-allocated AST the Oxc parser produces and reuses the scope tree from Oxc's semantic pass for name mangling, so no separate analysis structures are built; compression is a set of peephole and dead-code passes over that AST, and the result is printed by oxc_codegen. Comparatively little of this is documented as a performance design, so the benchmark is the evidence rather than a known mechanism.",
+  "use_it_when": [
+    "Production builds of large JavaScript bundles where minification time dominates, particularly with Rolldown, which uses it by default",
+    "You want swc-class output size at a fraction of the time"
+  ],
+  "skip_it_when": [
+    "Every last byte matters: swc, terser or uglify-js produced slightly smaller minzipped output on several artifacts (react, moment, jquery, vue, three)",
+    "Your code breaks the assumptions Oxc's minifier documents for its optimisations; check the Assumptions page on oxc.rs before switching"
+  ],
+  "caveats": [
+    "Measured through the npm packages in Node.js, so NAPI call and string-copy overhead is included for both; the Rust crates were not timed directly",
+    "The harness calls oxc-minify's minifySync but @swc/core's async minify, which runs on a worker thread and may add some overhead to swc's times",
+    "One shared CI runner with unstated CPU; times are means of 5 runs, so the 3 ms and 7 ms results for small files have coarse resolution",
+    "Faster native minifiers exist for large files: cminify, bun and @tdewolff/minify beat oxc on time for the larger artifacts, with larger output"
+  ],
+  "tradeoffs": [
+    "The minifier makes assumptions about the input (documented on oxc.rs) to enable more optimisations; code that violates them can change behaviour",
+    "oxc crates are at 0.x with frequent breaking API changes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| [oxc-minify](https://github.com/oxc-project/oxc) | [0.159.0](https://www.npmjs.com/package/oxc-minify/v/0.159.0) | 2026-11-16 |\n| [@swc/core](https://github.com/swc-project/swc) | [1.16.22](https://www.npmjs.com/package/@swc/core/v/1.16.22) | 2026-11-05 |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "on Nov 20, 2026"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "- Each minifier is executed in its own process with a 10s timeout for the whole run, including validation\n- Artifact integrity is verified by a test before and after minification\n- Each minifier is minimally configured (sourcemaps & comments disabled), comparing out-of-the-box experience"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "How long minification took (average of 5 runs)."
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-68% </sup>`22.82 KB` | <sup>-58% </sup>`8.19 KB` | <sup>*4.4x* </sup>`11 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-68% </sup>`23.07 KB` | <sup>-57% </sup>`8.29 KB` | __<sup>🏆 </sup>`3 ms`__ |\n| 3. [terser](packages/minifiers/minifiers/terser.ts) | <sup>-68% </sup>`23.05 KB` | <sup>-57% </sup>`8.26 KB` | <sup>*99x* </sup>`252 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-66% </sup>`58.36 KB` | <sup>-48% </sup>`18.74 KB` | <sup>*4.3x* </sup>`30 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-66% </sup>`58.70 KB` | <sup>-48% </sup>`18.80 KB` | __<sup>🏆 </sup>`7 ms`__ |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-69% </sup>`89.16 KB` | __<sup>🏆-63% </sup>`30.86 KB`__ | <sup>*4.2x* </sup>`46 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-69% </sup>`89.11 KB` | <sup>-63% </sup>`30.89 KB` | __<sup>🏆 </sup>`11 ms`__ |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-66% </sup>`115.53 KB` | __<sup>🏆-52% </sup>`42.72 KB`__ | <sup>*4.2x* </sup>`60 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-66% </sup>`116.83 KB` | <sup>-52% </sup>`43.19 KB` | __<sup>🏆 </sup>`14 ms`__ |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-87% </sup>`69.88 KB` | <sup>-74% </sup>`25.21 KB` | __<sup>🏆 </sup>`11 ms`__ |\n| 2. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-87% </sup>`69.83 KB` | <sup>-74% </sup>`25.26 KB` | <sup>*4.6x* </sup>`52 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-52% </sup>`265.02 KB` | <sup>-33% </sup>`87.39 KB` | <sup>*6.2x* </sup>`158 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-52% </sup>`266.22 KB` | <sup>-32% </sup>`88.75 KB` | <sup>*1.5x* </sup>`38 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | __<sup>🏆-57% </sup>`438.88 KB`__ | __<sup>🏆-37% </sup>`121.88 KB`__ | <sup>*1.3x* </sup>`35 ms` |\n| 2. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-55% </sup>`455.42 KB` | <sup>-36% </sup>`123.28 KB` | <sup>*5.3x* </sup>`138 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-48% </sup>`642.66 KB` | __<sup>🏆-36% </sup>`158.70 KB`__ | <sup>*7.1x* </sup>`224 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-49% </sup>`641.73 KB` | <sup>-36% </sup>`159.37 KB` | <sup>*2.0x* </sup>`63 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-67% </sup>`705.89 KB` | <sup>-49% </sup>`157.70 KB` | <sup>*7.3x* </sup>`324 ms` |\n| 2. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-67% </sup>`710.05 KB` | <sup>-48% </sup>`160.35 KB` | <sup>*1.7x* </sup>`74 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-69% </sup>`1.00 MB` | <sup>-53% </sup>`322.69 KB` | <sup>*2.2x* </sup>`141 ms` |\n| 2. [@swc/core](packages/minifiers/minifiers/swc.ts) | __<sup>🏆-69% </sup>`993.61 KB`__ | __<sup>🏆-53% </sup>`321.03 KB`__ | <sup>*9.9x* </sup>`643 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 8. [terser](packages/minifiers/minifiers/terser.ts) | <sup>-69% </sup>`998.45 KB` | <sup>-53% </sup>`321.56 KB` | <sup>*92x* </sup>`5,999 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | __<sup>🏆-68% </sup>`2.12 MB`__ | __<sup>🏆-45% </sup>`450.94 KB`__ | <sup>*2.5x* </sup>`197 ms` |\n| 2. [@swc/core](packages/minifiers/minifiers/swc.ts) | <sup>-68% </sup>`2.15 MB` | <sup>-45% </sup>`452.47 KB` | <sup>*9.6x* </sup>`756 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 1. [oxc-minify](packages/minifiers/minifiers/oxc-minify.ts) | <sup>-70% </sup>`3.32 MB` | __<sup>🏆-55% </sup>`846.30 KB`__ | <sup>*3.8x* </sup>`459 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/README.md",
+      "quote": "| 3. [@swc/core](packages/minifiers/minifiers/swc.ts) | __<sup>🏆-70% </sup>`3.31 MB`__ | <sup>-54% </sup>`859.03 KB` | <sup>*13x* </sup>`1,543 ms` |"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/packages/minifiers/minifiers/oxc-minify.ts",
+      "quote": "// async version spawns a thread, which can be slower\n\t\t\tconst minified = minifySync(filePath, code);"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/packages/minifiers/minifiers/swc.ts",
+      "quote": "const minified = await minify(code, {\n\t\t\t\tcompress: true,\n\t\t\t\tmangle: true,\n\t\t\t\tsourceMap: false,\n\t\t\t});"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/.github/workflows/benchmark.yml",
+      "quote": "runs-on: ubuntu-latest"
+    },
+    {
+      "url": "https://github.com/privatenumber/minification-benchmarks/blob/141209bf2ccc8a146265f8b7e4b2f2104b063e6b/.nvmrc",
+      "quote": "v26.13.0"
+    }
+  ],
+  "checked": "2026-12-08"
+}

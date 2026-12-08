@@ -1,0 +1,123 @@
+{
+  "id": "https://github.com/joshuaclayton/jaro_winkler",
+  "name": "jaro_winkler",
+  "domain": "text-processing",
+  "category": "string-similarity",
+  "baseline": "strsim 0.10.0 jaro_winkler on &str (char-based)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's table has it 2.3x to 5.7x faster than strsim's jaro_winkler, but it was measured in November 2022 against strsim 0.10, and the two functions do not compute the same thing: jaro_winkler works on UTF-8 bytes while strsim works on chars, and it always applies the Winkler prefix boost, which strsim 0.11 now applies only above a Jaro similarity of 0.7. The table was not rerun after the crate's 2026 bit-parallel rewrite or against strsim 0.11, so the figures describe neither current version.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark with the code in the repository and the machine named (M1 Mac), but no rustc version, and the inputs are five fixed string literals.",
+  "claimed_speedup": "jaro_winkler vs strsim 0.10.0, per call: 40 vs 90 ns (9 and 10 characters, 2.3x), 19 vs 47 ns (4 and 5, 2.5x), 21 vs 106 ns (4 and 25, 5.0x), 498 vs 2815 ns (223 and 29, 5.7x), 10147 vs 25195 ns (223 and 188, 2.5x) (ratios derived from page data)",
+  "workload": "Jaro-Winkler similarity of five fixed ASCII string pairs, from 4 to 223 characters, one call per iteration.",
+  "metric": "time per call (criterion)",
+  "hardware": "Apple M1 (2021 Mac)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-11-23",
+  "benchmark_url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/README.md",
+  "repo_url": "https://github.com/joshuaclayton/jaro_winkler",
+  "docs_url": "https://docs.rs/jaro_winkler",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no SIMD",
+  "install": "cargo add jaro_winkler",
+  "maintenance_status": "active (0.2.1, March 2026)",
+  "stars": null,
+  "last_commit": "2026-03-30",
+  "one_liner": "Byte-based Jaro-Winkler that measured 2.3x to 5.7x faster than strsim 0.10 in 2022; it returns different scores from strsim 0.11 and the table predates both crates' rewrites.",
+  "how_it_is_fast": "It compares raw UTF-8 bytes rather than decoding chars, tracks matched positions in a u128 bitmask (no heap allocation) when the longer string is at most 128 bytes, and since 0.2 uses bit-parallel matching over 64-bit words with per-byte position masks for longer strings. strsim decodes both strings to chars (twice, to count lengths and to compare) and keeps matched flags in a heap-allocated Vec<bool>.",
+  "use_it_when": [
+    "You score many short ASCII strings (names, identifiers) with Jaro-Winkler and do not need scores identical to strsim's"
+  ],
+  "skip_it_when": [
+    "Your strings contain non-ASCII text: it measures bytes, so a multi-byte character counts as several characters",
+    "You need strsim 0.11's semantics (boost only above 0.7 Jaro similarity) or f64 results; it returns f32 since 0.2.1",
+    "You already use rapidfuzz, which also has a bit-parallel Jaro-Winkler"
+  ],
+  "caveats": [
+    "Measured in November 2022 on an M1 Mac against strsim 0.10.0; the README still shows those numbers after the 2026 bit-parallel rewrite, and the benchmark now pins strsim 0.11, whose Jaro and Jaro-Winkler changed (transposition fix, 0.7 boost threshold)",
+    "Not a like-for-like function: byte-based versus strsim's char-based comparison, and a different boost rule from strsim 0.11, so scores can differ",
+    "Five hand-picked string pairs only; no random or real-world corpus"
+  ],
+  "tradeoffs": [
+    "Only Jaro-Winkler; no plain Jaro, Levenshtein or other metrics",
+    "Small single-author crate with little use compared with strsim"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/README.md",
+      "quote": "A fast implementation of [Jaro-Winkler distance] comparing two\n`&str` values."
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/README.md",
+      "quote": "On my 2021 M1 Mac, benchmark results compared against [strsim] and [eddie]:"
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/README.md",
+      "quote": "| character lengths | jaro_winkler | strsim  | eddie   |"
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/README.md",
+      "quote": "| 9, 10             | 40ns         | 90ns    | 102ns   |\n| 4, 5              | 19ns         | 47ns    | 82ns    |\n| 4, 25             | 21ns         | 106ns   | 97ns    |\n| 223, 29           | 498ns        | 2815ns  | 1168ns  |\n| 223, 188          | 10147ns      | 25195ns | 12080ns |"
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/README.md",
+      "quote": "jaro_winkler = \"0.1.0\""
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/486f4370c279877b3293691b20aa59626f7d7529/Cargo.toml",
+      "quote": "strsim = \"0.10.0\""
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/Cargo.toml",
+      "quote": "version = \"0.2.1\""
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/Cargo.toml",
+      "quote": "strsim = \"0.11\""
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/Cargo.toml",
+      "quote": "license = \"MIT\""
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/src/lib.rs",
+      "quote": "pub fn jaro_winkler(left_: &str, right_: &str) -> f32 {"
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/src/lib.rs",
+      "quote": "let left_as_bytes = left.as_bytes();"
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/src/lib.rs",
+      "quote": "jaro + prefix_length * 0.1 * (1.0 - jaro)"
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/src/lib.rs",
+      "quote": "/// Bit-parallel Jaro-Winkler for strings where s1_len > 128."
+    },
+    {
+      "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/benches/bench.rs",
+      "quote": "b.iter(|| strsim::jaro_winkler(black_box($val.0), black_box($val.1)))"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/CHANGELOG.md",
+      "quote": "- only boost similarity in Jaro-Winkler once the Jaro similarity exceeds 0.7"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/CHANGELOG.md",
+      "quote": "- Fix transposition counting in Jaro and Jaro-Winkler."
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/src/lib.rs",
+      "quote": "pub fn jaro_winkler(a: &str, b: &str) -> f64 {\n    generic_jaro_winkler(&StringWrapper(a), &StringWrapper(b))\n}"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/src/lib.rs",
+      "quote": "type Item = char;"
+    }
+  ],
+  "checked": "2026-12-08"
+}
