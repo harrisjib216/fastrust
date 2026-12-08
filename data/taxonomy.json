@@ -25,6 +25,7 @@
     {"slug": "async-runtimes", "title": "Async runtimes", "default": "Tokio's multi-threaded runtime"},
     {"slug": "parallelism", "title": "Data parallelism", "default": "std::thread with hand-split work"},
     {"slug": "lazy-and-once", "title": "Lazy statics and one-time init", "default": "lazy_static"},
+    {"slug": "embedded-scripting", "title": "Embedded scripting", "default": "mlua with Lua 5.4/5.5 (rlua is now a deprecated wrapper around mlua)"},
     {"slug": "async-utilities", "title": "Async combinators", "default": "The futures crate (FuturesUnordered, join_all, buffer_unordered)"},
     {"slug": "clocks-and-timers", "title": "Clocks and timers", "default": "std::time::Instant::now (clock_gettime(CLOCK_MONOTONIC) through the vDSO on Linux)"},
     {"slug": "allocators", "title": "Memory allocators", "default": "The system allocator (glibc malloc, musl malloc, or the macOS allocator)"}]},
