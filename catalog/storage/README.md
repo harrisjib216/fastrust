@@ -36,6 +36,17 @@
 | [**qp (Quick Pool, lock-free async resource pool)**](connection-pools/astro36-qp.md) | Lock-free async resource pool; 8-11% faster than bb8 at 64 tasks in its author's charts, slower than bb8 at 16 and 256 tasks; unmaintained since 2022. | D | 🟡 Holds up in part |
 | [**deadpool (async object and connection pool)**](connection-pools/deadpool-rs-deadpool.md) | Executor-agnostic async object pool; its 'is fast' claim has no numbers, and the one published comparison has it 2.2-3.9x slower than bb8 at checkout. | D | ❌ Doesn't hold up |
 
+## [Redis, Cassandra and message-queue clients](datastore-clients/README.md)
+
+**The default:** redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](datastore-clients/gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
+| [**kafkit-client (pure-Rust Kafka 4.x client)**](datastore-clients/crates-io-crates-kafkit-client.md) | Young pure-Rust client for Kafka 4.x; its README reports 10x rdkafka's produce rate and 3.7x its consume rate in one local run that cannot be reproduced. | C | 🟡 Holds up in part |
+| [**scylla (ScyllaDB Rust Driver, async CQL driver)**](datastore-clients/scylladb-scylla-rust-driver.md) | Pure-Rust shard-aware CQL driver for ScyllaDB and Cassandra; about 3x faster than gocql in a 2021 run, level with the DataStax C++ driver in charts. | C | 🟡 Holds up in part |
+| [**fred (async Redis and Valkey client)**](datastore-clients/aembke-fred-rs.md) | Async Redis/Valkey client with automatic pipelining; its own benchmark had it level with redis-rs unpipelined, and its 10x lead came against a pooled, non-sharing redis-rs. | C | ❌ Doesn't hold up |
+
 ## [In-memory caches](caches/README.md)
 
 **The default:** A HashMap with hand-written eviction, or the lru crate.

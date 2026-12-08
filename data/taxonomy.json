@@ -53,6 +53,7 @@
     {"slug": "embedded-databases", "title": "Embedded databases", "default": "SQLite through rusqlite, and RocksDB bindings"},
     {"slug": "sql-drivers", "title": "SQL drivers and ORMs", "default": "sqlx and Diesel"},
     {"slug": "connection-pools", "title": "Connection pools", "default": "bb8 (async) or r2d2 (sync)"},
+    {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},
     {"slug": "caches", "title": "In-memory caches", "default": "A HashMap with hand-written eviction, or the lru crate"},
     {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"}]},
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
@@ -62,13 +63,15 @@
     {"slug": "tls", "title": "TLS", "default": "native-tls (OpenSSL on Linux, Secure Transport/SChannel elsewhere)"},
     {"slug": "logging-and-tracing", "title": "Logging and tracing", "default": "tracing with tracing-subscriber, or log with env_logger"},
     {"slug": "websockets", "title": "WebSockets", "default": "tokio-tungstenite"},
-    {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"}]},
+    {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"},
+    {"slug": "proxies", "title": "Proxies, load balancers and web servers", "default": "NGINX or HAProxy (Envoy for service-mesh sidecars)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "big-numbers", "title": "Big integers and decimals", "default": "num-bigint and rust_decimal"},
     {"slug": "audio", "title": "Audio", "default": "FFmpeg (libavcodec) through bindings, or the platform's decoders"},
+    {"slug": "video", "title": "Video codecs", "default": "dav1d/libaom (C) through bindings, or FFmpeg"},
     {"slug": "spatial-indexes", "title": "Spatial indexes", "default": "The kdtree crate or rstar"},
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
