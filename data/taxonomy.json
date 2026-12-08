@@ -33,7 +33,8 @@
     {"slug": "random-numbers", "title": "Random numbers", "default": "rand's thread_rng and StdRng"}]},
   {"slug": "compression", "title": "Compression", "categories": [
     {"slug": "deflate-and-gzip", "title": "Deflate, zlib and gzip", "default": "flate2 with its default miniz_oxide backend"},
-    {"slug": "other-codecs", "title": "Zstandard, LZ4, Snappy and Brotli", "default": "flate2, or the C library bindings"}]},
+    {"slug": "other-codecs", "title": "Zstandard, LZ4, Snappy and Brotli", "default": "flate2, or the C library bindings"},
+    {"slug": "archives", "title": "Archives (zip, tar)", "default": "The zip crate (zip2) and tar"}]},
   {"slug": "storage", "title": "Storage", "categories": [
     {"slug": "embedded-databases", "title": "Embedded databases", "default": "SQLite through rusqlite, and RocksDB bindings"},
     {"slug": "sql-drivers", "title": "SQL drivers and ORMs", "default": "sqlx and Diesel"},

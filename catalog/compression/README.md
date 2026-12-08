@@ -27,3 +27,11 @@
 | [**lzma-rs (pure-Rust LZMA/xz decoder)**](other-codecs/gendx-lzma-rs.md) | Pure-Rust LZMA, LZMA2 and .xz decoder written for clarity; decompresses 3.5x to 4.1x slower than C liblzma through xz2. | A | ❌ Doesn't hold up |
 | [**brotli (rust-brotli, pure-Rust Brotli)**](other-codecs/dropbox-rust-brotli.md) | Pure-Rust Brotli encoder and decoder ported from Google's C library; measured slower than C, from 72% of its decode speed (2016) to about 3x its time (2026 chart). | C | ❌ Doesn't hold up |
 | [**ruzstd (pure-Rust zstd)**](other-codecs/killingspark-zstd-rs.md) | Pure-Rust zstd decoder and partial encoder; 1.4x to 3.5x slower than the C library behind the zstd crate. | C | ❌ Doesn't hold up |
+
+## [Archives (zip, tar)](archives/README.md)
+
+**The default:** The zip crate (zip2) and tar.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rawzip (zip archive reader and writer)**](archives/nickbabcock-rawzip.md) | Zero-dependency zip archive reader and writer; 9x faster than the zip crate at reading 100,000 tiny entries and 5.3x at writing, in its author's benchmark. | C | 🟡 Holds up in part |

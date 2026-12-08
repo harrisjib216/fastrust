@@ -27,6 +27,15 @@
 | [**Diesel (sync ORM and query builder)**](sql-drivers/diesel-rs-diesel.md) | Rust ORM with compile-time checked queries; loads 10,000-row results 1.2x to 1.4x faster than sqlx, ties it on single rows. | A | 🟡 Holds up in part |
 | [**tokio-postgres (async PostgreSQL driver)**](sql-drivers/rust-postgres-rust-postgres.md) | Async PostgreSQL driver; 1.5x to 1.9x faster than sqlx on 10,000-row results, slower on one-row queries in the same suite. | A | 🟡 Holds up in part |
 
+## [Connection pools](connection-pools/README.md)
+
+**The default:** bb8 (async) or r2d2 (sync).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**qp (Quick Pool, lock-free async resource pool)**](connection-pools/astro36-qp.md) | Lock-free async resource pool; 8-11% faster than bb8 at 64 tasks in its author's charts, slower than bb8 at 16 and 256 tasks; unmaintained since 2022. | D | 🟡 Holds up in part |
+| [**deadpool (async object and connection pool)**](connection-pools/deadpool-rs-deadpool.md) | Executor-agnostic async object pool; its 'is fast' claim has no numbers, and the one published comparison has it 2.2-3.9x slower than bb8 at checkout. | D | ❌ Doesn't hold up |
+
 ## [In-memory caches](caches/README.md)
 
 **The default:** A HashMap with hand-written eviction, or the lru crate.
