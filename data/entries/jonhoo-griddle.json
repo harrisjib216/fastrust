@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/jonhoo/griddle",
+  "name": "griddle (HashMap with incremental resizing)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "hashbrown::HashMap 0.8 with its default hasher (the SwissTable behind std's HashMap), resizing all at once",
+  "verdict": "downgrade",
+  "verdict_reason": "The claim is about the worst single insert while a map grows, not throughput, and on that it holds: the slowest of 4.2 million inserts took 1.8 ms against hashbrown's 38 ms. But the only numbers are one 2020 run on an unnamed machine, and the mean insert was 34% slower. Even griddle's worst insert was still about 15,000 times its mean, so it does not make every insert cost about the same.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark program is public, but the README gives no CPU, OS or rustc version, and each figure is one run.",
+  "claimed_speedup": "Worst single insert while growing to 1 << 22 u32 keys: hashbrown::HashMap max: 38.335088ms, mean: 94ns; griddle::HashMap max: 1.846561ms, mean: 126ns. The worst insert is about 21x shorter and the average insert about 34% slower (derived from page data). An earlier run of the same program: max 25.481194ms vs 1.700794ms.",
+  "workload": "One loop inserting the keys 0 to 4,194,304 (1 << 22) as u32 key and value into an empty map with no reserved capacity, timing each insert with Instant; reports the longest and the mean insert time. Inserts only: no lookups or removals.",
+  "metric": "worst-case and mean latency of a single insert",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench (release); rustc not stated; hashbrown 0.8 patched from the author's fork",
+  "benchmark_date": "2020-07-04",
+  "benchmark_url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+  "repo_url": "https://github.com/jonhoo/griddle",
+  "docs_url": "https://docs.rs/griddle",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets; no_std with alloc",
+  "install": "cargo add griddle",
+  "maintenance_status": "stale (0.6.0, October 2024; README badge says experimental)",
+  "stars": null,
+  "last_commit": "2024-12-31",
+  "one_liner": "hashbrown-based HashMap that moves entries to the new table a few per insert: the worst insert fell 21x (38 ms to 1.8 ms), but the mean insert ran 34% slower.",
+  "how_it_is_fast": "It is not faster on average; it is smoother. When hashbrown's table fills, it allocates a table twice the size and moves every entry in the same insert call, so that one insert grows with the map, to tens of milliseconds at millions of entries. griddle allocates the new table but leaves the entries in the old one, and each later insert moves another 8 of them across. Until the move is done, lookups and removals check both tables, and the old table's memory is not yet freed.",
+  "use_it_when": [
+    "A map grows without bound in a latency-sensitive service, and a single multi-millisecond stall on insert is unacceptable",
+    "You cannot size the map up front with with_capacity or reserve"
+  ],
+  "skip_it_when": [
+    "Throughput or mean latency matters more than the worst insert: inserts averaged 34% slower than hashbrown",
+    "You know the final size: HashMap::with_capacity avoids the resizes altogether",
+    "Reads dominate right after growth: lookups of old or missing keys check two tables until the move finishes",
+    "You need a current hashbrown: griddle depends on hashbrown 0.14's raw API, which was removed in 0.15"
+  ],
+  "caveats": [
+    "One run from July 2020 against hashbrown 0.8, with no hardware, OS or rustc version stated; the README calls it a silly, but illustrative benchmark",
+    "The benchmark prints one line per insert to stdout, outside the timed region but inside the loop, which disturbs caches between inserts for both maps",
+    "Each figure is a single maximum over 4.2 million inserts, so one preemption or page fault can set it; the remaining 1.8 ms griddle spike is not explained beyond a 'small linear component'",
+    "The earlier run (2^21 inserts) had both means near 1.35 µs because the timer then also covered the print, so only its maxima are comparable",
+    "No independent run was found"
+  ],
+  "tradeoffs": [
+    "The old table stays allocated alongside the new one until the last of its entries has moved, instead of being freed inside the resizing insert",
+    "Reads and removals of old or missing keys are slower until the move finishes",
+    "The map is slightly larger on the stack, and an incremental resize does more total work than an all-at-once one",
+    "Pinned to hashbrown 0.14 (a second copy for most projects); uses unsafe code via hashbrown's raw table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "hashbrown::HashMap max: 38.335088ms, mean: 94ns"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "griddle::HashMap max: 1.846561ms, mean: 126ns"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "There is a silly, but illustrative benchmark in `benches/vroom.rs`. It just runs lots of inserts back-to-back, and measures how long each one takes."
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "Resizes happen less frequently as the map grows, but they also take longer _when_ they occur. With griddle, those spikes are mostly gone. There is a small linear component left"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "Inserts all take approximately the same time."
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "Reads and removals of **old** or **missing** keys are slower for a while after a resize."
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/README.md",
+      "quote": "Griddle is stuck on 0.14 for now."
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/benches/vroom.rs",
+      "quote": "const N: u32 = 1 << 22;"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/benches/vroom.rs",
+      "quote": "println!(\"{} hashbrown {} ms\", i, took.as_secs_f64() * 1000.0);"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0c3b3b2afe72c540126efd89f3da8976fcbc55d4/src/raw/mod.rs",
+      "quote": "const R: usize = 8;"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/617bd74369a5fdf82e3cb9c51966ff557b29246d/README.md",
+      "quote": "hashbrown::HashMap max: 25.481194ms, mean: 1.349µs griddle::HashMap max: 1.700794ms, mean: 1.362µs"
+    },
+    {
+      "url": "https://github.com/jonhoo/griddle/blob/0a3ef1cea071289ccbee15f90dc8a72ddd6e8949/Cargo.toml",
+      "quote": "hashbrown = { version = \"0.8\", default-features = false, features = [\"raw\"] }"
+    }
+  ],
+  "checked": "2026-12-08"
+}
