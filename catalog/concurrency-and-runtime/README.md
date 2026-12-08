@@ -58,6 +58,15 @@
 |---|---|:-:|---|
 | [**once_cell (sync::Lazy)**](lazy-and-once/matklad-once-cell.md) | Lazy statics without a macro, now mostly in std as OnceLock and LazyLock; access speed matches lazy_static, so pick it for API, not speed. | B | ❌ Doesn't hold up |
 
+## [Clocks and timers](clocks-and-timers/README.md)
+
+**The default:** std::time::Instant::now (clock_gettime(CLOCK_MONOTONIC) through the vDSO on Linux).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**minstant (TSC-based Instant)**](clocks-and-timers/tikv-minstant.md) | Drop-in std::time::Instant that reads the TSC directly on Linux x86; 2.6x faster than std's Instant::now in a 2022 run, and no faster on other platforms. | C | ✅ Holds up |
+| [**quanta (TSC-based clock)**](clocks-and-timers/metrics-rs-quanta.md) | TSC-based clock with mockable time and a cached 'recent' time under 2 ns; its 100x lead over Instant::now was measured where the OS clock was unusually slow. | C | 🟡 Holds up in part |
+
 ## [Memory allocators](allocators/README.md)
 
 **The default:** The system allocator (glibc malloc, musl malloc, or the macOS allocator).

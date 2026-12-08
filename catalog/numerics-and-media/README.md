@@ -10,7 +10,9 @@
 |---|---|:-:|---|
 | [**glam (SIMD 3D math types)**](linear-algebra/bitshifter-glam-rs.md) | 3D math library with SIMD-backed Vec4/Mat4/Quat; 2-12x faster than nalgebra on matrix and transform ops, slower on some vector ops. | A | 🟡 Holds up in part |
 | [**ultraviolet (scalar and SoA "wide" graphics math)**](linear-algebra/fu5ha-ultraviolet.md) | Non-generic graphics math with scalar and SoA "wide" types; 1.5-17x faster than nalgebra on matrix inverse and determinant, about even elsewhere. | A | 🟡 Holds up in part |
+| [**vek (generic 2D-4D game math)**](linear-algebra/yoanlcq-vek.md) | Generic 2D-4D math for game engines; 1.2-4x faster than nalgebra on 4x4 determinant, inverse, multiply and transforms in mathbench, even elsewhere. | A | 🟡 Holds up in part |
 | [**faer (dense linear algebra)**](linear-algebra/sarah-quinones-faer-rs.md) | Pure-Rust dense linear algebra; 5-13x faster than nalgebra on large decompositions, about even on matmul and slower on tiny matrices. | C | 🟡 Holds up in part |
+| [**cgmath (computer graphics math)**](linear-algebra/rustgd-cgmath.md) | Graphics math library with 2D-4D types; 17x faster than nalgebra on 4x4 determinant but 1.8-3.2x slower on 3x3 and transform ops in mathbench. | A | ❌ Doesn't hold up |
 
 ## [SIMD](simd/README.md)
 
@@ -34,7 +36,9 @@
 | [**mozjpeg (MozJPEG/libjpeg-turbo bindings, decoding)**](images/imageoptim-mozjpeg-rust.md) | Rust bindings to MozJPEG's libjpeg-turbo decoder; 1.1-1.3x faster than the image crate's zune-jpeg on baseline JPEGs, about even on progressive ones. | B | 🟡 Holds up in part |
 | [**webp (libwebp bindings, decoding)**](images/jaredforth-webp.md) | Rust bindings to Google's libwebp; decodes lossy WebP faster than the image crate's pure-Rust decoder, by up to 1.4x or by 2.5-3x depending on who measured. | B | 🟡 Holds up in part |
 | [**zune-png (PNG decoder)**](images/etemesi254-zune-image-zune-png.md) | Pure-Rust PNG/APNG decoder; faster than the png crate on 8-bit interlaced images, but png 0.18 is faster on average across a 2,848-image corpus. | B | 🟡 Holds up in part |
+| [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
+| [**rav1e (AV1 encoder, used for AVIF through ravif and the image crate)**](images/xiph-rav1e.md) | Rust AV1 encoder billed as "the fastest"; a third-party AVIF test found it about 2.5x slower than libaom and 5x slower than SVT-AV1 at matched quality. | B | ❌ Doesn't hold up |
 | [**spng (Rust bindings to libspng)**](images/aloucks-spng-rs.md) | Rust bindings to the C libspng decoder; its 3-5x lead over the png crate is from png 0.17, and png 0.18 now decodes faster than spng. | B | ❌ Doesn't hold up |
 | [**zune-jpeg (JPEG decoder)**](images/etemesi254-zune-image-zune-jpeg.md) | Pure-Rust JPEG decoder, 1.5-2x faster than jpeg-decoder per its author; it is now the image crate's default JPEG decoder. | C | ❌ Doesn't hold up |
 

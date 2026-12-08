@@ -27,6 +27,7 @@
 | [**crc32fast (SIMD CRC-32/IEEE)**](checksums-and-fast-hashes/srijs-rust-crc32fast.md) | CRC-32/IEEE with runtime-selected PCLMULQDQ or ARMv8 CRC instructions; 7.3 GB/s in its own table, far ahead of table-driven CRC. | C | 🟡 Holds up in part |
 | [**highway (HighwayHash)**](checksums-and-fast-hashes/nickbabcock-highway-rs.md) | Keyed HighwayHash with AVX2, SSE4.1 and NEON: 19.5 GB/s on 64 KiB, 3.1x std's SipHash, but 3.9x slower than SipHash on 1-byte inputs. | C | 🟡 Holds up in part |
 | [**twox-hash (xxHash64, XXH3)**](checksums-and-fast-hashes/shepmaster-twox-hash.md) | Pure-Rust xxHash (XXH32, XXH64, XXH3) that matches the C library; its only published win over a std hasher is a 2017 table against SipHash-2-4. | C | 🟡 Holds up in part |
+| [**seahash (SeaHash)**](checksums-and-fast-hashes/gitlab-redox-os-org-redox-os-seahash.md) | Portable 64-bit hash claimed at 13x SipHash and ahead of xxHash; measured in 2026 at 1.4x std's SipHash on long inputs, slower on short strings, and far behind XXH3. | A | ❌ Doesn't hold up |
 
 ## [Random numbers](random-numbers/README.md)
 

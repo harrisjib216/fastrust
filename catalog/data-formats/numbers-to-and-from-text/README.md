@@ -11,5 +11,6 @@
 | [**zmij (Żmij float-to-string)**](dtolnay-zmij.md) | Rust port of Victor Zverovich's Żmij float printer: 8x-11x faster than std's float Display and about 4x faster than ryu. | A | ✅ Holds up |
 | [**atoi_simd (integer parsing)**](rodmitry-atoi-simd.md) | SIMD &[u8]-to-integer parser, 1.7x-4.3x faster than str::parse::<u64>() when built with SSE4.1/AVX2 target features. | A | 🟡 Holds up in part |
 | [**lexical-core (number parsing and formatting)**](alexhuszagh-rust-lexical.md) | Configurable number parsing and formatting; 2.8x faster than std at printing floats, but no longer the fastest and only 1.1x-1.5x ahead at parsing. | A | 🟡 Holds up in part |
+| [**ufmt (μfmt, small core::fmt alternative)**](japaric-ufmt.md) | Panic-free, dyn-free replacement for core::fmt's write! and Debug; about 5.9x less flash for integer formatting, with speed gains mostly on constant arguments. | B | 🟡 Holds up in part |
 | [**itoa (integer-to-string)**](dtolnay-itoa.md) | Integer-to-decimal formatting without core::fmt::Formatter; std 1.98's NumBuffer::format_into now offers the same path built in. | D | 🟡 Holds up in part |
 | [**fast-float (Eisel-Lemire float parsing)**](aldanor-fast-float-rust.md) | Port of Lemire's fast_float that beat std's float parsing 2-8x on Rust 1.49; std absorbed the algorithm in 1.55 and the gap is now 1.0x-1.3x. | A | ❌ Doesn't hold up |
