@@ -16,13 +16,15 @@
     {"slug": "small-vectors-and-strings", "title": "Small vectors and strings", "default": "Vec and String"},
     {"slug": "sorting-and-searching", "title": "Sorting and searching", "default": "slice::sort, sort_unstable and binary_search"},
     {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"},
-    {"slug": "probabilistic-filters", "title": "Bloom filters and sketches", "default": "The bloomfilter crate (and hyperloglogplus for cardinality estimation)"}]},
+    {"slug": "probabilistic-filters", "title": "Bloom filters and sketches", "default": "The bloomfilter crate (and hyperloglogplus for cardinality estimation)"},
+    {"slug": "priority-queues", "title": "Priority queues", "default": "std::collections::BinaryHeap"}]},
   {"slug": "concurrency-and-runtime", "title": "Concurrency and runtime", "categories": [
     {"slug": "locks", "title": "Locks", "default": "std::sync::Mutex and RwLock"},
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
     {"slug": "async-runtimes", "title": "Async runtimes", "default": "Tokio's multi-threaded runtime"},
     {"slug": "parallelism", "title": "Data parallelism", "default": "std::thread with hand-split work"},
     {"slug": "lazy-and-once", "title": "Lazy statics and one-time init", "default": "lazy_static"},
+    {"slug": "async-utilities", "title": "Async combinators", "default": "The futures crate (FuturesUnordered, join_all, buffer_unordered)"},
     {"slug": "clocks-and-timers", "title": "Clocks and timers", "default": "std::time::Instant::now (clock_gettime(CLOCK_MONOTONIC) through the vDSO on Linux)"},
     {"slug": "allocators", "title": "Memory allocators", "default": "The system allocator (glibc malloc, musl malloc, or the macOS allocator)"}]},
   {"slug": "text-processing", "title": "Text processing", "categories": [
