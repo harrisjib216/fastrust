@@ -96,5 +96,6 @@
     {"slug": "runtime-build-settings", "title": "Build settings for faster binaries", "default": "cargo build --release with default profile settings"},
     {"slug": "test-runners-and-caching", "title": "Test runners and build caching", "default": "cargo test, and no shared build cache"},
     {"slug": "developer-tools", "title": "Developer tools (coverage, spell checking, Cargo subcommands)", "default": "The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies"},
+    {"slug": "cli-tools", "title": "Command-line tools", "default": "GNU coreutils, findutils, grep, sed and awk"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]
