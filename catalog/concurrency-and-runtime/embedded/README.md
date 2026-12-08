@@ -1,0 +1,11 @@
+# Embedded and no_std
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md)</sub>
+
+**The default:** FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**RTIC (Real-Time Interrupt-driven Concurrency)**](rtic-rs-rtic.md) | Interrupt-driven, preemptive concurrency framework for Cortex-M and RISC-V; in a 2022 test it had about 4x lower interrupt-to-task latency than FreeRTOS/C and 3x lower than Embassy. | B | ✅ Holds up |
+| [**defmt (deferred-formatting logging for microcontrollers)**](knurling-rs-defmt.md) | Logging that sends interned format-string IDs and raw arguments and formats on the host; per its authors, about 8.7x less flash than core::fmt for a panic and 37% fewer instructions per log line. | C | ✅ Holds up |
+| [**Embassy (async executor and HALs for microcontrollers)**](embassy-rs-embassy.md) | Async/await executor and HALs for microcontrollers; beat FreeRTOS/C on interrupt latency, flash and RAM in one 2022 test, though FreeRTOS switched tasks faster and RTIC beat both. | B | 🟡 Holds up in part |

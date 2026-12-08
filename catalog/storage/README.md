@@ -34,6 +34,16 @@
 | [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
 | [**ConnectorX (database-to-dataframe loader)**](query-engines/sfu-db-connector-x.md) | Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers). | D | 🟡 Holds up in part |
 
+## [Vector similarity search](vector-search/README.md)
+
+**The default:** faiss or hnswlib through bindings (pgvector inside Postgres).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Qdrant (vector database server)**](vector-search/qdrant-qdrant.md) | Rust vector database server; leads throughput in its own 2024 benchmark against Milvus, Weaviate, Elasticsearch and Redis, but competitors' later runs put Postgres and Milvus ahead. | B | 🟡 Holds up in part |
+| [**arroy (Annoy-style ANN index on LMDB)**](vector-search/meilisearch-arroy.md) | Rust port of Spotify's Annoy onto LMDB; built its trees 1.3-1.5x faster than Annoy and fit more vectors in RAM, but only build time was compared and Meilisearch has moved to hannoy. | C | 🟡 Holds up in part |
+| [**USearch (HNSW-style vector index, Rust bindings to a C++ core)**](vector-search/unum-cloud-usearch.md) | Embeddable HNSW-style vector index with Rust bindings; its crate README claims 10x faster than FAISS, but the authors' 2026 reruns show 1.9-4.4x faster builds and level to 3.7x faster search. | C | 🟡 Holds up in part |
+
 ## [SQL drivers and ORMs](sql-drivers/README.md)
 
 **The default:** sqlx and Diesel.
@@ -72,9 +82,11 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fliplru (two-generation LRU cache with a sizing signal)**](caches/ddalton-fliplru.md) | Two-generation LRU: 2.2x faster puts and 1.2x faster gets than the lru crate, but a lower hit ratio at equal memory. | A | ✅ Holds up |
 | [**quick_cache (S3-FIFO concurrent cache)**](caches/arthurprs-quick-cache.md) | Sharded S3-FIFO cache: up to 5.5x the hit ratio of Mutex<LRU> at similar per-op cost, about 4x faster than Mini Moka. | C | ✅ Holds up |
 | [**schnellru (LRU map on one hash table)**](caches/koute-schnellru.md) | LRU map built into one hashbrown table; 1.06x-1.43x faster than the lru crate in a third-party run, short of the README's 'up to 2x'. | A | 🟡 Holds up in part |
 | [**moka (TinyLFU concurrent cache, with Mini Moka)**](caches/moka-rs-moka.md) | Caffeine-style cache with TTL and listeners; 4.5x the hit ratio of Mutex<LRU> on a search trace, but 7.3x the per-op cost. | B | 🟡 Holds up in part |
+| [**TinyUFO (Pingora's S3-FIFO + TinyLFU concurrent cache)**](caches/cloudflare-pingora-tinyufo.md) | Lock-free S3-FIFO + TinyLFU cache: 21x a Mutex<lru> on contended reads of 100 keys, but slower than Mutex<LRU> on every eviction-heavy trace. | B | 🟡 Holds up in part |
 | [**stretto (Rust port of Ristretto)**](caches/al8n-stretto.md) | TinyLFU cache ported from Go's Ristretto; wins hit ratio only on small caches over skewed keys, and 0.8 measured broken. | C | 🟡 Holds up in part |
 
 ## [Files and directories](files-and-directories/README.md)

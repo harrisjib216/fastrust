@@ -27,6 +27,7 @@
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
     {"slug": "concurrent-queues", "title": "Concurrent and work-stealing queues", "default": "Mutex<VecDeque<T>>, or crossbeam-queue (SegQueue/ArrayQueue) and crossbeam-deque"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
+    {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},
     {"slug": "async-runtimes", "title": "Async runtimes", "default": "Tokio's multi-threaded runtime"},
     {"slug": "parallelism", "title": "Data parallelism", "default": "std::thread with hand-split work"},
     {"slug": "lazy-and-once", "title": "Lazy statics and one-time init", "default": "lazy_static"},
@@ -49,6 +50,7 @@
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},
+    {"slug": "certificates-and-pgp", "title": "Certificates, ASN.1 and OpenPGP", "default": "OpenSSL for X.509 and ASN.1 parsing, GnuPG for OpenPGP"},
     {"slug": "checksums-and-fast-hashes", "title": "Checksums and fast hashes", "default": "crc32 and std's DefaultHasher"},
     {"slug": "random-numbers", "title": "Random numbers", "default": "rand's thread_rng and StdRng"}]},
   {"slug": "compression", "title": "Compression", "categories": [
@@ -59,6 +61,7 @@
   {"slug": "storage", "title": "Storage", "categories": [
     {"slug": "embedded-databases", "title": "Embedded databases", "default": "SQLite through rusqlite, and RocksDB bindings"},
     {"slug": "query-engines", "title": "Dataframes and query engines", "default": "DuckDB through the duckdb crate (pandas for dataframe code, Apache Spark for distributed jobs)"},
+    {"slug": "vector-search", "title": "Vector similarity search", "default": "faiss or hnswlib through bindings (pgvector inside Postgres)"},
     {"slug": "sql-drivers", "title": "SQL drivers and ORMs", "default": "sqlx and Diesel"},
     {"slug": "connection-pools", "title": "Connection pools", "default": "bb8 (async) or r2d2 (sync)"},
     {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},

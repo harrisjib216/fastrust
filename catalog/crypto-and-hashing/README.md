@@ -30,6 +30,17 @@
 | [**argon2-rust (pure-Rust Argon2 port with runtime-dispatched SIMD)**](password-hashing-and-tokens/brooooooklyn-argon2-rust.md) | Pure-Rust Argon2id that hashes a single lane 2.4x faster than RustCrypto's argon2 on a Sapphire Rapids core and beats the C reference's own AVX-512 build. | C | ✅ Holds up |
 | [**jwtiny (JWT validation on aws-lc-rs)**](password-hashing-and-tokens/sbstjn-jwtiny.md) | A validation-only JWT crate on aws-lc-rs that reports 18-31% faster RSA and over 3x faster ES384 checks than jsonwebtoken 9, from charts only. | D | 🟡 Holds up in part |
 
+## [Certificates, ASN.1 and OpenPGP](certificates-and-pgp/README.md)
+
+**The default:** OpenSSL for X.509 and ASN.1 parsing, GnuPG for OpenPGP.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**synta (X.509 and ASN.1 parser from the FreeIPA project)**](certificates-and-pgp/forge-fedoraproject-org-freeipa-synta.md) | Lazy X.509/ASN.1 parser that decodes certificates about 32x faster than OpenSSL's d2i_X509 and 4x faster than x509-parser, in its author's benchmarks. | A | ✅ Holds up |
+| [**cryptography-x509 (pyca/cryptography's Rust X.509 layer)**](certificates-and-pgp/pyca-cryptography.md) | pyca/cryptography's Rust X.509 parser: about 10x faster than OpenSSL 3's, by the maintainers' account and in an independent Rust benchmark. | B | ✅ Holds up |
+| [**x509-parser**](certificates-and-pgp/rusticata-x509-parser.md) | nom-based pure-Rust X.509 parser that decodes certificates about 7.7x faster than OpenSSL's d2i_X509 in an independent benchmark, though lazier Rust parsers are faster still. | B | ✅ Holds up |
+| [**Sequoia Chameleon (gpg-sq, a gpg replacement built on Sequoia PGP)**](certificates-and-pgp/gitlab-com-sequoia-pgp-sequoia-chameleon-gnupg.md) | Drop-in gpg replacement on Sequoia that skips GnuPG's slow trust-database rebuilds, but lists large keyrings 5-8x slower than gpg 2.4 in an independent run. | B | 🟡 Holds up in part |
+
 ## [Checksums and fast hashes](checksums-and-fast-hashes/README.md)
 
 **The default:** crc32 and std's DefaultHasher.
