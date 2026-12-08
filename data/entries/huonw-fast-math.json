@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/huonw/fast-math",
+  "name": "fast-math (approximate f32 log2, exp, exp2, atan, atan2)",
+  "domain": "numerics-and-media",
+  "category": "math-functions",
+  "baseline": "std's f32::log2 (the platform libm's log2f), as of 2015",
+  "verdict": "downgrade",
+  "verdict_reason": "The only published timing is a 2015 table for one function: log2 at 4.0 ns against 14.3 ns for x.log2() (3.6x), with no hardware or toolchain. glibc rewrote log2f, logf, expf and the rest in 2.27 (2018), and on a current glibc log2f takes about 7 cycles per call, so the 2015 baseline is gone. The approximations carry up to 2.2% relative error.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers in a doc comment with no hardware, OS or rustc version; the criterion benches in the repository were added in 2019 and their results were never published.",
+  "claimed_speedup": "f32 log2: x.log2() 14.3 ns, fast_math::log2 4.0 ns, log2_raw 2.7 ns (3.6x and 5.3x) (ratios derived from page data)",
+  "workload": "Time per call of a single f32 log2; the input set and benchmark harness are not stated (the table dates from the crate's first commit in May 2015).",
+  "metric": "latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2015-05-10",
+  "benchmark_url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/log.rs",
+  "repo_url": "https://github.com/huonw/fast-math",
+  "docs_url": "https://docs.rs/fast-math",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; no_std",
+  "install": "cargo add fast-math",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2019-01-13",
+  "one_liner": "Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error.",
+  "how_it_is_fast": "log2 splits the float's bits into exponent and mantissa and approximates log2 of the mantissa with a short polynomial; exp and exp2 build the result's exponent bits directly and correct the fraction the same way; atan uses a quadratic approximation. The _raw variants skip the checks for zero, negative, subnormal, infinite and NaN inputs.",
+  "use_it_when": [
+    "Graphics, audio or heuristics code where about 1% to 2% relative error is acceptable and you have measured log2 or exp as a bottleneck on your own target."
+  ],
+  "skip_it_when": [
+    "You need accuracy near std's: a relative error of 0.022 is on the order of 100,000 ULP in f32.",
+    "You have not re-measured: the only published comparison is from 2015, and glibc's log2f, logf and expf were rewritten in 2018.",
+    "You need a maintained crate: no commits since January 2019."
+  ],
+  "caveats": [
+    "A single function and three numbers, written in the crate's first commit (10 May 2015, five days before Rust 1.0), with no hardware, OS, libm or rustc version.",
+    "The exp and exp2 docs promise that the raw variants are \"% faster\" with the number missing; no timing was ever published for exp, exp2, atan or atan2.",
+    "The current glibc figure (7.387 cycles per log2f call) comes from the CORE-MATH project's benchmark on an Intel Xeon Silver 4214, not a head-to-head with fast-math."
+  ],
+  "tradeoffs": [
+    "Maximum relative error under 0.022 for log2 (absolute under 0.009), under 0.011 for exp and exp2 with normal results, absolute error under 0.0038 for atan.",
+    "The _raw variants return unspecified results outside their valid input ranges."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/log.rs",
+      "quote": "|    `x.log2()` | 14.3           |"
+    },
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/log.rs",
+      "quote": "|     `log2(x)` | 4.0            |"
+    },
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/log.rs",
+      "quote": "| `log2_raw(x)` | 2.7            |"
+    },
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/log.rs",
+      "quote": "0.022. The maximum absolute error is less than 0.009."
+    },
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/lib.rs",
+      "quote": "functions that are much faster, at the expense of some"
+    },
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/exp.rs",
+      "quote": "but is % faster."
+    },
+    {
+      "url": "https://github.com/huonw/fast-math/blob/704ae2eae0d0dab22e14e6a2e71dae669c4354d1/src/atan.rs",
+      "quote": "The maximum absolute error across all f32s is less than 0.0038."
+    },
+    {
+      "url": "https://sourceware.org/git/?p=glibc.git;a=blob_plain;f=NEWS;hb=refs/tags/glibc-2.27",
+      "quote": "Optimized generic expf, exp2f, logf, log2f, powf, sinf, cosf and sincosf."
+    },
+    {
+      "url": "https://core-math.gitlabpages.inria.fr/throughput.out",
+      "quote": "log2f 10.001 7.387 7.418 9.301 9.029"
+    },
+    {
+      "url": "https://core-math.gitlabpages.inria.fr/perfdraw.js",
+      "quote": "opts.set('lib1', {title:'GNU libc 2.43', col:colGNU});"
+    }
+  ],
+  "checked": "2026-12-08"
+}
