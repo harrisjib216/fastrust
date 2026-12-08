@@ -34,6 +34,28 @@
 | [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](math-functions/huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
 | [**fastapprox (port of Paul Mineiro's fastapprox: fast and faster f32 approximations)**](math-functions/loony-bean-fastapprox-rs.md) | Rust port of fastapprox's f32 approximations; the 15%-error "faster" set beats std 1.2x-5.6x, the 1%-error "fast" set wins on log and pow only. | C | 🟡 Holds up in part |
 
+## [FFT and signal processing](fft-and-dsp/README.md)
+
+**The default:** RustFFT for pure Rust, or FFTW3 through the fftw crate bindings.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**RustFFT**](fft-and-dsp/ejmahler-rustfft.md) | Pure-Rust FFT of any length; beat a non-SIMD FFTW build on Apple Silicon at large sizes, but there is no published comparison with a SIMD FFTW. | B | 🟡 Holds up in part |
+| [**microfft (no_std FFT for microcontrollers)**](fft-and-dsp/gitlab-com-teskje-microfft-rs.md) | Allocation-free, table-driven radix-2 FFT for microcontrollers; fewer cycles than the Fourier crate on a Cortex-M4, by 8.5x at 4 points and 1.08x at 512. | C | 🟡 Holds up in part |
+| [**PhastFT**](fft-and-dsp/smu160-phastft.md) | In-place, low-memory power-of-two FFT in safe Rust; up to 1.9x faster than RustFFT on large transforms only when given multiple threads. | C | 🟡 Holds up in part |
+
+## [ML inference and tokenizers](ml-inference/README.md)
+
+**The default:** Hugging Face tokenizers 0.23 for tokenization; onnxruntime through ort or PyTorch through tch for inference; llama.cpp for quantized LLMs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**mistral.rs (LLM inference engine)**](ml-inference/ericlbuehler-mistral-rs.md) | Rust LLM inference engine; beats llama.cpp on Arm CPUs and long-context decode, but trails it on x86 prefill and short-context Q8_0 decode. | A | 🟡 Holds up in part |
+| [**kitoken (BPE, Unigram and WordPiece tokenizer)**](ml-inference/systemcluster-kitoken.md) | Tokenizer that loads SentencePiece, Hugging Face and tiktoken models; independently about 3x HF tokenizers 0.23, level with tiktoken, behind newer encoders. | B | 🟡 Holds up in part |
+| [**tiktoken (OpenAI's BPE tokenizer, Rust core)**](ml-inference/openai-tiktoken.md) | OpenAI's BPE tokenizer; independently about 3.2x HF tokenizers 0.23 on one thread, the low end of its 3-6x claim, and well behind the tokenizers 1.0 release candidate. | B | 🟡 Holds up in part |
+| [**tokenizers 1.0 release candidate (tk-encode pipeline)**](ml-inference/huggingface-tokenizers-v1.md) | Hugging Face's rewritten tokenizers 1.0 (release candidate) encodes 3x-30x faster than 0.23 on one thread with identical ids, partly by skipping offsets. | C | 🟡 Holds up in part |
+| [**bpe and bpe-openai (GitHub's byte-pair encoder)**](ml-inference/github-rust-gems-bpe.md) | GitHub's BPE tokenizer for exact token counting; about 3x faster than tiktoken and 10x faster than HF tokenizers per its README, with the tiktoken gap mostly from the regex. | D | 🟡 Holds up in part |
+
 ## [Images](images/README.md)
 
 **The default:** The image crate.

@@ -1,0 +1,10 @@
+# Packet parsing, capture and eBPF
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md)</sub>
+
+**The default:** pnet_packet for packet headers, libpcap through the pcap crate for capture, libbpf (C or libbpf-rs) for eBPF.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**packet_parser (Ethernet-to-application packet parser)**](akmot9-packet-parser.md) | Zero-copy parser from Ethernet up to the application layer; far faster than etherparse's PacketHeaders, but pnet_packet's views still decode layers 2-4 in about half the time. | A | 🟡 Holds up in part |
+| [**Aya (pure-Rust eBPF library)**](aya-rs-aya.md) | Pure-Rust eBPF library with no libbpf or C toolchain; an independent study found it at parity with libbpf at best, not faster. | B | ❌ Doesn't hold up |
