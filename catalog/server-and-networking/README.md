@@ -81,6 +81,15 @@
 | [**verilith-http (Verus-verified HTTP/1.1 parser)**](protocol-parsing/crates-io-crates-verilith-http.md) | A formally verified HTTP/1.1 head parser whose own table has it 1.3x to 1.8x faster than httparse through its native API, but not through the httparse-compatible API hyper would use. | C | 🟡 Holds up in part |
 | [**thhp (Totemo-Hayai HTTP/1 parser)**](protocol-parsing/kei10in-thhp.md) | A 2018 HTTP/1 head parser whose README shows it level with httparse in a default build and ahead only when SSE4.2 is forced at compile time. | C | ❌ Doesn't hold up |
 
+## [Packet parsing, capture and eBPF](packet-processing/README.md)
+
+**The default:** pnet_packet for packet headers, libpcap through the pcap crate for capture, libbpf (C or libbpf-rs) for eBPF.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**packet_parser (Ethernet-to-application packet parser)**](packet-processing/akmot9-packet-parser.md) | Zero-copy parser from Ethernet up to the application layer; far faster than etherparse's PacketHeaders, but pnet_packet's views still decode layers 2-4 in about half the time. | A | 🟡 Holds up in part |
+| [**Aya (pure-Rust eBPF library)**](packet-processing/aya-rs-aya.md) | Pure-Rust eBPF library with no libbpf or C toolchain; an independent study found it at parity with libbpf at best, not faster. | B | ❌ Doesn't hold up |
+
 ## [Metrics](metrics/README.md)
 
 **The default:** The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus.

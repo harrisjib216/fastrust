@@ -1,0 +1,100 @@
+{
+  "id": "https://gitlab.com/teskje/microfft-rs",
+  "name": "microfft (no_std FFT for microcontrollers)",
+  "domain": "numerics-and-media",
+  "category": "fft-and-dsp",
+  "baseline": "The fourier crate built for no_std (in 2020 the only other Rust FFT with no_std support); RustFFT itself needs std",
+  "verdict": "downgrade",
+  "verdict_reason": "On a Cortex-M4F board microfft's complex FFT took 8.5x fewer cycles than Fourier at 4 points, but the gap narrows with size to 1.14x at 256 and 1.08x at 512 points; Fourier overflowed the stack from 1,024 points. The two sets of numbers were measured two years apart (Fourier in 2020, microfft in 2022), Fourier can no longer be built without std, and there is no comparison with CMSIS-DSP, the usual Cortex-M FFT.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cycle counts on a named board with public bench code and release profile (LTO, one codegen unit), but no rustc version, and the baseline column is a 2020 run of a different crate version kept from an older table.",
+  "claimed_speedup": "CPU cycles, STM32F3DISCOVERY (Cortex-M4F), microfft CFFT vs Fourier CFFT: 4 points 66 vs 564; 256 points 37,477 vs 42,724; 512 points 89,804 vs 97,380; Fourier overflowed the stack at 1024 points and above, where microfft took 205,261 cycles. That is 8.5x, 1.14x and 1.08x fewer cycles (derived from page data). microfft's real FFT (RFFT) at 512 points: 47,695 cycles",
+  "workload": "In-place radix-2 FFTs of f32 complex (CFFT), inverse (IFFT) and real (RFFT) input, 4 to 4096 points, each size built as its own firmware image, flashed and run on the board, counting CPU cycles.",
+  "metric": "CPU cycles",
+  "hardware": "STM32F3DISCOVERY board (STM32F303VC, ARM Cortex-M4F)",
+  "os": "Bare metal (no_std)",
+  "toolchain": "thumbv7em-none-eabihf target, release profile with lto = true and codegen-units = 1; rustc version not stated",
+  "benchmark_date": "2022-08-28",
+  "benchmark_url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+  "repo_url": "https://gitlab.com/teskje/microfft-rs",
+  "docs_url": "https://docs.rs/microfft",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "no_std, no allocation; f32 only; power-of-two sizes up to 32768 chosen through size-* features",
+  "install": "cargo add microfft",
+  "maintenance_status": "active (last release 0.6.0 in April 2024; last commit 2026-08-02)",
+  "stars": null,
+  "last_commit": "2026-08-02",
+  "one_liner": "Allocation-free, table-driven radix-2 FFT for microcontrollers; fewer cycles than the Fourier crate on a Cortex-M4, by 8.5x at 4 points and 1.08x at 512.",
+  "how_it_is_fast": "Twiddle factors come from a precomputed sine table in flash instead of being computed, sizes are fixed at compile time so the butterflies can be specialised and unrolled, and everything runs in place on the input buffer with no allocation. Real input is packed into a half-length complex FFT, roughly halving the cycles of a real transform.",
+  "use_it_when": [
+    "You need a small, allocation-free f32 FFT on a no_std microcontroller and can spare flash for its sine table",
+    "Your input is real-valued: its RFFT took about half the cycles of its complex FFT on the Cortex-M4"
+  ],
+  "skip_it_when": [
+    "Flash is tight: tables reach 4,092 bytes at size-4096 (12,284 with bit-reversal tables) plus code that grows with size",
+    "You need f64, non-power-of-two lengths or more than 32768 points",
+    "You are on a Cortex-M with CMSIS-DSP available and want its assembly-tuned FFTs; no comparison with it is published"
+  ],
+  "caveats": [
+    "The Fourier column dates from 2020-03-08 and the microfft columns from 2022-08-28, so the two were not run with the same compiler.",
+    "Fourier was dropped from the benchmark because its current version no longer builds without std, so the comparison cannot be rerun as published.",
+    "Cycle counts are from one board (Cortex-M4F with FPU); cores without an FPU or with caches behave differently."
+  ],
+  "tradeoffs": [
+    "Precomputed sine (and optional bit-reversal) tables cost read-only memory that grows linearly with the maximum size",
+    "Radix-2 only, so it does more arithmetic than radix-4 or split-radix designs"
+  ],
+  "evidence": [
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/README.md",
+      "quote": "Speed is achieved mainly by maintaining a pre-computed sine table that is used to look up the necessary twiddle factors."
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "This code is used to run benchmarks on an embedded ARM Cortex-M4 system, specifically the [STM32F3DISCOVERY][1] board."
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "Unfortunately, the current version of Fourier refuses to compile without the `std` feature, so it had to be removed from the benchmark code."
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "The following table lists the `microfft` benchmark results from 2022-08-28 together with the `fourier` benchmark results from 2020-03-08."
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "Measurements are in CPU cycles, so lower is better."
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "| **4** | 66 | 87 | 12 | 564 |"
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "| **256** | 37,477 | 42,218 | 19,761 | 42,724 |"
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "| **512** | 89,804 | 98,817 | 47,695 | 97,380 |"
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "| **1024** | 205,261 | 221,592 | 106,855 | s/o\\* |"
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/README.md",
+      "quote": "FFT cannot be computed due to stack overflow."
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/bench/Cargo.toml",
+      "quote": "[profile.release] codegen-units = 1 lto = true"
+    },
+    {
+      "url": "https://gitlab.com/teskje/microfft-rs/-/raw/c3254506ce922aa508c5d79fc7e470d35c92d664/README.md",
+      "quote": "| `size-4096` | 4,092 | 12,284 |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

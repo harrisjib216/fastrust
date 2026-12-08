@@ -1,0 +1,123 @@
+{
+  "id": "https://github.com/systemcluster/kitoken",
+  "name": "kitoken (BPE, Unigram and WordPiece tokenizer)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "Hugging Face tokenizers 0.23.1 (Rust crate, Tokenizer::encode without special tokens), in Hugging Face's tokbench; kitoken's own charts compare Python bindings of tokenizers, tiktoken and SentencePiece",
+  "verdict": "downgrade",
+  "verdict_reason": "kitoken's README says it is faster than most other tokenizers but publishes only charts. In Hugging Face's tokbench it encodes about 3x faster than tokenizers 0.23.1 on one thread (25 vs 8 MB/s on an M3 Max, 25.8 vs 8.8 on an M4 Max), so it does beat the stable default, but it is level with tiktoken on that median, well behind fastokens, wordchipper and the tokenizers 1.0 release candidate, and produced different ids on 1 of 16 cells.",
+  "evidence_tier": "B",
+  "tier_reason": "The numbers come from tokbench, Hugging Face's public harness, independent of kitoken's author, with the CPU, release profile and kitoken 0.11.0 pin stated and ids verified against tokenizers 0.23.1. kitoken's own benchmarks are chart-only.",
+  "claimed_speedup": "tokbench, Apple M3 Max, one thread, median of the 3 cells every engine verified: kitoken 25 MB/s (min 22, max 33) vs tokenizers 0.23.1 at 8 MB/s, 3.0×; tiktoken 27 MB/s; tokenizers 1.0 release candidate 90 MB/s. Hugging Face v1 page, M4 Max: 25.8 vs 8.8 MB/s, 2.9×. gpt2 at rising text repetition: kitoken 27 to 32 MB/s vs tiktoken 17 to 20. Ids: 15 verified, 1 differ of 16 cells",
+  "workload": "Encode text to ids with the gpt2 and Llama 3 vocabularies over 8 corpora (16 cells), one thread, warm, median of 5 runs over disjoint slices, no special tokens, ids hashed and checked against tokenizers 0.23.1; the encode table covers the 3 cells every listed engine verified. A second table resamples gpt2 text at increasing pre-token recurrence.",
+  "metric": "throughput",
+  "hardware": "Apple M3 Max (tokbench README); Apple M4 Max (Hugging Face v1 page)",
+  "os": "macOS",
+  "toolchain": "tokbench release profile: opt-level 3, fat LTO, codegen-units 1; kitoken 0.11.0 with default features; rustc version not stated",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+  "repo_url": "https://github.com/Systemcluster/kitoken",
+  "docs_url": "https://docs.rs/kitoken",
+  "license": "BSD-2-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, with SIMD paths on several CPU architectures; Python and JavaScript/Wasm bindings",
+  "install": "cargo add kitoken",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-27",
+  "one_liner": "Tokenizer that loads SentencePiece, Hugging Face and tiktoken models; independently about 3x HF tokenizers 0.23, level with tiktoken, behind newer encoders.",
+  "how_it_is_fast": "kitoken stores tokens as byte sequences and encodes BPE without a merge list, in the style of tiktoken, falling back to a priority-queue merge when a piece fails to split during pre-tokenization; Unigram runs a reversed variant of the usual algorithm. It reuses buffers and works in place to avoid allocation, and has SIMD paths for several CPU architectures. Against tokenizers 0.23 it also skips building offsets, masks and the rest of an Encoding.",
+  "use_it_when": [
+    "You want one encoder that loads SentencePiece, Hugging Face tokenizer.json, tiktoken and Tekken models and runs about 3x faster than stable tokenizers 0.23.",
+    "Your input has long runs that pre-tokenization cannot split, where its priority-queue fallback avoids tiktoken's quadratic merge (claimed, chart-only)."
+  ],
+  "skip_it_when": [
+    "You need ids identical to Hugging Face for every model: tokbench saw kitoken's ids differ on 1 of 16 cells, and the README lists deliberate differences in edge cases.",
+    "You can use the tokenizers 1.0 release candidate or fastokens, which measured several times kitoken's throughput in the same run."
+  ],
+  "caveats": [
+    "kitoken's own benchmarks run each library through its Python bindings on a MacBook Pro M4 Max and are published only as SVG charts with no numbers in text.",
+    "tokbench is Hugging Face's harness and its encode table covers only the 3 of 16 cells every engine verified; the table dates from 2026-09-21.",
+    "The Hugging Face v1 page is regenerated as results change, so its figures may move."
+  ],
+  "tradeoffs": [
+    "Some outputs deliberately differ from SentencePiece and Hugging Face in edge cases (merge order, case folding, unknown pieces), documented in the README.",
+    "Higher live heap after loading than tokenizers 0.23 in Hugging Face's measurement (51.3 vs 47.8 MB)."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Systemcluster/kitoken/blob/1aabcaf30ca4683ab3f53eeb0be61fed1862e8ce/README.md",
+      "quote": "Faster than most other tokenizers in both common and uncommon scenarios"
+    },
+    {
+      "url": "https://github.com/Systemcluster/kitoken/blob/1aabcaf30ca4683ab3f53eeb0be61fed1862e8ce/README.md",
+      "quote": "Benchmarks were performed on a MacBook Pro M4 Max using each libraries Python bindings"
+    },
+    {
+      "url": "https://github.com/Systemcluster/kitoken/blob/1aabcaf30ca4683ab3f53eeb0be61fed1862e8ce/README.md",
+      "quote": "However, Kitoken can be much faster with inputs that fail to split during pre-tokenization by falling back to a priority-queue-based implementation when optimal."
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "Apple M3 Max, single thread, median of 5 over disjoint slices, warm,\n`add_special_tokens = false`, gpt2 and llama-3 × 8 corpora = 16 cells."
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "Encode, over the 3 cells every engine below verified:"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| kitoken | 25 | 3.0× | 22 | 33 |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| tiktoken | 27 | 3.2× | 23 | 32 |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| pipeline | **90** | 10.7× | 49 | 172 |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| tokenizers 0.23.1 <sub>ref</sub> | 8 | 1.0× | 8 | 9 |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| kitoken | 28 | 27 | 28 | 27 | 31 | 32 | 1.1× |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| tiktoken | 18 | 18 | 17 | 19 | 20 | 19 | 1.1× |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/README.md",
+      "quote": "| kitoken | 15 | 1 | 0 |"
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/engines/kitoken/Cargo.toml",
+      "quote": "kitoken = \"=0.11.0\""
+    },
+    {
+      "url": "https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/Cargo.toml",
+      "quote": "[profile.release]\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1"
+    },
+    {
+      "url": "https://huggingface-tokenizers-v1.static.hf.space/index.html",
+      "quote": "{\"name\":\"kitoken\",\"v\":25.8,\"x\":2.9,"
+    },
+    {
+      "url": "https://huggingface-tokenizers-v1.static.hf.space/index.html",
+      "quote": "{\"name\":\"tokenizers 0.23\",\"v\":8.8,\"x\":1.0,"
+    },
+    {
+      "url": "https://huggingface-tokenizers-v1.static.hf.space/index.html",
+      "quote": "{\"name\":\"kitoken\",\"loaded\":51.3,\"working\":51.7"
+    },
+    {
+      "url": "https://huggingface-tokenizers-v1.static.hf.space/index.html",
+      "quote": "{\"name\":\"tokenizers 0.23\",\"loaded\":47.8,\"working\":51.3"
+    }
+  ],
+  "checked": "2026-12-08"
+}
