@@ -24,6 +24,16 @@
 | [**std::simd (portable SIMD, nightly only)**](simd/std-simd-portable-simd.md) | Portable SIMD vector types in std; can beat auto-vectorized loops, but still nightly-only and with little published Rust benchmark data. | C | 🟡 Holds up in part |
 | [**arrow-rs `simd` feature (hand-written packed_simd arithmetic kernels)**](simd/apache-arrow-rs-simd-feature.md) | Arrow's hand-written packed_simd kernels lost to auto-vectorized scalar loops (1.5-2.1x slower) and were removed; the default won. | A | ❌ Doesn't hold up |
 
+## [Elementary math functions](math-functions/README.md)
+
+**The default:** std's f32/f64 methods, which call the platform libm.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](math-functions/jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
+| [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](math-functions/huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
+| [**fastapprox (port of Paul Mineiro's fastapprox: fast and faster f32 approximations)**](math-functions/loony-bean-fastapprox-rs.md) | Rust port of fastapprox's f32 approximations; the 15%-error "faster" set beats std 1.2x-5.6x, the 1%-error "fast" set wins on log and pow only. | C | 🟡 Holds up in part |
+
 ## [Images](images/README.md)
 
 **The default:** The image crate.
@@ -90,6 +100,16 @@
 |---|---|:-:|---|
 | [**geo-index (packed static R-tree)**](spatial-indexes/kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
 | [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |
+
+## [Polygon clipping and triangulation](computational-geometry/README.md)
+
+**The default:** geo's algorithms, or Clipper2/earcut.hpp through bindings.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**earcut (Rust port of mapbox/earcut)**](computational-geometry/georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
+| [**i_overlay (polygon boolean operations)**](computational-geometry/ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |
+| [**i_triangle (sweep-line polygon triangulation)**](computational-geometry/ishape-rust-itriangle.md) | O(n log n) sweep-line triangulator; 11-49x faster than earcut.hpp on 16k-point polygons, slower than it below a few hundred points. | A | 🟡 Holds up in part |
 
 ## [2D graphics and font rendering](graphics-and-fonts/README.md)
 

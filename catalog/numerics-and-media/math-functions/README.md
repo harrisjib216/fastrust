@@ -1,0 +1,11 @@
+# Elementary math functions
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md)</sub>
+
+**The default:** std's f32/f64 methods, which call the platform libm.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
+| [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
+| [**fastapprox (port of Paul Mineiro's fastapprox: fast and faster f32 approximations)**](loony-bean-fastapprox-rs.md) | Rust port of fastapprox's f32 approximations; the 15%-error "faster" set beats std 1.2x-5.6x, the 1%-error "fast" set wins on log and pow only. | C | 🟡 Holds up in part |
