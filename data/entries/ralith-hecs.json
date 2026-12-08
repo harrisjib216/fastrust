@@ -1,0 +1,224 @@
+{
+  "id": "https://github.com/ralith/hecs",
+  "name": "hecs (archetypal ECS library)",
+  "domain": "collections",
+  "category": "ecs",
+  "baseline": "bevy_ecs 0.19.0 used standalone, in Sky ECS's Compare-ECS run of August 2026; bevy_ecs 0.5 in rust-gamedev's ecs_bench_suite, last run May 2021. bevy_ecs is now 0.20.1 and has not been measured against hecs since.",
+  "verdict": "downgrade",
+  "verdict_reason": "In the most recent independent comparison, hecs 0.11.0 beat bevy_ecs 0.19.0 on entity construction (1.4x one at a time, 7.9x in bulk), spawn/despawn (2.3x), add/remove (1.5x), random access by entity id (2.7x to 2.9x), dense iteration (1.1x to 1.2x) and a full gameplay frame (1.45x), and tied on 26-archetype fragmented iteration and heavy compute. It lost 18 of the 20 random-fragmentation query rows, by up to 2.8x on single-component queries and 37x on an eight-tag query over 16 tag types, where bevy's cached query state pays off. The 2021 suite had hecs ahead of bevy_ecs 0.5 on every shared row.",
+  "evidence_tier": "B",
+  "tier_reason": "Compare-ECS is public, pins every library version and states its bench profile (opt-level 3, fat LTO, one codegen unit), but it is written by the author of Sky ECS, a competing library, and runs on a shared GitHub Actions runner with no CPU model or rustc version in the published report; hecs's authors publish no numbers of their own.",
+  "claimed_speedup": "Compare-ECS (GitHub Actions run 30705936563), median time, hecs 0.11.0 vs bevy_ecs 0.19.0: individual construction 10K 552.600 vs 771.155 µs, bulk construction 10K 63.621 vs 504.789 µs, spawn/despawn 1K 44.792 vs 102.800 µs, add/remove component 1K 109.202 vs 161.564 µs, random access hot 10K 16.147 vs 44.372 µs and warm 100K 293.978 vs 858.468 µs, prepared iteration 10K 7.770 vs 9.440 µs, 100K 78.275 vs 94.956 µs and 1M 850.049 vs 954.499 µs, gameplay full frame 138.687 vs 201.104 µs (1.40x, 7.93x, 2.30x, 1.48x, 2.75x, 2.92x, 1.21x, 1.21x, 1.12x, 1.45x faster); even on fragmented iteration 26 × 400 (6.854 vs 6.840 µs) and heavy compute (3.578 vs 3.671 ms). Slower on random fragmentation: 6 data components 1 term 80.358 vs 55.728 µs, 16 components 4 terms 238.301 vs 102.557 µs, 16 tags 1 term 548.341 vs 197.198 µs, 16 tags 8 terms 15.260 µs vs 410.390 ns (1.44x, 2.32x, 2.78x, 37x slower) (ratios derived from page data). ecs_bench_suite, last full run, mean, hecs 0.5 vs bevy_ecs 0.5: simple insert 428.20 vs 514.46 µs, simple iter 13.440 vs 17.654 µs, fragmented iter 326.09 ns vs 1.4430 µs, heavy compute 569.21 µs vs 1.2029 ms, add/remove 794.08 µs vs 1.3373 ms (1.20x, 1.31x, 4.43x, 2.11x, 1.68x) (ratios derived from page data)",
+  "workload": "Compare-ECS: equivalent public-API adapters per library, each using its fastest supported path. Construction of 10,000 entities one by one and from four component columns; spawn/despawn and add/remove of a component on 1,000 entities; random access by entity id over 10,000 (hot) and 100,000 (warm) entities; a position += velocity pass over 10,000 to 1,000,000 entities with a prepared query; a query over 26 archetypes of 400 entities; Sander Mertens' random-fragmentation queries over 65,536 entities with 6 to 16 tag or data component types and 1 to 8 query terms; and a 65,536-entity, 256-frame gameplay state machine. Criterion, four order rotations, single-threaded. ecs_bench_suite: 10,000 entities with four cgmath components for insert and iterate, 26 x 20 fragmented entities, 1,000 matrix inversions x100 in parallel, add/remove of a component on 10,000 entities.",
+  "metric": "time (Criterion median per iteration; mean for ecs_bench_suite)",
+  "hardware": "GitHub Actions ubuntu-24.04 hosted runner, CPU model not published (lscpu went into a 30-day artifact). ecs_bench_suite: not stated.",
+  "os": "Ubuntu 24.04 (GitHub Actions runner); not stated for ecs_bench_suite",
+  "toolchain": "Stable rustc at run time (version not in the published report), bench profile opt-level 3, lto = \"fat\", codegen-units = 1, criterion 0.8.2. ecs_bench_suite: criterion 0.3, default bench profile, rustc version not stated.",
+  "benchmark_date": "2026-08",
+  "benchmark_url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+  "repo_url": "https://github.com/Ralith/hecs",
+  "docs_url": "https://docs.rs/hecs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets; no_std with alloc when the default std feature is off; MSRV 1.81",
+  "install": "cargo add hecs",
+  "maintenance_status": "active (0.11.2, October 2026)",
+  "stars": null,
+  "last_commit": "2026-11-11",
+  "one_liner": "Minimal archetypal ECS world; 1.1x-7.9x faster than bevy_ecs on construction, entity operations, random access and iteration in a 2026 suite, but slower on most fragmented queries.",
+  "how_it_is_fast": "Entities with the same set of components share an archetype, and each archetype stores one dense column per component type, so a query walks contiguous arrays and skips archetypes that lack a component. There is no scheduler, change-detection ticks or system parameter machinery in the way: hecs is a data structure you query from ordinary code, and bulk spawns from column batches avoid per-entity archetype lookups. bevy_ecs's per-query cached state, which hecs's PreparedQuery only partly matches, is why bevy pulls ahead once many archetypes match a query.",
+  "use_it_when": [
+    "You want an ECS world as a library inside your own game loop or simulation, without adopting Bevy's App, scheduler and plugins",
+    "Workloads dominated by spawning, despawning, inserting and removing components, or looking up components by entity id, where hecs was 1.5x to 2.9x faster than bevy_ecs",
+    "no_std targets with an allocator"
+  ],
+  "skip_it_when": [
+    "You need system scheduling, parallel execution of systems, change detection, events or relationships: bevy_ecs ships these and hecs leaves them to you",
+    "Queries routinely match many archetypes (lots of tag or marker components): bevy_ecs was faster in 18 of 20 random-fragmentation rows",
+    "You are already inside a Bevy app: the dense-iteration gap was 1.1x to 1.2x, not enough to run a second ECS beside Bevy's"
+  ],
+  "caveats": [
+    "The only current comparison is Sky ECS's Compare-ECS, written by the author of a competing ECS; its workflow itself calls the numbers provisional shared-runner results, not publication data, and marks several hecs and bevy cells as noisy.",
+    "Adapters use each library's fastest path, which is not always the same API: at 1M entities the hecs adapter updates matching archetype columns directly, while the bevy adapter iterates a QueryState with change detection.",
+    "Measured hecs 0.11.0 and bevy_ecs 0.19.0; hecs 0.11.1 has since optimized QueryIter::fold and bevy_ecs is at 0.20.1, so both have moved.",
+    "ecs_bench_suite is archived; its last full run (May 2021, bevy_ecs 0.5, hecs 0.5) states no hardware or rustc version, and bevy_ecs has been rewritten in parts since.",
+    "All single-threaded except heavy compute; no parallel query or scheduling comparison against bevy_ecs exists for current versions."
+  ],
+  "tradeoffs": [
+    "No systems, scheduler, events or change detection: you write those or go without",
+    "Archetypal storage makes adding or removing a component move the entity's other components to a new table",
+    "unsafe code in storage and query internals; 0.11.2 fixed undefined behavior reachable from a panicking component Drop"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Ralith/hecs/blob/d0816c9be21fd0b4bb68f161ef91c417d2222513/README.md",
+      "quote": "hecs provides a high-performance, minimalist entity-component-system (ECS) world. It is a library, not a framework."
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/README.md",
+      "quote": "Sky ECS is a very fast Entity Component System (ECS) library for Rust"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "Compare-ECS measures six ECS libraries through equivalent public APIs. Each formal adapter uses the fastest supported path certified for that workload."
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "[GitHub Actions run 30705936563](https://github.com/jz315/SkyECS/actions/runs/30705936563)"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Test | Scale / Mode | Sky | hecs | Bevy | Flecs C | FreeCS | Shipyard |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Entity construction | Individual 10K | **275.942 µs**† | 552.600 µs† | 771.155 µs† | 698.128 µs | 829.703 µs† | 1.161 ms |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Entity construction | Bulk construction 10K | **42.712 µs**† | 63.621 µs† | 504.789 µs | 84.409 µs | 323.161 µs† | 466.833 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Entity operations | Spawn/despawn 1K | **41.540 µs** | 44.792 µs | 102.800 µs | 68.277 µs | 110.843 µs | 112.659 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Entity operations | Add/remove component 1K | 88.204 µs | 109.202 µs | 161.564 µs | 119.973 µs | 224.711 µs | **52.114 µs** |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| EntityId random access | Hot 10K | 16.445 µs | **16.147 µs** | 44.372 µs | 37.982 µs | 23.881 µs | 20.070 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| EntityId random access | Warm 100K | 303.143 µs | **293.978 µs** | 858.468 µs | 670.284 µs | 445.330 µs | 439.425 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Prepared iteration | 10K | 7.755 µs | 7.770 µs | 9.440 µs | **7.690 µs** | 11.819 µs | 17.336 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Prepared iteration | 100K | 77.338 µs | 78.275 µs | 94.956 µs | **75.214 µs** | 119.823 µs | 173.370 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Prepared iteration | 1M | 825.249 µs† | 850.049 µs† | 954.499 µs† | **796.771 µs**† | 1.194 ms | 1.772 ms |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Fragmented iteration | 26 × 400 | 1.045 µs | 6.854 µs | 6.840 µs | 1.125 µs | 860.278 ns | **811.752 ns** |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| 16 Tags | 1 | 246.435 µs† | 548.341 µs | 197.198 µs† | 422.379 µs† | N/A | **5.115 µs** |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| 16 Tags | 8 | 937.198 ns† | 15.260 µs | **410.390 ns**† | 1.667 µs | N/A | 497.604 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| 6 Components | 1 | 44.729 µs | 80.358 µs | 55.728 µs | **42.381 µs** | 51.258 µs | 46.727 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| 16 Components | 4 | **92.601 µs**† | 238.301 µs† | 102.557 µs | 100.671 µs† | N/A | 458.649 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Full frame | **113.920 µs** | 138.687 µs | 201.104 µs | 134.947 µs | 177.867 µs | 311.203 µs |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/benches/BENCHMARKS.md",
+      "quote": "| Heavy compute | 3.643 ms | 3.578 ms | 3.671 ms | **3.319 ms** | 3.580 ms | 3.502 ms |"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/tools/ecs-comparison/Cargo.toml",
+      "quote": "hecs = \"0.11.0\"\nbevy_ecs = \"0.19.0\""
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/Cargo.toml",
+      "quote": "[profile.bench]\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/.github/workflows/benchmarks.yml",
+      "quote": "runs-on: ubuntu-24.04"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/.github/workflows/benchmarks.yml",
+      "quote": "These are provisional shared-runner results, not publication data."
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/tools/ecs-comparison/src/hecs/dense_iteration.rs",
+      "quote": "let archetypes = matching_archetypes(&world, VERY_LARGE_ITERATION_ENTITY_COUNT);"
+    },
+    {
+      "url": "https://github.com/jz315/SkyECS/blob/b55de439694b1b1e1f38e430a584326f746e1298/tools/ecs-comparison/src/bevy/dense_iteration.rs",
+      "quote": "for (mut pos, vel) in query.iter_mut(&mut world) {"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/readme.md",
+      "quote": "The project is now archived"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/Cargo.toml",
+      "quote": "bevy_ecs = \"0.5.0\""
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/Cargo.toml",
+      "quote": "hecs = { version = \"0.5\", features = [\"column-serialize\", \"row-serialize\"] }"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/simple_insert/hecs/report/index.html",
+      "quote": "Mean 427.85 us 428.20 us 428.66 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/simple_insert/bevy/report/index.html",
+      "quote": "Mean 513.83 us 514.46 us 515.16 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/simple_iter/hecs/report/index.html",
+      "quote": "Mean 13.431 us 13.440 us 13.449 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/simple_iter/bevy/report/index.html",
+      "quote": "Mean 17.630 us 17.654 us 17.687 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/fragmented_iter/hecs/report/index.html",
+      "quote": "Mean 325.89 ns 326.09 ns 326.32 ns"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/fragmented_iter/bevy/report/index.html",
+      "quote": "Mean 1.4327 us 1.4430 us 1.4536 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/heavy_compute/hecs/report/index.html",
+      "quote": "Mean 546.48 us 569.21 us 591.34 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/heavy_compute/bevy/report/index.html",
+      "quote": "Mean 1.1760 ms 1.2029 ms 1.2390 ms"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/add_remove_component/hecs/report/index.html",
+      "quote": "Mean 793.74 us 794.08 us 794.43 us"
+    },
+    {
+      "url": "https://github.com/rust-gamedev/ecs_bench_suite/blob/9b4c98d00c5c4552bf8bd8118eee9bb7bae3b2ff/target/criterion/add_remove_component/bevy/report/index.html",
+      "quote": "Mean 1.3361 ms 1.3373 ms 1.3389 ms"
+    },
+    {
+      "url": "https://github.com/Ralith/hecs/blob/d0816c9be21fd0b4bb68f161ef91c417d2222513/CHANGELOG.md",
+      "quote": "Optimized `QueryIter::fold`, dramatically improving performance for many iterator methods"
+    },
+    {
+      "url": "https://github.com/Ralith/hecs/blob/d0816c9be21fd0b4bb68f161ef91c417d2222513/CHANGELOG.md",
+      "quote": "A panic in a component's `Drop` implementation could lead to undefined behavior"
+    }
+  ],
+  "checked": "2026-12-08"
+}
