@@ -1,0 +1,11 @@
+# WebSockets
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md)</sub>
+
+**The default:** tokio-tungstenite.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastwebsockets (Deno's frame-level WebSocket library)**](denoland-fastwebsockets.md) | Frame-level WebSocket library from Deno: 1.4x tokio-tungstenite's echo rate with one message in flight, but 2.3-2.8x slower when replies are pipelined. | B | 🟡 Holds up in part |
+| [**sockudo-ws**](sockudo-sockudo-ws.md) | WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18. | C | 🟡 Holds up in part |
+| [**yawc (Yet Another WebSocket Crate)**](infinitefield-yawc.md) | WebSocket library with compression and HTTP/2 support; 1.25-1.41x tokio-tungstenite's throughput in its authors' run, with tuned buffers and batched replies. | C | 🟡 Holds up in part |

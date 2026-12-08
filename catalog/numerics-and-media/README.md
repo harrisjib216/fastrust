@@ -57,3 +57,12 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Symphonia (pure-Rust audio decoding)**](audio/pdeljanov-symphonia.md) | Pure-Rust audio demuxing and decoding; faster than FFmpeg on FLAC, ALAC and MP1/MP2 in its author's 2023 run, slower on AAC and Vorbis. | C | 🟡 Holds up in part |
+
+## [Spatial indexes](spatial-indexes/README.md)
+
+**The default:** The kdtree crate or rstar.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**geo-index (packed static R-tree)**](spatial-indexes/kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
+| [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |

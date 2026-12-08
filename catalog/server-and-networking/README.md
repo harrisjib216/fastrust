@@ -36,6 +36,7 @@
 | [**pajamax (synchronous gRPC server)**](protobuf-and-rpc/wubingzheng-pajamax.md) | Thread-per-connection gRPC server with a gRPC-specific HTTP/2 parser; 3-30% faster than tonic in a third-party run, not the 10x its author cites. | A | 🟡 Holds up in part |
 | [**wtx (gRPC server)**](protobuf-and-rpc/c410-f3r-wtx.md) | Collection of web transports with its own HTTP/2 and gRPC stack; beat tonic in its author's grpc_bench run, lost by ~1.8x in the maintainer's. | A | 🟡 Holds up in part |
 | [**quick-protobuf (borrowing protobuf decoder)**](protobuf-and-rpc/tafia-quick-protobuf.md) | Protobuf crate whose generated types borrow strings and bytes from the input; 2018 numbers show faster reads than prost, slower writes. | C | 🟡 Holds up in part |
+| [**grpcio (gRPC-rs, Rust bindings to gRPC's C core)**](protobuf-and-rpc/tikv-grpc-rs.md) | Rust bindings to gRPC's C core; led tonic by up to 1.5x in 2021, but tonic 0.7 matched or beat it in grpc_bench's last wiki run (2022). | A | ❌ Doesn't hold up |
 
 ## [TLS](tls/README.md)
 
@@ -56,3 +57,14 @@
 | [**fastrace (formerly minitrace)**](logging-and-tracing/fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
 | [**spdlog-rs**](logging-and-tracing/spriteovo-spdlog-rs.md) | spdlog-style logger whose 12x lead over tracing for file logging is buffered vs unbuffered writes; async to async it is 2.9x, and slower with logging off. | A | 🟡 Holds up in part |
 | [**ftlog (asynchronous log backend)**](logging-and-tracing/nonconvextech-ftlog.md) | Asynchronous log-crate backend that hands records to a logger thread; its 'few times faster' than env_logger times only the hand-off, and is 1.15-1.43x against a buffered env_logger on EPYC. | B | 🟡 Holds up in part |
+| [**slog (structured logging, with the slog-async drain)**](logging-and-tracing/slog-rs-slog.md) | Structured logging built from composable drains; 1.4-1.9x faster per call than tracing's fmt subscriber on a Xeon, but slower than env_logger. | B | 🟡 Holds up in part |
+
+## [WebSockets](websockets/README.md)
+
+**The default:** tokio-tungstenite.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastwebsockets (Deno's frame-level WebSocket library)**](websockets/denoland-fastwebsockets.md) | Frame-level WebSocket library from Deno: 1.4x tokio-tungstenite's echo rate with one message in flight, but 2.3-2.8x slower when replies are pipelined. | B | 🟡 Holds up in part |
+| [**sockudo-ws**](websockets/sockudo-sockudo-ws.md) | WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18. | C | 🟡 Holds up in part |
+| [**yawc (Yet Another WebSocket Crate)**](websockets/infinitefield-yawc.md) | WebSocket library with compression and HTTP/2 support; 1.25-1.41x tokio-tungstenite's throughput in its authors' run, with tuned buffers and batched replies. | C | 🟡 Holds up in part |
