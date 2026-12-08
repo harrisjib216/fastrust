@@ -92,7 +92,7 @@
 
 ## [Dates and times](dates-and-times/README.md)
 
-**The default:** chrono.
+**The default:** chrono (marked unmaintained by RustSec in September 2026, which recommends jiff or time).
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|

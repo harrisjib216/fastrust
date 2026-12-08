@@ -5,7 +5,7 @@
     {"slug": "base64-and-encoding", "title": "Base64, hex and encoding", "default": "The base64 and hex crates"},
     {"slug": "numbers-to-and-from-text", "title": "Numbers to and from text", "default": "std's Display/format! and str::parse"},
     {"slug": "parsers-and-csv", "title": "Parsers and CSV", "default": "The csv crate, nom, and hand-written str::split parsing"},
-    {"slug": "dates-and-times", "title": "Dates and times", "default": "chrono"},
+    {"slug": "dates-and-times", "title": "Dates and times", "default": "chrono (marked unmaintained by RustSec in September 2026, which recommends jiff or time)"},
     {"slug": "yaml-and-toml", "title": "YAML and TOML", "default": "serde_yaml (deprecated) and the toml crate"},
     {"slug": "html-and-markdown", "title": "HTML and Markdown", "default": "html5ever/scraper for HTML, pulldown-cmark for Markdown"},
     {"slug": "schema-validation", "title": "Schema validation", "default": "The jsonschema crate (valico before it)"},
