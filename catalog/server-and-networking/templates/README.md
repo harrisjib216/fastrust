@@ -1,0 +1,13 @@
+# HTML templates
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md)</sub>
+
+**The default:** Tera or Handlebars (templates parsed at runtime).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**maud (html! macro templates)**](lambda-fairy-maud.md) | HTML templates written as a Rust macro DSL; renders 13.5x-31x faster than Tera in an independent suite, though mid-pack among compiled engines. | B | ✅ Holds up |
+| [**sailfish (compiled EJS-style templates)**](rust-sailfish-sailfish.md) | Compiled EJS-style template engine; renders 36x (big table) to 51x (small page) faster than Tera in an independent 17-engine suite, fastest or second fastest of them all. | B | ✅ Holds up |
+| [**askama (compiled Jinja templates)**](askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |
+| [**markup.rs (define! macro templates)**](utkarshkukreti-markup-rs.md) | Haml-style templates compiled by a Rust macro, with no unsafe code; 16x-33x faster than Tera, but no longer the second-fastest engine its README claims. | B | 🟡 Holds up in part |
+| [**MiniJinja (runtime Jinja2 engine)**](mitsuhiko-minijinja.md) | Runtime Jinja2 engine with few dependencies; renders small pages 1.45x-1.8x faster than Tera and parses templates 15x faster, but is level with Tera on large loops. | B | 🟡 Holds up in part |

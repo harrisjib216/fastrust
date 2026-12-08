@@ -70,3 +70,14 @@
 |---|---|:-:|---|
 | [**geo-index (packed static R-tree)**](spatial-indexes/kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
 | [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |
+
+## [2D graphics and font rendering](graphics-and-fonts/README.md)
+
+**The default:** FreeType/Cairo through bindings, or rusttype.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Vello CPU (sparse-strips 2D renderer)**](graphics-and-fonts/linebender-vello-vello-cpu.md) | Linebender's CPU 2D renderer; about 3-5x faster than Cairo and 3-8x faster than tiny-skia single-threaded in the Blend2D benchmark, more with threads. | C | ✅ Holds up |
+| [**tiny-skia (CPU 2D rasterizer)**](graphics-and-fonts/linebender-tiny-skia.md) | Pure-Rust port of a Skia subset; beats Cairo on gradients, filtered patterns and hairlines but loses on rectangles and blending, and is level with Cairo overall. | A | 🟡 Holds up in part |
+| [**ab_glyph (font loading, layout and rasterization)**](graphics-and-fonts/alexheretic-ab-glyph.md) | Rewrite of rusttype by its maintainer; 1.56x faster layout with .ttf fonts and 8.85x with .otf in a 2020 benchmark, with rasterization shared with rusttype. | C | 🟡 Holds up in part |
+| [**fontdue (glyph rasterizer and layout)**](graphics-and-fonts/mooman219-fontdue.md) | no_std pure-Rust glyph rasterizer and simple layout; 2020 charts show it ahead of rusttype, ab_glyph and FreeType, with no numbers in text. | D | 🟡 Holds up in part |

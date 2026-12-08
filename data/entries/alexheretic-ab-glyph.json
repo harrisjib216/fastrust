@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/alexheretic/ab-glyph",
+  "name": "ab_glyph (font loading, layout and rasterization)",
+  "domain": "numerics-and-media",
+  "category": "graphics-and-fonts",
+  "baseline": "rusttype 0.9 (May 2020)",
+  "verdict": "downgrade",
+  "verdict_reason": "The only numbers are the author's May 2020 layout benchmark of one sentence: 1.56x faster than rusttype 0.9 with a .ttf font and 8.85x faster with an .otf font. Rasterization is not part of the claim and cannot differ much, because rusttype has rendered through ab_glyph's own rasterizer since 0.9.0. Later ab_glyph releases made layout another 25-30% faster, but nobody has re-run the comparison.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion numbers quoted in the README with no CPU, OS or rustc version. The layout benchmark is in the repository, but the rusttype side of the comparison is no longer there.",
+  "claimed_speedup": "layout_a_sentence: exo2-ttf ab_glyph 11.1±0.08µs vs rusttype 0.9 17.3±0.14µs (1.56); exo2-otf 11.1±0.12µs vs 98.1±1.17µs (8.85). Changelog 0.2.12: pre-parsing cmap and kern subtables 'results in 25-30% faster layout benchmark performance'",
+  "workload": "Laying out one English sentence into a paragraph with line wrapping (glyph id lookup, advance and kerning per character), using the Exo 2 Light font in .ttf and .otf form; criterion time per layout.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-05",
+  "benchmark_url": "https://github.com/alexheretic/ab-glyph/blob/main/glyph/README.md",
+  "repo_url": "https://github.com/alexheretic/ab-glyph",
+  "docs_url": "https://docs.rs/ab_glyph",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; runtime-detected AVX2 or SSE4.2 line drawing on x86_64 with std; no_std with alloc and libm",
+  "install": "cargo add ab_glyph",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Rewrite of rusttype by its maintainer; 1.56x faster layout with .ttf fonts and 8.85x with .otf in a 2020 benchmark, with rasterization shared with rusttype.",
+  "how_it_is_fast": "It reads fonts through ttf-parser and pre-parses the cmap and kern subtables when a font is loaded, so per-character glyph id and kerning lookups during layout avoid re-walking the tables, which matters most for CFF-based .otf fonts. Its coverage rasterizer (ab_glyph_rasterizer, also used by rusttype) accumulates signed area for lines and flattened curves, with AVX2 or SSE4.2 line drawing chosen at runtime.",
+  "use_it_when": [
+    "You are on rusttype, especially with .otf fonts, and lay out a lot of text; ab_glyph is its maintained successor by the same author.",
+    "You need simple glyph loading, scaling and rasterization without shaping, for example under glyph_brush."
+  ],
+  "skip_it_when": [
+    "Your time goes to rasterizing glyphs rather than laying them out: rusttype already uses the same rasterizer.",
+    "You need shaping, ligatures or complex scripts; use a shaper such as harfrust or cosmic-text instead.",
+    "You need hinting, which ab_glyph does not do."
+  ],
+  "caveats": [
+    "Numbers are from May 2020 against rusttype 0.9, with no hardware or compiler stated; the README itself says ab_glyph has probably improved since.",
+    "A single-sentence layout microbenchmark; it does not measure rasterization, where both crates share ab_glyph_rasterizer.",
+    "rusttype's last release, 0.9.3, came out in November 2022 and updated its ttf-parser dependency, so the .otf gap measured against 0.9 may have narrowed; no newer comparison exists.",
+    "fontdue's README charts (images, 2020) show ab_glyph 0.2.3 and rusttype 0.9.2 rasterizing at about the same speed, and both slower than fontdue."
+  ],
+  "tradeoffs": [
+    "No hinting or shaping.",
+    "The rasterizer's SIMD paths use unsafe intrinsics."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/glyph/README.md",
+      "quote": "When laying out glyphs into paragraph, ab_glyph is faster than rusttype using .ttf fonts &\n**much** faster for .otf fonts."
+    },
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/glyph/README.md",
+      "quote": "group                               ab-glyph                    rusttype 0.9"
+    },
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/glyph/README.md",
+      "quote": "layout_a_sentence (exo2-ttf)        1.00     11.1±0.08µs        1.56     17.3±0.14µs"
+    },
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/glyph/README.md",
+      "quote": "layout_a_sentence (exo2-otf)        1.00     11.1±0.12µs        8.85     98.1±1.17µs"
+    },
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/glyph/README.md",
+      "quote": "_Note: Numbers from May-2020 benchmarks, ab-glyph performance is also expected to have improved since then_."
+    },
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/glyph/CHANGELOG.md",
+      "quote": "Pre-parse cmap & kern subtables on all `Font` variants at initialization. This provides\n  much faster `glyph_id` & `kern` method performance, results in 25-30% faster layout\n  benchmark performance."
+    },
+    {
+      "url": "https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/rasterizer/CHANGELOG.md",
+      "quote": "Add runtime detected AVX2 or SSE4.2 line drawing. Improves performance on compatible x86_64 CPUs."
+    },
+    {
+      "url": "https://gitlab.redox-os.org/redox-os/rusttype/-/raw/c1e820b4418c0bfad9bf8753acbb90e872408a6e/CHANGELOG.md",
+      "quote": "Major rework to use crates **ttf-parser** & **ab_glyph_rasterizer** to respectively read and render OpenType .oft format fonts."
+    }
+  ],
+  "checked": "2026-12-08"
+}
