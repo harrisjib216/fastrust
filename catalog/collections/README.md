@@ -98,3 +98,14 @@
 |---|---|:-:|---|
 | [**imbl (maintained fork of the im persistent collections)**](persistent-collections/jneem-imbl.md) | Maintained fork of im; its HashMap is 1.4x-5.6x faster than im's, but its OrdMap only wins on clone-then-mutate and std still beats both when nothing is shared. | A | 🟡 Holds up in part |
 | [**perennial (im-compatible persistent collections)**](persistent-collections/avarok-cybersecurity-perennial.md) | im-compatible persistent collections with an RRB Vector; concatenates 28.7x faster than imbl, but its HashMap inserts, lookups and removes are slower than imbl's. | A | 🟡 Holds up in part |
+
+## [Entity component systems](ecs/README.md)
+
+**The default:** bevy_ecs (used standalone or through Bevy).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**hecs (archetypal ECS library)**](ecs/ralith-hecs.md) | Minimal archetypal ECS world; 1.1x-7.9x faster than bevy_ecs on construction, entity operations, random access and iteration in a 2026 suite, but slower on most fragmented queries. | B | 🟡 Holds up in part |
+| [**shipyard (sparse-set ECS)**](ecs/leudz-shipyard.md) | Sparse-set ECS; 3x faster add/remove and 8x faster fragmented iteration than bevy_ecs in a 2026 suite, but 1.8x slower plain iteration and far slower multi-component fragmented queries. | B | 🟡 Holds up in part |
+| [**specs (parallel ECS with bitset joins)**](ecs/slide-rs-specs.md) | Parallel ECS with per-component storages joined by hierarchical bitsets; 15x faster add/remove than bevy_ecs 0.5 in 2021, but slower at insert, iteration and scheduling, and unmeasured since. | B | 🟡 Holds up in part |
+| [**legion (archetypal ECS)**](ecs/amethyst-legion.md) | Archetypal ECS with a parallel system scheduler; 1.7x-3.5x faster than bevy_ecs 0.5 on insert, iteration and scheduling in 2021, but unmaintained since and never measured against a current bevy_ecs. | C | 🟡 Holds up in part |
