@@ -1,0 +1,128 @@
+{
+  "id": "https://github.com/rapidfuzz/rapidfuzz-rs",
+  "name": "rapidfuzz (bit-parallel string distances)",
+  "domain": "text-processing",
+  "category": "string-similarity",
+  "baseline": "strsim 0.10.0 (generic_levenshtein, osa_distance, generic_jaro, generic_jaro_winkler, generic_damerau_levenshtein), before strsim 0.11's January 2024 OSA and Damerau-Levenshtein rewrites",
+  "verdict": "downgrade",
+  "verdict_reason": "The charts show rapidfuzz well ahead of strsim 0.10.0 once strings pass a few dozen characters, about 5x to 16x at 126 characters, but the numbers exist only as plotted points, the run is from November 2023, and strsim 0.11.0 (January 2024, by the same author) cut its Damerau-Levenshtein runtime by more than 70% and also sped up OSA, so two of the five gaps are smaller than charted. On short strings the lines sit within a pixel or two of each other.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, and the results are SVG charts with no values in text; the numbers here are read off the plotted points. The criterion benchmark code is in the repository, but no CPU, OS or rustc version is given.",
+  "claimed_speedup": "Read off the SVG charts' plotted points at 126-character random alphanumeric strings, rapidfuzz vs strsim 0.10.0 per comparison: Levenshtein about 1.2 vs 11.5 µs (9x), OSA 1.5 vs 23.6 µs (16x), Jaro 0.86 vs 4.9 µs (5.7x), Jaro-Winkler 1.0 vs 5.1 µs (5x), Damerau-Levenshtein 37 vs 218 µs (5.9x), at 32 characters Levenshtein about 0.10 vs 0.76 µs (derived from page data)",
+  "workload": "One distance or similarity between two random alphanumeric strings of equal length, lengths 2 to 126 in steps of 2, for Levenshtein, OSA, Jaro, Jaro-Winkler and Damerau-Levenshtein; rapidfuzz on bytes (OSA on chars) and with its BatchComparator, strsim through its generic_* functions on bytes (osa_distance on &str).",
+  "metric": "time per comparison (criterion mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-11-26",
+  "benchmark_url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/levenshtein.svg",
+  "repo_url": "https://github.com/rapidfuzz/rapidfuzz-rs",
+  "docs_url": "https://docs.rs/rapidfuzz",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no SIMD intrinsics, bit-parallel algorithms on 64-bit words",
+  "install": "cargo add rapidfuzz",
+  "maintenance_status": "active (last release 0.5.0, December 2023)",
+  "stars": null,
+  "last_commit": "2026-11-17",
+  "one_liner": "Rust port of the RapidFuzz C++ string-metric library; its charts show Levenshtein, OSA and Jaro 5x to 16x faster than strsim 0.10 on 126-character strings.",
+  "how_it_is_fast": "rapidfuzz uses bit-parallel algorithms (Hyyrö's for Levenshtein and OSA, a bit-parallel Jaro) that process up to 64 characters of one string per machine-word operation, so cost grows roughly with n*m/64 instead of n*m. It also trims common prefixes and suffixes, can exit early with a score cutoff, and the BatchComparator precomputes the pattern bitmasks of one string for repeated comparisons. strsim fills the full dynamic-programming table one cell at a time.",
+  "use_it_when": [
+    "You compare strings of dozens to hundreds of characters, where the bit-parallel algorithms pull away",
+    "You compare one query against many candidates: BatchComparator caches the query's bitmasks",
+    "You can set a score cutoff, which lets rapidfuzz stop early"
+  ],
+  "skip_it_when": [
+    "Your strings are short (names, words under about 16 characters): the charts cannot separate the two libraries there",
+    "Binary size matters more than speed: strsim is the smaller dependency, and its 0.11 release cut the size of its OSA and Damerau-Levenshtein code by more than 25%",
+    "You need Damerau-Levenshtein or OSA and already use strsim 0.11, which closed part of the charted gap"
+  ],
+  "caveats": [
+    "Numbers exist only as SVG charts; the values above were read from the plotted points, so they are approximate (about 0.03 µs per pixel on the faster charts)",
+    "Measured against strsim 0.10.0; strsim 0.11.0 (January 2024) reduced Damerau-Levenshtein runtime by more than 70% and improved OSA, and no rerun has been published",
+    "No CPU, OS, rustc version or build flags given; random strings are regenerated on each run",
+    "rapidfuzz was given bytes while most strsim users call the &str functions, which iterate chars; strsim was measured through its generic_* functions on bytes, which is a like-for-like but not the common call",
+    "Both crates now come from the same place: strsim's repository has moved to the rapidfuzz organisation, which published the 0.11 rewrites"
+  ],
+  "tradeoffs": [
+    "Larger and more generic API than strsim (iterator-based, Args builders, BatchComparator) and more code in the binary",
+    "No release since 0.5.0 in December 2023, though the repository still gets commits",
+    "Crate metadata says MIT while the repository ships both MIT and Apache-2.0 license files"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/levenshtein.svg",
+      "quote": "Levenshtein: Comparison"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/levenshtein.svg",
+      "quote": "Average time (µs)"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/levenshtein.svg",
+      "quote": "rapidfuzz (BatchComparator)"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/osa.svg",
+      "quote": "OSA: Comparison"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/damerau_levenshtein.svg",
+      "quote": "Damerau Levenshtein: Comparison"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/jaro_winkler.svg",
+      "quote": "JaroWinkler: Comparison"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/results/jaro.svg",
+      "quote": "Jaro: Comparison"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/Cargo.toml",
+      "quote": "strsim = \"0.10.0\""
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/benches/bench_levenshtein.rs",
+      "quote": "for i in (2..128).step_by(2) {"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/benches/bench_levenshtein.rs",
+      "quote": "black_box(strsim::generic_levenshtein("
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/benches/bench_levenshtein.rs",
+      "quote": ".sample_iter(&Alphanumeric)"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/rapidfuzz-benches/benches/bench_osa.rs",
+      "quote": "black_box(strsim::osa_distance(val.0, val.1));"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/Readme.md",
+      "quote": "If you are sure the input strings are ASCII only it's usually faster to operate on bytes"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/CHANGELOG.md",
+      "quote": "## [0.11.0] - (2024-01-07)"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/CHANGELOG.md",
+      "quote": "- improve OSA implementation\n  - reduce runtime"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/CHANGELOG.md",
+      "quote": "reduce runtime in our own benchmark by more than `70%`"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/strsim-rs/blob/dacc84c0dc61eff0ee0ff66962bcf2e17018ad26/CHANGELOG.md",
+      "quote": "reduce binary size by more than `25%`"
+    },
+    {
+      "url": "https://github.com/rapidfuzz/rapidfuzz-rs/blob/99d5f54cb58ffe3bd75505a48cba95dc3352cb46/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

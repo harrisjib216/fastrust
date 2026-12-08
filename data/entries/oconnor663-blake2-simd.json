@@ -1,0 +1,144 @@
+{
+  "id": "https://github.com/oconnor663/blake2_simd",
+  "name": "blake2b_simd and blake2s_simd (SIMD BLAKE2)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "The RustCrypto sha2 crate (SHA-256, with SHA-NI when the CPU has it) and the RustCrypto blake2 crate (portable code only); the README itself compares against libsodium BLAKE2b and OpenSSL SHA-1 and SHA-512",
+  "verdict": "downgrade",
+  "verdict_reason": "On the author's Kaby Lake laptop BLAKE2b ran at 2.81 cycles per byte against 5.11 for OpenSSL SHA-512, and on a Cascade Lake server it hashed 16 KiB 2.7x faster than OpenSSL SHA-256. Neither CPU has SHA extensions. In highway-rs's independent 2026 run, the sha2 crate's SHA-256 was 1.6x faster than blake2b_simd at 64 KiB and 3.3x faster at 64 bytes. Against portable BLAKE2b code, the SIMD single-stream gain was about 1.24x. The large wins come from the parallel BLAKE2bp and BLAKE2sp variants, and BLAKE3 beats those.",
+  "evidence_tier": "A",
+  "tier_reason": "The bench_multiprocess benchmark code is in the repository, and the README states the CPU (i5-8250U), rustc 1.40.0 and library versions. The contradicting sha2 numbers are third-party raw criterion data on an unnamed CPU.",
+  "claimed_speedup": "1 MB inputs on an i5-8250U: BLAKE2b 2.81 cpb vs 3.07 cpb for libsodium BLAKE2b and 5.11 cpb for OpenSSL SHA-512, BLAKE2bp 1.44 cpb, BLAKE2sp 1.32 cpb, BLAKE3 0.95 cpb (lower is better). 16 KiB on Cascade Lake: BLAKE2b 1312 MiB/s vs 484 MiB/s for OpenSSL SHA-256 and 720 MiB/s for SHA-512 (2.7x and 1.8x, derived from page data). Older README: AVX2 BLAKE2b 1.008 GB/s vs 0.812 GB/s for the crate's portable code. Independent 2026 highway-rs run: 1.49 GB/s vs 2.38 GB/s for sha2 0.11 SHA-256 at 64 KiB, and 193 ns vs 59 ns per 64-byte hash (derived from page data).",
+  "workload": "Hashing 1 MB inputs in memory, averaged over 100 worker processes and 512 buffer offsets (bench_multiprocess); 16 KiB single-threaded inputs for the BLAKE3 paper chart; keyed 32-byte BLAKE2b over zero-filled buffers of 1 B to 64 KiB in highway-rs's criterion run.",
+  "metric": "throughput",
+  "hardware": "Intel Core i5-8250U (Kaby Lake Refresh) for the README; AWS c5.metal, Cascade Lake-SP 8275CL for the 16 KiB chart; not stated for the highway-rs run",
+  "os": "Arch Linux for the chart and the older README; not stated for the current README table",
+  "toolchain": "rustc 1.40.0, cargo run --release, clang 9.0.1, libsodium 1.0.18, OpenSSL 1.1.1d; chart BLAKE2 rows with RUSTFLAGS=\"-C target-cpu=native\"; highway-rs run with -C target-cpu=native, LTO and codegen-units=1",
+  "benchmark_date": "2020-01",
+  "benchmark_url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+  "repo_url": "https://github.com/oconnor663/blake2_simd",
+  "docs_url": "https://docs.rs/blake2b_simd",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86/x86_64 with SSE4.1 and AVX2 paths chosen at runtime; portable safe code elsewhere (no NEON path); no_std without runtime detection",
+  "install": "cargo add blake2b_simd (or blake2s_simd)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-20",
+  "one_liner": "SIMD BLAKE2b/BLAKE2s: 2.81 cycles/byte against 5.11 for OpenSSL SHA-512 on a CPU without SHA-NI, but slower than the sha2 crate in an independent 2026 run.",
+  "how_it_is_fast": "The AVX2 and SSE4.1 code is a port of Samuel Neves' blake2-avx2: each row of the 4x4 BLAKE2 state sits in one vector register, so the G function runs on four columns, then four diagonals, at once. That gives single-stream BLAKE2b only about a quarter more speed than portable code. The larger gains come from BLAKE2bp, BLAKE2sp and the many module, which transpose four or eight independent states across vector lanes so every lane does useful work.",
+  "use_it_when": [
+    "A format or protocol already specifies BLAKE2b, BLAKE2s, BLAKE2bp or BLAKE2sp (Argon2 internals, libsodium generichash, Zcash, WireGuard-style BLAKE2s)",
+    "Hashing many independent inputs at once with the many module, or large files with BLAKE2bp or BLAKE2sp",
+    "x86 CPUs without SHA extensions, where BLAKE2b beat OpenSSL's SHA-256 and SHA-512"
+  ],
+  "skip_it_when": [
+    "You are free to pick the algorithm: BLAKE3 was faster than BLAKE2bp in the author's own table",
+    "CPUs with SHA extensions, where the sha2 crate's SHA-256 beat blake2b_simd at every size in highway-rs's run",
+    "aarch64 or other non-x86 targets, where the crate falls back to portable code"
+  ],
+  "caveats": [
+    "The README table is from January 2020 (rustc 1.40.0), and its baselines are C libraries, not the RustCrypto crates",
+    "Both first-party CPUs lack SHA extensions, which favours BLAKE2 over SHA-256",
+    "The highway-rs machine is not named. Its sha2 rate of 2.38 GB/s points to SHA extensions, but that is an inference, not something the run states",
+    "highway-rs times keyed BLAKE2b through Params::new().to_state(), which adds a little setup per hash; it matters only for short inputs",
+    "No published comparison against the RustCrypto blake2 crate; the portable-path number is the crate's own portable code from a 2019 README"
+  ],
+  "tradeoffs": [
+    "unsafe SIMD intrinsics behind runtime feature detection",
+    "A different digest from SHA-256, so it is not a drop-in where hashes are stored or exchanged",
+    "Own API, not the RustCrypto digest traits"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "- Intel Core i5-8250U (Kaby Lake Refresh)"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "- rustc 1.40.0"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "Here are the results from my laptop for `cargo run --release` (lower is better):"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "│ BLAKE3                  │ 0.95 cpb │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "│ blake2s_simd BLAKE2sp   │ 1.32 cpb │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "│ blake2b_simd BLAKE2bp   │ 1.44 cpb │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "│ blake2b_simd BLAKE2b    │ 2.81 cpb │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "│ libsodium BLAKE2b       │ 3.07 cpb │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/README.md",
+      "quote": "│ OpenSSL SHA-512         │ 5.11 cpb │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/47714dc3c424e82213d7f2eb4a833e3843017be5/benches/bench_multiprocess/src/main.rs",
+      "quote": "const BENCH_LEN: usize = 1_000_000;"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/92be4ac624303e40b8346c180d63e09e0298226e/README.md",
+      "quote": "│ blake2b_simd BLAKE2b    │ 1.008 GB/s │"
+    },
+    {
+      "url": "https://github.com/oconnor663/blake2_simd/blob/92be4ac624303e40b8346c180d63e09e0298226e/README.md",
+      "quote": "│ blake2b_simd portable   │ 0.812 GB/s │"
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/ac784c9f22a48327782f042ec2f4d8126b3b1744/benchmarks/bar_chart.py",
+      "quote": "(\"BLAKE2b\", 1312),"
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/ac784c9f22a48327782f042ec2f4d8126b3b1744/benchmarks/bar_chart.py",
+      "quote": "(\"SHA-512\", 720),"
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/ac784c9f22a48327782f042ec2f4d8126b3b1744/benchmarks/bar_chart.py",
+      "quote": "(\"SHA-256\", 484),"
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/ac784c9f22a48327782f042ec2f4d8126b3b1744/benchmarks/bar_chart.py",
+      "quote": "plot.set_title(\"Performance on AWS c5.metal, 16 KiB input, 1 thread\")"
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/ac784c9f22a48327782f042ec2f4d8126b3b1744/benchmarks/bar_chart.py",
+      "quote": "SHA-1, SHA-2, and SHA-3 are all provided by OpenSSL. BLAKE2b and BLAKE2s are"
+    },
+    {
+      "url": "https://github.com/BLAKE3-team/BLAKE3-specs/blob/ac784c9f22a48327782f042ec2f4d8126b3b1744/benchmarks/bar_chart.py",
+      "quote": "provided by the `blake2b_simd` and `blake2s_simd` crates."
+    },
+    {
+      "url": "https://github.com/nickbabcock/highway-rs/blob/72c05958f75afdf99be6425531b38139d4fb4d5d/compare/Cargo.toml",
+      "quote": "sha2 = \"0.11\""
+    },
+    {
+      "url": "https://github.com/nickbabcock/highway-rs/blob/72c05958f75afdf99be6425531b38139d4fb4d5d/compare/benches/bench_hashes.rs",
+      "quote": "b.iter(|| Sha256::digest(&data))"
+    },
+    {
+      "url": "https://github.com/nickbabcock/highway-rs/blob/72c05958f75afdf99be6425531b38139d4fb4d5d/assets/highway.csv",
+      "quote": "group,function,value,throughput_num,throughput_type,sample_measured_value,unit,iteration_count"
+    },
+    {
+      "url": "https://github.com/nickbabcock/highway-rs/blob/72c05958f75afdf99be6425531b38139d4fb4d5d/README.md",
+      "quote": "(cd compare && cargo clean && RUSTFLAGS=\"-C target-cpu=native\" cargo bench)"
+    }
+  ],
+  "checked": "2026-12-08"
+}

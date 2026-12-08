@@ -11,6 +11,7 @@
 | [**aws-lc-rs (AWS-LC with a ring-compatible API)**](crypto-hashes-and-ciphers/aws-aws-lc-rs.md) | Rust bindings to AWS-LC with ring's API: 3.5x RustCrypto's AES-GCM throughput and 11x its RSA-2048 signing rate on a Ryzen 9 7940HS. | B | ✅ Holds up |
 | [**ring (BoringSSL-derived crypto primitives)**](crypto-hashes-and-ciphers/briansmith-ring.md) | Rust API over BoringSSL's assembly: about 3x RustCrypto's AES-GCM throughput and 8x its ECDSA P-256 signing rate on a Ryzen 9 7940HS. | B | ✅ Holds up |
 | [**graviola (pure-Rust-build crypto with formally verified assembly)**](crypto-hashes-and-ciphers/ctz-graviola.md) | Crypto library built by rustc alone, on formally verified s2n-bignum assembly: 3.1x RustCrypto's AES-GCM and 9.9x its P-256 signing on a Ryzen 9 7940HS. | C | ✅ Holds up |
+| [**blake2b_simd and blake2s_simd (SIMD BLAKE2)**](crypto-hashes-and-ciphers/oconnor663-blake2-simd.md) | SIMD BLAKE2b/BLAKE2s: 2.81 cycles/byte against 5.11 for OpenSSL SHA-512 on a CPU without SHA-NI, but slower than the sha2 crate in an independent 2026 run. | A | 🟡 Holds up in part |
 | [**blake3 (BLAKE3 hash)**](crypto-hashes-and-ciphers/blake3-team-blake3.md) | BLAKE3 hash: 14x SHA-256 on a 2019 AVX-512 server without SHA-NI, but slower than hardware SHA-256 on short inputs. | A | 🟡 Holds up in part |
 | [**RustCrypto asm-hashes (the sha2 'asm' feature)**](crypto-hashes-and-ciphers/rustcrypto-asm-hashes.md) | Assembly SHA-1/SHA-2/MD5 compression functions for RustCrypto; archived and dropped from sha2 0.11 with no published speedup. | D | ❌ Doesn't hold up |
 
@@ -21,8 +22,10 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**simd-adler32 (SIMD Adler-32 checksum)**](checksums-and-fast-hashes/mcountryman-simd-adler32.md) | SIMD Adler-32 checksum, about 6x faster than adler2 on an Apple M3 Pro; the README's 36x to 85x figures are 2021 runs against adler 1.0.2. | A | 🟡 Holds up in part |
+| [**t1ha (Fast Positive Hash, Rust port)**](checksums-and-fast-hashes/flier-rust-t1ha.md) | Rust port of the t1ha hash: 106.59 GB/s against 6.27 GB/s for std's SipHash in an independent run, but only with target-cpu=native enabling its AES path. | B | 🟡 Holds up in part |
 | [**crc-fast (SIMD CRC-16/32/64 for all catalogued variants)**](checksums-and-fast-hashes/awesomized-crc-fast-rust.md) | SIMD CRC for every CRC-16/32/64 variant, reaching ~111 GiB/s on AVX-512 servers; the '>220X' headline compares against crc's slowest default. | C | 🟡 Holds up in part |
 | [**crc32fast (SIMD CRC-32/IEEE)**](checksums-and-fast-hashes/srijs-rust-crc32fast.md) | CRC-32/IEEE with runtime-selected PCLMULQDQ or ARMv8 CRC instructions; 7.3 GB/s in its own table, far ahead of table-driven CRC. | C | 🟡 Holds up in part |
+| [**highway (HighwayHash)**](checksums-and-fast-hashes/nickbabcock-highway-rs.md) | Keyed HighwayHash with AVX2, SSE4.1 and NEON: 19.5 GB/s on 64 KiB, 3.1x std's SipHash, but 3.9x slower than SipHash on 1-byte inputs. | C | 🟡 Holds up in part |
 | [**twox-hash (xxHash64, XXH3)**](checksums-and-fast-hashes/shepmaster-twox-hash.md) | Pure-Rust xxHash (XXH32, XXH64, XXH3) that matches the C library; its only published win over a std hasher is a 2017 table against SipHash-2-4. | C | 🟡 Holds up in part |
 
 ## [Random numbers](random-numbers/README.md)
@@ -34,3 +37,4 @@
 | [**fastrand (wyrand PRNG)**](random-numbers/smol-rs-fastrand.md) | Small wyrand-based RNG: 0.51 ns per u64 against 4.11 ns for rand's StdRng and 1.13 ns for SmallRng on an M1 Max. | B | ✅ Holds up |
 | [**rand SmallRng (Xoshiro256++ on 64-bit)**](random-numbers/rust-random-rand-smallrng.md) | rand's non-cryptographic SmallRng: about 2.7x to 3.6x faster than the ChaCha12 generator behind StdRng and rand::rng(). | B | ✅ Holds up |
 | [**nanorand (WyRand PRNG)**](random-numbers/absolucy-nanorand-rs.md) | Zero-dependency wyrand RNG: 0.51 ns per u64 vs 4.11 ns for rand's StdRng, but its byte fill is half the speed of rand's SmallRng. | B | 🟡 Holds up in part |
+| [**turborand (wyrand PRNG)**](random-numbers/bluefinger-turborand.md) | wyrand PRNG with its own trait API: 3.3x faster than rand's StdRng per u64 and 10x on byte fills, but no faster than SmallRng per u64 on an M1 Max. | B | 🟡 Holds up in part |

@@ -1,0 +1,114 @@
+{
+  "id": "https://github.com/shuoli84/sweep-bptree",
+  "name": "sweep-bptree (in-memory B+ tree with a last-leaf cache)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::BTreeMap (Rust of April 2023; version not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "The crate description promises a B+ tree that is faster for ordered access, and the author's tables back that: at 100,000 Point keys, iteration ran 3.95x faster than BTreeMap and in-order lookups 4.17x. But random lookups were 1.44x slower, random removals 1.46x slower and in-order removals 2.1x slower. The README now claims only performance comparable to BTreeMap.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion runs with public benchmark code and the machine (M1 MacBook Pro) named, but no rustc version or flags, and no independent run.",
+  "claimed_speedup": "Point keys, 100,000 entries, BTreeMap vs sweep-bptree: iter 216.5 µs vs 54.8 µs (speed factor 3.95); ordered_get 4.7 ms vs 1126.8 µs (4.17); drop 1799.9 µs vs 295.2 µs (6.10); in-order insert 8.8 ms vs 4.7 ms, or 916.1 µs with bulk load. Slower: random_get 9.3 ms vs 13.4 ms (0.69), random_remove 12.8 ms vs 18.7 ms (0.68), ordered_remove 4.5 ms vs 9.6 ms (0.47). String keys: iter 235.7 µs vs 55.1 µs (4.28), random_get 23.0 ms vs 26.0 ms (0.88).",
+  "workload": "Criterion benchmarks on maps of 1,000, 10,000 and 100,000 entries with a Point { x: f64, y: f64 } key (cheap to compare and copy) or a String key: clone, drop, into_iter, iter, gets and removes of every key in key order or in random order, and inserts in order or at random, with and without bulk loading.",
+  "metric": "time (Criterion)",
+  "hardware": "Apple M1 MacBook Pro",
+  "os": "",
+  "toolchain": "cargo bench (Criterion 0.4); rustc not stated",
+  "benchmark_date": "2023-04-21",
+  "benchmark_url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+  "repo_url": "https://github.com/shuoli84/sweep-bptree",
+  "docs_url": "https://docs.rs/sweep-bptree",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std",
+  "install": "cargo add sweep-bptree",
+  "maintenance_status": "stale (last release 0.4.1, April 2023; the author says he has moved on)",
+  "stars": null,
+  "last_commit": "2024-11-04",
+  "one_liner": "B+ tree map with 64-entry leaves; iterates ~4x faster than BTreeMap and does in-order lookups 4x faster, but random gets and removes run 1.44-1.46x slower.",
+  "how_it_is_fast": "Values live only in leaf nodes of up to 64 entries, so iterating walks a few large arrays without climbing back into inner nodes, and dropping or cloning the tree touches fewer, denser allocations than std's B-tree, whose nodes hold at most 11 entries. The tree also remembers the last leaf it visited and checks it before searching from the root: when lookups or inserts arrive in key order they usually land in that leaf. Random lookups get no help from that cache and must search the wider nodes, so they run slower than in BTreeMap.",
+  "use_it_when": [
+    "Workloads dominated by full iteration, in-order lookups, or building a map from sorted data (bulk_load)",
+    "You need an augmented tree: order statistics (rank and select) or per-group counts, which std's BTreeMap lacks"
+  ],
+  "skip_it_when": [
+    "Random point lookups or removals dominate: BTreeMap was 1.44x faster on random gets of Point keys",
+    "Removal-heavy workloads: in-order removes were 2.1x slower",
+    "You need a maintained crate or BTreeMap's full API: the README lists feature parity as unfinished, and the last release is from April 2023"
+  ],
+  "caveats": [
+    "First-party numbers from April 2023 on an M1 laptop with no rustc version; no independent run was found",
+    "The benchmark drives the low-level BPlusTree with a Vec-backed node store, not the BPlusTreeMap wrapper most users would pick",
+    "The prose summary disagrees slightly with the table it summarizes (1.2ms vs 4.7ms for ordered_get against a table entry of 1126.8 µs), and the String-key gaps are much smaller than the Point-key ones (ordered_get only 1.16x)",
+    "The crate's README now claims performance only comparable to BTreeMap, while the crate description still says faster for ordered access"
+  ],
+  "tradeoffs": [
+    "Uses unsafe code for node memory initialization and moves; tested by fuzzing",
+    "Incomplete API compared with BTreeMap",
+    "The last-leaf cache makes reads update internal state, so performance depends on access order"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "Data collected on macbook pro m1. The Key type is `Point { x: f64, y: f64}`"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| name | size | btree | bptree | speed factor |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| iter | 100000 | 216.5±0.80µs | 54.8±0.13µs | 3.95 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| ordered_get | 100000 | 4.7±0.01ms | 1126.8±4.21µs | 4.17 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| drop | 100000 | 1799.9±23.56µs | 295.2±11.19µs | 6.10 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| ordered_insert | 100000 | bptree | 4.7±0.02ms | | | bptree_bulk | 916.1±20.79µs | | | btree | 8.8±0.04ms"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| random_get | 100000 | 9.3±0.01ms | 13.4±0.02ms | 0.69 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| random_remove | 100000 | 12.8±0.90ms | 18.7±0.04ms | 0.68 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| ordered_remove | 100000 | 4.5±0.47ms | 9.6±0.20ms | 0.47 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| iter | 100000 | 235.7±6.59µs | 55.1±0.40µs | 4.28 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "| random_get | 100000 | 23.0±0.68ms | 26.0±0.32ms | 0.88 |"
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/benchmark.md",
+      "quote": "bptree ordered_get is way faster than random_get, also way faster(1.2ms vs 4.7ms) than btree's ordered_get."
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/README.md",
+      "quote": "Performance, comparable to std::collections::BTreeMap."
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/Cargo.toml",
+      "quote": "description = \"In memory locality aware b+ tree, faster for ordered access\""
+    },
+    {
+      "url": "https://github.com/shuoli84/sweep-bptree/blob/94beb4a6ffd2e2af5b607c30da0cea2994edb0ca/src/tree/consts.rs",
+      "quote": "pub(crate) const LEAF_N: usize = INNER_N;"
+    }
+  ],
+  "checked": "2026-12-08"
+}
