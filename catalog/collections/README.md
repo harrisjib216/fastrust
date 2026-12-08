@@ -68,3 +68,22 @@
 | [**flurry (port of Java's ConcurrentHashMap)**](concurrent-maps/jonhoo-flurry.md) | Rust port of Java's ConcurrentHashMap; scales on reads but has memory and write-throughput problems its author acknowledges. | A | 🟡 Holds up in part |
 | [**scc (scalable concurrent HashMap)**](concurrent-maps/wvwwvwwv-scalable-concurrent-containers.md) | Concurrent HashMap with sync and async APIs; edges past DashMap only at high thread counts and runs at about half its speed on one thread. | A | 🟡 Holds up in part |
 | [**papaya (lock-free read-optimized hash map)**](concurrent-maps/ibraheemdev-papaya.md) | Lock-free concurrent hash table where reads never block; aimed at read-heavy workloads and predictable latency. | D | 🟡 Holds up in part |
+
+## [Bloom filters and sketches](probabilistic-filters/README.md)
+
+**The default:** The bloomfilter crate (and hyperloglogplus for cardinality estimation).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastbloom (single-hash Bloom filter)**](probabilistic-filters/tomtomwombat-fastbloom.md) | Bloom filter that derives every bit index from one hash of the item; charted 2-20x faster than bloomfilter, but with a faster hasher than the crates it beats. | D | 🟡 Holds up in part |
+| [**hyperloglockless (HyperLogLog with O(1) count and atomic registers)**](probabilistic-filters/tomtomwombat-hyperloglockless.md) | HyperLogLog with a cached O(1) count and a lock-free atomic variant; claims 5x faster and ~100x more accurate sparse mode than hyperloglogplus, in charts only. | D | 🟡 Holds up in part |
+
+## [Priority queues](priority-queues/README.md)
+
+**The default:** std::collections::BinaryHeap.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**priority-queue (heap with change_priority)**](priority-queues/garro95-priority-queue.md) | Indexed heap that can change an item's priority in place; 15 ns vs 190 µs for rebuilding a 100,000-entry BinaryHeap, but slower than std at push and pop. | C | 🟡 Holds up in part |
+| [**radix-heap (monotone priority queue)**](priority-queues/mpdn-radix-heap.md) | Monotone priority queue for Dijkstra and A*; 2x faster than BinaryHeap on the author's A* search and 5.2x on a best-case push/pop loop. | C | 🟡 Holds up in part |
+| [**orx-priority-queue (d-ary heaps with decrease-key)**](priority-queues/orxfun-orx-priority-queue.md) | Generic d-ary heaps with optional decrease-key; the 4-ary heap ran about 1.34x faster than BinaryHeap in a chart-only, not like-for-like author benchmark. | D | 🟡 Holds up in part |

@@ -57,3 +57,29 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**rapidfuzz (bit-parallel string distances)**](string-similarity/rapidfuzz-rapidfuzz-rs.md) | Rust port of the RapidFuzz C++ string-metric library; its charts show Levenshtein, OSA and Jaro 5x to 16x faster than strsim 0.10 on 126-character strings. | D | 🟡 Holds up in part |
+
+## [Ropes and text buffers](ropes/README.md)
+
+**The default:** ropey, or String for small text.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**jumprope (skip-list rope)**](ropes/josephg-jumprope-rs.md) | Skip-list rope with gap-buffer nodes that replayed real editing traces 2.8x to 3.9x faster than ropey, in its author's run and in an independent one. | B | ✅ Holds up |
+| [**crop (B-tree rope)**](ropes/noib3-crop.md) | B-tree rope with gap-buffer leaves and O(1) clones that replayed real editing traces 3.0x to 3.8x faster than Ropey in its author's benchmark. | C | ✅ Holds up |
+
+## [Diffing](diffing/README.md)
+
+**The default:** The similar crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**imara-diff (Myers and Histogram line diff)**](diffing/pascalkuthe-imara-diff.md) | Line diff library with git's Histogram and a heuristic Myers that diffed 2.8x to 4.7x faster than similar in an independent run; its own 30x claim has no data. | B | 🟡 Holds up in part |
+
+## [CRDTs for collaborative text](crdts/README.md)
+
+**The default:** automerge or yrs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**diamond-types (Eg-walker text CRDT)**](crdts/josephg-diamond-types.md) | Plain-text CRDT built on Eg-walker; replayed a real editing trace 2.6x faster than Automerge 2 and 19x faster than yrs through WASM, far from its 5000x headline. | B | 🟡 Holds up in part |
+| [**Loro (CRDT library)**](crdts/loro-dev-loro.md) | CRDT library for text, lists, maps and trees that replayed a real editing trace 9.3x faster than yrs and 1.25x faster than Automerge 2 through WASM, but lost some tests. | B | 🟡 Holds up in part |

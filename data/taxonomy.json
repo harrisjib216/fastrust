@@ -32,7 +32,10 @@
     {"slug": "string-search", "title": "String and byte search", "default": "str::find, contains and split"},
     {"slug": "utf8-and-unicode", "title": "UTF-8 and Unicode", "default": "std::str::from_utf8 and char iteration"},
     {"slug": "glob-and-path-matching", "title": "Glob and path matching", "default": "globset (or the glob crate)"},
-    {"slug": "string-similarity", "title": "String similarity and fuzzy matching", "default": "strsim"}]},
+    {"slug": "string-similarity", "title": "String similarity and fuzzy matching", "default": "strsim"},
+    {"slug": "ropes", "title": "Ropes and text buffers", "default": "ropey, or String for small text"},
+    {"slug": "diffing", "title": "Diffing", "default": "The similar crate"},
+    {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "checksums-and-fast-hashes", "title": "Checksums and fast hashes", "default": "crc32 and std's DefaultHasher"},
