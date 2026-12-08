@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/sfu-db/connector-x",
+  "name": "ConnectorX (database-to-dataframe loader)",
+  "domain": "storage",
+  "category": "query-engines",
+  "baseline": "pandas.read_sql over a single database connection (pandas of 2021, through SQLAlchemy and the database's Python driver), loading the TPC-H lineitem table at scale factor 10",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 13x faster than pandas (21x against the slowest library) compares ConnectorX splitting the query into 4 partitions on 4 connections with pandas' single connection, in 2021. The authors' own VLDB 2022 paper puts the gain without partitioning at 2.3x-5.2x over pandas on TPC-H and finds partitioning slower for small results. The numbers are real but partly parallelism, and they predate pandas' own Arrow-based loaders.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party. The times and memory are only in chart images; the text gives rounded multiples, the machine and the command, but no library versions.",
+  "claimed_speedup": "README: on the lineitem table at TPC-H scale factor 10 (8.6GB) from Postgres \"with 4 cores parallelism\", \"ConnectorX uses up to **3x** less memory and **21x** less time (**3x** less memory and **13x** less time compared with Pandas.)\". Benchmark page, against pandas: Postgres 13x less time and 3x less memory, MySQL 8x, SQLite 5x, Oracle 3x, MSSQL 14x less time",
+  "workload": "SELECT * FROM lineitem (TPC-H scale factor 10, about 60 million rows) from PostgreSQL, MySQL, SQLite, Oracle and SQL Server into a pandas DataFrame, ConnectorX with partition_on=\"l_orderkey\" and partition_num=4; client and database on separate r5.4xlarge machines (SQLite on the same one).",
+  "metric": "time and peak memory",
+  "hardware": "AWS r5.4xlarge client (16 vCPU, 128 GB); databases on r5.4xlarge, db.m6g.4xlarge RDS or db.r5.4xlarge RDS",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-11",
+  "benchmark_url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+  "repo_url": "https://github.com/sfu-db/connector-x",
+  "docs_url": "https://docs.rs/connectorx",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows; Python package (connectorx) and Rust crate; sources PostgreSQL, MySQL/MariaDB, SQLite, SQL Server, Oracle, BigQuery, Trino, ClickHouse and Redshift; destinations pandas, Arrow, Polars and Modin/Dask",
+  "install": "cargo add connectorx --features src_postgres,dst_arrow (0.4.6), or pip install connectorx",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers).",
+  "how_it_is_fast": "ConnectorX reads each database's binary or text wire format and writes values directly into preallocated columnar buffers (NumPy or Arrow), instead of building a Python object per value and converting rows to a DataFrame afterwards. It first fetches the schema and row counts so the destination is allocated once, then splits the query by ranges of a partition column and loads each range on its own connection and thread.",
+  "use_it_when": [
+    "You load large query results (millions of rows) from a SQL database into pandas, Polars or Arrow",
+    "The table has a numeric column you can partition on and the database can serve several connections, which is where most of the 13x comes from"
+  ],
+  "skip_it_when": [
+    "Queries return few rows or are expensive on the server: the paper found partitioning up to 3.3x slower when the result is small",
+    "You already load through an Arrow-native driver (ADBC, or the database's own Arrow export), which removes the same per-value Python overhead",
+    "You need writes or transactions: ConnectorX only reads"
+  ],
+  "caveats": [
+    "The benchmark is from 2021 and states no versions; pandas, its database drivers and ConnectorX have all changed since",
+    "The 13x compares 4 partitions on 4 connections with pandas' single connection; the VLDB 2022 paper (https://www.vldb.org/pvldb/vol15/p2994-wang.pdf) reports 4.2x on PostgreSQL and 2.3x-5.2x across databases without partitioning",
+    "All measurements are images; the README's 'up to 21x' is against whichever of the other libraries (pandas, Modin, Dask, Turbodbc) did worst, while the figure for pandas is 13x",
+    "No independent benchmark against pandas was found"
+  ],
+  "tradeoffs": [
+    "Partitioned loads issue extra MIN/MAX and COUNT queries and read without a single consistent snapshot across partitions",
+    "Read-only, and type support varies by database",
+    "Most return types hold the whole result in memory; only the arrow_stream return type hands back batches as they load"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/README.md",
+      "quote": "We compared different solutions in Python that provides the `read_sql` function, by loading a 10x TPC-H lineitem table (8.6GB) from Postgres into a DataFrame, with 4 cores parallelism."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/README.md",
+      "quote": "In conclusion, ConnectorX uses up to **3x** less memory and **21x** less time (**3x** less memory and **13x** less time compared with Pandas.)."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "We load the lineitem table of TPC-H @ scale=10 into a r5.4xlarge EC2 machine on AWS for each database, and then run ConnectorX to download data from the database on another r5.4xlarge machine"
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "cx.read_sql(\"connection string\", \"SELECT * FROM lineitem\", partition_on=\"l_orderkey\", partition_num=4)"
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "Since Modin and Dask support parallel execution, we use the same number of cores (4) to run them."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "In conclusion, ConnectorX uses **3x** less memory and **13x** less time compared with Pandas."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "In conclusion, ConnectorX uses **3x** less memory and **8x** less time compared with Pandas."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "In conclusion, ConnectorX uses **2x** less memory and **5x** less time compared with Pandas."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "In conclusion, ConnectorX uses **3x** less memory and **3x** less time compared with Pandas."
+    },
+    {
+      "url": "https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md",
+      "quote": "In conclusion, ConnectorX uses **3x** less memory and **14x** less time compared with Pandas."
+    }
+  ],
+  "checked": "2026-12-08"
+}

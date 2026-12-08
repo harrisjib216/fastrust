@@ -57,6 +57,7 @@
     {"slug": "numeric-compression", "title": "Integer and float compression", "default": "zstd on raw bytes"}]},
   {"slug": "storage", "title": "Storage", "categories": [
     {"slug": "embedded-databases", "title": "Embedded databases", "default": "SQLite through rusqlite, and RocksDB bindings"},
+    {"slug": "query-engines", "title": "Dataframes and query engines", "default": "DuckDB through the duckdb crate (pandas for dataframe code, Apache Spark for distributed jobs)"},
     {"slug": "sql-drivers", "title": "SQL drivers and ORMs", "default": "sqlx and Diesel"},
     {"slug": "connection-pools", "title": "Connection pools", "default": "bb8 (async) or r2d2 (sync)"},
     {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},
