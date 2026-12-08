@@ -56,3 +56,12 @@
 | [**cargo-nextest (test runner)**](test-runners-and-caching/nextest-rs-nextest.md) | Test runner that runs every test in its own process from one global pool; 1.4x-3.4x faster than cargo test on nine real projects. | A | ✅ Holds up |
 | [**Merged doctests in the Rust 2024 edition (Rust 1.85)**](test-runners-and-caching/rustc-rustdoc-merged-doctests.md) | Since Rust 1.85, rustdoc builds a 2024-edition crate's doctests into one executable instead of one per example, cutting doctest time 3x to 39x in its author's runs. | B | ✅ Holds up |
 | [**sccache (shared compilation cache)**](test-runners-and-caching/mozilla-sccache.md) | Compiler-output cache that wraps rustc; helps clean CI builds of dependencies but cannot cache binaries, proc macros or incremental crates. | D | 🟡 Holds up in part |
+
+## [Developer tools (coverage, spell checking, Cargo subcommands)](developer-tools/README.md)
+
+**The default:** The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**cargo-llvm-cov (code coverage)**](developer-tools/taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
+| [**typos (source-code spell checker)**](developer-tools/crate-ci-typos.md) | Source-code spell checker in Rust; its own 2021 shootout ran about 5x-6x faster than codespell on the Linux and ripgrep trees, 2.8x-3.5x on one thread. | C | 🟡 Holds up in part |
