@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/parcel-bundler/lightningcss",
+  "name": "Lightning CSS (CSS parser, transformer and minifier)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "cssnano 5.0.15 on PostCSS (the default CSS minifier in the JavaScript ecosystem); also esbuild 0.14.11, csso 5.0.2 and clean-css 5.2.2",
+  "verdict": "downgrade",
+  "verdict_reason": "An independent run of the GoalSmashers CSS minification benchmark (January 2022, i7-7700K) minified 12 stylesheets in 119.58 ms with @parcel/css 1.0.1 (Lightning CSS's earlier name) against 5229.28 ms for cssnano and 522.96 ms for esbuild, 44x and 4.4x faster (derived from page data), with total output 0.8% larger than cssnano's. The README's own numbers agree but are single console.time runs from February 2022. Both are nearly five years old, from version 1.0.1, and nothing newer has been published.",
+  "evidence_tier": "B",
+  "tier_reason": "The GoalSmashers benchmark is run by clean-css's authors, independent of Parcel, with public code and the CPU, OS, Node.js and every tool's version stated; the README's numbers are first-party with no hardware.",
+  "claimed_speedup": "GoalSmashers benchmark, totals over 12 stylesheets: @parcel/css 1.0.1 2580316 bytes in 119.58 ms; cssnano 2559221 bytes in 5229.28 ms; esbuild 2602326 bytes in 522.96 ms; csso 2278555 bytes in 1325.77 ms; clean-css 2588172 bytes in 1464.79 ms. tailwind.css (2380419 bytes): 86.56 ms vs cssnano 3136.25 ms and esbuild 371.86 ms; bootstrap-4.css: 8.78 ms vs 503.11 ms and 17.49 ms. That is 44x faster than cssnano and 4.4x faster than esbuild overall (derived from page data). README (one run each): bootstrap-4.css lightningcss 4.16ms, esbuild 17.199ms, cssnano 544.809ms; tailwind.css 43.368ms, 107.668ms, 2.198s",
+  "workload": "Minifying real stylesheets (960.css, animate, blueprint, bootstrap 4 and 5, font-awesome, foundation, inuit, normalize, pure, reset, tailwind) from Node.js, each tool through its JavaScript API",
+  "metric": "time per stylesheet; minified size in bytes",
+  "hardware": "Intel Core i7-7700K @ 4.20GHz",
+  "os": "Linux x64 4.4.0-19041-Microsoft (Windows Subsystem for Linux)",
+  "toolchain": "Node.js v16.13.2; @parcel/css 1.0.1 prebuilt binary",
+  "benchmark_date": "2022-01-13",
+  "benchmark_url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/docs/index.html",
+  "repo_url": "https://github.com/parcel-bundler/lightningcss",
+  "docs_url": "https://docs.rs/lightningcss",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; npm package with prebuilt binaries and a WASM build; CLI",
+  "install": "cargo add lightningcss",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "CSS parser, transformer and minifier in Rust (formerly @parcel/css); an independent 2022 run minified 12 stylesheets 44x faster than cssnano and 4.4x faster than esbuild.",
+  "how_it_is_fast": "It parses CSS with Mozilla's cssparser tokenizer into typed values for each property instead of PostCSS's generic string-based nodes, so minification works on parsed values in one pass, while cssnano is a pipeline of PostCSS plugins, each walking a tree of string-valued nodes and re-parsing the values it cares about. Output is printed once from the typed AST.",
+  "use_it_when": [
+    "Minifying or transpiling CSS in a Rust build tool, or replacing cssnano/PostCSS in a JavaScript build",
+    "You also want vendor prefixing and syntax lowering for browser targets in the same pass"
+  ],
+  "skip_it_when": [
+    "Smallest output is the goal and restructuring is acceptable: csso's total was 12% smaller in the same run",
+    "You depend on PostCSS plugins with no Lightning CSS equivalent"
+  ],
+  "caveats": [
+    "Both sources are from early 2022 (version 1.0.1 under the @parcel/css name); the crate is now at 1.0.0-alpha.72 on crates.io and nothing newer has been published",
+    "The independent run was on Windows Subsystem for Linux (kernel 4.4.0-19041-Microsoft)",
+    "The README numbers are one console.time call per tool, and its bench.js passes Chrome 95 targets to Lightning CSS only, which drops vendor prefixes; that is why its animate.css output is a third of the others' size",
+    "The README says some tools in the GoalSmashers benchmark make unsafe optimisations; size comparisons are not like for like"
+  ],
+  "tradeoffs": [
+    "Strict parser: invalid or non-standard CSS can error out where PostCSS passes it through",
+    "Plugin system (visitor API) is younger and smaller than PostCSS's ecosystem",
+    "MPL-2.0 license"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/docs/index.html",
+      "quote": "clean-css - 5.2.2 clean-css (level 2) - 5.2.2 cssnano - 5.0.15 cssnano (advanced) - 5.0.15 csso - 5.0.2 csso (restructure off) - 5.0.2 esbuild - 0.14.11 @parcel/css - 1.0.1"
+    },
+    {
+      "url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/docs/index.html",
+      "quote": "bootstrap-4.css - 200078 bytes 161971 bytes 111.84 ms 159896 bytes 228.21 ms 160380 bytes 503.11 ms 147131 bytes 385.31 ms 160157 bytes 167.38 ms 161962 bytes 62.29 ms 160913 bytes 17.49 ms 154436 bytes 8.78 ms"
+    },
+    {
+      "url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/docs/index.html",
+      "quote": "tailwind.css - 2380419 bytes 1941795 bytes 974.56 ms 1941490 bytes 931.06 ms 1925626 bytes 3136.25 ms 1787893 bytes 3146.95 ms 1652840 bytes 719.28 ms 1944385 bytes 346.11 ms 1961295 bytes 371.86 ms 1960722 bytes 86.56 ms"
+    },
+    {
+      "url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/docs/index.html",
+      "quote": "Total - 3239017 bytes 2588172 bytes 1464.79 ms 2574409 bytes 1653.3 ms 2559221 bytes 5229.28 ms 2360798 bytes 4739.16 ms 2278555 bytes 1325.77 ms 2584552 bytes 585.65 ms 2602326 bytes 522.96 ms 2580316 bytes 119.58 ms"
+    },
+    {
+      "url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/docs/index.html",
+      "quote": "Date: Thu, 13 Jan 2022 19:46:58 GMT CPU: Intel(R) Core(TM) i7-7700K CPU @ 4.20GHz OS: Linux x64 4.4.0-19041-Microsoft Node.js: v16.13.2"
+    },
+    {
+      "url": "https://github.com/GoalSmashers/css-minification-benchmark/blob/d6c72992f42ec81f2a9d70e93a701f61ea7484b7/lib/minify.js",
+      "quote": "return parcelCss.transform({ filename: '', code: Buffer.from(source), minify: true }).code;"
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/6c0df7c432e27c7b0109492936a5798b6f30fde7/README.md",
+      "quote": "$ node bench.js bootstrap-4.css\ncssnano: 544.809ms\n159636 bytes\n\nesbuild: 17.199ms\n160332 bytes\n\nlightningcss: 4.16ms\n143091 bytes"
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/6c0df7c432e27c7b0109492936a5798b6f30fde7/README.md",
+      "quote": "$ node bench.js animate.css\ncssnano: 283.105ms\n71723 bytes\n\nesbuild: 11.858ms\n72183 bytes\n\nlightningcss: 1.973ms\n23666 bytes"
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/6c0df7c432e27c7b0109492936a5798b6f30fde7/README.md",
+      "quote": "$ node bench.js tailwind.css\ncssnano: 2.198s\n1925626 bytes\n\nesbuild: 107.668ms\n1961642 bytes\n\nlightningcss: 43.368ms\n1824130 bytes"
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/6c0df7c432e27c7b0109492936a5798b6f30fde7/README.md",
+      "quote": "Note that some of the tools shown perform unsafe optimizations that may change the behavior of the original CSS in favor of smaller file size. Lightning CSS does not do this – the output CSS should always behave identically to the input."
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/6c0df7c432e27c7b0109492936a5798b6f30fde7/bench.js",
+      "quote": "targets: {\n    chrome: 95 << 16\n  }"
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/6c0df7c432e27c7b0109492936a5798b6f30fde7/bench.js",
+      "quote": "console.time('lightningcss');\n  let res = css.transform(opts);\n  console.timeEnd('lightningcss');"
+    },
+    {
+      "url": "https://github.com/parcel-bundler/lightningcss/blob/dcb79c3f9818857a425c64f3fe3045cd309429d9/README.md",
+      "quote": "parcel-css: 4.16ms"
+    }
+  ],
+  "checked": "2026-12-08"
+}

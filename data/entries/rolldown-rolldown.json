@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/rolldown/rolldown",
+  "name": "Rolldown (JavaScript bundler)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Rollup (with esbuild for transforms and minification), the bundler Rolldown replaces in Vite; also esbuild 0.28.2 and Rspack 2.3.5",
+  "verdict": "downgrade",
+  "verdict_reason": "rolldown.rs shows Rolldown bundling 19k modules in 1.61s against 40.10s for Rollup + esbuild, about 25x (derived from page data), with no machine or date. The project's own CI no longer runs Rollup, because of its long build times. What CI does measure on the same 19,014-module app (December 2026) is Rolldown 1.4.0 at 1788.42 ms against esbuild's 2308.14 ms and Rspack's 3531.69 ms on Ubuntu, 1.3x and 2.0x faster, but bun 1.4.5 (911.80 ms) and Parcel 3.0.0-alpha.5 (1133.66 ms) were faster than Rolldown on all three operating systems.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: the benchmark apps, configs and hyperfine runs are public and CI runs them on GitHub Actions Ubuntu, macOS and Windows runners, but the runners' CPUs are not stated, and the Rollup figure on the homepage has no stated setup.",
+  "claimed_speedup": "rolldown.rs: Rolldown 1.61s, esbuild 1.70s, rspack 4.07s, Rollup + esbuild 40.10s bundling 19k modules. CI on apps/10000 (19014 modules, production mode with minification and sourcemaps), hyperfine mean: Ubuntu rolldown 1788.42 ms, esbuild 2308.14 ms, rspack 3531.69 ms, bun 911.80 ms, parcel 1133.66 ms; macOS rolldown 2696.61 ms, esbuild 3305.59 ms, rspack 5112.93 ms; Windows rolldown 1847.70 ms, esbuild 2079.63 ms, rspack 3347.28 ms. Rolldown is 1.13x to 1.29x faster than esbuild and 1.8x to 2.0x faster than Rspack, and bun is 2.0x faster than Rolldown on Ubuntu (derived from page data)",
+  "workload": "Bundling a synthetic React app of 10,000 JSX components plus 9,014 JavaScript modules from node_modules (19,014 modules) for production with minification and sourcemaps; each tool's build script under hyperfine with its default run count, no plugins in the Rolldown config",
+  "metric": "wall time (hyperfine mean)",
+  "hardware": "GitHub Actions ubuntu-latest, macos-latest and windows-latest runners (CPU not stated)",
+  "os": "Ubuntu, macOS and Windows (GitHub Actions latest images)",
+  "toolchain": "rolldown 1.4.0, esbuild 0.28.2, rspack 2.3.5, bun 1.4.5 and parcel 3.0.0-alpha.5 npm packages",
+  "benchmark_date": "2026-12-06",
+  "benchmark_url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+  "repo_url": "https://github.com/rolldown/rolldown",
+  "docs_url": "https://rolldown.rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "npm package with prebuilt binaries for Linux, macOS and Windows; the Rust crates are published but most use goes through Node.js or Vite 8",
+  "install": "npm install rolldown (or Vite 8+, which bundles with it); cargo add rolldown for the Rust crate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust bundler with Rollup's API, built on Oxc; its homepage claims about 25x over Rollup, but its own CI no longer measures Rollup and shows it only 1.1x-1.3x faster than esbuild.",
+  "how_it_is_fast": "Rolldown parses, transforms and minifies with Oxc's crates in native code and processes modules in parallel across threads, while Rollup is single-threaded JavaScript that hands transforms to plugins. Against esbuild, another parallel native bundler, the margin is small.",
+  "use_it_when": [
+    "Moving a Rollup or Vite build to a native bundler while keeping Rollup's plugin API",
+    "Large production builds where Rollup's build time is the bottleneck"
+  ],
+  "skip_it_when": [
+    "Build time is all that matters and you are not tied to Rollup's API: bun and Parcel 3 alpha were faster in the same CI run",
+    "You already use esbuild and are happy with its output; the gap was 1.1x to 1.3x"
+  ],
+  "caveats": [
+    "First-party benchmark on a synthetic app; the README warns results vary heavily by OS and hardware, and the macOS runs have large deviations (±657.44 ms for Rolldown)",
+    "The 25x over Rollup comes only from the homepage, with no machine, date or Rollup version; Rollup is skipped in CI",
+    "The benchmark config uses no JavaScript plugins; real Rollup-style builds call plugin hooks across the Rust-JavaScript boundary, which this does not measure"
+  ],
+  "tradeoffs": [
+    "JavaScript plugin hooks run in Node.js and are called across the Rust-JavaScript boundary, so plugin-heavy builds keep part of Rollup's cost",
+    "The Rust crates have no stable public API; the supported interface is the npm package"
+  ],
+  "evidence": [
+    {
+      "url": "https://rolldown.rs/",
+      "quote": "Rolldown / 1.61s esbuild / 1.70s rspack / 4.07s Rollup + esbuild / 40.10s Benchmark bundling 19k modules."
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "- `apps/10000`: 19014 modules(10000 JSX components + 9014 JS modules in node_modules)"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "- Rollup is skipped in CI runs due to long build times, but its configs and `build:rollup` scripts remain available in each app to run locally."
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "### Ubuntu Latest (updated 2026-12-06)"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "| bun      | 1.4.5         |        911.80 ±  28.81 ms | 1.0x       | 4.95 MB | not found | 12.39 MB   |\n| parcel   | 3.0.0-alpha.5 |       1133.66 ±  61.81 ms | 1.2x       | 6.07 MB | 42 B      | 16.13 MB   |\n| rolldown | 1.4.0         |       1788.42 ±  55.34 ms | 2.0x       | 5.00 MB | not found | 13.60 MB   |\n| vite     | 8.4.1         |       2093.59 ±  45.49 ms | 2.3x       | 4.98 MB | not found | 13.77 MB   |\n| esbuild  | 0.28.2        |       2308.14 ± 110.53 ms | 2.5x       | 5.68 MB | 38 B      | 14.26 MB   |\n| rspack   | 2.3.5         |       3531.69 ±  77.05 ms | 3.9x       | 4.95 MB | not found | 12.24 MB   |"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "| rolldown | 1.4.0         |       2696.61 ± 657.44 ms | 2.5x       | 5.00 MB | not found | 13.60 MB   |\n| esbuild  | 0.28.2        |       3305.59 ± 448.41 ms | 3.0x       | 5.68 MB | 38 B      | 14.26 MB   |\n| rspack   | 2.3.5         |      5112.93 ± 1137.87 ms | 4.7x       | 4.95 MB | not found | 12.24 MB   |"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "| rolldown | 1.4.0         |       1847.70 ±  51.66 ms | 1.5x       | 5.00 MB | not found | 14.02 MB   |\n| esbuild  | 0.28.2        |       2079.63 ±  39.05 ms | 1.7x       | 5.68 MB | 38 B      | 14.68 MB   |"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "| rspack   | 2.3.5         |       3347.28 ±  79.65 ms | 2.8x       | 4.95 MB | not found | 12.66 MB   |"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/README.md",
+      "quote": "Due to different native languages and architectural differences, the results may have heavy variance depending on what operating system and hardware you are using the run the benchmarks."
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/bench.mjs",
+      "quote": "let cmd = `${hyperfineBin} --export-json ${escapeShellArg(tempJsonFile)}`;"
+    },
+    {
+      "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/apps/10000/rolldown.config.mjs",
+      "quote": "output: {\n    minify: true,\n    sourcemap: true,"
+    }
+  ],
+  "checked": "2026-12-08"
+}
