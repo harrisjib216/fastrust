@@ -59,6 +59,11 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**frizbee (SIMD fuzzy matcher with typo tolerance)**](string-similarity/saghen-frizbee.md) | SIMD Smith-Waterman fuzzy matcher, about 4x faster than nucleo on Chromium paths and 17x to 46x on Arabic and Korean text in its author's benchmarks, with optional typo tolerance. | A | ✅ Holds up |
+| [**nucleo (fzf-style fuzzy matcher)**](string-similarity/helix-editor-nucleo.md) | fzf-scoring fuzzy matcher from the Helix editor, measured 3x to 9x faster than skim's fuzzy-matcher in its own and an independent benchmark. | B | ✅ Holds up |
+| [**eddie (edit distance and Jaro metrics)**](string-similarity/thaumant-eddie.md) | Edit-distance crate that beat strsim 0.9 by 1.2x to 12x in 2019; strsim has since rewritten its slowest metric and eddie has not been touched since 2020. | C | 🟡 Holds up in part |
+| [**jaro_winkler**](string-similarity/joshuaclayton-jaro-winkler.md) | Byte-based Jaro-Winkler that measured 2.3x to 5.7x faster than strsim 0.10 in 2022; it returns different scores from strsim 0.11 and the table predates both crates' rewrites. | C | 🟡 Holds up in part |
+| [**norm (fzf v1/v2 ports)**](string-similarity/nomad-norm.md) | Rust ports of fzf's v1 and v2 matching algorithms; 3.9x to 9.3x faster than fuzzy-matcher in its author's benchmark, but level with nucleo on a real completion list. | C | 🟡 Holds up in part |
 | [**rapidfuzz (bit-parallel string distances)**](string-similarity/rapidfuzz-rapidfuzz-rs.md) | Rust port of the RapidFuzz C++ string-metric library; its charts show Levenshtein, OSA and Jaro 5x to 16x faster than strsim 0.10 on 126-character strings. | D | 🟡 Holds up in part |
 
 ## [Ropes and text buffers](ropes/README.md)
