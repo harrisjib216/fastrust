@@ -70,6 +70,15 @@
 | [**sockudo-ws**](websockets/sockudo-sockudo-ws.md) | WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18. | C | 🟡 Holds up in part |
 | [**yawc (Yet Another WebSocket Crate)**](websockets/infinitefield-yawc.md) | WebSocket library with compression and HTTP/2 support; 1.25-1.41x tokio-tungstenite's throughput in its authors' run, with tuned buffers and batched replies. | C | 🟡 Holds up in part |
 
+## [Metrics](metrics/README.md)
+
+**The default:** The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastmetrics (OpenMetrics/Prometheus client)**](metrics/koushiro-fastmetrics.md) | OpenMetrics/Prometheus client that encodes scrapes 3.3x faster than the prometheus crate and 1.8x faster than prometheus-client in its own benchmark; updates tie. | A | ✅ Holds up |
+| [**measured (typed Prometheus metrics)**](metrics/conradludgate-measured.md) | Typed Prometheus metrics with integer-encoded labels; labelled updates 2-3x faster than prometheus and prometheus-client single-threaded, up to 31x under contention. | A | 🟡 Holds up in part |
+
 ## [HTML templates](templates/README.md)
 
 **The default:** Tera or Handlebars (templates parsed at runtime).

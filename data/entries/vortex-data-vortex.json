@@ -1,0 +1,141 @@
+{
+  "id": "https://github.com/vortex-data/vortex",
+  "name": "Vortex (columnar file format)",
+  "domain": "data-formats",
+  "category": "columnar-data",
+  "baseline": "Apache Parquet written by the parquet crate (parquet-rs 59) with zstd level 3 and a page index, scanned through the parquet crate directly and through DataFusion 55 and DuckDB 2.0",
+  "verdict": "downgrade",
+  "verdict_reason": "Vortex's own continuous benchmarks show real but smaller gains than its headline: random access 19x-35x faster than Parquet from local NVMe and less from S3 (the README says 100x, an older post up to 200x), decode 7.1x and encode 2.6x faster (claimed 10-20x scans and 5x writes), and files 3% smaller. Whole SQL queries are 1.6x faster on ClickBench and mostly 1.2x-1.8x faster on local TPC-H and TPC-DS, but from S3 DuckDB runs TPC-H at scale factors 10 and 100 1.4x and 2.8x slower with Vortex.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark harness is in the public repository, runs on every push, and the methodology page states the machine (AWS c8gd.metal-24xl, Graviton4), target-cpu=native, engine versions and the Parquet writer settings.",
+  "claimed_speedup": "Claimed: 100x faster random access reads (vs. modern Apache Parquet), 10-20x faster scans, 5x faster writes; earlier, random access up to 200x faster than Parquet. Measured (bench.vortex.dev, build ef7c363): write throughput 2070 vs 1094 MB/s and scan throughput 13.75 vs 3.45 GB/s aggregate, \"encode 2.6× · decode 7.1× faster than Parquet\" by geomean; random access from NVMe hot 1.63 vs 56.32 ms and cold 3.15 vs 56.73 ms (\"hot 35× · cold 19×\"); file size 3% smaller than Parquet (zstd); ClickBench DuckDB 1.6× and DataFusion 1.6× faster; TPC-H on S3 at SF=100 DuckDB 2.8× slower and DataFusion 1.1× faster, at SF=10 DuckDB 1.4× slower. Separate ClickBench post: DuckDB + Vortex about 2x faster than DuckDB + Parquet by geometric mean",
+  "workload": "Encode and scan of benchmark datasets; take (random row lookup) on several datasets from local NVMe and S3, with the file kept open (hot) or reopened per lookup (cold); ClickBench, TPC-H and TPC-DS at scale factors 1 to 100 through DataFusion and DuckDB, page cache dropped before each query, median of 3 to 10 runs.",
+  "metric": "throughput, latency (random access) and query time",
+  "hardware": "AWS c8gd.metal-24xl (Graviton4, arm64), local NVMe and S3 in us-east-1",
+  "os": "",
+  "toolchain": "-C target-cpu=native; rustc version not stated (the crate's MSRV is 1.95)",
+  "benchmark_date": "2026-12-08",
+  "benchmark_url": "https://bench.vortex.dev/",
+  "repo_url": "https://github.com/vortex-data/vortex",
+  "docs_url": "https://docs.rs/vortex",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable Rust (MSRV 1.95); Python, Java and C bindings, DuckDB core extension, DataFusion and Spark integrations",
+  "install": "cargo add vortex (0.96.0; file format stable since 0.36.0, library API still changing)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Columnar file format with cascading lightweight encodings; its own benchmarks show 19-35x faster random access and 7x faster decoding than Parquet, below its 100x and 10-20x headlines.",
+  "how_it_is_fast": "Instead of Parquet's general-purpose block compression (zstd or snappy over encoded pages), Vortex picks a cascade of lightweight encodings per chunk (FastLanes bit-packing, FSST for strings, ALP for floats, run-end and dictionary) that decode with SIMD and can be filtered and sliced without decompressing. Those encodings support reading a single value, and the footer is FlatBuffers that is used without parsing, so a lookup touches only the bytes for its rows; zone maps on fixed 8K-row chunks let scans skip data. Layouts are chosen to need one or two round trips to object storage where Parquet readers usually need three.",
+  "use_it_when": [
+    "Point lookups and sampling by row (training data, feature stores), where the gap over Parquet is widest",
+    "Scan-heavy analytics on local NVMe through DataFusion or DuckDB, where whole queries ran 1.2x-1.8x faster",
+    "You control both writer and reader and can adopt a newer format"
+  ],
+  "skip_it_when": [
+    "Data must be readable by tools that only speak Parquet, which is still most of the ecosystem",
+    "Queries run through DuckDB against S3, where TPC-H at scale factors 10 and 100 ran 1.4x and 2.8x slower than with Parquet",
+    "You need a library API that will not change: the file format is stable, the Rust API is not"
+  ],
+  "caveats": [
+    "bench.vortex.dev is a live dashboard rebuilt on every push; the quoted numbers are from build ef7c363 and will drift",
+    "S3 results are noisy: two fetches of the same build on the same day showed cold random access from S3 at 2.0x and then 2.4x faster than Parquet, so remote numbers are left out of the claim",
+    "All numbers come from the Vortex project, whose company (Spiral) sells products built on it",
+    "The headline multipliers are geometric means of per-dataset or per-query ratios, so a few large wins (random access, short ClickBench queries) can dominate",
+    "Measured on Graviton4 with target-cpu=native; x86 results are not published on the dashboard",
+    "Parquet was written with settings the project tuned (64 KiB dictionaries, 20,000-row pages, page index, row group size by storage), which helps Parquet but differs from most writers' defaults"
+  ],
+  "tradeoffs": [
+    "A young format with far less tool support than Parquet",
+    "The library API still changes between minor releases; files are only guaranteed readable from 0.36.0 on",
+    "A large dependency tree and many unsafe blocks in the encoding kernels"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vortex-data/vortex/blob/3ad2d6ebb14178ccd0d1c0c44c7ac94132138e17/README.md",
+      "quote": "- 100x faster random access reads (vs. modern Apache Parquet)\n  - 10-20x faster scans\n  - 5x faster writes\n  - Similar compression ratios"
+    },
+    {
+      "url": "https://spiraldb.com/blog/towards-vortex-10",
+      "quote": "Vortex achieves random access performance from local disk up to 200x faster than Parquet."
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "methodology · build ef7c363"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "encode 2.6× · decode 7.1× faster than Parquet"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Vortex 2.61 x 2070 MB/s"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Parquet 1.00 x 1094 MB/s"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Vortex 7.13 x 13.75 GB/s"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Parquet 1.00 x 3.45 GB/s"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "3% smaller than Parquet (zstd)"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "hot 35× · cold 19× faster than Parquet"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Vortex 1.16 x 1.63 ms"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Parquet 40.37 x 56.32 ms"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Vortex 1.33 x 3.15 ms"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "Parquet 25.45 x 56.73 ms"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "DuckDB 1.6× · DataFusion 1.6× faster than Parquet"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "DuckDB 2.8× slower · DataFusion 1.1× faster vs Parquet"
+    },
+    {
+      "url": "https://bench.vortex.dev/",
+      "quote": "DuckDB 1.4× slower · DataFusion ≈ same vs Parquet"
+    },
+    {
+      "url": "https://bench.vortex.dev/methodology",
+      "quote": "The benchmarks run on dedicated AWS c8gd.metal-24xl instances (Graviton4, arm64) in us-east-1, with binaries built for the host CPU (-C target-cpu=native)."
+    },
+    {
+      "url": "https://bench.vortex.dev/methodology",
+      "quote": "Parquet is zstd at level 3, and it is the baseline of the throughput and file size scores."
+    },
+    {
+      "url": "https://bench.vortex.dev/methodology",
+      "quote": "Both are written with parquet-rs 59"
+    },
+    {
+      "url": "https://spiraldb.com/blog/duckdb-and-vortex",
+      "quote": "Across all 43 queries, DuckDB + Vortex is about 2x faster than both by geometric mean."
+    }
+  ],
+  "checked": "2026-12-08"
+}

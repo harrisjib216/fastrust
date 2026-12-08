@@ -46,7 +46,9 @@
 | [**const-hex**](base64-and-encoding/danipopes-const-hex.md) | Drop-in replacement for the hex crate with SIMD and const-eval, measured 6x-99x faster than hex and up to 158x faster than std formatting. | A | ✅ Holds up |
 | [**faster-hex**](base64-and-encoding/nervosnetwork-faster-hex.md) | SIMD hex encoding and decoding, measured 6x-71x faster than the hex crate by a third party. | A | ✅ Holds up |
 | [**base64 0.23 (Simd engine)**](base64-and-encoding/marshallpierce-rust-base64-simd-engine.md) | The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in. | C | ✅ Holds up |
+| [**five8 (base58 for 32- and 64-byte arrays)**](base64-and-encoding/kevinheavey-five8.md) | Firedancer's base58 algorithm for 32- and 64-byte arrays: 6.5-8.8x faster decoding and 9.6-27x faster encoding than bs58 in its own benchmark. | C | ✅ Holds up |
 | [**hex-simd**](base64-and-encoding/nugine-simd-hex-simd.md) | SIMD hex encoder/decoder measured 18x-23x faster than the hex crate on 1-4 KiB inputs by its author. | C | ✅ Holds up |
+| [**uuid 1.23.5+ (branchless hex parsing and formatting)**](base64-and-encoding/uuid-rs-uuid-hex-parsing.md) | uuid 1.23.5 replaced table-driven hex parsing with branchless auto-vectorized code: about half the instructions to parse a UUID string, no API change. | C | ✅ Holds up |
 | [**varint-simd (SIMD LEB128 varints)**](base64-and-encoding/as-com-varint-simd.md) | SSSE3/AVX2 varint (LEB128) encoder and decoder measured 2x to 4x faster than prost's varint decoding, on x86_64 built with target-cpu only. | A | 🟡 Holds up in part |
 | [**base64-simd**](base64-and-encoding/nugine-simd-base64-simd.md) | SIMD base64 encoder/decoder; 6x-8.5x faster than the base64 crate in 2023, a gap base64 0.23's own SIMD engine has mostly closed. | C | 🟡 Holds up in part |
 
@@ -122,3 +124,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**jaq (jq clone in Rust)**](json-querying/01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
+
+## [Arrow and Parquet](columnar-data/README.md)
+
+**The default:** The arrow and parquet crates from arrow-rs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**parquet 57: custom Thrift footer metadata decoder**](columnar-data/apache-arrow-rs-parquet-thrift-metadata.md) | parquet 57 replaced the generated Thrift parser for Parquet footers with a hand-written one; the Arrow maintainers measured 2.5x-3.9x faster metadata decoding. | A | ✅ Holds up |
+| [**Vortex (columnar file format)**](columnar-data/vortex-data-vortex.md) | Columnar file format with cascading lightweight encodings; its own benchmarks show 19-35x faster random access and 7x faster decoding than Parquet, below its 100x and 10-20x headlines. | A | 🟡 Holds up in part |
+| [**Lance (columnar format for random access)**](columnar-data/lance-format-lance.md) | Columnar format built for point lookups; beats default Parquet by 100x-2000x, but tuned Parquet closes most of the gap and its files and SQL scans can be larger and slower. | B | 🟡 Holds up in part |
+| [**arrow2 and parquet2 (Parquet reading and writing)**](columnar-data/jorgecarleitao-arrow2.md) | Unmaintained Arrow/Parquet rewrite that claimed 5-20x faster Parquet reads than arrow-rs in 2021; arrow-rs has since rewritten its reader and the data is gone. | D | ❌ Doesn't hold up |
