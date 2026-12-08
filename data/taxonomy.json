@@ -85,7 +85,8 @@
     {"slug": "physics", "title": "Physics engines", "default": "Rapier (rapier2d/rapier3d, or bevy_rapier in Bevy); nphysics before 2020"},
     {"slug": "spatial-indexes", "title": "Spatial indexes", "default": "The kdtree crate or rstar"},
     {"slug": "computational-geometry", "title": "Polygon clipping and triangulation", "default": "geo's algorithms, or Clipper2/earcut.hpp through bindings"},
-    {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"}]},
+    {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"},
+    {"slug": "ui-layout", "title": "UI layout", "default": "Yoga (C++) through bindings, such as the yoga crate"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
     {"slug": "linkers", "title": "Linkers", "default": "The platform's default linker (GNU ld or BFD through cc on Linux, ld64 on macOS, link.exe on Windows)"},
     {"slug": "compile-times", "title": "Compile times", "default": "cargo build with the LLVM backend and default profile settings"},
