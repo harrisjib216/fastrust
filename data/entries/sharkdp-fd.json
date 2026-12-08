@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/sharkdp/fd",
+  "name": "fd (find replacement)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "find (GNU findutils assumed; the version is not stated) with -iregex and -iname",
+  "verdict": "confirm",
+  "verdict_reason": "In the README's hyperfine run fd -u took 854.8 ms against 19.922 s for find -iregex and 11.226 s for find -iname, finding the same 546 files: the stated 23x and 13x match the table. It is one warm-cache run on the author's unpublished home directory and unstated machine, and it compares fd's parallel walk with single-threaded find.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The hyperfine scripts are in the separate fd-benchmarks repository, but the search tree is the author's home directory, and the machine, OS, disk and the fd and find versions are not stated.",
+  "claimed_speedup": "Searching a home folder of ~750,000 directories and about 4 million files for names ending in [0-9].jpg, warm cache: find -iregex 19.922 s, find -iname 11.226 s, fd -u 854.8 ms; approximately 23 times faster than find -iregex and about 13 times faster than find -iname. An earlier run on a smaller tree (about 190 thousand directories): find -iregex 7.236 s, find -iname 3.914 s, fd -HI 811.6 ms.",
+  "workload": "Find files whose names end in a digit followed by .jpg under a home directory, with hidden and ignored paths included in fd (-u) so it walks the same tree as find; hyperfine, warm disk cache",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-12-19",
+  "benchmark_url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md#benchmark",
+  "repo_url": "https://github.com/sharkdp/fd",
+  "docs_url": "https://github.com/sharkdp/fd/blob/master/README.md",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows binaries; packaged by most distributions (as fd-find on Debian and Ubuntu)",
+  "install": "cargo install fd-find (or a release binary, apt install fd-find, brew install fd)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Parallel, gitignore-aware find replacement; one README run found the same 546 files 13x faster than find -iname and 23x faster than find -iregex.",
+  "how_it_is_fast": "fd walks the tree on several threads with the ignore crate (the walker behind ripgrep) and matches names with the regex crate, so directory reads overlap and matching is cheap; find reads one directory at a time on one thread. By default fd also skips hidden and gitignored paths, which the benchmark turned off with -u.",
+  "use_it_when": [
+    "Interactive name searches over large trees (home directories, monorepos) on SSDs, where parallel directory reads help",
+    "You want hidden and gitignored paths skipped by default, which makes typical searches faster still"
+  ],
+  "skip_it_when": [
+    "Scripts that need POSIX find's predicates (-newer, -perm, -prune combinations) or must run where only findutils is installed",
+    "Small trees, where both finish in milliseconds",
+    "Spinning disks or network file systems, where parallel walking may not help (not measured)"
+  ],
+  "caveats": [
+    "One benchmark on one machine, as the README says; the hardware, OS, storage and the fd and find versions are not given",
+    "The tree is the author's home directory, which is not reproducible",
+    "fd uses all cores and find one, so part of the lead is parallelism rather than per-file work",
+    "Warm cache only in the README; it says cold-cache runs show the same trends but publishes no numbers"
+  ],
+  "tradeoffs": [
+    "Different syntax and defaults from find: regex patterns, smart case, and hidden and ignored files skipped unless -H, -I or -u is passed",
+    "Runs several threads, which competes with other work on the machine"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "Let's search my home folder for files that end in `[0-9].jpg`. It contains ~750,000\nsubdirectories and about a 4 million files."
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "The following benchmarks are performed\nwith a \"warm\"/pre-filled disk-cache (results for a \"cold\" disk-cache show the same trends)."
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "Benchmark 1: find ~ -iregex '.*[0-9]\\.jpg$'\n  Time (mean ± σ):     19.922 s ±  0.109 s"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "Benchmark 2: find ~ -iname '*[0-9].jpg'\n  Time (mean ± σ):     11.226 s ±  0.104 s"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "Benchmark 3: fd -u '[0-9]\\.jpg$' ~\n  Time (mean ± σ):     854.8 ms ±  10.0 ms"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "For this particular example, `fd` is approximately **23 times faster** than `find -iregex`\nand about **13 times faster** than `find -iname`. By the way, both tools found the exact\nsame 546 files :smile:."
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/10f33263de173eb636121cc16827d29fbbef27ee/README.md",
+      "quote": "**Note**: This is *one particular* benchmark on *one particular* machine."
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/61ebd9be6a0c0e380028509be9553aac7931fe08/README.md",
+      "quote": "Benchmark 3: fd -u '[0-9]\\.jpg$' ~\n  Time (mean ± σ):     854.8 ms ±  10.0 ms"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/194dbe20339c36879b5abb1058cdd8486b4824d9/README.md",
+      "quote": "It contains ~190.000\nsubdirectories and about a million files."
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/194dbe20339c36879b5abb1058cdd8486b4824d9/README.md",
+      "quote": "Benchmark #1: find ~ -iregex '.*[0-9]\\.jpg$'\n\n  Time (mean ± σ):      7.236 s ±  0.090 s"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/194dbe20339c36879b5abb1058cdd8486b4824d9/README.md",
+      "quote": "Benchmark #2: find ~ -iname '*[0-9].jpg'\n\n  Time (mean ± σ):      3.914 s ±  0.027 s"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd/blob/194dbe20339c36879b5abb1058cdd8486b4824d9/README.md",
+      "quote": "Benchmark #3: fd -HI '.*[0-9]\\.jpg$' ~\n\n  Time (mean ± σ):     811.6 ms ±  26.9 ms"
+    },
+    {
+      "url": "https://github.com/sharkdp/fd-benchmarks/blob/57389548465bbc580fbc5322690b1e5d81462ac4/warm-cache-simple-pattern.sh",
+      "quote": "COMMAND_FIND=\"find '$SEARCH_ROOT' -iregex '.*[0-9]\\\\.jpg$'\"\nCOMMAND_FIND2=\"find '$SEARCH_ROOT' -iname '*[0-9].jpg'\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
