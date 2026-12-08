@@ -83,3 +83,12 @@
 |---|---|:-:|---|
 | [**diamond-types (Eg-walker text CRDT)**](crdts/josephg-diamond-types.md) | Plain-text CRDT built on Eg-walker; replayed a real editing trace 2.6x faster than Automerge 2 and 19x faster than yrs through WASM, far from its 5000x headline. | B | 🟡 Holds up in part |
 | [**Loro (CRDT library)**](crdts/loro-dev-loro.md) | CRDT library for text, lists, maps and trees that replayed a real editing trace 9.3x faster than yrs and 1.25x faster than Automerge 2 through WASM, but lost some tests. | B | 🟡 Holds up in part |
+
+## [Full-text search](full-text-search/README.md)
+
+**The default:** Apache Lucene, usually through Elasticsearch, OpenSearch or Solr.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**infino (BM25 search over Parquet)**](full-text-search/infino-ai-infino.md) | Rust search library storing BM25 and vector indexes inside Parquet files; 1.9x to 2.4x faster than Lucene 10.6 on top-k in its own run of the search-benchmark-game. | A | ✅ Holds up |
+| [**tantivy (full-text search library)**](full-text-search/quickwit-oss-tantivy.md) | Lucene-style full-text search library in Rust; its README claims 2x faster than Lucene, but the current runs of its own benchmark have Lucene 10 ahead on top-k. | A | ❌ Doesn't hold up |

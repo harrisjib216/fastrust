@@ -58,6 +58,28 @@
 |---|---|:-:|---|
 | [**once_cell (sync::Lazy)**](lazy-and-once/matklad-once-cell.md) | Lazy statics without a macro, now mostly in std as OnceLock and LazyLock; access speed matches lazy_static, so pick it for API, not speed. | B | ❌ Doesn't hold up |
 
+## [WebAssembly runtimes](wasm-runtimes/README.md)
+
+**The default:** Wasmtime (Cranelift compiler).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Wasmi (WebAssembly interpreter, 2.0)**](wasm-runtimes/wasmi-labs-wasmi.md) | WebAssembly interpreter with a Wasmtime-like API; starts modules about 45x faster than Wasmtime's Cranelift JIT (850x+ lazily) but runs code 5.6x to 9.2x slower. | A | ✅ Holds up |
+| [**Winch (Wasmtime's baseline compiler, Strategy::Winch)**](wasm-runtimes/bytecodealliance-wasmtime-winch.md) | Wasmtime's single-pass baseline compiler: compiles and instantiates modules 5.5x to 6.5x faster than Cranelift, and its code runs 2x to 2.4x slower. | A | ✅ Holds up |
+| [**Stitch (makepad-stitch, threaded-code Wasm interpreter)**](wasm-runtimes/makepad-stitch.md) | Experimental threaded-code Wasm interpreter; starts modules over 100x faster than Wasmtime but runs 8x to 17x slower, and Wasmi 2.0 now outruns it on both counts. | A | 🟡 Holds up in part |
+| [**Wasmer (Cranelift, Singlepass and LLVM backends)**](wasm-runtimes/wasmerio-wasmer.md) | Wasm runtime with three backends: ties Wasmtime when both use Cranelift, while Singlepass compiles 10x faster but runs 2.3x to 3.6x slower. | A | 🟡 Holds up in part |
+
+## [Embedded scripting](embedded-scripting/README.md)
+
+**The default:** mlua with Lua 5.4/5.5 (rlua is now a deprecated wrapper around mlua).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Roto (statically typed, Cranelift-JIT scripting language)**](embedded-scripting/codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |
+| [**Rhai (embedded scripting, AST interpreter and Grain bytecode VM)**](embedded-scripting/rhaiscript-rhai.md) | Pure-Rust scripting engine built for easy Rust integration; its own book puts it 2-3x slower than Python 3, and it sorted Rust objects 7.2x slower than Lua 5.5 via mlua. | C | ❌ Doesn't hold up |
+| [**Koto (embedded scripting language)**](embedded-scripting/koto-lang-koto.md) | Lua-influenced scripting language in pure Rust that claims performance similar to other Rust engines; it sorted Rust objects 3.2x slower than Lua 5.5 via mlua. | D | ❌ Doesn't hold up |
+| [**Rune (embeddable dynamic language with a stack VM)**](embedded-scripting/rune-rs-rune.md) | Rust-like dynamic scripting language aiming to be 'comparable to Lua'; the last comparison had it 2.7x slower than Lua 5.4 via mlua, though 1.88x faster than Rhai on its own sieve. | D | ❌ Doesn't hold up |
+
 ## [Async combinators](async-utilities/README.md)
 
 **The default:** The futures crate (FuturesUnordered, join_all, buffer_unordered).

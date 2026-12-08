@@ -1,0 +1,12 @@
+# Embedded scripting
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md)</sub>
+
+**The default:** mlua with Lua 5.4/5.5 (rlua is now a deprecated wrapper around mlua).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Roto (statically typed, Cranelift-JIT scripting language)**](codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |
+| [**Rhai (embedded scripting, AST interpreter and Grain bytecode VM)**](rhaiscript-rhai.md) | Pure-Rust scripting engine built for easy Rust integration; its own book puts it 2-3x slower than Python 3, and it sorted Rust objects 7.2x slower than Lua 5.5 via mlua. | C | ❌ Doesn't hold up |
+| [**Koto (embedded scripting language)**](koto-lang-koto.md) | Lua-influenced scripting language in pure Rust that claims performance similar to other Rust engines; it sorted Rust objects 3.2x slower than Lua 5.5 via mlua. | D | ❌ Doesn't hold up |
+| [**Rune (embeddable dynamic language with a stack VM)**](rune-rs-rune.md) | Rust-like dynamic scripting language aiming to be 'comparable to Lua'; the last comparison had it 2.7x slower than Lua 5.4 via mlua, though 1.88x faster than Rhai on its own sieve. | D | ❌ Doesn't hold up |
