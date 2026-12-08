@@ -72,6 +72,7 @@
     {"slug": "big-numbers", "title": "Big integers and decimals", "default": "num-bigint and rust_decimal"},
     {"slug": "audio", "title": "Audio", "default": "FFmpeg (libavcodec) through bindings, or the platform's decoders"},
     {"slug": "video", "title": "Video codecs", "default": "dav1d/libaom (C) through bindings, or FFmpeg"},
+    {"slug": "physics", "title": "Physics engines", "default": "Rapier (rapier2d/rapier3d, or bevy_rapier in Bevy); nphysics before 2020"},
     {"slug": "spatial-indexes", "title": "Spatial indexes", "default": "The kdtree crate or rstar"},
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
