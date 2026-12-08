@@ -45,5 +45,15 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**malachite (arbitrary-precision integers)**](big-numbers/mhogrefe-malachite.md) | Pure-Rust port of GMP and FLINT algorithms; 2.4x to 22x faster than num-bigint 0.5 in an independent benchmark, and ahead of GMP via rug on large inputs. | A | ✅ Holds up |
+| [**rug (GMP big integers through Rust bindings)**](big-numbers/gitlab-com-tspiteri-rug.md) | Safe Rust API over GMP; 2.4x to 11x faster than num-bigint 0.5 in an independent benchmark, and the fastest library at factoring-sized numbers. | A | ✅ Holds up |
 | [**dashu (dashu-int arbitrary-precision integers)**](big-numbers/cmpute-dashu.md) | Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that. | A | 🟡 Holds up in part |
 | [**fastnum (fixed-width decimals)**](big-numbers/neogenie-fastnum.md) | Copyable fixed-width decimals (64 to 512+ bits); 1.4x to 145x faster than heap-allocated bigdecimal, but slower than rust_decimal in independent tests. | B | 🟡 Holds up in part |
+| [**ibig (pure-Rust big integers, 0.3.6)**](big-numbers/tczajka-ibig.md) | Pure-Rust big integers whose large lead over num-bigint 0.4 is gone: num-bigint 0.5 now matches or beats ibig 0.3.6 on its author's own benchmark. | A | ❌ Doesn't hold up |
+
+## [Audio](audio/README.md)
+
+**The default:** FFmpeg (libavcodec) through bindings, or the platform's decoders.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Symphonia (pure-Rust audio decoding)**](audio/pdeljanov-symphonia.md) | Pure-Rust audio demuxing and decoding; faster than FFmpeg on FLAC, ALAC and MP1/MP2 in its author's 2023 run, slower on AAC and Vorbis. | C | 🟡 Holds up in part |

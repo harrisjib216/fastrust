@@ -2,10 +2,10 @@
 
 <!-- fastrust:badges -->
 <p align="center">
-  <img alt="entries: 211" src="https://img.shields.io/badge/entries-211-2ea44f">
-  <img alt="tier A: 97" src="https://img.shields.io/badge/tier_A-97-1f6feb">
-  <img alt="categories: 42" src="https://img.shields.io/badge/categories-42-8250df">
-  <img alt="claims rejected: 24" src="https://img.shields.io/badge/claims_rejected-24-cf222e">
+  <img alt="entries: 226" src="https://img.shields.io/badge/entries-226-2ea44f">
+  <img alt="tier A: 103" src="https://img.shields.io/badge/tier_A-103-1f6feb">
+  <img alt="categories: 45" src="https://img.shields.io/badge/categories-45-8250df">
+  <img alt="claims rejected: 25" src="https://img.shields.io/badge/claims_rejected-25-cf222e">
   <img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-blue">
 </p>
 <!-- /fastrust:badges -->
@@ -22,7 +22,7 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 [fastswift](https://github.com/harrisjib216/fastswift) (Swift).
 
 <!-- fastrust:stats -->
-**211 entries** across **42 categories** in **10 domains** · 97 tier A · 50 tier B · 46 tier C · 18 tier D · 68 hold up · 119 hold up in part · 24 rejected
+**226 entries** across **45 categories** in **10 domains** · 103 tier A · 52 tier B · 51 tier C · 20 tier D · 69 hold up · 132 hold up in part · 25 rejected
 <!-- /fastrust:stats -->
 
 ## Find something faster
@@ -31,14 +31,14 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 | Domain | Entries | Categories |
 |---|--:|---|
 | [**Data formats**](catalog/data-formats/README.md) | 38 | [JSON](catalog/data-formats/json/README.md) 6 · [Binary serialization](catalog/data-formats/binary-serialization/README.md) 14 · [Base64, hex and encoding](catalog/data-formats/base64-and-encoding/README.md) 5 · [Numbers to and from text](catalog/data-formats/numbers-to-and-from-text/README.md) 7 · [Parsers and CSV](catalog/data-formats/parsers-and-csv/README.md) 4 · [Dates and times](catalog/data-formats/dates-and-times/README.md) 2 |
-| [**Collections**](catalog/collections/README.md) | 30 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 6 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 4 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 7 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 7 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
-| [**Concurrency and runtime**](catalog/concurrency-and-runtime/README.md) | 25 | [Locks](catalog/concurrency-and-runtime/locks/README.md) 4 · [Channels](catalog/concurrency-and-runtime/channels/README.md) 6 · [Async runtimes](catalog/concurrency-and-runtime/async-runtimes/README.md) 5 · [Data parallelism](catalog/concurrency-and-runtime/parallelism/README.md) 3 · [Lazy statics and one-time init](catalog/concurrency-and-runtime/lazy-and-once/README.md) 1 · [Memory allocators](catalog/concurrency-and-runtime/allocators/README.md) 6 |
-| [**Text processing**](catalog/text-processing/README.md) | 16 | [Regular expressions](catalog/text-processing/regex/README.md) 4 · [String and byte search](catalog/text-processing/string-search/README.md) 8 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 4 |
-| [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 12 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 5 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 4 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 3 |
+| [**Collections**](catalog/collections/README.md) | 32 | [Hashers for maps and sets](catalog/collections/hashers/README.md) 6 · [Maps and sets](catalog/collections/maps-and-sets/README.md) 6 · [Small vectors and strings](catalog/collections/small-vectors-and-strings/README.md) 7 · [Sorting and searching](catalog/collections/sorting-and-searching/README.md) 7 · [Concurrent maps](catalog/collections/concurrent-maps/README.md) 6 |
+| [**Concurrency and runtime**](catalog/concurrency-and-runtime/README.md) | 27 | [Locks](catalog/concurrency-and-runtime/locks/README.md) 4 · [Channels](catalog/concurrency-and-runtime/channels/README.md) 7 · [Async runtimes](catalog/concurrency-and-runtime/async-runtimes/README.md) 5 · [Data parallelism](catalog/concurrency-and-runtime/parallelism/README.md) 4 · [Lazy statics and one-time init](catalog/concurrency-and-runtime/lazy-and-once/README.md) 1 · [Memory allocators](catalog/concurrency-and-runtime/allocators/README.md) 6 |
+| [**Text processing**](catalog/text-processing/README.md) | 18 | [Regular expressions](catalog/text-processing/regex/README.md) 4 · [String and byte search](catalog/text-processing/string-search/README.md) 8 · [UTF-8 and Unicode](catalog/text-processing/utf8-and-unicode/README.md) 4 · [Glob and path matching](catalog/text-processing/glob-and-path-matching/README.md) 1 · [String similarity and fuzzy matching](catalog/text-processing/string-similarity/README.md) 1 |
+| [**Crypto and hashing**](catalog/crypto-and-hashing/README.md) | 16 | [Cryptographic hashes and ciphers](catalog/crypto-and-hashing/crypto-hashes-and-ciphers/README.md) 6 · [Checksums and fast hashes](catalog/crypto-and-hashing/checksums-and-fast-hashes/README.md) 6 · [Random numbers](catalog/crypto-and-hashing/random-numbers/README.md) 4 |
 | [**Compression**](catalog/compression/README.md) | 12 | [Deflate, zlib and gzip](catalog/compression/deflate-and-gzip/README.md) 6 · [Zstandard, LZ4, Snappy and Brotli](catalog/compression/other-codecs/README.md) 6 |
-| [**Storage**](catalog/storage/README.md) | 16 | [Embedded databases](catalog/storage/embedded-databases/README.md) 6 · [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) 4 · [In-memory caches](catalog/storage/caches/README.md) 3 · [Files and directories](catalog/storage/files-and-directories/README.md) 3 |
+| [**Storage**](catalog/storage/README.md) | 18 | [Embedded databases](catalog/storage/embedded-databases/README.md) 7 · [SQL drivers and ORMs](catalog/storage/sql-drivers/README.md) 4 · [In-memory caches](catalog/storage/caches/README.md) 4 · [Files and directories](catalog/storage/files-and-directories/README.md) 3 |
 | [**Server and networking**](catalog/server-and-networking/README.md) | 20 | [Web frameworks](catalog/server-and-networking/web-frameworks/README.md) 8 · [HTTP clients](catalog/server-and-networking/http-clients/README.md) 2 · [Protocol Buffers and RPC](catalog/server-and-networking/protobuf-and-rpc/README.md) 4 · [TLS](catalog/server-and-networking/tls/README.md) 2 · [Logging and tracing](catalog/server-and-networking/logging-and-tracing/README.md) 4 |
-| [**Numerics and media**](catalog/numerics-and-media/README.md) | 18 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 3 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 9 · [Big integers and decimals](catalog/numerics-and-media/big-numbers/README.md) 3 |
+| [**Numerics and media**](catalog/numerics-and-media/README.md) | 21 | [Linear algebra](catalog/numerics-and-media/linear-algebra/README.md) 3 · [SIMD](catalog/numerics-and-media/simd/README.md) 3 · [Images](catalog/numerics-and-media/images/README.md) 9 · [Big integers and decimals](catalog/numerics-and-media/big-numbers/README.md) 5 · [Audio](catalog/numerics-and-media/audio/README.md) 1 |
 | [**Build and tooling**](catalog/tooling/README.md) | 24 | [Linkers](catalog/tooling/linkers/README.md) 6 · [Compile times](catalog/tooling/compile-times/README.md) 9 · [Build settings for faster binaries](catalog/tooling/runtime-build-settings/README.md) 6 · [Test runners and build caching](catalog/tooling/test-runners-and-caching/README.md) 3 |
 <!-- /fastrust:index -->
 
@@ -100,6 +100,9 @@ was measured.
   decodes faster on average than libpng, spng and [zune-png](catalog/numerics-and-media/images/etemesi254-zune-image-zune-png.md)
   across a 2,848-image corpus, so [spng](catalog/numerics-and-media/images/aloucks-spng-rs.md)'s "3-5x faster than
   png" no longer holds.
+- **Big integers.** In bigint-benchmark-rs, num-bigint 0.5 is now level with or slightly ahead of
+  [ibig](catalog/numerics-and-media/big-numbers/tczajka-ibig.md), which was 23x faster than num-bigint 0.4 at
+  computing 10 million digits of e.
 
 Every change to Rust's own defaults in the catalog, newest release first:
 
@@ -133,6 +136,7 @@ Every change to Rust's own defaults in the catalog, newest release first:
 | [**brotli (rust-brotli, pure-Rust Brotli)**](catalog/compression/other-codecs/dropbox-rust-brotli.md) | rust-brotli has never been measured faster than the C library. Dropbox's own 2016 numbers put its decompressor at 72% of C's speed (82% with an unsafe build), and a 2026 chart from a competing Rust codec shows rust-brotli 8.0.4 taking about 2.4x C's compress time and about 3x its decompress time at quality 0-5. |
 | [**ciborium (CBOR through serde)**](catalog/data-formats/binary-serialization/enarx-ciborium.md) | CBOR is often picked as a faster "binary JSON", but ciborium is not faster than serde_json: in the independent 2026-11-05 run ciborium 0.2.2 deserialized 1.12x-1.60x slower than serde_json 1.0.154 on all four datasets and serialized between 1.03x slower and 1.58x faster. The output is 1.30x-2.00x smaller, but the speed case for CBOR holds only with other crates (serde_cbor, cbor4ii, minicbor). |
 | [**fast-float (Eisel-Lemire float parsing)**](catalog/data-formats/numbers-to-and-from-text/aldanor-fast-float-rust.md) | The 2-8x lead over from_str was measured on Rust 1.49. Rust 1.55 merged a port of this crate's algorithm into std, and on Rust 1.81 and 1.83 fast-float is only 1.02x-1.29x faster on five datasets and 1.32x-1.60x slower than std on large integer-valued floats. The crate is abandoned with two RustSec advisories; fast-float2 is the patched fork for byte-slice and partial parsing. |
+| [**ibig (pure-Rust big integers, 0.3.6)**](catalog/numerics-and-media/big-numbers/tczajka-ibig.md) | ibig's README points to its author's benchmark for its 'good performance'. In the 2024 run of that benchmark ibig 0.3.6 was 23x faster than num-bigint 0.4.6 on 10 million digits of e, but num-bigint 0.5.1 (July 2026) is now faster than ibig on four of six tasks, ties on one and trails by 4% on the last. ibig keeps clear leads only on decimal parsing and factoring in dashu's report, where dashu, its maintained fork, is faster still. ibig has had no release since 2022, and its main branch is a ground-up rewrite. |
 | [**json-rust (json crate, DOM parser)**](catalog/data-formats/json/maciejhirsz-json-rust.md) | The README says it can even outperform parsing to structs, but in the benchmark it links (2021 run) json-rust DOM parsing at 390-520 MB/s was slower than serde_json struct parsing at 550-710 MB/s on all three files. Its lead over serde_json's Value was real but is five years old, and the crate has had no release since 2020, carries an unmaintained advisory with an open soundness report, and was dropped from that benchmark in 2023. |
 | [**LLVM lld for macOS (ld64.lld)**](catalog/tooling/linkers/llvm-llvm-project-lld-macho.md) | An older Chromium doc (2021 or earlier) reported lld 4x faster than Apple's old ld64, but Apple replaced ld64 with ld-prime in Xcode 15. Chromium's current docs say ld-prime is faster than lld for local arm64 macOS builds, by up to 4-6x, and Bevy's build config now keeps the default macOS linker for the same reason. |
 | [**lzma-rs (pure-Rust LZMA/xz decoder)**](catalog/compression/other-codecs/gendx-lzma-rs.md) | In an independent 2026 run on three CPUs, lzma-rs decompressed 3.5x to 4.1x slower than xz2's C liblzma. Its compression only looks faster because its encoder emits byte literals and stops at a 2.11 ratio against liblzma's 4.82. |
