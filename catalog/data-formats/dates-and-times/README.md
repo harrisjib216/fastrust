@@ -7,4 +7,6 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**jiff (datetime parsing and printing)**](burntsushi-jiff.md) | Time-zone-aware datetime library whose own benchmarks parse about 3x and print 2.4x to 13x faster than chrono; chrono still wins some date arithmetic. | C | ✅ Holds up |
+| [**humantime (RFC 3339 timestamps and human-readable durations)**](chronotope-humantime.md) | RFC 3339 timestamps and "15days 2min" durations; its 8x-10x lead over chrono was measured against chrono 0.4.0 in 2018, and the crate is now unmaintained. | C | 🟡 Holds up in part |
+| [**simple-datetime-rs (lightweight date and time library)**](crates-io-crates-simple-datetime-rs.md) | Small date/time crate whose 17x-faster-than-chrono parsing figure skips validation chrono performs; on full RFC 3339 datetimes it reports 1.3x. | C | 🟡 Holds up in part |
 | [**speedate (RFC 3339 / ISO 8601 parser)**](pydantic-speedate.md) | Lax RFC 3339 parser from pydantic: 9 ns vs 182 ns for chrono in 2022, measured before chrono rewrote its RFC 3339 parser twice. | C | 🟡 Holds up in part |

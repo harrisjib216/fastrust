@@ -1,0 +1,12 @@
+# HTTP, DNS and wire-protocol parsing
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md)</sub>
+
+**The default:** httparse for HTTP/1 heads, h2's built-in HPACK, hickory-proto for DNS messages.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**verilith-dns (Verus-verified DNS message parser and serializer)**](crates-io-crates-verilith-dns.md) | A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto. | C | 🟡 Holds up in part |
+| [**verilith-hpack (Verus-verified HPACK encoder and decoder)**](crates-io-crates-verilith-hpack.md) | A formally verified HPACK codec whose encoder is about 3x faster than h2's on warm connections in its own benchmark, but which hyper and reqwest users cannot plug in. | C | 🟡 Holds up in part |
+| [**verilith-http (Verus-verified HTTP/1.1 parser)**](crates-io-crates-verilith-http.md) | A formally verified HTTP/1.1 head parser whose own table has it 1.3x to 1.8x faster than httparse through its native API, but not through the httparse-compatible API hyper would use. | C | 🟡 Holds up in part |
+| [**thhp (Totemo-Hayai HTTP/1 parser)**](kei10in-thhp.md) | A 2018 HTTP/1 head parser whose README shows it level with httparse in a default build and ahead only when SSE4.2 is forced at compile time. | C | ❌ Doesn't hold up |
