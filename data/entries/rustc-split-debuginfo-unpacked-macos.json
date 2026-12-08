@@ -1,0 +1,95 @@
+{
+  "id": "rustc:split-debuginfo-unpacked-macos",
+  "name": "split-debuginfo = \"unpacked\" on macOS (no dsymutil)",
+  "domain": "tooling",
+  "category": "compile-times",
+  "baseline": "cargo build on macOS before Cargo 1.53, where debug builds ran dsymutil over every final binary to pack a .dSYM bundle (split-debuginfo = \"packed\")",
+  "verdict": "confirm",
+  "verdict_reason": "Cargo team members and testers measured incremental debug builds on macOS 1.6x to 6x faster once dsymutil was skipped (Cargo itself: 69 s to 11 s). Cargo made unpacked the macOS default in 1.53, so current toolchains already have it; only projects that set split-debuginfo = \"packed\" back are on the slow path.",
+  "evidence_tier": "B",
+  "tier_reason": "Measured by the Cargo team and by users answering the Cargo team's call for testing on the Rust internals forum; individual timings with no published harness or hardware.",
+  "claimed_speedup": "Cargo incremental build 69s to 11s (over 6x) and full build 164s to 87s (about 2x); before the change ~7s of a ~10s Cargo incremental build was dsymutil; WebRender wrench incremental 8.7s to 3.0s; influxdb_iox incremental 30.47s to 11.39s; a 26k-line project 3.1s to 1.9s incremental and 120s to 110s full",
+  "workload": "Incremental (touch a source file, rebuild) and full debug builds of Cargo, WebRender's wrench, influxdb_iox and user projects on macOS",
+  "metric": "build time",
+  "hardware": "Unnamed Macs",
+  "os": "macOS (one tester on Big Sur 11.2.2)",
+  "toolchain": "nightly rustc from 2021-02-06 onward with CARGO_PROFILE_DEV_SPLIT_DEBUGINFO=unpacked",
+  "benchmark_date": "2021-02",
+  "benchmark_url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+  "repo_url": null,
+  "docs_url": "https://doc.rust-lang.org/cargo/reference/profiles.html",
+  "license": null,
+  "usability": "platform",
+  "language": "Rust",
+  "platforms": "macOS hosts and targets (the default described here is macOS-only)",
+  "install": "Default for macOS profiles with debug info since Cargo 1.53; set [profile.dev] split-debuginfo = \"unpacked\" explicitly on older toolchains",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "On macOS, leaving debug info in the object files instead of running dsymutil made incremental debug builds 1.6-6x faster; Cargo's default since 1.53.",
+  "how_it_is_fast": "With packed debug info, rustc ran dsymutil after every link to collect all DWARF from the binary and its dependencies into a .dSYM bundle. dsymutil is not incremental, so even a one-line change paid for re-collecting the whole program's debug info. With unpacked, rustc leaves the .o files in the build directory and skips dsymutil; backtraces and LLDB read debug info from those object files directly.",
+  "use_it_when": [
+    "Debug and test builds on macOS: it is already the default, so keep it",
+    "Older toolchains (before 1.53) on macOS: set it in the dev and test profiles"
+  ],
+  "skip_it_when": [
+    "You ship or move the binary and need its debug info to travel with it: use packed and keep the .dSYM",
+    "Tooling that requires .dSYM bundles to exist"
+  ],
+  "caveats": [
+    "The numbers are individual forum reports from February 2021 on unnamed hardware, not a controlled benchmark; the Rust 1.51 release post says the project had not run extensive benchmarks",
+    "Plain cargo build timings were close in one tester's runs (Cargo 1:19 to 1:11, druid essentially unchanged); the large wins are on incremental rebuilds, where dsymutil dominated",
+    "Already the default on macOS since Cargo 1.53, so there is nothing to gain on a current toolchain unless a project overrides it"
+  ],
+  "tradeoffs": [
+    "Debug info lives in the target directory's object files, so a binary moved elsewhere loses it",
+    "Target directories were smaller in the reports (Cargo 1.1 GB to 0.8 GB), because debug info is no longer stored twice"
+  ],
+  "evidence": [
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "I've personally measured locally that of a ~10s incremental build time locally on macOS for Cargo itself ~7s are spent purely in dsymutil."
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "For me, building cargo itself, a full build is about 2x faster (164s to 87s) and an incremental build is over 6x faster (69s to 11s). The target directory size went from 1.1GB to 0.8GB."
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "Minimal incremental WebRender wrench builds go from 8.7s to 3.0s for me with this change."
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "Finished dev [unoptimized + debuginfo] target(s) in 30.47s"
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "Finished dev [unoptimized + debuginfo] target(s) in 11.39s"
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "Before: Full build: 120s After: Full build: 110s"
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "Before: Incremental build: 3.1s After: Incremental build: 1.9s"
+    },
+    {
+      "url": "https://internals.rust-lang.org/t/help-test-faster-incremental-debug-macos-builds-on-nightly/14016",
+      "quote": "project is 26k lines of rust."
+    },
+    {
+      "url": "https://blog.rust-lang.org/2021/03/25/Rust-1.51.0/",
+      "quote": "We haven't run extensive benchmarks, but have seen a lot of reports of people's builds being a lot faster on macOS with this behavior."
+    },
+    {
+      "url": "https://doc.rust-lang.org/cargo/CHANGELOG.html",
+      "quote": "macOS targets now default to unpacked split-debuginfo."
+    },
+    {
+      "url": "https://doc.rust-lang.org/cargo/reference/profiles.html",
+      "quote": "The default value for this option is unpacked on macOS for profiles that have debug information otherwise enabled."
+    }
+  ],
+  "checked": "2026-12-08"
+}
