@@ -1,0 +1,109 @@
+{
+  "id": "https://github.com/koto-lang/koto",
+  "name": "Koto (embedded scripting language)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded-scripting",
+  "baseline": "Lua through mlua, in script-bench-rs, the comparison Koto's docs link: vendored Lua 5.5 and Luau with its JIT backend through mlua 0.12.2 in the October 2026 run, Lua 5.4 through mlua 0.10.5 in the June 2025 run",
+  "verdict": "reject",
+  "verdict_reason": "Koto's docs claim 'similar performance to other embedded scripting languages for Rust' and cite script-bench-rs. In that suite's October 2026 run Koto 0.16.1 took 49.33 ms to build and sort 10,000 Rust objects, 3.2x slower than Lua 5.5 through mlua (15.47 ms) and 4.2x slower than Luau (11.82 ms); it beat boa (1.6x) and Rhai (2.3x) and trailed rquickjs (1.36x). The June 2025 run gives the same picture, 3.0x slower than Lua 5.4. 'Similar' holds against the other pure-Rust interpreters, not against the default.",
+  "evidence_tier": "D",
+  "tier_reason": "The numbers exist only as a chart image, in a suite written by mlua's author (the Koto benchmark was contributed by Koto's author); the code, rustc version, machine and bench profile are public, but no number is in text.",
+  "claimed_speedup": "Koto docs: 'similar performance to other embedded scripting languages for Rust', citing script-bench-rs; the multi-threaded runtime costs ~5-10%. script-bench-rs chart (2026-10-03, koto 0.16.1, mlua 0.12.2, Apple M5 Max, rustc 1.99.0), time to build and quicksort 10,000 Rust objects read from the bar labels: koto 49.33 ms vs mlua Lua 5.5 15.47 ms (3.2x slower) and mlua Luau JIT 11.82 ms (4.2x slower), rquickjs 36.38 ms, boa 79.99 ms, rhai 112.02 ms (derived from page data); June 2025 chart (koto 0.15.3, mlua 0.10.5, Ubuntu 25.04 on m6i.16xlarge, rustc 1.87.0): koto 143.57 ms vs Lua 5.4 47.96 ms (3.0x slower) and Luau 24.55 ms (5.8x slower) (derived from page data)",
+  "workload": "script-bench-rs: a script creates 10,000 RustData objects (Rust strings of 8 to 23 random hex characters, built through a registered constructor), quicksorts them in script with every comparison calling into Rust through the object's less-than implementation, and returns the list; Criterion with 10 samples, the bar is cargo-criterion's typical estimate. Script compilation is outside the timed loop.",
+  "metric": "time",
+  "hardware": "Apple M5 Max (October 2026); AWS m6i.16xlarge (June 2025)",
+  "os": "macOS 27.0 (2026); Ubuntu 25.04 (2025)",
+  "toolchain": "rustc 1.99.0 (2026) and 1.87.0 (2025), cargo criterion with a bench profile of opt-level 3, fat LTO and codegen-units 1; Koto's default single-threaded runtime",
+  "benchmark_date": "2026-10-03",
+  "benchmark_url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/README.md",
+  "repo_url": "https://github.com/koto-lang/koto",
+  "docs_url": "https://docs.rs/koto",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; tested against the latest stable rustc",
+  "install": "cargo add koto",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-06",
+  "one_liner": "Lua-influenced scripting language in pure Rust that claims performance similar to other Rust engines; it sorted Rust objects 3.2x slower than Lua 5.5 via mlua.",
+  "how_it_is_fast": "Scripts compile to bytecode for a register-based virtual machine, and the default runtime is single-threaded, avoiding the synchronization that costs the multi-threaded runtime about 5-10%. Host objects are exposed through a derive-based object trait, so comparisons call straight into Rust.",
+  "use_it_when": [
+    "You want a small, expressive pure-Rust language with iterator-centred syntax and no C toolchain",
+    "Your alternative is Rhai or boa: Koto was 2.3x faster than Rhai and 1.6x faster than boa on script-bench-rs's sort"
+  ],
+  "skip_it_when": [
+    "Script speed matters and Lua is acceptable: Lua 5.5 through mlua was 3.2x faster and Luau 4.2x faster on the same benchmark",
+    "You need a stable language and API: Koto is pre-1.0 and tested only against the latest stable rustc"
+  ],
+  "caveats": [
+    "The only numbers are the printed labels of a PNG bar chart from a suite written by mlua's author, from 10 samples per engine",
+    "One workload, dominated by object creation and comparisons that call into Rust; pure in-script computation is not measured",
+    "The 2026 and 2025 runs used different machines (Apple M5 Max on macOS, an m6i.16xlarge on Ubuntu) and different Lua versions, so only ratios within a run compare",
+    "Koto 0.16.1 was measured; the repository is at 0.17.0, unreleased, with no newer numbers"
+  ],
+  "tradeoffs": [
+    "Slower than Lua or Luau through mlua on the one published workload",
+    "The multi-threaded runtime, needed to share values across threads, costs about 5-10% by Koto's own estimate",
+    "Small ecosystem and a pre-1.0 language that still changes between releases"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/koto-lang/koto/blob/c579dcd02f015e0855d9495d10c7a4479fb82b0c/crates/cli/docs/about.md",
+      "quote": "Koto's runtime is fast enough for many applications, with similar performance to other embedded scripting languages for Rust (see [here][script-bench-rs] for a comparison)."
+    },
+    {
+      "url": "https://github.com/koto-lang/koto/blob/c579dcd02f015e0855d9495d10c7a4479fb82b0c/crates/cli/docs/about.md",
+      "quote": "The multi-threaded runtime is available via a [feature flag][api-multi-threaded], but comes with a runtime performance cost typically in the range of ~5-10%."
+    },
+    {
+      "url": "https://github.com/koto-lang/koto/blob/c579dcd02f015e0855d9495d10c7a4479fb82b0c/crates/bytecode/src/lib.rs",
+      "quote": "//! Contains Koto's compiler and its bytecode operations"
+    },
+    {
+      "url": "https://github.com/koto-lang/koto/blob/c579dcd02f015e0855d9495d10c7a4479fb82b0c/README.md",
+      "quote": "Koto is under active development, and tested against the latest stable release\nof Rust."
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/README.md",
+      "quote": "| OS | macOS 27.0, Apple M5 Max |\n| rustc | v1.99.0 |\n| boa | v0.22.0 |\n| koto | v0.16.1 |\n| mlua | v0.12.2 |"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/README.md",
+      "quote": "![Sort Rust objects](Sort%20Rust%20objects.png)"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/Cargo.toml",
+      "quote": "mlua_lua55 = [\"mlua/lua55\", \"mlua/vendored\"]\nmlua_luau = [\"mlua/luau-jit\"]"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/Cargo.toml",
+      "quote": "[profile.bench]\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/benches/koto.rs",
+      "quote": "config = Criterion::default().sample_size(10);"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/3ac743a27b8012857d2ad3d847005fc16aef8804/scripts/sort_userdata.koto",
+      "quote": "for _ in 0..10000"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/277e51fa9d21cb89c97de697b6985595300f199f/README.md",
+      "quote": "| OS       | Ubuntu 25.04, m6i.16xlarge    |\n| rustc    | v1.87.0                       |"
+    },
+    {
+      "url": "https://github.com/khvzak/script-bench-rs/blob/277e51fa9d21cb89c97de697b6985595300f199f/README.md",
+      "quote": "| koto     | v0.15.3                       |\n| mlua     | v0.10.5                       |"
+    },
+    {
+      "url": "https://github.com/mlua-rs/mlua/blob/cbd45a79ffdcf424314eaf43b51dcb6807ef5297/README.md",
+      "quote": "[Benchmarks]: https://github.com/khvzak/script-bench-rs"
+    },
+    {
+      "url": "https://github.com/mlua-rs/mlua/blob/cbd45a79ffdcf424314eaf43b51dcb6807ef5297/Cargo.toml",
+      "quote": "authors = [\"Aleksandr Orlenko"
+    }
+  ],
+  "checked": "2026-12-08"
+}

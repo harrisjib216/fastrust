@@ -14,6 +14,7 @@
 | [**aHash (AES-based keyed hasher)**](hashers/tkaitchuck-ahash.md) | Keyed, randomly seeded hasher for HashMap that uses AES instructions where available; several times faster than SipHash-1-3. | A | 🟡 Holds up in part |
 | [**gxhash (AES/SIMD hasher)**](hashers/ogxd-gxhash.md) | AES- and SIMD-based hasher that is fastest on long keys but slower than foldhash or rapidhash on integers, and needs AES at build time. | B | 🟡 Holds up in part |
 | [**rustc-hash (FxHasher, rewritten in 2.0)**](hashers/rust-lang-rustc-hash.md) | The rustc compiler's unkeyed FxHasher; fastest on integer keys, with no DoS resistance and known collision patterns. | B | 🟡 Holds up in part |
+| [**int_hash (pass-through integer hasher, every release yanked)**](hashers/alexheretic-int-hash.md) | Pass-through hasher for integer keys; 1.2-21.6x faster than SipHash in 2018 but tied with FxHash, so its author withdrew it and yanked every release. | C | ❌ Doesn't hold up |
 
 ## [Maps and sets](maps-and-sets/README.md)
 
@@ -25,6 +26,7 @@
 | [**hashbrown crate (SwissTable with foldhash as default hasher)**](maps-and-sets/rust-lang-hashbrown.md) | The SwissTable crate behind std's HashMap; on today's toolchains its speed edge over std is only its foldhash default hasher. | A | 🟡 Holds up in part |
 | [**indexset (two-level order-statistic B-tree)**](maps-and-sets/brurucy-indexset.md) | Ordered set and map built from fixed-capacity Vec leaves; faster scans and rank lookups than std's BTreeMap, slower point lookups and removals. | A | 🟡 Holds up in part |
 | [**griddle (HashMap with incremental resizing)**](maps-and-sets/jonhoo-griddle.md) | hashbrown-based HashMap that moves entries to the new table a few per insert: the worst insert fell 21x (38 ms to 1.8 ms), but the mean insert ran 34% slower. | C | 🟡 Holds up in part |
+| [**intmap (IntMap, hash map for integer keys)**](maps-and-sets/jesperaxelsson-rust-intmap.md) | Integer-key hash map with a multiply-by-prime hash; 3.5x faster than std HashMap's SipHash on u64 lookups, level with hashbrown, and 1.5x slower when grown from empty. | C | 🟡 Holds up in part |
 | [**micromap (fixed-capacity linear-scan map)**](maps-and-sets/yegor256-micromap.md) | Stack-allocated map that scans an array instead of hashing; 5-32x faster than std HashMap up to 16 slots, slower than it at 128. | C | 🟡 Holds up in part |
 | [**sweep-bptree (in-memory B+ tree with a last-leaf cache)**](maps-and-sets/shuoli84-sweep-bptree.md) | B+ tree map with 64-entry leaves; iterates ~4x faster than BTreeMap and does in-order lookups 4x faster, but random gets and removes run 1.44-1.46x slower. | C | 🟡 Holds up in part |
 
@@ -87,3 +89,12 @@
 | [**priority-queue (heap with change_priority)**](priority-queues/garro95-priority-queue.md) | Indexed heap that can change an item's priority in place; 15 ns vs 190 µs for rebuilding a 100,000-entry BinaryHeap, but slower than std at push and pop. | C | 🟡 Holds up in part |
 | [**radix-heap (monotone priority queue)**](priority-queues/mpdn-radix-heap.md) | Monotone priority queue for Dijkstra and A*; 2x faster than BinaryHeap on the author's A* search and 5.2x on a best-case push/pop loop. | C | 🟡 Holds up in part |
 | [**orx-priority-queue (d-ary heaps with decrease-key)**](priority-queues/orxfun-orx-priority-queue.md) | Generic d-ary heaps with optional decrease-key; the 4-ary heap ran about 1.34x faster than BinaryHeap in a chart-only, not like-for-like author benchmark. | D | 🟡 Holds up in part |
+
+## [Persistent collections](persistent-collections/README.md)
+
+**The default:** im / im-rc 15.1 (or imbl, its maintained fork).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**imbl (maintained fork of the im persistent collections)**](persistent-collections/jneem-imbl.md) | Maintained fork of im; its HashMap is 1.4x-5.6x faster than im's, but its OrdMap only wins on clone-then-mutate and std still beats both when nothing is shared. | A | 🟡 Holds up in part |
+| [**perennial (im-compatible persistent collections)**](persistent-collections/avarok-cybersecurity-perennial.md) | im-compatible persistent collections with an RRB Vector; concatenates 28.7x faster than imbl, but its HashMap inserts, lookups and removes are slower than imbl's. | A | 🟡 Holds up in part |

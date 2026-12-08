@@ -12,3 +12,4 @@
 | [**aHash (AES-based keyed hasher)**](tkaitchuck-ahash.md) | Keyed, randomly seeded hasher for HashMap that uses AES instructions where available; several times faster than SipHash-1-3. | A | 🟡 Holds up in part |
 | [**gxhash (AES/SIMD hasher)**](ogxd-gxhash.md) | AES- and SIMD-based hasher that is fastest on long keys but slower than foldhash or rapidhash on integers, and needs AES at build time. | B | 🟡 Holds up in part |
 | [**rustc-hash (FxHasher, rewritten in 2.0)**](rust-lang-rustc-hash.md) | The rustc compiler's unkeyed FxHasher; fastest on integer keys, with no DoS resistance and known collision patterns. | B | 🟡 Holds up in part |
+| [**int_hash (pass-through integer hasher, every release yanked)**](alexheretic-int-hash.md) | Pass-through hasher for integer keys; 1.2-21.6x faster than SipHash in 2018 but tied with FxHash, so its author withdrew it and yanked every release. | C | ❌ Doesn't hold up |
