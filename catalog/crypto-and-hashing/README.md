@@ -21,6 +21,15 @@
 | [**tiny-keccak (SHA-3, Keccak and KangarooTwelve)**](crypto-hashes-and-ciphers/debris-tiny-keccak.md) | Unrolled portable Keccak whose README lead over RustCrypto's sha3 shrank from 2.3x (against the old rust-crypto crate) to within the error bars by 2017, and which has not been updated since 2020. | C | ❌ Doesn't hold up |
 | [**RustCrypto asm-hashes (the sha2 'asm' feature)**](crypto-hashes-and-ciphers/rustcrypto-asm-hashes.md) | Assembly SHA-1/SHA-2/MD5 compression functions for RustCrypto; archived and dropped from sha2 0.11 with no published speedup. | D | ❌ Doesn't hold up |
 
+## [Password hashing and tokens](password-hashing-and-tokens/README.md)
+
+**The default:** RustCrypto argon2 for password hashing, jsonwebtoken for JWTs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**argon2-rust (pure-Rust Argon2 port with runtime-dispatched SIMD)**](password-hashing-and-tokens/brooooooklyn-argon2-rust.md) | Pure-Rust Argon2id that hashes a single lane 2.4x faster than RustCrypto's argon2 on a Sapphire Rapids core and beats the C reference's own AVX-512 build. | C | ✅ Holds up |
+| [**jwtiny (JWT validation on aws-lc-rs)**](password-hashing-and-tokens/sbstjn-jwtiny.md) | A validation-only JWT crate on aws-lc-rs that reports 18-31% faster RSA and over 3x faster ES384 checks than jsonwebtoken 9, from charts only. | D | 🟡 Holds up in part |
+
 ## [Checksums and fast hashes](checksums-and-fast-hashes/README.md)
 
 **The default:** crc32 and std's DefaultHasher.

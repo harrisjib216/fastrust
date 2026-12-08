@@ -90,6 +90,18 @@
 | [**packet_parser (Ethernet-to-application packet parser)**](packet-processing/akmot9-packet-parser.md) | Zero-copy parser from Ethernet up to the application layer; far faster than etherparse's PacketHeaders, but pnet_packet's views still decode layers 2-4 in about half the time. | A | 🟡 Holds up in part |
 | [**Aya (pure-Rust eBPF library)**](packet-processing/aya-rs-aya.md) | Pure-Rust eBPF library with no libbpf or C toolchain; an independent study found it at parity with libbpf at best, not faster. | B | ❌ Doesn't hold up |
 
+## [GraphQL servers, parsers and federation routers](graphql/README.md)
+
+**The default:** async-graphql for servers, graphql-parser for parsing, Apollo Router or @apollo/gateway for federation.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Hive Router (The Guild's Rust GraphQL federation router)**](graphql/graphql-hive-router.md) | MIT-licensed Rust federation router that served about 4.3-4.8x Apollo Router's requests per second in both The Guild's and ChilliCream's 2026 benchmarks. | B | ✅ Holds up |
+| [**graphql_query (arena-allocated GraphQL query-language parser, printer and validator)**](graphql/stellatehq-graphql-query.md) | A GraphQL query-language parser for gateways and proxies that parses about 8.7x faster than graphql-parser on the kitchen-sink query, from first-party M1 numbers. | C | ✅ Holds up |
+| [**Apollo Router (GraphOS Router, Rust federation gateway)**](graphql/apollographql-router.md) | Apollo's Rust federation gateway: claimed 8-10x the Node Apollo Gateway, measured 1.7-3.9x by other vendors in 2026. | B | 🟡 Holds up in part |
+| [**Grafbase Gateway (Rust GraphQL federation gateway)**](graphql/grafbase-grafbase.md) | Rust federation gateway measured at 3-4.6x Apollo Router's throughput by other vendors, now in maintenance mode after The Guild acquired Grafbase. | B | 🟡 Holds up in part |
+| [**Tailcall (configuration-driven GraphQL runtime in Rust)**](graphql/tailcallhq-tailcall.md) | A Rust GraphQL runtime whose own benchmark shows it 21x faster than async-graphql, mostly through upstream request deduplication the async-graphql server lacked; the project is gone. | C | 🟡 Holds up in part |
+
 ## [Metrics](metrics/README.md)
 
 **The default:** The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus.
