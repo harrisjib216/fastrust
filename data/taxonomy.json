@@ -15,7 +15,8 @@
     {"slug": "maps-and-sets", "title": "Maps and sets", "default": "std HashMap, HashSet and BTreeMap"},
     {"slug": "small-vectors-and-strings", "title": "Small vectors and strings", "default": "Vec and String"},
     {"slug": "sorting-and-searching", "title": "Sorting and searching", "default": "slice::sort, sort_unstable and binary_search"},
-    {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"}]},
+    {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"},
+    {"slug": "probabilistic-filters", "title": "Bloom filters and sketches", "default": "The bloomfilter crate (and hyperloglogplus for cardinality estimation)"}]},
   {"slug": "concurrency-and-runtime", "title": "Concurrency and runtime", "categories": [
     {"slug": "locks", "title": "Locks", "default": "std::sync::Mutex and RwLock"},
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
