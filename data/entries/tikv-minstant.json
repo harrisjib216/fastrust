@@ -1,0 +1,118 @@
+{
+  "id": "https://github.com/tikv/minstant",
+  "name": "minstant (TSC-based Instant)",
+  "domain": "concurrency-and-runtime",
+  "category": "clocks-and-timers",
+  "baseline": "std::time::Instant::now on Linux x86-64 with the kernel's tsc clocksource (clock_gettime through the vDSO), on CentOS 7 in January 2022; also quanta 0.9",
+  "verdict": "confirm",
+  "verdict_reason": "On Linux x86 with the kernel's TSC clocksource, the only setup where minstant reads the TSC at all, its README measures Instant::now at 10.514 ns against 26.924 ns for std, 2.6x, on a Xeon E5-2630 v4 under CentOS 7, and even now plus conversion to Unix nanoseconds (15.318 ns) beats std. Both read the same counter and minstant skips the vDSO's bookkeeping, so a gain of this size is plausible, though it rests on one January 2022 run on a 2016 CPU. Elsewhere minstant falls back to the system clock and is no faster, as the README says.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion results from the repository's public benches/criterion.rs with CPU and OS stated, but no rustc version or flags; one run, not repeated since January 2022.",
+  "claimed_speedup": "Instant::now() on an Intel Xeon E5-2630 v4 under CentOS 7: minstant 10.514 ns vs std 26.924 ns (2.6x) and quanta 0.9 31.628 ns (3.0x); Instant::now plus as_unix_nanos 15.318 ns; Anchor::new 47.243 ns (ratios derived from page data).",
+  "workload": "Criterion microbenchmarks in benches/criterion.rs: one Instant::now() call per iteration for minstant, quanta and std; minstant's Instant::now().as_unix_nanos(&anchor); and Anchor::new().",
+  "metric": "latency",
+  "hardware": "Intel Xeon E5-2630 v4 @ 2.20GHz",
+  "os": "CentOS 7",
+  "toolchain": "cargo criterion; rustc not stated",
+  "benchmark_date": "2022-01-06",
+  "benchmark_url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+  "repo_url": "https://github.com/tikv/minstant",
+  "docs_url": "https://docs.rs/minstant",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "TSC only on Linux x86 and x86-64 when the kernel lists tsc among its clocksources; elsewhere falls back to SystemTime (or coarsetime with the fallback-coarse feature); wasm through web-time",
+  "install": "cargo add minstant",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2024-03-01",
+  "one_liner": "Drop-in std::time::Instant that reads the TSC directly on Linux x86; 2.6x faster than std's Instant::now in a 2022 run, and no faster on other platforms.",
+  "how_it_is_fast": "Instant::now is a bare RDTSC minus a per-process offset; the count is converted to nanoseconds with a cycles-to-nanoseconds factor, calibrated at process start against std's clock, only when a duration is computed. std's Instant::now calls clock_gettime, which with the tsc clocksource runs in the vDSO and reads the same counter, but with an ordering fence, a sequence-lock retry loop and scaling on every call.",
+  "use_it_when": [
+    "Tracing and metrics on Linux x86-64 servers that take a timestamp on every span or event; it was written for TiKV's minitrace tracing library",
+    "You want a drop-in std::time::Instant replacement with the same API"
+  ],
+  "skip_it_when": [
+    "Any platform other than Linux on x86, or a host whose kernel has dropped tsc from its clocksources: minstant falls back to SystemTime, which is no faster and is the wall clock rather than a monotonic one",
+    "Short-lived processes where startup time matters: calibration runs in a constructor before main in every process that links the crate, and takes at least two 10 ms windows"
+  ],
+  "caveats": [
+    "One first-party run from January 2022 on a 2016 Broadwell Xeon under CentOS 7, whose kernel is far older than current vDSO code; no newer numbers on current CPUs or kernels",
+    "rustc version and flags are not stated",
+    "quanta was measured at 0.9; quanta 0.11 (March 2023) removed a shared atomic from its Instant::now, so the quanta comparison is out of date",
+    "Single-call microbenchmarks; converting to a time value costs extra (15.318 ns for now plus as_unix_nanos), still below std's figure"
+  ],
+  "tradeoffs": [
+    "Calibration at process start, in a constructor that runs before main",
+    "The fallback reads SystemTime, the wall clock, so on unsupported platforms intervals can be distorted by clock changes (they saturate at zero instead of going negative)",
+    "The cycle-to-nanosecond factor is fixed at startup and not adjusted by NTP, so long intervals can drift from the OS clock",
+    "Unmaintained since 0.1.7 in February 2024"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "Benchmark platform is `Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz` on CentOS 7."
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "> cargo criterion"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "Instant::now()/minstant             time:   [10.449 ns 10.514 ns 10.619 ns]"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "Instant::now()/quanta               time:   [31.467 ns 31.628 ns 31.822 ns]"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "Instant::now()/std                  time:   [26.831 ns 26.924 ns 27.016 ns]"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "minstant::Anchor::new()             time:   [46.987 ns 47.243 ns 47.498 ns]"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "minstant::Instant::as_unix_nanos()  time:   [15.287 ns 15.318 ns 15.350 ns]"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/Cargo.toml",
+      "quote": "quanta = \"0.9\""
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/README.md",
+      "quote": "Currently, only the Linux on `x86` or `x86_64` is backed by [TSC](https://en.wikipedia.org/wiki/Time_Stamp_Counter). On other platforms, `minstant` falls back to `std::time`. If TSC is unstable, it will also fall back to `std::time`."
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/tsc_now.rs",
+      "quote": "read_to_string(\"/sys/devices/system/clocksource/clocksource0/available_clocksource\");"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/tsc_now.rs",
+      "quote": "clock_source.map(|s| s.contains(\"tsc\")).unwrap_or(false)"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/tsc_now.rs",
+      "quote": "#[ctor::ctor]"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/tsc_now.rs",
+      "quote": "if elapsed_nanos > 10_000_000 {"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/tsc_now.rs",
+      "quote": "unsafe { _rdtsc() }"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/lib.rs",
+      "quote": "as to make sure that the time spent on `minstant` is constant, we link the calibration into application's"
+    },
+    {
+      "url": "https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/lib.rs",
+      "quote": "web_time::SystemTime::now()"
+    }
+  ],
+  "checked": "2026-12-08"
+}
