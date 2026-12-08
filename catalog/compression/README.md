@@ -35,3 +35,12 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**rawzip (zip archive reader and writer)**](archives/nickbabcock-rawzip.md) | Zero-dependency zip archive reader and writer; 9x faster than the zip crate at reading 100,000 tiny entries and 5.3x at writing, in its author's benchmark. | C | 🟡 Holds up in part |
+
+## [Integer and float compression](numeric-compression/README.md)
+
+**The default:** zstd on raw bytes.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**pco (Pcodec numerical compression)**](numeric-compression/pcodec-pcodec.md) | Numerical-column codec that compresses 1.4x-3.5x smaller than zstd or Parquet+zstd and decompresses 1.5x-3.7x faster, at similar compression speed. | A | ✅ Holds up |
+| [**bitpacking (SIMD integer bit-packing)**](numeric-compression/quickwit-oss-bitpacking.md) | Rust port of Lemire's simdcomp: SIMD bit-packing of u32 blocks, 3x-5x faster than its own scalar format in a 2018 benchmark. | C | 🟡 Holds up in part |

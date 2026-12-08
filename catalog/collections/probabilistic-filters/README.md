@@ -1,0 +1,10 @@
+# Bloom filters and sketches
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md)</sub>
+
+**The default:** The bloomfilter crate (and hyperloglogplus for cardinality estimation).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastbloom (single-hash Bloom filter)**](tomtomwombat-fastbloom.md) | Bloom filter that derives every bit index from one hash of the item; charted 2-20x faster than bloomfilter, but with a faster hasher than the crates it beats. | D | 🟡 Holds up in part |
+| [**hyperloglockless (HyperLogLog with O(1) count and atomic registers)**](tomtomwombat-hyperloglockless.md) | HyperLogLog with a cached O(1) count and a lock-free atomic variant; claims 5x faster and ~100x more accurate sparse mode than hyperloglogplus, in charts only. | D | 🟡 Holds up in part |

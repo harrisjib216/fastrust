@@ -1,0 +1,11 @@
+# Priority queues
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md)</sub>
+
+**The default:** std::collections::BinaryHeap.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**priority-queue (heap with change_priority)**](garro95-priority-queue.md) | Indexed heap that can change an item's priority in place; 15 ns vs 190 µs for rebuilding a 100,000-entry BinaryHeap, but slower than std at push and pop. | C | 🟡 Holds up in part |
+| [**radix-heap (monotone priority queue)**](mpdn-radix-heap.md) | Monotone priority queue for Dijkstra and A*; 2x faster than BinaryHeap on the author's A* search and 5.2x on a best-case push/pop loop. | C | 🟡 Holds up in part |
+| [**orx-priority-queue (d-ary heaps with decrease-key)**](orxfun-orx-priority-queue.md) | Generic d-ary heaps with optional decrease-key; the 4-ary heap ran about 1.34x faster than BinaryHeap in a chart-only, not like-for-like author benchmark. | D | 🟡 Holds up in part |

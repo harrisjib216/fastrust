@@ -58,6 +58,14 @@
 |---|---|:-:|---|
 | [**once_cell (sync::Lazy)**](lazy-and-once/matklad-once-cell.md) | Lazy statics without a macro, now mostly in std as OnceLock and LazyLock; access speed matches lazy_static, so pick it for API, not speed. | B | ❌ Doesn't hold up |
 
+## [Async combinators](async-utilities/README.md)
+
+**The default:** The futures crate (FuturesUnordered, join_all, buffer_unordered).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**futures-buffered (FuturesUnorderedBounded and friends)**](async-utilities/conradludgate-futures-buffered.md) | Fixed-capacity FuturesUnordered with one allocation instead of one per future; 4 vs 1,024,004 allocator calls, but only 1.07x faster on its timer test. | C | 🟡 Holds up in part |
+
 ## [Clocks and timers](clocks-and-timers/README.md)
 
 **The default:** std::time::Instant::now (clock_gettime(CLOCK_MONOTONIC) through the vDSO on Linux).
