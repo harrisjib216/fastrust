@@ -31,6 +31,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fast_image_resize (SIMD image resizing)**](images/cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | A | ✅ Holds up |
+| [**oxipng (lossless PNG optimizer)**](images/oxipng-oxipng.md) | Multithreaded lossless PNG optimizer; an independent run found it 1.2x-8.4x faster than optipng at default settings on 14 images, with smaller files on 12. | B | ✅ Holds up |
 | [**png (image-rs PNG decoder, 0.18)**](images/image-rs-image-png.md) | The image crate's safe-Rust PNG codec; decodes about 1.9x faster than libpng and 1.4x-1.9x faster than spng across the 2848-image QOI corpus. | B | ✅ Holds up |
 | [**image 0.25: JPEG decoding switched to zune-jpeg**](images/image-rs-image-zune-jpeg-decoder.md) | Since 0.25.0 the image crate decodes JPEG with zune-jpeg instead of jpeg-decoder; upgrading gets the 1.5-2x faster decoder for free. | C | ✅ Holds up |
 | [**mozjpeg (MozJPEG/libjpeg-turbo bindings, decoding)**](images/imageoptim-mozjpeg-rust.md) | Rust bindings to MozJPEG's libjpeg-turbo decoder; 1.1-1.3x faster than the image crate's zune-jpeg on baseline JPEGs, about even on progressive ones. | B | 🟡 Holds up in part |
