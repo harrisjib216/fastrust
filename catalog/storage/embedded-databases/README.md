@@ -6,10 +6,15 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**AgateDB (Rust port of Badger for TiKV)**](tikv-agatedb.md) | Experimental Rust port of Badger for TiKV; its own CI shows it 5x to 6x slower than RocksDB at writing small values, faster only at large-value reads. | A | 🟡 Holds up in part |
 | [**canopydb (B+tree KV store with a WAL)**](arthurprs-canopydb.md) | Pure-Rust B+tree KV store with a write-ahead log; beat redb on every test and RocksDB on reads in its author's run, but LMDB still reads faster. | A | 🟡 Holds up in part |
 | [**fjall (pure-Rust LSM-tree)**](fjall-rs-fjall.md) | Pure-Rust LSM-tree engine; beats RocksDB on batch writes and reads in one comparison, builds in seconds, compacts worse. | A | 🟡 Holds up in part |
 | [**heed (LMDB bindings)**](meilisearch-heed.md) | Typed Rust wrapper over LMDB; fastest reads in redb's comparison, 4.6x RocksDB, but slower batch writes and 3x the disk. | A | 🟡 Holds up in part |
 | [**redb (copy-on-write B+tree KV store)**](cberner-redb.md) | Pure-Rust ACID key-value store; 2.6x faster reads and single commits than RocksDB, but slower batch writes and larger files. | A | 🟡 Holds up in part |
 | [**rusqlite bulk inserts (cached prepared statements, multi-row batches, one transaction)**](rusqlite-rusqlite-prepared-batched-inserts.md) | Batching SQLite inserts through rusqlite's cached prepared statements cut 100M inserts from about 3 minutes to 34 seconds. | B | 🟡 Holds up in part |
+| [**Bf-Tree (larger-than-memory range index with mini-page buffer pool)**](microsoft-bf-tree.md) | Microsoft Research's Rust range index; paper claims 2.5x RocksDB on scans and 6x a B-Tree on writes, each against the baseline that flatters it. | C | 🟡 Holds up in part |
+| [**Native DB (typed embedded database with secondary indexes on redb)**](vincent-herlemont-native-db.md) | Typed Rust embedded database on redb; its 'Fast' claim links to benchmarks where SQLite wins most rows, by up to 148x. | C | 🟡 Holds up in part |
+| [**SurrealKV (LSM-tree KV store with async commit pipeline)**](surrealdb-surrealkv.md) | Pure-Rust LSM store from SurrealDB; vendor numbers show 7x to 27x RocksDB with per-commit sync, but RocksDB writes 2x faster without it. | C | 🟡 Holds up in part |
+| [**rust-speedb (Rust bindings to Speedb, a RocksDB fork)**](speedb-io-rust-speedb.md) | Rust bindings to Speedb, a RocksDB fork claiming up to 155% faster overwrites from a memtable the bindings' typed API can't select. | D | 🟡 Holds up in part |
 | [**Sanakirja (copy-on-write B-tree KV store)**](nest-pijul-com-pijul-sanakirja.md) | Pijul's copy-on-write B-tree store; its 20-50% lead over LMDB did not reproduce: 1.4x slower reads in an independent run, writes at parity. | A | ❌ Doesn't hold up |
 | [**sled (Bw-tree-style embedded KV store)**](spacejam-sled.md) | Lock-free embedded KV store whose LSM-like write claim fails: batch writes 1.9x slower than RocksDB, slowest bulk load tested. | A | ❌ Doesn't hold up |
