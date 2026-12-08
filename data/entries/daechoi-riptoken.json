@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/daechoi/riptoken",
+  "name": "riptoken (tiktoken-compatible BPE encoder)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "OpenAI's tiktoken from Python (version not stated), o200k_base vocabulary",
+  "verdict": "confirm",
+  "verdict_reason": "riptoken's headline of 2.4x to 6.5x tiktoken on one thread and up to 7x in parallel batches matches its own published tables, with outputs verified byte-identical and neither side using a cache that the repeated test text could favor. The evidence is first-party only, the tiktoken version is not pinned and one machine is described only as Apple Silicon (M-series). It has no published comparison with Hugging Face tokenizers, the catalog's default.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers from a public script with outputs verified; one machine is named (32-core Sapphire Rapids, Python 3.12) and the other only as an M-series Mac, and neither the rustc nor the tiktoken version is stated.",
+  "claimed_speedup": "Single thread, 32-core Sapphire Rapids: 2.36× (multilingual and emoji) to 6.54× (Rust source) tiktoken's tokens per second, English prose 5.52×; Apple Silicon: 2.52× to 6.05×. Parallel batch of 256 documents on the 32-core machine: 2.59× to 7.20×, with tiktoken's slowest of 10 runs at 9,333 ms against 777 ms for riptoken on multilingual text",
+  "workload": "Encode with the o200k_base vocabulary from Python, median of 10 runs; five corpora each built by repeating a snippet 500 to 1,200 times (pangrams, Python and Rust source, multilingual text with emoji, random-ish bytes); batch mode encodes 256 copies of each corpus in one call on rayon's pool with the GIL released.",
+  "metric": "throughput (tokens per second)",
+  "hardware": "32-core Intel Sapphire Rapids; an Apple Silicon M-series Mac (model not stated)",
+  "os": "Linux (Sapphire Rapids); macOS",
+  "toolchain": "Python 3.12 (Linux) and 3.13 (macOS), release builds; riptoken's MSRV is Rust 1.85; rustc and tiktoken versions not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+  "repo_url": "https://github.com/daechoi/riptoken",
+  "docs_url": "https://docs.rs/riptoken",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with Python bindings",
+  "platforms": "Any Rust target; Python wheels for Linux (x86-64, aarch64), macOS and Windows",
+  "install": "cargo add riptoken, or pip install riptoken",
+  "maintenance_status": "active (0.3.0, April 2026; last commit 2026-07-21)",
+  "stars": null,
+  "last_commit": "2026-07-21",
+  "one_liner": "tiktoken port with a precompiled DFA pre-tokenizer; its own runs show 2.4-6.5x tiktoken on one thread and up to 7x in batches.",
+  "how_it_is_fast": "riptoken keeps tiktoken's algorithm but compiles the stock split patterns into dense DFAs at build time with regex-automata, so there is no backtracking regex and no lazy DFA state shared between threads. It checks whether a whole piece is already a vocabulary entry before running BPE, looks up byte slices without allocating, and switches to a heap with an intrusive linked list for pieces of 500 bytes or more to avoid quadratic merging.",
+  "use_it_when": [
+    "You run tiktoken-format vocabularies (cl100k, o200k) from Python or Rust and want a drop-in encoder that is several times faster on one thread.",
+    "You batch-encode across many cores, where tiktoken's shared regex cache contends and its tail latency grows."
+  ],
+  "skip_it_when": [
+    "You use Hugging Face tokenizer.json models or need non-BPE vocabularies: riptoken reads tiktoken-format ranks only.",
+    "You need an independent measurement: none is published."
+  ],
+  "caveats": [
+    "The corpora are short snippets repeated hundreds of times; neither library caches pieces, so this favors neither much, but it is not natural text.",
+    "The tiktoken version is not pinned in the benchmark, and the Mac is not identified beyond M-series.",
+    "The parallel batch figures depend on tiktoken's thread contention on a 32-core machine; the single-thread table is the cleaner comparison."
+  ],
+  "tradeoffs": [
+    "Precompiled DFAs enlarge the binary; turning off the precompiled-dfa feature brings back a first-call warm-up.",
+    "Ids only for tiktoken vocabularies; no offsets or Hugging Face pipeline features."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "2.4×–6.5× faster single-threaded and up to 7× faster in parallel batch mode with stable tail latency."
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "All benchmarks: `o200k_base` vocab, release builds, outputs verified\nbyte-identical. Median of 10 runs."
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "### 32-core Sapphire Rapids (Linux), Python 3.12"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| English prose          |  40,001 |       11,606,691 |        2,101,547 | **5.52×** |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| Rust source code       |  88,001 |       13,354,228 |        2,042,267 | **6.54×** |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| Multilingual + emoji   |  85,600 |        5,491,599 |        2,322,834 | **2.36×** |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "### Apple Silicon (M-series), Python 3.13"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| Multilingual + emoji   |  85,600 |        9,167,295 |        3,639,353 | **2.52×** |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| Rust source code       |  88,001 |       18,598,146 |        3,072,804 | **6.05×** |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| English prose          | 10,240,256 |       32,811,420 |       12,645,922 | **2.59×** | 1,254ms |   534ms |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "| Multilingual + emoji   | 21,913,600 |       29,405,528 |        4,084,434 | **7.20×** | 9,333ms |   777ms |"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "Parallel batch (256 docs, rayon + GIL release)"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/scripts/bench.py",
+      "quote": "Corpus(\"pangrams (English prose)\", PANGRAMS * 1000),"
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/README.md",
+      "quote": "**Pre-compiled dense DFA.** Stock tiktoken patterns (`gpt2`,\n   `r50k_base`, `p50k_base`, `cl100k_base`, `o200k_base`) are compiled\n   into fully-materialized dense DFAs at build time via `regex-automata`."
+    },
+    {
+      "url": "https://github.com/daechoi/riptoken/blob/4cbddaf8824aad4d01db093ab0942e4b9239aca9/Cargo.toml",
+      "quote": "rust-version = \"1.85\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
