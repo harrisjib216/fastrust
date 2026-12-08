@@ -79,6 +79,7 @@
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
+    {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "big-numbers", "title": "Big integers and decimals", "default": "num-bigint and rust_decimal"},
     {"slug": "audio", "title": "Audio", "default": "FFmpeg (libavcodec) through bindings, or the platform's decoders"},
