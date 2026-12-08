@@ -37,7 +37,8 @@
     {"slug": "string-similarity", "title": "String similarity and fuzzy matching", "default": "strsim"},
     {"slug": "ropes", "title": "Ropes and text buffers", "default": "ropey, or String for small text"},
     {"slug": "diffing", "title": "Diffing", "default": "The similar crate"},
-    {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"}]},
+    {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"},
+    {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "checksums-and-fast-hashes", "title": "Checksums and fast hashes", "default": "crc32 and std's DefaultHasher"},
