@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/sockudo/sockudo-ws",
+  "name": "sockudo-ws",
+  "domain": "server-and-networking",
+  "category": "websockets",
+  "baseline": "tokio-tungstenite as built by web-socket-benchmark, whose lockfile pins tokio-tungstenite 0.18.0 (2022); the README does not give the version used",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's table puts sockudo-ws at 10.2 ms against 34.8 ms for tokio-tungstenite, 3.4x faster, and 17% ahead of fastwebsockets. That run used a private copy of a 2023 in-memory benchmark with sockudo-ws added, against a tokio-tungstenite that the benchmark's lockfile pins at 0.18.0, older than the batching and zero-copy reads tungstenite added since. It measures framing code without sockets, and its stated toolchain (Rust 1.82) cannot build the crate (edition 2024 needs 1.85).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers with CPU, kernel and a Rust version stated, but the modified benchmark that adds sockudo-ws is not published, so the run cannot be reproduced as described.",
+  "claimed_speedup": "README, 100,000 'Hello, World!' messages through web-socket-benchmark, total time: sockudo-ws 10.2ms, fastwebsockets 12.0ms, web-socket 12.2ms, soketto 33.1ms, tokio-tungstenite 34.8ms; send 1.2ms vs 6.4ms, echo 5.0ms vs 18.2ms, recv 3.1ms vs 10.2ms against tokio-tungstenite. 'sockudo-ws is ~17% faster than the next fastest Rust WebSocket library'. Ratios over tokio-tungstenite: 3.4x total, 5.3x send, 3.6x echo, 3.3x recv (derived from page data)",
+  "workload": "web-socket-benchmark: one process writes 100,000 14-byte text frames as a client into an in-memory buffer, echoes them as a server, then reads the echoes back as a client, timing each phase. No sockets, system calls or event loop are involved.",
+  "metric": "time",
+  "hardware": "AMD Ryzen 9 7950X, 32 GB RAM",
+  "os": "Linux 6.18",
+  "toolchain": "Stated as Rust 1.82 with RUSTFLAGS=\"-C target-cpu=native\"; sockudo-ws is an edition 2024 crate, which needs Rust 1.85 or later",
+  "benchmark_date": "2025-12",
+  "benchmark_url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+  "repo_url": "https://github.com/sockudo/sockudo-ws",
+  "docs_url": "https://docs.rs/sockudo-ws",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Tokio or Compio runtimes; optional io_uring on Linux; SIMD masking for x86, AArch64 and several other architectures",
+  "install": "cargo add sockudo-ws (the README installs from git)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18.",
+  "how_it_is_fast": "Frames are masked with architecture-specific SIMD (AVX2, AVX-512, SSE2, NEON and others), text is validated with simdutf8, parsing works directly on the read buffer, and outgoing frames are corked and written with vectored I/O to cut system calls. Optional io_uring and Compio backends move I/O off epoll.",
+  "use_it_when": [
+    "Building a pub/sub or push server where its built-in topic fan-out, compression and corked writes fit, and you will measure it against your own workload",
+    "You want WebSockets over HTTP/2 or HTTP/3 (RFC 8441, RFC 9220) or an io_uring backend"
+  ],
+  "skip_it_when": [
+    "You need a published, reproducible speed comparison before switching: the tokio-tungstenite comparison here cannot be rerun as described",
+    "You want a small, widely used dependency: it is young, and much of its surface (pub/sub, HTTP/3, io_uring) is beyond a WebSocket codec"
+  ],
+  "caveats": [
+    "The README says to add sockudo-ws to web-socket-benchmark and run it; that modified copy is not published, and the README's command (cargo bench) does not match the upstream benchmark, which runs with cargo run",
+    "web-socket-benchmark's lockfile pins tokio-tungstenite 0.18.0, and the README does not say whether it was updated; tungstenite 0.20 and 0.25 added write batching and copy-free reads",
+    "The benchmark runs client and server in one process over an in-memory Vec with no system calls, so it measures framing and masking only",
+    "Built with target-cpu=native, which enables SIMD paths that a portable release build may not use",
+    "The stated Rust 1.82 cannot compile an edition 2024 crate, so the toolchain description is wrong in at least one respect",
+    "The vs-uWebSockets table compares against a C++ library, not a Rust default"
+  ],
+  "tradeoffs": [
+    "Large feature surface and dependency tree for a WebSocket library",
+    "Young project with one main consumer (Sockudo)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "Benchmarked using [web-socket-benchmark](https://github.com/nurmohammed840/web-socket-benchmark) (100,000 iterations of \"Hello, World!\" message):"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "| **sockudo-ws** | **1.2ms** | **5.0ms** | **3.1ms** | **10.2ms** |\n| fastwebsockets | 3.3ms | 5.7ms | 3.0ms | 12.0ms |\n| web-socket | 2.1ms | 6.8ms | 3.3ms | 12.2ms |\n| soketto | 5.8ms | 17.6ms | 9.7ms | 33.1ms |\n| tokio-tungstenite | 6.4ms | 18.2ms | 10.2ms | 34.8ms |"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "**sockudo-ws is ~17% faster than the next fastest Rust WebSocket library!**"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "# Add sockudo-ws to the benchmark suite, then run:\nRUSTFLAGS=\"-C target-cpu=native\" cargo bench"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "Environment: AMD Ryzen 9 7950X, 32GB RAM, Linux 6.18, Rust 1.82"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "- **Write Batching (Corking)**: Minimizes syscalls via vectored I/O"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/Cargo.toml",
+      "quote": "edition = \"2024\""
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "```bash\ncargo r -r\n```"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/Cargo.lock",
+      "quote": "name = \"tokio-tungstenite\"\nversion = \"0.18.0\""
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/src/main.rs",
+      "quote": "const ITER: usize = 100000;\nconst MSG: &str = \"Hello, World!\\n\";"
+    },
+    {
+      "url": "https://github.com/snapview/tungstenite-rs/blob/0110ba3bcd13f68624f15190a238045ff73fb8cf/CHANGELOG.md",
+      "quote": "- Eliminate data copies when reading complete messages & optimise read buffer. Improves performance."
+    }
+  ],
+  "checked": "2026-12-08"
+}

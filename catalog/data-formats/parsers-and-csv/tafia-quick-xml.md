@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | **Beats** | xml-rs 0.8 EventReader (pull parser) |
-| **Claimed result** | README: around 50 times faster than xml-rs (198,866 vs 14,468,930 ns/iter). roxmltree's run: huge 2,997,887 vs 36,258,312 ns/iter, large 1,250,053 vs 11,239,516, medium 206,232 vs 3,975,916, tiny 2,233 vs 17,155; 7.7x-19x (ratios derived from page data) |
+| **Claimed result** | README: around 50 times faster than xml-rs (198,866 vs 14,468,930 ns/iter). roxmltree's run: huge 2,396,037 (the original run; the current README repeats roxmltree's 2,997,887 in its place) vs 36,258,312 ns/iter, large 1,250,053 vs 11,239,516, medium 206,232 vs 3,975,916, tiny 2,233 vs 17,155; 7.7x-19x (ratios derived from page data) |
 | **Workload** | Stream every event of four files (tiny fonts.conf, medium SVG, large plist, huge XML) with namespace resolution and text unescaping in quick-xml, against xml-rs's EventReader. |
 | **Metric** | time |
 | **Hardware** | Apple M1 Pro |
@@ -48,13 +48,13 @@ It borrows event slices from the input buffer instead of allocating strings per 
 
 - The README's 50x numbers were last updated in 2019 against the xml-rs of the time; the newest third-party data is from 2023 (quick-xml 0.30, xml-rs 0.8)
 - xml-rs 1.0 (2025) has not been benchmarked against quick-xml in any published result; the quick-xml compare crate now targets it but publishes no numbers
-- In roxmltree's README the huge_quick_xml figure is identical to huge_roxmltree in the tree table above it, which suggests a copy error for that file
+- roxmltree's current README shows huge_quick_xml as 2,997,887 ns, which is roxmltree's own huge figure from the tree table: a November 2023 edit overwrote the row. The September 2023 run it came from measured 2,396,037 ns, 15.1x faster than xml-rs (derived from page data)
 - libtest bench numbers on one laptop, no toolchain stated
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-05</summary>
+<summary>19 quotes from the sources, checked 2026-12-08</summary>
 
 > Here on my particular file, quick-xml is around **50 times faster** than [xml-rs](https://crates.io/crates/xml-rs) crate.
 >
@@ -75,6 +75,14 @@ It borrows event slices from the input buffer instead of allocating strings per 
 > When comparing to streaming XML parsers `roxmltree` is slightly slower than `quick-xml`, but still way faster than `xmlrs`.
 >
 > — [github.com/RazrFalcon/roxmltree/blob/6c9f2f6082e6164baafc34fcffb0d2…](https://github.com/RazrFalcon/roxmltree/blob/6c9f2f6082e6164baafc34fcffb0d212478c5a09/README.md)
+
+> test huge_quick_xml      ... bench:   2,396,037 ns/iter (+/- 39,752)
+>
+> — [github.com/RazrFalcon/roxmltree/blob/2e925bf0f1b7ab0ce53251d36cf37f…](https://github.com/RazrFalcon/roxmltree/blob/2e925bf0f1b7ab0ce53251d36cf37fc57bcf0364/README.md)
+
+> test huge_xmlrs          ... bench:  36,258,312 ns/iter (+/- 180,438)
+>
+> — [github.com/RazrFalcon/roxmltree/blob/2e925bf0f1b7ab0ce53251d36cf37f…](https://github.com/RazrFalcon/roxmltree/blob/2e925bf0f1b7ab0ce53251d36cf37fc57bcf0364/README.md)
 
 > test huge_quick_xml      ... bench:   2,997,887 ns/iter (+/- 48,976)
 >

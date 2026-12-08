@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Beats** | std::alloc::System (the platform malloc, OS not stated) called through the unstable Allocator API, wrapped in a HashMap that records every live allocation so the arena-style reset can be emulated; blink-alloc 0.4.0 is the other column |
+| **Beats** | std::alloc::System (the platform malloc, OS not stated) called through the unstable Allocator API, wrapped in a HashMap that records every live allocation so the arena-style reset can be emulated; blink-alloc 0.3.1 is the other column (the crate now pins 0.4.0, but the tables were generated before that bump) |
 | **Claimed result** | Allocator-API microbenchmarks, Bump vs wrapped System: allocate(u8) x 10007 16.65 us vs 475.36 us (28.55x slower), allocate(u128) 15.97 us vs 618.64 us (38.73x slower), shrink same align 19.66 us vs 1.09 ms (55.61x slower), reset after 10007 allocations 163.62 ns vs 127.35 us (778.30x slower), first allocation 24.16 ns vs 74.88 ns (3.10x slower); Vec push(usize) x 10007 16.66 us vs 42.36 us (2.54x slower); Vec reserve_exact(1) x 10007 2.26 ms vs 683.34 us, System 3.30x faster. |
 | **Workload** | 10007 small allocations, grows, shrinks and a reset per iteration through the Allocator trait, plus a Vec<usize> filled with push and a Vec<u32> grown with reserve_exact inside each allocator; criterion. |
 | **Metric** | time |
@@ -57,7 +57,7 @@ Allocating is a bounds check and a pointer bump inside the current chunk (bumpal
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-05</summary>
+<summary>13 quotes from the sources, checked 2026-12-08</summary>
 
 > | **`allocate(u8) x 10007`**                          | `16.65 us` (✅ **1.00x**) | `20.13 us` (❌ *1.21x slower*)      | `475.36 us` (❌ *28.55x slower*)    |
 >
@@ -103,9 +103,9 @@ Allocating is a bounds check and a pointer bump inside the current chunk (bumpal
 >
 > — [github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a…](https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/allocator_api.rs)
 
-> blink-alloc = { version = "=0.4.0" }
+> blink-alloc = { version = "=0.3.1" }
 >
-> — [github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a…](https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/Cargo.toml)
+> — [github.com/fitzgen/bumpalo/blob/e5c128d3b81535bd2036693a699c9021e81…](https://github.com/fitzgen/bumpalo/blob/e5c128d3b81535bd2036693a699c9021e812e31f/Cargo.toml)
 
 > criterion = "0.3.6"
 >

@@ -3,7 +3,7 @@
   "name": "bumpalo (bump arena allocator)",
   "domain": "concurrency-and-runtime",
   "category": "allocators",
-  "baseline": "std::alloc::System (the platform malloc, OS not stated) called through the unstable Allocator API, wrapped in a HashMap that records every live allocation so the arena-style reset can be emulated; blink-alloc 0.4.0 is the other column",
+  "baseline": "std::alloc::System (the platform malloc, OS not stated) called through the unstable Allocator API, wrapped in a HashMap that records every live allocation so the arena-style reset can be emulated; blink-alloc 0.3.1 is the other column (the crate now pins 0.4.0, but the tables were generated before that bump)",
   "verdict": "downgrade",
   "verdict_reason": "Bump allocation is clearly faster per allocation, but the 28x to 55x gaps are inflated: every System allocation also pays a RefCell<HashMap> insert or remove, which the author says makes System look worse than it would be. The closest thing to real use, pushing 10007 items into a Vec, is 2.54x, and growing a Vec with reserve_exact is 3.30x slower than System.",
   "evidence_tier": "C",
@@ -95,13 +95,13 @@
       "quote": "live: RefCell<HashMap<NonNull<u8>, Layout>>,"
     },
     {
-      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/Cargo.toml",
-      "quote": "blink-alloc = { version = \"=0.4.0\" }"
+      "url": "https://github.com/fitzgen/bumpalo/blob/e5c128d3b81535bd2036693a699c9021e812e31f/Cargo.toml",
+      "quote": "blink-alloc = { version = \"=0.3.1\" }"
     },
     {
       "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/Cargo.toml",
       "quote": "criterion = \"0.3.6\""
     }
   ],
-  "checked": "2026-12-05"
+  "checked": "2026-12-08"
 }
