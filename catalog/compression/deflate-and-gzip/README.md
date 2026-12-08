@@ -6,7 +6,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**gzp (parallel gzip compression)**](sstadick-gzp.md) | Parallel gzip, zlib, deflate and Snappy writer built on flate2; about 15x faster gzip compression on 16 threads than on one, with standard gzip output. | A | ✅ Holds up |
 | [**zlib-rs (flate2 zlib-rs backend)**](trifectatechfoundation-zlib-rs.md) | Rust port of zlib-ng as a flate2 backend; inflates about 1.3x and deflates 1.9x to 2.6x faster than flate2's default miniz_oxide. | A | ✅ Holds up |
 | [**fdeflate (safe-Rust inflate, PNG-tuned)**](image-rs-fdeflate.md) | Safe-Rust deflate decoder from image-rs; inflated 1.5x to 1.6x faster than miniz_oxide in a flate2 prototype. | A | 🟡 Holds up in part |
 | [**zlib-ng via flate2 (libz-ng-sys backend)**](rust-lang-libz-sys-zlib-ng.md) | flate2's zlib-ng C backend: level-6 deflate 2.1x to 2.7x faster than miniz_oxide; inflate gains are small to none. | A | 🟡 Holds up in part |
 | [**libdeflater (libdeflate bindings)**](libdeflater-libdeflater.md) | Bindings to libdeflate for whole-buffer gzip/zlib; 2019 README shows 2-3x over flate2's old C miniz default. | C | 🟡 Holds up in part |
+| [**zune-inflate (DEFLATE/zlib/gzip decoder)**](etemesi254-zune-image-zune-inflate.md) | Pure-Rust whole-buffer inflate modelled on libdeflate: about 1.85x faster than flate2/miniz_oxide on zlib data, level on gzip, and 1.5x to 2.5x slower than libdeflate. | C | 🟡 Holds up in part |

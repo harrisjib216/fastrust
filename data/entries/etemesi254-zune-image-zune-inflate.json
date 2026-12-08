@@ -1,0 +1,138 @@
+{
+  "id": "https://github.com/etemesi254/zune-image#zune-inflate",
+  "name": "zune-inflate (DEFLATE/zlib/gzip decoder)",
+  "domain": "compression",
+  "category": "deflate-and-gzip",
+  "baseline": "flate2 1.1.5 on miniz_oxide 0.8.9 through read::ZlibDecoder / GzDecoder (labelled 'flate/zlib-ng' in the results), and libdeflate through libdeflater 1.25.0",
+  "verdict": "downgrade",
+  "verdict_reason": "Against flate2's default miniz_oxide backend it is about 1.85x faster on zlib streams but only about 3% faster on gzip files, and libdeflate, the design it ports, is 1.53x to 2.51x faster than it on every input. The results also label the flate2 baseline as zlib-ng, which the lockfile does not support.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion results; the benchmark code is public but the machine is identified only as Darwin, with no CPU or rustc version.",
+  "claimed_speedup": "Decode time, flate2 vs zune-inflate vs libdeflate: enwiki zlib 123.1 / 65.40 / 37.99 ms, PNG zlib stream 101.5 / 54.85 / 35.83 ms (zune-inflate 1.88x and 1.85x faster than flate2, 1.72x and 1.53x slower than libdeflate); tokio source gzip 37.48 / 36.33 / 21.88 ms, rustdoc JSON gzip 3.95 / 3.85 / 1.54 ms (1.03x faster than flate2, 1.66x and 2.51x slower than libdeflate) (ratios derived from page data)",
+  "workload": "Whole-buffer decompression of a zlib-compressed slice of English Wikipedia, a PNG's zlib stream, the tokio source tarball (gzip) and image-rs rustdoc JSON (gzip); criterion time per file.",
+  "metric": "time",
+  "hardware": "Not stated (Darwin)",
+  "os": "Darwin (macOS)",
+  "toolchain": "",
+  "benchmark_date": "2026-09-21",
+  "benchmark_url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+  "repo_url": "https://github.com/etemesi254/zune-image",
+  "docs_url": "https://docs.rs/zune-inflate",
+  "license": "MIT OR Apache-2.0 OR Zlib",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; pure Rust with no SIMD intrinsics; no_std with alloc",
+  "install": "cargo add zune-inflate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Pure-Rust whole-buffer inflate modelled on libdeflate: about 1.85x faster than flate2/miniz_oxide on zlib data, level on gzip, and 1.5x to 2.5x slower than libdeflate.",
+  "how_it_is_fast": "A port of libdeflate's approach: decode the whole buffer at once into a pre-sized output, refill a 64-bit bit buffer with one little-endian load, decode literals and lengths from packed lookup-table entries, and copy matches with over-wide fixed-size copies in a fast loop that only runs when there is slack at both ends. Not supporting streaming removes the sliding-window bookkeeping a streaming inflater needs.",
+  "use_it_when": [
+    "You decompress zlib data held fully in memory (PNG IDAT, zlib blobs) and want pure Rust without unsafe",
+    "You know or can bound the output size and can pass it as a size hint"
+  ],
+  "skip_it_when": [
+    "You need streaming decompression or real compression levels; the README lists streaming as unsupported, and flate2 does both",
+    "Raw speed matters more than avoiding C: libdeflate (libdeflater) was faster on every input",
+    "Your data is gzip: the gain over flate2 was about 3%"
+  ],
+  "caveats": [
+    "The flate2 rows are labelled 'flate/zlib-ng', but the benchmark crate enables no flate2 backend feature and the lockfile resolves flate2 1.1.5 to miniz_oxide 0.8.9; miniz_oxide 0.9 and flate2's zlib-rs backend were not measured",
+    "flate2 reads through a streaming Read into a growing Vec, while zune-inflate gets a 50 MiB size hint and libdeflate a preallocated 50 MiB buffer",
+    "Single first-party run on an unspecified Darwin machine; no x86_64 numbers are published alongside",
+    "The benchmark builds zune-inflate from the workspace (version string 0.2.0, with commits through November 2026); the newest release on crates.io is 0.2.54 from April 2023, so `cargo add` gets older code than was measured"
+  ],
+  "tradeoffs": [
+    "Whole-buffer API: input and output must fit in memory",
+    "Compression is only a simple encoder (added in 0.2.54)",
+    "Output is capped by a configurable limit (1 GiB by default)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "| Benchmark                                | Library       | Darwin Time | Darwin Throughput | Darwin Comparison |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "| **enwiki zlib decoding**                 | flate/zlib-ng | 123.1 ms    | 108.2 MiB/s       | 3.24× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | libdeflate    | 37.99 ms    | 350.6 MiB/s       | **Winner**        |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | zune-inflate  | 65.40 ms    | 203.6 MiB/s       | 1.72× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "| **gzip decoding, image-rs rustdoc json** | flate/zlib-ng | 3.95 ms     | 101.5 MiB/s       | 2.57× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | libdeflate    | 1.54 ms     | 261.0 MiB/s       | **Winner**        |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | zune-inflate  | 3.85 ms     | 104.1 MiB/s       | 2.51× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "| **gzip decoding, tokio-rs source code**  | flate/zlib-ng | 37.48 ms    | 339.2 MiB/s       | 1.71× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | libdeflate    | 21.88 ms    | 581.2 MiB/s       | **Winner**        |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | zune-inflate  | 36.33 ms    | 349.9 MiB/s       | 1.66× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "| **zlib decoding-png zlib**               | flate/zlib-ng | 101.5 ms    | 116.3 MiB/s       | 2.83× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | libdeflate    | 35.83 ms    | 329.3 MiB/s       | **Winner**        |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benchmark-results.md",
+      "quote": "|                                          | zune-inflate  | 54.85 ms    | 215.1 MiB/s       | 1.53× slower      |"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/Cargo.toml",
+      "quote": "flate2 = { version = \"1.0.25\", default-features = false }"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/0875e779240db6863e9220c76a4b1c6017179dd8/Cargo.lock",
+      "quote": "name = \"flate2\"\nversion = \"1.1.5\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"bfe33edd8e85a12a67454e37f8c75e730830d83e313556ab9ebf9ee7fbeb3bfb\"\ndependencies = [\n \"crc32fast\",\n \"miniz_oxide 0.8.9\",\n]"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benches/decode_inflate.rs",
+      "quote": "let mut deflater = flate2::read::ZlibDecoder::new(Cursor::new(bytes));"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benches/decode_inflate.rs",
+      "quote": "let options = zune_inflate::DeflateOptions::default().set_size_hint((1 << 20) * 50);"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/benchmarks/benches/decode_inflate.rs",
+      "quote": "group.bench_function(\"flate/zlib-ng\", |b| {"
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/crates/zune-inflate/README.md",
+      "quote": "The implementation is heavily based on Eric Biggers [libdeflate] and hence\nhas similar characteristics."
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/crates/zune-inflate/README.md",
+      "quote": "There's actually nothing riding in for us, except...it's wickedly fast..."
+    },
+    {
+      "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/crates/zune-inflate/Cargo.toml",
+      "quote": "name = \"zune-inflate\"\nversion = \"0.2.0\""
+    }
+  ],
+  "checked": "2026-12-05"
+}

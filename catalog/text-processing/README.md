@@ -10,6 +10,7 @@
 |---|---|:-:|---|
 | [**regex 1.9+ (regex-automata meta engine rewrite)**](regex/rust-lang-regex-regex-1-9-meta-engine.md) | The regex crate's 1.9 rewrite onto regex-automata: the default Rust regex engine searches about 1.5x faster on average than 1.7. | C | ✅ Holds up |
 | [**regex-lite (small, fast-building regex)**](regex/rust-lang-regex-regex-lite.md) | Drop-in subset of the regex crate that builds in about 40% of the time and adds about a sixth of the binary size, at the cost of much slower searches. | C | ✅ Holds up |
+| [**hyperscan (Rust bindings to Intel Hyperscan)**](regex/flier-rust-hyperscan.md) | Rust bindings to Intel's Hyperscan; tops rebar's search ranking and wins big on multi-pattern scans, but with different match semantics and slow compiles. | B | 🟡 Holds up in part |
 | [**pcre2 (Rust bindings to PCRE2 with JIT)**](regex/burntsushi-rust-pcre2.md) | Rust bindings to PCRE2; the JIT wins some rebar workloads but is about 2x slower than the regex crate overall. | C | ❌ Doesn't hold up |
 
 ## [String and byte search](string-search/README.md)
@@ -19,8 +20,13 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**std str::contains SSE2 fast path for short needles (Rust 1.67)**](string-search/std-str-contains-sse2.md) | Rust 1.67 made str::contains with short needles 6x to 9x faster in long-haystack benchmarks on x86_64 by replacing Two-Way with an SSE2 scan. | B | ✅ Holds up |
+| [**daachorse (double-array Aho-Corasick)**](string-search/daac-tools-daachorse.md) | Double-array Aho-Corasick that searched 1.1x to 4.3x faster than the aho-corasick crate in its authors' benchmarks, with far less memory than aho-corasick's DFA. | C | ✅ Holds up |
 | [**memchr (memchr::memmem substring search)**](string-search/burntsushi-memchr.md) | SIMD substring search for &[u8] that runs about 5x to 6x faster than std's str::find across 53 benchmarks. | C | ✅ Holds up |
+| [**StringZilla (Rust bindings, substring search)**](string-search/ashvardanian-stringzilla.md) | SIMD string library in C with Rust bindings; reverse search is 3.5x-4.9x faster than memchr, but forward search beats memmem only on AVX-512 x86. | A | 🟡 Holds up in part |
+| [**sliceslice (SIMD single-substring search)**](string-search/cloudflare-sliceslice-rs.md) | SIMD yes/no substring search; about 3.8x faster than current std across rebar's benchmarks, but memchr::memmem is as fast or faster and also returns offsets. | B | 🟡 Holds up in part |
 | [**bstr (byte strings with reusable Finder and line iteration)**](string-search/burntsushi-bstr.md) | Byte-string extension traits for &[u8]; a line-by-line grep ran 2.8x faster than String plus str::contains, measured before Rust 1.67. | C | 🟡 Holds up in part |
+| [**bytecount (byte and UTF-8 char counting)**](string-search/llogiq-bytecount.md) | Counts a byte or UTF-8 chars in a slice; 5x to 8x faster than a naive count on 2016 rustc, but memchr's count beat it on x86_64 in 2026. | C | 🟡 Holds up in part |
+| [**std str::find(char) and [u8]::contains via memchr (Rust 1.24)**](string-search/std-str-find-char-memchr.md) | Since Rust 1.24, str::find(char) and [u8]::contains scan with core's word-at-a-time memchr; claimed 10x and 3x faster, with no benchmark published. | C | 🟡 Holds up in part |
 
 ## [UTF-8 and Unicode](utf8-and-unicode/README.md)
 
@@ -28,5 +34,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**simdutf (Rust bindings to the simdutf C++ library)**](utf8-and-unicode/nugine-simdutf-rs.md) | Rust bindings to the simdutf C++ library: 10x to 15x faster UTF-8 validation than std on non-Latin text and 4.5x to 21x faster UTF-8 to UTF-16 than an encode_utf16 loop. | A | ✅ Holds up |
 | [**simdutf8 (SIMD UTF-8 validation)**](utf8-and-unicode/rusticstuff-simdutf8.md) | SIMD drop-in for std::str::from_utf8: up to 23x faster on valid non-ASCII text and up to 4x on ASCII for inputs of 64 bytes or more. | A | ✅ Holds up |
 | [**std str::chars().count() word-at-a-time counting (Rust 1.60)**](utf8-and-unicode/std-str-chars-count.md) | Rust 1.60 made str::chars().count() about 4x to 5x faster on medium and large strings by counting a machine word at a time. | B | ✅ Holds up |
+| [**encoding_rs (WHATWG character encodings)**](utf8-and-unicode/hsivonen-encoding-rs.md) | Firefox's WHATWG encoding library: legacy decode 3x to 48x as fast as rust-encoding in 2018, but default CJK legacy encode is up to 100x slower. | A | 🟡 Holds up in part |

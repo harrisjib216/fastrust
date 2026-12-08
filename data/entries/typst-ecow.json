@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/typst/ecow",
+  "name": "ecow (EcoString, 16-byte clone-on-write string)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "String for creating and cloning strings",
+  "verdict": "confirm",
+  "verdict_reason": "In an independent criterion benchmark, cloning an EcoString charted at about 0.5 ns up to 15 bytes and a flat 11 ns for heap strings of any length, against 18 to 24 ns for String, which bears out the README's claim that it is cheap to clone even when spilled. Creating a heap EcoString cost about 1.5 times String, which the claim does not cover.",
+  "evidence_tier": "D",
+  "tier_reason": "Independent criterion benchmark with public code, but the results are SVG charts with no hardware or toolchain stated; the figures here are read from the charts' plotted point coordinates.",
+  "claimed_speedup": "No numbers published in text. Chart readings, clone: about 0.5 ns vs 18 ns for String at 1 to 15 bytes, about 11 ns vs 18 to 24 ns for 16- to 504-byte heap strings (derived from page data); create from &str: about 6 to 7 ns vs 14 ns inline, about 22 to 28 ns vs 14 to 19 ns on the heap (derived from page data); equality and access on par with String. Size: 16 bytes against 24.",
+  "workload": "string-rosetta-rs criterion groups: EcoString::from(&str) vs String::from, cloning an existing value, == against a clone, and access, for strings of 0 to 504 bytes.",
+  "metric": "time (charts only); memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-03-09",
+  "benchmark_url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+  "repo_url": "https://github.com/typst/ecow",
+  "docs_url": "https://docs.rs/ecow",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets; no_std with alloc",
+  "install": "cargo add ecow",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-19",
+  "one_liner": "16-byte clone-on-write string from the Typst compiler: clones in a flat 11 ns at any heap length, or 0.5 ns inline, vs 18 to 24 ns for String.",
+  "how_it_is_fast": "EcoString stores up to 15 bytes inline in a 16-byte value; longer strings become an EcoVec<u8>, two words pointing at a single allocation that holds a reference count, the capacity and the bytes. Cloning copies the 16 bytes or bumps the count, and the bytes are copied only when a shared string is mutated.",
+  "use_it_when": [
+    "Values are cloned often and rarely mutated, such as identifiers in a compiler or interpreter",
+    "Memory per value matters: 16 bytes against 24 for String, and Option<EcoString> stays the same size"
+  ],
+  "skip_it_when": [
+    "Strings are created once and not cloned: heap EcoString creation charted about 1.5 times slower than String",
+    "Most strings are 16 to 23 bytes: EcoString spills to the heap at 16 bytes where hipstr and compact_str keep 23 or 24 inline"
+  ],
+  "caveats": [
+    "Results are SVG charts only; the figures are read from plotted point coordinates on a log axis, accurate to a few percent",
+    "The run used ecow 0.2.6; the current release is 0.3.1, whose changes are API additions rather than a new representation",
+    "No hardware, OS or rustc version stated",
+    "The rosetta-rs maintainers note that O(1)-clone types are slower for one-off allocations"
+  ],
+  "tradeoffs": [
+    "Uses unsafe code (checked with Miri per string-rosetta-rs)",
+    "Atomic reference counting on heap clones and drops",
+    "Mutating a shared string copies it first"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "`String`                                              | 24 bytes | **Y** | \\-       | N              | **Y**   | \\-     | Universal"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[`ecow`](https://crates.io/crates/ecow)               | 16 bytes | **Y** | 15 bytes | N              | **Y**   | **Y** (miri) | O(1) clone unless mutated, Space optimized for `Option<_>`"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "O(1) clones are important when doing a lot of clones.  For one-off allocations, they are slower."
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[![`clone`](runs/2026-03-09/clone/report/lines.svg)]"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "Average time (ns)"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "EcoString::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/da18eba7da94904bbd14ab9c86bd1d01294521ae/Cargo.lock",
+      "quote": "name = \"ecow\" version = \"0.2.6\""
+    },
+    {
+      "url": "https://github.com/typst/ecow/blob/3b35b3b9e890e57f38be58302ba9bd49caf1a63c/README.md",
+      "quote": "It takes up 16 bytes of space. It has 15 bytes of inline storage and starting from 16 bytes it becomes an `EcoVec<u8>`."
+    },
+    {
+      "url": "https://github.com/typst/ecow/blob/3b35b3b9e890e57f38be58302ba9bd49caf1a63c/README.md",
+      "quote": "is efficient to clone even when spilled, and at the same time mutable."
+    }
+  ],
+  "checked": "2026-12-05"
+}

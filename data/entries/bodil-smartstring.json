@@ -37,7 +37,8 @@
   ],
   "caveats": [
     "The access result is a remark next to a chart, with no published numbers.",
-    "Allocation counts come from a 2020 article run in a debug build with smartstring 0.2.2; the current release is 1.0.1 (2022)."
+    "Allocation counts come from a 2020 article run in a debug build with smartstring 0.2.2; the current release is 1.0.1 (2022).",
+    "The GitHub README was replaced in November 2026 by a pointer to Codeberg; the claim is quoted from the last GitHub version."
   ],
   "tradeoffs": [
     "Every access must check which layout is in use, which adds a branch over String.",
@@ -45,7 +46,7 @@
   ],
   "evidence": [
     {
-      "url": "https://github.com/bodil/smartstring/blob/master/README.md",
+      "url": "https://github.com/bodil/smartstring/blob/e407ca23c747257a812d2d2e70bf336412718c3a/README.md",
       "quote": "making strings go faster overall."
     },
     {
@@ -67,7 +68,11 @@
     {
       "url": "https://fasterthanli.me/articles/small-strings-in-rust",
       "quote": "Read 1000 records"
+    },
+    {
+      "url": "https://github.com/bodil/smartstring/blob/77e74dae08c78fc6cd19f00e26b38c948f6724c9/README.md",
+      "quote": "This crate now lives on [Codeberg](https://codeberg.org/bodil/smartstring)."
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-05"
 }

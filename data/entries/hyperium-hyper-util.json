@@ -1,0 +1,167 @@
+{
+  "id": "https://github.com/hyperium/hyper-util",
+  "name": "hyper-util (hyper's own client, used directly instead of reqwest)",
+  "domain": "server-and-networking",
+  "category": "http-clients",
+  "baseline": "reqwest 0.13.1 (h2c, many concurrent requests, uptimepage 2026); reqwest 0.11.18 (sequential HTTP/1.1, zig-http-benchmarks 2023); reqwest in a load generator against a public site (rwrk 2025)",
+  "verdict": "downgrade",
+  "verdict_reason": "Going straight to hyper-util's client pays off only when the client's own CPU cost is the bottleneck: one service that swapped reqwest 0.13.1 for it measured 1.44x to 1.56x the throughput with thousands of concurrent HTTP/2 requests on one core, and 1.18x for single requests. On sequential HTTP/1.1 keep-alive requests the two finish within 1% of each other, inside the error bars, and a load generator hitting a real server saw 3.6%. Once a real network round trip is involved, reqwest's overhead stops mattering.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent of hyper's and reqwest's authors: a third-party service's published criterion results with its bench code, Cargo profile and CPU in the repository, plus the hyperfine benchmark already cited for ureq. No rustc version is stated, and the main result compares two commits of one application rather than a controlled A/B.",
+  "claimed_speedup": "uptimepage, Apple M1 Pro, loopback h2c, one core: single request 47 µs and 22.8 K rps with reqwest vs 37 µs and 26.8 K rps with hyper-util (+17% rps); 100 concurrent 83 K vs 128 K rps (+54% rps); 1,000 concurrent 86 K vs 134 K rps (+56% rps); the author puts the gain at +44–56% throughput. zig-http-benchmarks, 1,000 sequential HTTP/1.1 requests: hyper 107.6 ± 1.3 ms vs reqwest 108.7 ± 2.2 ms, 1.01 ± 0.02 times faster. rwrk load generator: 5,835 to 6,048 req/sec (+3.6%) after replacing reqwest with hyper. Ratios: 1.18x, 1.54x and 1.56x for uptimepage, 1.04x for rwrk (derived from page data)",
+  "workload": "uptimepage: criterion benchmark of the service's execute_http_check function against an in-process axum mock returning a static \"ok\", HTTP/2 prior knowledge over loopback without TLS, server and client on one current_thread Tokio runtime, 1 to 50,000 concurrent calls via join_all. zig-http-benchmarks: one process sends 1,000 sequential HTTP/1.1 keep-alive GETs to 127.0.0.1, timed with hyperfine. rwrk: a wrk-style load generator with about 1,000 async workers against a public website.",
+  "metric": "throughput",
+  "hardware": "uptimepage: Apple M1 Pro, 10 cores, 16 GB (the reqwest run says only \"M-class Mac\"); zig-http-benchmarks: GitHub Actions ubuntu-latest runner; rwrk: 16-core Mac",
+  "os": "macOS (uptimepage, rwrk); Ubuntu (zig-http-benchmarks)",
+  "toolchain": "uptimepage: cargo bench with the release profile's opt-level 3, lto = \"fat\", codegen-units = 1, reqwest 0.13.1 vs hyper 1.9.0 / hyper-util 0.1.20; rustc version not stated. zig-http-benchmarks: hyper 0.14.27 client vs reqwest 0.11.18, release build with LTO.",
+  "benchmark_date": "2026-05-14",
+  "benchmark_url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+  "repo_url": "https://github.com/hyperium/hyper-util",
+  "docs_url": "https://docs.rs/hyper-util",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Tokio supports",
+  "install": "cargo add hyper hyper-util --features hyper-util/client-legacy,hyper-util/http1,hyper-util/http2,hyper-util/tokio (plus hyper-rustls or hyper-tls for HTTPS)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests.",
+  "how_it_is_fast": "reqwest is built on the same client (its async Client wraps hyper_util::client::legacy::Client), so the HTTP/1 and HTTP/2 code is identical. What using hyper-util directly removes is reqwest's per-request work: the tower stack for redirects, timeouts, decompression, cookies and proxies, and URL handling. In uptimepage's profile the largest reqwest-specific cost was the redirect policy re-parsing each request's URI into a Url (7.5% of the client thread), which reqwest does even with redirects turned off.",
+  "use_it_when": [
+    "A service makes very many small requests concurrently (health checkers, proxies, load generators, fan-out to internal services) and profiling shows client CPU, not the network, is the limit",
+    "You already need control over the connector (custom DNS, connect/TLS timing, pool metrics) and would be bypassing reqwest's conveniences anyway"
+  ],
+  "skip_it_when": [
+    "Requests go over a real network: one round trip costs far more than the 10 µs per request uptimepage saved",
+    "You rely on reqwest's redirects, cookies, proxy handling, decompression, JSON or multipart helpers, which you would have to rebuild",
+    "Sequential requests to one host: the measured difference is 1%, within error"
+  ],
+  "caveats": [
+    "The uptimepage comparison is before and after a migration in one application: the reqwest numbers were published on 2026-05-12 and the hyper-util numbers on 2026-05-14, and the migration also added a custom connector, so it is not a pure library swap",
+    "The reqwest run's machine is described only as an \"M-class Mac\"; the hyper-util run names an M1 Pro. The page itself warns that the numbers are for regression detection on a laptop, not capacity planning",
+    "Loopback, no TLS, a mock server returning a static string: this isolates client overhead and is the best case for removing it",
+    "zig-http-benchmarks used hyper 0.14's built-in client and reqwest 0.11.18 in 2023, and includes process start-up in each run",
+    "The rwrk figure is a single step in a hobby project's optimisation log, measured against a public website over the internet, and was dropped from later versions of the report",
+    "reqwest 0.13.5 still parses the URL in its redirect policy on every request, so the main cost uptimepage found has not been removed upstream"
+  ],
+  "tradeoffs": [
+    "Much lower-level API: you build requests from http types, collect bodies yourself, and wire up TLS, timeouts, redirects and decompression",
+    "The pooled client lives in hyper_util::client::legacy, a module name that signals the API may change"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "Criterion micro-benchmarks under `benches/`. Measure `execute_http_check` end-to-end through the same `hyper-util` client path the service uses in production."
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "laptop (Apple M1 Pro, 10 cores, 16 GB)"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "## Single-core results (hyper-util, 2026-05-14)"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "| `http_check_single/1c` | **37 µs** | 26.8 K rps | −21% latency · +17% rps |"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "| `http_check_throughput/1c/c_100` | 778 µs | **128 K rps** | −35% latency · **+54% rps** |"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "| `http_check_throughput/1c/c_1000` | 7.45 ms | **134 K rps** | −36% latency · **+56% rps** |"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "The largest reqwest-specific cost — 7.5% on `url::parse` inside `reqwest::redirect::TowerRedirectPolicy` — disappeared with the hyper-util migration and explains a big chunk of the +44–56% throughput gain documented above."
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "URL re-parsed per request even with `redirect::Policy::none()` — removed post-migration"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "**Mock returns `&'static str`** — no JSON, no allocation, no body parsing. Isolates client-side cost."
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/docs/benchmarks.md",
+      "quote": "across commits — **not** for production capacity planning."
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/b96e5984b5a4d188d86d6cc39295dbc0af6267b2/docs/benchmarks.md",
+      "quote": "Criterion micro-benchmarks under `benches/`. Measure `execute_http_check` end-to-end through the same `reqwest` client path the service uses in production."
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/b96e5984b5a4d188d86d6cc39295dbc0af6267b2/docs/benchmarks.md",
+      "quote": "M-class Mac, loopback h2c, mock returns `200 ok`:"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/b96e5984b5a4d188d86d6cc39295dbc0af6267b2/docs/benchmarks.md",
+      "quote": "| `http_check_single/1c` | **47 µs** | 22.8 K rps |"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/b96e5984b5a4d188d86d6cc39295dbc0af6267b2/docs/benchmarks.md",
+      "quote": "| `http_check_throughput/1c/c_100` | 1.20 ms | 83 K rps |"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/b96e5984b5a4d188d86d6cc39295dbc0af6267b2/docs/benchmarks.md",
+      "quote": "| `http_check_throughput/1c/c_1000` | 11.6 ms | 86 K rps |"
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/b96e5984b5a4d188d86d6cc39295dbc0af6267b2/Cargo.lock",
+      "quote": "name = \"reqwest\"\nversion = \"0.13.1\""
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/Cargo.lock",
+      "quote": "name = \"hyper-util\"\nversion = \"0.1.20\""
+    },
+    {
+      "url": "https://github.com/uptimepage/uptimepage/blob/8ac0036943418f661eefa3c2da1d92aad7b10345/Cargo.toml",
+      "quote": "[profile.release]\nopt-level = 3\nlto = \"fat\"\ncodegen-units = 1"
+    },
+    {
+      "url": "https://github.com/orhun/zig-http-benchmarks/blob/65d56a5a2b611c07854467fd747162fa0310e142/README.md",
+      "quote": "| `rust-hyper`          |  107.6 ± 1.3 |    104.4 |    114.8 |         1.00 |"
+    },
+    {
+      "url": "https://github.com/orhun/zig-http-benchmarks/blob/65d56a5a2b611c07854467fd747162fa0310e142/README.md",
+      "quote": "| `rust-reqwest`        |  108.7 ± 2.2 |    105.4 |    123.7 |  1.01 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/orhun/zig-http-benchmarks/blob/65d56a5a2b611c07854467fd747162fa0310e142/README.md",
+      "quote": "1.01 ± 0.02 times faster than rust-reqwest"
+    },
+    {
+      "url": "https://github.com/orhun/zig-http-benchmarks/blob/65d56a5a2b611c07854467fd747162fa0310e142/README.md",
+      "quote": "The results are coming from a GitHub runner (`ubuntu-latest`)"
+    },
+    {
+      "url": "https://github.com/orhun/zig-http-benchmarks/blob/65d56a5a2b611c07854467fd747162fa0310e142/rust-hyper/Cargo.toml",
+      "quote": "hyper = { version = \"0.14.27\", features = [\"client\", \"http1\", \"runtime\"] }"
+    },
+    {
+      "url": "https://github.com/orhun/zig-http-benchmarks/blob/65d56a5a2b611c07854467fd747162fa0310e142/rust-reqwest/Cargo.toml",
+      "quote": "reqwest = { version = \"0.11.18\", default-features = false }"
+    },
+    {
+      "url": "https://github.com/arch7tect/rwrk/blob/cea4882ba7d5e262dd8a62fa93ab52bec9caf3c0/PERFORMANCE.md",
+      "quote": "**Solution**: Replace reqwest with hyper (low-level HTTP client)\n**Impact**: Performance increased from 5,835 to 6,048 req/sec (+3.6%)"
+    },
+    {
+      "url": "https://github.com/arch7tect/rwrk/blob/cea4882ba7d5e262dd8a62fa93ab52bec9caf3c0/PERFORMANCE.md",
+      "quote": "- **Platform**: macOS (Darwin 24.6.0)\n- **CPU**: 16 cores\n- **Target**: https://exposeme.org/"
+    },
+    {
+      "url": "https://github.com/seanmonstar/reqwest/blob/de55373434f07f42926599dbb5a88550d8e55112/src/async_impl/client.rs",
+      "quote": "type HyperClient = hyper_util::client::legacy::Client<Connector, super::Body>;"
+    },
+    {
+      "url": "https://github.com/seanmonstar/reqwest/blob/de55373434f07f42926599dbb5a88550d8e55112/src/redirect.rs",
+      "quote": "fn on_request(&mut self, req: &mut http::Request<async_impl::body::Body>) {\n        if let Ok(next_url) = Url::parse(&req.uri().to_string()) {"
+    }
+  ],
+  "checked": "2026-12-05"
+}

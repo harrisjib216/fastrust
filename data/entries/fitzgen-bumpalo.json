@@ -1,0 +1,107 @@
+{
+  "id": "https://github.com/fitzgen/bumpalo",
+  "name": "bumpalo (bump arena allocator)",
+  "domain": "concurrency-and-runtime",
+  "category": "allocators",
+  "baseline": "std::alloc::System (the platform malloc, OS not stated) called through the unstable Allocator API, wrapped in a HashMap that records every live allocation so the arena-style reset can be emulated; blink-alloc 0.4.0 is the other column",
+  "verdict": "downgrade",
+  "verdict_reason": "Bump allocation is clearly faster per allocation, but the 28x to 55x gaps are inflated: every System allocation also pays a RefCell<HashMap> insert or remove, which the author says makes System look worse than it would be. The closest thing to real use, pushing 10007 items into a Vec, is 2.54x, and growing a Vec with reserve_exact is 3.30x slower than System.",
+  "evidence_tier": "C",
+  "tier_reason": "Public criterion benchmark in the repository with reproduction steps (nightly, allocator_api feature), but no CPU, OS, libc or rustc version is stated.",
+  "claimed_speedup": "Allocator-API microbenchmarks, Bump vs wrapped System: allocate(u8) x 10007 16.65 us vs 475.36 us (28.55x slower), allocate(u128) 15.97 us vs 618.64 us (38.73x slower), shrink same align 19.66 us vs 1.09 ms (55.61x slower), reset after 10007 allocations 163.62 ns vs 127.35 us (778.30x slower), first allocation 24.16 ns vs 74.88 ns (3.10x slower); Vec push(usize) x 10007 16.66 us vs 42.36 us (2.54x slower); Vec reserve_exact(1) x 10007 2.26 ms vs 683.34 us, System 3.30x faster.",
+  "workload": "10007 small allocations, grows, shrinks and a reset per iteration through the Allocator trait, plus a Vec<usize> filled with push and a Vec<u32> grown with reserve_exact inside each allocator; criterion.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly Rust (cargo +nightly bench with the allocator_api feature), criterion 0.3; rustc version not stated",
+  "benchmark_date": "2025-04",
+  "benchmark_url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+  "repo_url": "https://github.com/fitzgen/bumpalo",
+  "docs_url": "https://docs.rs/bumpalo",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with alloc; no_std; not a #[global_allocator]",
+  "install": "cargo add bumpalo (features collections and boxed for Vec, String and Box in the arena)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-13",
+  "one_liner": "Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping.",
+  "how_it_is_fast": "Allocating is a bounds check and a pointer bump inside the current chunk (bumpalo bumps downward and rounds down to the alignment), with no size classes, free lists or locks: a Bump is Send but not Sync. Freeing individual objects is a no-op; reset returns older chunks to the global allocator and rewinds the pointer in the newest one, so its cost depends on the number of chunks, not the number of objects. When a chunk fills, a new one about twice as large comes from the global allocator.",
+  "use_it_when": [
+    "Many short-lived allocations that die together: per-request or per-frame scratch data, AST and IR nodes in compilers, temporary graphs",
+    "You can reset and reuse one arena across iterations, where its reset was 163.62 ns against 127.35 us for freeing 10007 allocations one by one"
+  ],
+  "skip_it_when": [
+    "Objects have independent lifetimes or need their memory back individually: nothing is reclaimed until the whole arena is reset or dropped",
+    "Vectors that grow by repeated reallocation, where reserve_exact was 3.30x slower than System in the author's own table",
+    "You want a drop-in speedup for the whole program: bumpalo is not a global allocator, and only code written against Bump or the Allocator API uses it"
+  ],
+  "caveats": [
+    "The System column adds a RefCell<HashMap> insert or remove to every allocation and free, which the README says makes the system allocator look worse than it would in real programs",
+    "No CPU, OS or libc stated, so it is unknown which malloc the System column measured",
+    "Microbenchmarks only, as the README says; there is no application-level comparison with Box or Vec on the global allocator",
+    "The tables were last regenerated in April 2025 (bumpalo 3.17.0) and use the nightly-only Allocator trait"
+  ],
+  "tradeoffs": [
+    "Drop does not run for values allocated directly in the arena; only bumpalo::boxed::Box runs destructors",
+    "Memory is held until reset or drop, so peak memory can be higher than with malloc and free",
+    "Arena lifetimes spread through the code ('bump references), and std collections need nightly allocator_api or the allocator-api2 feature; otherwise bumpalo's forked Vec and String are used",
+    "A Bump is not Sync: one arena per thread"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`allocate(u8) x 10007`**                          | `16.65 us` (✅ **1.00x**) | `20.13 us` (❌ *1.21x slower*)      | `475.36 us` (❌ *28.55x slower*)    |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`allocate(u128) x 10007`**                        | `15.97 us` (✅ **1.00x**) | `16.41 us` (✅ **1.03x slower**)    | `618.64 us` (❌ *38.73x slower*)    |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`shrink same align ([u32; 2] -> u32) x 10007`**   | `19.66 us` (✅ **1.00x**) | `20.39 us` (✅ **1.04x slower**)    | `1.09 ms` (❌ *55.61x slower*)      |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`first u32 allocation`** | `24.16 ns` (✅ **1.00x**) | `21.65 ns` (✅ **1.12x faster**)    | `74.88 ns` (❌ *3.10x slower*)    |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`reset after allocate(u32) x 10007`** | `163.62 ns` (✅ **1.00x**) | `192.34 ns` (❌ *1.18x slower*)     | `127.35 us` (❌ *778.30x slower*)    |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`push(usize) x 10007`**      | `16.66 us` (✅ **1.00x**) | `15.21 us` (✅ **1.10x faster**)    | `42.36 us` (❌ *2.54x slower*)     |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "| **`reserve_exact(1) x 10007`** | `2.26 ms` (✅ **1.00x**)  | `60.24 us` (🚀 **37.44x faster**)   | `683.34 us` (🚀 **3.30x faster**)  |"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "First, in order to implement a `reset` method for the system allocator and deallocate everything that was allocated within a certain region of code, I had to add additional bookkeeping to dynamically track every live allocation. That bookkeeping generally won't be present in real programs, which will instead use things like `Drop` implementations, so it makes the system allocator's results look worse than they otherwise would be."
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "Finally, all these benchmarks are synthetic. They are micro benchmarks."
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/README.md",
+      "quote": "$ cargo +nightly bench --bench allocator_api --features allocator_api"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/benches/allocator_api.rs",
+      "quote": "live: RefCell<HashMap<NonNull<u8>, Layout>>,"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/Cargo.toml",
+      "quote": "blink-alloc = { version = \"=0.4.0\" }"
+    },
+    {
+      "url": "https://github.com/fitzgen/bumpalo/blob/482e18d57f386fe3e0ecabc08ee448b561a14239/Cargo.toml",
+      "quote": "criterion = \"0.3.6\""
+    }
+  ],
+  "checked": "2026-12-05"
+}

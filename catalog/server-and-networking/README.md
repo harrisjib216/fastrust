@@ -13,6 +13,9 @@
 | [**may_minihttp (HTTP/1.1 server on stackful coroutines)**](web-frameworks/xudong-huang-may-minihttp.md) | Minimal HTTP/1.1 server on the may coroutine runtime; tops TechEmpower plaintext but leads axum by only 14-19% on JSON and fortunes. | A | 🟡 Holds up in part |
 | [**ntex (web framework, actix-web fork)**](web-frameworks/ntex-rs-ntex.md) | actix-style web framework that beats default-config axum 1.3-2.2x on HttpArena but is within 2-9% of thread-per-core axum on TechEmpower. | A | 🟡 Holds up in part |
 | [**xitca-web (HTTP library and web framework)**](web-frameworks/hfqr-xitca-web.md) | Rust web framework with its own HTTP stack; ahead of axum on pipelined plaintext in TechEmpower, level on JSON and fortunes. | A | 🟡 Holds up in part |
+| [**Rocket 0.5**](web-frameworks/rwf2-rocket.md) | Macro-driven Rust web framework that lists speed as a focus but trails axum 1.4x to 1.8x on ordinary requests in HttpArena and the-benchmarker, and 5x or more in TechEmpower. | A | ❌ Doesn't hold up |
+| [**Salvo**](web-frameworks/salvo-rs-salvo.md) | Feature-rich Rust web framework on hyper whose README claims top-tier speed, but it trails axum in three public benchmarks, from 13% to 4.6x behind. | A | ❌ Doesn't hold up |
+| [**warp**](web-frameworks/seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |
 
 ## [HTTP clients](http-clients/README.md)
 
@@ -20,6 +23,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](http-clients/algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |
 
 ## [Protocol Buffers and RPC](protobuf-and-rpc/README.md)
@@ -32,3 +36,23 @@
 | [**pajamax (synchronous gRPC server)**](protobuf-and-rpc/wubingzheng-pajamax.md) | Thread-per-connection gRPC server with a gRPC-specific HTTP/2 parser; 3-30% faster than tonic in a third-party run, not the 10x its author cites. | A | 🟡 Holds up in part |
 | [**wtx (gRPC server)**](protobuf-and-rpc/c410-f3r-wtx.md) | Collection of web transports with its own HTTP/2 and gRPC stack; beat tonic in its author's grpc_bench run, lost by ~1.8x in the maintainer's. | A | 🟡 Holds up in part |
 | [**quick-protobuf (borrowing protobuf decoder)**](protobuf-and-rpc/tafia-quick-protobuf.md) | Protobuf crate whose generated types borrow strings and bytes from the input; 2018 numbers show faster reads than prost, slower writes. | C | 🟡 Holds up in part |
+
+## [TLS](tls/README.md)
+
+**The default:** native-tls (OpenSSL on Linux, Secure Transport/SChannel elsewhere).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rustls (with the aws-lc-rs provider)**](tls/rustls-rustls.md) | Memory-safe TLS stack that out-handshakes OpenSSL 3.6 by 1.3x to 3.2x and moves 18-27% more TLS 1.3 data on x86_64; bulk transfer is at parity on arm64. | A | ✅ Holds up |
+| [**boring (BoringSSL bindings)**](tls/cloudflare-boring.md) | rust-openssl-style bindings to BoringSSL, which beats OpenSSL 3.6 by 1.3-2.1x on ECDSA handshakes and resumption but is 24-31% slower on RSA server handshakes. | B | 🟡 Holds up in part |
+
+## [Logging and tracing](logging-and-tracing/README.md)
+
+**The default:** tracing with tracing-subscriber, or log with env_logger.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fast_log (asynchronous log backend)**](logging-and-tracing/rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
+| [**fastrace (formerly minitrace)**](logging-and-tracing/fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
+| [**spdlog-rs**](logging-and-tracing/spriteovo-spdlog-rs.md) | spdlog-style logger whose 12x lead over tracing for file logging is buffered vs unbuffered writes; async to async it is 2.9x, and slower with logging off. | A | 🟡 Holds up in part |
+| [**ftlog (asynchronous log backend)**](logging-and-tracing/nonconvextech-ftlog.md) | Asynchronous log-crate backend that hands records to a logger thread; its 'few times faster' than env_logger times only the hand-off, and is 1.15-1.43x against a buffered env_logger on EPYC. | B | 🟡 Holds up in part |

@@ -53,7 +53,7 @@ Xoshiro256++ updates 32 bytes of state with a few shifts, rotates and XORs and a
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-10-28</summary>
+<summary>10 quotes from the sources, checked 2026-12-05</summary>
 
 > Xoshiro256++
 >
@@ -79,7 +79,7 @@ Xoshiro256++ updates 32 bytes of state with a few shifts, rotates and XORs and a
 >
 > — [docs.rs/rand/latest/rand/rngs/struct.SmallRng.html](https://docs.rs/rand/latest/rand/rngs/struct.SmallRng.html)
 
-> The current algorithm used is the ChaCha block cipher with 12 rounds.
+> The current algorithm used is the ChaCha block cipher with 12 rounds
 >
 > — [docs.rs/rand/latest/rand/rngs/struct.StdRng.html](https://docs.rs/rand/latest/rand/rngs/struct.StdRng.html)
 

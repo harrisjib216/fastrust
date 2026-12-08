@@ -1,0 +1,149 @@
+{
+  "id": "https://github.com/sstadick/gzp",
+  "name": "gzp (parallel gzip compression)",
+  "domain": "compression",
+  "category": "deflate-and-gzip",
+  "baseline": "Single-threaded gzip compression with flate2's Rust (miniz_oxide) backend, measured as crabz -p 1 (gzp with one compression thread)",
+  "verdict": "confirm",
+  "verdict_reason": "Compression time falls almost in step with thread count, as the README says: level-6 gzip went from 27.064 s on one thread to 1.756 s on 16 (15.4x) on a 16-core Ryzen, and the single-thread speed matched pigz. Plain gzip decompression gets no parallel speedup.",
+  "evidence_tier": "A",
+  "tier_reason": "Public hyperfine script (benchmark.sh in crabz) with the build commands, CPU and OS stated; first-party, by the author of gzp and crabz, and no rustc version given.",
+  "claimed_speedup": "Level-6 gzip, flate2 Rust backend: 27.064 s on 1 thread, 6.279 s on 4 (4.3x), 3.189 s on 8 (8.5x), 1.756 s on 16 (15.4x) and 1.192 s on 32 (22.7x); level 3: 10.167 vs 0.547 s at 32 threads (18.6x); level 9: 44.907 vs 1.747 s (25.7x) (ratios derived from page data). One thread matches pigz -p 1 -6 (27.034 s). With the zlib-ng backend, level 6 took 10.367 s on 1 thread and 0.549 s on 32. Decompression of plain gzip is not parallel: 1.615 s vs pigz's 1.760 s.",
+  "workload": "gzip compression of bench-data/shakespeare.txt concatenated 100 times (about 550 MB) through the crabz CLI from stdin at levels 3, 6 and 9 with 1 to 32 threads; decompression of gzip -3, -6 and -9 files; hyperfine with 3 warmups.",
+  "metric": "time",
+  "hardware": "AMD Ryzen 9 3950X (16 cores, 32 threads), 64 GB DDR4, 1 TB NVMe",
+  "os": "Ubuntu 20",
+  "toolchain": "cargo build --release with one flate2 backend feature per run (benchmark.sh); rustc not stated; gzp 0.7.1, pigz 2.4",
+  "benchmark_date": "2021-08-28",
+  "benchmark_url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+  "repo_url": "https://github.com/sstadick/gzp",
+  "docs_url": "https://docs.rs/gzp",
+  "license": "Unlicense OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std threads; default features build C zlib-ng and libdeflate, deflate_rust is pure Rust",
+  "install": "cargo add gzp (or default-features = false, features = [\"deflate_rust\"] for pure Rust)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-19",
+  "one_liner": "Parallel gzip, zlib, deflate and Snappy writer built on flate2; about 15x faster gzip compression on 16 threads than on one, with standard gzip output.",
+  "how_it_is_fast": "Like pigz, it splits the input into chunks, compresses them on a thread pool with flate2, and writes the compressed blocks back in order as one valid gzip stream. It adds no speed per core; it uses more cores.",
+  "use_it_when": [
+    "You compress large streams (hundreds of MB) to gzip on a multi-core machine and wall time matters",
+    "Readers must see ordinary gzip, so a block format or zstd is not an option",
+    "You control the reader and can use Mgzip or BGZF, which gzp can also decompress in parallel"
+  ],
+  "skip_it_when": [
+    "Inputs are small: a thread pool and chunking only pay off on large streams",
+    "You mainly decompress plain gzip: decompression stays single-threaded",
+    "CPU time, not wall time, is the constraint: the same work is spread over more cores"
+  ],
+  "caveats": [
+    "Numbers are from 2021 with gzp 0.7.1 and flate2 1.0's miniz_oxide; gzp is now 2.0.4 and flate2 has faster backends (zlib-rs), with no rerun published",
+    "First-party: gzp and crabz have the same author",
+    "One highly repetitive input (Shakespeare repeated 100 times)",
+    "The one-thread baseline is crabz -p 1 (a compression thread plus the reader), not a plain flate2 GzEncoder; going from 1 to 2 threads cut level-6 time from 27.064 s to 12.400 s, better than 2x",
+    "The 32-thread figures use SMT on a 16-core CPU",
+    "No compressed sizes are published, so any ratio cost of chunking is unmeasured"
+  ],
+  "tradeoffs": [
+    "Uses a core per thread for the same total work",
+    "With the pure-Rust backend, chunks are compressed without the previous chunk as a dictionary (gzp only sets one with zlib backends), which costs some ratio",
+    "Default features compile C zlib-ng and libdeflate; deflate_rust drops the C code and the zlib format"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sstadick/gzp/blob/cb7690439a3b57c67652bc17c194beb3afe18e22/README.md",
+      "quote": "The primary benchmark takeaway is that compression time decreases proportionately to the number of threads used."
+    },
+    {
+      "url": "https://github.com/sstadick/gzp/blob/cb7690439a3b57c67652bc17c194beb3afe18e22/README.md",
+      "quote": "This allows for much faster compression of data."
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "As `crabz` is just a wrapper for the `gzp` library"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "Benchmark system specs: Ubuntu 20 AMD Ryzen 9 3950X 16-Core Processor w/ 64 GB DDR4 memory and 1TB NVMe Drive"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "`pigz` v2.4 installed via apt on Ubuntu"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "### Flate2 rust backend"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 1 -c 6 < ./data.txt`  | 27.064 ± 0.288 |  26.863 |  27.394 | 49.44 ± 0.66 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `pigz -p 1 -6 < ./data.txt`     | 27.034 ± 0.090 |  26.938 |  27.117 | 49.38 ± 0.43 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 2 -c 6 < ./data.txt`  | 12.400 ± 0.083 |  12.321 |  12.487 | 22.65 ± 0.24 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 4 -c 6 < ./data.txt`  |  6.279 ± 0.023 |   6.263 |   6.305 | 11.47 ± 0.10 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 8 -c 6 < ./data.txt`  |  3.189 ± 0.010 |   3.178 |   3.198 |  5.83 ± 0.05 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 16 -c 6 < ./data.txt` |  1.756 ± 0.015 |   1.740 |   1.771 |  3.21 ± 0.04 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 32 -c 6 < ./data.txt` |  1.192 ± 0.011 |   1.183 |   1.205 |  2.18 ± 0.03 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 1 -c 3 < ./data.txt`  | 10.167 ± 0.164 |  10.050 |  10.355 | 18.57 ± 0.33 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 32 -c 3 < ./data.txt` |  0.547 ± 0.004 |   0.544 |   0.552 |         1.00 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 1 -c 9 < ./data.txt`  | 44.907 ± 0.283 |  44.585 |  45.116 | 82.03 ± 0.84 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 32 -c 9 < ./data.txt` |  1.747 ± 0.009 |   1.740 |   1.758 |  3.19 ± 0.03 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 1 -c 6 < ./data.txt`  | 10.367 ± 0.211 |  10.106 |  10.642 |  27.10 ± 0.61 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -p 32 -c 6 < ./data.txt` |  0.549 ± 0.006 |   0.538 |   0.557 |  1.44 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `crabz -d < ./data.6.txt.gz` | 1.615 ± 0.012 |   1.586 |   1.626 | 1.01 ± 0.01 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "| `pigz -d < ./data.6.txt.gz`  | 1.760 ± 0.030 |   1.687 |   1.797 | 1.10 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/sstadick/crabz/blob/93bd25343b0ac4c8f80b1e078db68addcc6e300b/README.md",
+      "quote": "These benchmarks use the data in `bench-data` catted together 100 times."
+    },
+    {
+      "url": "https://github.com/sstadick/gzp/blob/cb7690439a3b57c67652bc17c194beb3afe18e22/README.md",
+      "quote": "Additionally, this provides multi-threaded decompressors for Mgzip and BGZF formats."
+    }
+  ],
+  "checked": "2026-12-05"
+}

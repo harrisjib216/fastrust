@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/burntsushi/jiff",
+  "name": "jiff (datetime parsing and printing)",
+  "domain": "data-formats",
+  "category": "dates-and-times",
+  "baseline": "chrono 0.4 (0.4.38 or later) parsing and formatting",
+  "verdict": "confirm",
+  "verdict_reason": "Jiff's criterion comparison, updated in January 2026, has it about 3x faster than chrono at parsing a civil datetime (24.9 vs 73.6 ns), RFC 2822 and strptime-style input, and 2.4x to 13x faster at printing. The claim is stated with its limits: chrono stays faster at several date-arithmetic operations, by up to about 3x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark crate is public and runnable with cargo bench, but no CPU, OS or rustc version is stated.",
+  "claimed_speedup": "Parse civil datetime: 24.9 ns vs 73.6 ns for chrono; RFC 2822: 19.3 vs 59.9 ns; strptime one-shot: 63.6 vs 197.8 ns; print RFC 3339 to a buffer: 17.0 vs 64.2 ns; print civil datetime: 11.3 vs 147.4 ns. Chrono is faster at adding days within a year: 2.1 vs 6.5 ns.",
+  "workload": "Criterion microbenchmarks in jiff's bench crate: parsing \"2024-06-30T09:46:00\", an RFC 2822 string and a strptime format; printing RFC 3339, RFC 2822 and strftime output; date, timestamp and zoned arithmetic.",
+  "metric": "latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench with criterion; rustc not stated",
+  "benchmark_date": "2026-01-05",
+  "benchmark_url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+  "repo_url": "https://github.com/BurntSushi/jiff",
+  "docs_url": "https://docs.rs/jiff",
+  "license": "Unlicense OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix, Windows, macOS and wasm; reads the system time zone database or bundles one",
+  "install": "cargo add jiff",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Time-zone-aware datetime library whose own benchmarks parse about 3x and print 2.4x to 13x faster than chrono; chrono still wins some date arithmetic.",
+  "how_it_is_fast": "Each format has its own parser and printer that read and write ASCII digits directly, where chrono's string parsing collects fields into an intermediate Parsed value through a list of format items and then validates it, and its printing goes through a generic formatter.",
+  "use_it_when": [
+    "Services that parse or print many timestamps, such as log processing or serialization",
+    "You need time zone handling (DST transitions, the tz database) as well as fast parsing"
+  ],
+  "skip_it_when": [
+    "Hot loops dominated by adding days to dates, where chrono measured 2x to 3x faster",
+    "An existing chrono codebase where date handling is not a measured bottleneck: the APIs differ substantially"
+  ],
+  "caveats": [
+    "First-party numbers from jiff's author, with no hardware or rustc version stated",
+    "The table was produced on jiff 0.2.x in January 2026; jiff 1.0 has shipped since",
+    "chrono's version is given only as 0.4.38 in the section heading; chrono 0.4.43 (January 2026) later rewrote its RFC 3339 parser, which the table does not cover",
+    "Single-input microbenchmarks"
+  ],
+  "tradeoffs": [
+    "Some arithmetic is slower than chrono: adding days to a date took 6.5 ns against 2.1 ns",
+    "A different API from chrono: switching means rewriting date code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "## [`chrono`](https://docs.rs/chrono) (v0.4.38)"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "There are some cases where Chrono is faster than Jiff"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "With that said, Jiff is uniformly faster than Chrono when it comes to printing and parsing."
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "$ critcmp base -g '(.*)/(?:jiff|chrono)$'"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "parse/civil_datetime                                            2.95     73.6±0.72ns        ? ?/sec    1.00     24.9±0.19ns        ? ?/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "parse/rfc2822                                                   3.09     59.9±0.30ns        ? ?/sec    1.00     19.3±0.17ns        ? ?/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "parse/strptime/oneshot                                          3.11    197.8±0.80ns        ? ?/sec    1.00     63.6±1.19ns        ? ?/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "print/rfc3339/buffer                                            3.79     64.2±0.56ns        ? ?/sec    1.00     17.0±0.14ns        ? ?/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "print/civil_datetime                                            13.10   147.4±0.60ns        ? ?/sec    1.00     11.3±0.04ns        ? ?/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/jiff/blob/f91247c0222cdd0749aa2f5a54588ef75011b296/COMPARE.md",
+      "quote": "date/add_days/sameyear/duration                                 1.00      2.1±0.01ns        ? ?/sec    3.08      6.5±0.05ns        ? ?/sec"
+    }
+  ],
+  "checked": "2026-12-05"
+}

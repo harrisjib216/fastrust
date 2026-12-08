@@ -72,7 +72,7 @@
     },
     {
       "url": "https://docs.rs/rand/latest/rand/rngs/struct.StdRng.html",
-      "quote": "The current algorithm used is the ChaCha block cipher with 12 rounds."
+      "quote": "The current algorithm used is the ChaCha block cipher with 12 rounds"
     },
     {
       "url": "https://github.com/hoxxep/rapidrand/blob/main/README.md",
@@ -87,5 +87,5 @@
       "quote": "| [fastrand](https://crates.io/crates/fastrand) `Rng`                        |  0.51 ns | 0.52 ns |   21.49 GB/s |"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-05"
 }

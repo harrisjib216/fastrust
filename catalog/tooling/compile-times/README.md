@@ -7,7 +7,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Less debug info in dev builds (debug = false or "line-tables-only")**](rustc-dev-debuginfo-off.md) | Turning off or trimming debug info in Cargo's dev profile cuts incremental rebuild times by up to 30-40%. | B | ✅ Holds up |
+| [**MIR inlining in optimized builds (Rust 1.65)**](rustc-mir-inlining.md) | Since Rust 1.65, rustc inlines small functions in MIR before handing code to LLVM, making optimized builds of real-world crates 3-10% faster to compile. | B | ✅ Holds up |
 | [**PGO, LTO and BOLT in the official rustc builds**](rustc-pgo-dist-builds.md) | The rustc you install with rustup is already built with PGO and LTO (and BOLT on x86_64 Linux), making it 10-30% faster than a plain build. | B | ✅ Holds up |
 | [**Pipelined compilation in Cargo (Rust 1.38)**](rustc-pipelined-compilation.md) | Since Rust 1.38, Cargo starts compiling a crate as soon as its dependencies' metadata is ready, not after they finish. | B | ✅ Holds up |
+| [**cargo-hakari (workspace-hack crate manager)**](guppy-rs-guppy-cargo-hakari.md) | Generates and maintains a workspace-hack crate so dependencies keep one feature set; 1.7x less cumulative build time on a large workspace. | A | 🟡 Holds up in part |
+| [**Cargo's sparse registry protocol for crates.io (default since Rust 1.70)**](rustc-cargo-sparse-registry.md) | Since Rust 1.70, Cargo fetches only the crates.io index files a project needs over HTTPS instead of cloning the whole git index, cutting cold index updates from minutes to seconds. | B | 🟡 Holds up in part |
+| [**Deferred codegen for mostly-unused dependencies (-Zhint-mostly-unused, nightly)**](rustc-hint-mostly-unused.md) | Nightly hint that makes rustc skip code generation for a dependency's unused functions; clean release builds 23-51% faster with windows, rustix, x11rb or aws-sdk-ec2. | B | 🟡 Holds up in part |
 | [**Parallel rustc front end (-Z threads)**](rustc-parallel-front-end.md) | Nightly option that runs rustc's parsing, type checking and borrow checking on several threads; up to 50% faster builds. | B | 🟡 Holds up in part |
 | [**rustc_codegen_cranelift (Cranelift codegen backend)**](rust-lang-rustc-codegen-cranelift.md) | Nightly-only codegen backend that compiles debug builds 5-20% faster than LLVM by generating less optimized code. | B | 🟡 Holds up in part |
