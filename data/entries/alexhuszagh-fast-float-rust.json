@@ -1,0 +1,104 @@
+{
+  "id": "https://github.com/Alexhuszagh/fast-float-rust",
+  "name": "fast-float2 (maintained fork of fast-float)",
+  "domain": "data-formats",
+  "category": "numbers-to-and-from-text",
+  "baseline": "std's str::parse::<f64> (FromStr)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says the parser beats existing parsers by a large margin, but its own December 2024 tables put it only 1.02x-1.35x ahead of std's from_str on five datasets, and 1.20x-1.56x behind on large integer-valued floats. std adopted the same Eisel-Lemire algorithm in Rust 1.55, and the README itself tells users to use FromStr unless they need byte-slice or partial parsing.",
+  "evidence_tier": "A",
+  "tier_reason": "Public benchmark tool in the repository (extras/simple-bench) with CPU, OS and Rust version stated per table; written by the crate's maintainer, who also wrote std's implementation.",
+  "claimed_speedup": "ns per f64, fast-float2 vs from_str. i7-14700K, Rust 1.81: canada 9.98 vs 11.59, mesh 5.56 vs 5.92, uniform 10.08 vs 11.23, iei 14.52 vs 14.75, but bi 56.19 vs 35.92. EPYC 7763 Linux, Rust 1.83: canada 19.83 vs 22.90, mesh 10.42 vs 12.72, bi 80.03 vs 62.20. EPYC 7763 Windows, Rust 1.83: canada 20.92 vs 25.93, mesh 10.02 vs 13.49, bi 94.37 vs 78.82. Range 1.02x-1.35x faster, 1.20x-1.56x slower on bi (ratios derived from page data).",
+  "workload": "Parsing f64 from text: canada.txt and mesh.txt coordinates, uniform random [0,1), large integer-valued floats (bi), %de%d integers (iei), reciprocals of random 32-bit integers (rec32); median of best timings, ns per value.",
+  "metric": "latency",
+  "hardware": "Intel i7-14700K; AMD EPYC 7763 (GitHub Actions)",
+  "os": "Ubuntu 24.04 (WSL2); Ubuntu 24.04.1; Windows Server 2022",
+  "toolchain": "Rust 1.81 (i7-14700K); Rust 1.83 (EPYC 7763)",
+  "benchmark_date": "2024-12-11",
+  "benchmark_url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+  "repo_url": "https://github.com/Alexhuszagh/fast-float-rust",
+  "docs_url": "https://docs.rs/fast-float2",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; no_std without the std feature; rustc 1.37+",
+  "install": "cargo add fast-float2",
+  "maintenance_status": "finished (maintenance mode: bug and security fixes only)",
+  "stars": null,
+  "last_commit": "2026-08-13",
+  "one_liner": "Patched fork of fast-float: 1.02x-1.35x faster than std's float parsing on typical data and slower on big integer-valued floats; worth it for its byte-slice and partial-parse API, not for speed.",
+  "how_it_is_fast": "A port of Daniel Lemire's fast_float (Eisel-Lemire): inputs with up to 19 significant digits are converted with one or two 64x64-bit multiplications against a power-of-five table, eight digits are parsed at a time with SWAR on little-endian targets, and longer inputs fall back to a big-decimal slow path. std's dec2flt has used the same algorithm since Rust 1.55.",
+  "use_it_when": [
+    "Parsing floats straight from &[u8] without UTF-8 validation",
+    "You need parse_partial to read a float off the front of a larger buffer, for example in a hand-written tokenizer",
+    "You are migrating off the unmaintained fast-float crate"
+  ],
+  "skip_it_when": [
+    "Ordinary f64/f32 parsing from &str: the README itself recommends FromStr",
+    "Inputs dominated by large integer-valued floats, where std was faster in every table"
+  ],
+  "caveats": [
+    "Tables were committed in December 2024 on Rust 1.81 and 1.83; std's parser has not changed algorithm since, but newer toolchains were not measured",
+    "The table labelled Apple M1 (macOS) lists an AMD EPYC 7763 CPU, so it is not used here",
+    "First-party numbers; the maintainer also wrote std's Eisel-Lemire port",
+    "Patched in 0.2.2 for RUSTSEC-2025-0002 (segfault on empty input); use 0.2.2 or later"
+  ],
+  "tradeoffs": [
+    "Extra dependency for, at most, about a third less time per float"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "The presented parser seems to beat all of the existing C/C++/Rust float parsers known to us at the moment by a large margin"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "This implementation has been adopted by the Rust standard library: if you do not need parsing directly from bytes and/or partial parsers, you should use [FromStr](https://doc.rust-lang.org/std/str/trait.FromStr.html) for [f32](https://doc.rust-lang.org/std/primitive.f32.html) or [f64](https://doc.rust-lang.org/std/primitive.f64.html) instead."
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "- CPU: Intel i7-14700K 3.40GHz - OS: Ubuntu 24.04 (WSL2) - Rust: 1.81"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "| fast-float2            | 9.98     | 5.56     | 10.08     | 56.19  | 14.52  | 15.09   |"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "| from_str               | 11.59    | 5.92     | 11.23     | 35.92  | 14.75  | 16.76   |"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "- CPU: AMD EPYC 7763 64-Core Processor 3.20GHz - OS: Ubuntu 24.04.1 - Rust: 1.83"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "| fast-float2            | 19.83    | 10.42    | 18.64     | 80.03  | 26.12  | 27.70   |"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "| from_str               | 22.90    | 12.72    | 22.10     | 62.20  | 27.51  | 30.80   |"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "- OS: Windows Server 2022 (10.0.20348) - Rust: 1.83"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "| fast-float2            | 20.92    | 10.02    | 19.34     | 94.37  | 27.09  | 30.84   |"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "| from_str               | 25.93    | 13.49    | 23.36     | 78.82  | 27.80  | 35.58   |"
+    },
+    {
+      "url": "https://github.com/Alexhuszagh/fast-float-rust/blob/dece2b139e3321995256c667c4fc429f6f66d50b/README.md",
+      "quote": "### Apple M1 (macOS) - CPU: AMD EPYC 7763 64-Core Processor 3.20GHz"
+    },
+    {
+      "url": "https://github.com/rustsec/advisory-db/blob/35cac1c5054654c38bccc4e77818412dd03f1f3d/crates/fast-float2/RUSTSEC-2025-0002.md",
+      "quote": "patched = [\">=0.2.2\"]"
+    }
+  ],
+  "checked": "2026-12-08"
+}
