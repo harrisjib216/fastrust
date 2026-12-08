@@ -62,7 +62,8 @@
     {"slug": "tls", "title": "TLS", "default": "native-tls (OpenSSL on Linux, Secure Transport/SChannel elsewhere)"},
     {"slug": "logging-and-tracing", "title": "Logging and tracing", "default": "tracing with tracing-subscriber, or log with env_logger"},
     {"slug": "websockets", "title": "WebSockets", "default": "tokio-tungstenite"},
-    {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"}]},
+    {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"},
+    {"slug": "proxies", "title": "Proxies, load balancers and web servers", "default": "NGINX or HAProxy (Envoy for service-mesh sidecars)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
