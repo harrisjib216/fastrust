@@ -47,7 +47,7 @@ Uses the vectorized base64 algorithms of Wojciech Muła and aqrit cited in the R
 
 - First-party numbers from 2023-04 with no hardware stated
 - The base64 version compared is not named; it predates base64's SIMD engine
-- The dashboard issue was closed and moved to Nugine/simd-benches, which publishes no text results
+- The dashboard issue was closed and moved to Nugine/simd-benches, whose text tables now live at nugine.github.io/simd-benches; this entry still cites the older issue dashboard
 
 ## Evidence
 

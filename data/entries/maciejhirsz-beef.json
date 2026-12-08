@@ -1,0 +1,102 @@
+{
+  "id": "https://github.com/maciejhirsz/beef",
+  "name": "beef (compact Cow)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "std::borrow::Cow<str> as it was in 2020 (4 words, before Rust 1.71)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2020 nightly numbers show beef::Cow reading a &str in 57 ns against 70 ns for std's Cow and the 2-word lean::Cow creating borrowed values in 77 ns against 142 ns, but building a mixed set was 659 ns against 663 ns. The size argument behind the 3-word Cow has since lapsed: from Rust 1.71 (July 2023) std's Cow<str> is the size of a String, so only lean::Cow is still smaller.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest benchmarks in the repository with the bench profile stated, but no hardware or nightly version, run once in 2020.",
+  "claimed_speedup": "Per iteration over the words of one paragraph: as_ref 57 ns (beef::Cow) and 50 ns (lean::Cow) vs 70 ns for std::borrow::Cow; creating borrowed values 135 ns and 77 ns vs 142 ns; creating a mix of owned and borrowed values 659 ns and 594 ns vs 663 ns. Ratios derived from page data: about 1.2x to 1.4x for as_ref, 1.8x for lean::Cow creation, none for beef::Cow with owned values.",
+  "workload": "Splitting one English paragraph into words and collecting them into a Vec of Cow<str> (all borrowed, or every word whose length is a multiple of 4 owned), and iterating that Vec calling as_ref.",
+  "metric": "time (ns per iteration)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly rustc (2020, version not stated), cargo bench with opt-level 3, fat LTO and codegen-units = 1",
+  "benchmark_date": "2020-03",
+  "benchmark_url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/README.md",
+  "repo_url": "https://github.com/maciejhirsz/beef",
+  "docs_url": "https://docs.rs/beef",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets, no_std with alloc; lean::Cow is 2 words only on 64-bit targets and falls back to the 3-word Cow elsewhere",
+  "install": "cargo add beef",
+  "maintenance_status": "abandoned (last commit April 2023; last release 0.5.2 in May 2022)",
+  "stars": null,
+  "last_commit": "2023-04-13",
+  "one_liner": "Cow replacement whose 2-word lean::Cow halves the size of 2020's std Cow<str> and creates borrowed values 1.8x faster; the 3-word Cow now matches std's size.",
+  "how_it_is_fast": "beef::Cow is a pointer, a length and a capacity, with capacity 0 meaning borrowed, so there is no enum tag; lean::Cow packs 32-bit length and capacity into one word. Reading the value needs no branch on a tag, and the smaller value means less to write when building collections of them.",
+  "use_it_when": [
+    "Large collections of mostly borrowed strings or slices on 64-bit targets, where lean::Cow's 16 bytes against 24 for std's Cow<str> cuts memory and copying",
+    "Hot loops that only read through Cow values, if a current benchmark confirms the as_ref gap"
+  ],
+  "skip_it_when": [
+    "You chose it for size and use the 3-word beef::Cow: std's Cow<str> has been the same 3 words since Rust 1.71",
+    "Owned strings longer than 4 GiB may reach lean::Cow, which panics when capacity does not fit in 32 bits",
+    "You need a maintained crate: no commit since April 2023"
+  ],
+  "caveats": [
+    "Measured in March 2020 on an unnamed nightly toolchain and machine; the README itself calls these microbenchmarks flaky",
+    "Rust 1.71 changed enum niche placement, and rustc's own test suite now asserts that Cow<'static, str> is the size of String, so the README's 4-word std Cow (and the doctest in lib.rs that asserts it) is out of date",
+    "std's Cow<str> still decides between borrowed and owned on every read, so the as_ref gap may survive, but no one has re-measured it against a current std",
+    "The README text says the 3-word Cow is slower than std at creating owned variants; the only mixed benchmark put them level"
+  ],
+  "tradeoffs": [
+    "Uses unsafe code to rebuild slices and owned values from raw parts",
+    "Not a drop-in for std's Cow: values are built with Cow::borrowed and Cow::owned, and only str and slices are supported",
+    "lean::Cow limits length and capacity to u32::MAX"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/README.md",
+      "quote": "Faster, more compact implementation of `Cow`."
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/README.md",
+      "quote": "Microbenchmarking obtaining a `&str` reference is rather flaky and you can have widely different results."
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/README.md",
+      "quote": "The 3-word `beef::Cow` is faster at creating borrowed variants, but slower at creating owned variants than `std::borrow::Cow`."
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/README.md",
+      "quote": "test beef_as_ref            ... bench:          57 ns/iter (+/- 15)\ntest beef_create            ... bench:         135 ns/iter (+/- 5)\ntest beef_create_mixed      ... bench:         659 ns/iter (+/- 52)\ntest lean_beef_as_ref       ... bench:          50 ns/iter (+/- 2)\ntest lean_beef_create       ... bench:          77 ns/iter (+/- 3)\ntest lean_beef_create_mixed ... bench:         594 ns/iter (+/- 52)\ntest std_as_ref             ... bench:          70 ns/iter (+/- 6)\ntest std_create             ... bench:         142 ns/iter (+/- 7)\ntest std_create_mixed       ... bench:         663 ns/iter (+/- 32)"
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/README.md",
+      "quote": "assert_eq!(size_of::<std::borrow::Cow<str>>(), 4 * WORD);"
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/Cargo.toml",
+      "quote": "lto = 'fat'"
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/Cargo.toml",
+      "quote": "codegen-units = 1"
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/src/lib.rs",
+      "quote": "//! assert_eq!(size_of::<std::borrow::Cow<str>>(), 4 * WORD);"
+    },
+    {
+      "url": "https://github.com/maciejhirsz/beef/blob/1cc0a4a944b9ed01b190560cd02fd6bdc5a0f9e6/src/lean.rs",
+      "quote": "will panic if capacity is larger than `u32::max_size()`"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/8ede3aae28fe6e4d52b38157d7bfe0d3bceef225/tests/ui/structs-enums/type-sizes.rs",
+      "quote": "assert_eq!(size_of::<Cow<'static, str>>(), size_of::<String>());"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/8ede3aae28fe6e4d52b38157d7bfe0d3bceef225/RELEASES.md",
+      "quote": "Version 1.71.0 (2023-07-13)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/8ede3aae28fe6e4d52b38157d7bfe0d3bceef225/RELEASES.md",
+      "quote": "Improve niche placement by trying two strategies and picking the better result."
+    }
+  ],
+  "checked": "2026-12-08"
+}

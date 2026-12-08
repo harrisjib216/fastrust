@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/thomcc/arcstr",
+  "name": "arcstr (ArcStr, thin reference-counted string)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Arc<str>, which it aims to replace, and String for cloning shared strings",
+  "verdict": "downgrade",
+  "verdict_reason": "In an independent criterion benchmark an ArcStr clone charted at about 15 ns at every length, cheaper than String's 18 to 24 ns but slower than Arc<str>'s 11 ns, against the docs' claim of lower reference-counting overhead than Arc. Equality with a clone was near-free and creation matched Arc<str>, at about 1.6 times String's cost.",
+  "evidence_tier": "D",
+  "tier_reason": "Independent criterion benchmark with public code, but the results are SVG charts with no hardware or toolchain stated; the figures here are read from the charts' plotted point coordinates.",
+  "claimed_speedup": "No numbers published in text. Chart readings, clone: about 15 ns for 1- to 504-byte strings vs 11 ns for Arc<str> and 18 to 24 ns for String (derived from page data); create from &str: about 23 to 29 ns, the same as Arc<str>, vs 14 to 19 ns for String (derived from page data); == against a clone: about 0.3 ns at any length vs 1.9 to 6.6 ns for Arc<str> and String (derived from page data). Size: 8 bytes against 24.",
+  "workload": "string-rosetta-rs criterion groups: ArcStr::from(&str) vs String::from and Arc<str>::from, cloning an existing value, and == against a clone, for strings of 0 to 504 bytes. arcstr::literal! values are not benchmarked.",
+  "metric": "time (charts only); memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-03-09",
+  "benchmark_url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+  "repo_url": "https://github.com/thomcc/arcstr",
+  "docs_url": "https://docs.rs/arcstr",
+  "license": "Apache-2.0 OR MIT OR Zlib",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets; no_std with alloc; MSRV 1.57",
+  "install": "cargo add arcstr",
+  "maintenance_status": "stale (last commit and release, 1.2.0, in May 2024)",
+  "stars": null,
+  "last_commit": "2024-05-06",
+  "one_liner": "Thin (8-byte) reference-counted string with const literals: clones in about 15 ns vs 18 to 24 ns for String, but slower than Arc<str>'s 11 ns.",
+  "how_it_is_fast": "ArcStr is a single pointer to a heap block holding a reference count and a length (each carrying a static-data flag bit) followed by the bytes, so it takes 8 bytes where Arc<str> and String take 16 and 24. Cloning bumps the count instead of copying, values from arcstr::literal! live in read-only memory and skip the atomics entirely, and comparing two clones can stop at pointer equality.",
+  "use_it_when": [
+    "Immutable strings are shared and cloned often, or many are stored and 8 bytes per handle matters",
+    "Many values are compile-time literals: arcstr::literal! gives them without allocation or atomic operations (not covered by the benchmark)",
+    "Clones of the same string are compared for equality often"
+  ],
+  "skip_it_when": [
+    "Clone speed on dynamic strings is the goal: Arc<str> charted faster, and ecow or hipstr inline short strings as well",
+    "Strings are created once and rarely cloned: creation charted at about 1.6 times String's cost (derived from page data)",
+    "You need mutation, Weak references or make_mut"
+  ],
+  "caveats": [
+    "Results are SVG charts only; the figures are read from plotted point coordinates on a log axis, accurate to a few percent",
+    "No hardware, OS or rustc version stated; one run (2026-03-09) with arcstr 1.2.0, which is still the current release",
+    "The ArcStr docs say clone carries an extra branch for static values, which may explain the gap to Arc<str>; the benchmark does not test the literal path that branch exists for",
+    "Microbenchmarks on fixed strings, not application workloads"
+  ],
+  "tradeoffs": [
+    "Uses unsafe code for its custom heap layout",
+    "Atomic reference counting on dynamic clones and drops",
+    "Immutable, with no Weak or make_mut"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "`String`                                              | 24 bytes | **Y** | \\-       | N              | **Y**   | \\-     | Universal"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[`arcstr`](https://crates.io/crates/arcstr)           | 8 bytes  | ?     | ?        | ?              | ?       | ?      | ?"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "O(1) clones are important when doing a lot of clones.  For one-off allocations, they are slower."
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[![`new`](runs/2026-03-09/new/report/lines.svg)]"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[![`clone`](runs/2026-03-09/clone/report/lines.svg)]"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/README.md",
+      "quote": "[![`self_eq`](runs/2026-03-09/self_eq/report/lines.svg)]"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "Average time (ns)"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/clone/report/lines.svg",
+      "quote": "ArcStr::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/new/report/lines.svg",
+      "quote": "ArcStr::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/0715925c8a0ff3ecf8399870bcc0c40adddd5d24/runs/2026-03-09/self_eq/report/lines.svg",
+      "quote": "ArcStr::from"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/string-rosetta-rs/blob/da18eba7da94904bbd14ab9c86bd1d01294521ae/Cargo.lock",
+      "quote": "name = \"arcstr\"\nversion = \"1.2.0\""
+    },
+    {
+      "url": "https://github.com/thomcc/arcstr/blob/faa7692b0d6662bb177b3aefa80a6a13f897554d/README.md",
+      "quote": "It's essentially trying to be a better `Arc<str>` or `Arc<String>`, at least for most use cases."
+    },
+    {
+      "url": "https://github.com/thomcc/arcstr/blob/faa7692b0d6662bb177b3aefa80a6a13f897554d/src/arc_str.rs",
+      "quote": "Lower reference counting operations are lower overhead because we don't"
+    },
+    {
+      "url": "https://github.com/thomcc/arcstr/blob/faa7692b0d6662bb177b3aefa80a6a13f897554d/src/arc_str.rs",
+      "quote": "and it imposes a extra branch in both `clone` and `drop`."
+    }
+  ],
+  "checked": "2026-12-08"
+}

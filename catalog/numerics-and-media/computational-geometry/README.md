@@ -1,0 +1,11 @@
+# Polygon clipping and triangulation
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md)</sub>
+
+**The default:** geo's algorithms, or Clipper2/earcut.hpp through bindings.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**earcut (Rust port of mapbox/earcut)**](georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
+| [**i_overlay (polygon boolean operations)**](ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |
+| [**i_triangle (sweep-line polygon triangulation)**](ishape-rust-itriangle.md) | O(n log n) sweep-line triangulator; 11-49x faster than earcut.hpp on 16k-point polygons, slower than it below a few hundred points. | A | 🟡 Holds up in part |

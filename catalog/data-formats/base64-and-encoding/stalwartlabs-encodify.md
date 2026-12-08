@@ -1,0 +1,140 @@
+# encodify (Base64, Base32 and quoted-printable)
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Base64, hex and encoding](README.md)</sub>
+
+**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `Apache-2.0 OR MIT` · 🟢 active
+
+> Mail-stack codec library (Base64, Base32, quoted-printable, RFC 2047, UTF-7, PEM) measured 9.6-11x faster than base64's default engine and 3.9-4.8x faster than data-encoding at Base32.
+
+| | |
+|---|---|
+| **Beats** | base64 0.23 through its default scalar engine (general_purpose::STANDARD); data-encoding 2.11 and the base32 0.5 crate for Base32; quoted_printable 0.5 |
+| **Claimed result** | encodify README, 64 KiB, AMD EPYC Zen 2 (AVX2): base64 encode 19.17 GB/s vs base64 1.74 GB/s (11.0x), decode 14.97 vs 1.56 GB/s (9.6x); Base32 encode 7.21 GB/s vs data-encoding 1.51 GB/s (4.8x) and base32 0.36 GB/s (20.0x), decode 5.03 vs 1.29 GB/s (3.9x) and 0.46 GB/s (11.0x); MIME base64 decode 8.61 GB/s vs base64 strip-then-decode 0.39 GB/s (22.3x); quoted-printable encode 2.0 GB/s (5.8x quoted_printable), decode 2.2 GB/s (9.0x). At 32 B on Zen 2: base64 encode 1.88 vs 1.18 GB/s (1.6x), decode 1.63 vs 0.75 GB/s (2.2x); Base32 encode 1.26 vs 0.75 GB/s (1.7x), decode 0.90 vs 0.49 GB/s (1.8x) against data-encoding. Apple M5 Max (NEON), 64 KiB: base64 encode 25.73 vs 5.04 GB/s (5.1x), decode 18.12 vs 4.63 GB/s (3.9x); Base32 encode 24.2 GB/s (6.5x data-encoding), decode 10.6 GB/s (3.1x data-encoding) |
+| **Workload** | Criterion throughput over pseudo-random inputs of 32 B, 1 KiB, 64 KiB and 1 MiB (4 KiB to 1 MiB of Latin and Cyrillic text for quoted-printable). Base64 and Base32 write into caller-provided buffers, except the base32 crate, which always allocates; quoted-printable returns a new buffer for both crates. Encoders are measured in input bytes per second, decoders in output bytes per second, in GB/s (10^9 bytes). |
+| **Metric** | throughput |
+| **Hardware** | AMD EPYC Zen 2, 4-vCPU virtual machine (model not stated); Apple M5 Max |
+| **Toolchain** | criterion 0.8; rustc not stated (Rust 1.93 or later needed for the comparison benches); default bench profile, no target-cpu flags (x86 kernels picked at runtime); no lockfile |
+| **Measured** | 2026-09-28 |
+| **Last commit** | 2026-11-23 |
+| **Platforms** | NEON on aarch64 (compile time), SSSE3 and AVX2 on x86 and x86_64 (runtime detection); portable fallbacks on 32-bit ARM, RISC-V, PowerPC, s390x, wasm32 and others; MSRV 1.89 |
+| **Install** | cargo add encodify |
+| **Links** | [repository](https://github.com/stalwartlabs/encodify) · [documentation](https://docs.rs/encodify) · [benchmark](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md) |
+
+## Verdict
+
+On a 4-vCPU AMD EPYC Zen 2 VM, encodify encoded base64 11.0x and decoded it 9.6x faster than the base64 crate's default engine at 64 KiB, and ran Base32 4.8x (encode) and 3.9x (decode) faster than data-encoding and 20.0x and 11.0x faster than the base32 crate. At 32 bytes the leads shrink to 1.6x-2.6x. base64 0.23's opt-in SIMD engine was not in the comparison; its PR measured it 3.8x to 7.1x faster than the scalar engine (see this catalog's base64 Simd engine entry), so against it most of the base64 lead at large sizes is probably gone. The Base32, MIME and quoted-printable gains have no such caveat.
+
+**Why tier C:** First-party criterion benchmarks with public code covering every crate compared; the CPUs are named only as Apple M5 Max and an AMD EPYC Zen 2 VM, with no rustc version and no lockfile.
+
+## Use it when
+
+- You handle mail or MIME: line-wrapped Base64, quoted-printable bodies and RFC 2047 headers, where it measured 5.8x-22x faster than the usual crates
+- Base32 in bulk, where it beat data-encoding by 3.1x-6.5x and the base32 crate by 7x-20x at 64 KiB
+- You use base64 with its default engine and want SIMD speed without changing engines per call site
+
+## Skip it when
+
+- You already use base64 0.23's Simd engine for plain Base64: encodify did not measure against it
+- Inputs are a few dozen bytes, where the measured leads are 1.6x-2.6x and base64-simd was faster at decoding 32 B
+- You need constant-time decoding of secrets: the README makes no constant-time claim
+
+## How it is fast
+
+SIMD kernels for Base64 and Base32 (NEON on aarch64, SSSE3 and AVX2 on x86 chosen at runtime) translate and validate a full vector of characters per step. MIME and folded Base64 is decoded by line-aware kernels that step over CRLF breaks instead of copying the text to strip them first, and quoted-printable scans for bytes that need escaping with SWAR and memchr. The portable fallbacks are table-driven: two Base64 symbols per 12-bit lookup when encoding, four pre-shifted tables when decoding. Output is appended to caller-owned buffers without zero-filling them.
+
+## What it costs
+
+- The SIMD kernels use unsafe code (the crate denies unsafe by default and allows it per module, with a SAFETY comment required on each block)
+- MSRV 1.89
+- A broad API for the mail protocol stack; for plain Base64 it is a larger dependency than base64
+
+## Problems with the evidence
+
+- First-party benchmark; the x86 machine is a 4-vCPU cloud VM whose exact CPU model is not given
+- The base64 rows use base64's scalar general_purpose::STANDARD engine; base64 0.23's opt-in Simd engine, which base64's PR measured at 3.8x encode and 7.1x decode over that engine (see the base64 Simd engine entry), is not compared
+- The README tables date from 1.0.0 (2026-09-28); the AVX2 Base32 kernel arrived in 1.0.2, so the Zen 2 Base32 numbers come from the SSSE3 kernel and may understate the current code
+- 1.0.1 fixed --cfg encodify_scalar, which in 1.0.0 did not force the portable fallbacks; the README's fallback tables were published with 1.0.0
+- The base32 crate allocates on every call while the other crates write into buffers, which inflates its gap
+
+## Evidence
+
+<details>
+<summary>19 quotes from the sources, checked 2026-12-08</summary>
+
+> Encoders are measured in bytes of input per second and decoders in bytes of output per second, in GB/s (10^9 bytes).
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> The base64 and base32 benchmarks write into caller-provided buffers (the `base32` crate always allocates); the quoted-printable benchmarks return a new buffer for both crates.
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> A 4-vCPU virtual machine; the other SIMD crates use their AVX2 code as well.
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 1.88 GB/s | 16.47 GB/s | 19.17 GB/s | 17.95 GB/s | | base64 | 1.18 GB/s (1.6x) | 1.73 GB/s (9.5x) | 1.74 GB/s (11.0x) | 1.83 GB/s (9.8x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 1.63 GB/s | 11.54 GB/s | 14.97 GB/s | 14.07 GB/s | | base64 | 0.75 GB/s (2.2x) | 1.57 GB/s (7.3x) | 1.56 GB/s (9.6x) | 1.63 GB/s (8.6x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | base64 (strip + decode) | 0.32 GB/s (3.2x) | 0.39 GB/s (14.9x) | 0.39 GB/s (22.3x) | 0.39 GB/s (21.6x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 1.02 GB/s | 5.82 GB/s | 8.61 GB/s | 8.37 GB/s |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 1.26 GB/s | 6.49 GB/s | 7.21 GB/s | 6.70 GB/s | | base32 (allocates) | 0.18 GB/s (7.0x) | 0.35 GB/s (18.5x) | 0.36 GB/s (20.0x) | 0.36 GB/s (18.6x) | | data-encoding | 0.75 GB/s (1.7x) | 1.43 GB/s (4.5x) | 1.51 GB/s (4.8x) | 1.49 GB/s (4.5x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 0.90 GB/s | 4.27 GB/s | 5.03 GB/s | 4.81 GB/s | | base32 (allocates) | 0.34 GB/s (2.6x) | 0.46 GB/s (9.2x) | 0.46 GB/s (11.0x) | 0.45 GB/s (10.8x) | | data-encoding | 0.49 GB/s (1.8x) | 1.18 GB/s (3.6x) | 1.29 GB/s (3.9x) | 1.32 GB/s (3.7x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | Quoted-printable encode, Latin text | 6.1 GB/s (5.1x quoted_printable) | 2.0 GB/s (5.8x quoted_printable) | | Quoted-printable decode, Latin text | 5.3 GB/s (7.8x quoted_printable) | 2.2 GB/s (9.0x quoted_printable) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | Base32 encode | 24.2 GB/s (6.5x data-encoding) | 7.2 GB/s (4.8x data-encoding) | | Base32 decode | 10.6 GB/s (3.1x data-encoding) | 5.0 GB/s (3.9x data-encoding) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 6.58 GB/s | 25.15 GB/s | 25.73 GB/s | 25.65 GB/s | | base64 | 3.90 GB/s (1.7x) | 5.12 GB/s (4.9x) | 5.04 GB/s (5.1x) | 5.02 GB/s (5.1x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | **encodify** | 6.08 GB/s | 17.70 GB/s | 18.12 GB/s | 18.12 GB/s | | base64 | 2.65 GB/s (2.3x) | 4.65 GB/s (3.8x) | 4.63 GB/s (3.9x) | 4.65 GB/s (3.9x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> | base64-simd | 2.35 GB/s (0.7x) | 4.99 GB/s (2.3x) | 5.09 GB/s (2.9x) | 5.20 GB/s (2.7x) |
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> and, to run the benchmarks against other crates (Rust 1.93 or later, because of `base64-turbo`), with the SIMD kernels, the SSSE3 kernels and the portable fallbacks:
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/README.md)
+
+> black_box(base64::engine::general_purpose::STANDARD.encode_slice(input, &mut out)).ok();
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/benches/codec.rs)
+
+> base32 = "0.5" base64 = "0.23"
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/Cargo.toml)
+
+> ## [1.0.2] - 2026-10-02  ### Added - AVX2 base32 kernel.
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/CHANGELOG.md)
+
+> `--cfg encodify_scalar` now forces the portable fallbacks
+>
+> — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/CHANGELOG.md)
+
+</details>

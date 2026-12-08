@@ -39,7 +39,7 @@
   "caveats": [
     "First-party numbers from 2023-04 with no hardware stated",
     "The base64 version compared is not named; it predates base64's SIMD engine",
-    "The dashboard issue was closed and moved to Nugine/simd-benches, which publishes no text results"
+    "The dashboard issue was closed and moved to Nugine/simd-benches, whose text tables now live at nugine.github.io/simd-benches; this entry still cites the older issue dashboard"
   ],
   "tradeoffs": [
     "The README says the project relies heavily on unsafe code"

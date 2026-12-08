@@ -19,6 +19,7 @@
     {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"},
     {"slug": "probabilistic-filters", "title": "Bloom filters and sketches", "default": "The bloomfilter crate (and hyperloglogplus for cardinality estimation)"},
     {"slug": "priority-queues", "title": "Priority queues", "default": "std::collections::BinaryHeap"},
+    {"slug": "bitsets", "title": "Bitsets and bit vectors", "default": "fixedbitset, or bit-vec/bit-set"},
     {"slug": "persistent-collections", "title": "Persistent collections", "default": "im / im-rc 15.1 (or imbl, its maintained fork)"},
     {"slug": "ecs", "title": "Entity component systems", "default": "bevy_ecs (used standalone or through Bevy)"}]},
   {"slug": "concurrency-and-runtime", "title": "Concurrency and runtime", "categories": [
@@ -72,12 +73,14 @@
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
+    {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "big-numbers", "title": "Big integers and decimals", "default": "num-bigint and rust_decimal"},
     {"slug": "audio", "title": "Audio", "default": "FFmpeg (libavcodec) through bindings, or the platform's decoders"},
     {"slug": "video", "title": "Video codecs", "default": "dav1d/libaom (C) through bindings, or FFmpeg"},
     {"slug": "physics", "title": "Physics engines", "default": "Rapier (rapier2d/rapier3d, or bevy_rapier in Bevy); nphysics before 2020"},
     {"slug": "spatial-indexes", "title": "Spatial indexes", "default": "The kdtree crate or rstar"},
+    {"slug": "computational-geometry", "title": "Polygon clipping and triangulation", "default": "geo's algorithms, or Clipper2/earcut.hpp through bindings"},
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
     {"slug": "linkers", "title": "Linkers", "default": "The platform's default linker (GNU ld or BFD through cc on Linux, ld64 on macOS, link.exe on Windows)"},
