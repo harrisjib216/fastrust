@@ -17,7 +17,8 @@
     {"slug": "sorting-and-searching", "title": "Sorting and searching", "default": "slice::sort, sort_unstable and binary_search"},
     {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"},
     {"slug": "probabilistic-filters", "title": "Bloom filters and sketches", "default": "The bloomfilter crate (and hyperloglogplus for cardinality estimation)"},
-    {"slug": "priority-queues", "title": "Priority queues", "default": "std::collections::BinaryHeap"}]},
+    {"slug": "priority-queues", "title": "Priority queues", "default": "std::collections::BinaryHeap"},
+    {"slug": "persistent-collections", "title": "Persistent collections", "default": "im / im-rc 15.1 (or imbl, its maintained fork)"}]},
   {"slug": "concurrency-and-runtime", "title": "Concurrency and runtime", "categories": [
     {"slug": "locks", "title": "Locks", "default": "std::sync::Mutex and RwLock"},
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
