@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/speedb-io/rust-speedb",
+  "name": "rust-speedb (Rust bindings to Speedb, a RocksDB fork)",
+  "domain": "storage",
+  "category": "embedded-databases",
+  "baseline": "RocksDB 7.2.2 with its default skiplist memtable, as used through rust-rocksdb",
+  "verdict": "downgrade",
+  "verdict_reason": "Speedb's published gains are 'up to' peaks read off charts against RocksDB 7.2.2 (2022), for a sorted hash memtable that rust-speedb's typed MemtableFactory cannot select. The bindings have had no commit since November 2023 and Speedb itself none since March 2024.",
+  "evidence_tier": "D",
+  "tier_reason": "Vendor documentation states only 'up to' percentages and shows the results as images; the db_bench configuration is listed but no tables or raw results.",
+  "claimed_speedup": "Sorted hash memtable vs RocksDB 7.2.2 skiplist: up to 155% improvement on 100% overwrite, up to 68% on a 50% random-read mix, up to 15% on random seeks. README chart: steadier random-write throughput than RocksDB on 80 million 1KB objects with 50 threads (no numbers given).",
+  "workload": "db_bench with 1 billion objects of 1 KB, 64 MB write buffers (4 max), 4 threads, no compression, 16 CPU cores; overwrite, 50% random read and random seek workloads.",
+  "metric": "throughput",
+  "hardware": "16 CPU cores (no model stated)",
+  "os": "",
+  "toolchain": "C++ db_bench (no compiler stated)",
+  "benchmark_date": "2023",
+  "benchmark_url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+  "repo_url": "https://github.com/speedb-io/rust-speedb",
+  "docs_url": "https://docs.rs/speedb",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust + C++",
+  "platforms": "Builds Speedb's C++ sources (Speedb 2.6.0 at the last commit); needs Clang and LLVM",
+  "install": "cargo add speedb",
+  "maintenance_status": "abandoned (last commit 2023-11-07; Speedb's last commit 2024-03-11)",
+  "stars": null,
+  "last_commit": "2023-11-07",
+  "one_liner": "Rust bindings to Speedb, a RocksDB fork claiming up to 155% faster overwrites from a memtable the bindings' typed API can't select.",
+  "how_it_is_fast": "Speedb replaces RocksDB's skiplist memtable with a sorted hash memtable (hash buckets plus lazily sorted ranges), so inserts and point lookups avoid the skiplist's pointer chasing, and it reworks the delayed-write mechanism to throttle writes smoothly instead of stalling.",
+  "use_it_when": [
+    "You are already committed to Speedb's C++ engine and can set memtable_factory through a RocksDB options file loaded with Options::load_latest"
+  ],
+  "skip_it_when": [
+    "New projects: the bindings and the engine are unmaintained, while rust-rocksdb tracks current RocksDB releases",
+    "You expect the headline gains by default: the typed MemtableFactory exposes only Vector, HashSkipList and HashLinkList"
+  ],
+  "caveats": [
+    "Vendor numbers given only as 'up to' maxima with chart images; no averages or tables",
+    "Compared against RocksDB 7.2.2; RocksDB has had many releases since, including its own write-stall and memtable work",
+    "The sorted hash memtable must be enabled; it is not what rust-speedb's typed options select",
+    "crates.io lists 0.0.5, ahead of the 0.0.3 version in the repository's last commit"
+  ],
+  "tradeoffs": [
+    "Builds a large C++ library, like rust-rocksdb",
+    "Hash memtable creation reserves a large bucket array (1,000,000 buckets by default in the docs)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+      "quote": "The following benchmark results compare the performance of Rocksdb v7.2.2 with skiplist compared to Speedb with the new sorted hash memtable code."
+    },
+    {
+      "url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+      "quote": "Up to 155% improvement in overwrite workload"
+    },
+    {
+      "url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+      "quote": "Up to 68% improvement in 50% random read workload"
+    },
+    {
+      "url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+      "quote": "Up to 15% improvement in random seek workload"
+    },
+    {
+      "url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+      "quote": "* Number of objects: 1Billion"
+    },
+    {
+      "url": "https://github.com/speedb-io/documentation/blob/759ccc49f53a982c03c0cb739298dab49f199e72/speedb-features/sorted-hash-memtable.md",
+      "quote": "* Number of CPU cores: 16"
+    },
+    {
+      "url": "https://github.com/speedb-io/speedb/blob/8d850b666cce6f39fbd4064e80b85f9690eaf385/README.md",
+      "quote": "The test was running on a database with 80 million objects, while the value size is 1KB and 50 threads."
+    },
+    {
+      "url": "https://github.com/speedb-io/speedb/blob/8d850b666cce6f39fbd4064e80b85f9690eaf385/README.md",
+      "quote": "Speedb is a 100% RocksDB compatible, drop-in library, focused on high performance"
+    },
+    {
+      "url": "https://github.com/speedb-io/rust-speedb/blob/d1703e98df71f9374b58ac46f7b45dd4178e1414/src/db_options.rs",
+      "quote": "pub enum MemtableFactory { Vector, HashSkipList { bucket_count: usize, height: i32, branching_factor: i32, }, HashLinkList { bucket_count: usize, }, }"
+    },
+    {
+      "url": "https://github.com/speedb-io/rust-speedb/blob/d1703e98df71f9374b58ac46f7b45dd4178e1414/libspeedb-sys/Cargo.toml",
+      "quote": "version = \"0.0.3+2.6.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

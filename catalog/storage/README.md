@@ -8,13 +8,31 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**AgateDB (Rust port of Badger for TiKV)**](embedded-databases/tikv-agatedb.md) | Experimental Rust port of Badger for TiKV; its own CI shows it 5x to 6x slower than RocksDB at writing small values, faster only at large-value reads. | A | 🟡 Holds up in part |
 | [**canopydb (B+tree KV store with a WAL)**](embedded-databases/arthurprs-canopydb.md) | Pure-Rust B+tree KV store with a write-ahead log; beat redb on every test and RocksDB on reads in its author's run, but LMDB still reads faster. | A | 🟡 Holds up in part |
 | [**fjall (pure-Rust LSM-tree)**](embedded-databases/fjall-rs-fjall.md) | Pure-Rust LSM-tree engine; beats RocksDB on batch writes and reads in one comparison, builds in seconds, compacts worse. | A | 🟡 Holds up in part |
 | [**heed (LMDB bindings)**](embedded-databases/meilisearch-heed.md) | Typed Rust wrapper over LMDB; fastest reads in redb's comparison, 4.6x RocksDB, but slower batch writes and 3x the disk. | A | 🟡 Holds up in part |
 | [**redb (copy-on-write B+tree KV store)**](embedded-databases/cberner-redb.md) | Pure-Rust ACID key-value store; 2.6x faster reads and single commits than RocksDB, but slower batch writes and larger files. | A | 🟡 Holds up in part |
 | [**rusqlite bulk inserts (cached prepared statements, multi-row batches, one transaction)**](embedded-databases/rusqlite-rusqlite-prepared-batched-inserts.md) | Batching SQLite inserts through rusqlite's cached prepared statements cut 100M inserts from about 3 minutes to 34 seconds. | B | 🟡 Holds up in part |
+| [**Bf-Tree (larger-than-memory range index with mini-page buffer pool)**](embedded-databases/microsoft-bf-tree.md) | Microsoft Research's Rust range index; paper claims 2.5x RocksDB on scans and 6x a B-Tree on writes, each against the baseline that flatters it. | C | 🟡 Holds up in part |
+| [**Native DB (typed embedded database with secondary indexes on redb)**](embedded-databases/vincent-herlemont-native-db.md) | Typed Rust embedded database on redb; its 'Fast' claim links to benchmarks where SQLite wins most rows, by up to 148x. | C | 🟡 Holds up in part |
+| [**SurrealKV (LSM-tree KV store with async commit pipeline)**](embedded-databases/surrealdb-surrealkv.md) | Pure-Rust LSM store from SurrealDB; vendor numbers show 7x to 27x RocksDB with per-commit sync, but RocksDB writes 2x faster without it. | C | 🟡 Holds up in part |
+| [**rust-speedb (Rust bindings to Speedb, a RocksDB fork)**](embedded-databases/speedb-io-rust-speedb.md) | Rust bindings to Speedb, a RocksDB fork claiming up to 155% faster overwrites from a memtable the bindings' typed API can't select. | D | 🟡 Holds up in part |
 | [**Sanakirja (copy-on-write B-tree KV store)**](embedded-databases/nest-pijul-com-pijul-sanakirja.md) | Pijul's copy-on-write B-tree store; its 20-50% lead over LMDB did not reproduce: 1.4x slower reads in an independent run, writes at parity. | A | ❌ Doesn't hold up |
 | [**sled (Bw-tree-style embedded KV store)**](embedded-databases/spacejam-sled.md) | Lock-free embedded KV store whose LSM-like write claim fails: batch writes 1.9x slower than RocksDB, slowest bulk load tested. | A | ❌ Doesn't hold up |
+
+## [Dataframes and query engines](query-engines/README.md)
+
+**The default:** DuckDB through the duckdb crate (pandas for dataframe code, Apache Spark for distributed jobs).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Sail (Spark-compatible engine)**](query-engines/lakehq-sail.md) | Rust engine built on DataFusion that serves Spark SQL and DataFrame code over Spark Connect; about 10x faster than Spark on TPC-H, and 2x-16x on ClickBench. | B | ✅ Holds up |
+| [**DataFusion Comet (native Spark accelerator)**](query-engines/apache-datafusion-comet.md) | Spark plugin that runs Spark SQL operators natively on DataFusion; 2x faster than Spark 4.2 on 1 TB TPC-DS, but no faster on ClickBench in an older release. | C | ✅ Holds up |
+| [**Apache DataFusion (embeddable SQL query engine)**](query-engines/apache-datafusion.md) | Extensible Rust SQL engine over Arrow and Parquet; its 'fastest Parquet engine' ClickBench claim held on hot runs in 2024, but DuckDB 2.0 is now level or ahead. | B | 🟡 Holds up in part |
+| [**Polars (DataFrame and SQL query engine)**](query-engines/pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
+| [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
+| [**ConnectorX (database-to-dataframe loader)**](query-engines/sfu-db-connector-x.md) | Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers). | D | 🟡 Holds up in part |
 
 ## [SQL drivers and ORMs](sql-drivers/README.md)
 
@@ -22,6 +40,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Clorinde (SQL-first code generator for tokio-postgres)**](sql-drivers/halcyonnouveau-clorinde.md) | Generates typed Rust from SQL files on top of tokio-postgres; matches hand-written tokio-postgres and loads rows 2x to 2.7x faster than sqlx. | A | ✅ Holds up |
 | [**rusqlite (synchronous SQLite driver)**](sql-drivers/rusqlite-rusqlite.md) | Synchronous SQLite bindings; queries ran 11x to 49x faster than sqlx's async SQLite driver in Diesel's nightly suite. | A | ✅ Holds up |
 | [**zero-postgres (sync and async PostgreSQL client)**](sql-drivers/elbaro-zero-postgres.md) | New PostgreSQL client that tops Diesel's select benchmarks: 1.3x faster than tokio-postgres, about 2x sqlx on 10,000 rows. | A | ✅ Holds up |
 | [**Diesel (sync ORM and query builder)**](sql-drivers/diesel-rs-diesel.md) | Rust ORM with compile-time checked queries; loads 10,000-row results 1.2x to 1.4x faster than sqlx, ties it on single rows. | A | 🟡 Holds up in part |

@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/discordjim/lfqueue",
+  "name": "lfqueue (SCQ/LSCQ lock-free queues)",
+  "domain": "concurrency-and-runtime",
+  "category": "concurrent-queues",
+  "baseline": "Mutex<VecDeque> from std; crossbeam-queue 0.3 SegQueue and ArrayQueue and lockfree 0.5.1 are the other columns",
+  "verdict": "downgrade",
+  "verdict_reason": "In the author's table the unbounded queue is 1.6x faster than Mutex<VecDeque> with 100 threads doing 10000 operations each and within noise of it at lighter loads, but crossbeam's SegQueue is 3.4x faster than lfqueue on that same heaviest test, and crossbeam's ArrayQueue beats lfqueue's bounded queues there too. Most rows are dominated by spawning up to 100 threads per iteration.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README table with the criterion benchmark code in the repository; no CPU, OS or rustc version is given.",
+  "claimed_speedup": "Time, 100 threads each enqueuing then dequeuing 10000 items (t=100,o=10000): lfqueue UnboundedQueue 144.09ms vs Mutex<VecDequeue> 234.65ms and crossbeam SegQueue 41.886ms; bounded at capacity 32, lfqueue AllocBoundedQueue 114.89ms and ConstBoundedQueue 129.34 ms vs crossbeam ArrayQueue 99.484ms (unbounded: about 1.6x faster than the mutex, 3.4x slower than SegQueue) (ratios derived from page data). Lighter loads are close: t=1,o=100 lfqueue 99.721µs to 107.90µs vs Mutex<VecDequeue> 100.49µs.",
+  "workload": "benches/syncqueue.rs: t threads (1, 10 or 100) each enqueue o integers (100 or 10000) and then dequeue o, timed including thread spawn and join; bounded queues silently drop items when full.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-06",
+  "benchmark_url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+  "repo_url": "https://github.com/DiscordJim/lfqueue",
+  "docs_url": "https://docs.rs/lfqueue",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All targets with the needed atomics; no_std option",
+  "install": "cargo add lfqueue",
+  "maintenance_status": "stale (last commit 2025-08-03; 0.8.1 released 2025-08-04)",
+  "stars": null,
+  "last_commit": "2025-08-03",
+  "one_liner": "Rust implementation of Nikolaev's SCQ and LSCQ lock-free MPMC queues; beats Mutex<VecDeque> under heavy contention in its own table but trails crossbeam-queue there.",
+  "how_it_is_fast": "A bounded queue is two SCQ index rings, one of free slots and one of filled slots, so threads claim slots with fetch-and-add on ring positions rather than compare-and-swap loops on a shared node. The unbounded LSCQ links such bounded rings together and only allocates when a ring fills.",
+  "use_it_when": [
+    "A Mutex<VecDeque> work queue shared by many threads shows lock contention and you want a no_std-capable drop-in",
+    "You want a bounded MPMC queue with a capacity fixed at compile time"
+  ],
+  "skip_it_when": [
+    "crossbeam-queue is already available: SegQueue and ArrayQueue were faster at the heaviest load in lfqueue's own table",
+    "Light or moderate contention, where the table shows no clear gain over Mutex<VecDeque>",
+    "Capacities that are not a power of two, which the bounded queues do not support"
+  ],
+  "caveats": [
+    "First-party benchmark with no hardware, OS or toolchain stated.",
+    "Each timed iteration spawns and joins up to 100 threads, which dominates the 100-operation rows.",
+    "Bounded queues ignore failed enqueues, so at o=10000 with capacity 32 most items are dropped; only the unbounded queue, SegQueue and Mutex<VecDeque> rows move all the items. The README labels AllocBoundedQueue as capacity 32, but the benchmark code creates it with 1024.",
+    "A young crate (first release June 2025) built on a recent algorithm; it is tested with loom, fuzzing and Miri, and the README says the loom tests are not exhaustive."
+  ],
+  "tradeoffs": [
+    "Bounded sizes must be powers of two.",
+    "The unbounded queue needs a per-thread handle for the fast path and allocates new segments as it grows."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "very fast performance characteristics under high & low contentions."
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| lfqueue | `ConstBoundedQueue` (32) | t=1,o=100 | 99.721µs |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| lfqueue | `ConstBoundedQueue` (32) | t=100,o=10000 | 129.34 ms |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| lfqueue | `AllocBoundedQueue` (32) | t=100,o=10000 | 114.89ms |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| lfqueue | `UnboundedQueue` (seg=1024) | t=1,o=100 |  107.90µs |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| lfqueue | `UnboundedQueue` (seg=1024) | t=100,o=10000 | 144.09ms |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| crossbeam | `SegQueue` | t=100,o=10000 | 41.886ms |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| crossbeam | `ArrayQueue` (32) | t=100,o=10000 | 99.484ms |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| std | `Mutex<VecDequeue>` | t=1,o=100 | 100.49µs |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/README.md",
+      "quote": "| std | `Mutex<VecDequeue>` | t=100,o=10000 | 234.65ms |"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/benches/syncqueue.rs",
+      "quote": "pub const PARAM_CONFIGS: &[(usize, usize)] = &[(1, 100), (10, 100), (100, 100), (100, 10000)];"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/benches/syncqueue.rs",
+      "quote": "|| Arc::new(AllocBoundedQueue::new(1024)),"
+    },
+    {
+      "url": "https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/benches/syncqueue.rs",
+      "quote": "let _ = queue.enqueue(item);"
+    }
+  ],
+  "checked": "2026-12-08"
+}
