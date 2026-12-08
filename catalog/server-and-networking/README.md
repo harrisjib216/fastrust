@@ -81,3 +81,13 @@
 | [**askama (compiled Jinja templates)**](templates/askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |
 | [**markup.rs (define! macro templates)**](templates/utkarshkukreti-markup-rs.md) | Haml-style templates compiled by a Rust macro, with no unsafe code; 16x-33x faster than Tera, but no longer the second-fastest engine its README claims. | B | 🟡 Holds up in part |
 | [**MiniJinja (runtime Jinja2 engine)**](templates/mitsuhiko-minijinja.md) | Runtime Jinja2 engine with few dependencies; renders small pages 1.45x-1.8x faster than Tera and parses templates 15x faster, but is level with Tera on large loops. | B | 🟡 Holds up in part |
+
+## [Proxies, load balancers and web servers](proxies/README.md)
+
+**The default:** NGINX or HAProxy (Envoy for service-mesh sidecars).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**linkerd2-proxy (Linkerd's sidecar proxy)**](proxies/linkerd-linkerd2-proxy.md) | Linkerd's Rust sidecar proxy; adds a fraction of the latency, CPU and memory of Istio's Envoy sidecar, though sidecarless Istio Ambient beat it in an independent test. | B | ✅ Holds up |
+| [**Ferron 3 (web server and reverse proxy)**](proxies/ferronweb-ferron.md) | Rust web server whose own benchmarks show 1.5x NGINX on tiny files and cached pages, while its chart data has NGINX 1.8x faster as a reverse proxy. | A | 🟡 Holds up in part |
+| [**Pingora (Cloudflare's proxy framework)**](proxies/cloudflare-pingora.md) | Cloudflare's Rust proxy framework; cut CPU 70% vs its NGINX/Lua service, but a third-party one-core test puts it at 0.62x stock NGINX on plain HTTP/1.1. | A | 🟡 Holds up in part |

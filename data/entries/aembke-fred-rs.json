@@ -1,0 +1,126 @@
+{
+  "id": "https://github.com/aembke/fred.rs",
+  "name": "fred (async Redis and Valkey client)",
+  "domain": "storage",
+  "category": "datastore-clients",
+  "baseline": "redis-rs (the redis crate) driven through bb8-redis 0.14 as a pool of 15 MultiplexedConnections, each checked out by one task at a time (fred 8.0's benchmark, January 2024); the November 2024 revision used bb8-redis 0.17's non-multiplexed RedisConnectionManager instead",
+  "verdict": "reject",
+  "verdict_reason": "fred's only published comparison with redis-rs, in its own benchmark README, had the two level without pipelining (159,248 vs 159,787 INCR/s) and fred 10.6x ahead with auto-pipelining. That gap is pipelining against a bb8 pool that gives each task exclusive use of a connection, which switches off the cross-task pipelining redis-rs's MultiplexedConnection does when one connection is cloned and shared, as redis-rs's README recommends. A later revision paired fred with non-multiplexed redis-rs connections, and fred 10.0 deleted the comparison. No like-for-like run was published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers from fred's own benchmark tool, with public code and the machine stated (Ryzen 9 7950X), but no rustc or Redis version, a single run per configuration, and a baseline configured differently from how redis-rs documents its async connection.",
+  "claimed_speedup": "fred 8.0.0 README, 10000000 INCR commands from 10_000 Tokio tasks sharing 15 clients against one Redis in local Docker: fred without auto_pipeline 159248 req/sec vs redis-rs via bb8-redis 159787 req/sec; fred with auto_pipeline 1700102 req/sec, 10.6x redis-rs (derived from page data). fred 9.4.0 README, redis-rs on non-multiplexed pooled connections: 97131 req/sec vs 191732 (fred, no pipelining) and 1741553 (fred, auto_pipeline), 2.0x and 17.9x (ratios derived from page data).",
+  "workload": "fred's bin/benchmark, modelled on redis-benchmark: 10,000 Tokio tasks each INCR a random key until a shared counter reaches 10 million, with a 15-connection pool (fred's RedisPool or a bb8-redis pool), assert-expected checking each reply, no TLS or tracing, against a single (centralized) Redis in local Docker.",
+  "metric": "throughput",
+  "hardware": "AMD Ryzen 9 7950X (16 cores / 32 threads), 64 GB DDR5-6000",
+  "os": "Linux with Redis in local Docker (distribution not stated)",
+  "toolchain": "Release build with debug symbols (profile.release debug = true); rustc and Redis versions not stated; bb8-redis 0.14",
+  "benchmark_date": "2024-01",
+  "benchmark_url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+  "repo_url": "https://github.com/aembke/fred.rs",
+  "docs_url": "https://docs.rs/fred",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Tokio (glommio optional); Redis and Valkey in centralized, clustered and sentinel deployments; TLS through native-tls or rustls",
+  "install": "cargo add fred",
+  "maintenance_status": "stale (last commit and release, 10.1.0, in February 2025)",
+  "stars": null,
+  "last_commit": "2025-02-27",
+  "one_liner": "Async Redis/Valkey client with automatic pipelining; its own benchmark had it level with redis-rs unpipelined, and its 10x lead came against a pooled, non-sharing redis-rs.",
+  "how_it_is_fast": "Commands from every task that shares a fred client go through one router per connection, which writes frames to the socket without waiting for earlier replies (auto-pipelining, on by default and no longer optional since 10.0) and parses replies with the zero-copy redis-protocol crate. redis-rs's MultiplexedConnection pipelines across tasks in the same way when one connection is cloned and shared; a bb8 pool instead gives each checkout exclusive use of a connection, so only 15 commands could be in flight in the redis-rs runs.",
+  "use_it_when": [
+    "You want built-in cluster, sentinel and replica routing, a round-robin client pool, client tracking and mocking in one Redis client",
+    "Many tasks issue small commands through a shared client, where pipelining across tasks matters more than the client itself"
+  ],
+  "skip_it_when": [
+    "You expect it to beat redis-rs used the documented way (one cloned MultiplexedConnection or ConnectionManager): no published run compares that",
+    "You need an actively maintained client: there has been no commit or release since February 2025"
+  ],
+  "caveats": [
+    "First-party benchmark, one run per configuration, rustc and Redis versions not stated",
+    "The redis-rs side pooled MultiplexedConnections with bb8, so each task held a connection for the length of one command; that caps in-flight commands at the pool size and disables the multiplexing redis-rs recommends for async use",
+    "The November 2024 (9.4.0) revision switched the redis-rs side to bb8-redis's non-multiplexed RedisConnectionManager, which halved its throughput to 97,131 req/sec while fred's unpipelined figure rose to 191,732",
+    "fred 10.0 (November 2024) removed the redis-rs comparison from the README and added a redis-manager feature to benchmark redis-rs's ConnectionManager, but published no numbers for it",
+    "The hardware line sits under the clustered examples earlier in the same README, so it is assumed, not stated, to apply to the centralized comparison",
+    "redis-rs is now 1.x with a 2.0 release candidate; the redis-rs version measured was the one bb8-redis 0.14 pulled in"
+  ],
+  "tradeoffs": [
+    "Larger API and dependency surface than redis-rs (tracing, mocks, replica routing, client tracking behind feature flags)",
+    "Major versions renamed types and removed options (10.0 renamed RedisClient and RedisPool to Client and Pool and dropped the auto_pipeline switch)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "The general strategy involves using an atomic global counter and spawning `-c` Tokio tasks that fight over `-P` clients in order to send `-n` total `INCR` commands to the server as quickly as possible."
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "The `redis-rs` variant uses the same general strategy, but with [bb8-redis](https://crates.io/crates/bb8-redis) (specifically `Pool<RedisMultiplexedConnectionManager>`) instead of `fred::clients::RedisPool`."
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "* Centralized deployment via local docker\n* No tracing features enabled\n* No TLS\n* 10_000_000 INCR commands with `assert-expected` enabled\n* 10_000 Tokio tasks\n* 15 clients in the connection pool"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "$ ./run.sh -h redis-main -p 6379 -a bar -n 10000000 -P 15 -c 10000 no-pipeline\nPerformed 10000000 operations in: 62.79547495s. Throughput: 159248 req/sec"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "# redis-rs via bb8-redis\n$ USE_REDIS_RS=1 ./run.sh -h redis-main -p 6379 -a bar -n 10000000 -P 15 -c 10000\nPerformed 10000000 operations in: 62.583055519s. Throughput: 159787 req/sec"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "$ ./run.sh -h redis-main -p 6379 -a bar -n 10000000 -P 15 -c 10000 pipeline\nPerformed 10000000 operations in: 5.882182708s. Throughput: 1700102 req/sec"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/README.md",
+      "quote": "* AMD Ryzen 9 7950X (16 physical, 32 logical)\n* 64 GB DDR5 @ 6000 MHz"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/Cargo.toml",
+      "quote": "[profile.release]\ndebug = true"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/Cargo.toml",
+      "quote": "bb8-redis = { version = \"0.14\", optional = true }"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/bin/benchmark/src/_redis.rs",
+      "quote": "async fn incr_key(pool: &Pool<RedisMultiplexedConnectionManager>, key: &str) -> i64 {\n  let mut conn = pool.get().await.map_err(utils::crash).unwrap();"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/2948cd5106739ac5dd577c26df9a74d20af14973/src/types/config.rs",
+      "quote": "whereas this flag can automatically pipeline commands across tasks."
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/1b7fa4ec404ca4c1a27b4ef4ba45fdb0121b9935/bin/benchmark/README.md",
+      "quote": "specifically `Pool<RedisConnectionManager>`) instead of `fred::clients::RedisPool`."
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/1b7fa4ec404ca4c1a27b4ef4ba45fdb0121b9935/bin/benchmark/README.md",
+      "quote": "Performed 10000000 operations in: 52.156700826s. Throughput: 191732 req/sec"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/1b7fa4ec404ca4c1a27b4ef4ba45fdb0121b9935/bin/benchmark/README.md",
+      "quote": "Performed 10000000 operations in: 102.953612933s. Throughput: 97131 req/sec"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/1b7fa4ec404ca4c1a27b4ef4ba45fdb0121b9935/bin/benchmark/README.md",
+      "quote": "Performed 10000000 operations in: 5.74236423s. Throughput: 1741553 req/sec"
+    },
+    {
+      "url": "https://github.com/aembke/fred.rs/blob/fdedd5e67e7389fc9984046d1337aff09d0d461d/bin/benchmark/Cargo.toml",
+      "quote": "redis-manager = [\"dep:redis\"]"
+    },
+    {
+      "url": "https://github.com/redis-rs/redis-rs/blob/719e9749afeb1b27186b9bed0b2a0e79ded67df7/README.md",
+      "quote": "For async connections, connection pooling isn't necessary, unless blocking commands are used.\nThe `MultiplexedConnection` is cheaply cloneable and can be used safely from multiple threads, so a \nsingle connection can be easily reused."
+    },
+    {
+      "url": "https://github.com/redis-rs/redis-rs/blob/719e9749afeb1b27186b9bed0b2a0e79ded67df7/redis/src/aio/multiplexed_connection.rs",
+      "quote": "/// A connection object which can be cloned, allowing requests to be be sent concurrently\n/// on the same underlying connection (tcp/unix socket)."
+    }
+  ],
+  "checked": "2026-12-08"
+}

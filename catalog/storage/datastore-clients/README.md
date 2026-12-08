@@ -1,0 +1,12 @@
+# Redis, Cassandra and message-queue clients
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md)</sub>
+
+**The default:** redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
+| [**kafkit-client (pure-Rust Kafka 4.x client)**](crates-io-crates-kafkit-client.md) | Young pure-Rust client for Kafka 4.x; its README reports 10x rdkafka's produce rate and 3.7x its consume rate in one local run that cannot be reproduced. | C | 🟡 Holds up in part |
+| [**scylla (ScyllaDB Rust Driver, async CQL driver)**](scylladb-scylla-rust-driver.md) | Pure-Rust shard-aware CQL driver for ScyllaDB and Cassandra; about 3x faster than gocql in a 2021 run, level with the DataStax C++ driver in charts. | C | 🟡 Holds up in part |
+| [**fred (async Redis and Valkey client)**](aembke-fred-rs.md) | Async Redis/Valkey client with automatic pipelining; its own benchmark had it level with redis-rs unpipelined, and its 10x lead came against a pooled, non-sharing redis-rs. | C | ❌ Doesn't hold up |

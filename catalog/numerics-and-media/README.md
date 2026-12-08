@@ -60,7 +60,17 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**opus-rs (pure-Rust Opus encoder and decoder)**](audio/restsend-opus-rs.md) | Pure-Rust, unsafe-free port of libopus; on one AMD Zen 5 it encoded in 0.805 and decoded in 0.911 of libopus's time, per its maintainers. | C | 🟡 Holds up in part |
+| [**rusty-opus (pure-Rust Opus encoder, fork of opus-rs)**](audio/remade-with-rust-rusty-opus.md) | Pure-Rust Opus codec forked from opus-rs; its CELT encoder is 1.5-1.8x libopus's speed, but its own benchmarks contradict each other on speech. | C | 🟡 Holds up in part |
 | [**Symphonia (pure-Rust audio decoding)**](audio/pdeljanov-symphonia.md) | Pure-Rust audio demuxing and decoding; faster than FFmpeg on FLAC, ALAC and MP1/MP2 in its author's 2023 run, slower on AAC and Vorbis. | C | 🟡 Holds up in part |
+
+## [Video codecs](video/README.md)
+
+**The default:** dav1d/libaom (C) through bindings, or FFmpeg.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rav1d (AV1 decoder, Rust port of dav1d)**](video/memorysafety-rav1d.md) | Memory-safe Rust port of the dav1d AV1 decoder; it aims for parity with dav1d but runs about 5-9% slower in every published measurement. | A | 🟡 Holds up in part |
 
 ## [Spatial indexes](spatial-indexes/README.md)
 
