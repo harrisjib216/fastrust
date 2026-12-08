@@ -48,6 +48,7 @@
     {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
+    {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},
     {"slug": "checksums-and-fast-hashes", "title": "Checksums and fast hashes", "default": "crc32 and std's DefaultHasher"},
     {"slug": "random-numbers", "title": "Random numbers", "default": "rand's thread_rng and StdRng"}]},
   {"slug": "compression", "title": "Compression", "categories": [
@@ -72,6 +73,7 @@
     {"slug": "websockets", "title": "WebSockets", "default": "tokio-tungstenite"},
     {"slug": "protocol-parsing", "title": "HTTP, DNS and wire-protocol parsing", "default": "httparse for HTTP/1 heads, h2's built-in HPACK, hickory-proto for DNS messages"},
     {"slug": "packet-processing", "title": "Packet parsing, capture and eBPF", "default": "pnet_packet for packet headers, libpcap through the pcap crate for capture, libbpf (C or libbpf-rs) for eBPF"},
+    {"slug": "graphql", "title": "GraphQL servers, parsers and federation routers", "default": "async-graphql for servers, graphql-parser for parsing, Apollo Router or @apollo/gateway for federation"},
     {"slug": "metrics", "title": "Metrics", "default": "The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus"},
     {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"},
     {"slug": "proxies", "title": "Proxies, load balancers and web servers", "default": "NGINX or HAProxy (Envoy for service-mesh sidecars)"}]},
