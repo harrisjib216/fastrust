@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/rsmb7z/javaid",
+  "name": "javaid (Checkstyle-compatible Java linter, against Checkstyle)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Checkstyle 14.4.0 on OpenJDK 21 with default JVM settings (single-threaded), running its bundled google_checks.xml and sun_checks.xml",
+  "verdict": "confirm",
+  "verdict_reason": "With the full bundled Google and Sun configurations on Guava (3,277 files) and Spring Framework (9,293 files), javaid produced the same findings as Checkstyle and was 3.6x-5.7x faster on one thread (the like-for-like comparison, since Checkstyle is single-threaded) and 22x-38x faster on 16 threads, in 37-400 MB instead of 3.0-3.9 GB. A one-file run takes 9-15 ms instead of 1.0-1.3 s, mostly JVM start-up.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the timing script, raw TSV, pinned corpus commits, CPU, JDK, OS and date are published, and findings were verified identical; the machine was an ordinary desktop under light load and Checkstyle was timed only twice.",
+  "claimed_speedup": "Wall seconds, Checkstyle 14.4.0 vs javaid 1 thread vs 16 threads: Google config, Guava 67.9 s vs 18.2 s (3.7x) vs 2.88 s (24x); Google, Spring 153.6 s vs 26.8 s (5.7x) vs 4.06 s (38x); Sun, Guava 43.3 s vs 12.0 s (3.6x) vs 1.94 s (22x); Sun, Spring 72.4 s vs 17.1 s (4.2x) vs 2.67 s (27x). One file: 1.0 to 1.3 s vs 9 to 15 ms",
+  "workload": "Linting Guava (3,277 files) and Spring Framework (9,293 files) with Checkstyle's bundled Google (106 modules) and Sun (73 modules) configurations; and one file, Guava's Joiner.java, from process start",
+  "metric": "wall-clock seconds (median of 3 runs for javaid, 2 for Checkstyle) and peak RSS",
+  "hardware": "Intel Core i7-10700 (8 cores, 16 threads) desktop, load average 2 to 5",
+  "os": "Linux 7.0",
+  "toolchain": "javaid 1.0.x release build (Rust 1.96, edition 2024); OpenJDK 21.0.12",
+  "benchmark_date": "2026-11-05",
+  "benchmark_url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/bench/results/full-configs.md",
+  "repo_url": "https://github.com/rsmb7z/javaid",
+  "docs_url": "https://docs.rs/javaid",
+  "license": "LGPL-2.1-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with a Rust toolchain (no prebuilt binaries yet)",
+  "install": "cargo install javaid",
+  "maintenance_status": "active (1.0.1; last commit 2026-11-05)",
+  "stars": null,
+  "last_commit": "2026-11-05",
+  "one_liner": "Rust reimplementation of the Checkstyle modules in Google's and Sun's bundled configs, with identical findings, 3.6x-5.7x faster per thread and 22x-38x faster on 16 threads, in a tenth of the memory.",
+  "how_it_is_fast": "A native binary parses Java with tree-sitter and runs every configured check on each file in one pass, spreading files across threads; Checkstyle starts a JVM, builds its own AST per file and runs on one thread with a multi-gigabyte heap.",
+  "use_it_when": [
+    "Checkstyle is a slow step in CI or pre-commit hooks on a large Java codebase",
+    "You want Checkstyle findings in an editor or hook where JVM start-up (about a second) is too slow"
+  ],
+  "skip_it_when": [
+    "Your checkstyle.xml uses modules beyond the 128 javaid implements, or custom Checkstyle checks; unsupported modules are reported and skipped",
+    "You need Checkstyle's own output formats or plugin integrations"
+  ],
+  "caveats": [
+    "One desktop machine with background load; Checkstyle was timed twice per configuration",
+    "Parity is verified on Guava and Spring with the two bundled configs; other configurations may expose differences",
+    "LGPL-2.1-or-later, like Checkstyle"
+  ],
+  "tradeoffs": [
+    "A separate implementation that must track Checkstyle releases (matches 14.4.0)",
+    "Javadoc parse-error lines that Checkstyle prints are left out"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/README.md",
+      "quote": "Point it at your existing `checkstyle.xml` and get\nthe findings Checkstyle 14.4.0 prints, in a fraction of the time."
+    },
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/bench/results/full-configs.md",
+      "quote": "Measured 2026-11-05 on an i7-10700 (8 cores, 16 threads), OpenJDK 21.0.12, Linux 7.0. A desktop,\nnot an isolated lab machine: load average was 2 to 5 from ordinary desktop apps."
+    },
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/README.md",
+      "quote": "| Google, Guava | 67.9 s | 18.2 s (3.7x) | 2.88 s (24x) |\n| Google, Spring | 153.6 s | 26.8 s (5.7x) | 4.06 s (38x) |\n| Sun, Guava | 43.3 s | 12.0 s (3.6x) | 1.94 s (22x) |\n| Sun, Spring | 72.4 s | 17.1 s (4.2x) | 2.67 s (27x) |\n| Peak memory | 3.0 to 3.9 GB | 37 to 300 MB | 190 to 400 MB |\n| One file (`Joiner.java`), process start to exit | 1.0 to 1.3 s | 9 to 15 ms | not applicable |"
+    },
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/README.md",
+      "quote": "Checkstyle runs on one thread, so the one-thread column is the like-for-like comparison."
+    },
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/bench/results/full-configs.md",
+      "quote": "Wall-clock seconds,\nmedian of 3 runs (javaid) and 2 runs (Checkstyle)."
+    },
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/README.md",
+      "quote": "With Checkstyle's\n  bundled Google and Sun configs, zero differences on Guava and Spring Framework: 1,778,237 findings\n  with Google's, 1,696,055 with Sun's"
+    },
+    {
+      "url": "https://github.com/rsmb7z/javaid/blob/19a115ca3d19c05fec4e9352ac63f578cc4ebcfd/README.md",
+      "quote": "built and tested with Rust\n1.96; the crate uses edition 2024"
+    }
+  ],
+  "checked": "2026-12-09"
+}

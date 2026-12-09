@@ -1,0 +1,118 @@
+{
+  "id": "https://github.com/Yousa-Mirage/r-ahocorasick",
+  "name": "ahocorasick (multi-pattern string matching for R)",
+  "domain": "tooling",
+  "category": "r-extensions",
+  "baseline": "Looping over patterns with base R (gregexpr/grepl, fixed = TRUE) or stringr (stringr 1.6.0); also AhoCorasickTrie and polars",
+  "verdict": "confirm",
+  "verdict_reason": "The published CSVs back the README: for counting and extracting matches into R objects, ahocorasick is fastest in every case among the R-vector methods, from about 10x faster than stringr on short pattern lists (4.41 vs 44.68 ms) to 188x on a 2,000-word dictionary (13.40 vs 2,522 ms) and 526x faster than base R on long English texts (derived from page data). The README also says where it doesn't win, and the data agree: for detect-only, stringr's short-circuiting loop is faster when common patterns match almost every document (0.0116 vs 0.0776 ms), and polars' native string functions, kept inside polars, come close (up to 1.4x slower, and marginally faster in one case).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the bench::mark scripts, raw result CSVs and an environment file (Apple M5, R 4.6.2, package versions, date) are in the repository; the Chinese test corpora are also committed.",
+  "claimed_speedup": "Median ms, Apple M5, R 4.6.2. Count, 500 English docs × 2,000 dictionary patterns: ahocorasick 13.40, polars native 14.80, stringr 2522.01, base 3125.35. Count, 500 English docs × 32 common patterns: 4.407 vs stringr 44.67 vs base 64.49. Count, 3 long English texts: 7.968 vs stringr 77.86 vs base 4194.92. Detect only, long English texts: ahocorasick 0.0775 vs stringr 0.0116",
+  "workload": "Detect, count and extract occurrences of 32-2,000 patterns across English, Chinese and mixed documents (20,000 short, 500 medium, or 3-4 novel-length texts), each method returning an R object; bench::mark with min_time 1 s.",
+  "metric": "median wall time (bench::mark)",
+  "hardware": "Apple M5",
+  "os": "macOS (aarch64-apple-darwin23)",
+  "toolchain": "R 4.6.2; ahocorasick 0.3.0, stringr 1.6.0, polars 2.1.0, AhoCorasickTrie 0.1.4, bench 1.1.4",
+  "benchmark_date": "2026-11-27",
+  "benchmark_url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+  "repo_url": "https://github.com/Yousa-Mirage/r-ahocorasick",
+  "docs_url": "https://yousa-mirage.github.io/r-ahocorasick/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CRAN package; binaries from CRAN, P3M and r-universe",
+  "install": "install.packages(\"ahocorasick\")",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "BurntSushi's aho-corasick for R: 10-188x faster than stringr loops at counting matches of 32-2,000 patterns, though a stringr loop wins at detect-only.",
+  "how_it_is_fast": "All patterns are compiled once into one Aho-Corasick automaton in Rust and each document is scanned a single time, with UTF-8 handled natively. Base R and stringr have no multi-pattern search, so code loops over patterns and rescans every document once per pattern, which grows with the dictionary size.",
+  "use_it_when": [
+    "Counting or extracting hundreds or thousands of fixed keywords across a corpus in R",
+    "Chinese or mixed-script text, which AhoCorasickTrie (ASCII only) can't handle"
+  ],
+  "skip_it_when": [
+    "You only need to know whether any common pattern appears, where a short-circuiting stringr or base loop was faster",
+    "Your data already lives in polars, whose native string functions came within 1.4x of it"
+  ],
+  "caveats": [
+    "First-party, one Apple M5 machine",
+    "Detect-only results favour simple loops when matches are common"
+  ],
+  "tradeoffs": [
+    "Fixed strings only, not regular expressions",
+    "A compiled package (binaries on CRAN and r-universe; a Rust toolchain to build from source)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/README.md",
+      "quote": "For counting and extracting matches from R character vectors,\n`ahocorasick` was the fastest method in every case, and many times\nfaster than base R or stringr loops over the patterns. For only\ndetecting whether documents match, a simple loop can be faster when\ncommon patterns match nearly every document."
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/environment.csv",
+      "quote": "\"date\",\"2026-11-27\"\n\"r_version\",\"R version 4.6.2 (2026-10-29)\""
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/environment.csv",
+      "quote": "\"cpu\",\"Apple M5\""
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/environment.csv",
+      "quote": "\"package_stringr\",\"1.6.0\""
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/cases.csv",
+      "quote": "\"en_medium_dict\",\"en_medium\",\"en_dict_2000\",500,5000,2.38418579101562,2000"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_dict\",\"ahocorasick\",\"count\",13.4042529971339"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_dict\",\"polars_native\",\"count\",14.8024760128465"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_dict\",\"base\",\"count\",3125.35521600512"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_dict\",\"stringr\",\"count\",2522.01180298289"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_common\",\"ahocorasick\",\"count\",4.40762301150244"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_common\",\"base\",\"count\",64.4934919982916"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_medium_common\",\"stringr\",\"count\",44.6792580041802"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_long_common\",\"ahocorasick\",\"count\",7.96859599358868"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_long_common\",\"base\",\"count\",4194.92365101178"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_long_common\",\"stringr\",\"count\",77.8692910098471"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_long_common\",\"ahocorasick\",\"detect\",0.077572010923177"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/r-ahocorasick/blob/b4fe2aba1f9c461e789361768afa233f7086331c/bench/results/comparison.csv",
+      "quote": "\"en_long_common\",\"stringr\",\"detect\",0.011603013263084"
+    }
+  ],
+  "checked": "2026-12-09"
+}

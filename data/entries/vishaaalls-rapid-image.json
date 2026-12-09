@@ -1,0 +1,110 @@
+{
+  "id": "https://github.com/vishaaalls/rapid_image",
+  "name": "rapid_image (drop-in native speedups for Dart's package:image)",
+  "domain": "tooling",
+  "category": "dart-packages",
+  "baseline": "package:image 4.12.0, the pure-Dart image library",
+  "verdict": "confirm",
+  "verdict_reason": "On a 12-megapixel photo on an Apple M4 the drop-ins are 2.5x (PNG decode) to 68x (colour adjustment) faster with matching pixels where the README says identical, and a decode-resize-adjust-encode upload flow drops from 476 to 61 ms; on an iPhone 16 Pro the flow goes from 684 to 83 ms. Part of the gain is parallelism: on a 4-core Linux machine PNG encoding is 2.4x faster on one core and 6.6x with all four.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark scripts and raw outputs are in the repository and the devices are named, but the Dart SDK version is not stated.",
+  "claimed_speedup": "Apple M4 (10 cores), 4000x3000 photo, package:image vs rapid_image: decodeJpg 264 vs 49 ms (5.4x), decodePng 241 vs 96 ms (2.5x), encodePng level 6 781 vs 59 ms (13.1x), copyRotate 15 degrees 1889 vs 28 ms (67.2x), adjustColor contrast + saturation 1768 vs 26 ms (67.7x), contrast only 30 vs 7 ms (4.5x), upload flow 476 vs 61 ms (7.9x). iPhone 16 Pro upload flow 684 vs 83 ms (8.3x). Linux x64, 4 cores, PNG level 6: 955 ms vs 404 ms on 1 core (2.4x) and 144 ms parallel (6.6x)",
+  "workload": "Decode, encode, resize, rotate, blur and colour-adjust a 4000x3000 RGB photo, plus an upload flow (decode JPEG, resize to 1080 wide, adjust, encode JPEG q85).",
+  "metric": "time",
+  "hardware": "Apple M4 (10 cores); iPhone 16 Pro (6 cores); a 4-core Linux x64 machine",
+  "os": "macOS; iOS 27.0.1; Linux",
+  "toolchain": "package:image 4.12.0, rapid_image 0.3.0 (zune-jpeg 0.5); Flutter release build on the phone; Dart SDK version not stated",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+  "repo_url": "https://github.com/vishaaalls/rapid_image",
+  "docs_url": "https://pub.dev/packages/rapid_image",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Dart FFI through native assets; WebAssembly on the web)",
+  "platforms": "Dart and Flutter on macOS, iOS, Linux and other native targets; web via WebAssembly",
+  "install": "dart pub add rapid_image, then import package:rapid_image/rapid_image.dart instead of package:image/image.dart",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-15",
+  "one_liner": "Swap one import and package:image's codecs, resizing, rotation, blur and colour adjustment run in Rust; 2.5-68x faster on a 12 MP photo.",
+  "how_it_is_fast": "package:image does every pixel operation in single-threaded Dart. rapid_image ports the same algorithms (same floating-point steps, so identical pixels) to Rust, runs them across all cores, and uses native codecs for PNG and JPEG; RapidPipeline keeps pixels in native memory between steps to avoid the copy each drop-in pays.",
+  "use_it_when": [
+    "Flutter or Dart server code that resizes, compresses or adjusts photos with package:image",
+    "Upload flows on phones, where the decode-resize-encode path drops from hundreds of ms to under 100"
+  ],
+  "skip_it_when": [
+    "Palette, 16-bit, float or animated images, which fall back to package:image",
+    "You need bit-identical JPEG decoding to package:image (4:2:0 chroma is interpolated)"
+  ],
+  "caveats": [
+    "Gains include multi-core parallelism; single-core PNG encoding is about 2.4-2.6x",
+    "First-party; Dart SDK version not stated"
+  ],
+  "tradeoffs": [
+    "Native code per platform (and a WebAssembly module on the web)",
+    "encodeJpg uses a different encoder, so output bytes differ"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "[`package:image`](https://pub.dev/packages/image), faster. Swap one import"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "run in Rust, in parallel on every core, with the same results."
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "Apple M4 (10 cores), 4000x3000 RGB photo, image 4.12.0"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| `decodeJpg` | 264 ms | 49 ms | 5.4x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| `decodePng` | 241 ms | 96 ms | 2.5x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| `encodePng` level 6 | 781 ms | 59 ms | 13.1x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| `copyRotate` 15 degrees, linear | 1889 ms | 28 ms | 67.2x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| `adjustColor` contrast + saturation | 1768 ms | 26 ms | 67.7x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| `adjustColor` contrast only | 30 ms | 7 ms | 4.5x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| Upload flow, `RapidPipeline` | 476 ms | 61 ms | 7.9x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "iPhone 16 Pro (iOS 27.0.1, 6 cores), Flutter release build of the"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "| Upload flow, drop-ins (405 KB vs 398 KB) | 684 ms | 83 ms | 8.3x |"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/README.md",
+      "quote": "PNG encoding on Linux x64, 4 cores, level 6: 6.6x faster on a 4000x3000"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/bench/RESULTS-linux-x64-4core.txt",
+      "quote": "level image ms (KB) rapid 1 core ms (KB) rapid parallel ms (KB) speedup"
+    },
+    {
+      "url": "https://github.com/vishaaalls/rapid_image/blob/135e622b7c70ad54986b8abbaeb567d04efdb962/bench/RESULTS-linux-x64-4core.txt",
+      "quote": "6 955 ( 13632) 404 ( 13859) 144 ( 13744) 2.4x / 6.6x"
+    }
+  ],
+  "checked": "2026-12-09"
+}

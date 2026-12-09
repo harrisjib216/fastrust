@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/radiosilence/watchwoman",
+  "name": "watchwoman (file watcher daemon, against Watchman)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Facebook/Meta Watchman 2026.03.30.00, the file-watching daemon used by Jest, Metro, Sapling, Buck2 and git fsmonitor",
+  "verdict": "downgrade",
+  "verdict_reason": "The 27x query win (3.7 ms vs 100.0 ms) comes, by the README's own account, from skipping Watchman's cookie synchronisation, and the parity notes say sync_timeout and settle options are accepted but ignored; a Watchman query waits so that changes made just before it are included, so the two are not doing the same work. Cold scans were 2.5x-4.2x faster and memory 1.8x-2.8x smaller, but these are rounded hand measurements on one Mac and the benchmark script is not published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, macOS arm64 only, approximate figures, and the README says the script will be added 'once I split it out of the battle-test hack'.",
+  "claimed_speedup": "macOS arm64 vs watchman 2026.03.30.00: cold scan (vite/next/rn) ~26 ms vs ~112 ms (4.2×); query, 10-iteration median, 3.7 ms vs 100.0 ms (27×); 10k-file stress dir scan 48 ms vs 120 ms (2.5×); RSS with 3 roots 9.6 MB vs 26.5 MB, after the stress 16 MB vs 29 MB",
+  "workload": "Watching freshly scaffolded create-vite, create-next-app and create-expo-app projects (node_modules excluded) and a 10,000-file stress directory; queries over the watched roots",
+  "metric": "wall time (median of 10 queries), resident memory",
+  "hardware": "Unnamed Mac (Apple silicon)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/radiosilence/watchwoman/blob/d47a97b3bda8b70192a55ecdf0d044ef4618a2a3/README.md",
+  "repo_url": "https://github.com/radiosilence/watchwoman",
+  "docs_url": "https://docs.rs/watchwoman",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (amd64, arm64; glibc and musl) and macOS on Apple silicon",
+  "install": "cargo install watchwoman",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Wire-compatible Watchman replacement with bounded memory; its 27x query speedup comes from not doing Watchman's cookie sync, and scans are 2.5-4.2x faster.",
+  "how_it_is_fast": "It keeps one in-memory map of live files per root instead of Watchman's append-only history, uses one recursive OS watch per root (FSEvents, or a single registration on Linux) and batches events every 5 ms. Queries answer from that map immediately rather than writing a cookie file and waiting to see it come back through the event stream, which is where Watchman's ~100 ms goes.",
+  "use_it_when": [
+    "Watchman's memory growth or log noise is a problem on long-running developer machines",
+    "Jujutsu (jj) repositories, where it indexes events without a full crawl"
+  ],
+  "skip_it_when": [
+    "Tools rely on Watchman's synchronised queries to see changes made just before the query, such as source-control status checks right after a write",
+    "You need Watchman features its parity list still marks as unimplemented"
+  ],
+  "caveats": [
+    "Query results can miss changes newer than the last 5 ms event batch; Watchman's cookie sync exists to prevent that",
+    "Figures are approximate and from one Mac; no published script",
+    "Linux numbers are not given"
+  ],
+  "tradeoffs": [
+    "No on-disk state, so every daemon start re-crawls (trigger persistence is opt-in)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/radiosilence/watchwoman/blob/d47a97b3bda8b70192a55ecdf0d044ef4618a2a3/README.md",
+      "quote": "Measured against real watchman `2026.03.30.00` on macOS arm64, both\ndaemons on isolated unix sockets, same `.watchmanconfig` on each root\nso `node_modules` is excluded identically."
+    },
+    {
+      "url": "https://github.com/radiosilence/watchwoman/blob/d47a97b3bda8b70192a55ecdf0d044ef4618a2a3/README.md",
+      "quote": "Full matrix and script\nin [`bench/`](./bench/) once I split it out of the battle-test hack."
+    },
+    {
+      "url": "https://github.com/radiosilence/watchwoman/blob/d47a97b3bda8b70192a55ecdf0d044ef4618a2a3/README.md",
+      "quote": "| cold scan (vite/next/rn)   |    ~26 ms  |    ~112 ms   | **4.2× faster**  |\n| query, 10-iter median      |    3.7 ms  |    100.0 ms  | **27× faster**   |\n| scan 10 k-file stress dir  |     48 ms  |     120 ms   | **2.5× faster**  |\n| RSS (3 roots watched)      |   9.6 MB   |    26.5 MB   | **2.8× smaller** |\n| RSS (after 10 k stress)    |   16 MB    |    29 MB     | **1.8× smaller** |"
+    },
+    {
+      "url": "https://github.com/radiosilence/watchwoman/blob/d47a97b3bda8b70192a55ecdf0d044ef4618a2a3/README.md",
+      "quote": "query time is dominated by a fixed ~100 ms\ncookie-based synchronisation overhead. Watchwoman batches events at\n5 ms instead and has no cookie round-trip, hence the 27× query win."
+    },
+    {
+      "url": "https://github.com/radiosilence/watchwoman/blob/d47a97b3bda8b70192a55ecdf0d044ef4618a2a3/docs/PARITY.md",
+      "quote": "`sync_timeout`, `lock_timeout`, `settle_period`, `settle_timeout` — accepted, but we always settle immediately."
+    }
+  ],
+  "checked": "2026-12-09"
+}

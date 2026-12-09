@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/jeffhuen/encoding_rs",
+  "name": "encoding_rs for Elixir (WHATWG text encoding NIF)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "codepagex 0.1.13 (pure Elixir) and the iconv 1.0.14 Hex package (an Erlang NIF over libiconv)",
+  "verdict": "downgrade",
+  "verdict_reason": "The published tables support large gains at 10 KB (7x encode, 13-14x decode for ISO-8859-1; 14-15x for Shift_JIS against iconv) but not the README's '3x to 15x faster than pure Elixir and C iconv' as a floor: against codepagex the same tables show 1.2x encode and 1.4x decode at 100 bytes and 2.7x encode at 1 MB. The figures were measured on version 0.2.0; the 0.5 release notes' '5.5x to 44x faster CJK encoding' compares the library with its own earlier version, not with another package.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Benchee script is in the repository and library versions are listed, but the machine is given only as Apple Silicon M1 with no Elixir or OTP version, and the numbers are from an older release.",
+  "claimed_speedup": "README: '3x to 15x faster than pure Elixir and C iconv bindings'. Apple M1, encoding_rs 0.2.0 vs codepagex vs iconv, ISO-8859-1: encode 100 B 426 ns vs 531 ns vs 2.2 μs ('1.2x / 5.2x faster'), encode 1 MB 5.6 ms vs 15 ms vs 15.6 ms ('2.7x faster'), decode 100 B 347 ns vs 487 ns (1.4x) vs 2.0 us (5.6x), decode 10 KB 9.2 μs vs 118 μs vs 130 μs ('13-14x faster'), decode 1 MB 3.0 ms vs 12.6 ms vs 13.1 ms; Shift_JIS decode 10 KB 13 us vs iconv 196 us (15x)",
+  "workload": "Benchee encode and decode of ISO-8859-1 text (60% ASCII, 40% Latin-1 supplement) and Shift_JIS text (ASCII, Hiragana, Katakana) at 100 B, 10 KB and 1 MB.",
+  "metric": "time",
+  "hardware": "Apple M1",
+  "os": "macOS",
+  "toolchain": "encoding_rs (Elixir) 0.2.0, codepagex 0.1.13, iconv 1.0.14",
+  "benchmark_date": "2026-01-22",
+  "benchmark_url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/guides/comparison.md",
+  "repo_url": "https://github.com/jeffhuen/encoding_rs",
+  "docs_url": "https://hexdocs.pm/encoding_rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust NIF (Rustler) with an Elixir API",
+  "platforms": "Erlang/OTP 24-29 via precompiled NIFs for 10 targets",
+  "install": "{:encoding_rs, \"~> 0.5\"} in mix.exs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Mozilla's encoding_rs as an Elixir NIF; 7-15x codepagex and iconv on 10 KB inputs, but only 1.2-2.7x codepagex at 100 B and 1 MB, below its '3x to 15x' claim.",
+  "how_it_is_fast": "Conversion runs in Mozilla's encoding_rs (Firefox's encoding library), which converts ASCII runs in bulk with SIMD and uses lookup tables for legacy encodings, on dirty schedulers for large inputs. codepagex maps characters one at a time in Elixir, and the iconv package goes through libiconv's general-purpose converter.",
+  "use_it_when": [
+    "Decoding legacy-encoded web content, email or CSV in Elixir, especially CJK encodings and kilobyte-to-megabyte inputs",
+    "You need WHATWG-compliant labels, streaming decode or encoding detection"
+  ],
+  "skip_it_when": [
+    "Small strings of a few hundred bytes, where pure-Elixir codepagex is within 1.2-1.4x and needs no NIF"
+  ],
+  "caveats": [
+    "Measured on 0.2.0; current release is 0.5.0",
+    "The '3x to 15x' range omits the 1.2-2.7x results against codepagex in the same tables",
+    "No Elixir or OTP version given; the 0.5 CJK numbers compare against the library's own earlier build"
+  ],
+  "tradeoffs": [
+    "A NIF dependency (precompiled for 10 targets) instead of pure Elixir",
+    "UTF-16 output is not supported (decode-only in the WHATWG standard)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/README.md",
+      "quote": "3x to 15x faster than pure Elixir and C iconv bindings"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/README.md",
+      "quote": "Comparison against `codepagex` (pure Elixir) and `iconv` (Erlang NIF wrapping libiconv) on Apple Silicon M1:"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/README.md",
+      "quote": "| ISO-8859-1 | 100 B | 347 ns | 487 ns (1.4x) | 2.0 us (5.6x) |"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/README.md",
+      "quote": "| Shift_JIS | 10 KB | 13 us | N/A | 196 us (15x) |"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/README.md",
+      "quote": "| ISO-8859-1 | 1 MB | 3.0 ms | 12.6 ms (4x) | 13.1 ms (4x) |"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/guides/comparison.md",
+      "quote": "**Library versions tested:** encoding_rs 0.2.0, codepagex 0.1.13, iconv 1.0.14"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/guides/comparison.md",
+      "quote": "| Encode | 100 B | 426 ns | 531 ns | 2.2 μs | 1.2x / 5.2x faster |"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/guides/comparison.md",
+      "quote": "| Encode | 1 MB | 5.6 ms | 15 ms | 15.6 ms | 2.7x faster |"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/guides/comparison.md",
+      "quote": "| Decode | 10 KB | 9.2 μs | 118 μs | 130 μs | 13-14x faster |"
+    },
+    {
+      "url": "https://github.com/jeffhuen/encoding_rs/blob/4554ef3051421bc026db42c41e4c803201b70293/README.md",
+      "quote": "Version 0.5 also enables `encoding_rs`'s `fast-legacy-encode` tables for 5.5x to 44x faster CJK encoding"
+    }
+  ],
+  "checked": "2026-12-09"
+}

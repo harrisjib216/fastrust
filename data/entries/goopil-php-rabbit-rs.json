@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/goopil/php-rabbit-rs",
+  "name": "rabbit-rs (RabbitMQ extension and Laravel queue driver)",
+  "domain": "tooling",
+  "category": "php-extensions",
+  "baseline": "php-amqplib 3.7.4 (the usual Composer AMQP client, and Laravel's RabbitMQ driver base) and ext-amqp 2.2.0 (PECL, on librabbitmq)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 12,963 vs 2,255 ops/s is a workload where php-amqplib polls with basic_get while rabbit-rs gets pushed deliveries; the project's own three-way benchmark says so and finds that with every driver on push consume rabbit-rs is 1.36x php-amqplib and behind ext-amqp (26,135 vs 44,233 msg/s), and that confirmed publish is its weakest case (15,562 vs 38,550 and 54,208). The large gain is real for Laravel's default worker shape, not for consuming in general.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but with a one-command public harness, interleaved cycles, archived raw JSON, pinned broker image and driver versions, and the machine stated; it publishes its negative results.",
+  "claimed_speedup": "Messages/s, median of 5 interleaved cycles, rabbit-rs / php-amqplib / ext-amqp: confirmed publish 15,562 / 38,550 / 54,208; push consume with manual ACK, prefetch 128: 26,135 / 19,165 / 44,233 (rabbit-rs 1.36× amqplib); Laravel-worker shape, where the PHP drivers poll with basic_get: 16,518 / 1,520 / 1,677. README: 12 963 vs 2 255 ops/s against php-amqplib on that worker shape",
+  "workload": "1024-byte persistent messages on a durable classic queue of a 3-node RabbitMQ 4.2.9 cluster in Docker: 50k confirmed publishes in batches of 256, 50k push-consumed with manual ACKs, and a 10k-message Laravel queue worker drain; 1 warmup cycle excluded.",
+  "metric": "throughput (messages per second)",
+  "hardware": "Apple M2 Max (Mac14,6), 12 cores, 32 GB; broker cluster in Docker under colima",
+  "os": "macOS 26.6.2",
+  "toolchain": "PHP 8.5.6 (rabbit-rs, php-amqplib) and 8.4.21 (ext-amqp); rabbit-rs 0.3.12 release cdylib; RabbitMQ 4.2.9",
+  "benchmark_date": "2026-10-25",
+  "benchmark_url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+  "repo_url": "https://github.com/Goopil/php-rabbit-rs",
+  "docs_url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PHP extension through ext-php-rs; AMQP via lapin)",
+  "platforms": "PHP 8.2-8.5 on Linux x86_64/ARM64 (NTS and ZTS) and macOS ARM64 (NTS); CLI, FPM and Octane",
+  "install": "pie install goopil/rabbit-rs-native; composer require goopil/rabbit-rs-laravel for the Laravel queue driver",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "A Rust RabbitMQ client for PHP whose ~8-11x win over php-amqplib comes from push versus basic_get polling in Laravel workers; on like-for-like consume it is 1.36x amqplib and slower than ext-amqp.",
+  "how_it_is_fast": "The extension keeps a pushed subscription with a prefetch window open in a native runtime and hands messages to PHP as they arrive, while Laravel's stock AMQP worker shape fetches one message per basic_get round trip. Where both sides push, the difference shrinks to the per-message overhead of decoding frames in Rust rather than PHP.",
+  "use_it_when": [
+    "Laravel queue workers on RabbitMQ that currently drain with basic_get",
+    "You want publisher confirms, recovery and at-least-once delivery handled in one native client"
+  ],
+  "skip_it_when": [
+    "Publish-heavy workloads with confirms, where php-amqplib and ext-amqp were 2.5-3.5x faster",
+    "You already use ext-amqp with push consumption, which led the raw consume test"
+  ],
+  "caveats": [
+    "The README headline compares push with polling, as the project's own benchmark page explains",
+    "Measured on a laptop with the broker cluster in Docker; ext-amqp ran on PHP 8.4, the others on 8.5"
+  ],
+  "tradeoffs": [
+    "A native extension (PIE or Homebrew) instead of a Composer-only library",
+    "Bounded in-memory replay buffer; no crash durability for unconfirmed publishes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/README.md",
+      "quote": "rabbit-rs reaches **12 963 ops/s against 2 255 ops/s** for php-amqplib on the same session"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/README.md",
+      "quote": "php-amqplib pulls one `basic_get` per message, rabbit-rs runs a pushed subscription with prefetch 64 and manual acks"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "## Summary (median of 5 interleaved cycles, 2026-10-25, msg/s)"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "| Publish, confirmed (50k × 1024 B, batches of 256) | 15,562 | 38,550 | **54,208** |"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "| Consume, push, manual ACK, prefetch 128 (50k × 1024 B) | 26,135 | 19,165 | **44,233** |"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "| Consume, Laravel-worker shape (10k × 1024 B, prefetch 64) | **16,518** | 1,520 | 1,677 |"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "rabbit-rs is 1.36× amqplib — and ext-amqp leads the cell."
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "It measures polling vs push, not raw consume speed."
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "**Confirmed publish is rabbit-rs' weakest cell** (15.6k vs 38.6k / 54.2k on"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "| PHP | 8.5.6 (rabbit-rs + amqplib), 8.4.21 (ext-amqp — pecl amqp ships for 8.4 locally) |"
+    },
+    {
+      "url": "https://github.com/Goopil/php-rabbit-rs/blob/dc72b2c3378747e75849b829323129b53cd6e1ec/BENCHMARK.md",
+      "quote": "| Hardware | Apple M2 Max (Mac14,6), 12 cores, 32 GB, macOS 26.6.2, Docker 29.2.1 in colima (Virtualization.framework, virtiofs) |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -51,6 +51,14 @@
 |---|---|:-:|---|
 | [**Symbolica (computer algebra system)**](computer-algebra/symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | C | ✅ Holds up |
 
+## [Software floating point](soft-float/README.md)
+
+**The default:** Berkeley SoftFloat 3e (C).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**softfpu (software IEEE and x87 80-bit floating point, against Berkeley SoftFloat 3e)**](soft-float/robertothais-softfpu.md) | Safe-Rust, no_std soft-float library for 32-, 64- and 80-bit arithmetic and x87 transcendentals that beat Berkeley SoftFloat 3e in 39 of 40 native comparisons, mostly by 1.2x-2x. | C | ✅ Holds up |
+
 ## [SIMD](simd/README.md)
 
 **The default:** Scalar loops left to LLVM's auto-vectorizer.
@@ -104,6 +112,7 @@
 | [**riptoken (tiktoken-compatible BPE encoder)**](ml-inference/daechoi-riptoken.md) | tiktoken port with a precompiled DFA pre-tokenizer; its own runs show 2.4-6.5x tiktoken on one thread and up to 7x in batches. | C | ✅ Holds up |
 | [**speakrs (pyannote-style speaker diarization in Rust)**](ml-inference/avencera-speakrs.md) | A Rust port of pyannote's community-1 diarization pipeline that matches its DER on VoxConverse while running about 60x faster on an RTX 4090 and about 22x faster on an M4 Pro. | C | ✅ Holds up |
 | [**mistral.rs (LLM inference engine)**](ml-inference/ericlbuehler-mistral-rs.md) | Rust LLM inference engine; beats llama.cpp on Arm CPUs and long-context decode, but trails it on x86 prefill and short-context Q8_0 decode. | A | 🟡 Holds up in part |
+| [**sam3rs (native Rust/CUDA runtime for Meta SAM 3, against official PyTorch)**](ml-inference/avencera-sam3rs.md) | Native Rust/CUDA and Metal runtime for Meta SAM 3 with no PyTorch: 24-93x faster clicks than the official Python API (mostly mask copying), 1.28x faster image encoding. | A | 🟡 Holds up in part |
 | [**tinymind-rs (port of the tinymind C++ embedded neural-network library)**](ml-inference/danmcleran-tinymind-rs.md) | A no_std Rust port of the tinymind C++ embedded neural-network library that matches its outputs bit for bit and beats its portable build on most models, but not its Cortex-M4 DSP build. | A | 🟡 Holds up in part |
 | [**fastokens (Crusoe and NVIDIA Dynamo's BPE tokenizer)**](ml-inference/crusoecloud-fastokens.md) | BPE tokenizer for LLM serving; independently about 6x HF tokenizers 0.23 per call, not the 9-10x it claims, and it parallelizes one prompt across cores. | B | 🟡 Holds up in part |
 | [**gigatoken (bulk tokenizer for training data)**](ml-inference/marcelroed-gigatoken.md) | Bulk tokenizer for LLM training corpora; independently 15.6x HF tokenizers 0.23 per thread and 23x across 8 instances, not the ~1000x it claims. | B | 🟡 Holds up in part |
@@ -120,6 +129,7 @@
 | [**ModelExpress (model-weight and kernel-cache transfer for vLLM and SGLang)**](ml-inference/ai-dynamo-modelexpress.md) | Copies model weights GPU-to-GPU from a running replica; 48x vs a cold Hugging Face download but 6.4x vs local storage, and only 1.1x on time-to-ready unless kernel caches are also moved. | C | 🟡 Holds up in part |
 | [**PegaInfer (Rust and CUDA LLM serving engine)**](ml-inference/pegainfer-project-pegainfer.md) | A Rust and CUDA LLM server with no Python runtime that starts in 3 s instead of vLLM's 70 s and uses a fifth of its host memory, and serves Qwen3-4B with lower latency than vLLM 0.24 under heavy load. | C | 🟡 Holds up in part |
 | [**safetensors (tensor file format and loader)**](ml-inference/huggingface-safetensors.md) | Pickle-free tensor format with a Rust loader that memory-maps weights; loaded GPT-2 76.6x faster than torch.load on CPU and 2.1x on GPU in 2022. | C | 🟡 Holds up in part |
+| [**sinter (Rust + Metal 4 LLM inference server for Apple Silicon, against mlx-lm)**](ml-inference/srbryers-sinter.md) | Metal 4 megakernel LLM server for Apple Silicon whose base decode beat mlx-lm by 2.2x-5.5x depending on which of its README's mlx-lm figures you take; the 7x-16x headlines add speculative decoding. | C | 🟡 Holds up in part |
 | [**splintr (BPE, SentencePiece, Unigram and WordPiece tokenizer)**](ml-inference/ml-rust-splintr.md) | Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on heavily repeated text that its chunk cache absorbs; no independent check. | C | 🟡 Holds up in part |
 | [**Tenya (compiled distilled Unigram tokenizer)**](ml-inference/spellsaif-tenya.md) | An experimental tokenizer that swaps SentencePiece Unigram's Viterbi search for a greedy trie match: about 9x faster on a tiny sample, but it agrees with SentencePiece on under half the tokens. | C | 🟡 Holds up in part |
 | [**tiktoken (goliajp's pure-Rust BPE tokenizer crate)**](ml-inference/goliajp-rust-tiktoken.md) | Pure-Rust tiktoken-compatible encoder claiming 22-76x tiktoken-rs on repeated text; versus HF tokenizers 0.23 it claims at least 3.8x. | C | 🟡 Holds up in part |
@@ -273,6 +283,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**midly (MIDI file parser)**](audio/kovaxis-midly.md) | Zero-copy MIDI file parser that read medium and large files 3x to 4x faster than nom-midi and augmented-midi, and the only one of four that parsed every test file. | C | ✅ Holds up |
+| [**rusty_flac (pure-Rust FLAC encoder and decoder)**](audio/remade-with-rust-rusty-flac.md) | Dependency-free Rust FLAC codec: 17% less CPU than FFmpeg to encode at level 8 and 23% less to decode, with smaller files; mixed against libFLAC. | C | ✅ Holds up |
 | [**rusty_mp3 (pure-Rust MP3 decoder and encoder)**](audio/remade-with-rust-remade-ffmpeg-rs-rusty-mp3.md) | Pure-Rust MP3 decoder and encoder, bit-exact with FFmpeg's decoder; about 2x FFmpeg's decode speed and 2x LAME's encode speed on one core. | C | ✅ Holds up |
 | [**flacenc (pure-Rust FLAC encoder)**](audio/yotarok-flacenc-rs.md) | Hackable pure-Rust FLAC encoder; it beats flac 1.4.3's speed only with threads or nightly SIMD, at compression between flac -5 and -8. | A | 🟡 Holds up in part |
 | [**opus-pure (pure-Rust Opus codec)**](audio/stephenberry-opus-pure.md) | A pure-Rust Opus encoder and decoder that encodes 1.09-1.76x faster than libopus 1.6.1 but decodes at 0.84-1.02x of its speed, in its own published comparison. | A | 🟡 Holds up in part |
@@ -361,7 +372,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**happy-eval (variant-call benchmarking, against hap.py with vcfeval)**](bioinformatics/thomasvangurp-happy-eval-rs.md) | Single-binary replacement for hap.py with vcfeval-style haplotype matching: chr21 benchmarks in 1-3 s instead of 24-142 s, with matching TP/FN counts. | A | ✅ Holds up |
 | [**rust-lapper 2 (interval overlap queries)**](bioinformatics/sstadick-rust-lapper.md) | A sorted-array interval index whose 2.0 rewrite answers genomic overlap queries 1.4-1.6x faster than COITrees and removes the 1.x worst case on long intervals. | A | ✅ Holds up |
+| [**VarDictRust (variant caller, against VarDictJava)**](bioinformatics/palakpsheth-vardictrust.md) | Rust port of VarDictJava with byte-identical calls by default: 5.6-30x faster than the Java/R/Perl pipeline on WGS/WES slices, 1.5-2.3x faster than the C++ port on most. | A | ✅ Holds up |
 | [**block-aligner (adaptive SIMD sequence alignment)**](bioinformatics/daniel-liu-c0deb0t-block-aligner.md) | Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores. | C | ✅ Holds up |
 | [**coitrees (cache-oblivious interval trees)**](bioinformatics/dcjones-coitrees.md) | Static interval tree in van Emde Boas layout for genomic overlap queries; 22x-56x faster than bedtools and 2x-6x faster than cgranges on its author's BED benchmark. | C | ✅ Holds up |
 | [**gb-io.py (GenBank parsing, Python package)**](bioinformatics/althonos-gb-io-py.md) | Python bindings to the Rust gb-io GenBank parser; 8.55x faster than Bio.SeqIO.parse and 3.5x faster than Biopython's fastest scanner at extracting CDS features. | C | ✅ Holds up |

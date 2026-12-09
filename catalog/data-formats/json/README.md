@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**flexon (SIMD JSON parser)**](cyruspyre-flexon.md) | Young SIMD JSON parser with serde support; an independent benchmark has it deserializing 1.5x-1.9x faster than serde_json. | A | ✅ Holds up |
+| [**metal-json (JSON parsing on the Apple GPU, against simdjson)**](brooooooklyn-metal-json.md) | Parses JSON on the Apple silicon GPU to a simdjson-style tape: 2.1-2.7x simdjson's single-core speed on 100-512 MiB documents, slower below about 4 MiB. | A | ✅ Holds up |
 | [**serde_json_borrow (borrowed JSON Value)**](pseitz-serde-json-borrow.md) | A serde_json::Value replacement that borrows strings from the input and stores objects as vectors, parsing NDJSON 1.16x-2.48x faster than serde_json::Value. | A | ✅ Holds up |
 | [**simd-json (SIMD JSON parser with a serde-style API)**](simd-lite-simd-json.md) | Rust port of simdjson with serde support; in an independent benchmark it deserializes 1.2x-1.5x and serializes about 1.6x faster than serde_json. | A | ✅ Holds up |
 | [**bote (Rust-backed streaming JSON reader for Node.js)**](jankdc-bote.md) | A Node.js library with a Rust core that reads selected paths out of very large JSON files without loading them, about 1.9x faster than JSON.parse with a fifteenth of the memory on a 181 MB file. | C | ✅ Holds up |
@@ -27,3 +28,4 @@
 | [**json-rust (json crate, DOM parser)**](maciejhirsz-json-rust.md) | Untyped JSON DOM crate that beat serde_json's Value in a 2021 run but not serde_json struct parsing; unmaintained since 2020. | A | ❌ Doesn't hold up |
 | [**json-five (JSON5 parser)**](spyoungtech-json-five-rs.md) | Round-tripping JSON5 parser that was 3x to 20x faster than json5 0.4.1, but the rewritten json5 1.x now parses about 2.1x faster than it. | C | ❌ Doesn't hold up |
 | [**json_fast**](aidenaistar-json-fast.md) | Crate advertised as 35% faster than serde_json that is a lookup table of twelve literal strings with a serde_json fallback. | C | ❌ Doesn't hold up |
+| [**polyglot-stream-heal (streaming JSON, Mermaid and HTML repair for LLM output)**](davidhcar-polyglot-stream-heal.md) | Incremental repair of half-streamed JSON, Mermaid and HTML from LLMs; its 61x and 264x speed claims over json-repair compare different units of work. | D | ❌ Doesn't hold up |

@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**seite (static site generator)**](seite-sh-seite.md) | Rust static site generator that built 100-10,000 pages 1.8x-2.1x faster than Hugo and tied or edged Zola in its own November 2026 macOS run. | A | ✅ Holds up |
+| [**Brrrty (Eleventy-compatible static site generator, against 11ty)**](brrrty-brrrty.md) | Rust reimplementation of Eleventy that builds existing 11ty sites byte-for-byte identically about 2.6x-3.5x faster, including on CI runners. | C | ✅ Holds up |
 | [**Docusaurus Faster (Rspack, SWC and Lightning CSS build for Docusaurus)**](facebook-docusaurus-faster.md) | Opt-in Docusaurus build on Rspack, SWC and Lightning CSS; 3x-4x faster cold builds on the Docusaurus team's own sites, about 2x in one independent CI report. | C | ✅ Holds up |
 | [**merman (Mermaid diagram renderer)**](latias94-merman.md) | Headless Rust implementation of Mermaid parsing, layout and rendering; 33-46x faster than mermaid-cli per SVG export, 1.35-6.58x faster than mermaid.js in-process. | C | ✅ Holds up |
 | [**mermaid-rs-renderer (mmdr, Mermaid to SVG without a browser)**](1jehuang-mermaid-rs-renderer.md) | Mermaid-to-SVG renderer in Rust; 48x to 973x faster than mermaid-cli per diagram, almost all of it by not launching Chromium. | A | 🟡 Holds up in part |

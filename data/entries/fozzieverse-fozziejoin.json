@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/fozzieverse/fozziejoin",
+  "name": "fozziejoin (fuzzy joins for R data frames)",
+  "domain": "tooling",
+  "category": "r-extensions",
+  "baseline": "fuzzyjoin, the standard CRAN package for inexact data-frame joins (stringdist_join, difference_join, distance_join, interval_join)",
+  "verdict": "confirm",
+  "verdict_reason": "The raw microbenchmark CSVs support 'significant, especially for string distance joins': taking the median of 10 runs, fozziejoin's string joins of misspellings against a 20,000-word dictionary are 4.2-7.0x faster than fuzzyjoin for Damerau-Levenshtein and LCS, 29-86x for OSA, Levenshtein and Hamming, and 279-403x for Jaccard; numeric difference joins are 100-173x and distance joins 23-73x faster (derived from page data). Interval joins show essentially no gain (1.0-1.4x), which the README doesn't mention. fozziejoin runs in parallel with rayon on the CI runner while fuzzyjoin is single-threaded, and the results are checked for equality with fuzzyjoin except Soundex.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; scripts, a GitHub Actions workflow and raw per-run CSVs are in the repository, but the runner's CPU and core count are not recorded and the README shows results only as a chart.",
+  "claimed_speedup": "Raw nanosecond rows include OSA at 5,034,250 comparisons fozzie 36007577 vs fuzzy 2042191197, Jaro-Winkler fozzie 1332586249 vs fuzzy 12155582158, Jaccard at 15,102,750 comparisons fozzie 44273299 vs fuzzy 17899090294. Medians of 10 runs (derived from page data): string joins Jaccard 279-403x, Levenshtein 44-66x, OSA 29-49x, Hamming 58-86x, cosine 33-35x, q-gram 20x, Jaro-Winkler 9.5-11x, LCS 4.2-7.0x, Damerau-Levenshtein 4.2-6.3x, Soundex 2.4-3.1x, difference joins 100-173x, distance joins 23-73x and interval joins 1.0-1.4x",
+  "workload": "Inner joins of 250-750 sampled misspellings against the qdapDictionaries word list for ten string distances (max distance 1, or 0.5 for similarity measures), plus numeric difference, Euclidean distance and interval joins at 1e6-1e8 pairwise comparisons; microbenchmark, 10-15 runs each.",
+  "metric": "time",
+  "hardware": "GitHub Actions ubuntu-latest runner (CPU not recorded)",
+  "os": "Linux",
+  "toolchain": "R and Rust stable from the CI setup actions; fozziejoin 0.0.x vs current CRAN fuzzyjoin",
+  "benchmark_date": "2026-04-14",
+  "benchmark_url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_string_benchmark.csv",
+  "repo_url": "https://github.com/fozzieverse/fozziejoin",
+  "docs_url": "https://CRAN.R-project.org/package=fozziejoin",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CRAN package (R); rayon parallelism, largest gains on Linux per the README",
+  "install": "install.packages(\"fozziejoin\")",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-03",
+  "one_liner": "Rust fuzzy joins for R modelled on fuzzyjoin: 4-400x faster string-distance joins and about 100x faster difference joins on CI, but no gain on interval joins.",
+  "how_it_is_fast": "fuzzyjoin builds candidate pairs in R and scores them with stringdist or vectorised arithmetic, materialising large intermediate data frames. fozziejoin computes the distances in Rust over the cross product in parallel with rayon and returns only the matching pairs; interval joins gain little because fuzzyjoin already delegates them to IRanges' compiled interval trees.",
+  "use_it_when": [
+    "Fuzzy string matching of names, addresses or misspellings between data frames, especially with Jaccard, Levenshtein, OSA or Hamming distance",
+    "Numeric difference or distance joins over millions of candidate pairs"
+  ],
+  "skip_it_when": [
+    "Interval joins, where it matched fuzzyjoin's speed",
+    "You depend on fuzzyjoin's exact semantics: NA handling and the Jaro-Winkler prefix parameter differ"
+  ],
+  "caveats": [
+    "Medians computed here from the raw CSVs; the README shows only a chart",
+    "fozziejoin uses all runner cores via rayon while fuzzyjoin runs single-threaded",
+    "CI runner hardware is not recorded"
+  ],
+  "tradeoffs": [
+    "A pre-1.0 package (0.0.17) with a few documented behaviour differences from fuzzyjoin"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/README.md",
+      "quote": "Performance improvements relative to `fuzzyjoin` can be significant, especially\nfor string distance joins."
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/README.md",
+      "quote": "Linux users will observe the largest performance gains,\npresumably due to the relative efficiency of parallelization via `rayon`."
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_string_benchmark.csv",
+      "quote": "\"fozzie\",36007577,\"osa\",5034250,\"Linux\"\n\"fuzzy\",2042191197,\"osa\",5034250,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_string_benchmark.csv",
+      "quote": "\"fozzie\",1332586249,\"jw\",5034250,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_string_benchmark.csv",
+      "quote": "\"fuzzy\",12155582158,\"jw\",5034250,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_string_benchmark.csv",
+      "quote": "\"fozzie\",44273299,\"jaccard\",15102750,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_string_benchmark.csv",
+      "quote": "\"fuzzy\",17899090294,\"jaccard\",15102750,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_difference_benchmark.csv",
+      "quote": "\"fuzzy\",226431640,\"difference\",1e+06,\"Linux\"\n\"fozzie\",1797367,\"difference\",1e+06,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_interval_benchmark.csv",
+      "quote": "\"fozzie\",368883898,\"interval\",1e+08,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/results/rbase_interval_benchmark.csv",
+      "quote": "\"fuzzy\",502765112,\"interval\",1e+08,\"Linux\""
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/.github/workflows/run_rbase_benches.yml",
+      "quote": "runs-on: ubuntu-latest"
+    },
+    {
+      "url": "https://github.com/fozzieverse/fozziejoin/blob/d70b6f42701e3a779931b2893ae4678cea1116de/benchmarks/string_benchmark.R",
+      "quote": "if (!isTRUE(all.equal(fuzzy, fozzie)) && p$method != \"soundex\") {"
+    }
+  ],
+  "checked": "2026-12-09"
+}
