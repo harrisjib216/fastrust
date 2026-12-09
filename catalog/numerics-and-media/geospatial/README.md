@@ -1,0 +1,14 @@
+# Geospatial formats and algorithms
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md)</sub>
+
+**The default:** GEOS, PROJ, GDAL and H3 C/C++ libraries through bindings (tippecanoe for vector tiling).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fast-mvt (Mapbox Vector Tile reader and writer)**](nyurik-fast-mvt.md) | Integer-only MVT reader and writer; 10.8x faster decoding than mvt-reader and 5.4x faster encoding than the mvt crate in its author's benchmark. | A | ✅ Holds up |
+| [**manby (tippecanoe-compatible vector tiler)**](birkskyum-manby.md) | Drop-in tippecanoe replacement that makes the same vector tiles 10x to 20x faster, mostly by parallelizing the whole pyramid. | A | ✅ Holds up |
+| [**h3o (pure-Rust H3)**](hydroniumlabs-h3o.md) | From-scratch Rust rewrite of Uber's H3 hexagonal grid; faster than the C library in 862 of 911 author benchmarks, from a few percent to 55x. | C | ✅ Holds up |
+| [**geo (pure-Rust algorithms vs GEOS)**](georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |
+| [**geozero (FlatGeobuf and GeoPackage readers vs GDAL)**](georust-geozero.md) | Zero-copy geometry streaming between formats; FlatGeobuf read through it was 2.9x to 6.8x faster than GDAL reading Shapefiles in 2020, but on the same GeoPackage the lead was 1.08x to 4.35x. | C | 🟡 Holds up in part |
+| [**geographiclib-rs (pure-Rust geodesics)**](georust-geographiclib-rs.md) | Pure-Rust port of GeographicLib's geodesic solver; 2% to 20% slower than the C library in its own benchmark, so not a speed pick. | C | ❌ Doesn't hold up |
