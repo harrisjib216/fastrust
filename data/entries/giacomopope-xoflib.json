@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/giacomopope/xoflib",
+  "name": "xoflib (streaming SHAKE, TurboSHAKE, Ascon and BLAKE3 XOFs for Python)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "hashlib.shake_256 (OpenSSL) and pycryptodome's SHAKE256",
+  "verdict": "confirm",
+  "verdict_reason": "The README makes a modest claim and its numbers support it: reading SHAKE256 output in chunks, xoflib is level with hashlib (0.69 s vs 0.65 s for 10,000 one-byte reads; 5.82 vs 5.77 s for 10,000-byte reads) and faster than pycryptodome only for small reads (0.69 vs 1.82 s), converging at 1,000+ bytes. The real gain is memory and API: hashlib must be asked for all n*c bytes up front, while xoflib streams. There is no speed reason to switch from hashlib for SHAKE.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with the benchmark script public; the hashlib comparison's machine and versions are not stated (the throughput tables name an Intel Core i7-9750H and an Apple M2).",
+  "claimed_speedup": "SHAKE256, 1 byte x 10000: xoflib 0.69s, hashlib 0.65s, pycryptodome 1.82s; 10000 bytes x 1000: 5.82s vs 5.77s vs 5.85s",
+  "workload": "Absorbing data then reading XOF output in n chunks of c bytes and XOR-folding them",
+  "metric": "Total seconds",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/giacomopope/xoflib/blob/a036b4edea43a307d9533c7925f45cac8bd77854/README.md#benchmarking-against-hashlib",
+  "repo_url": "https://github.com/giacomopope/xoflib",
+  "docs_url": "https://pypi.org/project/xoflib/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 over RustCrypto sha3, ascon-hash and blake3)",
+  "platforms": "CPython wheels up to 3.13",
+  "install": "pip install xoflib",
+  "maintenance_status": "stale (0.4.0; last commit 2025-08-19)",
+  "stars": null,
+  "last_commit": "2025-08-19",
+  "one_liner": "Streaming XOF reader for Python (SHAKE, TurboSHAKE, Ascon, BLAKE3); as fast as hashlib for SHAKE, not faster, but without hashlib's up-front buffer.",
+  "how_it_is_fast": "Keeps the sponge state in Rust and squeezes only the bytes requested per read() call, so repeated small reads cost no more than one big hashlib digest; RustCrypto's sha3 uses its asm feature.",
+  "use_it_when": [
+    "Lattice-crypto or protocol code that reads an unknown amount of XOF output incrementally",
+    "You need TurboSHAKE, Ascon-XOF or a BLAKE3 XOF, which hashlib lacks"
+  ],
+  "skip_it_when": [
+    "One-shot SHAKE digests: hashlib is equally fast and built in"
+  ],
+  "caveats": [
+    "Speed parity with hashlib, not a speedup"
+  ],
+  "tradeoffs": [
+    "Extra dependency for a hashlib feature"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/giacomopope/xoflib/blob/a036b4edea43a307d9533c7925f45cac8bd77854/README.md",
+      "quote": "We find that `xoflib` performs equally with `hashlib` and is faster than the XOFs available `pycryptodome`."
+    },
+    {
+      "url": "https://github.com/giacomopope/xoflib/blob/a036b4edea43a307d9533c7925f45cac8bd77854/README.md",
+      "quote": "Benchmarking Shake256:"
+    },
+    {
+      "url": "https://github.com/giacomopope/xoflib/blob/a036b4edea43a307d9533c7925f45cac8bd77854/README.md",
+      "quote": "Requesting 1 bytes from XOF 10000 times\nxoflib: 0.69s\nhashlib (single call): 0.65s\nhashlib (streaming): 0.82s\npycryptodome: 1.82s"
+    },
+    {
+      "url": "https://github.com/giacomopope/xoflib/blob/a036b4edea43a307d9533c7925f45cac8bd77854/README.md",
+      "quote": "Requesting 10000 bytes from XOF 1000 times\nxoflib: 5.82s\nhashlib (single call): 5.77s\nhashlib (streaming): 6.37s\npycryptodome: 5.85s"
+    },
+    {
+      "url": "https://github.com/giacomopope/xoflib/blob/a036b4edea43a307d9533c7925f45cac8bd77854/README.md",
+      "quote": "where as `hashlib` requires the potentially colossal amount of `n * c` bytes of memory"
+    }
+  ],
+  "checked": "2026-12-09"
+}

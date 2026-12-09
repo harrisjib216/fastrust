@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/gelbpunkt/zangy",
+  "name": "zangy (asyncio Redis client on redis-rs and Tokio)",
+  "domain": "storage",
+  "category": "datastore-clients",
+  "baseline": "redis-py 5.0.7 asyncio client with a 10-connection BlockingConnectionPool, under uvloop",
+  "verdict": "downgrade",
+  "verdict_reason": "Sequential awaits show a modest gain: 1,000,000 GETs in 54 s against redis-py's 1 min 27 s, and SETs in 58 s against 1 min 25 s (about 1.5-1.6x). The headline parallel row (9 s against 'didn't terminate in 45 mins') comes from creating a million asyncio tasks that all queue on redis-py's 10-connection BlockingConnectionPool, a pattern that stresses the pool rather than the client; redis-py users would batch such work with pipelines, which the benchmark does not try. The numbers date from mid-2024 and the project has had no commits since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark scripts and Redis, Python and redis-py versions are given, but no hardware and timings come from `time` on single runs.",
+  "claimed_speedup": "1.000.000 sequential GET: 1min 27s (redis-py) vs 54s; sequential SET: 1min 25s vs 58s; parallel SET: didn't terminate in 45 mins vs 9s",
+  "workload": "One million GET or SET commands against a local Redis 7.2.5, awaited one at a time or gathered as concurrent tasks",
+  "metric": "Wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Python 3.12.4, Redis 7.2.5, redis-py 5.0.7",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gelbpunkt/zangy/blob/1b0fa49f6a30548e7cf34f604e8ddfd9b4e29856/README.md#is-it-fast",
+  "repo_url": "https://github.com/gelbpunkt/zangy",
+  "docs_url": "https://pypi.org/project/zangy/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 over redis-rs and Tokio)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install zangy",
+  "maintenance_status": "stale (last commit 2024-07-10)",
+  "stars": null,
+  "last_commit": "2024-07-10",
+  "one_liner": "Rust-backed asyncio Redis client, about 1.5x faster than redis-py on sequential commands; its huge parallel win reflects a pool-contention benchmark.",
+  "how_it_is_fast": "Commands are executed by redis-rs on Tokio tasks outside the GIL and spread round-robin over pre-opened connections, so Python only awaits results.",
+  "use_it_when": [
+    "Very high volumes of independent concurrent Redis commands from asyncio code"
+  ],
+  "skip_it_when": [
+    "You can batch with redis-py pipelines",
+    "You need a maintained client or lazy connection pooling"
+  ],
+  "caveats": [
+    "Parallel baseline queues a million tasks on a 10-connection blocking pool",
+    "2024 numbers, project stale"
+  ],
+  "tradeoffs": [
+    "Connections are all opened at startup; API marked subject to change"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gelbpunkt/zangy/blob/1b0fa49f6a30548e7cf34f604e8ddfd9b4e29856/README.md",
+      "quote": "| 1.000.000 sequential GET | 1min 27s                       | 54s      |\n| 1.000.000 sequential SET | 1min 25s                       | 58s      |\n| 1.000.000 parallel SET   | Didn't terminate in 45mins     | 9s       |"
+    },
+    {
+      "url": "https://github.com/gelbpunkt/zangy/blob/1b0fa49f6a30548e7cf34f604e8ddfd9b4e29856/README.md",
+      "quote": "Benchmarks below done with Redis 7.2.5 and Python 3.12.4, redis-py 5.0.7 and the latest zangy master using a pool with 10 connections:"
+    },
+    {
+      "url": "https://github.com/gelbpunkt/zangy/blob/1b0fa49f6a30548e7cf34f604e8ddfd9b4e29856/bench/bench_aioredis.py",
+      "quote": "pool = aioredis.BlockingConnectionPool.from_url(\n        \"redis://localhost\", max_connections=10\n    )"
+    },
+    {
+      "url": "https://github.com/gelbpunkt/zangy/blob/1b0fa49f6a30548e7cf34f604e8ddfd9b4e29856/bench/bench_aioredis.py",
+      "quote": "for i in range(1000000):\n        futures.append(asyncio.create_task(redis.set(f\"bench{i}\", \"yes\")))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

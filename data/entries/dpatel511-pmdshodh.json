@@ -1,0 +1,123 @@
+{
+  "id": "https://github.com/dpatel511/pmdshodh",
+  "name": "pmdshodh (ancient DNA damage scoring and filtering)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "PMDtools 0.60 (Python) in the nf-core/eager pipeline (samtools view | pmdtools.py | samtools view); metaDMG-cpp pmd for per-read scores",
+  "verdict": "confirm",
+  "verdict_reason": "Filtering at PMD score 3, it took 49.5 s and 54.8 s on one thread against 1,579.1 s and 2,129.0 s for the PMDtools pipeline on two real ancient-DNA BAMs (31.9x and 38.9x), and 27-34x in its PMDtools-compatible mode. Against the C++ metaDMG it is only 13-32% faster on one thread. PMDtools was timed in an earlier session on the same laptop, and background load moved run times by about 20%.",
+  "evidence_tier": "A",
+  "tier_reason": "Scripts, exact commands, input checksums, the CPU, OS, Rust 1.99.1 with the default release profile and the median-of-5 protocol are all stated, with run-to-run ranges. First-party, on a laptop under WSL 2 with other applications running, and the baseline was timed four days earlier.",
+  "claimed_speedup": "Filter at PMD >= 3, 1 thread: BER11_L_NOuser (14.0 M reads) 49.5 s vs 1,579.1 s for the PMDtools pipeline (31.9×); Motala3 (23.6 M reads) 54.8 s vs 2,129.0 s (38.9×); 8 threads 7.6 s (208×) and 9.8 s (217×). --pmdtools-compat, 1 thread: 57.9 s (27.3×) and 62.8 s (33.9×). Per-read scores vs metaDMG pmd, 1 thread: 48.8 s vs 61.7 s and 60.6 s vs 71.9 s.",
+  "workload": "Scoring every read of a BAM for post-mortem deamination damage and keeping reads with PMD score at least 3, on an ancient horse library (ERR1892229 subset) and a Mesolithic human BAM (ERR577494); medians of 5 runs.",
+  "metric": "time",
+  "hardware": "Intel Core i5-13500H laptop: 12 cores (4P + 8E), 16 threads; WSL sees 7.6 GB RAM",
+  "os": "WSL 2 (Ubuntu 24.04) on Windows 11",
+  "toolchain": "Rust 1.99.1, cargo build --release with the default release profile",
+  "benchmark_date": "2026-11-17",
+  "benchmark_url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+  "repo_url": "https://github.com/dpatel511/pmdshodh",
+  "docs_url": "https://docs.rs/pmdshodh",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows; SAM, BAM and CRAM input",
+  "install": "conda install -c bioconda pmdshodh, pip install pmdshodh, or cargo install pmdshodh",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Rust reimplementation of PMDtools' ancient-DNA damage scoring; filtering 32-39x faster than the PMDtools pipeline on one thread and over 200x on 8 threads.",
+  "how_it_is_fast": "It reads and writes BAM/CRAM directly in one compiled, multithreaded process, instead of decoding to SAM text with samtools, scoring line by line in a Python script, and re-encoding with a second samtools process.",
+  "use_it_when": [
+    "You filter ancient-DNA BAMs by PMD score (for example in nf-core/eager) and PMDtools dominates the step",
+    "You want PMDtools' scoring model with its known errors fixed, or reproduced with --pmdtools-compat"
+  ],
+  "skip_it_when": [
+    "You only need per-read scores and already use metaDMG: the single-thread gap is 13-32%",
+    "You feed it CRAM written against a masked reference: the checksum check fails"
+  ],
+  "caveats": [
+    "PMDtools was timed on 2026-11-13 and pmdshodh on 2026-11-17, not in the same session",
+    "Laptop under WSL 2 with other applications running; background load moved times by about 20% in one block",
+    "Two double-stranded libraries only; alpha status"
+  ],
+  "tradeoffs": [
+    "CRAM input is about 3-4x slower than BAM and uses about 1.2 GB because whole reference sequences are loaded",
+    "Default mode fixes PMDtools errors, so scores differ from PMDtools unless --pmdtools-compat is used"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| PMDtools pipeline (2026-11-13) | 1,579.1 s (26.3 min) | 2,129.0 s (35.5 min) |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| pmdshodh `filter`, 1 thread | 49.5 s (**31.9×**) | 54.8 s (**38.9×**) |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| pmdshodh `filter`, 8 threads | 7.6 s (208×) | 9.8 s (217×) |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| pmdshodh `filter --pmdtools-compat`, 1 thread | 57.9 s (27.3×) | 62.8 s (33.9×) |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| | BER11_L_NOuser (14.0 M reads) | Motala3 (23.6 M reads) |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| metaDMG `pmd`, `-@ 1` | 61.7 s | 71.9 s |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| pmdshodh `score`, 1 thread | **48.8 s** | **60.6 s** |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "metaDMG took 13–32% longer per pair on BER11_L_NOuser and 6–20% longer on Motala3."
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "Speed-ups are relative to the PMDtools pipeline on the same input, measured on 2026-11-13. The two tools were not timed in the same session."
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| CPU | Intel Core i5-13500H laptop: 12 cores (4 performance + 8 efficiency), 16 threads |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| OS | WSL 2 (Linux 6.18.58.1-microsoft-standard-WSL2), Ubuntu 24.04, on Windows 11; WSL sees 7.6 GB RAM |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "| pmdshodh | commit `144080e` (0.2.1 source), `cargo build --release` (Rust 1.99.1, default release profile) |"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "Each configuration ran **5 times**. All times are medians of 5 runs unless a row says otherwise."
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "In the BER11_L_NOuser block the machine sped up and slowed down by about 20% between runs"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "samtools view -h in.bam | python3 -W ignore pmdtools.0.60.py --threshold 3 --header | samtools view -b -o out.bam -"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/docs/benchmarks.md",
+      "quote": "Timings ran one after another, never in parallel, from 12:15 to 14:30 UTC on 2026-11-17"
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/README.md",
+      "quote": "It uses the scoring model of [PMDtools](https://github.com/pontussk/PMDtools) 0.60 and fixes PMDtools' known errors by default; `--pmdtools-compat` reproduces PMDtools for comparisons."
+    },
+    {
+      "url": "https://github.com/dpatel511/pmdshodh/blob/90e212aef2fe1fb33ab24bea7559bfb63bbd98c4/README.md",
+      "quote": "With `filter -r -@ 8`, CRAM took 38.7 s (horse) and 58.5 s (human) with peak memory of 1,190 MB and 1,248 MB, against 12.6 s and 14.8 s with 112 MB for the same reads as BAM"
+    }
+  ],
+  "checked": "2026-12-09"
+}
