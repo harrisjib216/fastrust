@@ -109,7 +109,8 @@
     {"slug": "procedural-noise", "title": "Procedural noise", "default": "noise-rs (the noise crate)"},
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"},
     {"slug": "ui-layout", "title": "UI layout", "default": "Yoga (C++) through bindings, such as the yoga crate"},
-    {"slug": "frontend-and-gui", "title": "Web frontend frameworks and GUI toolkits", "default": "React for web frontends; Electron or Qt for desktop apps"}]},
+    {"slug": "frontend-and-gui", "title": "Web frontend frameworks and GUI toolkits", "default": "React for web frontends; Electron or Qt for desktop apps"},
+    {"slug": "browser-engines", "title": "Browser engine components", "default": "The browser's existing C++ component"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
     {"slug": "linkers", "title": "Linkers", "default": "The platform's default linker (GNU ld or BFD through cc on Linux, ld64 on macOS, link.exe on Windows)"},
     {"slug": "compile-times", "title": "Compile times", "default": "cargo build with the LLVM backend and default profile settings"},
