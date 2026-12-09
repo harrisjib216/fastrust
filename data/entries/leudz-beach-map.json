@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/leudz/beach_map",
+  "name": "beach_map (BeachMap slot map)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "The slotmap crate's SlotMap and HopSlotMap (2019)",
+  "verdict": "downgrade",
+  "verdict_reason": "The only figures are the author's 2019 'small tests on my computer': iteration 8 times faster than SlotMap, but insertion 3 times slower than SlotMap and 1.5 times slower than HopSlotMap, with removal similar. That is the expected trade-off of keeping values densely packed, there is no code, hardware or data behind it, and slotmap's own DenseSlotMap makes the same trade.",
+  "evidence_tier": "D",
+  "tier_reason": "Informal ratios in a forum announcement; no benchmark code, sizes, hardware or versions.",
+  "claimed_speedup": "Iteration 8 times faster than SlotMap; insertion 3 times slower than SlotMap and 1.5 times slower than HopSlotMap; removal similar",
+  "workload": "Unstated 'small tests' of insert, remove and iterate.",
+  "metric": "relative time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-03",
+  "benchmark_url": "https://users.rust-lang.org/t/beachmap-a-slotmap-implementation/26785",
+  "repo_url": "https://github.com/leudz/beach_map",
+  "docs_url": "https://docs.rs/beach_map",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds; optional rayon parallel iteration",
+  "install": "cargo add beach_map",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-11-24",
+  "one_liner": "A slot map that keeps values in a dense vector; its author reported 8x faster iteration but 3x slower insertion than slotmap's SlotMap in 2019.",
+  "how_it_is_fast": "As described in 2019, ids hold an index plus a version (and double as a free list) and point into a dense data vector, so iteration is a plain walk over contiguous values with no holes to skip, while each keyed access goes through one extra indirection. Removal swap_removes the value, moving the last element into the hole.",
+  "use_it_when": [
+    "Iteration over all values dominates and you still need stable versioned handles",
+    "You want rayon parallel iteration over a slot map's values"
+  ],
+  "skip_it_when": [
+    "Insert-heavy workloads, where the author measured 1.5x to 3x slower insertion",
+    "You are comparing against slotmap's DenseSlotMap, which uses the same dense layout and was not in the comparison"
+  ],
+  "caveats": [
+    "2019 numbers from 'small tests on my computer' with no code or setup published",
+    "Compared with SlotMap and HopSlotMap but not with DenseSlotMap, the slotmap type built for fast iteration",
+    "The crate has changed since (now 0.3.1)"
+  ],
+  "tradeoffs": [
+    "Extra indirection on every keyed access",
+    "Removal moves the last element, so value order is not stable"
+  ],
+  "evidence": [
+    {
+      "url": "https://users.rust-lang.org/t/beachmap-a-slotmap-implementation/26785",
+      "quote": "I made some small tests on my computer to see how my implementation compare performance wise:"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/beachmap-a-slotmap-implementation/26785",
+      "quote": "Insertion 3 times slower than SlotMap and 1.5 times slower than HopSlotMap"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/beachmap-a-slotmap-implementation/26785",
+      "quote": "Removal similar"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/beachmap-a-slotmap-implementation/26785",
+      "quote": "Iteration 8 times faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/beachmap-a-slotmap-implementation/26785",
+      "quote": "The implementation is simple, you have 3 vectors: ids, slots and data."
+    },
+    {
+      "url": "https://github.com/leudz/beach_map/blob/584442a236aa3fdb01fe08e0a594ea9bc283a551/Cargo.toml",
+      "quote": "version = \"0.3.1\""
+    },
+    {
+      "url": "https://github.com/leudz/beach_map/blob/584442a236aa3fdb01fe08e0a594ea9bc283a551/src/lib.rs",
+      "quote": "let value = Some(self.data.swap_remove(data_index));"
+    }
+  ],
+  "checked": "2026-12-08"
+}

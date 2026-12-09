@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/mohrezaei/thincollections",
+  "name": "thincollections (ThinMap)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::HashMap as of rustc 1.30 (the Robin Hood table with SipHash, before std switched to hashbrown in Rust 1.36)",
+  "verdict": "downgrade",
+  "verdict_reason": "The '2x to 5x faster than HashMap' figure comes from charts measured in 2018 on Windows against the pre-hashbrown std HashMap, which Rust 1.36 replaced with the SwissTable-based hashbrown; it was never re-run against the current std map, the numbers exist only as charts and a UTF-16 raw dump, and the crate has been idle since 2023.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party results published only as PNG charts (and a raw UTF-16 log); hardware and compiler are stated but no figures appear in text.",
+  "claimed_speedup": "README: ThinMap can be 2x to 5x faster than std::collections::HashMap; per-size insert and get results for (i32, u32) and (i64, u64) keys are charts only",
+  "workload": "Inserting N random keys into a map created with new(), and getting them back in shuffled order, for (i32, u32) and (i64, u64) pairs over a log-scale range of N; also both maps with the same trivial pass-through hasher, and an 'attack' pattern of 1.5 million shifted sequential keys.",
+  "metric": "throughput (million operations per second)",
+  "hardware": "Intel i7-7700K, 16 GB RAM",
+  "os": "Windows 10",
+  "toolchain": "Rust nightly around rustc 1.30, no special flags",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+  "repo_url": "https://github.com/mohrezaei/thincollections",
+  "docs_url": "https://docs.rs/thincollections",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds (MSRV 1.28)",
+  "install": "cargo add thincollections",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2023-04-26",
+  "one_liner": "Open-addressing maps for small keys, claimed 2x to 5x faster than std HashMap in 2018 charts measured against std's pre-hashbrown implementation.",
+  "how_it_is_fast": "Keys implement ThinSentinel, so an empty slot is marked by a reserved key value rather than stored metadata, and unlike the old std table ThinMap does not store each entry's 64-bit hash, which shrinks the table for small (K, V) pairs. An adaptive, non-linear, cache-line-aware probe sequence lets it use a simpler hash, and inserts and removes never move other elements.",
+  "use_it_when": [
+    "Maps keyed by small integers where you have measured ThinMap against today's std HashMap (hashbrown) and a fast hasher such as foldhash or FxHash"
+  ],
+  "skip_it_when": [
+    "General-purpose maps: std HashMap has been hashbrown since Rust 1.36, which the published charts do not include",
+    "You need a maintained crate"
+  ],
+  "caveats": [
+    "Baseline is the std HashMap of rustc 1.30, replaced by hashbrown in Rust 1.36",
+    "Results are charts only; the raw results file is UTF-16 and unreadable as text",
+    "Measured on Windows 10 with the default SipHash hasher on the std side, so part of the gap is the hasher; with the same trivial hasher the README says the lead is smaller",
+    "No commits since April 2023"
+  ],
+  "tradeoffs": [
+    "Keys need a reserved sentinel value (ThinMap is for 'thin' key types)",
+    "Smaller ecosystem and API than std's map"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/README.md",
+      "quote": "`ThinMap` can be 2x to 5x faster than `std::collections::HashMap`."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+      "quote": "The following results were executed on\nan Intel i7-7700K with 16GB RAM, under Windows 10 with Rust nightly (around rustc 1.30)."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+      "quote": "No special compiler flags\nwere used (to be fair to the `std` impl)."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+      "quote": "## 32 bit x 32 bit Insert `(K,V) = (i32, u32)`"
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+      "quote": "We generate a random vector and insert N values into the map. N is the X axis in the graph.\nThe Y axis is million operations per second."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+      "quote": "Here, we use the same trivial (pass-through)\nhasher for both maps. `ThinMap` maintains a smaller, but significant lead."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/benchmarks/map-results.md",
+      "quote": "For this benchmark, we're using 1.5 millions elements and measuring insert time."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/README.md",
+      "quote": "The minimum supported Rust version is 1.28 due to use of allocator api and NonZero*."
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/src/thin_map.rs",
+      "quote": "//! It uses less memory because it doesn't store the hash value\n//! (64bit x load factor per entry) for every entry\n//! in the map. It's also faster for several reasons:"
+    },
+    {
+      "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/src/thin_map.rs",
+      "quote": "/// Keys must implement `ThinSentinel`, which is already implemented for all primitives."
+    }
+  ],
+  "checked": "2026-12-08"
+}
