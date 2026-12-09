@@ -31,6 +31,7 @@
 | [**newline_normalizer (CRLF/LF normalization, against newline-converter and regex)**](string-search/digitalcortex-newline-normalizer.md) | Converts text to LF or CRLF line endings 2.5-7.6x faster than newline-converter and 3x faster than a regex, returning the input borrowed when nothing changes. | A | ✅ Holds up |
 | [**std str::contains SSE2 fast path for short needles (Rust 1.67)**](string-search/std-str-contains-sse2.md) | Rust 1.67 made str::contains with short needles 6x to 9x faster in long-haystack benchmarks on x86_64 by replacing Two-Way with an SSE2 scan. | B | ✅ Holds up |
 | [**@stll/aho-corasick (BurntSushi's aho-corasick for Node.js and Bun, against pure-JS Aho-Corasick packages)**](string-search/stella-aho-corasick.md) | Node-API bindings to the aho-corasick crate behind ripgrep, 13x to 30x faster than the best pure-JavaScript Aho-Corasick packages. | C | ✅ Holds up |
+| [**@stll/fuzzy-search (Myers bit-parallel approximate substring search for Node.js and Bun)**](string-search/stella-fuzzy-search.md) | Approximate substring search (within k edits, with offsets) for Node.js and Bun on a Rust Myers bit-vector engine, 16x to 34x faster than fastest-levenshtein over a sliding window. | C | ✅ Holds up |
 | [**cow-utils (allocation-avoiding str::replace and case conversion)**](string-search/rreverser-cow-utils-rs.md) | Cow-returning versions of str::replace and the case conversions; in its 2020 benchmark a replace that matched nothing took 54 ns instead of 99 ns. | C | ✅ Holds up |
 | [**daachorse (double-array Aho-Corasick)**](string-search/daac-tools-daachorse.md) | Double-array Aho-Corasick that searched 1.1x to 4.3x faster than the aho-corasick crate in its authors' benchmarks, with far less memory than aho-corasick's DFA. | C | ✅ Holds up |
 | [**memchr (memchr::memmem substring search)**](string-search/burntsushi-memchr.md) | SIMD substring search for &[u8] that runs about 5x to 6x faster than std's str::find across 53 benchmarks. | C | ✅ Holds up |
@@ -84,6 +85,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**text-transliterate (Unicode to ASCII transliteration)**](locales-and-i18n/davidbm-text-transliterate-rust.md) | Locale-aware Unicode-to-ASCII transliterator with 1.4-2.5x the throughput of the next fastest crate on Latin, Cyrillic, Han and kana text, but up to 6x slower on Thai. | A | 🟡 Holds up in part |
 | [**feruca**](locales-and-i18n/theodore-s-beers-feruca.md) | Unicode Collation Algorithm in pure Rust, around 1.5x to 2x faster than the ICU4X collator by its author, with far fewer tailorings. | C | 🟡 Holds up in part |
 | [**unic-langid (Unicode language identifier parsing)**](locales-and-i18n/zbraniecki-unic-locale.md) | Rust parser for Unicode language identifiers; its README's ~50x over ICU4C's Locale comes from one cold C++ timing against a Criterion mean in a 2019 gist. | C | 🟡 Holds up in part |
 
