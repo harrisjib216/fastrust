@@ -29,6 +29,7 @@
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
     {"slug": "concurrent-queues", "title": "Concurrent and work-stealing queues", "default": "Mutex<VecDeque<T>>, or crossbeam-queue (SegQueue/ArrayQueue) and crossbeam-deque"},
     {"slug": "memory-reclamation", "title": "Memory reclamation for lock-free structures", "default": "crossbeam-epoch"},
+    {"slug": "atomics-and-counters", "title": "Atomics and concurrent counters", "default": "A single AtomicUsize/AtomicU64 updated with fetch_add"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
     {"slug": "ipc-and-middleware", "title": "Inter-process communication and messaging middleware", "default": "Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics"},
     {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},
@@ -149,5 +150,6 @@
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
     {"slug": "ffi-bindings", "title": "FFI binding generators", "default": "UniFFI for Swift/Kotlin/Python, wasm-bindgen for JavaScript"},
     {"slug": "dynamic-loading", "title": "Dynamic loading", "default": "glibc dlopen/dlsym, usually through libloading"},
+    {"slug": "error-handling", "title": "Error handling and error context", "default": "anyhow or eyre with std::backtrace::Backtrace captured under RUST_BACKTRACE=1, or the backtrace crate"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]

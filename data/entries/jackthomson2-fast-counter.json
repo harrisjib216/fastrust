@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/jackthomson2/fast-counter",
+  "name": "fast-counter (sharded concurrent counter)",
+  "domain": "concurrency-and-runtime",
+  "category": "atomics-and-counters",
+  "baseline": "A single AtomicIsize incremented with fetch_add(1, Relaxed) from every thread",
+  "verdict": "confirm",
+  "verdict_reason": "With 16 threads hammering one counter, the sharded counter took 210.24 us vs 12.393 ms for a single atomic, the 'nearly 60x' the docs claim; at 1 thread the two are equal. The cost moves to sum(), which reads every shard.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion bench in the repo (with fat LTO and codegen-units=1 in the release profile); no CPU, OS or rustc version stated.",
+  "claimed_speedup": "1024 * 1024 increments spread over a rayon pool, single atomic vs fast-counter: 1 thread 1.5311 ms vs 1.5795 ms; 2 threads 8.3089 ms vs 824.81 us; 8 threads 10.131 ms vs 242.92 us; 16 threads 12.393 ms vs 210.24 us; the docs call it nearly 60x faster with 16 cores. At 16 threads that is 59x, and 0.97x at 1 thread (derived from page data).",
+  "workload": "rayon par_iter over 1024 * 1024 items, each doing one counter add, with thread pools of 1 to 16 threads; the sum is read once at the end",
+  "metric": "time per batch and throughput (criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "criterion; release profile with lto = \"fat\", codegen-units = 1 (rustc version not stated)",
+  "benchmark_date": "2022-11",
+  "benchmark_url": "https://github.com/jackthomson2/fast-counter/blob/88b2e438b60c102b640fe7bb8ef82fe012f6e30a/README.md",
+  "repo_url": "https://github.com/jackthomson2/fast-counter",
+  "docs_url": "https://docs.rs/fast-counter",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std threads",
+  "install": "cargo add fast-counter",
+  "maintenance_status": "abandoned (no commits since August 2023)",
+  "stars": null,
+  "last_commit": "2023-08-29",
+  "one_liner": "Sharded atomic counter; 59x faster than a single AtomicIsize when 16 threads increment it at once, no faster with one thread.",
+  "how_it_is_fast": "The count is split across cache-padded atomic cells (rounded up to a power of two); each thread adds to its own cell, so cores stop fighting over one cache line, and sum() adds the cells up.",
+  "use_it_when": [
+    "Many threads update the same statistic (request counts, bytes processed) and reads are rare",
+    "You see cache-line contention on a hot atomic counter in a profile"
+  ],
+  "skip_it_when": [
+    "Updates come from one or two threads, or you read the total often: sum() walks every shard",
+    "You need an exact snapshot consistent with other state at a point in time"
+  ],
+  "caveats": [
+    "Synthetic worst case: every iteration does nothing but increment the shared counter",
+    "No hardware or toolchain given; results from November 2022",
+    "Unmaintained since 2023"
+  ],
+  "tradeoffs": [
+    "Memory grows with the shard count, each shard cache-padded",
+    "sum() is O(shards) and not a linearizable snapshot"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jackthomson2/fast-counter/blob/88b2e438b60c102b640fe7bb8ef82fe012f6e30a/README.md",
+      "quote": "This approach appears to scale well to a higher number of cores as shown here compared to a single atomic number which is being updated:\n\n```\natomic_counter/1        time:   [1.5215 ms 1.5311 ms 1.5414 ms]\n                        thrpt:  [680.28 Melem/s 684.86 Melem/s 689.19 Melem/s]\n\natomic_counter/2        time:   [8.1665 ms 8.3089 ms 8.4518 ms]\n                        thrpt:  [124.07 Melem/s 126.20 Melem/s 128.40 Melem/s]\n\natomic_counter/4        time:   [10.192 ms 10.250 ms 10.303 ms]\n                        thrpt:  [101.77 Melem/s 102.30 Melem/s 102.88 Melem/s]\n\natomic_counter/8        time:   [10.021 ms 10.131 ms 10.234 ms]\n                        thrpt:  [102.46 Melem/s 103.50 Melem/s 104.64 Melem/s]\n\natomic_counter/16       time:   [12.362 ms 12.393 ms 12.425 ms]\n                        thrpt:  [84.390 Melem/s 84.610 Melem/s 84.823 Melem/s]"
+    },
+    {
+      "url": "https://github.com/jackthomson2/fast-counter/blob/88b2e438b60c102b640fe7bb8ef82fe012f6e30a/README.md",
+      "quote": "fast_counter_stable/1   time:   [1.5678 ms 1.5795 ms 1.5913 ms]\n                        thrpt:  [658.92 Melem/s 663.88 Melem/s 668.81 Melem/s]\n\nfast_counter_stable/2   time:   [820.95 us 824.81 us 828.56 us]\n                        thrpt:  [1.2655 Gelem/s 1.2713 Gelem/s 1.2773 Gelem/s]\n\nfast_counter_stable/4   time:   [429.10 us 430.62 us 432.17 us]\n                        thrpt:  [2.4263 Gelem/s 2.4350 Gelem/s 2.4437 Gelem/s]\n\nfast_counter_stable/8   time:   [240.59 us 242.92 us 245.44 us]\n                        thrpt:  [4.2723 Gelem/s 4.3165 Gelem/s 4.3583 Gelem/s]\n\nfast_counter_stable/16  time:   [206.01 us 210.24 us 214.74 us]\n                        thrpt:  [4.8829 Gelem/s 4.9875 Gelem/s 5.0900 Gelem/s]"
+    },
+    {
+      "url": "https://github.com/jackthomson2/fast-counter/blob/88b2e438b60c102b640fe7bb8ef82fe012f6e30a/src/lib.rs",
+      "quote": "machine with 16 cores attempting to update the value it can be nearly 60x faster"
+    },
+    {
+      "url": "https://github.com/jackthomson2/fast-counter/blob/88b2e438b60c102b640fe7bb8ef82fe012f6e30a/benches/incrementer.rs",
+      "quote": "const ITER: isize = 1024 * 1024;"
+    },
+    {
+      "url": "https://github.com/jackthomson2/fast-counter/blob/88b2e438b60c102b640fe7bb8ef82fe012f6e30a/Cargo.toml",
+      "quote": "lto = \"fat\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

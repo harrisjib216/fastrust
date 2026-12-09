@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/finnbear/rustrict",
+  "name": "rustrict (profanity filter)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "The censor crate 0.3 (kaikalii/censor), a word-list profanity filter; stfu was also measured",
+  "verdict": "confirm",
+  "verdict_reason": "On the first 100,000 items of the profanity-check dataset, on one core, rustrict took 6s against censor's 13s and stfu's 29s, while detecting far more profanity than either (94.07% positive accuracy). stfu had better overall and negative accuracy, so rustrict wins on speed and recall, not on everything.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party comparison run by the repo's own test harness (make compare); the CPU is named but rustc version and crate versions of the competitors are not.",
+  "claimed_speedup": "First 100,000 items of the profanity-check clean_data.csv, one core of an AMD Ryzen AI Max+ 395: rustrict 6s, censor 13s, stfu 29s; accuracy 80.01% vs 76.16% vs 91.74%, positive accuracy 94.07% vs 72.76% vs 77.69%. The README also gives 3 MB/s in release mode and 100 KB/s in debug mode. That is 2.2x faster than censor and 4.8x faster than stfu (derived from page data).",
+  "workload": "Classifying 100,000 short user-generated texts from the profanity-check training set as profane or clean",
+  "metric": "total time (s) and accuracy (%)",
+  "hardware": "AMD Ryzen AI Max+ 395 (one core, Balanced power mode)",
+  "os": "",
+  "toolchain": "cargo test --release (make compare); rustc version not stated",
+  "benchmark_date": "2026-08",
+  "benchmark_url": "https://github.com/finnbear/rustrict/blob/136f437b33dbef370e1b37e226fe3aa55939b779/README.md",
+  "repo_url": "https://github.com/finnbear/rustrict",
+  "docs_url": "https://docs.rs/rustrict",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, including wasm (used in the browser game Mk48.io)",
+  "install": "cargo add rustrict",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-15",
+  "one_liner": "Evasion-resistant profanity filter; on 100,000 texts it ran in 6s vs 13s for censor and 29s for stfu, with the best recall of the three.",
+  "how_it_is_fast": "A single O(n) pass over the text with a custom trie of profane words and their alternative spellings (no regex), normalising confusable characters, repeats and spacing as it goes.",
+  "use_it_when": [
+    "You filter chat or usernames in a game or community app and need resistance to evasions like spacing, repeated letters and look-alike Unicode",
+    "You want to censor in place rather than only classify"
+  ],
+  "skip_it_when": [
+    "False positives on clean text are your main concern: stfu's negative accuracy was 95.25% vs rustrict's 76.50%",
+    "Your text is mostly not English"
+  ],
+  "caveats": [
+    "First-party comparison on one dataset, timed on one machine; competitor versions not stated",
+    "The dataset is labelled for a Python classifier and its labels don't match each filter's definition of profanity"
+  ],
+  "tradeoffs": [
+    "Censoring removes most accents and forces left-to-right text",
+    "Larger embedded word lists than a plain word filter"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/finnbear/rustrict/blob/136f437b33dbef370e1b37e226fe3aa55939b779/README.md",
+      "quote": "- 3 MB/s in `release` mode\n  - 100 KB/s in `debug` mode"
+    },
+    {
+      "url": "https://github.com/finnbear/rustrict/blob/136f437b33dbef370e1b37e226fe3aa55939b779/README.md",
+      "quote": "is used as a dataset. Positive accuracy is the percentage of profanity detected as profanity. Negative accuracy is the percentage of clean text detected as clean. Time is benchmarked on one core of a AMD RYZEN AI MAX+ 395 in Balanced mode."
+    },
+    {
+      "url": "https://github.com/finnbear/rustrict/blob/136f437b33dbef370e1b37e226fe3aa55939b779/README.md",
+      "quote": "To compare filters, the first 100,000 items of"
+    },
+    {
+      "url": "https://github.com/finnbear/rustrict/blob/136f437b33dbef370e1b37e226fe3aa55939b779/README.md",
+      "quote": "| Crate | Accuracy | Positive Accuracy | Negative Accuracy | Time |\n|-------|----------|-------------------|-------------------|------|\n| [rustrict](https://crates.io/crates/rustrict) | 80.01% | 94.07% | 76.50% | 6s |\n| [censor](https://crates.io/crates/censor) | 76.16% | 72.76% | 77.01% | 13s |\n| [stfu](https://crates.io/crates/stfu) | 91.74% | 77.69% | 95.25% | 29s |"
+    },
+    {
+      "url": "https://github.com/finnbear/rustrict/blob/136f437b33dbef370e1b37e226fe3aa55939b779/Makefile",
+      "quote": "compare:\n\tCOMPARE=1 make test"
+    }
+  ],
+  "checked": "2026-12-08"
+}
