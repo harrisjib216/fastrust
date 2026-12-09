@@ -1,0 +1,93 @@
+{
+  "id": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs#threadshare",
+  "name": "gst-plugin-threadshare (thread-sharing GStreamer elements)",
+  "domain": "numerics-and-media",
+  "category": "media-pipelines",
+  "baseline": "GStreamer's stock udpsrc element, which runs one OS streaming thread per source",
+  "verdict": "downgrade",
+  "verdict_reason": "The April 2018 benchmark showed ts-udpsrc using 13% CPU for 1000 streams against 44% for udpsrc and 29% against 95% at 2000 streams, about a third of the CPU, but the author calls it a minimal, unrealistic benchmark, the full-pipeline numbers were left to a follow-up post, and the Tokio-based runtime that was measured has since been replaced by a custom smol-based executor that has no published comparison.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark code was public and the CPU, Rust and GStreamer versions are stated, but the result is a CPU percentage read from top for one configuration, on code that has since been rewritten.",
+  "claimed_speedup": "Receiving 1000 UDP streams (one packet every 20ms each) into fakesink: 13% CPU with ts-udpsrc (one thread, one context, 20ms wait) vs 44% with udpsrc's 1000 threads; 2000 streams: 29% vs 95%; 3000 streams: 36% with ts-udpsrc, udpsrc not measured. The post summarises CPU usage as down by about 65-75%, allowing 3-4x more streams",
+  "workload": "udpsrc-benchmark example: N UDP sources each receiving one packet every 20ms from a separate sender process, linked straight to fakesink",
+  "metric": "CPU usage (% as shown by top)",
+  "hardware": "Intel Core i7-4790K",
+  "os": "",
+  "toolchain": "Rust 1.25, GStreamer 1.14, cargo build --release",
+  "benchmark_date": "2018-04",
+  "benchmark_url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+  "repo_url": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs",
+  "docs_url": "https://docs.rs/gst-plugin-threadshare",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Platforms GStreamer runs on (Linux, macOS, Windows)",
+  "install": "Built as the gstthreadshare plugin from gst-plugins-rs (generic/threadshare), or cargo add gst-plugin-threadshare",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Drop-in thread-sharing replacements for GStreamer sources, queues and proxies (ts-udpsrc and friends); in 2018 ts-udpsrc used about a third of udpsrc's CPU for 1000-2000 UDP streams.",
+  "how_it_is_fast": "Elements in the same named context share a fixed number of threads and poll their sockets from one event loop instead of each source blocking in its own OS thread, and an optional context-wait batches all events that arrive within a few milliseconds, cutting wake-ups and context switches; back-pressure is handled with futures rather than blocking.",
+  "use_it_when": [
+    "One process receives or sends hundreds to thousands of low-rate live streams (for example RTP audio over UDP) and thread count and context switching dominate CPU use",
+    "You control the whole pipeline and can keep downstream elements from blocking the shared threads"
+  ],
+  "skip_it_when": [
+    "A pipeline has a handful of streams: one thread per source costs little there",
+    "Downstream elements may block for long periods, which would stall every element sharing the context",
+    "You need an element that has no ts- counterpart"
+  ],
+  "caveats": [
+    "Measured in April 2018 on the original Tokio-based implementation; the runtime has since been rewritten around a custom smol-based executor and no newer comparison is published",
+    "The author calls the benchmark minimal and not very realistic, and says to take the numbers with caution",
+    "CPU percentages from top for a single run, with no latency or packet-loss figures",
+    "udpsrc was not measured at 3000 streams because starting that many threads took too long"
+  ],
+  "tradeoffs": [
+    "Pipelines must be designed around contexts and non-blocking downstream elements",
+    "context-wait trades added latency (up to the wait time) for fewer wake-ups"
+  ],
+  "evidence": [
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "The short version is that CPU usage decreased by about 65-75%, i.e. allowing 3-4x more streams with the same CPU usage."
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "Testing was done on an Intel i7-4790K, with Rust 1.25 and GStreamer 1.14. One packet is sent every 20ms for each stream."
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "udpsrc 1000 1000 x x 44% ts-udpsrc 1000 -1 1 0 18% ts-udpsrc 1000 -1 1 20 13%"
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "udpsrc 2000 2000 x x 95% ts-udpsrc 2000 -1 1 20 29%"
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "ts-udpsrc 3000 -1 1 20 36%"
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "Results for 3000 streams for the old udpsrc are not included as starting up that many threads needs too long."
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "As such, this is really the most basic benchmark and not very realistic but nonetheless it shows the same performance improvement as the real application."
+    },
+    {
+      "url": "https://coaxion.net/blog/2018/04/improving-gstreamer-performance-on-a-high-number-of-network-streams-by-sharing-threads-between-elements-with-rusts-tokio-crate/",
+      "quote": "Take these numbers with caution"
+    },
+    {
+      "url": "https://github.com/sdroege/gst-plugin-threadshare/blob/2e93a8374f8cd99664e799e8057cd671404643fa/README.md",
+      "quote": "This repository has moved to [freedesktop.org GitLab]"
+    },
+    {
+      "url": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/raw/e3179375206f682f2184ec9fa81b0d3f46a9837b/generic/threadshare/src/runtime/mod.rs",
+      "quote": "Current implementation uses a custom executor mostly based on the [`smol`] ecosystem."
+    }
+  ],
+  "checked": "2026-12-09"
+}
