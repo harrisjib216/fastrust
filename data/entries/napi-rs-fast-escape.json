@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/napi-rs/fast-escape",
+  "name": "@napi-rs/escape",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "escape-html (the standard JavaScript HTML escaper used by Express); the package's own README compares against escape-goat instead",
+  "verdict": "reject",
+  "verdict_reason": "An independent mitata run on real web pages (Apple M2 Max, Node 22.15.1) found the published @napi-rs/escape 1.0.1 slower than plain escape-html on every page: 262.46 vs 231.02 µs on skk.moe and 878.95 vs 771.81 µs on github.com, about 12-14% slower. The project's own table beats only escape-goat, which that run measured at roughly twice escape-html's time. The repository has since moved to html-escape-simd (1.0.3), but npm still serves 1.0.1 from 2022.",
+  "evidence_tier": "B",
+  "tier_reason": "Third-party benchmark by the fast-escape-html author with CPU, Node.js version, harness (mitata) and real HTML inputs; the comparison is against the npm release, not the unpublished SIMD rewrite.",
+  "claimed_speedup": "Apple M2 Max, node 22.15.1: skk.moe escape-html 231.02 µs vs @napi-rs/escape 262.46 µs; github.com 771.81 vs 878.95 µs. Project README (Apple M5 Max, against escape-goat): napi 2915 ops/s vs javascript 2016 ops/s on the large input",
+  "workload": "HTML-escape the full HTML of real web pages (skk.moe, github.com, stackoverflow.com and others) per call",
+  "metric": "mean µs per call (mitata); ops/s (tinybench) in the project README",
+  "hardware": "Apple M2 Max (third-party run); Apple M5 Max (project README)",
+  "os": "macOS (arm64-darwin)",
+  "toolchain": "node 22.15.1, mitata 1.x, @napi-rs/escape ^1.0.1, escape-html ^1.0.3",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+  "repo_url": "https://github.com/napi-rs/fast-escape",
+  "docs_url": "https://www.npmjs.com/package/@napi-rs/escape",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js native addon (napi-rs) for Windows, macOS, Linux (glibc and musl), Android and FreeBSD",
+  "install": "npm install @napi-rs/escape",
+  "maintenance_status": "stale (npm 1.0.1 published 2022-07-05; repository updated 2026-12-05 with an unpublished SIMD rewrite)",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "napi-rs HTML escaper; on real pages a third-party run found it 12-14% slower than plain escape-html, and its README only beats escape-goat.",
+  "how_it_is_fast": "Escaping is a single linear scan that V8 already JIT-compiles well in escape-html; the addon must copy the string into Rust and the result back, which costs about as much as the scan saves. The repository's new html-escape-simd backend may change this, but it has not been released or measured independently.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want faster HTML escaping in Node.js: escape-html or fast-escape-html were faster in the independent run",
+    "You want to avoid a native addon for a string operation"
+  ],
+  "caveats": [
+    "The independent run measured npm 1.0.1, not the repository's unreleased html-escape-simd version",
+    "The project's own benchmark baseline is escape-goat, one of the slowest JavaScript escapers in the third-party run"
+  ],
+  "tradeoffs": [
+    "A native addon per platform for a few hundred lines of JavaScript-equivalent work"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+      "quote": "cpu: Apple M2 Max\nruntime: node 22.15.1 (arm64-darwin)"
+    },
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+      "quote": "escape-html                  231.02 µs/iter 235.46 µs"
+    },
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+      "quote": "@napi-rs/escape              262.46 µs/iter 263.04 µs"
+    },
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+      "quote": "escape-html                  771.81 µs/iter 777.13 µs"
+    },
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+      "quote": "@napi-rs/escape              878.95 µs/iter 899.88 µs"
+    },
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/README.md",
+      "quote": "Even faster than the Rust-based `@napi-rs/escape` with real world HTMLs (see benchmark below)!"
+    },
+    {
+      "url": "https://github.com/SukkaW/fast-escape-html/blob/bc38dc982e180da6da48816133fd39a0d11bb27d/package.json",
+      "quote": "\"@napi-rs/escape\": \"^1.0.1\","
+    },
+    {
+      "url": "https://github.com/napi-rs/fast-escape/blob/d98bcf0816399122298de7e84ef40698688c0990/README.md",
+      "quote": "│ 0       │ 'napi'           │ '351969 ± 0.90%' │ '333000 ± 6041.5' │ '2915 ± 0.40%'         │ '3003 ± 55'            │ 2844    │"
+    },
+    {
+      "url": "https://github.com/napi-rs/fast-escape/blob/d98bcf0816399122298de7e84ef40698688c0990/README.md",
+      "quote": "│ 3       │ 'javascript'     │ '523565 ± 1.65%' │ '474708 ± 13209'  │ '2016 ± 0.67%'         │ '2107 ± 59'            │ 1910    │"
+    },
+    {
+      "url": "https://github.com/napi-rs/fast-escape/blob/d98bcf0816399122298de7e84ef40698688c0990/bench/index.ts",
+      "quote": "import { htmlEscape } from 'escape-goat'"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/martinthenth/uuidv7",
+  "name": "UUIDv7 (Elixir UUID v7 generator and Ecto type; Rust NIF before 1.0)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "Ecto.UUID.generate/0 (UUID v4 in Elixir), Ecto's default; Uniq (pure-Elixir UUID v7) also measured",
+  "verdict": "reject",
+  "verdict_reason": "The announced 72% speedup was real but small and is gone: the Rust-NIF releases generated 1.75 M UUIDs/s against Ecto.UUID's 1.02 M (1.72x, about 400 ns per id) on Erlang 25, and the author then replaced the NIF with plain Elixir in 1.0.0. The current README, on Erlang 27 with the JIT, shows the Elixir version at 1.82 M against Ecto's 1.72 M and Uniq's 1.80 M, all within 1.05x, so the Rust dependency bought nothing worth keeping and the package no longer contains any Rust.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Benchee script is in the repository and both READMEs print the machine, Elixir and Erlang versions and Benchee settings.",
+  "claimed_speedup": "Rust NIF releases (Erlang 25.1.2): uuidv7 1.75 M ips vs ecto (uuid v4) 1.02 M (1.72x slower) and uniq 1.07 M; forum: 'a whopping 72% faster'. Pure-Elixir release (Erlang 27.0.1): uuidv7 1.82 M vs ecto 1.72 M (1.05x slower) and uniq 1.80 M",
+  "workload": "Benchee: generate one UUID per call with UUIDv7.generate/0, Uniq.UUID.uuid7/0 and Ecto.UUID.generate/0 (v4), 5 s warmup and 10 s timing",
+  "metric": "throughput (iterations per second)",
+  "hardware": "Apple M2 Pro, 10 cores, 16 GB",
+  "os": "macOS",
+  "toolchain": "Rust era: Elixir 1.14.2, Erlang 25.1.2, uuid crate 1.6.1 via rustler 0.30; current: Elixir 1.17.2, Erlang 27.0.1 (JIT)",
+  "benchmark_date": "2023-12",
+  "benchmark_url": "https://github.com/martinthenth/uuidv7/blob/feafdf38a8675534d5acfe67e93d2741726f5c1f/README.md",
+  "repo_url": "https://github.com/martinthenth/uuidv7",
+  "docs_url": "https://hexdocs.pm/uuidv7",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Elixir (Rust NIF through rustler in versions before 1.0.0)",
+  "platforms": "Any Erlang/OTP platform (1.0+ has no native code)",
+  "install": "{:uuidv7, \"~> 1.0\"} in mix.exs",
+  "maintenance_status": "active (1.0.0, pure Elixir)",
+  "stars": null,
+  "last_commit": "2026-04-27",
+  "one_liner": "UUID v7 for Elixir/Ecto that dropped its Rust NIF in 1.0; the NIF's 1.72x over Ecto.UUID shrank to a 1.05x tie in pure Elixir.",
+  "how_it_is_fast": "The 0.x releases called the Rust uuid crate's v7 generator through a precompiled NIF, saving Elixir-side binary building and random-byte handling (about 400 ns per id on Erlang 25). Version 1.0 builds the 128-bit value in Elixir from the system time and :crypto random bytes, which on Erlang 27's JIT runs about as fast as the NIF did.",
+  "use_it_when": [
+    "You want time-ordered UUID v7 primary keys in Ecto; pick it for the ordering, not for speed"
+  ],
+  "skip_it_when": [
+    "You are looking for a Rust-accelerated UUID generator: current releases are pure Elixir",
+    "UUID generation is not a bottleneck: every option here costs well under a microsecond"
+  ],
+  "caveats": [
+    "The Rust-era and pure-Elixir numbers were taken on different Elixir/Erlang versions, so the gap's disappearance is partly the JIT",
+    "Deviations of thousands of percent in both runs; one machine",
+    "Ecto.UUID generates v4, not v7, so the baseline does different work"
+  ],
+  "tradeoffs": [
+    "Versions before 1.0 shipped a NIF; 1.0 removed it, and generate_from_ms/1 became generate/1"
+  ],
+  "evidence": [
+    {
+      "url": "https://elixirforum.com/t/uuidv7-a-uuid-v7-implementation-and-ecto-type-for-elixir-based-on-rust/56666",
+      "quote": "Because it’s based on Rust, the UUID generation is a whopping 72% faster than the default Ecto.UUID version 4 generator."
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/feafdf38a8675534d5acfe67e93d2741726f5c1f/README.md",
+      "quote": "This library defers the UUID v7 implementation to the Rust create [UUID](https://crates.io/crates/uuid)\nusing an Erlang NIF."
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/feafdf38a8675534d5acfe67e93d2741726f5c1f/README.md",
+      "quote": "CPU Information: Apple M2 Pro\nNumber of Available Cores: 10\nAvailable memory: 16 GB\nElixir 1.14.2\nErlang 25.1.2"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/feafdf38a8675534d5acfe67e93d2741726f5c1f/README.md",
+      "quote": "uuidv7                1.75 M      570.22 ns  ±3940.19%         500 ns         667 ns\nuniq (uuid v7)        1.07 M      937.20 ns  ±1852.78%         916 ns        1000 ns\necto (uuid v4)        1.02 M      978.17 ns  ±1593.54%         958 ns        1042 ns"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/feafdf38a8675534d5acfe67e93d2741726f5c1f/README.md",
+      "quote": "ecto (uuid v4)        1.02 M - 1.72x slower +407.95 ns"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/feafdf38a8675534d5acfe67e93d2741726f5c1f/native/uuidv7/Cargo.toml",
+      "quote": "uuid = { version = \"1.6.1\", features = [\"v7\"] }"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/dbdaabdd8ed86aea168b6d53aef6b1626f4ece34/CHANGELOG.md",
+      "quote": "Removes the dependency on Rust, it is now an Elixir-based implementation"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/dbdaabdd8ed86aea168b6d53aef6b1626f4ece34/README.md",
+      "quote": "Elixir 1.17.2\nErlang 27.0.1\nJIT enabled: true"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/dbdaabdd8ed86aea168b6d53aef6b1626f4ece34/README.md",
+      "quote": "uuidv7                1.82 M      550.49 ns ±15102.40%         417 ns        1291 ns\nuniq (uuid v7)        1.80 M      554.54 ns ±19362.74%         417 ns        1292 ns\necto (uuid v4)        1.72 M      579.75 ns ±12640.39%         458 ns        1208 ns"
+    },
+    {
+      "url": "https://github.com/martinthenth/uuidv7/blob/dbdaabdd8ed86aea168b6d53aef6b1626f4ece34/README.md",
+      "quote": "ecto (uuid v4)        1.72 M - 1.05x slower +29.25 ns"
+    }
+  ],
+  "checked": "2026-12-09"
+}

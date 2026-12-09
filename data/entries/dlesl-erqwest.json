@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/dlesl/erqwest",
+  "name": "erqwest (reqwest HTTP client NIF for Erlang/Elixir)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "hackney 1.17.4, the long-standing Erlang HTTP client behind HTTPoison; katipo (a libcurl NIF) also measured. Finch/Mint, the current Elixir default under Req, were not",
+  "verdict": "downgrade",
+  "verdict_reason": "On its own localhost benchmark erqwest served 29209.698384 requests/s against hackney's 5955.975472 without TLS and 20558.048065 against 4424.667578 with TLS, about 4.9x and 4.6x, and roughly 1.9-2.2x katipo (derived from page data). The author disclaims the setup (no pool or worker tuning, hackney limited to HTTP/1.1 in the TLS case), the payload is a 10-byte echo against a local nginx, the run is undated with no Erlang or Rust versions, and Finch/Mint, what Elixir's Req uses today, is absent. The package has not changed since 2023 (reqwest 0.11).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the bench escript, nginx config and client versions are in the repository and the CPU is named, but no OS, Erlang or rustc versions or date, and the published results predate the script's current 10-second duration.",
+  "claimed_speedup": "No TLS, 50 workers: erqwest 29209.698384 r/s vs hackney 5955.975472 vs katipo 15676.499017. TLS: 20558.048065 vs 4424.667578 vs 9280.786536",
+  "workload": "50 Erlang processes POST a 10-byte body to a local nginx echo endpoint in a loop for 30 s, over plain HTTP and over HTTPS with certificate checks disabled",
+  "metric": "throughput (requests per second)",
+  "hardware": "Intel Core i5-6260U @ 1.80GHz",
+  "os": "",
+  "toolchain": "erqwest with reqwest 0.11 (native-tls) and tokio via rustler 0.29.1; hackney 1.17.4; katipo 1.0.1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+  "repo_url": "https://github.com/dlesl/erqwest",
+  "docs_url": "https://hexdocs.pm/erqwest/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust NIF (reqwest via rustler) with an Erlang API",
+  "platforms": "Erlang/OTP on platforms where the Rust NIF builds (needs a Rust toolchain)",
+  "install": "{:erqwest, \"~> 0.2\"} in mix.exs or {erqwest, \"0.2.5\"} in rebar.config",
+  "maintenance_status": "stale (0.2.5, last release 2023)",
+  "stars": null,
+  "last_commit": "2023-07-02",
+  "one_liner": "Erlang/Elixir HTTP client wrapping Rust's reqwest; about 4.6-4.9x hackney's request rate on a localhost echo test, never compared with Finch/Mint.",
+  "how_it_is_fast": "Requests run on reqwest's connection pool inside a Tokio runtime in the NIF, with HTTP/2 multiplexing and keep-alive, and results are messaged back to the calling process; hackney does its pooling, parsing and TLS in Erlang processes.",
+  "use_it_when": [
+    "You make many small HTTP requests from Erlang and hackney's throughput is the bottleneck",
+    "You want reqwest's HTTP/2 and TLS handling from the BEAM"
+  ],
+  "skip_it_when": [
+    "You use Req/Finch/Mint, which this benchmark never measured",
+    "You cannot build a Rust NIF in your deployment or want a pure-Erlang dependency tree"
+  ],
+  "caveats": [
+    "Author's disclaimer: no tuning of pool sizes or worker counts, and hackney lacks HTTP/2 for the TLS run",
+    "Localhost echo with a 10-byte body measures client overhead, not network-bound work",
+    "Certificate verification is disabled for all clients in the TLS run",
+    "Undated results with no Erlang or Rust versions; the library has not been updated since 2023"
+  ],
+  "tradeoffs": [
+    "Builds a Rust NIF with native-tls (OpenSSL on Linux)",
+    "A smaller ecosystem than hackney or Finch (telemetry, middleware)"
+  ],
+  "evidence": [
+    {
+      "url": "https://elixirforum.com/t/erqwest-a-fast-and-correct-http-client-based-on-reqwest/41425",
+      "quote": "The aim is to deliver the best possible performance and correctness."
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "Disclaimer: I haven't put any effort into optimising pool sizes or number of\nworkers or anything else really."
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "Hackney might also\nbe at a disadvantage for the TLS benchmark, since it doesn't support HTTP2."
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "Run on an Intel(R) Core(TM) i5-6260U CPU @ 1.80GHz"
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "=== Benchmarking erqwest, no TLS, 50 workers ===\n876437 requests succeeded in 30005 ms, 29209.698384 r/s\n=== Benchmarking erqwest, TLS, 50 workers ===\n616762 requests succeeded in 30001 ms, 20558.048065 r/s"
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "=== Benchmarking katipo, no TLS, 50 workers ===\n470342 requests succeeded in 30003 ms, 15676.499017 r/s\n=== Benchmarking katipo, TLS, 50 workers ===\n278470 requests succeeded in 30005 ms, 9280.786536 r/s"
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "=== Benchmarking hackney, no TLS, 50 workers ===\n178715 requests succeeded in 30006 ms, 5955.975472 r/s"
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/README.md",
+      "quote": "132771 requests succeeded in 30007 ms, 4424.667578 r/s"
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/bench.escript",
+      "quote": "-define(PAYLOAD_SIZE, 10)."
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/bench/rebar.config",
+      "quote": "{profiles, [ {hackney, [{deps, [{hackney, \"1.17.4\"}]}]}"
+    },
+    {
+      "url": "https://github.com/dlesl/erqwest/blob/a86b1002eb0ffb1dc2a2620d900f7be46b7ace7d/native/Cargo.toml",
+      "quote": "reqwest = { version = \"0.11\", features = [\"native-tls\", \"stream\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

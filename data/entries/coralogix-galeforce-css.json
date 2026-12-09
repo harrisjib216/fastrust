@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/coralogix/galeforce-css",
+  "name": "GaleforceCSS (@coralogix/galeforcecss)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Tailwind CSS v3 (tailwindcss@3.4.19, JavaScript on PostCSS)",
+  "verdict": "downgrade",
+  "verdict_reason": "On one real project (2,551 candidates) the CLI builds in 10 ms against 246 ms for the Tailwind v3 CLI, but that 23x includes starting Node.js and loading PostCSS for Tailwind against a native binary. With both warm the gap is 15 ms vs 2 ms (7.5x). No machine is named, and Tailwind v4, whose engine already moved hot paths to Rust, is not compared.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers with a benchmark command in the repository; no hardware, OS, Node.js version, run count or date.",
+  "claimed_speedup": "horizon-tailwind-react, 2,551 candidates: cold build 246 ms vs 10 ms (23x); warm import 15 ms vs 2 ms (7.5x); pure compute 1.2 ms",
+  "workload": "Compile Tailwind v3 utilities for one open-source React project (2,551 candidates to 706 rules), cold CLI and warm in-process",
+  "metric": "wall time (ms)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "tailwindcss 3.4.19 as the oracle; GaleforceCSS CLI with mimalloc",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/coralogix/galeforce-css/blob/8765c8843d4306d0c9d454268844acf9c9e5f69f/docs/guide/performance.md",
+  "repo_url": "https://github.com/coralogix/galeforce-css",
+  "docs_url": "https://www.npmjs.com/package/@coralogix/galeforcecss",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Native binaries for macOS (x64, arm64), Linux (x64, arm64 glibc) and Windows x64; Vite plugin",
+  "install": "npm install @coralogix/galeforcecss",
+  "maintenance_status": "active (0.1.2; last commit 2026-11-05)",
+  "stars": null,
+  "last_commit": "2026-11-05",
+  "one_liner": "Rust Tailwind v3-compatible compiler: 7.5x faster than Tailwind v3 warm, 23x on cold CLI builds that include Node.js startup; v4 not compared.",
+  "how_it_is_fast": "Candidate matching and rule emission run natively with a cached default theme, prefix-indexed utility lookup and Rayon over candidates; the CLI avoids Node.js and PostCSS startup entirely. A JS-side runner records plugin calls and feeds them to the Rust compiler.",
+  "use_it_when": [
+    "You are staying on Tailwind v3 configs and plugins and want faster builds and HMR",
+    "You need output that matches Tailwind v3.4.19 exactly"
+  ],
+  "skip_it_when": [
+    "You can move to Tailwind v4, which has its own Rust engine",
+    "You rely on third-party plugins that use deep PostCSS internals"
+  ],
+  "caveats": [
+    "The 23x cold figure includes Node.js process start for Tailwind",
+    "One project and one synthetic smoke test; no machine stated",
+    "Not an official Tailwind Labs project"
+  ],
+  "tradeoffs": [
+    "Native binaries per platform",
+    "Plugin support goes through a recording shim"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/coralogix/galeforce-css/blob/8765c8843d4306d0c9d454268844acf9c9e5f69f/docs/guide/performance.md",
+      "quote": "| Cold build | 246 ms | 10 ms | **23x** |\n| Warm import | 15 ms | 2 ms | **7.5x** |"
+    },
+    {
+      "url": "https://github.com/coralogix/galeforce-css/blob/8765c8843d4306d0c9d454268844acf9c9e5f69f/docs/guide/performance.md",
+      "quote": "**horizon-tailwind-react** (2,551 candidates → 706 rules):"
+    },
+    {
+      "url": "https://github.com/coralogix/galeforce-css/blob/8765c8843d4306d0c9d454268844acf9c9e5f69f/docs/guide/performance.md",
+      "quote": "The compile loop — no spawn, no I/O — runs in **1.24 ms** on the real corpus."
+    },
+    {
+      "url": "https://github.com/coralogix/galeforce-css/blob/8765c8843d4306d0c9d454268844acf9c9e5f69f/README.md",
+      "quote": "Pure compute (no I/O): 1.2 ms on the full corpus. Per-candidate: ~0.4 µs."
+    },
+    {
+      "url": "https://github.com/coralogix/galeforce-css/blob/8765c8843d4306d0c9d454268844acf9c9e5f69f/README.md",
+      "quote": "port of Tailwind CSS v3, pinned to `tailwindcss@3.4.19` as the conformance"
+    }
+  ],
+  "checked": "2026-12-09"
+}

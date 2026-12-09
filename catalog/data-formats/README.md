@@ -26,9 +26,11 @@
 | [**pdf-probe (fail-closed Rust PDF page-count and page-size reader as WebAssembly and C ABI, against pdf.js)**](documents/polybot-platform-pdf-probe.md) | A tiny fail-closed Rust PDF reader for page counts and sizes, about 8x faster than pdf.js on its own test corpus with a fraction of the memory. | C | ✅ Holds up |
 | [**polars_excel_writer (Polars dataframe to xlsx)**](documents/jmcnamara-polars-excel-writer.md) | Writes Rust Polars dataframes to Excel through rust_xlsxwriter, 1.22 s against 6.49 s for Python Polars write_excel on a million cells. | C | ✅ Holds up |
 | [**retex (TeX engine, against lualatex)**](documents/gitlab-com-severin-lemaignan-retex.md) | Clean-room Rust reimplementation of lualatex with pixel-identical output on 640 of 647 test documents; full builds a median 2.5x faster, single passes 1.2-3.9x. | C | ✅ Holds up |
+| [**RPyXL (openpyxl-compatible spreadsheet library with a Rust core)**](documents/franckoj-rpyxl.md) | An openpyxl-compatible XLSX library with a Rust cell store and OOXML writer, about 7-12x faster than openpyxl on plain reads and writes and about 2x on styled ones. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](documents/jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
 | [**rustpy-xlsxwriter (Excel and CSV writing, Python package)**](documents/rahmadafandi-rustpy-xlsxwriter.md) | Python bindings over rust_xlsxwriter; writes large .xlsx files 7-9x faster than XlsxWriter and record CSV 4.8x faster than the csv module in its own benchmark. | C | ✅ Holds up |
 | [**rustypyxl (Rust XLSX library with an openpyxl-compatible Python API)**](documents/freeeve-rustypyxl.md) | A Rust XLSX reader and writer with an openpyxl-style API that streams large sheets out about 27x faster than openpyxl and reads them at python-calamine speed. | C | ✅ Holds up |
+| [**sigocr**](documents/strazan-sigocr.md) | napi-rs wrapper over pdf_oxide for paragraph-level PDF text extraction: 4.3x faster than pdf.js-extract on a 200-page PDF. | C | ✅ Holds up |
 | [**turboxlsx (data-only .xlsx reader/writer in Rust for Python)**](documents/greyraphael-turboxlsx.md) | Data-only .xlsx writer and reader in Rust for Python; 31-50x faster than xlsxwriter on writes and about 26x faster than openpyxl read_only on reads in its own benchmark. | C | ✅ Holds up |
 | [**typst-node (in-memory Typst compiler for Node.js via napi-rs, for PDF/SVG/PNG generation)**](documents/pbtkhoa-typst-node.md) | Typst compiled in-process from Node: invoice PDFs in 12-60 ms, 12-17x faster than a warm Puppeteer page, if you can write your templates in Typst. | C | ✅ Holds up |
 | [**BulkParse (document to Markdown/JSON conversion)**](documents/bulkgrid-bulkparse.md) | Rust document-to-Markdown converter; converted 200 PDFs in 0.44 s against PyMuPDF4LLM's 15.7 s and Docling's 64.5 s, on a corpus that shaped its own development. | A | 🟡 Holds up in part |
@@ -46,7 +48,10 @@
 | [**pdfboss (PDF text extraction and rendering in Rust, with Python bindings)**](documents/4thel00z-pdfboss.md) | Rust PDF engine for Python: 24x PyMuPDF's text-extraction rate, but using every core against single-threaded rivals; about 7x per core. | C | 🟡 Holds up in part |
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
 | [**presse (PDF compressor)**](documents/simonbure-presse.md) | PDF compressor that is about 7x faster than Ghostscript /ebook per document, but shrinks files far less (19.5% vs 60.5%). | C | 🟡 Holds up in part |
+| [**node-xlsxwriter (Neon binding of rust_xlsxwriter, against SheetJS xlsx)**](documents/victorribeirolima-node-xlsxwriter.md) | A Neon binding of rust_xlsxwriter whose sync writer is slower than SheetJS in its own charts; only the async writer is ahead, by about 1.3-1.6x. | D | 🟡 Holds up in part |
 | [**RasgaPDF (spatial PDF text and table extraction)**](documents/martinsmessias-rasgapdf.md) | Rust PDF text/table extractor whose PyMuPDF speedup rests on an unexplained table and on timing PyMuPDF's table finder. | D | 🟡 Holds up in part |
+| [**TurboPDF**](documents/noelienard-turbopdf.md) | Rust HTML/React/Markdown-to-PDF engine; its '~20 ms vs 700-900 ms in Chrome' row has no browser benchmark in the repository. | D | 🟡 Holds up in part |
+| [**libpdf (Neon PDF-to-text addon on lopdf, against pdf-parse and pdf-lib)**](documents/ceylonai-libpdf.md) | A lopdf text-extraction addon whose 'best overall' PDF benchmark is one cold timing per library, with pdf-lib only loading files. | C | ❌ Doesn't hold up |
 | [**undocx (Rust DOCX-to-Markdown converter with Python bindings, against pandoc and markitdown)**](documents/kimseogyu-undocx.md) | Rust DOCX-to-Markdown converter whose 16.5x-over-pandoc claim times pandoc process start-up per tiny file against an in-process call. | C | ❌ Doesn't hold up |
 | [**fop (XSL-FO to PDF processor, against Apache FOP)**](documents/cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |
 
@@ -170,6 +175,7 @@
 | [**rbase64**](base64-and-encoding/uhmarcel-rbase64.md) | Base64 crate whose 4x to 5x wins over base64 0.20 on large buffers come from rayon multithreading; below 128 KiB, single-threaded, it is 1.2x to 4.5x faster. | C | 🟡 Holds up in part |
 | [**simd-yenc (yEnc decoding and CRC-32, against rapidyenc)**](base64-and-encoding/infinidysk-simd-yenc.md) | Pure-Rust port of rapidyenc's SIMD yEnc decoder with the same output; its README reports 1.6x-2x rapidyenc's decode speed, from a harness that is not published. | C | 🟡 Holds up in part |
 | [**vb64**](base64-and-encoding/mcy-vb64.md) | Portable-SIMD base64 codec; 2x to 2.5x faster decoding than base64 on Zen 2 with AVX2, even with SSSE3 only; nightly-only and unmaintained. | C | 🟡 Holds up in part |
+| [**base-x-native (base-x with a Neon/Rust encoder, against the JavaScript base-x)**](base64-and-encoding/orkon-base-x-native.md) | A 2017 Rust-backed fork of base-x whose only evidence is a screenshot: encoding about 5.5x faster, decoding about 1.26x. | D | 🟡 Holds up in part |
 | [**corncobs (COBS encoder and decoder)**](base64-and-encoding/cbiffle-corncobs.md) | Small no_std COBS codec that its author measured at about 60x faster decode and 3x faster encode than postcard-cobs in 2022. | D | 🟡 Holds up in part |
 | [**fast32 (base32/base64 for integers, UUIDs and bytes)**](base64-and-encoding/rogusdev-fast32.md) | Integer-aware Crockford base32/base64 claiming 15-100% over crockford and data-encoding, without published numbers. | D | 🟡 Holds up in part |
 | [**uuidtoa (hyphenated UUID printing to io::Write)**](base64-and-encoding/jwilm-uuidtoa.md) | 2018 crate that printed hyphenated UUIDs about 10x faster than uuid 0.6's Display; uuid 1.x now does the same itself, and uuidtoa only works with uuid <= 0.6. | C | ❌ Doesn't hold up |
@@ -182,6 +188,7 @@
 |---|---|:-:|---|
 | [**fastqrjs (napi-rs and wasm QR code generator built on the fast_qr crate)**](qr-codes/sebbebroman-fastqrjs.md) | QR codes for Node and browsers from Rust (fast_qr): 2.3x faster SVG and 6-31x faster PNG than the qrcode npm package. | A | ✅ Holds up |
 | [**fast_qr (QR code generator)**](qr-codes/erwanvivien-fast-qr.md) | QR code generator that built codes 6.51x to 7.85x faster than the qrcode crate in its own 2022 criterion run. | C | ✅ Holds up |
+| [**QrBit**](qr-codes/jaredwray-qrbit.md) | QR generator with a Rust port of node-qrcode: about 1.3x faster for SVG; its PNG table's 2.9x contradicts its own latency column. | C | 🟡 Holds up in part |
 
 ## [Bitfield structs](bitfields/README.md)
 
@@ -261,6 +268,7 @@
 | [**csimdv (SIMD CSV tokenizer with carry-less-multiply quote masks, against csv and simd-csv)**](parsers-and-csv/juliusgeo-csimdv-rs.md) | Experimental SIMD CSV splitter using simdjson's carry-less-multiply quote trick: about 2x simd-csv's zero-copy reader; the 5-7x over csv uses its allocating records() path. | A | 🟡 Holds up in part |
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
+| [**@dimcher/neon-text-formatter (Neon CSV/TSV/PSV reader and converter, against pure-JavaScript parsers)**](parsers-and-csv/dimcher-neon-text-formatter.md) | A Neon CSV/TSV/PSV addon that converts files about 10x faster than JS parsers but reads into arrays slower than uDSV, d3-dsv and papaparse. | C | 🟡 Holds up in part |
 | [**crabrl (XBRL parser, against Arelle)**](parsers-and-csv/stefanoamorelli-crabrl.md) | Fast XBRL fact parser whose 50-150x over Arelle includes Python start-up; the marginal parsing gap is about 45x for a parser that does far less than Arelle. | C | 🟡 Holds up in part |
 | [**csv-line (deserialize one CSV line, against the csv and csv-core crates)**](parsers-and-csv/imbolc-csv-line.md) | Deserializes a single CSV line into a serde type without building a csv::Reader; 73x faster only against creating a reader per line. | C | 🟡 Holds up in part |
 | [**csv-split (pranavmk98)**](parsers-and-csv/pranavmk98-csv-split.md) | Small multithreaded CSV splitter from a 2020 Show HN that split a 125 MB file in 0.43 s against 0.67 s for xsv. | C | 🟡 Holds up in part |
@@ -291,6 +299,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**datealgo (low-level Gregorian date and Unix time conversion algorithms)**](dates-and-times/nakedible-datealgo-rs.md) | Neri-Schneider date algorithms as plain functions: 2-5x faster than chrono's and time's internal conversions in nanosecond micro-benchmarks. | C | ✅ Holds up |
+| [**fast-croniter (Rust drop-in replacement for Python croniter)**](dates-and-times/akashpriyadarshii-fast-croniter.md) | A Rust reimplementation of croniter's API that iterates cron schedules 85-194x faster than the pure-Python original, with matching timestamps. | C | ✅ Holds up |
 | [**jiff (datetime parsing and printing)**](dates-and-times/burntsushi-jiff.md) | Time-zone-aware datetime library whose own benchmarks parse about 3x and print 2.4x to 13x faster than chrono; chrono still wins some date arithmetic. | C | ✅ Holds up |
 | [**rrule-rust (RFC 5545 recurrence rules from Rust's rrule crate via napi-rs, against the rrule npm package)**](dates-and-times/lsndr-rrule-rust.md) | Recurrence rules for Node.js on Rust's rrule crate: about 12x the rrule package's throughput in UTC and several hundred times in a non-UTC time zone, on the author's M3 Pro. | C | ✅ Holds up |
 | [**ms-converter**](dates-and-times/mnwa-ms.md) | Hand-written parser for human durations like "1d" or "1.5h" that benchmarks 11,191x faster than the regex-per-call ms crate. | A | 🟡 Holds up in part |
@@ -311,6 +320,7 @@
 | [**noyalib (YAML 1.2 with serde)**](yaml-and-toml/sebastienrousseau-noyalib.md) | Pure-Rust YAML 1.2 library with serde and a lossless CST; parses 1.5x-2.8x faster than serde_yaml_ng and 2.5x-3.3x faster than serde-saphyr in its own runs. | A | ✅ Holds up |
 | [**toml 0.9: new toml_parser-based parser**](yaml-and-toml/toml-rs-toml.md) | toml 0.9 rewrote the default TOML crate's parser; its maintainer measured a large Cargo.toml parsing 1.7x faster than the toml_edit path toml 0.8 used. | C | ✅ Holds up |
 | [**serde-saphyr (serde YAML deserializer)**](yaml-and-toml/bourumir-wyngs-serde-saphyr.md) | Pure-Rust serde YAML deserializer, 1.4x-1.5x faster than the deprecated serde_yaml on one generated document in its author's benchmark. | A | 🟡 Holds up in part |
+| [**rstoml (toml-rs exposed to Node.js via napi-rs, against @iarna/toml and other JS TOML parsers)**](yaml-and-toml/rainy-me-rstoml.md) | A 2021 napi-rs wrapper of toml-rs that averaged 2.6x @iarna/toml's throughput but trailed the pure-JS @ltd/j-toml. | C | 🟡 Holds up in part |
 
 ## [HTML and Markdown](html-and-markdown/README.md)
 
@@ -322,6 +332,7 @@
 | [**ferromark (Markdown to HTML)**](html-and-markdown/sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
 | [**markast (Rust port of marked's Markdown renderer, shipped as an npm CLI, against marked and markdown-it)**](html-and-markdown/ericyangpan-markast.md) | A Rust port of marked distributed as an npm CLI: 1.4x to 1.9x marked's render speed with 99.6% output compatibility, while pulldown-cmark is several times faster. | A | ✅ Holds up |
 | [**Ox Content / @ox-content/napi (Rust Markdown engine and docs toolkit for JavaScript, against markdown-it, marked and remark)**](html-and-markdown/ubugeeei-prod-ox-content.md) | A Rust Markdown engine for JavaScript tooling whose Node binding parses and renders about 18x to 25x faster than marked and markdown-it at full CommonMark conformance. | A | ✅ Holds up |
+| [**PageSift (@pagesift/node)**](html-and-markdown/yolow92-pagesift.md) | Rust web-page-to-Markdown engine: 614 pages/s main-content extraction vs 90 for trafilatura and 12 for Readability, with comparable F1; slower, polite fetching. | A | ✅ Holds up |
 | [**pulldown-cmark (CommonMark pull parser)**](html-and-markdown/pulldown-cmark-pulldown-cmark.md) | Rust's default CommonMark parser: renders Markdown to HTML 1.05x-1.8x faster than md4c (C) and about 3.8x faster than comrak, though ferromark is now 2.3x-2.7x faster still. | A | ✅ Holds up |
 | [**pyromark (Markdown to HTML, Python package)**](html-and-markdown/monosans-pyromark.md) | pulldown-cmark for Python; renders Markdown to HTML 86-367x faster than the pure-Python parsers (mistune, markdown-it-py, Markdown) and 2.6x faster than cmarkgfm. | A | ✅ Holds up |
 | [**rsdom (jsdom fork with an html5ever core as a native addon or WebAssembly, against jsdom and happy-dom)**](html-and-markdown/sagiereder-rsdom.md) | Drop-in jsdom fork with an html5ever core (native or WebAssembly) and cached selectors and styles: 4.3x faster than jsdom and 3.7x than happy-dom over 47 scenarios. | A | ✅ Holds up |
@@ -344,6 +355,7 @@
 | [**tl (non-spec-compliant HTML DOM parser)**](html-and-markdown/y21-tl.md) | Zero-copy HTML DOM parser that built a tree about 10x faster than html5ever tokenized the same page in its author's 2022 run, by not following the HTML spec. | C | 🟡 Holds up in part |
 | [**rushdown (CommonMark/GFM parser and renderer)**](html-and-markdown/yuin-rushdown.md) | goldmark's author's extensible Markdown parser; its README shows it beating pulldown-cmark, but the pulldown-cmark timing also includes a comrak render. | C | ❌ Doesn't hold up |
 | [**MetaOxide (Rust HTML metadata extractor with Python bindings, against BeautifulSoup)**](html-and-markdown/yfedoseev-meta-oxide.md) | Rust metadata extractor claiming 233x over BeautifulSoup with no benchmark code, an implausible 8.5 GB/s parse rate and contradictory million-page figures. | D | ❌ Doesn't hold up |
+| [**SwiftTeX (swifttex-wasm)**](html-and-markdown/likhinmn-swifttex.md) | Rust/WASM LaTeX math renderer whose 'up to 5x faster than KaTeX' rests on three rounded guesses, with no benchmark code. | D | ❌ Doesn't hold up |
 
 ## [Schema validation](schema-validation/README.md)
 

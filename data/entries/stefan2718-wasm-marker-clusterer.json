@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/stefan2718/wasm-marker-clusterer",
+  "name": "wasm-marker-clusterer (Rust/WebAssembly map-marker clustering, against MarkerClustererPlus)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "MarkerClustererPlus, the Google Maps JavaScript utility library for grid-based marker clustering",
+  "verdict": "downgrade",
+  "verdict_reason": "Until October 2020 the README claimed '5x-15x times faster'; the author then cut it to '10-50% faster' in the same commit that removed an extra contains() call, and the current graph's fitted slopes give 1.52x per new marker per cluster. The image's alt text still says 8x. The only numbers are in that chart, and the baseline library has since been superseded by @googlemaps/markerclusterer.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers only in a chart image from the author's demo page; no hardware, browser or date beyond the commit.",
+  "claimed_speedup": "README now: '10-50% faster than the Javascript implementation' (earlier README: '5x-15x times faster'); the current chart's line fits are only in the image",
+  "workload": "Clustering up to 10,000 latitude/longitude markers into grid clusters at a zoom level, timed per cluster in the browser demo",
+  "metric": "clustering time per cluster against new markers clustered per cluster (line of best fit)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "wasm-pack, run in a Web Worker; browser not stated",
+  "benchmark_date": "2020-10-15",
+  "benchmark_url": "https://github.com/stefan2718/wasm-marker-clusterer/blob/137139b0375e7176c69ffb567e7b14b6d7ab499b/README.md",
+  "repo_url": "https://github.com/stefan2718/wasm-marker-clusterer",
+  "docs_url": "https://www.npmjs.com/package/wasm-marker-clusterer",
+  "license": "LGPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Browsers (WebAssembly in a Web Worker, loaded with webpack's worker-plugin)",
+  "install": "npm install wasm-marker-clusterer worker-plugin",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2020-10-15",
+  "one_liner": "A Rust/Wasm marker clusterer whose README cut its claim from 5-15x to 10-50% over MarkerClustererPlus; its chart shows 1.52x.",
+  "how_it_is_fast": "The same O(markers x clusters) grid clustering as MarkerClustererPlus, compiled to WebAssembly and run in a Web Worker, so the main thread stays free; the speed gain is modest because the algorithm, not the language, dominates.",
+  "use_it_when": [
+    "You want clustering off the main thread and independent of Google Maps"
+  ],
+  "skip_it_when": [
+    "You want large speedups: supercluster's hierarchical index (used by @googlemaps/markerclusterer) avoids the O(n x c) grid algorithm altogether"
+  ],
+  "caveats": [
+    "Headline cut from 5x-15x to 10-50% after a fix; alt text still says 8x",
+    "Chart-only numbers from the author's demo, no browser or machine",
+    "MarkerClustererPlus is deprecated in favour of @googlemaps/markerclusterer"
+  ],
+  "tradeoffs": [
+    "Requires webpack's worker-plugin to load; LGPL-3.0 licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stefan2718/wasm-marker-clusterer/blob/137139b0375e7176c69ffb567e7b14b6d7ab499b/README.md",
+      "quote": "**10-50% faster than the Javascript implementation.**"
+    },
+    {
+      "url": "https://github.com/stefan2718/wasm-marker-clusterer/blob/137139b0375e7176c69ffb567e7b14b6d7ab499b/README.md",
+      "quote": "![Graph showing 8x speedup for wasm-marker-clusterer compared to javascript MarkerClustererPlus](./wasm-vs-mcp-graph.png)"
+    },
+    {
+      "url": "https://github.com/stefan2718/wasm-marker-clusterer/blob/517602da2bba4da58f7cf1190b842578ae8c327a/README.md",
+      "quote": "**5x-15x times faster than the Javascript implementation.**"
+    },
+    {
+      "url": "https://github.com/stefan2718/wasm-marker-clusterer/blob/137139b0375e7176c69ffb567e7b14b6d7ab499b/README.md",
+      "quote": "The clustering algorithm has a complexity of `O(n*c)` where `n` is number of markers, and `c` is the number of clusters."
+    }
+  ],
+  "checked": "2026-12-09"
+}

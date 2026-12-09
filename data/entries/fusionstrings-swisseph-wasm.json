@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/fusionstrings/swisseph-wasm",
+  "name": "@fusionstrings/swisseph-wasm",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "astronomy-engine (the common pure-JavaScript ephemeris package)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 'faster than pure JS' headline holds only for the Moon: 1.44x in a Deno bench. For the Sun the same table has astronomy-engine 1.8x faster in Chrome and 2.4x faster in Deno. The computation is the Swiss Ephemeris C library compiled to WebAssembly; Rust only provides the bindings.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Deno.bench script in the repository; no hardware, versions or date, and each library computes a different quantity (swe_calc_ut with speeds vs astronomy-engine GeoVector with aberration).",
+  "claimed_speedup": "Moon position, Deno bench: ~182,000 iter/s vs astronomy-engine ~126,000 (1.44x). Sun position: Chrome ~319,000 vs ~577,000 ops/sec and Deno ~178,000 vs ~434,000 ops/sec, so astronomy-engine is faster (derived from page data: 1.8x and 2.4x)",
+  "workload": "One geocentric Sun or Moon position for 2000-01-01 12:00 per call: swe_julday + swe_calc_ut(SEFLG_SWIEPH | SEFLG_SPEED) vs astronomy-engine GeoVector",
+  "metric": "iterations (operations) per second",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Deno bench; browser bench page in Chrome; Swiss Ephemeris C 2.10.03 compiled to wasm32 through Rust bindings",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/fusionstrings/swisseph-wasm/blob/46366b1267eccde6c3f21c0a115bd59cff996bfa/README.md",
+  "repo_url": "https://github.com/fusionstrings/swisseph-wasm",
+  "docs_url": "https://jsr.io/@fusionstrings/swisseph-wasm",
+  "license": "MIT for the bindings; the bundled Swiss Ephemeris is dual-licensed AGPL or Swiss Ephemeris Professional License",
+  "usability": "copyable",
+  "language": "Rust, C (WebAssembly)",
+  "platforms": "WebAssembly: Node.js, Deno, Bun and browsers",
+  "install": "npm install @fusionstrings/swisseph-wasm",
+  "maintenance_status": "stale (0.1.5; last commit 2026-01-12)",
+  "stars": null,
+  "last_commit": "2026-01-12",
+  "one_liner": "Swiss Ephemeris compiled to WebAssembly: 1.44x faster than astronomy-engine for the Moon, 1.8x-2.4x slower for the Sun.",
+  "how_it_is_fast": "The Swiss Ephemeris C code runs as WebAssembly; for a complex body like the Moon its compiled series evaluation beats astronomy-engine's JavaScript, while for a cheap body like the Sun the cost of crossing into WebAssembly dominates.",
+  "use_it_when": [
+    "You need Swiss Ephemeris precision and API compatibility in a browser or Deno",
+    "Your workload is dominated by lunar or other expensive positions"
+  ],
+  "skip_it_when": [
+    "You compute many cheap positions (Sun) for visualisation: astronomy-engine is faster",
+    "You cannot meet the AGPL or buy the Swiss Ephemeris professional licence"
+  ],
+  "caveats": [
+    "The two libraries do not compute the same thing per call, so the comparison is approximate",
+    "No ephemeris files are shipped in the module; with SEFLG_SWIEPH the C library falls back to its built-in analytical ephemeris when files are missing, which affects the accuracy claim",
+    "MIT applies to the bindings only; the vendored C code carries the AGPL / professional dual licence"
+  ],
+  "tradeoffs": [
+    "WebAssembly call overhead on every position",
+    "Licensing of the vendored Swiss Ephemeris"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fusionstrings/swisseph-wasm/blob/46366b1267eccde6c3f21c0a115bd59cff996bfa/README.md",
+      "quote": "| **Deno (Bench)** | **~182,000 iter/s** | ~126,000 iter/s  | **1.44x Faster** 🚀 |"
+    },
+    {
+      "url": "https://github.com/fusionstrings/swisseph-wasm/blob/46366b1267eccde6c3f21c0a115bd59cff996bfa/README.md",
+      "quote": "| **Browser (Chrome)** | ~319,000 ops/sec | **~577,000 ops/sec** | Inlined WASM vs Pure JS |\n| **Deno (Native)**    | ~178,000 ops/sec | **~434,000 ops/sec** | Default Loader          |"
+    },
+    {
+      "url": "https://github.com/fusionstrings/swisseph-wasm/blob/46366b1267eccde6c3f21c0a115bd59cff996bfa/README.md",
+      "quote": "Faster, smaller, and more accurate than pure JS"
+    },
+    {
+      "url": "https://github.com/fusionstrings/swisseph-wasm/blob/46366b1267eccde6c3f21c0a115bd59cff996bfa/benches/comparison.ts",
+      "quote": "swe_calc_ut(jd, SE_SUN, SEFLG_SWIEPH | SEFLG_SPEED);"
+    },
+    {
+      "url": "https://github.com/fusionstrings/swisseph-wasm/blob/46366b1267eccde6c3f21c0a115bd59cff996bfa/vendor/swisseph/swedate.c",
+      "quote": "a) GNU Affero General Public License (AGPL)\n  b) Swiss Ephemeris Professional License"
+    }
+  ],
+  "checked": "2026-12-09"
+}

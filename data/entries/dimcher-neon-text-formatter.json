@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/dimcher/neon-text-formatter",
+  "name": "@dimcher/neon-text-formatter (Neon CSV/TSV/PSV reader and converter, against pure-JavaScript parsers)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "Pure-JavaScript CSV parsers in Node.js: uDSV, d3-dsv, papaparse and csv-parse",
+  "verdict": "downgrade",
+  "verdict_reason": "Only file-to-file conversion wins: convFile turned a 113 MB CSV into TSV in 0.26 s against 2.46 s for uDSV read-join-write and 2.80 s for d3-dsv, about 9.5x to 10.8x. Reading into JavaScript arrays, the common use, took 1.74 s, slower than uDSV (1.24 s), d3-dsv (1.46 s) and papaparse (1.69 s) and faster only than csv-parse (3.79 s). The README says this itself and attributes 78% of read time to building JavaScript strings.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party medians of 3 runs on an unnamed 12-core laptop; the benchmark script is not in the repository.",
+  "claimed_speedup": "2 million rows x 5 columns (113 MB): read into arrays 1.74 s vs uDSV 1.24 s, d3-dsv 1.46 s, papaparse 1.69 s, csv-parse 3.79 s; CSV to TSV convFile 0.26 s vs uDSV 2.46 s and d3-dsv 2.80 s. Conversion 9.5x to 10.8x faster, reading 0.71x of uDSV (derived from page data)",
+  "workload": "Reading, and converting to TSV, a 2-million-row, 5-column CSV with commas, doubled quotes and quoted cells, including the file read",
+  "metric": "wall-clock time, median of 3 runs after a warm-up",
+  "hardware": "Unnamed 12-core laptop",
+  "os": "",
+  "toolchain": "Neon; Node.js and rustc versions not stated",
+  "benchmark_date": "2026-11-22",
+  "benchmark_url": "https://github.com/dimcher/neon-text-formatter/blob/de62a1058072d3474fd413a6b2b826cfdf904d60/README.md",
+  "repo_url": "https://github.com/dimcher/neon-text-formatter",
+  "docs_url": "https://www.npmjs.com/package/@dimcher/neon-text-formatter",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js 16+ addon (Neon)",
+  "install": "npm install @dimcher/neon-text-formatter",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-25",
+  "one_liner": "A Neon CSV/TSV/PSV addon that converts files about 10x faster than JS parsers but reads into arrays slower than uDSV, d3-dsv and papaparse.",
+  "how_it_is_fast": "convFile keeps the data in Rust from read to write and splits large inputs across cores for writing, so no JavaScript strings are created. readArray has to materialise every cell as a V8 string inside arrays, which the README says is about 78% of the read time; that is why it does not beat the fastest JavaScript parsers.",
+  "use_it_when": [
+    "You convert large delimited files between CSV, TSV and PSV in Node.js without touching the rows in JavaScript"
+  ],
+  "skip_it_when": [
+    "You parse CSV into JavaScript arrays or objects: uDSV, d3-dsv and papaparse were faster",
+    "You need streaming parsing of inputs larger than memory"
+  ],
+  "caveats": [
+    "One machine and one file shape, as the README says; no benchmark script published",
+    "Conversion uses several threads against single-threaded JavaScript baselines",
+    "A new project (0.2.0) with few users"
+  ],
+  "tradeoffs": [
+    "A native addon per platform instead of a dependency-free JavaScript parser"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dimcher/neon-text-formatter/blob/de62a1058072d3474fd413a6b2b826cfdf904d60/README.md",
+      "quote": "Where it helps most is converting: `convFile` is about 10 times faster than reading and writing with a pure-JS parser (see [Performance](#performance))."
+    },
+    {
+      "url": "https://github.com/dimcher/neon-text-formatter/blob/de62a1058072d3474fd413a6b2b826cfdf904d60/README.md",
+      "quote": "Measured on a 12-core laptop, 2 million rows of 5 columns with commas, doubled quotes and quoted cells (113 MB), with the file read included. Each number is the median of 3 runs after a warm-up run."
+    },
+    {
+      "url": "https://github.com/dimcher/neon-text-formatter/blob/de62a1058072d3474fd413a6b2b826cfdf904d60/README.md",
+      "quote": "| uDSV (pure JS) | 1.24 s |\n| d3-dsv (pure JS) | 1.46 s |\n| papaparse (pure JS) | 1.69 s |\n| **this addon, `readArray`** | **1.74 s** |\n| csv-parse (pure JS) | 3.79 s |"
+    },
+    {
+      "url": "https://github.com/dimcher/neon-text-formatter/blob/de62a1058072d3474fd413a6b2b826cfdf904d60/README.md",
+      "quote": "| **this addon, `convFile`** | **0.26 s** |\n| uDSV read + join and write | 2.46 s |\n| d3-dsv parse + `tsvFormatRows` | 2.80 s |"
+    },
+    {
+      "url": "https://github.com/dimcher/neon-text-formatter/blob/de62a1058072d3474fd413a6b2b826cfdf904d60/README.md",
+      "quote": "Plain reading is not faster than the best JS parsers. About 78% of a read goes to building JS strings and arrays, which every Node addon pays, and only about 14% to parsing in Rust."
+    }
+  ],
+  "checked": "2026-12-09"
+}

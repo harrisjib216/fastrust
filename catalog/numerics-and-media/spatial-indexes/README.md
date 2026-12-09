@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fastquadtree (Rust quadtree for Python with a pyqtree drop-in shim)**](elan456-fastquadtree.md) | A Rust point and rectangle quadtree for Python, about 10x faster than pyqtree through its own API or a drop-in pyqtree shim, and about 40x with NumPy output. | A | ✅ Holds up |
 | [**fast_hilbert (2D Hilbert curve mapping)**](becheran-fast-hilbert.md) | 2D Hilbert-curve encode/decode with a 512-byte lookup table that is about 3x faster than hilbert_curve on a full grid and up to 17x faster on small coordinates. | C | ✅ Holds up |
 | [**geo-index (packed static R-tree)**](kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
 | [**RustKNN (cover trees for exact k-nearest-neighbor search)**](crowdstrike-rustknn.md) | Rust cover-tree k-NN from a NeurIPS 2026 study; beats mlpack throughout and the C++ reference 1.6-3.7x on the largest sets, but a kd-tree (kiddo) is 50x faster at 32 dimensions. | A | 🟡 Holds up in part |

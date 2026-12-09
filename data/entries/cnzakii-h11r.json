@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/cnzakii/h11r",
+  "name": "h11r (Sans-I/O HTTP/1.1 protocol library for Python, h11-style, in Rust)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "h11 0.16.0 (pure Python)",
+  "verdict": "confirm",
+  "verdict_reason": "Running a client and server of the same library in memory on one core, h11r handles 331,534 requests per second against 23,164 for h11 (14.3x) and 19.2x with 16 pipelined requests, with P50 latency 3.21 vs 43.9 µs; bulk transfer gains are 4.6-5.6x. The README itself says these isolate protocol work, so end-to-end servers gain less.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the harness is committed, timing follows pyperf guidance, and the environment line names h11r and h11 versions, CPython 3.13.12, the Apple M4 machine and the date.",
+  "claimed_speedup": "Requests/s, 1 in flight: 331,534 vs 23,164 (14.3×); 16 pipelined: 1,012,693 vs 52,761 (19.2×). P50 latency 3.21 vs 43.9 µs (13.7×). Download 1 MiB in 64 KiB writes: 297 vs 53.8 Gbit/s (5.5×). Memory per idle connection 0.461 vs 0.941 KiB",
+  "workload": "A client and a server of the same library exchanging HTTP/1.1 requests in memory on one core, without sockets, TLS or an event loop: one request in flight, 16 pipelined, new connection each, and 1 MiB bulk transfers",
+  "metric": "requests per second, Gbit/s, latency percentiles, KiB per idle connection",
+  "hardware": "Apple M4",
+  "os": "Darwin arm64 (macOS)",
+  "toolchain": "CPython 3.13.12; h11r 0.5.0, h11 0.16.0",
+  "benchmark_date": "2026-12-02",
+  "benchmark_url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md#performance",
+  "repo_url": "https://github.com/cnzakii/h11r",
+  "docs_url": "https://h11r.readthedocs.io/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels; also a Rust crate",
+  "install": "pip install h11r",
+  "maintenance_status": "active (0.5.0; last commit 2026-12-02)",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "A typed Sans-I/O HTTP/1.1 library for Python whose protocol work is 14-19x faster than h11 in requests per second.",
+  "how_it_is_fast": "Request and response framing, header parsing and chunked encoding are done in Rust and handed to Python as whole events, instead of h11's per-line Python state machine and regex parsing.",
+  "use_it_when": [
+    "Building a Python HTTP/1.1 server or client on a Sans-I/O core where h11's parsing shows up in profiles"
+  ],
+  "skip_it_when": [
+    "Applications where sockets, TLS and handler code dominate; the README says end-to-end gains depend on that share"
+  ],
+  "caveats": [
+    "Protocol-only, in-memory measurements on one machine",
+    "h11r is not API-identical to h11; it is a separate typed library in the same style"
+  ],
+  "tradeoffs": [
+    "Native wheels instead of pure Python",
+    "Young project compared with h11"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "runs a client\nand a server of the same library in memory on one core, so the numbers are\nwhat the protocol work costs, without sockets, TLS, or an event loop."
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "| 1 in flight | 331,534 | 23,164 | 14.3× |"
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "| 16 pipelined | 1,012,693 | 52,761 | 19.2× |"
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "| download, 1 MiB in 64 KiB writes | 297 | 53.8 | 5.5× |"
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "| P50, 1 in flight | 3.21 | 43.9 | 13.7× |"
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "| HTTP/1.1 | 0.461 | 0.941 | 2.0× |"
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "_Environment: h11r 0.5.0 · h11 0.16.0 · CPython 3.13.12 · Apple M4 · Darwin arm64 · 2026-12-02_"
+    },
+    {
+      "url": "https://github.com/cnzakii/h11r/blob/d10db1356f3456007f7e896d0ded350d43434332/README.md",
+      "quote": "End-to-end gains depend on how much of\nyour program's time goes to HTTP/1.1 processing rather than sockets, TLS, and\napplication work."
+    }
+  ],
+  "checked": "2026-12-09"
+}

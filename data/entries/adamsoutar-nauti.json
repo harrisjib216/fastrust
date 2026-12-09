@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/adamsoutar/nauti",
+  "name": "nauti (parallel Rust profanity filter for Node.js, against bad-words-plus)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "bad-words-plus, a JavaScript profanity filter that tests one regular expression per listed word",
+  "verdict": "downgrade",
+  "verdict_reason": "The 407x (25.295 s against 62.113 ms) is one anecdotal timing of a game leaderboard of about 15,000 names on an unnamed 16-thread CPU, with no benchmark code, data or Node.js version. It compares rayon across all cores plus the censor crate's own word list with a single-threaded filter running a different list, so neither the work nor the output is the same; the gap mostly reflects bad-words-plus's per-word regex loop.",
+  "evidence_tier": "D",
+  "tier_reason": "A single first-party anecdote in the README with no code, data, or machine details beyond the thread count.",
+  "claimed_speedup": "About fifteen thousand leaderboard names: bad-words-plus 25.295s vs nauti 62.113ms on a 16-thread CPU; README: 'four-hundred-and-seven times faster'",
+  "workload": "Censoring the nicknames of a roughly 15,000-entry game leaderboard",
+  "metric": "wall-clock time",
+  "hardware": "Unnamed 16-thread CPU",
+  "os": "",
+  "toolchain": "Neon 0.4, rayon 1.5, censor crate (author's fork); Node.js version not stated",
+  "benchmark_date": "2020-11-21",
+  "benchmark_url": "https://github.com/adamsoutar/nauti/blob/50bd31c738bd879b32db461d93f98041ba2c1582/README.md",
+  "repo_url": "https://github.com/adamsoutar/nauti",
+  "docs_url": "https://www.npmjs.com/package/nauti",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (Neon 0.4) with node-pre-gyp binaries for Node ABIs of 2020, falling back to a source build",
+  "install": "npm install nauti",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2021-01-21",
+  "one_liner": "A 2020 Neon profanity filter whose 407x over bad-words-plus is one parallel-vs-serial leaderboard anecdote with no code.",
+  "how_it_is_fast": "The strings are serialised to JSON, parsed in Rust and censored in parallel with rayon using the censor crate's matcher, then copied back into a JavaScript array. bad-words-plus instead runs a separate regular expression for every word on its list against every string on one thread.",
+  "use_it_when": [
+    "You must censor large batches of short strings in Node and accept the censor crate's fixed word list"
+  ],
+  "skip_it_when": [
+    "You need a configurable or maintained filter: the word list is hard-coded in the binding",
+    "Your Node.js version is newer than the 2020 prebuilt binaries"
+  ],
+  "caveats": [
+    "One run on one private dataset with no published code",
+    "Different word lists, so outputs differ from bad-words-plus",
+    "Parallel across 16 threads against a single-threaded baseline"
+  ],
+  "tradeoffs": [
+    "Inputs are round-tripped through JSON strings to cross into Rust"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/adamsoutar/nauti/blob/50bd31c738bd879b32db461d93f98041ba2c1582/README.md",
+      "quote": "Most npm package profanity filters use JS regexes to clean serially, **nauti uses native Rust code & parallelism** across all cores to achieve awesome performance."
+    },
+    {
+      "url": "https://github.com/adamsoutar/nauti/blob/50bd31c738bd879b32db461d93f98041ba2c1582/README.md",
+      "quote": "Once the leaderboard grew to around fifteen-thousand records, `bad-words-plus` - which I was using - began to take an unreasonable amount of time to filter players' usernames."
+    },
+    {
+      "url": "https://github.com/adamsoutar/nauti/blob/50bd31c738bd879b32db461d93f98041ba2c1582/README.md",
+      "quote": "nauti filters that same board four-hundred-and-seven times faster on a 16 thread CPU\n\n```\nbad-words-plus: 25.295s\nnauti: 62.113ms\n```"
+    },
+    {
+      "url": "https://github.com/adamsoutar/nauti/blob/50bd31c738bd879b32db461d93f98041ba2c1582/native/src/lib.rs",
+      "quote": "let censor = Censor::Standard + Censor::Sex - \"ass\";"
+    }
+  ],
+  "checked": "2026-12-09"
+}

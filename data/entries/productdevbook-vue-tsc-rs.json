@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/productdevbook/vue-tsc-rs",
+  "name": "vue-tsc-rs",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "vue-tsc (Vue's official type checker, built on the TypeScript compiler)",
+  "verdict": "reject",
+  "verdict_reason": "'10-100x faster than vue-tsc' is backed by one table of rounded figures (~15s vs ~1.5s cold) for an unnamed 100-component project, with no harness, machine or versions. The type checking itself is not in Rust: the tool generates virtual TypeScript files and then runs tsc (or tsgo with a flag), so a 10x cold-start gain with the default tsc is not explained by the code.",
+  "evidence_tier": "D",
+  "tier_reason": "Rounded, unsourced numbers; no benchmark code or project in the repository.",
+  "claimed_speedup": "Cold start ~15s vs ~1.5s; incremental ~5s vs ~0.5s; headline 10-100x",
+  "workload": "Type-check a 'medium-sized Vue project (100 components)'",
+  "metric": "wall time (seconds, approximate)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/productdevbook/vue-tsc-rs/blob/924458532d2f6b53df76a4e1572030f0862a8cd3/README.md",
+  "repo_url": "https://github.com/productdevbook/vue-tsc-rs",
+  "docs_url": "https://www.npmjs.com/package/vue-tsc-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Native CLI distributed through npm; needs a TypeScript install (tsc) or tsgo",
+  "install": "npm install -D vue-tsc-rs",
+  "maintenance_status": "stale (0.1.1; last commit 2026-01-06)",
+  "stars": null,
+  "last_commit": "2026-01-06",
+  "one_liner": "Rust front end for Vue type checking that still runs tsc underneath; its '10-100x faster than vue-tsc' has no benchmark behind it.",
+  "how_it_is_fast": "Parsing .vue files and generating virtual TypeScript runs in Rust with Rayon, then the TypeScript compiler does the checking. Only the SFC transform is faster; tsc's checking time is unchanged unless tsgo is used.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need vue-tsc's exact diagnostics: this reimplements the SFC transform and remaps tsc output",
+    "You need a measured speedup: none is published"
+  ],
+  "caveats": [
+    "No benchmark code, project, hardware or vue-tsc version",
+    "Type checking is delegated to tsc by default (tsgo behind --use-tsgo)"
+  ],
+  "tradeoffs": [
+    "Diagnostics depend on a separate SFC code generator rather than Volar's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/productdevbook/vue-tsc-rs/blob/924458532d2f6b53df76a4e1572030f0862a8cd3/README.md",
+      "quote": "| vue-tsc | ~15s | ~5s |\n| vue-tsc-rs | ~1.5s | ~0.5s |\n\n*Benchmarked on a medium-sized Vue project (100 components)*"
+    },
+    {
+      "url": "https://github.com/productdevbook/vue-tsc-rs/blob/924458532d2f6b53df76a4e1572030f0862a8cd3/README.md",
+      "quote": "- **Fast**: 10-100x faster than vue-tsc thanks to Rust's performance"
+    },
+    {
+      "url": "https://github.com/productdevbook/vue-tsc-rs/blob/924458532d2f6b53df76a4e1572030f0862a8cd3/crates/ts-runner/src/lib.rs",
+      "quote": "//! - Running the TypeScript compiler (tsc) or tsgo"
+    },
+    {
+      "url": "https://github.com/productdevbook/vue-tsc-rs/blob/924458532d2f6b53df76a4e1572030f0862a8cd3/crates/ts-runner/src/runner.rs",
+      "quote": "let mut cmd = Command::new(&tsc);"
+    },
+    {
+      "url": "https://github.com/productdevbook/vue-tsc-rs/blob/924458532d2f6b53df76a4e1572030f0862a8cd3/crates/vue-tsc-rs/src/cli.rs",
+      "quote": "/// Use tsgo instead of tsc\n    #[arg(long)]\n    pub use_tsgo: bool,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

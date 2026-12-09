@@ -42,6 +42,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**httpxr (httpx-compatible HTTP client with a Rust transport)**](http-clients/bmsuisse-httpxr.md) | A port of httpx's API onto a Rust networking, TLS and compression stack, two to three times faster than httpx for sequential requests and much faster under concurrency. | C | ✅ Holds up |
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
 | [**impit for Node.js (browser-impersonating HTTP client in Rust, against got-scraping and undici)**](http-clients/apify-impit.md) | Apify's reqwest/rustls client that impersonates browser TLS and HTTP/2 fingerprints; faster than got-scraping, slower than plain undici. | C | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](http-clients/algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |
@@ -92,6 +93,7 @@
 | [**low-latency-log (async logger, against fast_log, ftlog, spdlog-rs and C++ Quill)**](logging-and-tracing/wang-lp-low-latency-log.md) | Async Rust logger with a 58 ns median call and 4.6M msgs/s, 4-6x lower latency than fast_log, ftlog and spdlog-rs; Quill is still faster. | A | ✅ Holds up |
 | [**InqJet (low-latency logging, against tracing)**](logging-and-tracing/abso1ut3zer0-inqjet.md) | Logging macros that copy raw arguments into a ring buffer and format on a background thread: 3-20x lower per-call latency than tracing's non-blocking appender. | C | ✅ Holds up |
 | [**json-subscriber (JSON layer for tracing)**](logging-and-tracing/mladedav-json-subscriber.md) | Drop-in JSON logging layer for tracing; in its own Criterion runs spans and events cost 48%-89% less time than tracing-subscriber's JSON formatter. | C | ✅ Holds up |
+| [**LogXide (stdlib-compatible Python logging with Rust handlers)**](logging-and-tracing/indosaram-logxide.md) | A drop-in replacement for Python's logging whose Rust file handlers write records about 5-14x faster than the stdlib's, falling back to stdlib behaviour for features it does not replicate. | C | ✅ Holds up |
 | [**fast_log (asynchronous log backend)**](logging-and-tracing/rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
 | [**fastrace (formerly minitrace)**](logging-and-tracing/fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
 | [**spdlog-rs**](logging-and-tracing/spriteovo-spdlog-rs.md) | spdlog-style logger whose 12x lead over tracing for file logging is buffered vs unbuffered writes; async to async it is 2.9x, and slower with logging off. | A | 🟡 Holds up in part |
@@ -147,6 +149,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**h11r (Sans-I/O HTTP/1.1 protocol library for Python, h11-style, in Rust)**](protocol-parsing/cnzakii-h11r.md) | A typed Sans-I/O HTTP/1.1 library for Python whose protocol work is 14-19x faster than h11 in requests per second. | A | ✅ Holds up |
 | [**mail-parser (RFC 5322 and MIME e-mail parser)**](protocol-parsing/stalwartlabs-mail-parser.md) | Stalwart's zero-copy MIME parser: about 3x mailparse's throughput in its September 2026 benchmark, and 9x to 31x the C libraries GMime, VMime, libEtPan! and Dovecot. | A | ✅ Holds up |
 | [**lorawan (lora-rs LoRaWAN frame encoding, formerly lorawan-encoding)**](protocol-parsing/lora-rs-lora-rs.md) | Zero-allocation LoRaWAN frame parser that reads, MIC-checks and decrypts an uplink 3x to 5.6x faster than ChirpStack's lrwn. | C | ✅ Holds up |
 | [**rs1090 (Mode S / ADS-B decoder, with Python bindings)**](protocol-parsing/xoolive-jet1090-rs1090.md) | Mode S/ADS-B decoder: 2.2x Cython pyModeS on one core from Python, 21x pure-Python pyModeS with all cores in Rust. | C | ✅ Holds up |

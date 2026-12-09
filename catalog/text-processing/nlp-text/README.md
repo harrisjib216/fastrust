@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chunkr (text chunking for RAG, against LangChain text splitters)**](d1pankarmedhi-chunkr.md) | Rust text chunker with Python bindings: 3x LangChain's recursive splitter and 13x Rust text-splitter on one core, but slower on BPE token chunks. | A | ✅ Holds up |
+| [**langdetect-rs (bit-identical Rust port of Python's langdetect)**](syntaxspirits-langdetect-rs.md) | A Rust port of langdetect that reproduces its random walk bit for bit, about 40-52x faster per text and around 300x with the multi-core batch API. | A | ✅ Holds up |
 | [**py3langid_rs (language identification, Rust port of py3langid)**](med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
@@ -37,5 +38,6 @@
 | [**uroman-rs (universal romanizer, against uroman.py)**](stellanomia-uroman-rs.md) | Rust reimplementation of the uroman romanizer whose 188x over Python is start-up time on a 32-line file; no throughput figure is published. | C | 🟡 Holds up in part |
 | [**wordninja-rs (English word splitting)**](chengyuhui-wordninja-rs.md) | Rust port of Python's wordninja; the 7.3x figure is one-string process start-up, not splitting throughput. | C | 🟡 Holds up in part |
 | [**Harper (English grammar checker)**](automattic-harper.md) | Offline English grammar checker in Rust; its own table claims 10 ms per suggestion against LanguageTool's 650 ms, with no stated method or workload. | D | 🟡 Holds up in part |
+| [**nauti (parallel Rust profanity filter for Node.js, against bad-words-plus)**](adamsoutar-nauti.md) | A 2020 Neon profanity filter whose 407x over bad-words-plus is one parallel-vs-serial leaderboard anecdote with no code. | D | 🟡 Holds up in part |
 | [**pii-veil (PII and secrets redaction for LLM prompts)**](glastor-core-pii-veil.md) | Rust PII and secrets redactor for LLM prompts; 166 µs per 1 KB prompt measured, but its 212x lead over Presidio rests on an estimated 35 ms. | D | 🟡 Holds up in part |
 | [**Whatlang (trigram language detection)**](greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |
