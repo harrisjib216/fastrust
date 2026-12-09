@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/yinkam/xtreme-grep",
+  "name": "xerg (parallel grep, against system grep)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "The macOS system grep, single-threaded, searching recursively",
+  "verdict": "downgrade",
+  "verdict_reason": "The 17.7x and 33.7x figures come from one large search of a Cargo target/ directory in which grep ran on about one core (~96% CPU) and xerg on 5-7 (~484% and ~745%); in CPU time xerg -x did roughly 4.3x less work (derived from page data), and on a single file or a small source tree it was at parity or 1 ms either way. The baseline is the macOS system grep rather than GNU grep, and ripgrep, the obvious parallel competitor, is not compared.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benches are in the repository, but the machine is described only as 'macOS, Multi-core system', the grep variant and flags aren't stated and the times are rounded to whole milliseconds.",
+  "claimed_speedup": "Large dataset (target/): system grep 28,122ms at ~96% CPU vs xerg 1,590ms at ~484% (17.7x) vs xerg -x 835ms at ~745% (33.7x); single file 4.0ms vs 3.0ms; small multi-file set 3.0ms vs 3.0ms / 4.0ms",
+  "workload": "Recursive regex search of a single file, a ~8-file src/ directory, and a Cargo target/ directory with many files",
+  "metric": "wall time (average) and CPU utilisation",
+  "hardware": "macOS, multi-core system",
+  "os": "macOS",
+  "toolchain": "Release builds",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/yinkam/xtreme-grep/blob/d9dcede4962e8f8521f4005dc055c725eda96b87/README.md",
+  "repo_url": "https://github.com/yinkam/xtreme-grep",
+  "docs_url": "https://docs.rs/xerg",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like systems",
+  "install": "cargo install xerg",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-11-14",
+  "one_liner": "Multi-threaded grep with structured output: 18-34x faster than single-threaded macOS grep on a big directory, mostly by using 5-7 cores; ripgrep not compared.",
+  "how_it_is_fast": "Walks and searches files in parallel across cores with an adaptive file reader; -x mode drops formatting and writes raw file:line:content output directly.",
+  "use_it_when": [
+    "Searching large trees on macOS where only the system grep is installed and you want grouped, highlighted output"
+  ],
+  "skip_it_when": [
+    "You already have ripgrep, the established parallel search tool, which was not compared",
+    "Single files or small directories, where it measured at parity with grep"
+  ],
+  "caveats": [
+    "Multi-core xerg vs single-core grep",
+    "macOS system grep, not GNU grep; no grep flags shown",
+    "Hardware unspecified"
+  ],
+  "tradeoffs": [
+    "Uses several cores by default"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yinkam/xtreme-grep/blob/d9dcede4962e8f8521f4005dc055c725eda96b87/README.md",
+      "quote": "| **Single File Search** | System grep | 4.0ms | ~58% | Baseline (single-file) |\n|  | xerg (default) | 3.0ms | ~121% | 1.0ms faster (25% speedup) |"
+    },
+    {
+      "url": "https://github.com/yinkam/xtreme-grep/blob/d9dcede4962e8f8521f4005dc055c725eda96b87/README.md",
+      "quote": "| **Small multi-file set (src/ ~8 files)** | System grep | 3.0ms | ~77% | Small set baseline |\n|  | xerg (default) | 3.0ms | ~137% | Performance parity achieved |\n|  | xerg -x | 4.0ms | ~168% | 1.0ms slower (25% overhead) |"
+    },
+    {
+      "url": "https://github.com/yinkam/xtreme-grep/blob/d9dcede4962e8f8521f4005dc055c725eda96b87/README.md",
+      "quote": "| **Large Dataset (target/ - many files)** | System grep | 28,122ms | ~96% | Heavy single-threaded workload |\n|  | xerg (default) | 1,590ms | ~484% | **17.7x faster than grep** |\n|  | xerg -x | 835ms | ~745% | **33.7x faster than grep** |"
+    },
+    {
+      "url": "https://github.com/yinkam/xtreme-grep/blob/d9dcede4962e8f8521f4005dc055c725eda96b87/README.md",
+      "quote": "**Test Environment**: macOS, Multi-core system, Release builds"
+    }
+  ],
+  "checked": "2026-12-09"
+}

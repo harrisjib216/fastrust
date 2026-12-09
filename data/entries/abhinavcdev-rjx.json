@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/abhinavcdev/rjx",
+  "name": "rjx (jq-like JSON processor, against jq)",
+  "domain": "data-formats",
+  "category": "json-querying",
+  "baseline": "jq (version not stated)",
+  "verdict": "reject",
+  "verdict_reason": "The README gives only speedup ranges (4-7x) with no times, jq version, machine or run data, and its benchmark script queries a single bundled terraform.tfstate (21 KB in the repository), where both tools' runs are dominated by process startup. Nothing measures the 'large JSON files' the README says benefit most, and rjx implements only a subset of jq's language.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party ranges only; the hyperfine script is public but no output, versions or hardware are published.",
+  "claimed_speedup": "Simple property access 4-7x faster; nested property access 4-5x; array indexing 5-7x; array iteration 4-5x; object operations 4-6x",
+  "workload": "jq-style filters (.version, .resources[0].type, .resources[] | select(...)) over a sample Terraform state file",
+  "metric": "wall time per process (hyperfine)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/abhinavcdev/rjx/blob/26886316c2381f8ee2516b6b3e0a78d0019d82eb/README.md",
+  "repo_url": "https://github.com/abhinavcdev/rjx",
+  "docs_url": "https://docs.rs/rjx",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets",
+  "install": "cargo install rjx",
+  "maintenance_status": "stale (last commit 2025-10-04; release 0.1.0)",
+  "stars": null,
+  "last_commit": "2025-10-04",
+  "one_liner": "Small jq-like JSON query tool whose '4-7x faster than jq' rests on unpublished runs over a 21 KB file.",
+  "how_it_is_fast": "A native binary with a direct evaluator for a subset of jq's syntax; on tiny inputs the difference is mostly process startup.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need jq's full language, or numbers for large inputs: none are published"
+  ],
+  "caveats": [
+    "No timings, versions or hardware",
+    "Only input is a ~21 KB file"
+  ],
+  "tradeoffs": [
+    "Subset of jq's filter language"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/abhinavcdev/rjx/blob/26886316c2381f8ee2516b6b3e0a78d0019d82eb/README.md",
+      "quote": "| Simple property access | 4-7x faster |\n| Nested property access | 4-5x faster |\n| Array indexing | 5-7x faster |\n| Array iteration | 4-5x faster |\n| Object operations | 4-6x faster |"
+    },
+    {
+      "url": "https://github.com/abhinavcdev/rjx/blob/26886316c2381f8ee2516b6b3e0a78d0019d82eb/README.md",
+      "quote": "These improvements are particularly noticeable when processing large JSON files like Terraform state files or API responses."
+    },
+    {
+      "url": "https://github.com/abhinavcdev/rjx/blob/26886316c2381f8ee2516b6b3e0a78d0019d82eb/benches/sample-benchmarks/run_benchmarks.sh",
+      "quote": "TF_STATE=\"terraform.tfstate\""
+    },
+    {
+      "url": "https://github.com/abhinavcdev/rjx/blob/26886316c2381f8ee2516b6b3e0a78d0019d82eb/benches/sample-benchmarks/run_benchmarks.sh",
+      "quote": "Compares RJX performance against jq using hyperfine"
+    }
+  ],
+  "checked": "2026-12-09"
+}

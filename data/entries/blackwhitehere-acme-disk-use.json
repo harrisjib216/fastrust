@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/blackwhitehere/acme-disk-use",
+  "name": "acme-disk-use (cached disk-usage scanner, against du)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "du -sb (GNU) or du -sk (macOS) over the same tree",
+  "verdict": "downgrade",
+  "verdict_reason": "The '~135x faster than du' compares a run answered from acme-disk-use's own cache (36 ms) with a full du traversal (4,861 ms) of 222,220 files; on a first scan it took 4,460 ms, about 1.09x faster than du (derived from page data). The cached answer is only valid because it trusts directory mtimes, which change when entries are added or removed but not when an existing file grows in place, so the speedup depends on the append-only, immutable-file workloads the tool is designed for.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script and its raw JSON results (5 runs per method) are in the repository, but the machine, OS and filesystem are not stated.",
+  "claimed_speedup": "~220,000 files: warm cache 36.06 ms vs cold cache 4459.78 ms vs du 4861.26 ms; README: warm cache ~135x faster than du, and ~10x on typical workloads",
+  "workload": "Total size of a generated nested tree of 222,220 files (about 910 MB), rescanned without changes",
+  "metric": "wall time (average of 5 runs)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/README.md",
+  "repo_url": "https://github.com/blackwhitehere/acme-disk-use",
+  "docs_url": "https://docs.rs/acme-disk-use",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS",
+  "install": "cargo install acme-disk-use",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-02-13",
+  "one_liner": "du replacement that caches per-directory totals: repeat scans of unchanged trees return in milliseconds, first scans run at du speed.",
+  "how_it_is_fast": "It stores each directory's total and mtime in a binary cache and, on later runs, only re-walks directories whose mtime changed or that gained subdirectories, reusing cached totals for the rest.",
+  "use_it_when": [
+    "Repeatedly measuring large trees of write-once files (data lakes, log or artifact directories) that only grow by new files and directories"
+  ],
+  "skip_it_when": [
+    "Trees where files are modified or truncated in place, since directory mtimes do not change and cached totals go stale",
+    "One-off scans, where it is about as fast as du"
+  ],
+  "caveats": [
+    "Headline compares a cache hit with a full traversal",
+    "No hardware or filesystem stated"
+  ],
+  "tradeoffs": [
+    "Keeps a cache file under ~/.cache that can be stale for in-place modifications"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/README.md",
+      "quote": "| **Rust (Warm Cache)** | **36.06** | Instant result from cache |\n| Rust (Cold Cache) | 4459.78 | Initial scan + cache write |\n| du | 4861.26 | Standard traversal |"
+    },
+    {
+      "url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/README.md",
+      "quote": "> Note: Rust (warm cache) is **~135x faster** than `du` in this scenario."
+    },
+    {
+      "url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/README.md",
+      "quote": "The result: `acme-disk-use` with a warm cache is **~10x faster** than `du` on typical workloads"
+    },
+    {
+      "url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/README.md",
+      "quote": "Performance comparison scanning ~220,000 files (nested directory structure):"
+    },
+    {
+      "url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/README.md",
+      "quote": "**Smart Invalidation**: On subsequent runs, checks each directory's modification time (mtime) and presence of new subdirectories to identify what has changed"
+    },
+    {
+      "url": "https://github.com/blackwhitehere/acme-disk-use/blob/6d190c2ac090e4fe934cb87a3b42630aea8147dd/benches/benchmark_results.json",
+      "quote": "\"total_files\": 222220"
+    }
+  ],
+  "checked": "2026-12-09"
+}

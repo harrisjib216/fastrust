@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/tanep3/radix256sort",
+  "name": "radix256_sort (LSD radix sort for u32, against slice::sort)",
+  "domain": "collections",
+  "category": "sorting-and-searching",
+  "baseline": "std's stable slice::sort on 100M random u32 (sort_unstable is benchmarked in the repository but not reported)",
+  "verdict": "downgrade",
+  "verdict_reason": "A 256-bucket radix sort beating a comparison sort on random u32 is expected, but the headline 3.56x is against the stable slice::sort (which the README mislabels as pdqsort); the unstable sort, the usual choice for primitive keys, is in the Criterion bench and listed in the legend but its result is left out of the table. In Python, numpy.sort was faster (5.27 s vs 7.61 s). The figures are 'reference values from a development environment' with no machine named.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; Rust and Python benchmark programs are in the repository, but no hardware, toolchain or run count is given and the most relevant baseline's number is omitted.",
+  "claimed_speedup": "100,000,000 random u32: std::slice::sort 2.99s vs radix256_sort_vec 0.84s (3.56x); Python list.sort() 76.89s vs radix256_sort 7.61s (10.1x) vs numpy.sort() 5.27s",
+  "workload": "Sorting 100M random u32 values in Rust, and the same from a Python list",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+  "repo_url": "https://github.com/tanep3/radix256Sort",
+  "docs_url": "https://docs.rs/radix256_sort",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with PyO3 bindings)",
+  "platforms": "Any Rust target; Python via maturin",
+  "install": "cargo add radix256_sort",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-04",
+  "one_liner": "Byte-wise LSD radix sort for u32: 3.6x faster than stable slice::sort on 100M values, but not compared with sort_unstable.",
+  "how_it_is_fast": "Four counting passes over 8-bit digits with a scratch buffer, each a linear scan, instead of O(n log n) comparisons.",
+  "use_it_when": [
+    "Sorting very large arrays of u32 keys where an extra n-sized buffer is acceptable"
+  ],
+  "skip_it_when": [
+    "You haven't compared against sort_unstable, which the README does not report",
+    "Python code that can use NumPy, which was faster",
+    "Non-u32 keys or small arrays"
+  ],
+  "caveats": [
+    "Baseline is the stable sort; sort_unstable omitted",
+    "No hardware stated; 'reference values from a development environment'"
+  ],
+  "tradeoffs": [
+    "The fastest variant allocates a second buffer the size of the input"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+      "quote": "Performance measured on 100,000,000 (100M) random `u32` integers."
+    },
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+      "quote": "The following figures are reference values from a development environment."
+    },
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+      "quote": "- **`std_sort_unstable`**: Rust standard unstable sort (Reference)"
+    },
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+      "quote": "| `std::slice::sort` | 2.99s | 1.0x |\n| **`radix256_sort_vec`** | **0.84s** | **3.56x** |"
+    },
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+      "quote": "| `list.sort()` | 76.89s | 1.0x |\n| **`radix256_sort`** | **7.61s** | **10.1x** |\n| `numpy.sort()` | 5.27s | 14.6x |"
+    },
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/README.md",
+      "quote": "over the highly optimized `std::slice::sort` (pdqsort)"
+    },
+    {
+      "url": "https://github.com/tanep3/radix256Sort/blob/a8741b3f050155b00ec8e74b35cef36c2c3faab1/radix256_sort/benches/benchmark.rs",
+      "quote": "|mut v| v.sort_unstable()"
+    }
+  ],
+  "checked": "2026-12-09"
+}

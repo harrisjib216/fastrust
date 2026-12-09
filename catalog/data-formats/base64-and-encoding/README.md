@@ -9,6 +9,7 @@
 | [**base32-simd**](nugine-simd-base32-simd.md) | SIMD base32 codec measured 2-8.7x faster decoding and 1.8-5.1x faster encoding than data-encoding, but never published to crates.io. | A | ✅ Holds up |
 | [**const-hex**](danipopes-const-hex.md) | Drop-in replacement for the hex crate with SIMD and const-eval, measured 6x-99x faster than hex and up to 158x faster than std formatting. | A | ✅ Holds up |
 | [**faster-hex**](nervosnetwork-faster-hex.md) | SIMD hex encoding and decoding, measured 6x-71x faster than the hex crate by a third party. | A | ✅ Holds up |
+| [**muhex (SIMD hex encoding, against the hex crate)**](cfcosta-muhex.md) | Nightly-only SIMD hex encoder/decoder: 100-200x faster than the hex crate on large buffers and 1.2-7.8x faster than faster-hex. | A | ✅ Holds up |
 | [**yolow64 (SIMD Base64, against the base64 crate)**](yolow92-yolow64.md) | SIMD Base64 codec that encoded and decoded 1 MiB about 10x faster than the base64 crate's default engine and 2x-2.5x faster than its SIMD engine on an AVX2 desktop, with strict RFC 4648 validation. | A | ✅ Holds up |
 | [**base58-turbo**](tee-git-com-hacer-bark-base58-turbo.md) | Safe-Rust base58 codec for any length and alphabet that takes ~80-95% less time per operation than bs58 (about 5x-20x) on 16-128 byte inputs in its own benchmark. | C | ✅ Holds up |
 | [**base64 0.23 (Simd engine)**](marshallpierce-rust-base64-simd-engine.md) | The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in. | C | ✅ Holds up |

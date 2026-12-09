@@ -7,3 +7,4 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Symbolica (computer algebra system)**](symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | C | ✅ Holds up |
+| [**rssn-advanced (JIT evaluation)**](apich-organization-rssn-advanced.md) | Symbolic expression engine with a Cranelift JIT; evaluates expressions 1.5-43x faster than NumPy by fusing them into one loop, unmeasured against numexpr or Numba. | C | 🟡 Holds up in part |

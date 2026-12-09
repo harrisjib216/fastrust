@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/pbower/minarrow",
+  "name": "Minarrow (lightweight Arrow-compatible columnar arrays, against arrow-rs)",
+  "domain": "data-formats",
+  "category": "columnar-data",
+  "baseline": "arrow-rs Int64Array (arrow 59), summed element by element with value(i)",
+  "verdict": "reject",
+  "verdict_reason": "The 88 ns vs 147 ns table compares different loops, not different libraries: the arrow-rs cases index with value(i), a bounds-checked accessor, while the Minarrow cases iterate a slice, the same loop as the raw Vec case. arrow-rs exposes its buffer as a slice through values(), which was not measured. Each timed region also includes building the array, and the timer is read around a ~100 ns body, so the differences are close to Instant's own overhead.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the bench source, CPU, OS and nightly toolchain are given, but the comparison measures access style rather than the library.",
+  "claimed_speedup": "Sum of 1,000 integers averaged over 1,000 runs: raw Vec<i64> 85 ns; Minarrow IntegerArray direct 88 ns, via enum 124 ns; arrow-rs Int64Array struct 147 ns, dyn 181 ns",
+  "workload": "Build a 1,000-element i64 array from a fresh Vec, then sum it, 1,000 times, timing each iteration with Instant",
+  "metric": "mean ns per build-and-sum",
+  "hardware": "Intel Core Ultra 7 155H, 32 GB",
+  "os": "Ubuntu 24.04",
+  "toolchain": "Rust 1.97 nightly, release build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/pbower/minarrow/blob/56b9c3145ca6d3c8e325829f1c1300e23e2076ee/README.md",
+  "repo_url": "https://github.com/pbower/minarrow",
+  "docs_url": "https://docs.rs/minarrow",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (nightly for SIMD features)",
+  "install": "cargo add minarrow",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Arrow-compatible columnar arrays with enum dispatch; its edge over arrow-rs in summing 1,000 ints compares a slice loop with arrow's indexed value(i).",
+  "how_it_is_fast": "Arrays are enums over concrete typed arrays backed by 64-byte-aligned Vec64 buffers, so typed access compiles to a plain slice loop without trait objects.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want faster loops over arrow-rs arrays: iterate values() or use arrow's compute kernels",
+    "You depend on the arrow-rs ecosystem (Parquet, DataFusion, Flight)"
+  ],
+  "caveats": [
+    "Arrow measured with indexed value(i), Minarrow with slice iteration",
+    "Array construction inside the timed region",
+    "Sub-200 ns bodies timed with Instant per iteration"
+  ],
+  "tradeoffs": [
+    "A separate type system from arrow-rs; interop goes through conversion or the C Data Interface"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pbower/minarrow/blob/56b9c3145ca6d3c8e325829f1c1300e23e2076ee/README.md",
+      "quote": "Sum of 1,000 integers, averaged over 1,000 runs¹:"
+    },
+    {
+      "url": "https://github.com/pbower/minarrow/blob/56b9c3145ca6d3c8e325829f1c1300e23e2076ee/README.md",
+      "quote": "| Raw `Vec<i64>` | 85 ns |\n| Minarrow `IntegerArray` (direct) | 88 ns |\n| Minarrow `IntegerArray` (via enum) | 124 ns |\n| Arrow-rs `Int64Array` (struct) | 147 ns |\n| Arrow-rs `Int64Array` (dyn) | 181 ns |"
+    },
+    {
+      "url": "https://github.com/pbower/minarrow/blob/56b9c3145ca6d3c8e325829f1c1300e23e2076ee/README.md",
+      "quote": "Intel Core Ultra 7 155H · 32 GB · Ubuntu 24.04 · 1.97-nightly release build."
+    },
+    {
+      "url": "https://github.com/pbower/minarrow/blob/56b9c3145ca6d3c8e325829f1c1300e23e2076ee/benches/hotloop_benchmark_avg_std.rs",
+      "quote": "let start = Instant::now();\n            let arr = ArrowI64Array::from(data);\n            let mut acc = 0i64;\n            for i in 0..arr.len() {\n                acc += arr.value(i);\n            }"
+    },
+    {
+      "url": "https://github.com/pbower/minarrow/blob/56b9c3145ca6d3c8e325829f1c1300e23e2076ee/benches/hotloop_benchmark_avg_std.rs",
+      "quote": "let slice = int_arr.data.as_slice();\n            for &v in slice {\n                acc += v;\n            }"
+    },
+    {
+      "url": "https://docs.rs/arrow-array/59.0.0/arrow_array/array/struct.PrimitiveArray.html",
+      "quote": "Returns the values of this array"
+    },
+    {
+      "url": "https://docs.rs/arrow-array/59.0.0/arrow_array/array/struct.PrimitiveArray.html",
+      "quote": "Panics if index i is out of bounds"
+    }
+  ],
+  "checked": "2026-12-09"
+}

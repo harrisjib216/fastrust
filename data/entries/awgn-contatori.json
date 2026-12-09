@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/awgn/contatori",
+  "name": "contatori (sharded atomic counters, against a single AtomicU64)",
+  "domain": "concurrency-and-runtime",
+  "category": "atomics-and-counters",
+  "baseline": "A single shared AtomicU64 incremented with fetch_add from every thread (and OpenTelemetry's Counter)",
+  "verdict": "confirm",
+  "verdict_reason": "With 8 threads each adding 100,000 times, a single AtomicU64 took 22.10 ms against 0.221 ms for the sharded counter, about 100x, which is the expected size of the cache-line-bouncing penalty that per-thread shards remove; batching locally (256 per flush) adds another ~10x. The cost moves to reads, which sum every shard, and the OpenTelemetry comparisons (134-13,000x) set a full metrics SDK with attribute handling against a bare counter.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benches with persistent worker threads (no spawn in the timed region) are in the repository, but the machine, OS and rustc version are not stated.",
+  "claimed_speedup": "8 threads × 100,000 increments: AtomicU64 22.10 ms (36.20 Melem/s) vs sharded 0.221 ms (3.61 Gelem/s), ~100x–137x faster; Local batch of 256 0.023 ms. OpenTelemetry Counter 30.33 ms vs 0.227 ms, ~134x",
+  "workload": "8 persistent worker threads each incrementing one shared counter 100,000 times; labeled-counter variants against OpenTelemetry",
+  "metric": "time per batch and elements/s (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+  "repo_url": "https://github.com/awgn/contatori",
+  "docs_url": "https://docs.rs/contatori",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with atomics; no required dependencies",
+  "install": "cargo add contatori",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-17",
+  "one_liner": "Sharded, cache-line-padded counters and stats: about 100x the throughput of one contended AtomicU64 with 8 writer threads.",
+  "how_it_is_fast": "Each thread maps to one of 64 cache-line-padded (128-byte) shards and updates it with a relaxed atomic add, so writers stop fighting over one cache line; Local<T> wrappers batch increments in a plain integer and flush every N; reads sum the shards.",
+  "use_it_when": [
+    "Hot counters, gauges or histograms updated from many threads (request counts, metrics)",
+    "Replacing per-event OpenTelemetry counter calls in hot paths with an aggregate exported later"
+  ],
+  "skip_it_when": [
+    "Single-threaded or lightly contended counters, where one atomic is already cheap",
+    "Counters read as often as they are written, since every read sums all shards"
+  ],
+  "caveats": [
+    "No hardware stated",
+    "OpenTelemetry comparisons are against a full SDK instrument, not a bare atomic"
+  ],
+  "tradeoffs": [
+    "64 padded shards per counter (8 KB) instead of 8 bytes",
+    "Reads are O(shards) and not a single atomic snapshot"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "Benchmarked with 8 persistent worker threads (`8 threads × 100,000 increments`):"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "AtomicU64 (single)     ████████████████████████████████████████  22.10 ms"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "(36.20 Melem/s)"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "Unsigned (sharded)     ▍                                         0.221 ms"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "(3.61 Gelem/s)"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "Local<Unsigned>        ▏                                         0.023 ms"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "(batch = 256)"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "Sharded vs AtomicU64:  ~100x–137x faster"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "OpenTelemetry Counters\n\nBenchmarked with 8 persistent worker threads (`8 threads × 100,000 increments`):\n\n```text\n┌─────────────────────────────────────────────────────────────────────────────┐\n│              Counter Performance: Contatori vs OpenTelemetry                │\n│                        (8 threads × 100,000 increments)                     │\n├─────────────────────────────────────────────────────────────────────────────┤\n│  Simple counter (no labels):                                                │\n│  OpenTelemetry Counter  ████████████████████████████████████████   30.33 ms"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "contatori Monotone     ▍                                         0.227 ms"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "Speedup: ~134x (sharded)"
+    },
+    {
+      "url": "https://github.com/awgn/contatori/blob/8c5194f1be27582805fdf7e914a0b97f08b4eb9f/README.md",
+      "quote": "Every shard is wrapped in a 128-byte aligned `CachePadded` slot"
+    }
+  ],
+  "checked": "2026-12-09"
+}

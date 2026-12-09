@@ -1,0 +1,152 @@
+{
+  "id": "https://github.com/Apich-Organization/dtact",
+  "name": "Dtact",
+  "domain": "concurrency-and-runtime",
+  "category": "async-runtimes",
+  "baseline": "Tokio's multi-threaded runtime",
+  "verdict": "downgrade",
+  "verdict_reason": "The numbers are microbenchmarks of scheduler mechanics: spawning batches of empty tasks (2.63x-6.31x faster than Tokio) and a synthetic hot-core dispatch test (2.31x-4.13x). Yield is about 4.41x slower than Tokio, and the README itself recommends its Tokio-backed mode for workloads with many short-lived connections. No I/O or application benchmark, no hardware stated, the figures come from the v0.2.2 announcement (crate now 0.3.1), and the runtime leans heavily on unsafe and naked assembly.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party figures from a CI run with min/mean/max bounds; the machine, toolchain and benchmark code version are not stated in the post.",
+  "claimed_speedup": "Spawn and run a batch of tasks, mean: 1M tasks 104.92 ms vs Tokio 662.11 ms (6.31x faster); 100k 11.807 ms vs 63.067 ms (5.34x); 10k 2.0144 ms vs 5.2986 ms (2.63x); 1k 157.731 µs vs 750.891 µs (4.76x). Work deflection (hot core): 10M 1.6792 s vs 6.9386 s (4.13x); 2.31x-2.84x at 10k and 100k. Yield, 10 tasks × 100 yield_now: 827.511 µs vs 187.731 µs (~4.41x slower)",
+  "workload": "Microbenchmarks: spawn and complete N tasks; dispatch under a deliberate load imbalance across cores; 10 tasks each calling yield_now 100 times",
+  "metric": "wall time (mean with lower and upper bounds)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-05",
+  "benchmark_url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+  "repo_url": "https://github.com/Apich-Organization/dtact",
+  "docs_url": "https://dtact.apich.org/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with assembly context switchers); C FFI",
+  "platforms": "Native context switching on x86_64, AArch64, RISC-V 64 and LoongArch64; Linux is the primary target; MSRV 1.98.1",
+  "install": "cargo add dtact",
+  "maintenance_status": "active (0.3.1, October 2026; last commit 2026-12-06)",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Stackful-fiber async runtime; spawns batches of tasks 2.6-6.3x faster than Tokio in its own microbenchmarks, but yields about 4.4x slower.",
+  "how_it_is_fast": "Fiber stacks come from a pre-allocated lock-free context arena, so spawning does not hit the heap, and small futures are placed directly on the fiber's stack. Workers exchange work through bounded lock-free mailboxes in a peer-to-peer mesh instead of a global work-stealing queue.",
+  "use_it_when": [
+    "Workloads that spawn very large numbers of tasks, where spawn cost dominates",
+    "You need stackful coroutines that C or C++ code can launch and await through FFI"
+  ],
+  "skip_it_when": [
+    "Yield-heavy code or many short-lived connections: yield was about 4.4x slower than Tokio, and the README points such workloads to its Tokio mode",
+    "You need the maturity and ecosystem of Tokio",
+    "You cannot accept extensive unsafe code and naked assembly"
+  ],
+  "caveats": [
+    "Measured on v0.2.2 in a CI run; hardware not stated and no newer numbers published",
+    "Microbenchmarks only; no network or file I/O workload",
+    "The authors describe the project as highly experimental"
+  ],
+  "tradeoffs": [
+    "Each task has its own stack, so memory per task is higher than Tokio's state machines",
+    "A full register context switch on every yield"
+  ],
+  "evidence": [
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "A detailed benchmark report and CI run links can also be found on the official website"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "Dtact 103.92 ms 104.92 ms 105.94 ms 6.31x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "662.11 ms"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "1M"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "11.807 ms"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "63.067 ms"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "5.34x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "2.0144 ms"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "5.2986 ms"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "2.63x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "157.731 µs"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "750.891 µs"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "4.76x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "This test measures the time taken for 10 concurrent tasks to perform 100 cooperative yield_now operations each."
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "827.511 µs"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "187.731 µs"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "~4.41x slower"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "1.6792 s"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "6.9386 s"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "4.13x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "2.84x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "2.31x faster"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/releasing-dtact-v0-2-2-and-rssn-advanced-v0-1-0/140278",
+      "quote": "The extensive use of unsafe and naked assembly in dtact may cause some doubt about this project"
+    },
+    {
+      "url": "https://github.com/Apich-Organization/dtact/blob/3b8c83d408d18dd4e4eafa1129c23bf7fa31b146/README.md",
+      "quote": "This means that raw yield efficiency is naturally heavier compared to stackless runtimes like Tokio."
+    },
+    {
+      "url": "https://github.com/Apich-Organization/dtact/blob/3b8c83d408d18dd4e4eafa1129c23bf7fa31b146/README.md",
+      "quote": "Prefer this when your workload is dominated by **large numbers of short-lived connections**: Tokio's centralized, stackless reactor amortizes connection churn more efficiently than a decentralized, stackful design."
+    }
+  ],
+  "checked": "2026-12-09"
+}

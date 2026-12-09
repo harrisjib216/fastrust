@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/ImGajeed76/gdelta",
+  "name": "gdelta (GDelta delta compression in Rust, against VCDIFF)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "open-vcdiff through the vcdiff 0.1.0 binding crate (VCDIFF, RFC 3284), with qbsdiff and zstd dictionaries also measured",
+  "verdict": "confirm",
+  "verdict_reason": "Across 2,097 synthetic cases gdelta encoded at 496 MB/s against 94 MB/s for VCDIFF (about 5.3x, derived from page data) and decoded at 4.4 GB/s against 2.6 GB/s, while saving slightly more space (68% vs 64%); on real git file histories it encoded in 4-5 µs against 28-49 µs. The baseline is open-vcdiff through an unmaintained 2016 binding with target matching on, not xdelta3 as the companion xpatch README labels it, and bsdiff still compresses much better (84%).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Criterion suite and its competitors are in the repository and the CPU, OS and Rust version are stated.",
+  "claimed_speedup": "Synthetic (2,097 tests): gdelta encode 496 MB/s, decode 4.4 GB/s, 68% saved; vcdiff 94 MB/s, 2.6 GB/s, 64% saved; qbsdiff 22 MB/s, 84% saved; zstd_dict 14 MB/s. Git histories: mdn/content encode 4 µs vs vcdiff 49 µs; tokio 5 µs vs 28 µs",
+  "workload": "15 data formats x 7 change patterns x 3 sizes of synthetic edits, plus every file version against its predecessor in the tokio and mdn/content git histories",
+  "metric": "encode/decode throughput (MB/s) and median encode time",
+  "hardware": "AMD Ryzen 7 7800X3D, 64 GB DDR5",
+  "os": "Fedora Linux 42",
+  "toolchain": "Rust 1.83+",
+  "benchmark_date": "2025-12",
+  "benchmark_url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/PERFORMANCE.md",
+  "repo_url": "https://github.com/ImGajeed76/gdelta",
+  "docs_url": "https://docs.rs/gdelta",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add gdelta",
+  "maintenance_status": "active (0.2.1; last commit 2026-02-12)",
+  "stars": null,
+  "last_commit": "2026-02-12",
+  "one_liner": "Pure-Rust GDelta delta encoder: about 5x faster encoding than open-vcdiff with slightly better compression on its synthetic suite; bsdiff still compresses smaller.",
+  "how_it_is_fast": "GDelta samples the base chunk with a fast rolling hash at a sparse rate and extends matches greedily in both directions, skipping work after a match, so encoding touches far fewer positions than VCDIFF's dictionary and target-match search.",
+  "use_it_when": [
+    "Deduplication or sync systems delta-encoding many similar chunks of a few KB to a few hundred KB",
+    "Version histories where encode latency matters more than the last few percent of size"
+  ],
+  "skip_it_when": [
+    "You need the smallest patches (bsdiff) or an interoperable standard format (VCDIFF/xdelta3)"
+  ],
+  "caveats": [
+    "Baseline is a 2016 open-vcdiff binding with target matching enabled; xdelta3 itself not measured",
+    "Synthetic averages mix data formats and edit patterns"
+  ],
+  "tradeoffs": [
+    "Lower compression than bsdiff; its own format, not VCDIFF"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/PERFORMANCE.md",
+      "quote": "CPU:    AMD Ryzen 7 7800X3D 8-Core Processor (16 threads)\nRAM:    64 GB DDR5\nOS:     Fedora Linux 42\nRust:   1.83+ with default optimizations"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/PERFORMANCE.md",
+      "quote": "- 15 data formats × 7 change patterns × 3 sizes = 315 test cases per algorithm"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/PERFORMANCE.md",
+      "quote": "| gdelta      | 496 MB/s     | 4.4 GB/s     | 68% saved   | 100% ✅       |"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/PERFORMANCE.md",
+      "quote": "| vcdiff      | 94 MB/s      | 2.6 GB/s     | 64% saved   | 100% ✅       |\n| qbsdiff     | 22 MB/s      | 111 MB/s     | 84% saved   | 100% ✅       |\n| zstd_dict   | 14 MB/s      | 16 MB/s      | 55% saved   | 100% ✅       |"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/PERFORMANCE.md",
+      "quote": "| **vcdiff**      | Standard VCDIFF format implementation            | 0.1.0   |"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/README.md",
+      "quote": "**Synthetic benchmarks (2,097 tests):**"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/README.md",
+      "quote": "| **gdelta**    | 97.0% saved | 4 µs        | **Fastest**      |\n| vcdiff        | 95.6% saved | 49 µs       | Standard format  |"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/README.md",
+      "quote": "| **gdelta**    | 94.5% saved | 5 µs        | **Fastest**      |\n| vcdiff        | 93.1% saved | 28 µs       | Standard format  |"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/gdelta/blob/2cc0ec87e75cd4e8bb11547d5e531ecbbea475fe/benches/comprehensive.rs",
+      "quote": "Ok(vcdiff::encode(base, new, format, true))"
+    },
+    {
+      "url": "https://docs.rs/vcdiff/0.1.0/vcdiff/",
+      "quote": "High-level bindings to open-vcdiff"
+    },
+    {
+      "url": "https://github.com/ImGajeed76/xpatch/blob/12493fb2d4e799ed7f6826f622bf09cb420c4622/README.md",
+      "quote": "| vcdiff (xdelta3)  | 97 bytes     | 0.0276            | 97.2%       | 15 µs         | 3 µs          |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -31,6 +31,7 @@
 | [**@r1ck404/fast-brotli-wasm (rewritten Rust brotli hot paths, against brotli-wasm)**](other-codecs/r1ck404-fast-packages-fast-brotli-wasm.md) | The Rust brotli crates with rewritten encoder hot paths and a new decoder, as a byte-identical brotli-wasm drop-in: compression 2.4-3.4x and decompression 2.0-2.3x faster. | A | ✅ Holds up |
 | [**bzip2-turbo (BZip2 codec translated from 7-Zip)**](other-codecs/scryer-media-bzip2-turbo.md) | BZip2 codec translated from 7-Zip with the bzip2 crate's API; 1.5-1.8x faster encoding and 1.25-1.3x faster decoding on one thread, and it scales across threads. | A | ✅ Holds up |
 | [**draco-rust (draco-core, pure-Rust Draco codec)**](other-codecs/filyus-draco-rust.md) | Pure-Rust Draco mesh and point-cloud codec, bitstream-compatible with Google's; 1.67-3.14x faster encode and 1.30-2.02x faster decode than C++ Draco 1.5.9. | A | ✅ Holds up |
+| [**gdelta (GDelta delta compression in Rust, against VCDIFF)**](other-codecs/imgajeed76-gdelta.md) | Pure-Rust GDelta delta encoder: about 5x faster encoding than open-vcdiff with slightly better compression on its synthetic suite; bsdiff still compresses smaller. | A | ✅ Holds up |
 | [**lzma-turbo (LZMA, LZMA2 and .xz codec)**](other-codecs/scryer-media-lzma-turbo.md) | Port of 7-Zip's LZMA/LZMA2/.xz codec; compresses about 1.9x faster than xz at identical output and decodes at 7-Zip speed, 1.5-3x faster than other Rust LZMA crates. | A | ✅ Holds up |
 | [**zstd-native (pure-Rust Zstandard, against C libzstd)**](other-codecs/zcsizmadia-zstd-native.md) | Dependency-free pure-Rust zstd whose output is byte-identical to libzstd 1.6.0; on one Zen 3 core it compressed 1.06x-1.41x and decompressed about 1.03x as fast as the C library. | A | ✅ Holds up |
 | [**bzip2 0.6 (libbz2-rs-sys Rust backend)**](other-codecs/trifectatechfoundation-bzip2-rs.md) | bzip2 crate 0.6 swapped C libbzip2 for a Rust port: 10-15% fewer cycles to compress, 4-10% fewer to decompress. | C | ✅ Holds up |
@@ -48,6 +49,7 @@
 | [**lz4-napi (LZ4 for Node.js)**](other-codecs/antoniomuso-lz4-napi.md) | napi-rs binding of lz4_flex whose 'fastest LZ4 in Node.js' claim is untested; its benchmark only shows LZ4 is 8x-17x faster than gzip and level with snappy. | C | 🟡 Holds up in part |
 | [**lz4rip (safe-Rust LZ4, derived from lz4_flex)**](other-codecs/paddor-lz4rip.md) | Safe-Rust LZ4 forked from lz4_flex; its own table shows compression 1.15x faster than C lz4 for 8% larger output, not the 1.5-1.6x its README headline claims. | C | 🟡 Holds up in part |
 | [**minlz (S2 and MinLZ codecs)**](other-codecs/karpeleslab-minlz-rs.md) | Pure-Rust S2 (Snappy-compatible) and MinLZ codec whose decoder is reported 6x to 25x faster than Go's s2 per core, while its standard encoder is up to 2x slower. | C | 🟡 Holds up in part |
+| [**mzstd**](other-codecs/m-compressors-mzstd.md) | Safe-Rust Zstandard writing byte-identical frames to C zstd; roughly C speed on large inputs, much faster on tiny ones, slightly slower to decompress. | C | 🟡 Holds up in part |
 | [**orz (ROLZ compressor)**](other-codecs/richox-orz.md) | A ROLZ + Huffman compressor that matches xz -6 and zstd -19 sizes on enwik8 while encoding about 13x faster, but decodes about 7x slower than zstd. | C | 🟡 Holds up in part |
 | [**oxidelta (VCDIFF delta encoder)**](other-codecs/sockudo-oxidelta.md) | Pure-Rust VCDIFF (xdelta3-format) encoder/decoder; one 1 MiB synthetic encode is 13% faster than xdelta3, and decode is never compared. | C | 🟡 Holds up in part |
 | [**zrip (pure-Rust zstd codec, levels -7 to 4)**](other-codecs/paddor-zrip.md) | Safe pure-Rust zstd for levels -7 to 4; its charts put it level with C zstd, not ahead, and about 4x faster than ruzstd. | D | 🟡 Holds up in part |
@@ -69,6 +71,14 @@
 | [**tar-codec (Astral's tar reader and writer)**](archives/astral-sh-astral-codec.md) | Strict tar parser and writer used by uv; about 2x to 8x faster than astral-tokio-tar, but against the tar crate only faster on many small files and slower on a single large one. | A | 🟡 Holds up in part |
 | [**rawzip (zip archive reader and writer)**](archives/nickbabcock-rawzip.md) | Zero-dependency zip archive reader and writer; 9x faster than the zip crate at reading 100,000 tiny entries and 5.3x at writing, in its author's benchmark. | C | 🟡 Holds up in part |
 | [**rust-par2 (PAR2 verify and repair)**](archives/thedancingdeveloper-org-rust-par2.md) | Pure-Rust PAR2 verify and repair library; verifies damaged sets 1.5x faster than par2cmdline-turbo, but a full repair is slower unless verify was already run. | C | 🟡 Holds up in part |
+
+## [Content-defined chunking](content-defined-chunking/README.md)
+
+**The default:** FastCDC (the fastcdc crate's v2020 chunker).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**MinCDC (content-defined chunking, against FastCDC)**](content-defined-chunking/orlp-mincdc.md) | Minimum-of-window content-defined chunker: 5-9x faster than FastCDC with about the same deduplication and a bounded chunk-size distribution. | A | ✅ Holds up |
 
 ## [Integer and float compression](numeric-compression/README.md)
 

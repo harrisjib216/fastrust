@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/RUSTxPY/BustAPI",
+  "name": "BustAPI (Flask-style Python web framework on Actix-Web)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Flask on gunicorn with one sync worker (FastAPI, Sanic, Falcon, Bottle, Django and BlackSheep also in the table)",
+  "verdict": "downgrade",
+  "verdict_reason": "On hello-world endpoints BustAPI served about 21x Flask's requests per second (derived from page data), but every framework was limited to one worker while BustAPI's Rust runtime used 209% CPU against about 95% for the others. Against the fastest Python frameworks in the same table, Sanic and BlackSheep at one worker each, the gap is about 2.5-2.7x, roughly what the extra core accounts for. The README's own headline is '5x faster than Flask', and the endpoints do no database or template work.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the wrk-driven script, CPU, Python version and date are published, but only trivial endpoints are measured and CPU use is unequal.",
+  "claimed_speedup": "wrk, 4 threads, 100 connections, one worker each: / BustAPI 33,241 RPS vs Flask 1,563, FastAPI 2,803, Sanic 13,524, BlackSheep 12,271; /json 32,392 vs Flask 1,486; CPU use 209% vs 92-97%. README: 20,000+ RPS, 5x faster than Flask",
+  "workload": "Hello-world text, a small JSON object and a path-parameter route, each hit by wrk for 10 s after a warm-up",
+  "metric": "requests per second",
+  "hardware": "Intel Core i5-8365U @ 1.60GHz (8 threads), 15.4 GB RAM",
+  "os": "Linux 7.0.0-28-generic",
+  "toolchain": "Python 3.13.11",
+  "benchmark_date": "2026-07-23",
+  "benchmark_url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+  "repo_url": "https://github.com/RUSTxPY/BustAPI",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Actix-Web) with a Python API",
+  "platforms": "CPython 3.10-3.14 on Linux, macOS and Windows",
+  "install": "pip install bustapi",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-09",
+  "one_liner": "Flask-like Python API over Actix-Web; 21x Flask on hello-world routes, but it used two cores to the others' one and is about 2.5x Sanic or BlackSheep.",
+  "how_it_is_fast": "HTTP parsing, routing and JSON serialization run in Rust on Actix-Web's threads; Python handlers are called only for the route body, and 'turbo' routes skip the request context and middleware.",
+  "use_it_when": [
+    "Simple JSON APIs where Flask's per-request overhead dominates and you want to keep Flask-style decorators"
+  ],
+  "skip_it_when": [
+    "Your handlers spend their time in databases, templates or business logic",
+    "You need the Flask extension ecosystem as-is"
+  ],
+  "caveats": [
+    "BustAPI used 209% CPU while each 'one worker' competitor was held to one core",
+    "Hello-world endpoints only",
+    "README claims (5x, 20,000+ RPS) differ from the benchmark table"
+  ],
+  "tradeoffs": [
+    "Turbo routes drop middleware, sessions and request context"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "> **Date:** 2026-07-23 | **Tool:** `wrk`"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "- **CPU:** `Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz` (8 Cores)"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "- **Python:** `3.13.11`"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "| Endpoint | Metrics | BustAPI (1w) | Flask (1w) | FastAPI (1w) | Sanic (1w) | Falcon (1w) | Bottle (1w) | Django (1w) | BlackSheep (1w) |"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "| **`/`** | 🚀 RPS | 🥇 **33,241** | **1,563** | **2,803** | **13,524** | **4,140** | **3,526** | **1,165** | **12,271** |"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "|  | 🔥 CPU Usage | 209% | 97% | 92% | 95% | 96% | 96% | 94% | 95% |"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/README.md",
+      "quote": "| **`/json`** | 🚀 RPS | 🥇 **32,392** | **1,486** |"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/README.md",
+      "quote": "- 🚀 **20,000+ RPS** out of the box — 5x faster than Flask"
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/benchmark_all.py",
+      "quote": "\"Flask\": [\n        \"gunicorn\",\n        \"-w\","
+    },
+    {
+      "url": "https://github.com/RUSTxPY/BustAPI/blob/1851a33a0ad699574aea4a49e2911606b1040152/benchmarks/benchmark_all.py",
+      "quote": "WRK_THREADS = 4\nWRK_CONNECTIONS = 100"
+    }
+  ],
+  "checked": "2026-12-09"
+}

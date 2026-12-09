@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/paulmagos/rustygraph",
+  "name": "RustyGraph (visibility graphs from time series, against ts2vg)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "ts2vg 1.2.4, the Cython visibility-graph package for Python, timed on build() only",
+  "verdict": "confirm",
+  "verdict_reason": "On one thread RustyGraph built natural visibility graphs of 1M-point series 4.9-5.7x faster than ts2vg and horizontal visibility graphs 12.9x faster, with identical output apart from a few edges ts2vg drops; the 10-30x figures add rayon on 10 cores, which ts2vg does not use, so the single-thread column is the fair one.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the comparison script is in the repository, seeds its data, pins the ts2vg version and the Apple M4 is named; output is checked against ts2vg. No rustc version is given, and the script takes the best of 3 runs (not 5) at 1M points.",
+  "claimed_speedup": "Apple M4, ts2vg vs RustyGraph 1 thread vs 10 threads: NVG white noise, 1,000,000 points 244 ms vs 49 ms (4.9×) vs 23 ms (10.5×); random walk 5.81 s vs 1.03 s (5.7×) vs 0.24 s (24.7×); monotone worst case at 50,000 points 3.04 s vs 457 ms (6.7×) vs 102 ms (30.5×); HVG white noise 139 ms vs 10.8 ms (12.9×); 10k windows of 23 points 95 ms vs 7.1 ms (13.4×) vs 2.1 ms (52×)",
+  "workload": "Natural and horizontal visibility graphs of seeded white-noise, random-walk, sine-plus-noise and monotone series (1K-1M points), and 10,000 windows of 23 points, called from Python",
+  "metric": "wall time (best of 3-5 runs)",
+  "hardware": "Apple M4 (10 cores)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/README.md",
+  "repo_url": "https://github.com/paulmagos/rustygraph",
+  "docs_url": "https://docs.rs/rustygraph",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings)",
+  "platforms": "Python wheels and a Rust crate; SIMD on x86_64 AVX2 and ARM64 NEON",
+  "install": "pip install pyrustygraph (import rustygraph), or cargo add rustygraph",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-30",
+  "one_liner": "Visibility-graph library for time series with Python bindings: about 5-13x faster than ts2vg on one thread, 10-50x with all cores.",
+  "how_it_is_fast": "Natural visibility uses a divide-and-conquer on the maximum without recursion: monotone stacks find each point's segment in O(n), each point scans only its own segment so every edge is found once, scans run in parallel without synchronisation, and slopes are compared by cross-multiplication instead of division; horizontal visibility is a single O(n) monotone stack.",
+  "use_it_when": [
+    "Building visibility graphs from long series or many short windows in Python",
+    "You want exact edges (ts2vg drops a few that exact arithmetic confirms)"
+  ],
+  "skip_it_when": [
+    "Small one-off series, where both libraries finish in well under a millisecond"
+  ],
+  "caveats": [
+    "The headline 10-52x figures use 10 threads against single-threaded ts2vg",
+    "One machine (Apple M4); no rustc version",
+    "Best-of-N timing, 3 runs at 1M points"
+  ],
+  "tradeoffs": [
+    "A compiled extension instead of ts2vg's long-established package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/README.md",
+      "quote": "Measured against [ts2vg](https://github.com/CarlosBergillos/ts2vg) 1.2.4 on an\nApple M4 (10 cores), using `scripts/benchmark_vs_ts2vg.py`. Times are best of 5;\nts2vg is timed on `build()` only. Output is identical, except that ts2vg drops a\nfew edges that exact arithmetic confirms are visible."
+    },
+    {
+      "url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/README.md",
+      "quote": "| NVG, white noise | 1,000,000 | 244 ms | 49 ms (**4.9×**) | 23 ms (**10.5×**) |\n| NVG, random walk | 1,000,000 | 5.81 s | 1.03 s (**5.7×**) | 0.24 s (**24.7×**) |"
+    },
+    {
+      "url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/README.md",
+      "quote": "| NVG, monotone (worst case) | 50,000 | 3.04 s | 457 ms (**6.7×**) | 102 ms (**30.5×**) |"
+    },
+    {
+      "url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/README.md",
+      "quote": "| HVG, white noise | 1,000,000 | 139 ms | 10.8 ms (**12.9×**) | — |\n| NVG, 10k windows of 23, `natural_visibility_batch` | 23 × 10k | 95 ms | 7.1 ms (**13.4×**) | 2.1 ms (**52×**) |"
+    },
+    {
+      "url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/README.md",
+      "quote": "Every edge is found exactly\nonce, from its taller endpoint, and the scans are independent, so large series\nrun in parallel with no synchronisation."
+    },
+    {
+      "url": "https://github.com/paulmagos/rustygraph/blob/16ffd1ebed2e7b3dfa46b99c86a680ef3e627db5/scripts/benchmark_vs_ts2vg.py",
+      "quote": "r = 3 if n >= 1_000_000 else R"
+    }
+  ],
+  "checked": "2026-12-09"
+}

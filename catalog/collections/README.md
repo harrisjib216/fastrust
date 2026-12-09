@@ -101,6 +101,7 @@
 | [**inlinable_string (InlinableString)**](small-vectors-and-strings/fitzgen-inlinable-string.md) | String that keeps up to 30 bytes inline (14 on 32-bit) to skip heap allocation; 2015 microbenchmarks show 2x-26x wins on small strings, none on large. | C | 🟡 Holds up in part |
 | [**maybe_path (const-constructible Path wrapper)**](small-vectors-and-strings/rscarson-maybe-path.md) | A Path wrapper that can be built in a const; its Cow<Path> replacement runs within a nanosecond of Cow either way, and the faster read-only type cannot own data. | C | 🟡 Holds up in part |
 | [**str_stack (many small strings in one buffer)**](small-vectors-and-strings/stebalien-str-stack.md) | Appends many small strings into one shared buffer; building 1000 of them was ~2.5x faster than a Vec<String>, but indexing was 0.73x and iterating 0.35x as fast. | C | 🟡 Holds up in part |
+| [**water_buffer (byte buffer, against bytes::BytesMut)**](small-vectors-and-strings/hassansharara-water-buffer.md) | Raw-pointer byte buffer whose 6-11x lead over BytesMut is confined to byte-at-a-time pushes; bulk writes tie. | C | 🟡 Holds up in part |
 | [**arcstr (ArcStr, thin reference-counted string)**](small-vectors-and-strings/thomcc-arcstr.md) | Thin (8-byte) reference-counted string with const literals: clones in about 15 ns vs 18 to 24 ns for String, but slower than Arc<str>'s 11 ns. | D | 🟡 Holds up in part |
 | [**byteview**](small-vectors-and-strings/fjall-rs-byteview.md) | Immutable, cheaply cloneable byte slice that inlines short values (used by the fjall LSM-tree); 2.7x less memory than Arc<[u8]> for 10-byte values, no gain at 10 KB. | D | 🟡 Holds up in part |
 | [**compact_str (CompactString, 24-byte inline string)**](small-vectors-and-strings/parkmycar-compact-str.md) | Mutable String replacement that stores strings up to 24 bytes inline in the same 24 bytes; avoids allocations for short strings. | D | 🟡 Holds up in part |
@@ -133,6 +134,7 @@
 | [**is_sorted (SIMD is_sorted for iterators)**](sorting-and-searching/gnzlbg-is-sorted.md) | 2019 nightly-only SIMD is_sorted: 1.5-10x over a scalar loop on small types, nothing on 64-bit integers; std has had slice::is_sorted since Rust 1.82. | C | 🟡 Holds up in part |
 | [**lazysort (lazily sorted iterators)**](sorting-and-searching/benashford-rust-lazysort.md) | Iterator adaptor that sorts lazily with a depth-first quicksort, so taking the first k of n items skips most of the sort; slower than slice::sort for a full sort. | C | 🟡 Holds up in part |
 | [**partial_sort (C++ std::partial_sort for slices)**](sorting-and-searching/sundy-li-partial-sort.md) | Heap-based partial sort for slices: 12x faster than a full sort_unstable for the top 20 of 10,000, but slower than a full sort from about the top 20%. | C | 🟡 Holds up in part |
+| [**radix256_sort (LSD radix sort for u32, against slice::sort)**](sorting-and-searching/tanep3-radix256sort.md) | Byte-wise LSD radix sort for u32: 3.6x faster than stable slice::sort on 100M values, but not compared with sort_unstable. | C | 🟡 Holds up in part |
 | [**rdxsort (LSD radix sort)**](sorting-and-searching/crepererum-rdxsort-rs.md) | LSD radix sort for primitive types; 3x to 22x faster than std's 2016 stable sort on 100k narrow keys, but slower than pdqsort on 64-bit keys. | C | 🟡 Holds up in part |
 | [**glidesort (stable hybrid merge/quick sort)**](sorting-and-searching/orlp-glidesort.md) | Stable sort mixing powersort run merging with stable quicksort; its ideas now ship in std's driftsort, which narrows the gap. | D | 🟡 Holds up in part |
 | [**rust-countingsort**](sorting-and-searching/carlomilanesi-rust-countingsort.md) | A 2016 unsafe counting-sort routine claimed 5x faster than quicksort for 250 numbers, with no published benchmark and no license. | D | 🟡 Holds up in part |
@@ -188,6 +190,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**bitvec_simd (SIMD bit vector)**](bitsets/gccfeli-bitvec-simd.md) | Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path. | C | 🟡 Holds up in part |
+| [**smol_bitmap (inline-storage bitmap, against bitvec)**](bitsets/can1357-smol-bitmap.md) | 16-byte bitmap that keeps up to 127 bits inline: 2-6x faster than bitvec for small sets and on iteration, slightly slower at random access on larger ones. | C | 🟡 Holds up in part |
 
 ## [Persistent collections](persistent-collections/README.md)
 

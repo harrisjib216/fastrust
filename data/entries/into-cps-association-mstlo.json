@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/INTO-CPS-Association/mstlo",
+  "name": "mstlo (online Signal Temporal Logic monitoring)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "RTAMT, the Python library for online STL monitoring (discrete-time monitor with a C++ backend, and its pure-Python dense-time monitor)",
+  "verdict": "confirm",
+  "verdict_reason": "In the mstlo paper, the Python bindings take 0.24-0.36 µs per sample on simple and nested formulas against 3.095-4.755 µs for RTAMT's discrete-time monitor (10-13x) and 77-106 µs for its dense-time monitor; on an until formula with a deep window it is 4.38 µs vs 218.4 µs (about 50x). The authors note part of the gap is RTAMT's heavier use of Python and its missing cache optimization for discrete time. The comparison covers RTAMT's only supported semantics (delayed quantitative).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (the mstlo authors); the benchmark code is in the repository and the machine is stated (Apple M4 Pro), but no Rust or RTAMT version is given.",
+  "claimed_speedup": "Per-sample mean, delayed quantitative semantics, µs: φ1 mstlo Rust 0.155997, Python 0.24053 vs RTAMT discrete-time 3.095, dense-time 106.43; φ2 Python 0.36148 vs 4.755 and 77.328; φ3 Python 4.38294 vs 218.4. Authors' summary: 10-13x lower than RTAMT's discrete-time monitor (~50x for φ3), 90-440x lower than its dense-time monitor",
+  "workload": "Online monitoring of three synthetic STL formulas (atomic, nested globally/eventually, and until) over a streamed signal, plus incubator case-study formulas; per-sample update time averaged over 50 runs.",
+  "metric": "time per sample",
+  "hardware": "Apple MacBook M4 Pro, 24 GB RAM",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2026-05",
+  "benchmark_url": "https://arxiv.org/html/2605.26847v3",
+  "repo_url": "https://github.com/INTO-CPS-Association/mstlo",
+  "docs_url": "https://docs.rs/mstlo",
+  "license": "GPL-3.0 (INTO-CPS Association Public License, GPL mode)",
+  "usability": "copyable",
+  "language": "Rust, with Python bindings (PyO3)",
+  "platforms": "Any Rust target; Python wheels",
+  "install": "cargo add mstlo (Python: pip install mstlo-python)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-28",
+  "one_liner": "Rust online STL monitor with Python bindings; per sample 10-13x faster than RTAMT's C++-backed discrete-time monitor (about 50x on an until formula) and 90-440x faster than its dense-time one.",
+  "how_it_is_fast": "An incremental monitor over the formula's syntax tree in which each temporal operator keeps its own cache, with Lemire's sliding-window min/max algorithm for globally and eventually, and semantics chosen by static dispatch through Rust traits; Python calls cross a thin binding layer instead of running monitor logic in Python.",
+  "use_it_when": [
+    "You monitor STL specifications online at high sample rates, from Rust or Python",
+    "You need eager or RoSI semantics, which RTAMT does not support"
+  ],
+  "skip_it_when": [
+    "Offline batch evaluation of recorded traces, which this comparison did not cover",
+    "GPL-3.0 is incompatible with your distribution"
+  ],
+  "caveats": [
+    "First-party benchmark on a single laptop",
+    "RTAMT supports only delayed quantitative semantics, so other modes have no baseline",
+    "Part of the gap is RTAMT's Python overhead and missing cache optimization rather than the language"
+  ],
+  "tradeoffs": [
+    "GPL-3.0 (or the INTO-CPS EPL modes for association members)",
+    "RoSI semantics remains expensive on nested formulas"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "For all formulas, mstlo -python is faster than RTAMT (Mann–Whitney U, two-sided, all p ≪ 0.01 p\\ll 0.01 ), with per-sample means 10 − 13 × 10{-}13\\times lower ( ∼ 50 × {\\sim}50\\times for φ 3 \\varphi_{3} ) than their discrete-time monitor and 90 − 440 × 90{-}440\\times lower than their dense-time monitor"
+    },
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "This gap is not solely attributable to mstlo ’s algorithmic approach; RTAMT’s heavier reliance on Python compared to mstlo ’s shallow bindings likely contributes to the overhead."
+    },
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "Table 1 : Per sample mean and standard deviation ( μ \\mu s) for mstlo across semantics and for RTAMT’s discrete-time monitor."
+    },
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "φ 1 \\varphi_{1} Del. Quant. 0.155997 0.155997 0.002518 0.002518 0.24053495799995514 0.24053495799995514 0.006821425632750264 0.006821425632750264 0/0 3.095 3.095 0.0576 0.0576 106.43683328686168"
+    },
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "φ 2 \\varphi_{2} Del. Quant. 0.286654 0.286654 0.005004 0.005004 0.3614899570000034 0.3614899570000034 0.010572753851992883 0.010572753851992883 105/686 4.755 4.755 0.1214 0.1214 77.32853562402308"
+    },
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "φ 3 \\varphi_{3} Del. Quant. 4.390608 4.390608 0.051660 0.051660 4.38294979099976 4.38294979099976 0.07898938516335895 0.07898938516335895 1952/2002 218.4 218.4"
+    },
+    {
+      "url": "https://arxiv.org/html/2605.26847v3",
+      "quote": "All benchmarks were conducted on an Apple MacBook M4 Pro (24 GB RAM), averaging over M = 50 M=50 runs per formula."
+    },
+    {
+      "url": "https://github.com/INTO-CPS-Association/mstlo/blob/70cf48ea985bd564eef3ab8ad6d9c02ac63713c9/README.md",
+      "quote": "mstlo (_mistletoe_) is a Rust library for online monitoring of Signal Temporal Logic (STL) specifications."
+    }
+  ],
+  "checked": "2026-12-09"
+}
