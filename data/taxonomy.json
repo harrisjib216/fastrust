@@ -28,6 +28,7 @@
     {"slug": "concurrent-queues", "title": "Concurrent and work-stealing queues", "default": "Mutex<VecDeque<T>>, or crossbeam-queue (SegQueue/ArrayQueue) and crossbeam-deque"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
     {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},
+    {"slug": "virtualization-and-containers", "title": "Virtual machine monitors and container runtimes", "default": "QEMU/KVM for virtual machines, runc (under containerd or Docker) for containers"},
     {"slug": "async-runtimes", "title": "Async runtimes", "default": "Tokio's multi-threaded runtime"},
     {"slug": "parallelism", "title": "Data parallelism", "default": "std::thread with hand-split work"},
     {"slug": "lazy-and-once", "title": "Lazy statics and one-time init", "default": "lazy_static"},
