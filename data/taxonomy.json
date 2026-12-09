@@ -113,6 +113,7 @@
     {"slug": "ml-inference", "title": "ML inference and tokenizers", "default": "Hugging Face tokenizers 0.23 for tokenization; onnxruntime through ort or PyTorch through tch for inference; llama.cpp for quantized LLMs"},
     {"slug": "ml-training", "title": "Model training (gradient boosting and AutoML)", "default": "LightGBM or XGBoost tuned with Optuna; AutoGluon for AutoML"},
     {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
+    {"slug": "technical-analysis", "title": "Technical analysis indicators", "default": "ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "computer-vision", "title": "Computer vision and OCR", "default": "OpenCV, Pillow or Tesseract"},

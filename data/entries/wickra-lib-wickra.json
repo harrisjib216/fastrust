@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/wickra-lib/wickra",
+  "name": "Wickra (technical-analysis indicators)",
+  "domain": "numerics-and-media",
+  "category": "technical-analysis",
+  "baseline": "ta 0.5.0 (ta-rs, the long-standing Rust streaming indicator crate), kand 0.2.2 and yata 0.7.0 in Rust; talipp and TA-Lib in Python",
+  "verdict": "downgrade",
+  "verdict_reason": "The 9-56x streaming headline is against talipp in Python. In its own Rust streaming table ta-rs is faster on all six indicators measured (RSI 76 vs 171 µs, MACD 64 vs 228 µs per 50,000 bars), and the exact batch trails kand on SMA and EMA; only the opt-in SIMD batch_fast wins every Rust batch row.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the cross-library Criterion harness with pinned competitor versions is public and the CPU, OS, Rust version and LTO/codegen settings are stated.",
+  "claimed_speedup": "Rust streaming, whole 50 000-bar series: SMA(20) 48 µs vs 46 for ta-rs; EMA(20) 72 vs 54; RSI(14) 171 µs vs 76 for ta-rs and 202 for kand; MACD(12, 26, 9) 228 vs 64 (ta-rs) and 178 (kand); Bollinger(20, 2) 175 vs 163 and 290; ATR(14) 86 vs 68 and 164. Rust batch: RSI 85 µs exact and 47 µs batch_fast vs 222 for kand; SMA(20) 48 exact, 23 fast vs 41. Python streaming: MACD 0.084 µs per tick vs 4.30 µs for talipp (51×); README headline 9–56× faster than the only other incremental peer.",
+  "workload": "Indicators (SMA, EMA, RSI, MACD, Bollinger, ATR) over a 50,000-bar series in Rust, streaming tick by tick and in one batch call into a caller buffer; Python per-tick latency after seeding 5,000 bars and feeding 10,000 ticks.",
+  "metric": "time per series (µs); per-tick latency",
+  "hardware": "AMD Ryzen 9 9950X, 64 GB DDR5",
+  "os": "Windows 11 Pro 26200",
+  "toolchain": "Rust 1.92, release with lto = \"fat\", codegen-units = 1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+  "repo_url": "https://github.com/wickra-lib/wickra",
+  "docs_url": "https://docs.rs/wickra",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (bindings for Python, Node.js, WASM, C, C++, C#, Go, Java, R)",
+  "platforms": "All Rust targets; MSRV 1.86",
+  "install": "cargo add wickra",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "Streaming technical indicators far faster than recompute-per-tick Python libraries; in Rust, ta-rs streams all six measured indicators faster and only its SIMD batch beats kand.",
+  "how_it_is_fast": "Each indicator keeps incremental state so a tick costs O(1) or O(period) rather than a pass over the history; batch reuses fused paths that keep streaming's bit-exact order, and the opt-in batch_fast runs SIMD kernels that reorder the arithmetic within a few ULPs.",
+  "use_it_when": [
+    "Python or other non-Rust bindings where the alternative recomputes indicators over the whole history on each tick",
+    "Rust batch indicator runs where batch_fast's last-few-ULP differences are acceptable",
+    "You need warmup handling and validation that ta-rs does not provide"
+  ],
+  "skip_it_when": [
+    "Pure-Rust streaming of the classic indicators where ta-rs is enough: it was faster on SMA, EMA, RSI, MACD, Bollinger and ATR in Wickra's own table"
+  ],
+  "caveats": [
+    "The headline 9-56x streaming figure compares Wickra's Python binding with talipp, not Rust crates",
+    "The authors note that ta-rs returns values from the first tick without warmup or validation, which is part of its lead",
+    "No benchmark date; single Windows machine"
+  ],
+  "tradeoffs": [
+    "batch_fast is not bit-identical to the streaming result",
+    "A large surface (515 indicators, ten language bindings) compared with single-purpose crates"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "- **Reproduced on:** Windows 11 Pro 26200, AMD Ryzen 9 9950X, 64 GB DDR5, Rust 1.92 (release: `lto = \"fat\"`, `codegen-units = 1`), Python 3.12, .NET 10."
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "**Rust — per-tick latency** (whole 50 000-bar series, µs, lower = faster):"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| SMA(20) | 48 | 37 | 46 | **37** |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| EMA(20) | 72 | 69 | **54** | 72 |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| RSI(14) | 171 | 202 | **76** | — |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| MACD(12, 26, 9) | 228 | 178 | **64** | — |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| Bollinger(20, 2) | 175 | 290 | **163** | — |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| ATR(14) | 86 | 164 | **68** | — |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "`ta-rs` hands back a bare `f64` from the first tick with no warmup and no validation; it leads the table by giving those guarantees up."
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| RSI(14) | 85 | **47 ★** | 222 |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| SMA(20) | 48 | **23 ★** | 41 |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/BENCHMARKS.md",
+      "quote": "| MACD(12, 26, 9) | **0.084 µs ★** | 4.30 µs (51×) | 278 µs (3 300×) |"
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/README.md",
+      "quote": "it is **9–56× faster** than the only other incremental peer and **thousands of times** faster than recompute-on-every-tick libraries."
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/crates/wickra-bench/Cargo.toml",
+      "quote": "ta = \"0.5.0\""
+    },
+    {
+      "url": "https://github.com/wickra-lib/wickra/blob/a76cb0c8c5b53c107b4ec789fb85499b9e6d313d/crates/wickra-bench/Cargo.toml",
+      "quote": "kand = \"0.2.2\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
