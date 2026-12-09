@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/timurrakhmatullin86/promptfirewall",
+  "name": "promptfirewall (regex and TF-IDF PII and prompt-injection scanner in Rust; promptfirewall-rs on npm, PyO3 bindings)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "Microsoft Presidio (spaCy NER based PII detection), LLM Guard and jailguard (ML prompt-injection classifiers)",
+  "verdict": "reject",
+  "verdict_reason": "The 15,000x and 25,000x figures divide the tool's own 12 µs Criterion timing by rounded latencies for Presidio and LLM Guard that the repository neither measures nor sources: Presidio is '~180 ms' in one table and '~200ms' in the next, and there is no harness that runs any competitor. The comparison is also not like-for-like: promptfirewall matches about 35 regex patterns plus a small TF-IDF model, while Presidio and LLM Guard run NER or transformer models with different coverage and accuracy, and no detection-quality comparison is published.",
+  "evidence_tier": "D",
+  "tier_reason": "Own timings are first-party Criterion runs on an unspecified 'Apple M-series' with Rust 1.86; competitor latencies are approximate, unsourced and inconsistent between tables.",
+  "claimed_speedup": "README: promptfirewall 12 us vs jailguard 14 ms, LLM Guard ~300 ms, Presidio ~180 ms (also ~200ms in the feature table); '1,000x faster than jailguard, 15,000x faster than Presidio, and 25,000x faster than LLM Guard'. Own scans: full scan 200 bytes 11.9 us; PII scan 10 KB 58.8 us.",
+  "workload": "One PII plus prompt-injection scan of a short prompt (about 200 bytes).",
+  "metric": "latency per scan",
+  "hardware": "Apple M-series (model not stated)",
+  "os": "macOS",
+  "toolchain": "Rust 1.86, release mode",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+  "repo_url": "https://github.com/timurrakhmatullin86/promptfirewall",
+  "docs_url": null,
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (regex, serde) with PyO3 and napi-rs bindings",
+  "platforms": "Rust crate, Python, Node.js, GitHub Action",
+  "install": "npm install promptfirewall-rs (or the Rust crate / Python package)",
+  "maintenance_status": "active (0.2.0; last commit 2026-09-28)",
+  "stars": null,
+  "last_commit": "2026-09-28",
+  "one_liner": "A regex-and-TF-IDF prompt scanner whose 15,000-25,000x speedups over Presidio and LLM Guard rest on unmeasured, rounded competitor latencies and a different class of detector.",
+  "how_it_is_fast": "It does far less work: compiled regexes with checksum validation for structured PII and a small TF-IDF classifier for injections, instead of running NER or transformer models.",
+  "use_it_when": [
+    "You want a cheap first-pass filter for structured PII (cards, SSNs, IBANs, keys) and known injection phrasings"
+  ],
+  "skip_it_when": [
+    "You need named-entity PII (names, addresses) or ML-grade injection detection that Presidio or LLM Guard provide",
+    "You need a measured speed comparison: none is published"
+  ],
+  "caveats": [
+    "Competitor latencies are approximate and not measured in the repository",
+    "No accuracy or recall comparison against the tools it claims to beat"
+  ],
+  "tradeoffs": [
+    "Pattern-based detection misses novel phrasings and unstructured PII"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "| **promptfirewall** | **12 us** | Heuristic + TF-IDF | Rust | **Active** |\n| jailguard | 14 ms | ML | Python | Active |\n| LLM Guard | ~300 ms | Python ML | Python | Active |\n| Presidio | ~180 ms | Python NLP | Python | Active |"
+    },
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "> promptfirewall is **1,000x** faster than jailguard, **15,000x** faster than Presidio, and **25,000x** faster than LLM Guard."
+    },
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "| Latency (measured) | **12 us** | ~200ms | ~300ms | ~100ms+network |"
+    },
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "> Run `cargo bench` to reproduce. Measured on Apple M-series, Rust 1.86, release mode."
+    },
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "| PII scan (PII buried in text) | 10 KB | **58.8 us** |"
+    },
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "| Full scan (PII + injection) | 200 bytes | **11.9 us** |"
+    },
+    {
+      "url": "https://github.com/timurrakhmatullin86/promptfirewall/blob/6eaed2036cc84554259e395ba80fc2291c455af1/README.md",
+      "quote": "| Heuristic | 35+ regex patterns for known attacks |"
+    }
+  ],
+  "checked": "2026-12-09"
+}
