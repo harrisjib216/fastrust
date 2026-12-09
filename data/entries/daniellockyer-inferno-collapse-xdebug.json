@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/daniellockyer/inferno#collapse-xdebug",
+  "name": "inferno collapse-xdebug (unmerged Rust port of stackcollapse-xdebug.php)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "stackcollapse-xdebug.php, the PHP script that folds Xdebug function traces into FlameGraph stacks",
+  "verdict": "downgrade",
+  "verdict_reason": "The author's port went from a 3x speedup in its first hyperfine runs to 'about 10x faster than the PHP version' (91 ms) after contributed patches, and cut a flame-graph page's load time from 7.0 to 2.3 seconds. None of the runs give the trace size, machine or PHP version, and the PHP timing behind the 10x is never shown. The code never left a branch of the author's inferno fork (last commit September 2019), so there is no released tool to adopt.",
+  "evidence_tier": "D",
+  "tier_reason": "A short first-party post and embedded tweets; ratios and one absolute time, with no input, hardware or PHP version.",
+  "claimed_speedup": "Initial hyperfine runs: 3x speedup; page load 7.0 seconds (PHP) vs 2.3 seconds (Rust); after patches 4.7x, then 5x, then 91ms, 'about 10x faster than the PHP version' (February 2019)",
+  "workload": "Collapsing Xdebug function-trace files into folded stacks for flame graphs (trace size not stated)",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-02",
+  "benchmark_url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+  "repo_url": "https://github.com/daniellockyer/inferno",
+  "docs_url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+  "license": "CDDL-1.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Portable (a binary in a fork of inferno)",
+  "install": "Build from the collapse-xdebug branch of github.com/daniellockyer/inferno (cargo build --release --bin collapse-xdebug); not in released inferno",
+  "maintenance_status": "abandoned (branch last committed 2019-09-02; never merged upstream)",
+  "stars": null,
+  "last_commit": "2019-09-02",
+  "one_liner": "Rust port of the stackcollapse-xdebug.php flame-graph folder, reported about 10x faster than PHP in 2019 but never merged into inferno or released.",
+  "how_it_is_fast": "A compiled single pass over the trace file: the port replaced intermediate collect() calls with iterator chains, removed repeated allocations and duplicate calculations, and split lines more efficiently, where the PHP script interprets each line.",
+  "use_it_when": [
+    "You fold large Xdebug traces into flame graphs often enough that the PHP script hits time limits, and can build from a fork"
+  ],
+  "skip_it_when": [
+    "You need a maintained tool: the port lives only on an unmerged 2019 branch",
+    "Your traces are small enough that the PHP script finishes quickly"
+  ],
+  "caveats": [
+    "No trace size, machine or PHP version given; the 10x rests on a 91 ms Rust time with no PHP time shown",
+    "Measured against PHP 7-era interpreters in February 2019"
+  ],
+  "tradeoffs": [
+    "Must be built from source from a fork that tracks inferno 0.8"
+  ],
+  "evidence": [
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "My initial tests (using hyperfine) saw a 3x speedup:"
+    },
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "I switched out the PHP version for my Rust version on my frontend and saw a drop in load time from 7.0 seconds to 2.3 seconds, a similar result."
+    },
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "I'm also in the process of merging a PR someone sent to get up to 4.7x faster than the PHP version."
+    },
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "We're now at 5x the PHP speed!"
+    },
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "I received another pull request which brought it down to 91ms, or about 10x faster than the PHP version!"
+    },
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "February 08, 2019"
+    },
+    {
+      "url": "https://daniellockyer.com/rewriting-stackcollapse-xdebug/",
+      "quote": "The code is currently sitting in my fork of the inferno repository but I hope to get it merged when the project matures."
+    }
+  ],
+  "checked": "2026-12-09"
+}

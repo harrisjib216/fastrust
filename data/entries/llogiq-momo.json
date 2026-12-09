@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/llogiq/momo",
+  "name": "momo (de-monomorphizing proc macro, run on watt)",
+  "domain": "tooling",
+  "category": "lightweight-dependencies",
+  "baseline": "The same momo macro built as an ordinary proc macro on syn and quote, compiled from source",
+  "verdict": "downgrade",
+  "verdict_reason": "Switching momo from syn to a precompiled watt WebAssembly macro cut a clean build of its small example from 10.7 s to 5.8 s (debug) and from 18.1 s to 6.5 s (release), and to about 2 s and 0.6 s once the wasm blob was stripped and optimized. That measures a project whose only proc macro is momo; almost every real project already compiles syn for serde_derive, thiserror or tokio-macros, so the syn cost momo avoids is paid anyway and watt's runtime is added on top. The author also expected the effect to shrink with more dependencies.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the command (time cargo run --example check, clean build) is given, but not the machine or rustc version, and each cell is one run.",
+  "claimed_speedup": "Clean build of momo's check example (time cargo run --example check), wall time: debug 10,714s with syn vs 5,786s with watt, release 18,081s vs 6,510s (the page writes decimals with commas); with the wasm blob stripped and optimized, 1,998s debug and 0,597s release",
+  "workload": "Clean compile and run of momo's small check example, with and without --release",
+  "metric": "build time (wall clock, real)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-10",
+  "benchmark_url": "https://llogiq.github.io/2019/10/28/momo-fast.html",
+  "repo_url": "https://github.com/llogiq/momo",
+  "docs_url": "https://docs.rs/momo",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (proc macro shipped as precompiled WebAssembly, run by watt)",
+  "platforms": "Any host that can build watt",
+  "install": "cargo add momo",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-28",
+  "one_liner": "Proc macro that splits generic functions into a thin generic shell and a non-generic body; shipped on watt, which halved its clean build time in a tiny 2019 test.",
+  "how_it_is_fast": "The macro is compiled once to WebAssembly and executed at build time by dtolnay's watt interpreter, so downstream builds compile watt instead of syn, quote and proc-macro2. Separately, the macro itself reduces monomorphized code by moving everything except the Into/AsRef/AsMut conversion into a non-generic inner function.",
+  "use_it_when": [
+    "Your dependency tree has no other syn-based proc macros and clean build time matters",
+    "You want to cut monomorphization bloat in generic library functions without writing the inner-function split by hand"
+  ],
+  "skip_it_when": [
+    "You already depend on serde_derive, thiserror, tokio-macros or another syn-based macro: syn is compiled anyway",
+    "You need to debug or modify the macro without rebuilding the wasm blob on nightly"
+  ],
+  "caveats": [
+    "Numbers use decimal commas and come from one run per cell on an unstated machine in October 2019",
+    "Measured on a tiny example where syn's compile time dominates"
+  ],
+  "tradeoffs": [
+    "watt interprets the macro, so expansion itself is slower than a native proc macro",
+    "Changing the macro means rebuilding the wasm blob with a nightly toolchain"
+  ],
+  "evidence": [
+    {
+      "url": "https://llogiq.github.io/2019/10/28/momo-fast.html",
+      "quote": "The following table shows\nthe output of time cargo run --example check (with or without --release)\nmeasuring a clean compile:"
+    },
+    {
+      "url": "https://llogiq.github.io/2019/10/28/momo-fast.html",
+      "quote": "profile debug+syn release+syn debug+watt release+watt real 10,714s 18,081s 5,786s 6,510s"
+    },
+    {
+      "url": "https://llogiq.github.io/2019/10/28/momo-fast.html",
+      "quote": "So this roughly halves the compile time, though the effect might be less\npronounced if you have more dependencies (because of parallelism wins) or use\nmomo more than I do in the example."
+    },
+    {
+      "url": "https://llogiq.github.io/2019/10/28/momo-fast.html",
+      "quote": "profile debug+watt release+watt real 1,998s 0,597s"
+    },
+    {
+      "url": "https://github.com/llogiq/momo/blob/b98390d8239390d6a38c989cc825c59a84ccaf0d/README.md",
+      "quote": "This new updated version uses D. Tolnay's [watt] runtime to speed\nup the compile time, which was negatively affected with proc macro\nbaggage."
+    },
+    {
+      "url": "https://github.com/llogiq/momo/blob/b98390d8239390d6a38c989cc825c59a84ccaf0d/Cargo.toml",
+      "quote": "watt = \"0.5\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/ronniec95/black_scholes",
+  "name": "black_scholes_pricer (SIMD Black-Scholes)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "The crate's own scalar f32 Black-Scholes call pricer (bs_single::call) built in release mode with default target features",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 18x compares the 8-lane SIMD path with AVX and FMA enabled (~100ms for 10 million calls) against the scalar code built without those target features (~1900ms). Enabling +avx,+fma alone took the scalar code to ~750ms, so the SIMD rewrite itself is worth about 7.5x (derived from page data). These are rounded single runs on an unnamed 6th-gen i5 laptop, the crate has not been released since September 2020, and the README's AGPL notice contradicts the MIT license in Cargo.toml.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, approximate timings from a \"thought experiment\" with no benchmark harness in the repository and only \"i5 6th gen laptop\" as hardware.",
+  "claimed_speedup": "10,000,000 calls to call() on an i5 6th gen laptop: scalar release ~1900ms; scalar with +avx,+fma ~750ms; SIMD with wide math functions ~100ms. The README rounds this to 18x (19x from page data); against the scalar code with the same target features it is 7.5x (derived from page data)",
+  "workload": "Price 10 million European call options with the Black-Scholes formula (f32)",
+  "metric": "Total time (rounded wall-clock)",
+  "hardware": "Intel Core i5 6th generation laptop (model not stated)",
+  "os": "",
+  "toolchain": "release build; RUSTFLAGS target features +avx,+fma for the fast variants (rustc version not stated)",
+  "benchmark_date": "2020-09",
+  "benchmark_url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+  "repo_url": "https://github.com/ronniec95/black_scholes",
+  "docs_url": "https://docs.rs/black_scholes_pricer",
+  "license": "MIT (Cargo.toml and crates.io); the README says AGPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust (wide crate for SIMD)",
+  "platforms": "Any target supported by the wide crate; the measured gains need AVX and FMA",
+  "install": "cargo add black_scholes_pricer",
+  "maintenance_status": "abandoned (last commit 2021-10-23; last release 0.2.1 in 2020-09)",
+  "stars": null,
+  "last_commit": "2021-10-23",
+  "one_liner": "Black-Scholes pricer with an 8-wide f32 SIMD path that priced 10 million options about 7.5x faster than its own scalar code built with the same CPU features.",
+  "how_it_is_fast": "Options are priced eight at a time in f32x8 vectors using the wide crate's vectorised exp/ln/erf, so the transcendental functions that dominate Black-Scholes run in AVX lanes instead of one call at a time; FMA shortens the polynomial approximations.",
+  "use_it_when": [
+    "You price large batches of vanilla European options and f32 precision is acceptable"
+  ],
+  "skip_it_when": [
+    "You need f64 accuracy or a maintained library",
+    "You price a handful of options at a time"
+  ],
+  "caveats": [
+    "Part of the 18x (about 2.5x) comes from enabling AVX and FMA, not from the SIMD rewrite",
+    "Rounded numbers from one laptop; no benchmark code in the repository",
+    "Scalar and SIMD paths are both f32 with a polynomial erf approximation",
+    "License mismatch: README says AGPL-3.0-or-later, Cargo.toml and crates.io say MIT"
+  ],
+  "tradeoffs": [
+    "Single precision only",
+    "Needs RUSTFLAGS target features for the full gain"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "As a thought experiment I used this to see what performance I could eeek out of a i5 6th gen laptop compared to the the naive calculation"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "For 10,000,000 calls to `bs_single::call()`"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "* Release: ~1900ms"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "with `RUST_FLAGS=-C -target_feature=+avx,+fma` * Release: ~750ms"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "with `RUST_FLAGS=-C -target_feature=+avx,+fma`, with Wide math functions * Release: ~100ms"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "So around 18x speed up when written with careful CPU consideration"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/README.md",
+      "quote": "GNU AGPL-3.0-or-later"
+    },
+    {
+      "url": "https://github.com/ronniec95/black_scholes/blob/fde69876aa4f5a8db90f364390d89749e76a9917/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

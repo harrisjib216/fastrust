@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/sklose/disrustor",
+  "name": "disrustor (LMAX Disruptor port)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "std::sync::mpsc::channel (unbounded), in its pre-1.67 implementation",
+  "verdict": "downgrade",
+  "verdict_reason": "With one message per publish, disrustor's spinning ring moved 38.260 Melem/s against 34.894 Melem/s for std mpsc, only about 1.1x (derived from page data). The roughly 27x figures (941.39 Melem/s and up) need batches of 10 or more messages per publish, which mpsc cannot do, so they compare batched against unbatched sends rather than two channels. The table dates from the initial July 2019 commit; std's mpsc was replaced with a port of crossbeam-channel in Rust 1.67 (2023) and the baseline was never re-measured.",
+  "evidence_tier": "C",
+  "tier_reason": "Public Criterion code (the repository pins Rust 1.68.2 now), first-party; no hardware, OS or date given for the table, which predates the current bench code.",
+  "claimed_speedup": "A million i32-sized messages, one producer and one consumer: mpsc channel 34.894 Melem/s; disrustor spinning batch 1 38.260 Melem/s, batch 10 941.39 Melem/s; blocking batch 1 7.0191 Melem/s, batch 1000 1.0032 Gelem/s",
+  "workload": "Send 1,000,000 integers from one producer thread to one consumer thread, including thread spawn and join per iteration",
+  "metric": "Throughput (Criterion, elements per second)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-07",
+  "benchmark_url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/README.md",
+  "repo_url": "https://github.com/sklose/disrustor",
+  "docs_url": "https://docs.rs/disrustor",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std threads (MSRV 1.59)",
+  "install": "cargo add disrustor",
+  "maintenance_status": "abandoned (last commit 2023-06-05)",
+  "stars": null,
+  "last_commit": "2023-06-05",
+  "one_liner": "Rust port of the LMAX Disruptor ring buffer; only about 1.1x std mpsc per message, and the 27x headline needs batched publishing that mpsc doesn't offer.",
+  "how_it_is_fast": "A preallocated power-of-two ring of slots with sequence counters: the producer claims a range of slots, writes in place and publishes the whole range with one release store, and the consumer processes every available slot in one batch. No per-message allocation or queue node.",
+  "use_it_when": [
+    "One producer can publish messages in batches and the consumer can handle them as a batch",
+    "You want a fixed, preallocated buffer and busy-spinning consumers for latency"
+  ],
+  "skip_it_when": [
+    "Messages are sent one at a time: std mpsc (crossbeam-based since 1.67), crossbeam-channel or flume are as fast and safer",
+    "You cannot afford a spinning core"
+  ],
+  "caveats": [
+    "The batch-1 comparison is the like-for-like one: 38.260 vs 34.894 Melem/s",
+    "No hardware or toolchain stated; the table is from the July 2019 initial commit",
+    "std::sync::mpsc was reimplemented on crossbeam-channel in Rust 1.67; never re-measured",
+    "Each iteration includes thread spawn and, for disrustor, allocating a 65,536-slot ring"
+  ],
+  "tradeoffs": [
+    "The producer writes slots through an unsafe get_mut; the README lists multi-producer and worker pools as unfinished",
+    "Spinning wait strategy burns a core"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/README.md",
+      "quote": "Preliminary benchmark results for sending i32-sized messages from a producer to a consumer."
+    },
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/README.md",
+      "quote": "| mpsc channel | 1<sup>[1](#mpsc-footnote)</sup> | 34.894 Melem/s |\n| disrustor spinning | 1 | 38.260 Melem/s |\n| disrustor spinning | 10 | 941.39 Melem/s |"
+    },
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/README.md",
+      "quote": "| disrustor blocking | 1 | 7.0191 Melem/s |"
+    },
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/README.md",
+      "quote": "| disrustor blocking | 1000 | 1.0032 Gelem/s |"
+    },
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/README.md",
+      "quote": "mpsc channels do not support batching"
+    },
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/benches/u64_channels.rs",
+      "quote": "const N: u64 = 1_000_000;"
+    },
+    {
+      "url": "https://github.com/sklose/disrustor/blob/e6a3e9226aa262fd916bb476b1c9c1d33b36d141/benches/u64_channels.rs",
+      "quote": "let t = std::thread::spawn(move || loop {\n        let next = rx.recv().unwrap();"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/3839a756d1176bb00e7013adf66e7319e3a2e0e4/RELEASES.md",
+      "quote": "Version 1.67.0 (2023-01-26)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/3839a756d1176bb00e7013adf66e7319e3a2e0e4/RELEASES.md",
+      "quote": "- [Merge `crossbeam-channel` into `std::sync::mpsc`.](https://github.com/rust-lang/rust/pull/93563/)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

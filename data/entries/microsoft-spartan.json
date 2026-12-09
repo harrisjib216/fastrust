@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/microsoft/spartan",
+  "name": "Spartan (libspartan zkSNARK)",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "Other transparent SNARKs of 2019-2020 (Ligero, Aurora, Fractal, Hyrax, Bulletproofs) and Groth16 with trusted setup",
+  "verdict": "downgrade",
+  "verdict_reason": "The README repeats the CRYPTO 2020 paper: among transparent SNARKs, prover speedups of 36-152x and verifier speedups of 3.6-1326x, and a prover 2x faster than the state-of-the-art trusted-setup zkSNARK (16x on data-parallel workloads). Those figures compare research implementations from 2019-2020; Groth16 provers and transparent systems have improved a lot since, and the comparative setup is only in the paper, not the repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, peer-reviewed numbers summarised in the README; benches are in the repository, but the cross-system comparison (Section 9 of the paper) used other projects' code and is not reproducible from here.",
+  "claimed_speedup": "Prover speedups of 36–152× and verification speedups of 3.6–1326× over other transparent SNARKs; prover 2× faster than the state-of-the-art trusted-setup zkSNARK for arbitrary R1CS and 16× for data-parallel workloads (CRYPTO 2020 paper)",
+  "workload": "Prove and verify satisfiability of R1CS instances of increasing size",
+  "metric": "Prover and verifier time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020",
+  "benchmark_url": "https://github.com/microsoft/Spartan/blob/d62b961f9497e3c07a921b6da1457cad467598d9/README.md",
+  "repo_url": "https://github.com/microsoft/Spartan",
+  "docs_url": "https://eprint.iacr.org/2019/550",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (curve25519-dalek)",
+  "platforms": "Anywhere Rust builds; the README builds with nightly Rust",
+  "install": "cargo add spartan",
+  "maintenance_status": "active (last commit 2026-09-14; mostly maintenance)",
+  "stars": null,
+  "last_commit": "2026-09-14",
+  "one_liner": "Transparent zkSNARK library whose CRYPTO 2020 paper reported provers 36-152x faster than other transparent SNARKs of the time.",
+  "how_it_is_fast": "Spartan proves R1CS with the sum-check protocol and a sparse polynomial commitment (computation commitments), so the prover does work linear in the number of constraints and uses ristretto255 group operations instead of FFTs over large fields; the verifier is sub-linear after a one-time preprocessing of the circuit.",
+  "use_it_when": [
+    "You need a transparent (no trusted setup) proof system for R1CS and want a readable reference implementation"
+  ],
+  "skip_it_when": [
+    "You need production-hardened, audited proving infrastructure",
+    "You compare against current Groth16 or Plonkish provers, which the 2020 figures do not cover"
+  ],
+  "caveats": [
+    "Comparison figures come from a 2020 paper against 2019-2020 implementations",
+    "README profiler numbers are single-core on a Surface Laptop 3 under WSL2 and do not include the baselines"
+  ],
+  "tradeoffs": [
+    "Larger proofs than Groth16 or Bulletproofs",
+    "Research-grade library"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/microsoft/Spartan/blob/d62b961f9497e3c07a921b6da1457cad467598d9/README.md",
+      "quote": "The details of the Spartan proof system are described in our [paper](https://eprint.iacr.org/2019/550) published at [CRYPTO 2020](https://crypto.iacr.org/2020/)."
+    },
+    {
+      "url": "https://github.com/microsoft/Spartan/blob/d62b961f9497e3c07a921b6da1457cad467598d9/README.md",
+      "quote": "Among transparent SNARKs, Spartan offers the fastest prover with speedups of 36–152× depending on the baseline, produces proofs that are shorter by 1.2–416×, and incurs the lowest verification times with speedups of 3.6–1326×."
+    },
+    {
+      "url": "https://github.com/microsoft/Spartan/blob/d62b961f9497e3c07a921b6da1457cad467598d9/README.md",
+      "quote": "When compared to the state-of-the-art zkSNARK with trusted setup, Spartan’s prover is 2× faster for arbitrary R1CS instances and 16× faster for data-parallel workloads."
+    },
+    {
+      "url": "https://github.com/microsoft/Spartan/blob/d62b961f9497e3c07a921b6da1457cad467598d9/README.md",
+      "quote": "performance is from running the profilers on a Microsoft Surface Laptop 3 on a single CPU core of Intel Core i7-1065G7 running Ubuntu 20.04 (atop WSL2 on Windows 10)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "https://gitlab.com/elrnv/unroll",
+  "name": "unroll (#[unroll_for_loops] proc macro)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "The same constant-trip for loops left to rustc/LLVM's own unrolling and vectorization",
+  "verdict": "reject",
+  "verdict_reason": "The README's 3x (2.7657 ns ordinary vs 882.96 ps unrolled for a 5x5 matrix-vector product) comes from a benchmark whose inputs are loop-invariant: the matrix and vector are built once outside b.iter, are not passed through black_box, and both functions are #[inline], so the compiler may hoist the work out of the timing loop. 0.88 ns is about three cycles for 25 multiply-adds, too fast to be the computation itself. For loops this small with constant bounds, LLVM normally unrolls by itself, and the README notes the macro does not help the common case of summing a large array.",
+  "evidence_tier": "C",
+  "tier_reason": "Public Criterion code in the published crate, first-party; no hardware, toolchain or date, and the benchmark has a loop-invariant input flaw.",
+  "claimed_speedup": "5x5 double-precision matrix-vector product: Ordinary 2.7657 ns vs Unrolled 882.96 ps, 'a 3x performance increase'",
+  "workload": "Multiply a 5x5 f64 matrix by a 5-vector with nested constant-bound for loops",
+  "metric": "Time per call (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://static.crates.io/readmes/unroll/unroll-0.1.5.html",
+  "repo_url": "https://gitlab.com/elrnv/unroll",
+  "docs_url": "https://docs.rs/unroll",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (proc macro)",
+  "platforms": "Any Rust target",
+  "install": "cargo add unroll",
+  "maintenance_status": "stale (last commit 2022-06-06; passively maintained)",
+  "stars": null,
+  "last_commit": "2022-06-06",
+  "one_liner": "Proc macro that textually unrolls constant-bound for loops; its 3x matrix-vector speedup comes from a benchmark with loop-invariant, non-black_boxed inputs.",
+  "how_it_is_fast": "Rewrites `for i in 0..N` with literal bounds into N copies of the body with i substituted, before LLVM sees it; LLVM already does the same for small constant trip counts at opt-level 3.",
+  "use_it_when": [
+    "You have verified in the assembly that LLVM did not unroll a specific hot constant-bound loop and the unrolled form helps"
+  ],
+  "skip_it_when": [
+    "As a blanket speedup: check the generated code and benchmark with black_box'd inputs first",
+    "Large or variable trip counts, which it cannot unroll"
+  ],
+  "caveats": [
+    "Inputs to the benchmarked functions are loop-invariant and not black_boxed",
+    "0.88 ns for 25 multiply-adds is implausible as real work",
+    "No hardware, toolchain or date; numbers are from about 2019"
+  ],
+  "tradeoffs": [
+    "Increases code size and compile time; only literal integer ranges are unrolled"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/unroll/unroll-0.1.5.html",
+      "quote": "shows a 3x performance increase with loop unrolling:"
+    },
+    {
+      "url": "https://static.crates.io/readmes/unroll/unroll-0.1.5.html",
+      "quote": "Matrix-Vector Product/Ordinary\ntime:   [2.7254 ns 2.7657 ns 2.8153 ns]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/unroll/unroll-0.1.5.html",
+      "quote": "Matrix-Vector Product/Unrolled\ntime:   [878.71 ps 882.96 ps 888.01 ps]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/unroll/unroll-0.1.5.html",
+      "quote": "However this example is unlikely to benefit from the unroll_for_loops macro."
+    },
+    {
+      "url": "https://docs.rs/crate/unroll/0.1.5/source/benches/matrix_vector_product.rs",
+      "quote": "let mtx_vec_mul = Fun::new(\"Ordinary\", move |b, _| { let (m, v) = make_random_prod_pair(); b.iter(|| mtx_vec_mul(&m, &v)) });"
+    },
+    {
+      "url": "https://docs.rs/crate/unroll/0.1.5/source/benches/matrix_vector_product.rs",
+      "quote": "#[inline] #[unroll_for_loops] fn unroll_mtx_vec_mul"
+    }
+  ],
+  "checked": "2026-12-09"
+}

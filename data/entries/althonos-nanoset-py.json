@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/althonos/nanoset.py",
+  "name": "nanoset (lazily allocated Python sets)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Python's built-in set",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's headline saving is arithmetic, not a measurement: for the NCBITaxon tree (1,595,237 nodes, 70.8% of them leaves with empty child sets) it computes 328.6 MiB for plain sets against 168.7 MiB with NanoSet and 144.4 MiB with PicoSet, 'about 45%'. Those totals use 216 bytes per set (sys.getsizeof(set()) above) although the formula states S = 232. The saving exists only when most sets stay empty; a non-empty NanoSet costs 264 bytes against a set's 232. PicoSet also hides its inner set from the garbage collector. Wheels were built only for CPython 3.5 to 3.8, a nightly Rust toolchain is needed otherwise, and the project has been idle since 2022.",
+  "evidence_tier": "D",
+  "tier_reason": "Memory figures are computed from sys.getsizeof sizes rather than measured on the workload; the guppy3 heap dumps cover only one million singleton sets.",
+  "claimed_speedup": "NCBITaxon estimate: 1,595,237 * 232 = 328.6 MiB for set vs 168.7 MiB with NanoSet or 144.4 MiB with PicoSet; README: 'saved about 45% memory'. Empty-object sizes: set() 216 bytes, NanoSet 48, PicoSet 32",
+  "workload": "Memory for one set-valued attribute per node in a 1,595,237-node taxonomy with 1,130,671 leaves",
+  "metric": "Memory (computed from per-object sizes)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly Rust with PyO3 for source builds",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+  "repo_url": "https://github.com/althonos/nanoset.py",
+  "docs_url": "https://pypi.org/project/nanoset/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 extension for Python)",
+  "platforms": "Prebuilt wheels for CPython 3.5 to 3.8 on Linux, macOS and Windows x86-64",
+  "install": "pip install nanoset",
+  "maintenance_status": "abandoned (last commit 2022-10-12; wheels only up to CPython 3.8)",
+  "stars": null,
+  "last_commit": "2022-10-12",
+  "one_liner": "Python set wrapper that allocates the real set only when the first element arrives; saves memory only when most sets stay empty, by the README's arithmetic rather than a measurement.",
+  "how_it_is_fast": "NanoSet holds a pointer that stays null until an element is added, so an empty instance is 48 bytes (PicoSet 32, by skipping GC support) instead of a 216-byte empty set; non-empty instances pay the wrapper on top of the real set.",
+  "use_it_when": [
+    "Object graphs with millions of mostly empty set attributes on an old CPython (3.5 to 3.8)"
+  ],
+  "skip_it_when": [
+    "Most of your sets are non-empty: each costs 32 to 48 extra bytes",
+    "You are on a current CPython: there are no wheels past 3.8",
+    "A None placeholder or a shared empty frozenset would do"
+  ],
+  "caveats": [
+    "The 45% saving is computed, not measured on the taxonomy",
+    "The totals use 216 bytes per set while the formula states 232",
+    "PicoSet hides its inner set from the garbage collector and memory profilers"
+  ],
+  "tradeoffs": [
+    "Extra indirection on every set operation",
+    "Cannot be subclassed or weak-referenced"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": ">>> sys.getsizeof(set())\n216"
+    },
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": ">>> sys.getsizeof(nanoset.NanoSet())\n48\n>>> sys.getsizeof(nanoset.PicoSet())\n32"
+    },
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": "Okay, so let's do some maths. With `S = 232` the size of an allocated set,"
+    },
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": "**1,595,237 * 232 = 328.6 MiB** of memory simply for `set` after the whole\ntaxonomy is loaded. If we use `NanoSet` however, we\ncan reduce this to **168.7 MiB**, or even to **144.4 MiB** with `PicoSet`!\n**We just saved about 45% memory just by using `NanoSet` in place of `set`.**"
+    },
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": "non-empty set will now weigh **264** bytes (**248** bytes for **`PicoSet`**)."
+    },
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": "According to these, we are going to have **1,130,671** leaves for a total of\n**1,595,237** nodes, which means **70.8%** of empty sets."
+    },
+    {
+      "url": "https://github.com/althonos/nanoset.py/blob/1450a08ceab50e29b569031a79dd57a386de97ce/README.md",
+      "quote": "* Linux x86-64: CPython 3.5, 3.6, 3.7, 3.8"
+    }
+  ],
+  "checked": "2026-12-09"
+}

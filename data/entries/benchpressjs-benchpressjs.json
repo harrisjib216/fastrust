@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/benchpressjs/benchpressjs",
+  "name": "Benchpress (NodeBB template compiler in Rust/WASM)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "Benchpress's original JavaScript template compiler, built on regular expressions (removed in November 2020)",
+  "verdict": "downgrade",
+  "verdict_reason": "The post says the first Rust compiler, benchpress-rs, was 'about 30x faster' than the JavaScript compiler, but publishes no measurement of the JavaScript version. The numbers it does publish compare Rust with Rust: the November 2020 nom rewrite compiled NodeBB's benchmark templates at 327 ops/sec against 74.70 for benchpress-rs (4.4x). The JavaScript compiler was removed when the WASM build shipped, so there is no slower default left to choose.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the 30x figure is a bare statement, and the measured runs give no hardware, Node or rustc versions.",
+  "claimed_speedup": "benchpress-rs 'about 30x faster than the JS version' (no measurement published); nom rewrite vs benchpress-rs compiling categories.tpl and topic.tpl: 327 vs 74.70 compilations/sec (4.4x); cargo bench 111,440 ns vs 329,287 ns (categories) and 944,981 ns vs 4,402,767 ns (topic)",
+  "workload": "Compiling two large NodeBB templates (categories.tpl, topic.tpl) repeatedly, through cargo bench and a Node grunt benchmark",
+  "metric": "throughput (compilations per second) and latency (ns per compile)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo +nightly bench (version not stated)",
+  "benchmark_date": "2020-11",
+  "benchmark_url": "https://nodebb.org/blog/optimizing-benchpress",
+  "repo_url": "https://github.com/benchpressjs/benchpressjs",
+  "docs_url": "https://www.npmjs.com/package/benchpressjs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust compiled to WebAssembly, with a small JavaScript runtime",
+  "platforms": "Node.js (WASM compiler); compiled templates run in Node and browsers",
+  "install": "npm install benchpressjs",
+  "maintenance_status": "stale (last commit 2025-03-31)",
+  "stars": null,
+  "last_commit": "2025-03-31",
+  "one_liner": "NodeBB's template compiler, rewritten in Rust and shipped as WASM; claimed 30x faster than its old JS compiler, but only Rust-vs-Rust runs were published.",
+  "how_it_is_fast": "Templates are compiled ahead of time to JavaScript functions. The Rust compiler parses with nom and uses aho-corasick to jump straight to the opening { or <!-- of each token instead of trying every parser at every byte, and it removed a regex-based prefixer pass by handling legacy syntax in the parser.",
+  "use_it_when": [
+    "You use NodeBB or Benchpress templates; the Rust compiler is now the only one"
+  ],
+  "skip_it_when": [
+    "You are choosing a template engine on speed: there is no published comparison with other JavaScript template engines"
+  ],
+  "caveats": [
+    "The 30x claim over the JavaScript compiler has no published measurement",
+    "Measured numbers compare two Rust compilers on unstated hardware"
+  ],
+  "tradeoffs": [
+    "Needs WebAssembly support in Node.js for compiling templates"
+  ],
+  "evidence": [
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "This version of the compiler, named benchpress-rs, uses Neon to interface with Node, and is about 30x faster than the JS version."
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "Nov 7, 2020: Realizing WASM module support is available on all supported version of Node, the JS compiler is removed, and the Rust compiler is shipped solo as a WASM module."
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "test bench_compile_categories ... bench: 329,287 ns/iter (+/- 120,222)"
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "test bench_compile_topic ... bench: 4,402,767 ns/iter (+/- 63,216)"
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "compilation x 74.70 ops/sec ±0.32% (167 runs sampled)"
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "test bench_compile_categories ... bench: 111,440 ns/iter (+/- 4,479)"
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "test bench_compile_topic ... bench: 944,981 ns/iter (+/- 6,062)"
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "compilation x 327 ops/sec ±0.53% (180 runs sampled)"
+    },
+    {
+      "url": "https://nodebb.org/blog/optimizing-benchpress",
+      "quote": "We're 10x faster than we started, and 4.4x faster than benchpress-rs."
+    }
+  ],
+  "checked": "2026-12-09"
+}

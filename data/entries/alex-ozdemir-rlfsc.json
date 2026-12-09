@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/alex-ozdemir/rlfsc",
+  "name": "rlfsc (LFSC proof checker)",
+  "domain": "numerics-and-media",
+  "category": "sat-and-smt-solvers",
+  "baseline": "The original C++ LFSC checker used with CVC4 proofs",
+  "verdict": "reject",
+  "verdict_reason": "The author's own numbers show the Rust checker about 30% slower than LFSC on the test proof (10.8 ms vs 8.0 ms); it is only about 30% faster on loading the CVC4 signatures (3.0 ms vs 4.4 ms), which the README attributes to a better tokenizer. Proof checking is the part that matters, so the rewrite is not faster where it counts, and it can overflow small stacks because it recurses without tail calls. The project stopped in March 2021.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single measurements \"on my machine\" with no hardware, toolchain or methodology given.",
+  "claimed_speedup": "Small test proof: 10.8ms vs LFSC 8.0ms (~30% slower); CVC4 signatures: 3.0ms vs 4.4ms (~30% faster)",
+  "workload": "Type-check a small LFSC proof (pf) and the CVC4 LFSC signature files (sig)",
+  "metric": "Wall-clock time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-07",
+  "benchmark_url": "https://github.com/alex-ozdemir/rlfsc/blob/9fad1865684dda403e88f1813f02c22e168210ff/README.md",
+  "repo_url": "https://github.com/alex-ozdemir/rlfsc",
+  "docs_url": "https://docs.rs/rlfsc",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo install rlfsc",
+  "maintenance_status": "abandoned (last commit 2021-03-01)",
+  "stars": null,
+  "last_commit": "2021-03-01",
+  "one_liner": "Rust re-implementation of the LFSC proof checker that tokenizes faster but checks proofs about 30% slower than the C++ original.",
+  "how_it_is_fast": "Tokenizing uses the logos lexer generator instead of a character-by-character reader, which is why signature loading is faster. Checking builds an AST for every term and substitutes literally, without the original's optimizations, which is why proofs check more slowly.",
+  "use_it_when": [
+    "You want a memory-safe LFSC checker to study or extend"
+  ],
+  "skip_it_when": [
+    "You check large proofs and care about time or stack depth",
+    "You need a maintained checker"
+  ],
+  "caveats": [
+    "Two tiny inputs measured once each on an unnamed machine",
+    "Deep recursion without tail calls can overflow small stacks",
+    "Unmaintained since 2021"
+  ],
+  "tradeoffs": [
+    "Simpler, safer code at the cost of checking speed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alex-ozdemir/rlfsc/blob/9fad1865684dda403e88f1813f02c22e168210ff/README.md",
+      "quote": "On our small test proof (`pf`), we're ~30% slower than LFSC (10.8ms vs 8.0ms) on my machine."
+    },
+    {
+      "url": "https://github.com/alex-ozdemir/rlfsc/blob/9fad1865684dda403e88f1813f02c22e168210ff/README.md",
+      "quote": "On the CVC4 signatures (`sig`), we're ~30% faster than LFSC (3.0ms vs 4.4ms) on my machine."
+    },
+    {
+      "url": "https://github.com/alex-ozdemir/rlfsc/blob/9fad1865684dda403e88f1813f02c22e168210ff/README.md",
+      "quote": "This suggests that our tokenization is indeed better, but our checking is slower."
+    },
+    {
+      "url": "https://github.com/alex-ozdemir/rlfsc/blob/9fad1865684dda403e88f1813f02c22e168210ff/README.md",
+      "quote": "We do lots of recursion, without tail recursion, causing us to blow small stacks."
+    }
+  ],
+  "checked": "2026-12-09"
+}

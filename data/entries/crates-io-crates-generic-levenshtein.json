@@ -1,0 +1,89 @@
+{
+  "id": "https://crates.io/crates/generic_levenshtein",
+  "name": "generic_levenshtein",
+  "domain": "text-processing",
+  "category": "string-similarity",
+  "baseline": "strsim 0.11.1 levenshtein (also levenshtein 1.0.4, distance 0.4.0, eddie 0.4.2, txtdist 0.2.1, fuzzy-search 0.1.1)",
+  "verdict": "reject",
+  "verdict_reason": "The README's own table does not support 'among the fastest': strsim beats it on same-length strings (2_279 ns against 3_316) and different-length strings (2_928 against 3_842), and eddie is faster still (1_650 and 2_531). Its only win is identical strings (2 ns against 2_450), where it returns early on a == b. For &str it also works over UTF-8 bytes through AsRef<[u8]> rather than chars, which is less work than the char-based crates do and gives different distances for non-ASCII text, despite the README's 'distance in characters'.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark shipped in the crate with the CPU named; the compiler and OS are not stated.",
+  "claimed_speedup": "ns per call on AMD Ryzen 7 9700X (identical / same length / different lengths): generic_levenshtein 2 / 3_316 / 3_842; strsim v0.11.1 2_450 / 2_279 / 2_928; eddie v0.4.2 61 / 1_650 / 2_531; levenshtein v1.0.4 2 / 3_461 / 3_960. strsim is about 1.45x and 1.31x faster on the two non-trivial cases (derived from page data)",
+  "workload": "Levenshtein distance between two 62-character ASCII strings (identical, same length permuted, and one 72 characters long)",
+  "metric": "Nanoseconds per call (criterion, 200 samples)",
+  "hardware": "AMD Ryzen 7 9700X @ 3.8GHz",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/generic_levenshtein",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add generic_levenshtein",
+  "maintenance_status": "stale (last release 0.2.1 on 2025-03-02; the Mercurial repository on heptapod.host could not be cloned)",
+  "stars": null,
+  "last_commit": "2025-03-02",
+  "one_liner": "Generic Levenshtein over any slice; its own benchmark shows strsim and eddie faster except on identical inputs, and on &str it measures bytes, not characters.",
+  "how_it_is_fast": "A single-row dynamic-programming Levenshtein over any AsRef<[T]> slice, with an equality early exit and the shorter input as the cached row. On &str it compares raw bytes, so there is no UTF-8 decoding.",
+  "use_it_when": [
+    "You need edit distance over arbitrary token slices (words, integers), not only strings"
+  ],
+  "skip_it_when": [
+    "You want the fastest string distance: strsim and eddie win the author's own non-identical cases",
+    "Your text is non-ASCII and you need character distances: &str inputs are compared byte by byte"
+  ],
+  "caveats": [
+    "The identical-strings win comes from an a == b early return",
+    "Bench strings are ASCII only, so the byte versus char difference does not show up in timings",
+    "No compiler version or OS; single machine"
+  ],
+  "tradeoffs": [
+    "Byte-level results for &str differ from char-level crates on non-ASCII input"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "At the time  of writing, this crate is among  the fastest on crates.io\nwhen working with text:"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "generic_levenshtein 2 3_316 3_842"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "levenshtein v1.0.4 2 3_461 3_960"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "strsim v0.11.1 2_450 2_279 2_928"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "eddie v0.4.2 61 1_650 2_531"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "All times in ns on an AMD Ryzen 7 9700X @ 3.8GHz."
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "Compute a distance in characters between two strings:"
+    },
+    {
+      "url": "https://docs.rs/crate/generic_levenshtein/0.2.1/source/src/lib.rs",
+      "quote": "pub fn distance<T: PartialEq, U: AsRef<[T]>> (&self, a: U, b: U)"
+    },
+    {
+      "url": "https://docs.rs/crate/generic_levenshtein/0.2.1/source/src/lib.rs",
+      "quote": "if a == b { return 0; }"
+    },
+    {
+      "url": "https://docs.rs/crate/generic_levenshtein/0.2.1/source/benches/benches.rs",
+      "quote": "const STRING1: &str = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\";"
+    }
+  ],
+  "checked": "2026-12-09"
+}

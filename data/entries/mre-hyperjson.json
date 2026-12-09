@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/mre/hyperjson",
+  "name": "hyperjson (Python JSON module on serde_json)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Python's json module and ujson (README claim); the charts compare simplejson, ujson, yajl and rapidjson",
+  "verdict": "reject",
+  "verdict_reason": "The README's feature list says hyperjson is 'significantly faster than json and as fast as ujson', but its own Benchmark section opens with 'We are not fast yet', and the two charts (ops/second from ujson's benchmark script on a 2015 MacBook Pro) show ujson ahead in most serialize and deserialize cases, sometimes by about 2x or more. The charts do not include the standard json module the claim names. hyperjson leads only on a few cases, such as the 256-doubles and 256-unicode arrays. The README now says the project is not actively maintained and that orjson is likely the better alternative.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers appear only as bar charts (PNG images); first-party, with the machine stated but no Python or package versions.",
+  "claimed_speedup": "No numbers in text: the README claims 'Significantly faster than json and as fast as ujson' and then says 'We are not fast yet'; the bar charts show ujson ahead in most cases",
+  "workload": "ujson's benchmark suite: encode and decode composite objects, arrays of 256 doubles, unicode strings, ASCII strings and trues, 100 dicts and a complex object",
+  "metric": "Operations per second (timeit, best of 10 repeats)",
+  "hardware": "MacBook Pro 15-inch Mid 2015, 2.2 GHz Intel Core i7, 16 GB RAM",
+  "os": "macOS (Darwin 17.6)",
+  "toolchain": "Nightly Rust (rust-toolchain), PyO3 0.8",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/README.md",
+  "repo_url": "https://github.com/mre/hyperjson",
+  "docs_url": "https://pypi.org/project/hyperjson/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3 extension for Python)",
+  "platforms": "CPython on Linux, macOS and Windows (built with nightly Rust)",
+  "install": "pip install hyperjson",
+  "maintenance_status": "abandoned (last commit 2021-09-20; README says it is not actively maintained and recommends orjson)",
+  "stars": null,
+  "last_commit": "2021-09-20",
+  "one_liner": "serde_json-based drop-in for Python's json whose 'as fast as ujson' claim is contradicted by its own charts and its 'We are not fast yet' note.",
+  "how_it_is_fast": "It converts between Python objects and JSON text with serde_json inside a PyO3 extension instead of pure Python, which removes interpreter overhead but still pays per-object conversion costs through the PyO3 0.8 API.",
+  "use_it_when": [
+    "Rarely: orjson is the maintained Rust-backed alternative the README itself recommends"
+  ],
+  "skip_it_when": [
+    "You want the fastest Python JSON: the README points to orjson",
+    "You need a maintained package"
+  ],
+  "caveats": [
+    "Numbers only in images; no text figures",
+    "The standard json module named in the claim is not in the charts",
+    "2015 laptop, no Python or package versions"
+  ],
+  "tradeoffs": [
+    "Alpha software by its own description; ujson and simplejson extensions are not supported"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/README.md",
+      "quote": "- **Performance**: Significantly faster than `json` and as fast as `ujson` (both written in C)."
+    },
+    {
+      "url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/README.md",
+      "quote": "We are _not_ fast yet. That said, we haven't done any big optimizations."
+    },
+    {
+      "url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/README.md",
+      "quote": "MacBook Pro 15 inch, Mid 2015 (2,2 GHz Intel Core i7, 16 GB RAM) Darwin 17.6.18"
+    },
+    {
+      "url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/README.md",
+      "quote": "![Serialization benchmarks](assets/serialize.png)\n![Deserialization benchmarks](assets/deserialize.png)"
+    },
+    {
+      "url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/README.md",
+      "quote": "This project is not actively maintained. [orjson](https://github.com/ijl/orjson) is likely the better alternative."
+    },
+    {
+      "url": "https://github.com/mre/hyperjson/blob/4821e55765f4428b687fd0459de54ba672ff8df0/benchmarks/benchmark_ujson.py",
+      "quote": "# Taken from https://raw.githubusercontent.com/esnme/ultrajson/master/tests/benchmark.py"
+    }
+  ],
+  "checked": "2026-12-09"
+}

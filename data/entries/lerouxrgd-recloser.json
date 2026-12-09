@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/lerouxrgd/recloser",
+  "name": "recloser (lock-free circuit breaker)",
+  "domain": "server-and-networking",
+  "category": "circuit-breakers",
+  "baseline": "failsafe (failsafe-rs) CircuitBreaker, whose state machine sits behind a parking_lot Mutex",
+  "verdict": "downgrade",
+  "verdict_reason": "With 8 threads hammering one breaker, recloser took 674.26 us against 11.613 ms for failsafe (about 17x, derived from page data; the README says 10x), and single-threaded they are equal (358.67 us vs 406.90 us). The concurrent gap is plausible, since failsafe takes a Mutex on every call while recloser reads its state through a crossbeam-epoch atomic pointer. But the benchmark does not exercise what it seems to: sleep() advances a fake_clock that neither library reads outside cfg(test), the two breakers use different policies (a 1% error rate over 10 calls vs open on the first failure), and with 20% of calls failing both spend nearly the whole run in the open state rejecting calls, so it measures the rejection fast path. The numbers date from June 2019, against failsafe 0.3.",
+  "evidence_tier": "C",
+  "tier_reason": "Public Criterion code and the CPU stated, first-party; no toolchain or OS, numbers from 2019, and the published code has the inert clock and mismatched policies described above.",
+  "claimed_speedup": "i7-6700HQ, one batch of calls per thread: recloser_simple 358.67 us vs failsafe_simple 406.90 us; recloser_concurrent 674.26 us vs failsafe_concurrent 11.613 ms ('10x better performances'; about 17x derived from page data)",
+  "workload": "10,000 calls per thread to a closure that fails one time in five, through one shared circuit breaker, on 1 thread and on all cores with rayon",
+  "metric": "Time per batch of calls (Criterion)",
+  "hardware": "Intel Core i7-6700HQ (8 threads)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-06",
+  "benchmark_url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/README.md",
+  "repo_url": "https://github.com/lerouxrgd/recloser",
+  "docs_url": "https://docs.rs/recloser",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std; sync and async (futures) APIs",
+  "install": "cargo add recloser",
+  "maintenance_status": "active (last commit 2026-06-20)",
+  "stars": null,
+  "last_commit": "2026-06-20",
+  "one_liner": "Circuit breaker with atomic state instead of a mutex; about 10-17x faster than failsafe under 8-thread contention in a 2019 benchmark that mostly times the open-state rejection path.",
+  "how_it_is_fast": "The breaker state is an atomically swapped pointer (crossbeam-epoch), so checking whether a call is permitted takes no lock; outcomes go into a ring of AtomicBool guarded by a short spin lock. failsafe locks a Mutex around its state machine on every permission check and every recorded outcome.",
+  "use_it_when": [
+    "Many threads share one breaker on a hot path and lock contention shows up in profiles"
+  ],
+  "skip_it_when": [
+    "Calls are network requests taking milliseconds, where either breaker's overhead is negligible",
+    "You need failsafe's richer backoff and failure-policy combinators"
+  ],
+  "caveats": [
+    "sleep() advances fake_clock, which neither library reads in a bench build, so no breaker ever leaves the open state on schedule",
+    "The two breakers are configured with different failure policies",
+    "With 20% failures both breakers are open for most of the run, so the benchmark times rejected calls",
+    "Measured in June 2019 against failsafe 0.3; the bench now depends on failsafe 1, never re-measured",
+    "The README's 10x understates its own numbers (about 17x)"
+  ],
+  "tradeoffs": [
+    "Failure-rate policy over a fixed ring of recent calls only; no time-windowed policies"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/README.md",
+      "quote": "Benchmarks for `Recloser` and `failsafe::CircuitBreaker`\n- Single threaded workload: same performances\n- Multi threaded workload: `Recloser` has **10x** better performances"
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/README.md",
+      "quote": "recloser_simple         time:   [355.17 us 358.67 us 362.52 us]\nfailsafe_simple         time:   [403.47 us 406.90 us 410.29 us]\nrecloser_concurrent     time:   [668.44 us 674.26 us 680.48 us]\nfailsafe_concurrent     time:   [11.523 ms 11.613 ms 11.694 ms]"
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/README.md",
+      "quote": "These benchmarks were run on a `Intel Core i7-6700HQ @ 8x 3.5GHz` CPU."
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/benches/recloser.rs",
+      "quote": "fn sleep(time: u64) {\n    FakeClock::advance_time(time);\n}"
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/benches/recloser.rs",
+      "quote": "Recloser::custom()\n        .error_rate(0.01)\n        .closed_len(10)"
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/benches/recloser.rs",
+      "quote": "let policy = failure_policy::consecutive_failures(1, backoff);"
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/src/recloser.rs",
+      "quote": "#[cfg(test)]\nuse fake_clock::FakeClock as Instant;"
+    },
+    {
+      "url": "https://github.com/lerouxrgd/recloser/blob/435513a4c42f1b0ed3413a9abe53ff9d7ab9a034/src/recloser.rs",
+      "quote": "#[cfg(not(test))]\nuse std::time::Instant;"
+    },
+    {
+      "url": "https://docs.rs/crate/failsafe/1.3.0/source/src/state_machine.rs",
+      "quote": "shared: Mutex<Shared<POLICY>>,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

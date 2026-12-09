@@ -1,0 +1,63 @@
+{
+  "id": "https://gitlab.scd31.com/sophie/dotacat",
+  "name": "dotacat",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "lolcat (the Ruby gem)",
+  "verdict": "confirm",
+  "verdict_reason": "Piping `echo hi` through each tool took 0.422 s with lolcat and 0.045 s with dotacat, about 9.4x (derived from page data). The gap is almost entirely Ruby interpreter start-up, which is what matters for the author's use in .bashrc; it says nothing about throughput on large input.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single `time` runs with no hardware, versions or repetition.",
+  "claimed_speedup": "`echo hi | lolcat` real 0m0.422s vs `echo hi | dotacat` real 0m0.045s, about 9.4x (derived from page data)",
+  "workload": "Colourise a two-character line (start-up dominated)",
+  "metric": "Wall-clock time (time real)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-09",
+  "benchmark_url": "https://gitlab.scd31.com/sophie/dotacat/-/raw/a58267125941d98a1605344ef2ecac2733dd5d54/README.md",
+  "repo_url": "https://gitlab.scd31.com/sophie/dotacat",
+  "docs_url": "https://crates.io/crates/dotacat",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and other Unix terminals with truecolor",
+  "install": "cargo install dotacat",
+  "maintenance_status": "stale (last commit 2024-09-07)",
+  "stars": null,
+  "last_commit": "2024-09-07",
+  "one_liner": "Rust lolcat replacement that starts in 45 ms instead of the Ruby gem's 422 ms.",
+  "how_it_is_fast": "A small native binary has no interpreter or gem loading to do before printing, which is where lolcat spends nearly all of its 0.4 s on short input.",
+  "use_it_when": [
+    "You run lolcat in a shell start-up file or prompt and feel the delay"
+  ],
+  "skip_it_when": [
+    "You already use a native lolcat port (the C lolcat is also fast)"
+  ],
+  "caveats": [
+    "One `time` run of a two-character input: measures start-up only",
+    "No hardware or versions; not compared with the C lolcat port"
+  ],
+  "tradeoffs": [
+    "Fewer options than the Ruby lolcat (no animation)"
+  ],
+  "evidence": [
+    {
+      "url": "https://gitlab.scd31.com/sophie/dotacat/-/raw/a58267125941d98a1605344ef2ecac2733dd5d54/README.md",
+      "quote": "`dotacat` is meant to be a replacement to `lolcat`."
+    },
+    {
+      "url": "https://gitlab.scd31.com/sophie/dotacat/-/raw/a58267125941d98a1605344ef2ecac2733dd5d54/README.md",
+      "quote": "$ time echo hi | lolcat\nreal    0m0.422s"
+    },
+    {
+      "url": "https://gitlab.scd31.com/sophie/dotacat/-/raw/a58267125941d98a1605344ef2ecac2733dd5d54/README.md",
+      "quote": "I use lolcat in my `.bashrc` file, so this amount of time is not ideal for me."
+    },
+    {
+      "url": "https://gitlab.scd31.com/sophie/dotacat/-/raw/a58267125941d98a1605344ef2ecac2733dd5d54/README.md",
+      "quote": "time echo hi | dotacat\n\nreal    0m0.045s"
+    }
+  ],
+  "checked": "2026-12-09"
+}

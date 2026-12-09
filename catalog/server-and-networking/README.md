@@ -301,9 +301,18 @@
 | [**Aralez (Pingora-based reverse proxy)**](proxies/sadoyan-aralez.md) | Pingora-based Rust reverse proxy whose README chart beats NGINX, while its own fuller benchmark has NGINX ahead 1.7-1.9x until NGINX starts failing. | C | 🟡 Holds up in part |
 | [**binserve (static web server)**](proxies/mufeedvh-binserve.md) | Rust static web server that tied tuned NGINX and beat untuned NGINX 1.7x in its author's 2022 laptop wrk run. | C | 🟡 Holds up in part |
 | [**Cblt (static file server and reverse proxy, against Nginx)**](proxies/evgenyigumnov-cblt.md) | Tokio web server whose '10x faster than Nginx' is one ApacheBench run in Docker on Windows; on a 5 MB file it ties Nginx. | C | 🟡 Holds up in part |
+| [**Condure (Pushpin's connection manager)**](proxies/fanout-condure.md) | Rust connection manager that replaced Mongrel2 in Pushpin and cut production CPU use by a reported 90%; now archived and merged into Pushpin. | C | 🟡 Holds up in part |
 | [**Rivet Guard (gateway, against Traefik)**](proxies/rivet-gg-rivet-guard.md) | Rivet's Rust gateway that replaced Traefik; its 2,000x is how fast new routes go live, gained by lazy lookups instead of config polling. | C | 🟡 Holds up in part |
 | [**tokio-splice (splice(2) bidirectional copy)**](proxies/hanaasagi-tokio-splice.md) | Linux splice(2)-based replacement for tokio::io::copy_bidirectional that pushed 2.0 GB/s vs 1.2 GB/s through a test proxy, now superseded by tokio-splice2. | C | 🟡 Holds up in part |
 | [**rpxy (HTTP reverse proxy)**](proxies/junkurihara-rust-rpxy.md) | Rust HTTP reverse proxy whose "30-60% faster than NGINX" claim was withdrawn by its author in 2026 as an artifact of Docker Desktop on macOS. | C | ❌ Doesn't hold up |
+
+## [Circuit breakers](circuit-breakers/README.md)
+
+**The default:** failsafe (failsafe-rs).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**recloser (lock-free circuit breaker)**](circuit-breakers/lerouxrgd-recloser.md) | Circuit breaker with atomic state instead of a mutex; about 10-17x faster than failsafe under 8-thread contention in a 2019 benchmark that mostly times the open-state rejection path. | C | 🟡 Holds up in part |
 
 ## [LLM gateways and routers](llm-gateways/README.md)
 

@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/notflan/smallmap",
+  "name": "smallmap",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashMap (default SipHash-1-3 RandomState) and BTreeMap",
+  "verdict": "downgrade",
+  "verdict_reason": "The author's \"crude and basic\" nightly benches do show smallmap ahead: counting the characters of a short text took 1,739 ns/iter with get/insert against 8,367 for HashMap and 6,329 for BTreeMap, about 4.8x faster than HashMap (derived from page data), and single u8 lookups 2 vs 15 ns. That falls short of the README's \"order of magnitude or more\", the HashMap baseline uses the slow default SipHash rather than a fast hasher, and the numbers come from 2020 with no hardware or compiler stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest #[bench] results with the bench code in the repository (src/tests.rs), but no hardware, rustc version or date beyond the commit.",
+  "claimed_speedup": "Counting each char of a test string: smallmap 1,739 ns/iter (get/insert) vs HashMap 8,367 and BTreeMap 6,329; 4,416 vs 8,418 and 9,742 with the entry API; single char key 7 vs 16 ns/iter; u8 key 2 vs 15 ns/iter. About 4.8x over HashMap on get/insert (derived from page data)",
+  "workload": "Insert-or-increment a count for every char of a short Japanese text (TEST_STRING in src/tests.rs), plus single char and u8 key operations",
+  "metric": "Time per iteration (ns/iter, libtest bench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (libtest #[bench])",
+  "benchmark_date": "2020-09",
+  "benchmark_url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+  "repo_url": "https://github.com/notflan/smallmap",
+  "docs_url": "https://docs.rs/smallmap",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo add smallmap",
+  "maintenance_status": "stale (last commit 2023-10-24)",
+  "stars": null,
+  "last_commit": "2023-10-24",
+  "one_liner": "Map for tiny keys indexed by a single byte per page; about 4.8x faster than std HashMap at counting characters in its author's benchmark.",
+  "how_it_is_fast": "Each key is reduced to one byte that indexes directly into a 256-slot page, so a lookup is an array index plus one equality check with no hashing; a collision moves on to the next page.",
+  "use_it_when": [
+    "Keys are small primitives (u8, char, small integers) whose low byte rarely collides",
+    "You count or look up a small set of keys in a hot loop"
+  ],
+  "skip_it_when": [
+    "Keys are complex or collide heavily on one byte",
+    "Inputs are untrusted (no protection against collision attacks)",
+    "The map holds many entries"
+  ],
+  "caveats": [
+    "\"Crude and basic\" benchmarks with no hardware or compiler version",
+    "Baseline is HashMap with SipHash; a fast hasher such as FxHash or foldhash narrows the gap",
+    "The README's \"order of magnitude or more\" is not shown in its own tables (best case 15 vs 2 ns)"
+  ],
+  "tradeoffs": [
+    "Each page is a 256-entry array, so memory use is high for few keys",
+    "Performance collapses when keys share a byte index"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "Performance can greately outpace hash-based by an order of magnitude or more in these cases."
+    },
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "Some crude and basic benchmarks"
+    },
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "| `HashMap`       | 16      |\n| `smallmap::Map` | 7       |"
+    },
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "| `HashMap`       | 8,418           | 8,367                |"
+    },
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "| `BTreeMap`      | 9,742           | 6,329                |"
+    },
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "| `smallmap::Map` | 4,416           | 1,739                |"
+    },
+    {
+      "url": "https://github.com/notflan/smallmap/blob/139f0963143c6bfe99786bb3667f4ccf022b03b6/README.md",
+      "quote": "| `HashMap`       | 15      |\n| `smallmap::Map` | 2       |"
+    }
+  ],
+  "checked": "2026-12-09"
+}
