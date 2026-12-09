@@ -87,7 +87,8 @@ fn texts_of(body: &str) -> Vec<String> {
         texts.push(decode_entities(body));
     }
     let lower = body.to_ascii_lowercase();
-    if lower.contains("<html") || lower.contains("</div>") {
+    // Fragments count too: static.crates.io serves READMEs as bare `<h1>`/`<p>` HTML with no `<html>` wrapper.
+    if lower.contains("<html") || lower.contains("</div>") || lower.contains("</p>") {
         let without_code = remove_blocks(&remove_blocks(body, "script"), "style");
         texts.push(decode_entities(&strip_tags(&without_code, "")));
         texts.push(decode_entities(&strip_tags(&without_code, " ")));
@@ -196,7 +197,9 @@ pub fn decode_entities(text: &str) -> String {
     }
     let named = [
         ("&quot;", "\""), ("&#39;", "'"), ("&#x27;", "'"), ("&apos;", "'"), ("&lt;", "<"), ("&gt;", ">"),
-        ("&nbsp;", " "), ("&#x2F;", "/"), ("&#47;", "/"),
+        ("&nbsp;", " "), ("&#x2F;", "/"), ("&#47;", "/"), ("&rsquo;", "\u{2019}"), ("&lsquo;", "\u{2018}"),
+        ("&rdquo;", "\u{201D}"), ("&ldquo;", "\u{201C}"), ("&mdash;", "\u{2014}"), ("&ndash;", "\u{2013}"),
+        ("&hellip;", "\u{2026}"), ("&times;", "\u{00D7}"),
     ];
     let mut result = text.to_string();
     for (entity, character) in named {
@@ -247,6 +250,14 @@ mod tests {
     fn entities() {
         assert_eq!(decode_entities("a &amp;lt; b &#8212; c &#x2014; d &#39;e&#39;"), "a &lt; b — c — d 'e'");
         assert_eq!(decode_entities("&#bad; &#999999999;"), "&#bad; &#999999999;");
+        assert_eq!(normalize(&decode_entities("That&rsquo;s &ldquo;2&times;&rdquo; &mdash; ok")), "that's \"2×\" - ok");
+    }
+
+    #[test]
+    fn html_fragments_are_tag_stripped() {
+        let body = "<h1>x</h1>\n<p><code>gonzales</code> is the fastest http router.</p>";
+        let quote = normalize("gonzales is the fastest http router.");
+        assert!(texts_of(body).iter().any(|text| normalize(text).contains(&quote)));
     }
 
     #[test]
