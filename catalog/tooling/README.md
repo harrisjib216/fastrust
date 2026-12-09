@@ -103,6 +103,24 @@
 | [**Zed (code editor)**](terminals-and-editors/zed-industries-zed.md) | Native Rust editor claiming sub-second startup and sub-10 ms typing latency vs VS Code, with no published method; an independent Typometer run found it no faster than Sublime Text. | D | 🟡 Holds up in part |
 | [**starship (cross-shell prompt)**](terminals-and-editors/starship-starship.md) | Cross-shell prompt billed as blazing-fast; in zsh-bench it added 35 ms per command in a git repo, 7x a plain vcs_info prompt and 19x powerlevel10k. | B | ❌ Doesn't hold up |
 
+## [Fuzzing](fuzzing/README.md)
+
+**The default:** cargo-fuzz (libFuzzer through libfuzzer-sys).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**LibAFL (fuzzing library, and libafl_libfuzzer as a drop-in for cargo-fuzz)**](fuzzing/aflplusplus-libafl.md) | Rust fuzzing library whose FuzzBench fuzzer tops libFuzzer's coverage score (98.92 vs 93.02), with a drop-in libFuzzer replacement for cargo-fuzz harnesses. | A | 🟡 Holds up in part |
+| [**afl.rs / cargo-afl (AFL++ for Rust)**](fuzzing/rust-fuzz-afl-rs.md) | Runs AFL++ on Rust fuzz targets; an independent 20-crate study found it beat cargo-fuzz on six targets to two with seeds, but tied without them. | B | 🟡 Holds up in part |
+| [**honggfuzz-rs (Honggfuzz for Rust)**](fuzzing/rust-fuzz-honggfuzz-rs.md) | Runs Google's Honggfuzz on Rust fuzz targets; an independent 20-crate study found it beat cargo-fuzz on eight targets to three and reached the most unsafe code. | B | 🟡 Holds up in part |
+
+## [Benchmark harnesses](benchmark-harnesses/README.md)
+
+**The default:** Criterion.rs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Tango.rs (tango-bench, paired benchmarking harness)**](benchmark-harnesses/bazhenov-tango.md) | Benchmark harness that runs old and new code side by side in one process; in its author's A/A test its noise was 0.88% against Criterion's 7.78%. | C | 🟡 Holds up in part |
+
 ## [Lightweight dependencies for faster builds](lightweight-dependencies/README.md)
 
 **The default:** syn (with quote and proc-macro2) for proc macros, clap for command-line parsing.
