@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/dragly/pyroexr",
+  "name": "pyroexr (Python wrapper around the Rust exr crate)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The OpenEXR Python package (bindings to the C++ OpenEXR library)",
+  "verdict": "downgrade",
+  "verdict_reason": "The author reports that large production EXR files that took 'more than a minute' to open with the OpenEXR Python package load in 'a few seconds' through the exr crate, attributing it to exr's multithreaded decoding. That is a single anecdote with no file sizes, compression types, timings or hardware, and the wrapper supports only single-layer files loaded whole; it has not been updated since September 2022.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional first-party anecdote in a blog post; no measured numbers, files or benchmark code.",
+  "claimed_speedup": "Directional: a file 'took over a minute to load in OpenEXR' and 'takes only a few seconds to load using this crate' (no exact figures)",
+  "workload": "Opening large multi-channel OpenEXR image files from Python into NumPy arrays",
+  "metric": "file load time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-08",
+  "benchmark_url": "https://dragly.org/2022/08/27/speeding-up-loading-openexr-in-python/",
+  "repo_url": "https://github.com/dragly/pyroexr",
+  "docs_url": null,
+  "license": null,
+  "usability": "reference",
+  "language": "Rust (exr crate via PyO3 and rust-numpy)",
+  "platforms": "Python 3.10+ (abi3 wheels), Linux and Windows",
+  "install": "pip install pyroexr",
+  "maintenance_status": "abandoned (last commit 2022-09-02; PyPI 0.2.0, September 2022)",
+  "last_commit": "2022-09-02",
+  "one_liner": "Minimal PyO3 wrapper that loads OpenEXR images through the Rust exr crate, reported to turn minute-long loads with the OpenEXR Python package into a few seconds.",
+  "how_it_is_fast": "Delegates decoding to the exr crate, which decompresses blocks on multiple threads, and hands channels to Python as NumPy arrays.",
+  "use_it_when": [
+    "Reading large single-layer EXR files into NumPy where the OpenEXR package is the bottleneck"
+  ],
+  "skip_it_when": [
+    "Multi-layer files, partial or streamed reads, or writing EXR: the wrapper only loads whole single-layer images",
+    "You need a licensed, maintained dependency: the repository has no license file and no commits since 2022"
+  ],
+  "caveats": [
+    "No timings, file sizes, compression methods or hardware are given",
+    "The repository has no license, so it can only be studied, not reused",
+    "Unmaintained since September 2022"
+  ],
+  "tradeoffs": [
+    "Loads the entire image into memory",
+    "Only the functionality the author needed is exposed"
+  ],
+  "evidence": [
+    {
+      "url": "https://dragly.org/2022/08/27/speeding-up-loading-openexr-in-python/",
+      "quote": "Unfortunately, the Python package OpenEXR loads these files quite slowly.\nA single one of our files can easily take more than a minute to open."
+    },
+    {
+      "url": "https://dragly.org/2022/08/27/speeding-up-loading-openexr-in-python/",
+      "quote": "A file that took over a minute to load in OpenEXR takes only a few seconds\nto load using this crate.\nThe speed seems to be due to exr using multithreading to load the files"
+    },
+    {
+      "url": "https://github.com/dragly/pyroexr/blob/b5dbe783f15810646b11ab1d4b5fc2ea54bb5154/README.md",
+      "quote": "For instance, the package assumes you want to load the entire file into memory\nand that there is only one layer in the file."
+    }
+  ],
+  "checked": "2026-12-09",
+  "stars": null
+}

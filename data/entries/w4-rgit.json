@@ -1,0 +1,57 @@
+{
+  "id": "https://github.com/w4/rgit",
+  "name": "rgit (gitweb/cgit-style repository browser)",
+  "domain": "tooling",
+  "category": "version-control",
+  "baseline": "cgit or gitweb, which read repository metadata from git on each request (implied; the README names no baseline)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 'up to 97% faster load times for large repositories' comes from serving commit, branch and tag metadata out of a RocksDB index that is rebuilt every 5 minutes by default; no benchmark, repository, baseline or measurement is published, and the speed is bought with pages that can be up to one reindex interval stale.",
+  "evidence_tier": "D",
+  "tier_reason": "A single first-party percentage with no measurements, setup or comparison target.",
+  "claimed_speedup": "'up to 97% faster load times for large repositories' (no measurements or named baseline)",
+  "workload": "Browsing commit logs, branches and tags of large repositories through the web UI",
+  "metric": "page load time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-07",
+  "benchmark_url": "https://github.com/w4/rgit/blob/9224aa1a006acb6af6da8cfbee82278612bd05d0/README.md",
+  "repo_url": "https://github.com/w4/rgit",
+  "docs_url": null,
+  "license": "WTFPL",
+  "usability": "copyable",
+  "language": "Rust (Axum, gitoxide, Askama, RocksDB)",
+  "platforms": "Linux (also Docker and NixOS module)",
+  "install": "cargo install --git https://github.com/w4/rgit (or the Docker image)",
+  "maintenance_status": "active (last commit 2025-05-25)",
+  "last_commit": "2025-05-25",
+  "one_liner": "Self-hosted cgit-like git web frontend that indexes repository metadata into RocksDB, claimed up to 97% faster page loads on large repositories with no numbers behind it.",
+  "how_it_is_fast": "Precomputes commit, branch and tag metadata into RocksDB on a reindex interval instead of walking history on every request, and reads files, trees and diffs with gitoxide on demand with a small in-memory cache.",
+  "use_it_when": [
+    "Hosting a read-only web view of large repositories where log pages are slow in cgit or gitweb"
+  ],
+  "skip_it_when": [
+    "Pages must reflect pushes immediately: metadata lags by up to the reindex interval (5 minutes by default)",
+    "You need cgit's features (plugins, snapshots, filters) or a hardened, widely deployed frontend"
+  ],
+  "caveats": [
+    "No benchmark, repository size or baseline behind the 97% figure",
+    "Claim written in July 2022; cgit and the codebase have changed since"
+  ],
+  "tradeoffs": [
+    "Extra disk for the RocksDB index and periodic reindexing work",
+    "Stale metadata between reindexes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/w4/rgit/blob/9224aa1a006acb6af6da8cfbee82278612bd05d0/README.md",
+      "quote": "[RocksDB][] is used to store all metadata about a repository, including commits, branches, and tags. Metadata is reindexed, and the reindex interval is configurable (default: every 5 minutes), resulting in up to 97% faster load times for large repositories."
+    },
+    {
+      "url": "https://github.com/w4/rgit/blob/9224aa1a006acb6af6da8cfbee82278612bd05d0/README.md",
+      "quote": "A gitweb/cgit-like interface for the modern age. Written in Rust using Axum, gitoxide, Askama and RocksDB."
+    }
+  ],
+  "checked": "2026-12-09",
+  "stars": null
+}

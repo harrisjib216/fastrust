@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/phiresky/sqlite-zstd",
+  "name": "sqlite-zstd (transparent row-level zstd compression for SQLite)",
+  "domain": "storage",
+  "category": "embedded-databases",
+  "baseline": "The same SQLite table stored uncompressed (and per-row compression in application code)",
+  "verdict": "downgrade",
+  "verdict_reason": "The size claim holds on the author's IMDb test (2130 MB to 553 MB) and random-ID reads were slightly faster than uncompressed (2543 vs 1900 iterations/s on SSD with dictionaries) after the OS cache was cleared, but every other operation got slower: sequential reads 245724 vs 313228 it/s, inserts 104604 vs 136876, and random-row updates 1519 vs 6058 (about 4x slower, derived from page data). It is a space-for-speed trade with one favourable read pattern, not a speedup.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark code is in the repository and CPU and OS are given, but no rustc or SQLite version, and only one data set.",
+  "claimed_speedup": "Size: 'reduces the size by 75%' (2130 MB to 553 MB); random reads on SSD: 2543 it/s (dictionary-based) vs 1900 uncompressed, HDD 127 vs 86; slower elsewhere: sequential reads 245724 vs 313228, inserts 104604 vs 136876, random updates 1519 vs 6058 it/s on SSD",
+  "workload": "9 million IMDb title.basics rows stored as one JSON column (average 215 bytes), zstd level 19 with four trained dictionaries; batches of 1000 sequential selects, random-ID selects, inserts and updates, with the OS cache cleared before each run",
+  "metric": "iterations per second (batches of 1000 operations); database file size",
+  "hardware": "AMD Ryzen 9 3900X; RAM, SSD and HDD storage",
+  "os": "Arch Linux",
+  "toolchain": "",
+  "benchmark_date": "2022-07-31",
+  "benchmark_url": "https://phiresky.github.io/blog/2022/sqlite-zstd/",
+  "repo_url": "https://github.com/phiresky/sqlite-zstd",
+  "docs_url": "https://docs.rs/sqlite-zstd",
+  "license": "LGPL-2.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Loadable SQLite extension (Linux, macOS, Windows) or a Rust library for rusqlite",
+  "install": "cargo add sqlite-zstd (or load the libsqlite_zstd extension)",
+  "maintenance_status": "active (last commit 2025-06-30; release 0.3.5, May 2025)",
+  "last_commit": "2025-06-30",
+  "one_liner": "SQLite extension that compresses chosen columns row by row with trained zstd dictionaries behind a view, cutting a JSON-heavy database by 75% while making most operations somewhat slower.",
+  "how_it_is_fast": "Smaller rows mean a smaller B-tree, so cold random lookups read fewer pages; zstd dictionaries trained per partition make small rows compressible and quick to decompress. Writes go through INSTEAD OF triggers and compression happens later in a maintenance call.",
+  "use_it_when": [
+    "Large SQLite tables of redundant text or JSON where disk size matters more than write speed",
+    "Read-mostly data with cold, random point lookups"
+  ],
+  "skip_it_when": [
+    "Update-heavy tables: random updates ran about 4x slower in the author's test",
+    "Queries that need indexes on the compressed column: the view hides them from the planner"
+  ],
+  "caveats": [
+    "One data set, one machine; no SQLite or rustc version",
+    "Random-read gain is small (about 1.3x on SSD) and depends on the number of dictionaries",
+    "Newly inserted rows stay uncompressed until zstd_incremental_maintenance runs"
+  ],
+  "tradeoffs": [
+    "Writes go through triggers and are slower",
+    "Indexes on the compressed column are not used through the view",
+    "Requires loading a native extension"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "My sqlite extension reduces the size by _75%_ without modification to the application code and while retaining all normal querying capabilities."
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "Uncompressed DB: 2130"
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "sqlite-zstd transparent compression: 553"
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "- name: SSD\n      sqlite-zstd (no dict): 1976\n      sqlite-zstd (dictionary-based): 2543\n      uncompressed: 1900\n    - name: HDD\n      sqlite-zstd (no dict): 92\n      sqlite-zstd (dictionary-based): 127\n      uncompressed: 86"
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "This is a bit surprising: When data is selected randomly, the performance of sqlite-zstd is actually better than the uncompressed database."
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "- name: SSD\n      sqlite-zstd (no dict): 180897\n      sqlite-zstd (dictionary-based): 245724\n      uncompressed: 313228"
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "- name: SSD\n      sqlite-zstd (no dict): 105460\n      sqlite-zstd (dictionary-based): 104604\n      uncompressed: 136876"
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "- name: SSD\n      sqlite-zstd (no dict): 1286\n      sqlite-zstd (dictionary-based): 1519\n      uncompressed: 6058"
+    },
+    {
+      "url": "https://github.com/phiresky/blog/blob/76f9c01482dd118b4004a903c44caf25c9c76472/posts/2022/sqlite-zstd.md",
+      "quote": "Before every benchmark, the operating system cache is cleared. I ran the benchmarks on Arch Linux with Ryzen 3900X CPU."
+    }
+  ],
+  "checked": "2026-12-09",
+  "stars": null
+}
