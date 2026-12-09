@@ -63,6 +63,7 @@
     {"slug": "embedded-databases", "title": "Embedded databases", "default": "SQLite through rusqlite, and RocksDB bindings"},
     {"slug": "query-engines", "title": "Dataframes and query engines", "default": "DuckDB through the duckdb crate (pandas for dataframe code, Apache Spark for distributed jobs)"},
     {"slug": "vector-search", "title": "Vector similarity search", "default": "faiss or hnswlib through bindings (pgvector inside Postgres)"},
+    {"slug": "data-infrastructure", "title": "Streaming, logging and analytics servers", "default": "Kafka, Flink, Elasticsearch, Logstash/Fluentd/Fluent Bit, InfluxDB"},
     {"slug": "sql-drivers", "title": "SQL drivers and ORMs", "default": "sqlx and Diesel"},
     {"slug": "connection-pools", "title": "Connection pools", "default": "bb8 (async) or r2d2 (sync)"},
     {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},
