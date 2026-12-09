@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/adamniederer/faster",
+  "name": "faster (SIMD iterators)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "The same loops written with scalar iterators and left to LLVM",
+  "verdict": "reject",
+  "verdict_reason": "The README's 2018 microbenchmarks do show big wins on an Ivy Bridge with AVX, such as map 879 vs 6,963 ns and reduce 839 vs 6,905 ns (about 8x, derived from page data), but zip was slower than scalar (1,128 vs 901 ns) and the pentium polyfills lose on several rows. More importantly the crate has been unmaintained since 2021 and enables the nightly stdsimd feature gate and depends on packed_simd, both gone from current nightlies, so it no longer builds; std::simd, wide or pulp cover this ground today.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output in the README with RUSTFLAGS target-cpu given and the host CPU named only as 'ivybridge'; the author calls them 'extremely unscientific'.",
+  "claimed_speedup": "ns/iter, SIMD vs scalar, target-cpu=ivybridge (AVX): map 879 vs 6,963; reduce 839 vs 6,905; base100_enc 332 vs 1,307; determinant2 215 vs 486; zip_nop 231 vs 824; zip 1,128 vs 901 (SIMD slower). target-cpu=x86-64 (SSE2): map 1,879 vs 7,237; reduce 1,801 vs 7,021; base100_enc 492 vs 760. Forum headline: up to 600% speedups for popular crates",
+  "workload": "cargo bench microbenchmarks in the crate's tests: mapping and reducing f32 slices, zipping two slices, 2x2 and 3x3 determinants, base100 encoding, and empty loops, compiled for AVX, SSE2 and (polyfill-only) pentium targets.",
+  "metric": "time (ns/iter)",
+  "hardware": "Intel Ivy Bridge host (model not stated)",
+  "os": "",
+  "toolchain": "nightly Rust (the crate enables #![feature(stdsimd)]); RUSTFLAGS=\"-C target-cpu=ivybridge\", \"-C target-cpu=x86-64\" or \"-C target-cpu=pentium\"",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+  "repo_url": "https://github.com/AdamNiederer/faster",
+  "docs_url": "https://docs.rs/faster",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Hardware acceleration only on x86 vector extensions; scalar polyfills elsewhere; nightly only",
+  "install": "faster 0.5.2 on crates.io (2021); does not build on current nightlies",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2021-03-24",
+  "one_liner": "A 2018 nightly-only SIMD iterator library that showed up to about 8x over scalar loops in its own microbenchmarks but no longer builds on current Rust.",
+  "how_it_is_fast": "simd_iter() walks a slice in vector-width chunks and hands closures packed vector types (f32s, u8s and so on, from packed_simd) whose width is fixed at compile time by target features, so map, reduce and zip bodies become explicit SIMD instructions with a scalar tail for uneven lengths.",
+  "use_it_when": [
+    "Reading how an iterator-style SIMD API was designed before std::simd existed"
+  ],
+  "skip_it_when": [
+    "Any new code: it requires removed nightly features; use std::simd (nightly), wide, pulp or macerator",
+    "Your loop already auto-vectorizes: the README's zip benchmark was slower with SIMD than scalar"
+  ],
+  "caveats": [
+    "Self-described 'extremely unscientific' benchmarks on an unnamed Ivy Bridge CPU, from 2018",
+    "Microbenchmarks of tiny kernels; the '600% speedups for popular crates' headline is from a progress report, not this table",
+    "Last commit March 2021; it depends on packed_simd and the stdsimd feature gate, neither available on current compilers"
+  ],
+  "tradeoffs": [
+    "Vector width is fixed at compile time, so a binary built for SSE2 never uses AVX",
+    "Nightly-only even when maintained"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "Here are some extremely unscientific benchmarks which, at least, prove that this\nisn't any worse than scalar iterators."
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "$ RUSTFLAGS=\"-C target-cpu=ivybridge\" cargo bench # host is ivybridge; target has AVX\n  test tests::base100_enc_scalar    ... bench:       1,307 ns/iter (+/- 45)\n  test tests::base100_enc_simd      ... bench:         332 ns/iter (+/- 10)\n  test tests::determinant2_scalar   ... bench:         486 ns/iter (+/- 8)\n  test tests::determinant2_simd     ... bench:         215 ns/iter (+/- 3)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "test tests::map_scalar            ... bench:       6,963 ns/iter (+/- 117)\n  test tests::map_simd              ... bench:         879 ns/iter (+/- 18)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "test tests::reduce_scalar         ... bench:       6,905 ns/iter (+/- 107)\n  test tests::reduce_simd           ... bench:         839 ns/iter (+/- 13)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "test tests::zip_nop_scalar        ... bench:         824 ns/iter (+/- 18)\n  test tests::zip_nop_simd          ... bench:         231 ns/iter (+/- 5)\n  test tests::zip_scalar            ... bench:         901 ns/iter (+/- 29)\n  test tests::zip_simd              ... bench:       1,128 ns/iter (+/- 12)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "RUSTFLAGS=\"-C target-cpu=x86-64\" cargo bench # host is ivybridge; target has SSE2\n  test tests::base100_enc_scalar    ... bench:         760 ns/iter (+/- 11)\n  test tests::base100_enc_simd      ... bench:         492 ns/iter (+/- 2)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "test tests::map_scalar            ... bench:       7,237 ns/iter (+/- 51)\n  test tests::map_simd              ... bench:       1,879 ns/iter (+/- 12)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "test tests::reduce_scalar         ... bench:       7,021 ns/iter (+/- 39)\n  test tests::reduce_simd           ... bench:       1,801 ns/iter (+/- 8)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/README.org",
+      "quote": "test tests::bench_determinant3_scalar ... bench:         354 ns/iter (+/- 1)\n  test tests::bench_determinant3_simd   ... bench:         593 ns/iter (+/- 1)"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/src/lib.rs",
+      "quote": "#![feature(stdsimd)]"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/faster/blob/0795fa67ec1e94ae18264cc6bd1006e7682509ec/Cargo.toml",
+      "quote": "packed_simd = {version = \"0.3.4\", package = \"packed_simd_2\"}"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/faster-progress-report-2-up-to-600-speedups-for-popular-crates-and-our-biggest-release-ever/15310",
+      "quote": "Faster Progress Report 2: Up to 600% speedups for popular crates, and our biggest release ever"
+    }
+  ],
+  "checked": "2026-12-08"
+}

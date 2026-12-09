@@ -148,6 +148,7 @@
 | [**instant-segment (English word segmentation)**](nlp-text/instantdomain-instant-segment.md) | A Rust port of Python's wordsegment that its authors measured at 95x (by their own figures, 125x) faster on one short string in 2021; the README's ~500x is unpublished. | C | 🟡 Holds up in part |
 | [**Lingua (accuracy-focused language detection)**](nlp-text/pemistahl-lingua-rs.md) | Language detector built for accuracy on short text; its own benchmarks put it 21x to 131x slower than CLD2 single-threaded, and faster only than pure-Python detectors. | C | 🟡 Holds up in part |
 | [**Harper (English grammar checker)**](nlp-text/automattic-harper.md) | Offline English grammar checker in Rust; its own table claims 10 ms per suggestion against LanguageTool's 650 ms, with no stated method or workload. | D | 🟡 Holds up in part |
+| [**pii-veil (PII and secrets redaction for LLM prompts)**](nlp-text/glastor-core-pii-veil.md) | Rust PII and secrets redactor for LLM prompts; 166 µs per 1 KB prompt measured, but its 212x lead over Presidio rests on an estimated 35 ms. | D | 🟡 Holds up in part |
 | [**Whatlang (trigram language detection)**](nlp-text/greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |
 
 ## [Syntax highlighting](syntax-highlighting/README.md)

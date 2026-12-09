@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/wiseaidev/bump2version",
+  "name": "bump2version (Rust version bumper)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "bump-my-version, the maintained Python successor of bump2version/bumpversion (CLI and library)",
+  "verdict": "downgrade",
+  "verdict_reason": "The blog headlines (10,000x, then 1,000,000x) compare an in-process Rust call against a whole Python CLI subprocess, and the first post's own table shows a plain Python re.compile + int() beating the Rust binding (3.6 µs vs 57 µs). The like-for-like numbers are in the README: CLI against CLI with hyperfine, 2.5-5.6 ms against 482 ms, about 90-200x, which is mostly Python start-up; library against library it is about 6x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. A hyperfine script and cargo benches are in the repository and the build flags are given, but the CPU and rustc version are not, runs are few (five), and the blog and README disagree by orders of magnitude on the same operations.",
+  "claimed_speedup": "README, hyperfine CLI vs CLI: bump 5.6 ms (patch), 3.9 ms (minor), 2.5 ms (major) vs bump-my-version 482.3 ms, '~90-200× faster'; library level parse + bump + serialize ~13 µs vs ~79 µs (~6×), config parse ~12 µs vs ~4 800 µs. First post: in-process bump ~57 µs vs bump-my-version library ~79 µs and its CLI ~585 ms, headline '~10,000× faster than the bump-my-version CLI'; pure Python ~3.6 µs. Second post: ~0.4 µs vs ~585 ms CLI, '~1,250,000×' rounded to 1,000,000x",
+  "workload": "Bump a semantic version (parse, bump patch/minor/major, serialize), optionally rewriting version strings in files, either as a full command-line run or as an in-process library call",
+  "metric": "wall time per invocation (ms, µs)",
+  "hardware": "x86-64",
+  "os": "Linux",
+  "toolchain": "Release build with target-cpu=native (README); LTO=fat, opt-level=3 for cargo bench; rustc version not stated",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/wiseaidev/bump2version/blob/467b110f09cfeb0a1653b7c45703ebc70a8044e0/README.md",
+  "repo_url": "https://github.com/wiseaidev/bump2version",
+  "docs_url": "https://docs.rs/bump2version",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; Python (bump-rs) and Node.js bindings; no_std core",
+  "install": "cargo install bump2version (pip install bump-rs for the Python binding)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-14",
+  "one_liner": "Rust rewrite of the bump2version CLI; about 90-200x faster than bump-my-version as a command, not the 10,000x or 1,000,000x of its launch posts.",
+  "how_it_is_fast": "A compiled binary avoids Python interpreter start-up and imports, which dominate a version bump; the rewrite also caches compiled regexes, uses memchr for scanning and gix for in-process git commits and tags instead of spawning git.",
+  "use_it_when": [
+    "Release scripts and CI jobs that call the version bumper as a command many times",
+    "Projects that want version bumping without a Python environment"
+  ],
+  "skip_it_when": [
+    "Python code that already has a warm interpreter: plain re and int were faster than the PyO3 binding for a single bump"
+  ],
+  "caveats": [
+    "The 10,000x and 1,000,000x figures compare a library call with a CLI subprocess, as the second post admits",
+    "Blog and README disagree: parse + bump + serialize is ~0.4 µs in the second post and ~13 µs in the README; replacing in 100k lines is ~0.9 ms vs ~140 ms",
+    "CLI timings are means of five runs on an unnamed CPU"
+  ],
+  "tradeoffs": [
+    "A reimplementation of bumpversion's configuration format; edge cases of the Python tool may differ"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wiseaidev/bump2version/blob/467b110f09cfeb0a1653b7c45703ebc70a8044e0/README.md",
+      "quote": "Measured with `hyperfine --runs 5 --warmup 2 -N` on x86-64 Linux (target-cpu=native release build):"
+    },
+    {
+      "url": "https://github.com/wiseaidev/bump2version/blob/467b110f09cfeb0a1653b7c45703ebc70a8044e0/README.md",
+      "quote": "| patch bump | **`bump` (Rust)**          | **5.6 ms** | 2.6 ms   | 10.5 ms  |\n| minor bump | **`bump` (Rust)**          | **3.9 ms** | 2.8 ms   | 6.2 ms   |\n| major bump | **`bump` (Rust)**          | **2.5 ms** | 1.9 ms   | 3.2 ms   |\n| any bump   | `bump-my-version` (Python) | 482.3 ms   | 473.8 ms | 488.0 ms |"
+    },
+    {
+      "url": "https://github.com/wiseaidev/bump2version/blob/467b110f09cfeb0a1653b7c45703ebc70a8044e0/README.md",
+      "quote": "**CLI speedup: ~90-200× faster** depending on scenario (major bump is fastest: ~193×)."
+    },
+    {
+      "url": "https://github.com/wiseaidev/bump2version/blob/467b110f09cfeb0a1653b7c45703ebc70a8044e0/README.md",
+      "quote": "| parse + bump + serialize       | ~13 µs                | ~79 µs                     | ~6×       |\n| Config parse (minimal)         | ~12 µs                | ~4 800 µs                  | ~400×     |"
+    },
+    {
+      "url": "https://github.com/wiseaidev/bump2version/blob/467b110f09cfeb0a1653b7c45703ebc70a8044e0/README.md",
+      "quote": "| `file_replace/100 000 lines`   | ~140 ms |"
+    },
+    {
+      "url": "https://dev.to/wiseai/i-built-a-version-bump-tool-in-rust-that-is-10000x-faster-than-its-python-counterparts-i6b",
+      "quote": "bump-rs (Rust, Arc<Regex> cache) ~57 µs ~54 µs ~53 µs bump-my-version (Python library) ~79 µs ~95 µs ~72 µs Pure Python ( re.compile + int() ) ~3.6 µs ~2.2 µs ~2.2 µs bump-my-version CLI (subprocess) ~585 ms ~585 ms ~585 ms The headline result: bump-rs is ~10,000× faster than the bump-my-version CLI."
+    },
+    {
+      "url": "https://dev.to/wiseai/i-optimized-my-bump-version-tool-and-made-it-1000000x-faster-than-its-python-counterparts-2i83",
+      "quote": "the 1,000,000× number compares the full bump-my-version CLI round-trip (importing Python, loading dependencies, spawning a subprocess) against our in-process library call with a warm cache and a SmallVec ."
+    },
+    {
+      "url": "https://dev.to/wiseai/i-optimized-my-bump-version-tool-and-made-it-1000000x-faster-than-its-python-counterparts-2i83",
+      "quote": "Parse + bump + serialize ~57 µs ~0.4 µs ~79 µs ~585 ms File search/replace (1k lines) ~65 µs ~11 µs ~1.7 µs ~590 ms File search/replace (100k lines) ~4.2 ms ~0.9 ms N/A ~600 ms"
+    },
+    {
+      "url": "https://dev.to/wiseai/i-optimized-my-bump-version-tool-and-made-it-1000000x-faster-than-its-python-counterparts-2i83",
+      "quote": "((500 x 1000) ÷ 0.4) = ~1,250,000× faster for a version parse-bump-serialize. We round down to 1,000,000x for humility."
+    }
+  ],
+  "checked": "2026-12-08"
+}

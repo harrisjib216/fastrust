@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/redlib-org/redlib",
+  "name": "Redlib (formerly Libreddit, private Reddit front end)",
+  "domain": "numerics-and-media",
+  "category": "frontend-and-gui",
+  "baseline": "reddit.com, Reddit's own web front end, scored by Google PageSpeed Insights",
+  "verdict": "reject",
+  "verdict_reason": "The Speed table is one PageSpeed Insights run of a public instance against one of reddit.com, and its headline row cannot come from the stated January 2024 run: Time to Interactive, 2.8s vs 12.4s, is copied unchanged from Libreddit's November 2022 table, and Lighthouse 10, rolled out to PageSpeed Insights in 2023, dropped TTI from the score and hid it from the report. What remains (Speed Index 0.6s vs 1.9s) measures a JavaScript-free server-rendered page against Reddit's script-heavy site, not anything Rust does.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional: single first-party PageSpeed Insights runs whose report links re-run live, so the cited figures can't be inspected, against a third-party site that changes continuously.",
+  "claimed_speedup": "Google PageSpeed Insights, last tested January 12, 2024: Speed Index 0.6s vs Reddit 1.9s, Performance Score 100% vs 64%, Time to Interactive 2.8s vs 12.4s. Libreddit's run of Nov 11, 2022: 60 vs 83 requests, Speed Index 2.0s vs 10.4s, Time to Interactive 2.8s vs 12.4s",
+  "workload": "One Google PageSpeed Insights (Lighthouse lab) run of the front page of a public Redlib instance and one of www.reddit.com; form factor, network throttling and run count are not stated.",
+  "metric": "page-load latency (Lighthouse Speed Index, Time to Interactive, performance score)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-01-12",
+  "benchmark_url": "https://github.com/redlib-org/redlib/blob/ba116c1186f6b0f9d45f0ae50c827e13eb2f5ea2/README.md",
+  "repo_url": "https://github.com/redlib-org/redlib",
+  "docs_url": null,
+  "license": "AGPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows servers; container images for amd64, arm64 and armv7",
+  "install": "docker pull quay.io/redlib/redlib:latest, or cargo install redlib",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-21",
+  "one_liner": "A self-hosted, JavaScript-free Reddit front end in Rust (the continuation of Libreddit) whose speed table against reddit.com mixes a 2024 run with a stale 2022 Time to Interactive figure.",
+  "how_it_is_fast": "Pages are rendered on the server (hyper and Askama templates) as plain HTML and CSS with no client-side JavaScript, ads or trackers, and media is proxied through the instance, so the browser has far less to download and execute than with Reddit's own front end; that is what PageSpeed scores, and it would hold for a server-rendered front end in any language.",
+  "use_it_when": [
+    "You want to read Reddit without its JavaScript, ads and tracking, through an instance you run or trust"
+  ],
+  "skip_it_when": [
+    "You want evidence that Rust makes it faster: the comparison is page weight against reddit.com, from single unpublished runs",
+    "You need it to keep working unattended: Reddit's 2023 API changes stopped Libreddit, and Redlib relies on workarounds Reddit can break again"
+  ],
+  "caveats": [
+    "The Time to Interactive row (2.8s vs 12.4s) is identical to Libreddit's table 'Lasted tested Nov 11, 2022', and PageSpeed Insights dropped TTI with Lighthouse 10 in 2023, so it can't be from the January 2024 run",
+    "Single runs; the linked PageSpeed reports re-run on each visit, so the published numbers can't be checked",
+    "Each measurement depends on the instance's server and location; the Redlib figures are for one public instance's front page",
+    "Libreddit, the project in the original list, stopped working when Reddit's API changes took effect on July 12th, 2023 and rebranded to Redlib"
+  ],
+  "tradeoffs": [
+    "All requests and media go through the instance, which costs the instance bandwidth and can be rate-limited by Reddit",
+    "No JavaScript means no client-side interactivity beyond what HTML forms and links provide"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/redlib-org/redlib/blob/ba116c1186f6b0f9d45f0ae50c827e13eb2f5ea2/README.md",
+      "quote": "Last tested on January 12, 2024."
+    },
+    {
+      "url": "https://github.com/redlib-org/redlib/blob/ba116c1186f6b0f9d45f0ae50c827e13eb2f5ea2/README.md",
+      "quote": "| Performance metric  | Redlib   | Reddit    |\n|---------------------|----------|-----------|\n| Speed Index         | 0.6s     | 1.9s      |\n| Performance Score   | 100%     | 64%       |\n| Time to Interactive | **2.8s** | **12.4s** |"
+    },
+    {
+      "url": "https://github.com/redlib-org/redlib/blob/ba116c1186f6b0f9d45f0ae50c827e13eb2f5ea2/README.md",
+      "quote": "- ☁️ Light: no JavaScript, no ads, no tracking, no bloat"
+    },
+    {
+      "url": "https://github.com/libreddit/libreddit/blob/9b7ee5034ed0ea80fa29a63677f4b3507fe5d59f/README.md",
+      "quote": "Lasted tested Nov 11, 2022."
+    },
+    {
+      "url": "https://github.com/libreddit/libreddit/blob/9b7ee5034ed0ea80fa29a63677f4b3507fe5d59f/README.md",
+      "quote": "| Requests               | 60          | 83        |\n| Speed Index            | 2.0s        | 10.4s     |\n| Time to Interactive    | **2.8s**    | **12.4s** |"
+    },
+    {
+      "url": "https://github.com/libreddit/libreddit/blob/9b7ee5034ed0ea80fa29a63677f4b3507fe5d59f/README.md",
+      "quote": "Rebranded to [Redlib](https://github.com/redlib-org/redlib), where Reddit API workarounds were implemented and development is ongoing."
+    },
+    {
+      "url": "https://github.com/libreddit/libreddit/blob/9b7ee5034ed0ea80fa29a63677f4b3507fe5d59f/README.md",
+      "quote": "As of July 12th, 2023, Libreddit is currently not operational as Reddit's API changes"
+    },
+    {
+      "url": "https://developer.chrome.com/blog/lighthouse-10-0",
+      "quote": "The venerable Time To Interactive (TTI) metric is being removed in Lighthouse 10"
+    },
+    {
+      "url": "https://developer.chrome.com/blog/lighthouse-10-0",
+      "quote": "just with score weight 0 and hidden in the HTML report"
+    },
+    {
+      "url": "https://developer.chrome.com/blog/lighthouse-10-0",
+      "quote": "It will land in Chrome stable in Chrome 112 and in PageSpeed Insights in the coming weeks."
+    }
+  ],
+  "checked": "2026-12-08"
+}

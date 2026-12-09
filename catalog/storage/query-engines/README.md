@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**ArrowMetal (datafusion-arrowmetal GPU optimizer rule)**](singhpratech-arrowmetal.md) | DataFusion optimizer rule that runs large sorts and some group-bys on the Apple silicon GPU: full sorts 6.9-28.8x faster than DataFusion on an M4 Max. | A | ✅ Holds up |
 | [**CtrlB (observability data lake, query engine over Parquet)**](ctrlb-ai.md) | Closed-source observability lake that queries Parquet in place; its October ClickBench run is 2.4-3.9x faster than DuckDB hot, though native ClickHouse still leads. | B | ✅ Holds up |
 | [**Krishiv (Spark-compatible engine)**](krishivai-krishiv-engine.md) | Spark-compatible SQL and DataFrame engine in Rust, run in-process with no JVM; 10.4x faster than Spark 4.2.0 on TPC-H SF100 and 7x on ClickBench. | B | ✅ Holds up |
 | [**Pivot (Pivotlake analytics database on Parquet, Iceberg and Delta Lake)**](pivotlake-pivot.md) | Rust analytics database that queries Parquet, Iceberg and Delta Lake in place; on ClickBench it beats DuckDB 2-3x and matches or beats native ClickHouse. | B | ✅ Holds up |
@@ -23,3 +24,4 @@
 | [**fastdedup (exact and MinHash dataset deduplication CLI)**](wapplewhite4-data-dedup.md) | Single-machine Rust deduplicator for LLM training data: 2.7x faster than a DuckDB query for exact dedup of FineWeb-10BT, against a baseline query that isn't the fast way to do it in DuckDB. | C | 🟡 Holds up in part |
 | [**ConnectorX (database-to-dataframe loader)**](sfu-db-connector-x.md) | Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers). | D | 🟡 Holds up in part |
 | [**DuckFlight (DuckDB server extension)**](sidequery-duckflight-extension.md) | DuckDB extension that serves the open database over PostgreSQL, Flight SQL and HTTP; its ClickBench lead over DuckDB is a long-lived process, not a faster engine. | B | ❌ Doesn't hold up |
+| [**TensorBase**](tensorbase-tensorbase.md) | A ClickHouse-compatible OLAP server in Rust that beat ClickHouse 3.1x on one in-memory sum but was 6.7x slower on a group-by; abandoned in 2022. | C | ❌ Doesn't hold up |

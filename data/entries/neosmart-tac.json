@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/neosmart/tac",
+  "name": "tac (SIMD rewrite of GNU tac)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU Coreutils tac",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says 2.55x faster than GNU tac with speculative-execution mitigations off and more with them on, and the 2.0 release post says up to 3x, but neither publishes a single timing, file size, CPU or command line, so the figure can't be checked or put in context. The design (AVX2/NEON newline search over a memory-mapped file) makes a large win on big files plausible, and the speed only applies to files: piped input is buffered first, spilling to disk past 4 MiB.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party ratios with no data behind them: no timings, inputs, hardware or benchmark script are published (the post only mentions hyperfine).",
+  "claimed_speedup": "README: 2.55x faster than GNU Coreutils tac with mitigations disabled, \"more otherwise\"; tac 2.0 release post: up to 3x faster than GNU tac with speculative-execution mitigations disabled",
+  "workload": "Reversing the lines of large files (the author mentions 100 GiB+ log files and ~40 GiB test payloads); the inputs and timings behind the ratios are not given.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-08",
+  "benchmark_url": "https://neosmart.net/blog/2021/using-simd-acceleration-in-rust-to-create-the-worlds-fastest-tac/",
+  "repo_url": "https://github.com/neosmart/tac",
+  "docs_url": "https://neosmart.net/blog/2021/using-simd-acceleration-in-rust-to-create-the-worlds-fastest-tac/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Cross-platform (Linux, macOS, Windows); AVX2 on x86-64 detected at run time, NEON on aarch64 only with the nightly feature",
+  "install": "cargo install tac",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2024-01-22",
+  "one_liner": "A Rust rewrite of GNU tac with SIMD newline search over memory-mapped files, claimed 2.55x to 3x faster than GNU tac with no published timings.",
+  "how_it_is_fast": "The file is memory-mapped and scanned backwards for newlines with AVX2 (runtime-detected) or NEON, so it finds line ends 32 bytes at a time and avoids read() syscalls, which are costlier with speculative-execution mitigations enabled; lines are then written out in reverse order without copying the file.",
+  "use_it_when": [
+    "Reversing very large log files read from disk, e.g. tac --line-buffered access.log | grep foo to get the newest matches first",
+    "You want an MIT-licensed tac on Windows or macOS as well as Linux"
+  ],
+  "skip_it_when": [
+    "Input comes from a pipe: it must be buffered completely before the first line is printed, and past 4 MiB it spills to disk",
+    "Files are small; the startup cost dominates and GNU tac is already instant"
+  ],
+  "caveats": [
+    "No timings, file sizes, CPU, OS or command lines are published for the 2.55x or 3x figures",
+    "The README and the release post give different ratios (2.55x vs up to 3x) for the same comparison",
+    "The speedup is stated with mitigations disabled; with them enabled it is claimed to be larger but is not quantified",
+    "Last release (2.1.0) and commit were in January 2024"
+  ],
+  "tradeoffs": [
+    "aarch64 NEON acceleration needs the nightly compiler and the nightly feature",
+    "stdin input is buffered in memory and then on disk before output starts"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/neosmart/tac/blob/90860f1e2ba55c757c2d53f77464bfaa2c0bef59/README.md",
+      "quote": "It is significantly (2.55x if mitigations disabled, more otherwise) faster than the version of `tac` that ships with GNU Coreutils, in addition to being more liberally licensed."
+    },
+    {
+      "url": "https://github.com/neosmart/tac/blob/90860f1e2ba55c757c2d53f77464bfaa2c0bef59/README.md",
+      "quote": "This `tac` implementation uses simd-acceleration for new line detection"
+    },
+    {
+      "url": "https://github.com/neosmart/tac/blob/90860f1e2ba55c757c2d53f77464bfaa2c0bef59/README.md",
+      "quote": "utilizes memory-mapped files on all supported operating systems"
+    },
+    {
+      "url": "https://github.com/neosmart/tac/blob/90860f1e2ba55c757c2d53f77464bfaa2c0bef59/README.md",
+      "quote": "`tac` will try to buffer in memory, but once it exceeds a certain high-water mark (currently 4 MiB), it switches to disk-based buffering"
+    },
+    {
+      "url": "https://github.com/neosmart/tac/blob/90860f1e2ba55c757c2d53f77464bfaa2c0bef59/README.md",
+      "quote": "Currently arm64 (aarch64) NEON acceleration is only available with the nightly compiler."
+    },
+    {
+      "url": "https://neosmart.net/blog/2021/using-simd-acceleration-in-rust-to-create-the-worlds-fastest-tac/",
+      "quote": "Our tac 2.0 release is up to 3x faster than the GNU Coreutils version of tac if benchmarking with speculative execution mitigations disabled."
+    },
+    {
+      "url": "https://neosmart.net/blog/2021/using-simd-acceleration-in-rust-to-create-the-worlds-fastest-tac/",
+      "quote": "I used hyperfine for this"
+    },
+    {
+      "url": "https://neosmart.net/blog/2021/using-simd-acceleration-in-rust-to-create-the-worlds-fastest-tac/",
+      "quote": "proceeded to benchmark the two on some large (~40 GiB) payloads"
+    }
+  ],
+  "checked": "2026-12-08"
+}

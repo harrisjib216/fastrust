@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/kchaitanya863/boxr",
+  "name": "boxr (daemonless OCI container engine)",
+  "domain": "concurrency-and-runtime",
+  "category": "virtualization-and-containers",
+  "baseline": "Podman 4.9.3 with crun 1.14.1 (Ubuntu packages), running rootful",
+  "verdict": "downgrade",
+  "verdict_reason": "An outside benchmark found boxr starting a cached alpine container in 134 ms median against Podman's 217 ms (about 38% faster), with distributions that barely overlap. It is one VM, the trivial command true, networking disabled on both (boxr's default networking adds about 45 ms), and Podman ran rootful with storage and cgroup workarounds, so it measures CLI and setup overhead only.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent of the boxr authors, with environment, versions, commands and caveats stated; the timing script is described but not published, and n=20 on one VM.",
+  "claimed_speedup": "Start a cached alpine container and run true, warm (n=20): boxr 0.1.44 median 134 ms (mean 150, p95 207) vs Podman 4.9.3 median 217 ms (mean 225, p95 288), ~38% faster; cold first five runs 128 ms vs 212 ms. boxr's default pasta networking adds roughly +45 ms",
+  "workload": "boxr run --rootless --rm --network none library/alpine:latest true against podman run --rm --network none of the same image digest, five cold then 20 warm runs each, alternating engines, wall-clock time around the full CLI invocation",
+  "metric": "container start-to-exit wall time (ms)",
+  "hardware": "2 vCPU AMD EPYC 9D64 VM, 7.7 GiB RAM",
+  "os": "Ubuntu 24.04.5, kernel 7.0.0-38",
+  "toolchain": "Prebuilt boxr v0.1.44 Linux x86_64 release binary",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+  "repo_url": "https://github.com/kchaitanya863/boxr",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (rootless via user namespaces, cgroups v2)",
+  "install": "Release binaries from GitHub",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-03",
+  "one_liner": "Rust OCI container engine with a Podman-compatible CLI; starts a trivial container in 134 ms vs Podman's 217 ms in one outside test.",
+  "how_it_is_fast": "One Rust binary goes from CLI to runtime directly, without Podman's Go CLI, conmon and crun process chain and its per-invocation configuration plumbing, and uses hardlink copy-on-write trees over OverlayFS for container root filesystems.",
+  "use_it_when": [
+    "Many short-lived containers: CI steps, --rm helper containers in scripts, tight local restart loops"
+  ],
+  "skip_it_when": [
+    "Long-running services, where 80 ms at start-up is noise",
+    "Production use that needs Podman's maturity: boxr is in beta"
+  ],
+  "caveats": [
+    "Podman ran rootful (the VM could not use unprivileged user namespaces) while boxr ran in rootless mode",
+    "Networking disabled on both; boxr's default pasta networking costs about +45 ms",
+    "Podman needed storage on tmpfs and the cgroupfs manager in that environment",
+    "boxr did not normalise the docker.io/ prefix, so the cache only hit with the library/alpine spelling",
+    "One VM, one image, the command true"
+  ],
+  "tradeoffs": [
+    "Beta software reimplementing a large surface (images, networks, compose, pods)"
+  ],
+  "evidence": [
+    {
+      "url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+      "quote": "median mean min max p95 boxr 0.1.44 134 ms 150 ms 107 ms 262 ms 207 ms podman 4.9.3 217 ms 225 ms 181 ms 310 ms 288 ms"
+    },
+    {
+      "url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+      "quote": "boxr was ~38% faster on median startup."
+    },
+    {
+      "url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+      "quote": "Cold runs (first 5 invocations, image already pulled): boxr median 128 ms, podman median 212 ms"
+    },
+    {
+      "url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+      "quote": "Environment: 2 vCPU (AMD EPYC 9D64), 7.7 GiB RAM, Ubuntu 24.04.5, kernel 7.0.0-38-generic. boxr was the prebuilt v0.1.44 Linux x86_64 release binary (checksum-verified). Podman came from Ubuntu's packages with crun 1.14.1."
+    },
+    {
+      "url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+      "quote": "its default auto mode sets up pasta networking and I measured that at roughly +45 ms."
+    },
+    {
+      "url": "https://dev.to/ryo_tanaka_dev/i-benchmarked-boxr-vs-podman-on-container-startup-here-are-the-honest-numbers-4ikc",
+      "quote": "So both engines ran as root. boxr ran in its --rootless mode; podman ran rootful, without a container user namespace."
+    },
+    {
+      "url": "https://github.com/kchaitanya863/boxr/blob/ae6543c396a37b0d5140e8a354f57e577287f6fe/README.md",
+      "quote": "> **Note**: `boxr` is currently in **Beta**."
+    }
+  ],
+  "checked": "2026-12-08"
+}

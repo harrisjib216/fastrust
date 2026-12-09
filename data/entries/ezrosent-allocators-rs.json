@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/ezrosent/allocators-rs",
+  "name": "elfmalloc (allocators-rs)",
+  "domain": "concurrency-and-runtime",
+  "category": "allocators",
+  "baseline": "glibc ptmalloc2 (the Linux system allocator, glibc 2.19) and a dev build of jemalloc from August 2017, loaded with LD_PRELOAD; llalloc and rpmalloc also charted",
+  "verdict": "reject",
+  "verdict_reason": "The 2017 charts do show elfmalloc at or near the top in threadtest, shbench and a producer-consumer test, usually at a cost in memory, but every result is a chart with no numbers, run under WSL, and the crate is an early alpha that has not been touched since 2020. It depends on nightly feature gates (alloc, const_fn, const_size_of and others) that have since been removed, so it no longer builds with any current compiler.",
+  "evidence_tier": "D",
+  "tier_reason": "Throughput and memory are given only as PNG charts (multiples of ptmalloc2); the hardware and the scalloc artifact used are described, but no figures are in text.",
+  "claimed_speedup": "No figures in text: charts of throughput as a multiple of ptmalloc2 show elfmalloc with the highest throughput on threadtest except at 32 threads (where jemalloc is slightly ahead), ahead on shbench at higher core counts, and highest on producer-consumer, at 1 to 32 threads on 2 Xeon E5-2620v4 CPUs under WSL",
+  "workload": "threadtest and shbench from the scalloc paper's artifact (small objects of 64 bytes or less and medium objects of a few KB) and rpmalloc-benchmark configured as a producer-consumer workload, at 1, 2, 4, 8, 16, 24 and 32 threads; throughput and memory consumption.",
+  "metric": "throughput (multiple of ptmalloc2) and memory",
+  "hardware": "16-core, 32-thread workstation with 2 Xeon E5-2620v4 CPUs",
+  "os": "Windows Subsystem for Linux",
+  "toolchain": "nightly Rust of 2017; not otherwise stated",
+  "benchmark_date": "2017-09",
+  "benchmark_url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+  "repo_url": "https://github.com/ezrosent/allocators-rs",
+  "docs_url": "https://docs.rs/elfmalloc",
+  "license": "Apache-2.0 OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "64-bit Linux (Mac support incomplete); nightly Rust only",
+  "install": "elfmalloc 0.1.0 on crates.io (2017); does not build on current nightlies",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2020-04-03",
+  "one_liner": "A 2017 pure-Rust multi-threaded malloc charted against jemalloc and ptmalloc2 under WSL; chart-only results, and it no longer builds on any current compiler.",
+  "how_it_is_fast": "Size-class slabs fed by per-thread caches (a 'magazine' front end), with a concurrent bag data structure (bagpipe) for passing freed memory between threads, so most allocations and frees touch only thread-local state.",
+  "use_it_when": [
+    "Studying allocator design: the repository's slab, bagpipe and bootstrapping allocators are documented"
+  ],
+  "skip_it_when": [
+    "You need an allocator for a real program: it does not compile on current Rust; use the system allocator, mimalloc or jemalloc (tikv-jemallocator)",
+    "Memory footprint matters: the authors note noticeably higher memory use on threadtest and producer-consumer"
+  ],
+  "caveats": [
+    "All results are charts; no numbers are published in text",
+    "Run under WSL (Windows Subsystem for Linux) on a 2017 jemalloc dev build and glibc 2.19's ptmalloc2",
+    "The authors note they were still tuning parameters and checking that settings were fair to each allocator's thread-local cache sizes",
+    "Last commit April 2020; the crate needs removed nightly feature gates such as #![feature(alloc)] and #![feature(const_fn)]"
+  ],
+  "tradeoffs": [
+    "Higher memory use than jemalloc in several workloads",
+    "Nightly-only and alpha quality even when it was maintained"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "These benchmarks were conducted on a 16-core 32-thread workstation with\n2 Xeon E5-2620v4 CPUs on the WSL. We benchmark these workloads at 1,\n2, 4, 8, 16, 24, and 32 threads."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "In order to make the graphs at all readable, we express throughput in terms of a\nmultiple over the performance of `ptmalloc2`, which is consistently the slowest\nallocator."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "Threadtest shows `elfmalloc` having the highest throughput (except for 32\nthreads, where it is a bit behind `jemalloc`), at the cost of a noticeable\nincrease in memory usage."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "For `shbench`, `elfmalloc` out-performs all competition in terms of both memory\nand throughput for higher core-counts, though it lags behind `llalloc` early\non."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "Like threadtest, `elfmalloc` has the highest throughput in this workload at the\ncost of increased memory consumption."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "We pulled a dev\n    version of this allocator in early August 2017."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "These\n    numbers represent performance for ptmalloc version 2.19; the default\n    present from the version of glibc in use."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/info/elfmalloc-performance.md",
+      "quote": "We are also still investigating\nthe different benchmark settings in use to ensure that all settings are fair wrt\ndifferent allocators' thread-local cache sizes."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/elfmalloc/README.md",
+      "quote": "elfmalloc is currently in early alpha."
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/elfmalloc/src/lib.rs",
+      "quote": "#![feature(alloc)]\n#![feature(allocator_api)]"
+    },
+    {
+      "url": "https://github.com/ezrosent/allocators-rs/blob/1c3e85821bc5ce2870d46275698a15ec3a618f64/elfmalloc/src/lib.rs",
+      "quote": "#![feature(const_fn)]\n#![feature(const_size_of)]"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/announcing-elfmalloc-a-pure-rust-allocator-thats-competitive-on-performance-with-jemalloc/12693",
+      "quote": "Announcing elfmalloc, a pure Rust allocator that's competitive on performance with jemalloc"
+    }
+  ],
+  "checked": "2026-12-08"
+}

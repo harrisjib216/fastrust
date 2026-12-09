@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/rustspacelab/xtce-rs",
+  "name": "xtce-rs (XTCE spacecraft telemetry decoder)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "lasp/space_packet_parser, the Python reference implementation of OMG XTCE packet decoding (pinned commit 6de220ff)",
+  "verdict": "downgrade",
+  "verdict_reason": "The speed-up over the Python reference is real and large, with bit-for-bit agreement checked on nine streams, but its size depends on which page you read: the README's criterion table says 106x for CTIM decoding, the launch post says 17.6x, and the differential harness prints 9.8x, while the committed Python timings (22.5 s for CTIM, 3.85 s for JPSS) are four to five times the README's 5109 ms and 954 ms. The 11 400x figure is for a generated decoder that only supports a subset of XTCE.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The criterion benches, the differential harness and the Python reference timings are in the repository, but no machine, OS or rustc version is given and the published ratios disagree with each other.",
+  "claimed_speedup": "README (criterion, same inputs): load the 1.6 MB CTIM definition 10.5 ms vs 120 ms (11×); decode 1499 CTIM packets 48 ms vs 5109 ms (106×); decode 7200 JPSS packets 9.3 ms vs 954 ms (102×); generated decoder 84 µs vs 954 ms (11 400×). Launch post: JPSS load 61.4x (0.1 ms vs 7.0 ms) and decode 28.2x; CTIM load 29.0x (12.9 ms vs 374.6 ms) and decode 17.6x; SUDA load 103.1x and decode 9.1x; MIL-STD-1750A decode 42.5x. Harness output for CTIM: load 17.6x, decode 9.8x",
+  "workload": "Load an XTCE 1.2 mission database into memory and decode CCSDS space packets from real mission downlinks (NOAA JPSS-1 geolocation, CTIM with 9,493 parameters, SUDA, IDEX) and synthetic cases, compared field by field and by SHA-256 digest against space_packet_parser's output",
+  "metric": "load and decode time (ms)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "release and bench profiles with thin LTO and codegen-units = 1; rustc version not stated",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/README.md",
+  "repo_url": "https://github.com/RustSpaceLab/xtce-rs",
+  "docs_url": "https://docs.rs/xtce-decode",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; the generated decoders are no_std, and there are Python (PyO3) and WebAssembly bindings",
+  "install": "cargo install xtce-cli (crates xtce-model, xtce-decode, xtce-codegen)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-21",
+  "one_liner": "Rust XTCE loader and CCSDS packet decoder; 10-100x faster than the Python space_packet_parser depending on which of its published tables you read.",
+  "how_it_is_fast": "The XML definition is lowered once into a flat arena-backed intermediate representation, and decoding walks that arena instead of a graph of Python objects; the code generator goes further and emits a struct per container whose decode is fixed loads, shifts and masks with every bit offset a compile-time constant.",
+  "use_it_when": [
+    "Ground-segment or test-bench tools that decode large CCSDS captures against big XTCE databases",
+    "Python pipelines that can call decode_stream on a whole buffer (7200 JPSS packets in 38 ms including dictionaries)"
+  ],
+  "skip_it_when": [
+    "Mission databases that use XTCE features outside what the interpreter or generator supports (see SUPPORTED.md)",
+    "Per-packet calls from Python, which give the speed-up back to the interpreter"
+  ],
+  "caveats": [
+    "Three different speed-ups are published for the same CTIM case (106x, 17.6x and 9.8x)",
+    "The committed reference timings for the Python decoder are much slower than the README's criterion figures for it, so the baseline was measured differently in each place",
+    "No hardware is stated for any figure",
+    "The 11 400x generated-decoder figure covers a narrower subset of XTCE than the interpreter"
+  ],
+  "tradeoffs": [
+    "Agreement with the reference is proven on nine streams, not on every XTCE construct",
+    "The generated decoder trades flexibility for speed: definitions must be recompiled into Rust"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/README.md",
+      "quote": "| Load a 1.6 MB definition (CTIM, 9 493 parameters) | 10.5 ms | 120 ms | **11×** |\n| Decode 1499 CTIM packets | 48 ms | 5109 ms | **106×** |\n| Decode 7200 JPSS packets | 9.3 ms | 954 ms | **102×** |\n| The same, through a **generated** decoder | 84 µs | 954 ms | **11 400×** |"
+    },
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/README.md",
+      "quote": "Measured with criterion against the same reference on the same inputs\n(`testdata/golden/reference_timings.json`):"
+    },
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/README.md",
+      "quote": "1499 packets (0 not described)   load 17.6x   decode 9.8x   digest ok"
+    },
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/README.md",
+      "quote": "The `load`/`decode` multipliers in that output include the harness's own bookkeeping. They are\na floor, not a benchmark; use `cargo bench` for real numbers."
+    },
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/README.md",
+      "quote": "7200 JPSS packets take 38 ms including building every Python dictionary, against the\nreference's 954 ms."
+    },
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/testdata/golden/reference_timings.json",
+      "quote": "\"case\": \"ctim\",\n  \"packet_count\": 1499,\n  \"load_seconds\": 0.374608,\n  \"parse_seconds\": 22.534184"
+    },
+    {
+      "url": "https://github.com/RustSpaceLab/xtce-rs/blob/5c3042812727ec13822c78c6977d977ad761436a/testdata/golden/reference_timings.json",
+      "quote": "\"case\": \"jpss_geolocation\",\n  \"packet_count\": 7200,\n  \"load_seconds\": 0.007034,\n  \"parse_seconds\": 3.85035"
+    },
+    {
+      "url": "https://dev.to/maciej_myszkiewicz_c7b148/testing-satellite-software-without-a-satellite-building-a-nostd-ecss-pus-c-simulator-100x-5dij",
+      "quote": "NOAA JPSS-1 Geolocation 7,200 61.4x faster (0.1 ms vs 7.0 ms) 28.2x faster ✅ Exact match CTIM (9,493 parameters) 1,499 29.0x faster (12.9 ms vs 374.6 ms) 17.6x faster ✅ Exact match SUDA 13 103.1x faster (0.7 ms vs 74.2 ms) 9.1x faster ✅ Exact match MIL-STD-1750A Floats 512 4.9x faster 42.5x faster"
+    }
+  ],
+  "checked": "2026-12-08"
+}

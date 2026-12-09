@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**nalgebra with SIMD AoSoA types (f32x4/f32x8/f32x16)**](linear-algebra/dimforge-nalgebra.md) | nalgebra's generic SIMD AoSoA types (Vector3<f32x4> and friends) ran 2x to 4x faster than plain f32 nalgebra on batched math in a 2020 benchmark, on par with ultraviolet. | A | ✅ Holds up |
 | [**glam (SIMD 3D math types)**](linear-algebra/bitshifter-glam-rs.md) | 3D math library with SIMD-backed Vec4/Mat4/Quat; 2-12x faster than nalgebra on matrix and transform ops, slower on some vector ops. | A | 🟡 Holds up in part |
 | [**OxiBLAS**](linear-algebra/cool-japan-oxiblas.md) | Pure-Rust BLAS/LAPACK that runs GEMM at 92-120% of OpenBLAS on one Apple M3 core; its bigger multi-thread wins come from OpenBLAS scaling poorly onto efficiency cores. | A | 🟡 Holds up in part |
 | [**ultraviolet (scalar and SoA "wide" graphics math)**](linear-algebra/fu5ha-ultraviolet.md) | Non-generic graphics math with scalar and SoA "wide" types; 1.5-17x faster than nalgebra on matrix inverse and determinant, about even elsewhere. | A | 🟡 Holds up in part |
@@ -62,6 +63,7 @@
 | [**NumKong, formerly SimSIMD (SIMD distance kernels)**](simd/ashvardanian-numkong.md) | SIMD distance kernels in C with Rust bindings; up to 118x faster than GCC's f16 loops, but 1.15-2.1x faster than GCC's auto-vectorized f32 loops, and never measured against Rust. | C | 🟡 Holds up in part |
 | [**std::simd (portable SIMD, nightly only)**](simd/std-simd-portable-simd.md) | Portable SIMD vector types in std; can beat auto-vectorized loops, but still nightly-only and with little published Rust benchmark data. | C | 🟡 Holds up in part |
 | [**arrow-rs `simd` feature (hand-written packed_simd arithmetic kernels)**](simd/apache-arrow-rs-simd-feature.md) | Arrow's hand-written packed_simd kernels lost to auto-vectorized scalar loops (1.5-2.1x slower) and were removed; the default won. | A | ❌ Doesn't hold up |
+| [**faster (SIMD iterators)**](simd/adamniederer-faster.md) | A 2018 nightly-only SIMD iterator library that showed up to about 8x over scalar loops in its own microbenchmarks but no longer builds on current Rust. | C | ❌ Doesn't hold up |
 
 ## [Elementary math functions](math-functions/README.md)
 
@@ -162,6 +164,14 @@
 |---|---|:-:|---|
 | [**shakmaty (chess move generation)**](chess/niklasf-shakmaty.md) | Chess and chess-variant rules library used by lichess tooling; its 2019 perft snapshot beat Stockfish 8's perft and trailed the chess crate by about 25%. | C | ✅ Holds up |
 
+## [Forward error correction (Viterbi and Reed-Solomon)](forward-error-correction/README.md)
+
+**The default:** Phil Karn's libfec (C) for Viterbi and CCSDS Reed-Solomon decoding.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fec (Viterbi and Reed-Solomon decoders)**](forward-error-correction/brian-armstrong-fec.md) | Viterbi and CCSDS Reed-Solomon decoders bit-compatible with libfec; it beats libfec's best by 2-7% on the common k=7 and k=9 codes, about 2.8x on k=9 rate 1/3 and k=15, and 2-3x on Reed-Solomon. | A | 🟡 Holds up in part |
+
 ## [GPU compute and graphics APIs](gpu-compute/README.md)
 
 **The default:** CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics.
@@ -217,6 +227,7 @@
 |---|---|:-:|---|
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](computer-vision/kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
 | [**Faint Light (plate solver)**](computer-vision/fschuindt-faint-light.md) | Rust plate solver serving astrometry.net's Nova API from the same index files; 32x faster than astrometry.net as installed, about 6x faster than its solver alone. | C | 🟡 Holds up in part |
+| [**Vidformer (drop-in cv2 video rendering accelerator)**](computer-vision/ixlab-vidformer.md) | A cv2-compatible shim that records an OpenCV video script and renders it in a parallel Rust engine; its paper shows 2-3x faster full renders and playback that starts in under half a second. | C | 🟡 Holds up in part |
 
 ## [Plotting and charts](plotting/README.md)
 
@@ -395,6 +406,7 @@
 | [**Tauri (desktop and mobile apps on the system webview)**](frontend-and-gui/tauri-apps-tauri.md) | Desktop and mobile app shell on the OS webview with a Rust backend; builds are 54x to 125x smaller than Electron's and memory is lower on macOS and Linux, but not on Windows. | B | 🟡 Holds up in part |
 | [**rari (React Server Components framework on a Rust runtime)**](frontend-and-gui/rari-build-rari.md) | React Server Components framework whose server runs on a Rust/V8 runtime; it serves a static test page 4x to 60x faster than Next.js, but ties it on a Suspense streaming route. | C | 🟡 Holds up in part |
 | [**Yew (virtual-DOM Rust web framework, WebAssembly)**](frontend-and-gui/yewstack-yew.md) | The longest-standing Rust web framework, React-like with a virtual DOM; in the independent js-framework-benchmark it is no faster than React 19 and about 1.5x to 1.7x slower than vanilla JS. | B | ❌ Doesn't hold up |
+| [**Redlib (formerly Libreddit, private Reddit front end)**](frontend-and-gui/redlib-org-redlib.md) | A self-hosted, JavaScript-free Reddit front end in Rust (the continuation of Libreddit) whose speed table against reddit.com mixes a 2024 run with a stale 2022 Time to Interactive figure. | D | ❌ Doesn't hold up |
 
 ## [Browser engine components](browser-engines/README.md)
 
