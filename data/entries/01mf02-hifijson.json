@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/01mf02/hifijson",
+  "name": "hifijson (high-fidelity JSON lexer and parser)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "serde_json 1.0 parsing to serde_json::Value with the arbitrary_precision feature enabled",
+  "verdict": "downgrade",
+  "verdict_reason": "The README itself calls the results mixed: hifijson parsed number arrays 1.8x faster, plain strings 1.3x and arrays of empty arrays 1.2x faster than serde_json, but was 1.3x slower on null, 1.4x slower on strings with escapes and 1.1x slower on a deep binary tree. The serde_json side was handicapped with arbitrary_precision, which the author notes makes its number parsing much slower.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark is a public example (cargo run --release --example bench) timed with a single Instant measurement per case, and no CPU, OS or rustc version is given.",
+  "claimed_speedup": "Parse to Value, serde_json vs hifijson: null (47 MiB) 241 ms vs 317 ms; pi (66 MiB) 1138 ms vs 648 ms; hello (76 MiB) 702 ms vs 543 ms; hello-world (143 MiB) 816 ms vs 1133 ms; arr (28 MiB) 473 ms vs 387 ms; tree (39 MiB) 1413 ms vs 1601 ms. That is 1.76x, 1.29x and 1.22x faster on pi, hello and arr, and 1.32x, 1.39x and 1.13x slower on null, hello-world and tree (derived from page data).",
+  "workload": "Synthetic inputs built in memory: JSON arrays of 10,000,000 copies of null, 3.1415, \"hello\", \"hello\\nworld\" or [], and a binary tree of nested arrays of depth 23, each parsed once into the library's Value type",
+  "metric": "time (ms, one run)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo run --release --example bench (rustc version not stated)",
+  "benchmark_date": "2025-09",
+  "benchmark_url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/README.md",
+  "repo_url": "https://github.com/01mf02/hifijson",
+  "docs_url": "https://docs.rs/hifijson",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc; MSRV 1.56",
+  "install": "cargo add hifijson",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-17",
+  "one_liner": "Dependency-free JSON parser that keeps numbers and strings exactly as written; vs serde_json (arbitrary_precision) it was 1.2x to 1.8x faster on three synthetic inputs, 1.1x to 1.4x slower on three.",
+  "how_it_is_fast": "Numbers are kept as &str slices of the input and strings as Cow<str> that borrow the input unless they contain escape sequences, so most values are never copied; serde_json's Value allocates a String for every number (under arbitrary_precision) and every string.",
+  "use_it_when": [
+    "You must preserve number text exactly (big integers, decimals) and parse lots of numeric JSON",
+    "You want a small, dependency-free parser with control over what input it accepts, for example in a jq-like tool"
+  ],
+  "skip_it_when": [
+    "You deserialize into typed structs with serde_json and do not need arbitrary precision, where serde_json parses numbers much faster than in this benchmark",
+    "Your data is dominated by keywords or escaped strings, where hifijson was slower"
+  ],
+  "caveats": [
+    "The serde_json baseline has arbitrary_precision on, which the README says makes its number parsing much slower than the default",
+    "Apples-to-oranges by the author's own account: the two Value types own different data, which favours hifijson on pi and hello and disfavours it on hello-world",
+    "The README prose says hifijson is faster on deeply nested arrays, but the September 2025 table shows it slower on the tree input (1601 ms vs 1413 ms) and faster only on flat arrays of empty arrays",
+    "One timed run per case on synthetic, single-value-type arrays; no hardware or toolchain stated"
+  ],
+  "tradeoffs": [
+    "Borrowed values tie the parsed tree to the input buffer's lifetime",
+    "A smaller ecosystem than serde: deserializing into your own types takes more hand-written code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/README.md",
+      "quote": "For better comparability, I enabled `serde_json`'s `arbitrary_precision` flag,\nwhich parses numbers to strings like `hifijson`."
+    },
+    {
+      "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/README.md",
+      "quote": "| null        |  47 MiB |       241 ms |     317 ms |\n| pi          |  66 MiB |      1138 ms |     648 ms |\n| hello       |  76 MiB |       702 ms |     543 ms |\n| hello-world | 143 MiB |       816 ms |    1133 ms |\n| arr         |  28 MiB |       473 ms |     387 ms |\n| tree        |  39 MiB |      1413 ms |    1601 ms |"
+    },
+    {
+      "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/README.md",
+      "quote": "The results are mixed: While `hifijson`\nis faster on numbers, strings not containing escape sequences, and deeply nested arrays, it\nis slower on keywords (`null`, `true`, `false`) and strings with escape sequences.\nAlso note that `serde_json` parses numbers much faster without `arbitrary_precision`."
+    },
+    {
+      "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/README.md",
+      "quote": "a `serde_json` `Value` uses `String` for numbers and strings where\na   `hifijson` `Value` uses `&str` for numbers and `Cow<str>` for strings."
+    },
+    {
+      "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/examples/bench.rs",
+      "quote": "const N: usize = 10_000_000;"
+    },
+    {
+      "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/examples/bench.rs",
+      "quote": "binary(23, &mut tree);"
+    }
+  ],
+  "checked": "2026-12-08"
+}

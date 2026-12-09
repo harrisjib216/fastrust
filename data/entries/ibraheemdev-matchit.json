@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/ibraheemdev/matchit",
+  "name": "matchit (radix-tree URL router)",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "actix-router 0.5 (actix-web's router), route-recognizer 0.3 (tide's router) and a regex RegexSet, alongside the radix-tree routers gonzales, path-tree 0.8, wayfind 0.8 and routefinder 0.5",
+  "verdict": "confirm",
+  "verdict_reason": "Matching all 130 GitHub-API-style paths took 2.45 µs with matchit against 454 µs for actix-router, 49.2 µs for route-recognizer and 422 µs for a RegexSet, and it was still 1.7x to 2.0x faster than the other radix-tree routers. matchit is already the router inside axum, so for axum users this is the default rather than an alternative.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark with public code and the release profile (LTO, codegen-units = 1) in Cargo.toml, but no CPU, OS or rustc version on the page.",
+  "claimed_speedup": "Time to look up all 130 registered routes once (criterion median): matchit 2.4456 µs, gonzales 4.2632 µs, path-tree 4.8696 µs, wayfind 4.9539 µs, route-recognizer 49.214 µs, routefinder 70.636 µs, regex 421.82 µs, actix 454.01 µs. That is about 186x faster than actix-router, 20x faster than route-recognizer, 172x faster than a RegexSet and 1.7x to 2.0x faster than the other radix-tree routers (derived from page data), or roughly 19 ns per lookup for matchit (derived from page data).",
+  "workload": "130 GitHub API routes with parameters registered in each router; each iteration matches every route's literal path once and unwraps the result (the regex row uses RegexSet::matches, which does not extract parameters)",
+  "metric": "time per 130 lookups",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench with criterion 0.5; release profile lto = true, opt-level = 3, codegen-units = 1 (rustc version not stated)",
+  "benchmark_date": "2025-01",
+  "benchmark_url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+  "repo_url": "https://github.com/ibraheemdev/matchit",
+  "docs_url": "https://docs.rs/matchit",
+  "license": "MIT AND BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; MSRV 1.66",
+  "install": "cargo add matchit",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-08",
+  "one_liner": "Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark.",
+  "how_it_is_fast": "Routes are stored in a compressed prefix tree in the style of Go's httprouter: lookups walk the path byte by byte down shared prefixes, try static children before parameters, and return parameter values as slices of the input path, so matching allocates nothing and never tries routes one by one as regex-based routers do.",
+  "use_it_when": [
+    "You are writing a router or framework and want path matching with parameters and catch-alls that costs nanoseconds",
+    "You are on actix-router, route-recognizer or a regex list and routing shows up in profiles"
+  ],
+  "skip_it_when": [
+    "You use axum, which already routes with matchit",
+    "Routing is a negligible share of request time, which it is for most handlers that do any I/O",
+    "You need overlapping or regex-constrained routes, which matchit rejects as conflicts"
+  ],
+  "caveats": [
+    "First-party numbers with no hardware or rustc version, from January 2025; the competitor versions are pinned in Cargo.toml (actix-router 0.5, path-tree 0.8, wayfind 0.8)",
+    "The regex row only tests which patterns match (RegexSet::matches) and extracts no parameters",
+    "One synthetic route table (GitHub's API) with every path hit; misses and very large route tables were not measured"
+  ],
+  "tradeoffs": [
+    "Strict conflict rules: some route sets that other routers accept are refused at insert time",
+    "Only path matching; methods, middleware and extraction are left to the framework"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Below are the benchmark results matching against 130 registered routes."
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/matchit \ntime:   [2.4451 µs 2.4456 µs 2.4462 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/gonzales\ntime:   [4.2618 µs 4.2632 µs 4.2646 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/path-tree\ntime:   [4.8666 µs 4.8696 µs 4.8728 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/wayfind\ntime:   [4.9440 µs 4.9539 µs 4.9668 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/route-recognizer\ntime:   [49.203 µs 49.214 µs 49.226 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/routefinder\ntime:   [70.598 µs 70.636 µs 70.670 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/actix\ntime:   [453.91 µs 454.01 µs 454.11 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "Compare Routers/regex\ntime:   [421.76 µs 421.82 µs 421.89 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/Cargo.toml",
+      "quote": "actix-router = \"0.5\"\nregex = \"1\"\nroute-recognizer = \"0.3\"\ngonzales = \"0.0.3-beta\"\npath-tree = \"0.8\"\nroutefinder = \"0.5\"\nwayfind = \"0.8\""
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/Cargo.toml",
+      "quote": "lto = true\nopt-level = 3\ncodegen-units = 1"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/benches/bench.rs",
+      "quote": "let result = black_box(regex_set.matches(path));"
+    }
+  ],
+  "checked": "2026-12-08"
+}

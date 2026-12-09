@@ -1,0 +1,145 @@
+{
+  "id": "https://github.com/paritytech/polkavm",
+  "name": "PolkaVM (RISC-V based sandboxed VM with a recompiler)",
+  "domain": "concurrency-and-runtime",
+  "category": "wasm-runtimes",
+  "baseline": "Wasmtime 26.0.1 with Cranelift (also Winch, epoch interruption and fuel metering), Wasmer 5.0.0 singlepass, Wasmi 0.39.1 and Wasm3, running the same guest programs compiled to WebAssembly",
+  "verdict": "confirm",
+  "verdict_reason": "Counting compilation, PolkaVM's 64-bit recompiler ran the NES-emulator guest in 55.4 ms against 116.0 ms for Wasmtime with Cranelift (2.1x) and the prime sieve in 14.4 ms against 125.1 ms (8.7x), because it compiled 370x and 170x faster. On steady-state execution alone it was on par: 11% slower than Cranelift on the emulator and 3% faster on the sieve, though 1.7x to 2.9x faster than Wasmer singlepass and Winch.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark tool, guest programs and exact commit are public with replication steps, and the CPU, platform, run timestamp and engine versions (Cargo.toml) and rustc (rust-toolchain.toml 1.75.0) at that commit are on pinned pages.",
+  "claimed_speedup": "pinky (NES emulator) oneshot, including compilation: PolkaVM 64-bit recompiler 55.408ms vs Wasmtime (cranelift) 116.002ms and Wasmer (singlepass) 137.832ms; execution only 6.422ms vs 5.776ms (Wasmtime cranelift) and 14.466ms (Wasmer); compilation 167.553µs vs 62.212ms (Wasmtime cranelift) and 16.569ms (Wasmtime winch). prime-sieve oneshot 14.390ms vs 125.107ms (Wasmtime cranelift) and 54.295ms (winch); execution 2.104ms vs 2.161ms; compilation 442.354µs vs 76.662ms. That is 2.1x and 8.7x faster end to end and 0.90x and 1.03x on execution alone against Cranelift (derived from page data). Bare metal: 33.007ms oneshot and 3.714ms execution on pinky.",
+  "workload": "Guest programs compiled for each VM: pinky, a cycle-accurate NES emulator running a homebrew game; prime-sieve; and a minimal program that increments a global. 'Oneshot' times compile, initialise and one run; 'execution' times the run only",
+  "metric": "time (mean ± deviation)",
+  "hardware": "AMD Ryzen Threadripper 3970X 32-Core Processor",
+  "os": "Linux (x86_64-linux)",
+  "toolchain": "Rust 1.75.0 per rust-toolchain.toml at commit 190ea5ac; benchtool with release profile; Wasmtime 26.0.1, Wasmer 5.0.0, Wasmi 0.39.1",
+  "benchmark_date": "2024-11-24",
+  "benchmark_url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+  "repo_url": "https://github.com/paritytech/polkavm",
+  "docs_url": "https://docs.rs/polkavm",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "The recompiler is built only for x86_64 Linux with std; elsewhere PolkaVM uses its interpreter, which was about 30x slower than the recompiler on pinky. Guests are RISC-V programs linked with polkatool",
+  "install": "cargo add polkavm",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Sandboxed RISC-V VM built for Polkadot smart contracts whose single-pass recompiler started and ran guests 2.1x to 8.7x faster than Wasmtime end to end, while matching Cranelift on execution alone.",
+  "how_it_is_fast": "Guest code arrives as RISC-V with a small register set that maps directly onto host registers, so register allocation was already done by the guest's compiler and PolkaVM translates it to x86-64 in a single linear pass with no optimising backend. Compilation takes hundreds of microseconds instead of tens of milliseconds, and the generated code runs inside a Linux sandbox rather than under an optimising JIT.",
+  "use_it_when": [
+    "Short-lived, untrusted guest programs (smart contracts, plugins) where compile time dominates and you would otherwise use Wasmtime or Wasmer",
+    "You need deterministic gas metering with a smaller penalty than Wasmtime's fuel metering"
+  ],
+  "skip_it_when": [
+    "Long-running guests, where Wasmtime with Cranelift executed as fast or faster (5.776ms vs 6.422ms on pinky)",
+    "You need the WebAssembly ecosystem (WASI, component model, languages that target wasm) or hosts other than x86_64 Linux for the fast path",
+    "Production use today: the README says it is a heavy work in progress and not for production"
+  ],
+  "caveats": [
+    "Results are from November 2024 against Wasmtime 26 and Wasmer 5, both of which have had many releases since",
+    "First-party benchmark from the PolkaVM author on one machine",
+    "PolkaVM's interpreter, used where the recompiler is unavailable, was the slowest engine but one on pinky (1.689 s oneshot)"
+  ],
+  "tradeoffs": [
+    "Guests must be compiled to PolkaVM's RISC-V program format rather than standard WebAssembly",
+    "The fast recompiler and sandbox are Linux x86_64 specific",
+    "A single-pass recompiler leaves peak-performance optimisations that Cranelift does on the table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "This benchmark is a cycle-accurate NES emulator, running a real, homebrew NES game."
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "These benchmarks measure the end-to-end time that it takes to run the program a single time, including compilation and initialization."
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| (bare metal)                             |  33.007ms ±  0.014ms |      1.00x |\n| **PolkaVM (64-bit, recompiler)**         |  55.408ms ±  0.051ms |      1.68x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmtime (cranelift)                     | 116.002ms ±  0.329ms |      3.51x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmer (singlepass)                      | 137.832ms ±  0.287ms |      4.18x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| PolkaVM (64-bit, interpreter)            |   1.689 s ±   0.002s |     51.19x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| (bare metal)                             |   3.714ms ±  0.004ms |      1.00x |\n| Wasmtime (cranelift)                     |   5.776ms ±  0.006ms |      1.56x |\n| **PolkaVM (64-bit, recompiler)**         |   6.422ms ±  0.156ms |      1.73x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmer (singlepass)                      |  14.466ms ±  0.059ms |      3.89x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| **PolkaVM (64-bit, recompiler)**         | 167.553µs ±  0.072µs |    126.61x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmtime (winch)                         |  16.569ms ±  0.087ms |  12519.78x |\n| Wasmtime (cranelift)                     |  62.212ms ±  0.024ms |  47008.50x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| **PolkaVM (64-bit, recompiler)**         |  14.390ms ±  0.031ms |      1.32x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmtime (winch)                         |  54.295ms ±  0.013ms |      4.97x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmtime (cranelift)                     | 125.107ms ±  0.361ms |     11.44x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| **PolkaVM (64-bit, recompiler)**         |   2.104ms ±  0.005ms |      1.28x |\n| Wasmtime (cranelift)                     |   2.161ms ±  0.005ms |      1.32x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| **PolkaVM (64-bit, recompiler)**         | 442.354µs ±  0.369µs |    761.31x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "| Wasmtime (cranelift)                     |  76.662ms ±  0.101ms | 131939.72x |"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "CPU: AMD Ryzen Threadripper 3970X 32-Core Processor\n\nPlatform: x86_64-linux"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/BENCHMARKS.md",
+      "quote": "Timestamp: 2024-11-24 03:45:40 UTC"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/190ea5ac10344714b914230974bb9cb12bef56d6/rust-toolchain.toml",
+      "quote": "channel = \"1.75.0\""
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/190ea5ac10344714b914230974bb9cb12bef56d6/tools/benchtool/Cargo.toml",
+      "quote": "wasmtime = { version = \"26.0.1\", default-features = false, features = [\"cranelift\", \"winch\", \"runtime\"], optional = true }"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/190ea5ac10344714b914230974bb9cb12bef56d6/tools/benchtool/Cargo.toml",
+      "quote": "wasmer = { version = \"5.0.0\", default-features = false, features = [\"std\", \"singlepass\"], optional = true }"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/190ea5ac10344714b914230974bb9cb12bef56d6/tools/benchtool/Cargo.toml",
+      "quote": "wasmi = { version = \"0.39.1\", optional = true }"
+    },
+    {
+      "url": "https://github.com/paritytech/polkavm/blob/3c370f9ffaf9774d98f29fc09568d2c6668af382/README.md",
+      "quote": "**This project is still unfinished and is a very heavy work-in-progress! Do not use it in production!**"
+    }
+  ],
+  "checked": "2026-12-08"
+}
