@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/arucil/bittyset",
+  "name": "bittyset",
+  "domain": "collections",
+  "category": "bitsets",
+  "baseline": "The bit-set crate's BitSet (0.5 at the time of the benchmark)",
+  "verdict": "downgrade",
+  "verdict_reason": "The October 2020 Criterion run has bittyset 2.9x faster than bit-set at inserting 10000 random values and 3.0x at removing, 1.4-2x on set operations, and equal on is_subset (ratios derived from page data). The README's premise that bit-set is abandoned no longer holds: bit-set has had a run of releases since 2024, and the comparison was never repeated. The bench file still uses Criterion's old Fun/bench_functions API while Cargo.toml now pins Criterion 0.5, so it is unlikely to build as published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion results with the bench code in the repository, but no hardware, rustc version or bit-set version in the README.",
+  "claimed_speedup": "Random values below 2^12: insert 10000 values 19206 ns vs bit-set 55976 ns (2.9x); remove 9013 vs 26914 ns; contains 4200 vs 8498 ns; union 1670 vs 2897 ns; is_subset 87 vs 88 ns; is_subset(self) 33 vs 1344 ns (ratio derived from page data)",
+  "workload": "Criterion micro-benchmarks of insert, remove, contains and set algebra on sets of random integers below 4096",
+  "metric": "Time per iteration (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-10",
+  "benchmark_url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+  "repo_url": "https://github.com/arucil/bittyset",
+  "docs_url": "https://docs.rs/bittyset",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo add bittyset",
+  "maintenance_status": "stale (last commit 2024-08-13)",
+  "stars": null,
+  "last_commit": "2024-08-13",
+  "one_liner": "BitSet that inserted and removed about 3x faster than the bit-set crate in a 2020 benchmark.",
+  "how_it_is_fast": "bittyset stores words of a chosen integer type directly and works on them with simple word-level loops, while bit-set goes through bit-vec's generic BitVec with extra length bookkeeping and bounds handling on every insert and remove. is_subset(self) short-circuits on identical sets.",
+  "use_it_when": [
+    "You insert and remove many small integers in a dense range"
+  ],
+  "skip_it_when": [
+    "You already use fixedbitset or a current bit-set release and have not measured a difference",
+    "You need an actively maintained crate"
+  ],
+  "caveats": [
+    "Measured against bit-set 0.5 in 2020; bit-set has had many releases since (0.11 in 2026)",
+    "Bench code uses Criterion's Fun API, which was removed before the Criterion 0.5 the crate now pins",
+    "No hardware or compiler details"
+  ],
+  "tradeoffs": [
+    "Smaller API surface than bit-set"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "This project aims to replace [bit-set](https://crates.io/crates/bit-set), which is not under active development anymore."
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "test insert/bit_set ... bench:       55976 ns/iter (+/- 2456)\ntest insert/bittyset ... bench:       19206 ns/iter (+/- 1622)"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "test remove/bit_set ... bench:       26914 ns/iter (+/- 975)\ntest remove/bittyset ... bench:        9013 ns/iter (+/- 359)"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "test contains/bit_set ... bench:        8498 ns/iter (+/- 175)\ntest contains/bittyset ... bench:        4200 ns/iter (+/- 34)"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "test union/bit_set ... bench:        2897 ns/iter (+/- 483)\ntest union/bittyset ... bench:        1670 ns/iter (+/- 272)"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "test is_subset/bit_set ... bench:          88 ns/iter (+/- 19)\ntest is_subset/bittyset ... bench:          87 ns/iter (+/- 21)"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/README.md",
+      "quote": "test is_subset(self)/bit_set ... bench:        1344 ns/iter (+/- 95)\ntest is_subset(self)/bittyset ... bench:          33 ns/iter (+/- 10)"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/benches/bitset.rs",
+      "quote": "b.iter_with_large_setup(|| random_vec(10000, 12), |input| {"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/benches/bitset.rs",
+      "quote": "(0..len).map(|_| rng.gen_range(0usize, 1 << nbits)).collect()"
+    },
+    {
+      "url": "https://github.com/arucil/bittyset/blob/a096b6476f7f578c21263603f4320e03d9fd6e29/Cargo.toml",
+      "quote": "criterion = \"0.5.1\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

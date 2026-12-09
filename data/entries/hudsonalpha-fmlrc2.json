@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/hudsonalpha/fmlrc2",
+  "name": "FMLRC2 (long-read corrector)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "FMLRC v1.0.0, the original C++ FM-index long-read corrector",
+  "verdict": "confirm",
+  "verdict_reason": "On the E. coli example from the original FMLRC, with the same BWT and reads and 8 threads on an Apple M1 Pro, FMLRC2 v0.1.7 finished in 1m14.720s against 3m38.067s for FMLRC v1 (about 2.9x) and used 8m15.823s of CPU against 27m23.652s (about 3.3x), with identical recall and precision. Part of the gain is the 10-mer cache, which costs about 1 GB of extra memory.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party run on a public example dataset with hardware, thread count and parameters stated; no compiler versions and a single small genome.",
+  "claimed_speedup": "E. coli example, 8 threads on an Apple M1 Pro: FMLRC2 v0.1.7 (-C 10) real time 1m14.720s vs FMLRC v1.0.0 3m38.067s, CPU time 8m15.823s vs 27m23.652s; recall 0.9830 for both. About 2.9x wall-clock and 3.3x CPU (derived from page data)",
+  "workload": "Correct the E. coli long reads from the FMLRC example against a short-read BWT",
+  "metric": "Wall-clock and CPU time (macOS time)",
+  "hardware": "MacBook Pro, Apple M1 Pro, 16 GB RAM, 8 threads",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2022-04",
+  "benchmark_url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+  "repo_url": "https://github.com/HudsonAlpha/fmlrc2",
+  "docs_url": "https://docs.rs/fmlrc",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS",
+  "install": "cargo install fmlrc",
+  "maintenance_status": "abandoned (last commit 2023-03-19)",
+  "stars": null,
+  "last_commit": "2023-03-19",
+  "one_liner": "Rust rewrite of the FMLRC long-read corrector that matched v1's accuracy in about a third of the time on the E. coli example.",
+  "how_it_is_fast": "FMLRC2 precomputes FM-index query results for every k-mer up to a chosen length (-C, default 8) and caches them, cutting the number of BWT lookups during correction.",
+  "use_it_when": [
+    "You correct noisy long reads with accurate short reads and FMLRC v1 is the bottleneck"
+  ],
+  "skip_it_when": [
+    "Memory is tight (the -C 10 cache adds about 1 GB)",
+    "You need a maintained tool; the repository has been quiet since 2023"
+  ],
+  "caveats": [
+    "One small bacterial dataset on one laptop",
+    "The faster v2 run uses -C 10, a cache v1 does not have"
+  ],
+  "tradeoffs": [
+    "Extra memory for the k-mer cache"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "tests have shown that v2 uses approximately 50% of the run and CPU time compared to v1."
+    },
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "All fmlrc executions were run on a Macbook Pro with Apple M1 Pro processor (8 threads/processes used) with 16 GB of RAM."
+    },
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "| Metric | FMLRC v1.0.0 | FMLRC2 v0.1.6 (`-C 10`) | FMLRC2 v0.1.7 (`-C 10`) |"
+    },
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "| Recall | 0.9830 | 0.9830 | 0.9830 |"
+    },
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "| Real time | 3m38.067s | 1m24.219s | **1m14.720s** |"
+    },
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "| CPU time | 27m23.652s | 8m49.680s | **8m15.823s** |"
+    },
+    {
+      "url": "https://github.com/HudsonAlpha/fmlrc2/blob/8a4525650c096da6f3dc4744ec23d47e74addfcd/README.md",
+      "quote": "While not explicitly measured, FMLRC v2 does use ~1GB of extra memory due to the 10-mer cache (`-C 10`)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

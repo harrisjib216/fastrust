@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/38/d4-format",
+  "name": "D4 format and d4tools",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "BigWig files and compressed BED files (the standard formats for per-base read depth)",
+  "verdict": "confirm",
+  "verdict_reason": "The authors report 3 to 440 fold speed improvements over existing formats for random access, aggregation and summarization of read depth, with smaller files, in a peer-reviewed Nature Computational Science paper whose scripts are in the repository. The README gives only the range, so the per-task figures cannot be checked without the paywalled article, and the run is from 2020-2021 on a large Xeon server.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (peer-reviewed) with reproduction scripts, hardware, OS and rustc version published, but the README quotes only a 3-440x range; the per-task numbers are behind the journal paywall.",
+  "claimed_speedup": "3 to 440 fold speed improvements over existing formats (BigWig, compressed BED) for random access, aggregation and summarization of read depth",
+  "workload": "Create, randomly query, aggregate and summarise per-base sequencing depth for RNA-seq and whole-genome sequencing datasets",
+  "metric": "Wall-clock time per task",
+  "hardware": "Intel Xeon Gold 6230 @ 2.10GHz, 376GB RAM",
+  "os": "CentOS 7.6",
+  "toolchain": "Rust 1.47.0-nightly",
+  "benchmark_date": "2020",
+  "benchmark_url": "https://github.com/38/d4-format/blob/6f4031309958a7a1e471c9081369f2012d82705e/README.md",
+  "repo_url": "https://github.com/38/d4-format",
+  "docs_url": "https://docs.rs/d4",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with C and Python bindings)",
+  "platforms": "Linux and macOS; C API and Python (pyd4) bindings",
+  "install": "cargo install d4tools, or conda install d4tools from bioconda",
+  "maintenance_status": "stale (last commit 2025-04-25)",
+  "stars": null,
+  "last_commit": "2025-04-25",
+  "one_liner": "Read-depth file format and tools that the authors measured 3-440x faster than BigWig and compressed BED for queries and summaries.",
+  "how_it_is_fast": "D4 samples the input to choose a fixed bit width that covers most depth values, stores depths as a dense bit-packed array that can be indexed by position directly, and puts the rare larger values in a sparse secondary table. Random access becomes arithmetic instead of decompressing and scanning blocks, and summaries run over the packed array in parallel.",
+  "use_it_when": [
+    "You store and query per-base depth for many samples (coverage QC, CNV calling, RNA-seq depth)",
+    "You repeatedly compute region means or histograms over whole genomes"
+  ],
+  "skip_it_when": [
+    "Your downstream tools only read BigWig or bedGraph",
+    "You need a widely supported interchange format"
+  ],
+  "caveats": [
+    "Only the 3-440x range appears in the README; details are in a paywalled paper",
+    "Measured on a 376 GB Xeon server with a 2020 nightly compiler",
+    "Authors' own comparison"
+  ],
+  "tradeoffs": [
+    "New format with limited tool support outside d4tools and pyd4"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/38/d4-format/blob/6f4031309958a7a1e471c9081369f2012d82705e/README.md",
+      "quote": "provide an alternative to BigWig for fast analysis and compact storage of quantitative genomics datasets"
+    },
+    {
+      "url": "https://github.com/38/d4-format/blob/6f4031309958a7a1e471c9081369f2012d82705e/README.md",
+      "quote": "We sought to improve on existing formats such as BigWig and compressed BED files by creating the Dense Depth Data Dump (D4) format and tool suite."
+    },
+    {
+      "url": "https://github.com/38/d4-format/blob/6f4031309958a7a1e471c9081369f2012d82705e/README.md",
+      "quote": "offers 3 to 440 fold speed improvements over existing formats for random access, aggregation and summarization"
+    },
+    {
+      "url": "https://github.com/38/d4-format/blob/6f4031309958a7a1e471c9081369f2012d82705e/README.md",
+      "quote": "- Processor: Intel(R) Xeon(R) Gold 6230 CPU @ 2.10GHz\n- RAM: 376GB"
+    },
+    {
+      "url": "https://github.com/38/d4-format/blob/6f4031309958a7a1e471c9081369f2012d82705e/README.md",
+      "quote": "- Rust Version: 1.47.0-nightly"
+    }
+  ],
+  "checked": "2026-12-09"
+}

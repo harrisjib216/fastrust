@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/daniel-liu-c0deb0t/cute-nucleotides",
+  "name": "cute-nucleotides (SIMD 2-bit DNA encoding)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "A scalar lookup-table loop (one byte in, two bits out), with memcpy (std::ptr::copy_nonoverlapping) as a speed ceiling",
+  "verdict": "confirm",
+  "verdict_reason": "On 40,000-nucleotide strings the AVX2/BMI2 encoder ran at 28.962 GiB/s against 1.9777 GiB/s for the lookup table, about 14.6x, and slightly above a plain memcpy; decoding went from 1.8257 to 30.224 GiB/s, about 16.6x (ratios derived from page data). The code and Criterion benches are public. It is an experiment repository, not a maintained crate.",
+  "evidence_tier": "A",
+  "tier_reason": "Public benchmark code with the build flags (RUSTFLAGS=-C target-cpu=native, cargo bench), input size and CPU stated; the rustc version is not given.",
+  "claimed_speedup": "Strings of 40,000 nucleotides on an Intel Core i9-9880H: encoding 28.962 GiB/s (movemask, AVX2 and BMI2) vs 1.9777 GiB/s for the scalar lookup table, about 14.6x, and above memcpy's 23.599 GiB/s; decoding 30.224 GiB/s (shuffle) vs 1.8257 GiB/s, about 16.6x (ratios derived from page data)",
+  "workload": "Convert ASCII nucleotide strings (A/C/G/T, case-insensitive) to packed 2-bit codes and back, 40,000 nucleotides per call",
+  "metric": "Throughput (GiB/s)",
+  "hardware": "Intel Core i9-9880H (Coffee Lake-H), 2.3 GHz base, 4.8 GHz turbo",
+  "os": "",
+  "toolchain": "RUSTFLAGS=\"-C target-cpu=native\" cargo bench (rustc version not stated)",
+  "benchmark_date": "2020",
+  "benchmark_url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+  "repo_url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (core::arch intrinsics, unsafe)",
+  "platforms": "x86-64 with AVX2 and BMI2 (some methods need PCLMULQDQ)",
+  "install": "Not published on crates.io; copy the functions from src/",
+  "maintenance_status": "abandoned (last commit 2020-12-29)",
+  "stars": null,
+  "last_commit": "2020-12-29",
+  "one_liner": "Bit-twiddling AVX2/BMI2 routines that pack DNA into 2-bit codes about 15x faster than a scalar lookup table, faster than memcpy.",
+  "how_it_is_fast": "The two bits that distinguish A, C, G and T are already bits 1-2 of their ASCII codes, so the encoder masks 32 bytes at a time and packs the bit pairs with movemask (or pext, or a multiply used as a bit shuffle) instead of looking up each byte. The decoder spreads bit pairs into bytes and uses a 16-entry pshufb table to turn them back into letters.",
+  "use_it_when": [
+    "You encode or decode large DNA/RNA sequences on AVX2 machines and the scalar loop shows up in profiles",
+    "You want reference implementations of pext, movemask and multiply-based packing tricks"
+  ],
+  "skip_it_when": [
+    "You need a maintained, safe crate or non-x86 targets",
+    "Your sequences are short, where setup overhead eats the gain",
+    "You run on AMD CPUs before Zen 3, where pext/pdep are microcoded and slow"
+  ],
+  "caveats": [
+    "Experiment repository, not a crate; the companion nuc2bit library was left unfinished",
+    "One laptop CPU, no rustc version; the outputs are allocated inside the timed region for every method",
+    "Lots of unsafe intrinsics code; not updated since 2020"
+  ],
+  "tradeoffs": [
+    "x86-only unsafe code",
+    "Needs target-cpu=native or runtime feature detection you add yourself"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "All benchmarks were ran on a Intel Core i9-9880H (Coffee Lake-H) CPU with a clock rate of 2.3 GHz (4.8 GHz turbo boost). Run times were measured on byte strings with 40,000 nucleotides."
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "| n_to_bits_lut          | 1.9777 GiB/s     |"
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "| **n_to_bits_movemask** | **28.962 GiB/s** |"
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "| memcpy                 | 23.599 GiB/s     |"
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "| bits_to_n_lut          | 1.8257 GiB/s     |"
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "| **bits_to_n_shuffle**  | **30.224 GiB/s** |"
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "These should all run on x86 CPUs that support AVX2 and BMI2 instructions (so modern Intel and AMD CPUs)."
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "RUSTFLAGS=\"-C target-cpu=native\" cargo bench"
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/cute-nucleotides/blob/019827c1aab413e617261955418fb16bbc760c88/README.md",
+      "quote": "Note that all methods (including `memcpy`) allocate memory for the output first, which actually takes a nontrivial amount of time."
+    }
+  ],
+  "checked": "2026-12-09"
+}
