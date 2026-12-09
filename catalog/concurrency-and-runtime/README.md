@@ -74,8 +74,11 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**microsandbox (local libkrun microVM sandboxes)**](virtualization-and-containers/superradcompany-microsandbox.md) | Rust microVM sandbox runner on libkrun: a 320 ms cold start vs 463 ms for docker run in the vendor's bare-metal harness; the speed is libkrun's. | A | 🟡 Holds up in part |
+| [**Monty (Pydantic's sandboxed Python interpreter in Rust)**](virtualization-and-containers/pydantic-monty.md) | Pydantic's Rust Python-subset sandbox: 0.8 ms to a new pooled sandbox vs 195 ms for a Docker container start, but slower than plain exec() and not full Python. | A | 🟡 Holds up in part |
 | [**Cloud Hypervisor (Rust VMM)**](virtualization-and-containers/cloud-hypervisor-cloud-hypervisor.md) | Rust VMM on KVM or MSHV with about a tenth of QEMU's per-VM memory overhead in a 2020 measurement; no current HTML benchmark shows it faster than QEMU. | B | 🟡 Holds up in part |
 | [**Firecracker (microVM monitor)**](virtualization-and-containers/firecracker-microvm-firecracker.md) | AWS's Rust microVM monitor: about 3MB of VMM overhead vs QEMU's 131MB and a faster boot, but an independent study found slower teardown erasing most of the gain. | B | 🟡 Holds up in part |
+| [**Hyperlight (micro-VM sandboxes for function execution)**](virtualization-and-containers/hyperlight-dev-hyperlight.md) | Microsoft's embeddable micro-VM manager: 1-2 ms per VM for no-OS guests first-party; independently, a warm Python start 5.9x faster than docker run but slower than plain python3. | B | 🟡 Holds up in part |
 | [**youki (OCI container runtime)**](virtualization-and-containers/youki-dev-youki.md) | Rust OCI runtime that halves runc's create-to-delete time in its own README, but only edged runc by about 6% through containerd in an independent test. | B | 🟡 Holds up in part |
 | [**runwasi (containerd shims for Wasm workloads)**](virtualization-and-containers/containerd-runwasi.md) | containerd shims that run Wasm modules in-process; ran 1,000 hello-world tasks at 3.9x the rate of runc containers running wasmtime, in one first-party run. | C | 🟡 Holds up in part |
 
