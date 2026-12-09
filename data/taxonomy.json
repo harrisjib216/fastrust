@@ -128,6 +128,7 @@
     {"slug": "ml-training", "title": "Model training (gradient boosting and AutoML)", "default": "LightGBM or XGBoost tuned with Optuna; AutoGluon for AutoML"},
     {"slug": "deep-learning-frameworks", "title": "Deep learning frameworks", "default": "PyTorch in eager mode driven from Python"},
     {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
+    {"slug": "statistical-models", "title": "Statistical models (mixed-effects and regression)", "default": "R lme4/stats or Python statsmodels"},
     {"slug": "technical-analysis", "title": "Technical analysis indicators", "default": "ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python"},
     {"slug": "chess", "title": "Chess move generation", "default": "Stockfish's move generator (C++), or the chess crate in Rust"},
     {"slug": "forward-error-correction", "title": "Forward error correction (Viterbi and Reed-Solomon)", "default": "Phil Karn's libfec (C) for Viterbi and CCSDS Reed-Solomon decoding"},

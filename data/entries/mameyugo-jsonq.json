@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/mameyugo/JsonQ",
+  "name": "JsonQ (Rust PHP extension for JSON document storage and queries, against plain PHP)",
+  "domain": "tooling",
+  "category": "php-extensions",
+  "baseline": "PHP 8.3's json_decode/json_encode with array functions (array_filter, array_column) over the same file",
+  "verdict": "reject",
+  "verdict_reason": "The README's table (6.5x to 125x faster than 'Pure PHP') has no committed output, and its 'docs/BENCHMARKS.md' link points to a file that is not in the repository. Both benchmark scripts in the repository compare unequally: JsonQ's Store keeps the parsed document cached in memory and reuses it while the file's mtime and inode are unchanged (benchmark.php even labels its read test 'Read (cached)'), while every PHP arm re-reads the file and calls json_decode on each iteration, and the PHP write arm pretty-prints its JSON.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with no generating script or raw output; the committed script measures cache hits against re-parsing and runs five iterations per case.",
+  "claimed_speedup": "README, PHP 8.3, 10K documents, Intel i7-12700K: parse JSON 0.8ms vs 5.2ms (6.5x); find without index 1.2ms vs 12.5ms (10.4x); indexed find 0.1ms vs 12.5ms (125x); aggregate 0.9ms vs 8.7ms (9.7x); write + fsync 1.5ms vs 3.2ms (2.1x)",
+  "workload": "Find, aggregate, JSONPath slice and append operations on a JSON file of 10,000 or 100,000 generated user records",
+  "metric": "milliseconds per operation",
+  "hardware": "Intel i7-12700K (as stated for the README table)",
+  "os": "",
+  "toolchain": "PHP 8.3",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/README.md",
+  "repo_url": "https://github.com/mameyugo/JsonQ",
+  "docs_url": "",
+  "license": "PHP-3.01",
+  "usability": "copyable",
+  "language": "Rust (ext-php-rs extension)",
+  "platforms": "Linux PHP 8.1+ (PIE, Debian packages)",
+  "install": "pie install mameyugo/jsonq",
+  "maintenance_status": "stale (last commit 2026-05-27)",
+  "stars": null,
+  "last_commit": "2026-05-27",
+  "one_liner": "Rust PHP extension for querying JSON files; its 2-125x-faster-than-PHP table has no source, and its benchmark script times cache hits against re-parsing the file.",
+  "how_it_is_fast": "The extension parses the JSON file once with serde_json, keeps the parsed tree in an in-process cache keyed on the file's mtime and inode, and answers queries from it (with optional indexes); the PHP arms in the comparison read and decode the whole file for every call.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You are choosing it for speed: no like-for-like comparison exists",
+    "Plain PHP code that decodes a file once and keeps the array would avoid the re-parsing the benchmark charges to PHP"
+  ],
+  "caveats": [
+    "The linked docs/BENCHMARKS.md does not exist in the repository",
+    "benchmark_v2.php runs 5 iterations at 10K records and 1 at 100K"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/README.md",
+      "quote": "| **Parse JSON** | 0.8ms | 5.2ms | **6.5x faster** |\n| **Find (no index)** | 1.2ms | 12.5ms | **10.4x faster** |\n| **Find (indexed)** | 0.1ms | 12.5ms | **125x faster** |\n| **Aggregate (sum)** | 0.9ms | 8.7ms | **9.7x faster** |\n| **Complex query** | 2.1ms | 18.3ms | **8.7x faster** |\n| **Write + fsync** | 1.5ms | 3.2ms | **2.1x faster** |"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/README.md",
+      "quote": "*Benchmark environment: PHP 8.3, 10K documents, Intel i7-12700K*"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/README.md",
+      "quote": "[![Performance](https://img.shields.io/badge/Performance-2--10x%20faster-brightgreen)](docs/BENCHMARKS.md)"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/examples/benchmark_v2.php",
+      "quote": "$pa = bench(\"PHP array_sum + count\", function() use ($phpPath) {\n        $data = json_decode(file_get_contents($phpPath), true);"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/examples/benchmark_v2.php",
+      "quote": "$iterations = 5; // Default low"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/examples/benchmark.php",
+      "quote": "echo \"Read (cached):\\n\";"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/examples/benchmark.php",
+      "quote": "$pf = bench(\"PHP array_filter\", function() use ($phpPath) {\n        $data = json_decode(file_get_contents($phpPath), true);"
+    },
+    {
+      "url": "https://github.com/mameyugo/JsonQ/blob/373a251fcf10ad233ece2d131fb57bccb216ccd4/src/store/inner.rs",
+      "quote": "if cached.is_valid(mt, ino) {\n                    self.metrics.record_cache_hit();"
+    }
+  ],
+  "checked": "2026-12-09"
+}
