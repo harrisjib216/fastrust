@@ -1,0 +1,103 @@
+{
+  "id": "https://github.com/r1ck404/fast-packages#fast-brotli-wasm",
+  "name": "@r1ck404/fast-brotli-wasm (rewritten Rust brotli hot paths, against brotli-wasm)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "brotli-wasm 3.0.1, the common Brotli package for browsers (the Rust brotli crates compiled to WebAssembly)",
+  "verdict": "confirm",
+  "verdict_reason": "Built from the same Rust brotli crates with the encoder's hot paths rewritten so every decision is unchanged, it produced byte-identical output and compressed 2.4-3.4x faster than brotli-wasm on 1 MB at qualities 1 and 5 and on 8 KB-536 KB at the default quality 11, and decompressed 2.0-2.3x faster. The 13.2x on 70 bytes is mostly fixed setup cost.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with the harness, raw result files and byte-equivalence suites in the repository, and the CPU and Node version stated.",
+  "claimed_speedup": "Ryzen 7 7800X3D, Node 24.16, brotli-wasm vs fast-brotli-wasm: compress quality 11 (default) 70 B 2.31 vs 0.18 ms (13.2x), 8 KB of JSON 11.4 vs 3.3 ms (3.4x), 51 KB 56.9 vs 19.0 ms (3.0x), 536 KB 686.0 vs 236.8 ms (2.9x); quality 5 on 1 MB 30.8 vs 12.7 ms (2.4x); quality 1 on 1 MB 16.0 vs 5.9 ms (2.7x); decompress 51 KB 113.8 vs 56.3 µs (2.0x), 1 MB 2.21 vs 0.96 ms (2.3x); DecompressStream 1 MB 2.27 vs 1.55 ms (1.5x)",
+  "workload": "One-shot and streaming compress/decompress of 70 B to 1 MB inputs at qualities 1, 5 and 11",
+  "metric": "time per call (best of 3 rounds; lower is better)",
+  "hardware": "AMD Ryzen 7 7800X3D",
+  "os": "",
+  "toolchain": "Node 24.16; brotli-wasm 3.0.1; brotli 5.0.0 and brotli-decompressor 4.0.0 crates",
+  "benchmark_date": "2026-09-28",
+  "benchmark_url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+  "repo_url": "https://github.com/R1ck404/fast-packages",
+  "docs_url": "https://www.npmjs.com/package/@r1ck404/fast-brotli-wasm",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (compiled to WebAssembly)",
+  "platforms": "WebAssembly; Node.js 20.19+ and browsers",
+  "install": "npm install brotli-wasm@npm:@r1ck404/fast-brotli-wasm (alias it under the original name)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-01",
+  "one_liner": "The Rust brotli crates with rewritten encoder hot paths and a new decoder, as a byte-identical brotli-wasm drop-in: compression 2.4-3.4x and decompression 2.0-2.3x faster.",
+  "how_it_is_fast": "The vendored encoder keeps every decision of the original (including floating-point costs and tie-breaks) but computes them more cheaply: Zopfli relaxation with per-insert-code length-cost tables, per-position distance-cache tables and dominated start positions skipped. Decompression uses a new decoder, and large one-shot inputs avoid a second allocation and copy.",
+  "use_it_when": [
+    "You compress at Brotli's default quality 11 in a browser or Worker with brotli-wasm",
+    "You need the same bytes as brotli-wasm, for caching or content hashes"
+  ],
+  "skip_it_when": [
+    "You are on Node.js and can use node:zlib's native Brotli, which was not compared",
+    "Your decompression is streamed: DecompressStream gained only 1.5x"
+  ],
+  "caveats": [
+    "The baseline is itself Rust compiled to WebAssembly; the gain is algorithmic work in the encoder, not leaving JavaScript",
+    "The largest ratio (13.2x on 70 bytes) is fixed per-call setup",
+    "First-party numbers on one desktop CPU"
+  ],
+  "tradeoffs": [
+    "Apache-2.0 like brotli-wasm",
+    "Its wasm is about a third smaller than brotli-wasm's, so there is no size penalty"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "Measured on a Ryzen 7 7800X3D with Node 24.16 and Chromium 149. The implementations alternate in fresh processes and each row keeps the best of 3 rounds."
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `compress`, quality 11 (default) | 70 B | 2.31 ms | 0.18 ms | **13.2x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `compress`, quality 11 (default) | 8 KB of JSON | 11.4 ms | 3.3 ms | **3.4x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `compress`, quality 11 (default) | 51 KB | 56.9 ms | 19.0 ms | **3.0x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `compress`, quality 11 (default) | 536 KB | 686.0 ms | 236.8 ms | **2.9x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `compress`, quality 5 | 1 MB | 30.8 ms | 12.7 ms | **2.4x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `compress`, quality 1 | 1 MB | 16.0 ms | 5.9 ms | **2.7x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `decompress` | 51 KB | 113.8 µs | 56.3 µs | **2.0x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `decompress` | 1 MB | 2.21 ms | 0.96 ms | **2.3x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `DecompressStream` | 1 MB | 2.27 ms | 1.55 ms | **1.5x** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/README.md",
+      "quote": "| `brotli-wasm` (JS + wasm) | 1.06 MB / 576.5 / 395.8 KB | **713.7 / 309.4 / 235.8 KB** |"
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/packages/fast-brotli-wasm/README.md",
+      "quote": "**byte-identical compressed\noutput** at every quality, identical decompression results and errors."
+    },
+    {
+      "url": "https://github.com/R1ck404/fast-packages/blob/19c4e1b9652389c3892dded8673cfaf55c868be2/packages/fast-brotli-wasm/README.md",
+      "quote": "* The same Rust crates (brotli 5.0.0, brotli-decompressor 4.0.0), vendored in\n  `rust/vendor` with the encoder's hot paths rewritten so that every decision,\n  including floating-point costs and tie-breaks, is unchanged"
+    }
+  ],
+  "checked": "2026-12-09"
+}
