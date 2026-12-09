@@ -71,6 +71,7 @@
 |---|---|:-:|---|
 | [**contatori (sharded atomic counters, against a single AtomicU64)**](atomics-and-counters/awgn-contatori.md) | Sharded, cache-line-padded counters and stats: about 100x the throughput of one contended AtomicU64 with 8 writer threads. | C | ✅ Holds up |
 | [**fast-counter (sharded concurrent counter)**](atomics-and-counters/jackthomson2-fast-counter.md) | Sharded atomic counter; 59x faster than a single AtomicIsize when 16 threads increment it at once, no faster with one thread. | C | ✅ Holds up |
+| [**trc (Trc, a thread-reference-counted smart pointer)**](atomics-and-counters/ericlbuehler-trc.md) | Biased reference counting instead of Arc: up to 8.92x faster on clone-heavy loops, but threads in its benchmark never run concurrently. | C | 🟡 Holds up in part |
 
 ## [Thread pools](thread-pools/README.md)
 
@@ -99,6 +100,7 @@
 |---|---|:-:|---|
 | [**shared_memory + raw_sync (hand-rolled shared-memory ping-pong)**](ipc-and-middleware/elast0ny-shared-memory-rs.md) | Named shared-memory segments plus spin events in them; a hand-rolled ping-pong on these beat pipes and sockets by 28-65x for small messages in two independent tests, 2.7x at 1 MB. | B | ✅ Holds up |
 | [**ipmpsc (shared-memory inter-process channel)**](ipc-and-middleware/dicej-ipmpsc.md) | A shared-memory, multi-producer single-consumer IPC channel that moved 4K video frames between processes 11.6x faster than ipc-channel in its author's 2020 benchmark. | C | ✅ Holds up |
+| [**shmem-ipc (memfd-sealed shared-memory ring buffer for untrusted IPC on Linux)**](ipc-and-middleware/diwic-shmem-ipc.md) | Linux shared-memory SPSC ring for untrusted processes: 3x faster than a Unix socket pair for 64 KiB messages in its own benchmark. | C | ✅ Holds up |
 | [**Cerulion (robotics runtime and rmw_cerulion)**](ipc-and-middleware/cerulion-inc-cerulion.md) | A Rust robotics runtime with loaned shared-memory messages and a ROS 2 rmw; it measures 4 µs round trips against stock ROS 2's 311 µs at 64 B and 11 ms at 1 MiB, but stays behind raw iceoryx2. | A | 🟡 Holds up in part |
 | [**iceoryx2 (zero-copy shared-memory IPC)**](ipc-and-middleware/eclipse-iceoryx-iceoryx2.md) | Zero-copy shared-memory pub-sub, request-response and events between processes; 10-17x a Unix socket's round-trip speed for small and mid-size messages in an independent test, less for large ones. | B | 🟡 Holds up in part |
 | [**Zenoh (pub/sub/query protocol and router)**](ipc-and-middleware/eclipse-zenoh-zenoh.md) | Pub/sub and query protocol with peer, client and router modes; well ahead of MQTT and Kafka, ahead of DDS on throughput and lossy links, behind DDS on latency over wired Ethernet. | B | 🟡 Holds up in part |
@@ -215,6 +217,14 @@
 |---|---|:-:|---|
 | [**unchecked-refcell (RefCell without release-mode borrow checks)**](interior-mutability/mcmah309-unchecked-refcell.md) | RefCell look-alike that checks borrows in debug builds and skips them in release: 3-4x faster per borrow, at the price of undefined behaviour if a borrow rule is ever broken. | C | ✅ Holds up |
 
+## [Garbage collection and shared ownership](garbage-collection/README.md)
+
+**The default:** Rc<T>/Arc<T> reference counting (or the Rust-GC gc crate).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Alloy (rustc fork with a tracing garbage-collected Gc<T>)**](garbage-collection/softdevteam-alloy.md) | Research rustc fork adding a tracing Gc<T>; about 5% slower than Rc<T> across its paper's suite, 1.3x faster only on an allocation-heavy microbenchmark. | C | 🟡 Holds up in part |
+
 ## [Object pools and concurrent slabs](object-pools/README.md)
 
 **The default:** Mutex<Vec<T>> / Mutex<Slab<T>>, or plain allocation.
@@ -270,9 +280,11 @@
 | [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](language-runtimes/longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
 | [**YJIT (CRuby's JIT compiler, written in Rust)**](language-runtimes/ruby-ruby-yjit.md) | CRuby's Rust-written JIT: about 92% faster than the interpreter on Shopify's benchmarks and 15% faster on its production storefronts, at a memory cost. | B | ✅ Holds up |
 | [**Bun 1.4 (the Rust port of Bun)**](language-runtimes/oven-sh-bun.md) | Bun's JavaScript runtime and toolkit, ported from Zig to Rust in v1.4; 2-5% faster on HTTP and build benchmarks than the last Zig release, and no longer leaks memory across repeated builds. | C | ✅ Holds up |
+| [**iets (Nix client and evaluator re-implemented in Rust)**](language-runtimes/numtide-iets.md) | Rust re-implementation of the Nix client: evaluates NixOS configs 2x to 2.7x faster than Nix on one core, up to 6.3x on four. | C | ✅ Holds up |
 | [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
 | [**Raven (Uxn virtual machine, against the uxnemu reference)**](language-runtimes/mkeeter-raven.md) | Uxn VM in safe Rust that beats the C reference emulator by 12-23%, with assembly backends 1.6-1.8x faster on AArch64. | C | ✅ Holds up |
 | [**pyre (Python in Rust with a PyPy-style tracing JIT)**](language-runtimes/youknowone-pyre.md) | An experimental Python 3.15t in Rust with a PyPy-style meta-tracing JIT; 1.24x to 28.5x faster than CPython on ten synthetic loops, but most of Python is not implemented yet. | C | 🟡 Holds up in part |
+| [**HVM1 (Higher-order Virtual Machine, interaction-net runtime)**](language-runtimes/higherorderco-hvm1.md) | Interaction-net runtime for functional programs: beats GHC only with 8 threads or on λ-encoded code; usually 3x slower on one core. | D | 🟡 Holds up in part |
 | [**pipa (ES2023 JavaScript runtime)**](language-runtimes/restsend-pipa.md) | A from-scratch Rust JavaScript VM whose README claims to outperform QuickJS while its own V8-suite table shows it 2.4% slower overall. | C | ❌ Doesn't hold up |
 | [**rphp (PHP runtime in Rust)**](language-runtimes/jolicode-rphp.md) | An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode. | C | ❌ Doesn't hold up |
 | [**RunMat (MATLAB-language runtime with a JIT, against GNU Octave)**](language-runtimes/runmat-org-runmat.md) | MATLAB-syntax runtime in Rust; its launch '150-180x faster than Octave' timed whole processes, so every Octave figure is mostly Octave's ~0.9 s startup. | C | ❌ Doesn't hold up |

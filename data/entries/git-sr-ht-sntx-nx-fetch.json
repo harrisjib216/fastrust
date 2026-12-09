@@ -1,0 +1,84 @@
+{
+  "id": "https://git.sr.ht/~sntx/nx-fetch",
+  "name": "nx-fetch / nxfetch (system info fetcher, against neofetch and fastfetch)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "neofetch (the Bash script most people mean by a fetcher) and fastfetch (the C replacement), plus pfetch, inxi and other fetchers",
+  "verdict": "downgrade",
+  "verdict_reason": "One hyperfine run shows nx-fetch at 3.8 ms against 47.1 ms for fastfetch (12.54x) and 545.1 ms for neofetch (145.28x), but it is roughly tied with the other minimal fetchers (1.03x over profetch, 1.24x over bunnyfetch). The tools do different amounts of work: nx-fetch's module list has no package count, GPU or display detection, while neofetch shells out for package counts and fastfetch probes many more modules by default, so this measures feature set and process start rather than equivalent work. Machine and tool versions are not given, and the repository's last commit is from October 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark is a Nix flake target and the hyperfine output is complete, but the machine, OS and fetcher versions are not stated.",
+  "claimed_speedup": "nx-fetch 3.8 ms vs fastfetch 47.1 ms (12.54 ± 1.96 times faster), neofetch 545.1 ms (145.28 ± 21.58), profetch 3.9 ms (1.03 ± 0.20)",
+  "workload": "Printing the default system-information summary once per run",
+  "metric": "wall time per invocation (hyperfine mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+  "repo_url": "https://git.sr.ht/~sntx/nx-fetch",
+  "docs_url": "https://docs.rs/crate/nxfetch",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (Nix flake provided)",
+  "install": "cargo install nxfetch",
+  "maintenance_status": "stale (last commit 2024-10-19)",
+  "stars": null,
+  "last_commit": "2024-10-19",
+  "one_liner": "Minimal Rust fetcher: 3.8 ms vs fastfetch 47 ms and neofetch 545 ms, but it prints far less and ties other minimal fetchers.",
+  "how_it_is_fast": "Reads a small fixed set of values (kernel, memory, uptime, shell, CPU, disks) straight from /proc and syscalls with no subprocesses or package-manager queries.",
+  "use_it_when": [
+    "A shell-startup fetcher where a few milliseconds matter and a short module list is enough"
+  ],
+  "skip_it_when": [
+    "You want package counts, GPU or display details that fastfetch and neofetch show"
+  ],
+  "caveats": [
+    "Different module sets across tools",
+    "Startup-dominated single-digit-millisecond timings",
+    "No machine or versions stated"
+  ],
+  "tradeoffs": [
+    "Small fixed module list"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "nxfetch 0.2.0 has been tested with [hyperfine](https://lib.rs/crates/hyperfine)."
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "Benchmark 1: nxfetch\n  Time (mean ± σ):       3.8 ms ±   0.4 ms"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "Benchmark 4: fastfetch\n  Time (mean ± σ):      47.1 ms ±   4.9 ms"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "Benchmark 6: neofetch\n  Time (mean ± σ):     545.1 ms ±  50.4 ms"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "Benchmark 8: profetch\n  Time (mean ± σ):       3.9 ms ±   0.6 ms"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "1.03 ± 0.20 times faster than profetch\n    1.24 ± 0.19 times faster than bunnyfetch"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "12.54 ± 1.96 times faster than fastfetch"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "145.28 ± 21.58 times faster than neofetch"
+    },
+    {
+      "url": "https://docs.rs/crate/nxfetch/0.3.0/source/README.md",
+      "quote": "A list of module names nxfetch should display [possible values: colours, colours-bright, colours-dual, cpu, disk, disks, desktop, empty, host, kernel, memory, os, shell, term, terminal, title, uptime, user]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

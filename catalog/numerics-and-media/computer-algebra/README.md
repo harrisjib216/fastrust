@@ -7,5 +7,6 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**algpath (certified homotopy path tracking)**](gitlab-inria-fr-numag-algpath.md) | Rust certified homotopy path tracker; minutes-to-hours faster than Macaulay2's certified tracker and within a few times the step count of uncertified HomotopyContinuation.jl. | C | ✅ Holds up |
+| [**latred (parallel LLL lattice basis reduction)**](etairi-latred.md) | Multithreaded LLL reduction in Rust: seconds where fplll takes hours, and 3x to 40x faster than BLASter. | C | ✅ Holds up |
 | [**Symbolica (computer algebra system)**](symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | C | ✅ Holds up |
 | [**rssn-advanced (JIT evaluation)**](apich-organization-rssn-advanced.md) | Symbolic expression engine with a Cranelift JIT; evaluates expressions 1.5-43x faster than NumPy by fusing them into one loop, unmeasured against numexpr or Numba. | C | 🟡 Holds up in part |

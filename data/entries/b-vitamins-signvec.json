@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/b-vitamins/signvec",
+  "name": "signvec (Vec with sign-indexed lookups)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "A plain Vec<T>, filtering by sign with iterators on each query",
+  "verdict": "downgrade",
+  "verdict_reason": "The 679x and 1106x compare SignVec's maintained index sets (O(1) count and random pick) with a Vec that is re-scanned on every call; the Vec 'random' baseline even collects all matching values into a new Vec before picking one. The speedups are real for read-heavy sign queries, but they are bought on every write (set costs 1.39 ns, with no Vec figure given), and for 'values', which still walks the elements, the gain is 1.95x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmarks with the CPU and OS stated and the bench code public; no rustc version or flags.",
+  "claimed_speedup": "1,000-element vector: count 225.74 ps vs Vec 153.38 ns (~679x faster); indices 86.42 ns vs 1.11 µs (~12.8x); values 579.37 ns vs 1.13 µs (~1.95x); random 857.86 ps vs 950.84 ns (~1106x); SignVec set 1.3922 ns (no Vec figure)",
+  "workload": "Counting, listing and randomly sampling the positive or negative elements of a 1,000-element i32 vector",
+  "metric": "time per operation (Criterion)",
+  "hardware": "AMD Ryzen 5 5600G, 58.8 GiB RAM",
+  "os": "Guix System (64-bit)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/b-vitamins/signvec/blob/9e083412d77c13f42076c30f0c51461d6abee3c8/README.md",
+  "repo_url": "https://github.com/b-vitamins/signvec",
+  "docs_url": "https://docs.rs/signvec",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add signvec",
+  "maintenance_status": "active (last commit 2025-06-11)",
+  "stars": null,
+  "last_commit": "2025-06-11",
+  "one_liner": "Vec that tracks positive and negative indices: O(1) sign counts and samples, 679-1106x over re-scanning a Vec.",
+  "how_it_is_fast": "Keeps two fastset index sets (positive and negative positions) updated on every write, so counts, index lists and uniform random picks by sign need no scan.",
+  "use_it_when": [
+    "Monte Carlo or simulation loops that repeatedly sample or count elements by sign"
+  ],
+  "skip_it_when": [
+    "Write-heavy vectors or rare sign queries: every write updates the index sets",
+    "Memory-constrained code: two extra index sets per vector"
+  ],
+  "caveats": [
+    "Vec baselines rebuild a filtered Vec per call",
+    "No benchmark of write cost against Vec"
+  ],
+  "tradeoffs": [
+    "Extra memory and work on every mutation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/b-vitamins/signvec/blob/9e083412d77c13f42076c30f0c51461d6abee3c8/README.md",
+      "quote": "| `count`[^1] | 225.74 ps | 153.38 ns | ~679x faster |\n| `indices`[^2] | 86.42 ns | 1.11 µs | ~12.8x faster |\n| `values`[^3] | 579.37 ns | 1.13 µs | ~1.95x faster |\n| `random`[^4] | 857.86 ps | 950.84 ns | ~1106x faster |"
+    },
+    {
+      "url": "https://github.com/b-vitamins/signvec/blob/9e083412d77c13f42076c30f0c51461d6abee3c8/README.md",
+      "quote": "| `set` | 1.3922 ns | - | - |"
+    },
+    {
+      "url": "https://github.com/b-vitamins/signvec/blob/9e083412d77c13f42076c30f0c51461d6abee3c8/README.md",
+      "quote": "- Processor: AMD Ryzen™ 5 5600G with Radeon™ Graphics x 12\n- Memory: 58.8 GiB\n- Operating System: Guix System"
+    },
+    {
+      "url": "https://github.com/b-vitamins/signvec/blob/9e083412d77c13f42076c30f0c51461d6abee3c8/bench/signvec.rs",
+      "quote": "// For Vec, we simulate a similar 'random' operation\n                    let filtered_values: Vec<i32> = vec\n                        .iter()\n                        .cloned()\n                        .filter(|&x| (op == Sign::Plus && x > 0) || (op == Sign::Minus && x < 0))\n                        .collect();"
+    },
+    {
+      "url": "https://github.com/b-vitamins/signvec/blob/9e083412d77c13f42076c30f0c51461d6abee3c8/bench/signvec.rs",
+      "quote": "let data: Vec<i32> = (0..1000)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

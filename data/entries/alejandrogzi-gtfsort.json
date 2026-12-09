@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/alejandrogzi/gtfsort",
+  "name": "gtfsort (chr/pos/feature GTF/GFF sorter)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "gff3sort (Perl) and AGAT agat_convert_sp_gxf2gxf.pl (Perl), the sorters that order features within genes; GNU sort for plain coordinate sorting",
+  "verdict": "downgrade",
+  "verdict_reason": "The preprint says gtfsort outperforms existing software, but in the README's own comparison GNU sort was as fast ('the shortest computation time along with the GNU software'); gtfsort's advantage there is a correct chromosome/position/feature order, not speed. Against the feature-aware Perl sorters the gain is real: 1.71 s vs 16.3970 s for gff3sort (9.6x) and about 900 s for AGAT on the GRCh38 Ensembl 110 GTF, though AGAT also validates and repairs lines, and the README says gff3sort's feature ordering failed. The figures date from the 2023 preprint and an early release.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the CPU, RAM and averaging over ten runs are stated, but not the gtfsort version, toolchain or exact commands, and the per-species comparison is a chart.",
+  "claimed_speedup": "GRCh38 Ensembl 110 GTF: 1.71 seconds vs gff3sort 16.3970 seconds (9.6x, derived from page data) and AGAT approximately 900 seconds; about as fast as GNU sort; a 1.9 GB GTF sorted in 3 seconds",
+  "workload": "Sorting Ensembl release 110 GTF files (GRCh38 human, plus eight other reference species and 306 Ensembl animal GTFs) by chromosome, position and feature.",
+  "metric": "wall time (mean of ten runs) and memory",
+  "hardware": "AMD Ryzen 7 5700X, 128 GB RAM",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023",
+  "benchmark_url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+  "repo_url": "https://github.com/alejandrogzi/gtfsort",
+  "docs_url": "https://doi.org/10.1101/2023.10.21.563454",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (cargo, Bioconda); Python bindings",
+  "install": "cargo install gtfsort (or conda install gtfsort -c bioconda)",
+  "maintenance_status": "active (last commit 2026-08-08)",
+  "stars": null,
+  "last_commit": "2026-08-08",
+  "one_liner": "Rust GTF/GFF sorter with gene -> transcript -> feature order: 9.6x faster than gff3sort and far faster than AGAT, but no faster than GNU sort.",
+  "how_it_is_fast": "Reads the file once into per-chromosome indexes keyed by a lexicographic gene/transcript/feature order and writes them out, instead of the Perl tools' topological sorts over parsed feature graphs.",
+  "use_it_when": [
+    "You need GTF features in gene/transcript/exon order for downstream tools or readability",
+    "Replacing gff3sort or AGAT sorting steps in pipelines"
+  ],
+  "skip_it_when": [
+    "Plain coordinate order is enough: GNU sort is about as fast",
+    "You need AGAT's validation and repair of malformed lines"
+  ],
+  "caveats": [
+    "2023 figures from an early release",
+    "Comparison partly in a chart",
+    "AGAT does more work than sorting"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR747591%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "This paper presents gtfsort, a tool written in Rust, which efficiently sorts GTF files, outperforming existing software."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+      "quote": "Among the software tested, gtfsort emerged as the fastest, with a processing time of **1.71 seconds**, followed by gff3sort at 16.3970 seconds, and AGAT, which required approximately 900 seconds to complete the sorting operation."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+      "quote": "the GRCh38 *Homo sapiens* GTF file from the latest Ensembl release (110 release)"
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+      "quote": "In this comparative analysis, gtfsort demonstrated remarkable efficiency, producing the shortest computation time along with the GNU software (in both single and multi-core modes)."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+      "quote": "This tool is able to sort a 1.9 GB GTF file (*Cyprinus carpio carpio*) in 3 seconds with high accuracy using less than 1 GB of RAM"
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+      "quote": "The notorious difference with the extensive computation time of AGAT is due to the fact that `agat_convert_sp_gxf2gxf.pl` does not only sort a GTF file but inspects some controversial lines and fixes/adds corrected/missing lines."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gtfsort/blob/32a3b4b2c4c4983efb9e4e86cb198179be645c53/README.md",
+      "quote": "All benchmark assessments were conducted on an AMD Ryzen 7 5700X with 128 GB of RAM."
+    }
+  ],
+  "checked": "2026-12-09"
+}

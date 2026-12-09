@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/minhyeok01/fclqc",
+  "name": "FCLQC (concurrent lossless FASTQ quality-score compressor)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "LCQS (C++, the paper's baseline quality-score compressor); 7-zip and pigz as general-purpose compressors",
+  "verdict": "downgrade",
+  "verdict_reason": "At 16 threads for FCLQC and LCQS's own automatic thread count (6 or 16), FCLQC compressed quality scores 31x to 46x faster than LCQS, 47x faster than 7-zip and 3x faster than pigz on a 64-core Threadripper. The speed costs compression: up to 13.58% worse ratio than LCQS (8.26% on average). The decompression times leave out merging the sub-files, and the authors note it took 10 s for one 20 GB file. The abstract's '3x faster' general-purpose figure is the pigz number, not 7-zip's. A 2021 research prototype last touched in January 2022, configured through a JSON parameter file.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the machine, OS, thread counts and tool settings are stated, but not the Rust toolchain, and the code is an unmaintained prototype.",
+  "claimed_speedup": "Compression at 16 threads: 31x to 46x faster than LCQS, 47x faster than 7-zip and 3x faster than pigz; compression ratio up to 13.58% worse than LCQS",
+  "workload": "Compressing and decompressing the quality-score streams of the LCQS paper's FASTQ datasets (SRR554369, SRR870667, synthetic reads and others).",
+  "metric": "compression speed (MB/s of quality scores)",
+  "hardware": "AMD Ryzen Threadripper 3990X (64 cores/128 threads), 128 GB RAM",
+  "os": "Ubuntu 20.04.2 LTS",
+  "toolchain": "",
+  "benchmark_date": "2021",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8686598/fullTextXML",
+  "repo_url": "https://github.com/Minhyeok01/FCLQC",
+  "docs_url": "https://doi.org/10.1186/s12859-021-04516-7",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (build from source)",
+  "install": "cargo build --release (from a clone)",
+  "maintenance_status": "abandoned (last commit 2022-01-24)",
+  "stars": null,
+  "last_commit": "2022-01-24",
+  "one_liner": "2021 Rust research compressor for FASTQ quality scores: 31-46x faster than LCQS at 16 threads, at up to 13.58% worse compression.",
+  "how_it_is_fast": "Splits the quality lines into sub-files, merges per-thread statistics into one model, then arithmetic-codes the sub-files concurrently, which also gives random access by sub-file.",
+  "use_it_when": [
+    "Studying parallel arithmetic coding of quality scores"
+  ],
+  "skip_it_when": [
+    "Production FASTQ compression: it is an unmaintained prototype",
+    "Compression ratio matters more than speed"
+  ],
+  "caveats": [
+    "Decompression timing excludes merging sub-files",
+    "Unmaintained since 2022"
+  ],
+  "tradeoffs": [
+    "Up to 13.58% worse compression ratio than LCQS"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:34930110%20AND%20SRC:MED&format=json&resultType=core",
+      "quote": "Compared to LCQS (baseline quality score compression algorithm), FCLQC shows at least 31x compression speed improvement in all settings, where a performance degradation in compression ratio is up to 13.58% (8.26% on average)."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8686598/fullTextXML",
+      "quote": "Compared to LCQS, the performance gain is 31x to 46x. It provides more than 23x performance improvement over AQUa, 47x performance improvement over 7-zip, and 3x over pigz when using 16 threads."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8686598/fullTextXML",
+      "quote": "For a fair comparison, we limit the number of threads by 16 while testing FCLQC."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8686598/fullTextXML",
+      "quote": "To focus on the role of the number of threads, we ignore the post-processing (merging sub-files) while measuring decompression time."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8686598/fullTextXML",
+      "quote": "AMD Ryzen Threadripper 3990X 64-Core Processor 128-thread and 128 GB of memory."
+    }
+  ],
+  "checked": "2026-12-09"
+}

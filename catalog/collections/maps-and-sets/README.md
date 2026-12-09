@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**hashify (compile-time perfect-hash maps and sets)**](stalwartlabs-hashify.md) | Proc macros that turn string-keyed tables into compile-time perfect-hash lookups, 4.1x to 12.6x faster than phf in its author's benchmark on an M5 Max. | A | ✅ Holds up |
+| [**fastset (set for dense bounded integers)**](b-vitamins-fastset.md) | Paged sparse-set for dense usize keys: 12-15x faster than std HashSet, 2.6-4x than hashbrown on writes, equal on lookups. | C | ✅ Holds up |
 | [**fixed-map (enum-keyed Map and Set)**](udoprog-fixed-map.md) | Map and Set keyed by a #[derive(Key)] enum, stored as one slot per variant; lookups ran as fast as an array and 14x faster than hashbrown. | C | ✅ Holds up |
 | [**MultiTable (multi-level hash table for very high load factors)**](maksympetkus-multitable.md) | Multi-level bucketed hash table; at equal memory 1.9-2.1x hashbrown's throughput on average (3x on misses, 1.3-1.6x on hits and inserts) on an Apple M2 Pro in its 2026 paper. | C | ✅ Holds up |
 | [**prefix-trie (IP prefix map and set)**](tiborschneider-prefix-trie.md) | TreeBitMap-style IP prefix map with set operations; 1.14x to 1.36x faster longest-prefix match than ip_network_table's TreeBitMap, slower than HashMap on IPv6 updates. | C | ✅ Holds up |

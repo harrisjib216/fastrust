@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/erichutchins/geoipsed",
+  "name": "geoipsed / justips (IP address extraction and geolocation decoration)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "ripgrep (rg -ao with an IPv4/IPv6 regex) and a Python re.sub() IP decorator",
+  "verdict": "downgrade",
+  "verdict_reason": "The only table times justips, the parallel mmap extractor, at 857ms against single-file ripgrep at 6.17s (7.2x) and Python at 431s on a 1.7GB log; geoipsed itself, the geolocation tool the crate is named for, has no measured row. The same README also says justips is '~45% faster than ripgrep', and the Python factor is given as '~100x' in the README and '~60x' in the docs. Faster than ripgrep and Python is plausible, but the size of the win is not pinned down and no machine is named.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README table with no hardware, OS, toolchain or harness for the tool comparison, and inconsistent headline factors across pages.",
+  "claimed_speedup": "1.7GB Suricata log (30.7M IPs): justips 857ms (~2 GiB/s) vs ripgrep 6.17s (README: 7.2x) vs Python re 431s; elsewhere: '~45% faster than ripgrep', '~100x faster than Python implementations' (docs: '~60x')",
+  "workload": "Extracting (and validating) every IPv4/IPv6 address from a 1.7GB, 15.4M-line Suricata log",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/README.md",
+  "repo_url": "https://github.com/erichutchins/geoipsed",
+  "docs_url": "https://docs.rs/geoipsed",
+  "license": "Unlicense OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with MaxMind/IP2Location/IPinfo MMDB files",
+  "install": "cargo install geoipsed (cargo install justips)",
+  "maintenance_status": "active (last commit 2026-03-08)",
+  "stars": null,
+  "last_commit": "2026-03-08",
+  "one_liner": "IP extractor/geolocation decorator for logs: justips 7.2x faster than single-file ripgrep, but its factors conflict and lack a machine.",
+  "how_it_is_fast": "A compile-time DFA from regex-automata that matches and validates IP addresses in one pass, and in justips memory-mapped files split across Rayon threads.",
+  "use_it_when": [
+    "Pulling or geolocating IP addresses from large logs on the command line"
+  ],
+  "skip_it_when": [
+    "You need general pattern search: ripgrep is the general tool",
+    "You need a reproducible throughput figure"
+  ],
+  "caveats": [
+    "No hardware or ripgrep version stated",
+    "justips is parallel within a file while ripgrep searches a single file on one thread",
+    "README (~45%, ~100x) and docs (~60x, 7x) give different factors",
+    "geoipsed itself is not in the timing table"
+  ],
+  "tradeoffs": [
+    "IP addresses only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/README.md",
+      "quote": "Benchmarked against a **1.7GB Suricata log** (15.4M lines, 30.7M IP matches):"
+    },
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/README.md",
+      "quote": "| **`justips`** | **Parallel mmap + DFA** | **857ms** | **~2 GiB/s** | **7.2x** |\n| `ripgrep` | `rg -ao` (v4/v6 regex) | 6.17s | ~275 MiB/s | Baseline |\n| Python (`re`) | `IPRE.sub()` (baseline) | 431s | ~4 MiB/s | 0.01x |"
+    },
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/README.md",
+      "quote": "`justips` is a specialized, zero-dependency version of the extraction engine that is ~45% faster than `ripgrep` for finding IPs."
+    },
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/README.md",
+      "quote": "- ~100x faster than Python implementations"
+    },
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/docs/src/index.md",
+      "quote": "- ~60x faster than Python implementations (benchmarked with hyperfine)"
+    },
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/docs/src/subcrates.md",
+      "quote": "Benchmarked at **857ms** on 1.7GB Suricata logs (7x faster than ripgrep)."
+    },
+    {
+      "url": "https://github.com/erichutchins/geoipsed/blob/33736cb655a5d8c041e030ce6cd3da8eccee21cb/docs/src/subcrates.md",
+      "quote": "Uses parallel mmap + rayon for maximum throughput on files"
+    }
+  ],
+  "checked": "2026-12-09"
+}

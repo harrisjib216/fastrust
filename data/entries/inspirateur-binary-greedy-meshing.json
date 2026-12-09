@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/Inspirateur/binary-greedy-meshing",
+  "name": "binary-greedy-meshing (voxel chunk meshing, against block-mesh-rs)",
+  "domain": "numerics-and-media",
+  "category": "computational-geometry",
+  "baseline": "block-mesh-rs's greedy_quads, the usual Rust voxel greedy mesher",
+  "verdict": "downgrade",
+  "verdict_reason": "The '~30x faster than block-mesh-rs' line rests on one sentence (block-mesh took '~3ms' per chunk 'on my machine') with no harness for block-mesh-rs in the repository, set against the ~100 µs of fast_mesh. fast_mesh needs an opacity mask maintained by the caller, and the Criterion bench builds that mask outside the timed loop; the drop-in mesh method that takes only the voxel array is ~700 µs, so about 4x against the same 3 ms (derived from page data). The author also notes results are 'heavily dependant on the geometry', and the benchmarked shape is a sphere in a 62^3 chunk.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; its own methods have Criterion benches on a named CPU, but the block-mesh-rs figure is a single approximate number with no published harness.",
+  "claimed_speedup": "fast_mesh ~100 µs, mesh ~700 µs per 62^3 chunk vs block-mesh-rs ~3ms (README: ~30x faster)",
+  "workload": "Greedy-meshing a 62^3 voxel chunk (64^3 with padding) holding a sphere",
+  "metric": "time per chunk (Criterion for this crate; one-off figure for block-mesh-rs)",
+  "hardware": "AMD Ryzen 5 5500 3.60 GHz",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/README.md",
+  "repo_url": "https://github.com/Inspirateur/binary-greedy-meshing",
+  "docs_url": "https://docs.rs/binary-greedy-meshing",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add binary-greedy-meshing",
+  "maintenance_status": "active (last commit 2026-11-14)",
+  "stars": null,
+  "last_commit": "2026-11-14",
+  "one_liner": "Bitmask greedy mesher for 62^3 voxel chunks: ~100 µs with caller-kept masks, ~700 µs without; the 30x vs block-mesh-rs is anecdotal.",
+  "how_it_is_fast": "Packs each column of the chunk into a u64 bitmask so face culling and quad merging are shifts and ANDs over whole rows (a port of the C++ Binary Greedy Meshing v2), and reuses its buffers between calls.",
+  "use_it_when": [
+    "Meshing many 62^3 voxel chunks per frame where you can keep opacity masks up to date"
+  ],
+  "skip_it_when": [
+    "Chunk sizes other than the 62^3 (64^3 padded) layout",
+    "You only have the voxel array: the plain mesh method is ~7x slower than fast_mesh"
+  ],
+  "caveats": [
+    "No block-mesh-rs benchmark in the repo",
+    "Mask computation excluded from fast_mesh timings",
+    "Single sphere geometry benchmarked"
+  ],
+  "tradeoffs": [
+    "Fixed chunk size and a packed u64 quad format"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/README.md",
+      "quote": "running `cargo bench` on AMD Ryzen 5 5500 3.60 GHz:\n- \"fast_mesh\" with opaque voxels only: ~**100 µs**\n- \"mesh\" with opaque voxels only: ~**700 µs**"
+    },
+    {
+      "url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/README.md",
+      "quote": "The meshing is also ~30x faster than [block-mesh-rs](https://github.com/bonsairobo/block-mesh-rs) which took **~3ms** to greedy mesh a chunk on my machine."
+    },
+    {
+      "url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/README.md",
+      "quote": "> NB: the numbers are heavily dependant on the geometry, the more \"full\" and flat the geometry the faster it is."
+    },
+    {
+      "url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/README.md",
+      "quote": "// The \"fast_mesh\" method is ~4x faster\n    // but requires maintaining an opacity and transparency mask for the chunk"
+    },
+    {
+      "url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/benches/mesh.rs",
+      "quote": "let opaque_mask = bgm::compute_opaque_mask::<CS>(&voxels, &BTreeSet::new());"
+    },
+    {
+      "url": "https://github.com/Inspirateur/binary-greedy-meshing/blob/c5e5fee2bac9d61d24e9ed6516903125ae428fbb/benches/mesh.rs",
+      "quote": "const CS: usize = 62;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

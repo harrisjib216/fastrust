@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/combine-lab/oarfish",
+  "name": "oarfish (long-read transcript quantification)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "NanoCount, Bambu, IsoQuant and other alignment-based long-read quantifiers (ESPRESSO with assembly; lr-kallisto as the pseudoalignment comparator)",
+  "verdict": "downgrade",
+  "verdict_reason": "oarfish's paper is about accuracy; on speed it says oarfish was the fastest of the alignment-based tools, but the comparators' times are only in Figure 3. The text gives 6–22 minutes for oarfish against 14–30 hours for ESPRESSO, which also assembles transcripts and which the authors say makes little sense to compare directly, and 4–11 minutes for lr-kallisto, which was faster. No text figure supports a ratio against NanoCount or Bambu.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the comparator runtimes are chart-only and no machine or thread count is given in the main text.",
+  "claimed_speedup": "oarfish 6–22 minutes per simulated dataset; 'the fastest execution speed and lowest memory usage amongst the alignment-based tools' (chart only); ESPRESSO 14–30 hours (includes assembly); lr-kallisto 4–11 minutes, faster than oarfish",
+  "workload": "Quantifying simulated ONT direct-RNA/cDNA and PacBio long-read RNA-seq (H9, UHRR, NA12878-seeded) against a transcriptome.",
+  "metric": "elapsed time and peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261437/fullTextXML",
+  "repo_url": "https://github.com/COMBINE-lab/oarfish",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btaf240",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (cargo, Bioconda)",
+  "install": "cargo install oarfish (or conda install -c bioconda oarfish)",
+  "maintenance_status": "active (last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Rust long-read transcript quantifier with a coverage-aware model; its paper reports it as the fastest alignment-based tool, but only in a chart, and lr-kallisto was faster.",
+  "how_it_is_fast": "EM over equivalence classes with in-process minimap2-rs alignment, skipping the intermediate BAM and its largely serial parsing.",
+  "use_it_when": [
+    "Long-read transcript quantification where accuracy on primary isoforms matters",
+    "You want alignment and quantification in one process without a BAM"
+  ],
+  "skip_it_when": [
+    "Raw speed is the priority: lr-kallisto was faster in the same benchmark"
+  ],
+  "caveats": [
+    "Comparator runtimes are chart-only",
+    "Speed is a secondary claim of an accuracy paper"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261437/fullTextXML",
+      "quote": "demonstrates the fastest execution speed and lowest memory usage amongst the alignment-based tools, not far from that of the only pseudoalignment-based tool tested."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261437/fullTextXML",
+      "quote": "exhibited the highest resource demands, with runtimes approaching 14–30 hours and memory consumption nearing 140–160 GB."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261437/fullTextXML",
+      "quote": "which relies on pseudoalignment rather than full nucleotide-level alignment, required the least time and memory to complete quantification, as expected (generally 4–11 minutes and"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261437/fullTextXML",
+      "quote": "also demonstrated very fast quantification and low memory requirements, completing the analyses in just 6–22 minutes while using only"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12261437/fullTextXML",
+      "quote": "The remaining methods were slower (some substantially) and required more (some substantially) memory than"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/xoolive/jet1090#rs1090",
+  "name": "rs1090 (Mode S / ADS-B decoder, with Python bindings)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "pyModeS, the standard Python Mode S/ADS-B decoding library, in pure-Python and Cython-compiled modes",
+  "verdict": "confirm",
+  "verdict_reason": "Decoding a full gate-to-gate flight, rs1090 called from Python on one core takes 24.07 µs per message against 53.76 µs for Cython-compiled pyModeS and 92.79 µs for pure Python (2.2x and 3.9x, derived from page data). The larger factors use all cores: 8.47 µs from Python and 4.38 µs from Rust by default. The README includes the single-core row explicitly for a fair comparison.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Python benchmark script and cargo bench are public and the CPU is named, but there is no toolchain or date and the numbers sit in an SVG chart.",
+  "claimed_speedup": "Per message: rs1090 from Python, single core 24.0675 µs vs pyModeS compiled 53.7603 µs and pure Python 92.7902 µs; rs1090 from Python, all cores 8.46711 µs; Rust, all cores 4.37854 µs",
+  "workload": "Decoding every Mode S/ADS-B message of a recorded gate-to-gate European flight",
+  "metric": "decoding time per message",
+  "hardware": "Intel Core i7-10850H @ 2.70GHz (laptop)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/crates/rs1090/readme.md",
+  "repo_url": "https://github.com/xoolive/jet1090",
+  "docs_url": "https://docs.rs/rs1090",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; Python and WebAssembly bindings",
+  "install": "cargo add rs1090 (pip install rs1090)",
+  "maintenance_status": "active (last commit 2026-12-02)",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Mode S/ADS-B decoder: 2.2x Cython pyModeS on one core from Python, 21x pure-Python pyModeS with all cores in Rust.",
+  "how_it_is_fast": "Declarative bit-level decoding with deku compiled to native code, and batches of messages decoded in parallel across cores by default, including through the Python bindings.",
+  "use_it_when": [
+    "Decoding large ADS-B/Mode S archives from Python or Rust"
+  ],
+  "skip_it_when": [
+    "You depend on pyModeS-specific functions not ported to rs1090"
+  ],
+  "caveats": [
+    "Headline gains use all laptop cores; single-core gain over compiled pyModeS is 2.2x",
+    "Numbers only in an SVG chart",
+    "No date or toolchain"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/crates/rs1090/readme.md",
+      "quote": "- `rs1090` with Python bindings on a single core (for a fair comparison);"
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/crates/rs1090/readme.md",
+      "quote": "Both scripts are run on an Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz."
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/crates/rs1090/readme.md",
+      "quote": "Benchmarking performed on the decoding of a gate-to-gate [European flight](./data/long_flight.csv):"
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/python/examples/benchmark.svg",
+      "quote": "Decoding time (in μs per message): 4.37854µ; type: rs1090 (Rust, default)"
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/python/examples/benchmark.svg",
+      "quote": "Decoding time (in μs per message): 8.46711µ; type: rs1090 (Python, default)"
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/python/examples/benchmark.svg",
+      "quote": "Decoding time (in μs per message): 24.0675µ; type: rs1090 (Python, single core)"
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/python/examples/benchmark.svg",
+      "quote": "Decoding time (in μs per message): 53.7603µ; type: pyModeS (compiled)"
+    },
+    {
+      "url": "https://github.com/xoolive/jet1090/blob/cf64520ec5f4519d8bafae98650b11b23773cf79/python/examples/benchmark.svg",
+      "quote": "Decoding time (in μs per message): 92.7902µ; type: pyModeS (Python)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

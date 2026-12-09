@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/b-vitamins/fastset",
+  "name": "fastset (set for dense bounded integers)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::HashSet<usize> (SipHash) and hashbrown::HashSet",
+  "verdict": "confirm",
+  "verdict_reason": "For usize keys in a small dense range (values up to 10,000 in the bench), fastset beats std HashSet by 12-15x on insert, remove and contains, mostly by avoiding SipHash; against hashbrown it is 4x on insert, 2.6x on remove and about even on contains (932.81 ps vs 985.38 ps). The README is upfront that memory grows with the largest element: about 8x a HashSet's heap for sparse keys.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmarks with the CPU and OS stated and the bench code public; no rustc version or flags.",
+  "claimed_speedup": "insert 1.1632 ns vs hashbrown 4.7105 ns vs std 14.136 ns; remove 1.1647 ns vs 3.0459 ns vs 10.625 ns; contains 932.81 ps vs 985.38 ps vs 13.827 ns; random sampling 651.26 ps (no HashSet equivalent)",
+  "workload": "Insert, remove and contains of random usize values drawn from 0..=10000, sets pre-sized to 100,000",
+  "metric": "time per operation (Criterion)",
+  "hardware": "AMD Ryzen 5 5600G, 58.8 GiB RAM",
+  "os": "Guix System (64-bit)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/b-vitamins/fastset/blob/04676e97801708bd7e1ea48a3bf0f31246188643/README.md",
+  "repo_url": "https://github.com/b-vitamins/fastset",
+  "docs_url": "https://docs.rs/fastset",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add fastset",
+  "maintenance_status": "active (last commit 2025-06-29)",
+  "stars": null,
+  "last_commit": "2025-06-29",
+  "one_liner": "Paged sparse-set for dense usize keys: 12-15x faster than std HashSet, 2.6-4x than hashbrown on writes, equal on lookups.",
+  "how_it_is_fast": "A sparse-set layout: a Vec<bool> membership indicator, a dense element array and a paged index from value to slot, so membership is an array lookup with no hashing and removal is a swap-remove; the dense array also gives O(1) uniform random sampling.",
+  "use_it_when": [
+    "Index sets over a known, dense usize range (entity ids, graph vertices, lattice sites)",
+    "You need O(1) random sampling from the set"
+  ],
+  "skip_it_when": [
+    "Sparse keys over a wide range: heap use reaches ~8x a HashSet",
+    "Non-integer keys"
+  ],
+  "caveats": [
+    "Only usize keys; memory grows with the largest value",
+    "The win over std is mainly the hasher; hashbrown is about equal on contains"
+  ],
+  "tradeoffs": [
+    "Memory proportional to the key range, up to a 1-billion maximum"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/b-vitamins/fastset/blob/04676e97801708bd7e1ea48a3bf0f31246188643/README.md",
+      "quote": "| insert | 1.1632 ns | 4.7105 ns | 14.136 ns |\n | remove | 1.1647 ns | 3.0459 ns | 10.625 ns |\n | contains | 932.81 ps | 985.38 ps | 13.827 ns |\n | random | 651.26 ps | N/A | N/A |"
+    },
+    {
+      "url": "https://github.com/b-vitamins/fastset/blob/04676e97801708bd7e1ea48a3bf0f31246188643/README.md",
+      "quote": "| Operation | `fastset::Set` | `hashbrown::HashSet` | `std::collections::HashSet` |"
+    },
+    {
+      "url": "https://github.com/b-vitamins/fastset/blob/04676e97801708bd7e1ea48a3bf0f31246188643/README.md",
+      "quote": "- CPU: AMD Ryzen™ 5 5600G with Radeon™ Graphics x 12"
+    },
+    {
+      "url": "https://github.com/b-vitamins/fastset/blob/04676e97801708bd7e1ea48a3bf0f31246188643/README.md",
+      "quote": "For integers twice as sparse as the page size, the `fastset::Set` with paging \n has peak heap allocation ~ 8x that of `std::collections::HashSet`."
+    },
+    {
+      "url": "https://github.com/b-vitamins/fastset/blob/04676e97801708bd7e1ea48a3bf0f31246188643/bench/set.rs",
+      "quote": ".map(|_| rng.generate_range(0usize..=10000))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

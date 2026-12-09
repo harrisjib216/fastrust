@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/ayobi/itsxrust",
+  "name": "ITSxRust (ITS region extraction for long-read fungal amplicons)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "ITSx (Perl over HMMER), the standard ITS extractor; ITSxpress v2",
+  "verdict": "confirm",
+  "verdict_reason": "On 54,659 Oxford Nanopore ITS reads, ITSxRust ran 4.6x faster than ITSx and extracted the full ITS from more reads (75.3% vs 69.9%; ITSxpress v2 41.4%). The repository's harness gives ITSx (--cpu) and ITSxRust (--hmmer-cpu) the same thread count, and both use HMMER with the same fungal profiles, so the gain comes from coordinating the searches, optional dereplication and native I/O rather than a faster aligner. Abstract-only figures; no machine stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party preprint abstract; the benchmark script is public but the abstract states no machine or thread count.",
+  "claimed_speedup": "54,659 ONT ITS reads: 4.6× faster than ITSx, extracting the full ITS from 75.3% of reads vs 69.9% (ITSx) and 41.4% (ITSxpress v2)",
+  "workload": "Extracting full ITS (and ITS1/5.8S/ITS2) from an Oxford Nanopore fungal ITS amplicon dataset with the ITSx fungal HMMs.",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1222097%20AND%20SRC:PPR&format=json&resultType=core",
+  "repo_url": "https://github.com/ayobi/ITSxRust",
+  "docs_url": "https://doi.org/10.64898/2026.02.25.707950",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (Bioconda; needs HMMER)",
+  "install": "conda install -c bioconda -c conda-forge itsxrust",
+  "maintenance_status": "active (last commit 2026-08-26)",
+  "stars": null,
+  "last_commit": "2026-08-26",
+  "one_liner": "Rust ITS extractor for long-read amplicons: 4.6x faster than ITSx with more reads recovered, using the same HMMER profiles.",
+  "how_it_is_fast": "Batches reads into nhmmer searches against the conserved flanks with optional dereplication and Rust-native parsing and chaining, rather than ITSx's Perl orchestration.",
+  "use_it_when": [
+    "ONT or HiFi fungal ITS metabarcoding at scale",
+    "nf-core/ampliseq runs where ITSx is the bottleneck"
+  ],
+  "skip_it_when": [
+    "Short-read ITS data already well served by ITSxpress"
+  ],
+  "caveats": [
+    "Abstract-only figures",
+    "Still calls HMMER, so speed is bounded by it"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1222097%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "On an Oxford Nanopore ITS dataset (54,659 reads), ITSxRust extracted the full ITS region from 75.3% of reads, exceeding both ITSx (69.9%) and ITSxpress v2 (41.4%), while running 4.6× faster than ITSx."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1222097%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "ITSxRust coordinates HMMER searches with efficient Rust-native I/O and sequence processing, optionally reduces redundant searches via dereplication"
+    },
+    {
+      "url": "https://github.com/ayobi/ITSxRust/blob/94f42b567e80887297c0b5c238065d2eae2b5e8a/bench/run_benchmark.sh",
+      "quote": "--cpu \"$THREADS\""
+    },
+    {
+      "url": "https://github.com/ayobi/ITSxRust/blob/94f42b567e80887297c0b5c238065d2eae2b5e8a/bench/run_benchmark.sh",
+      "quote": "--hmmer-cpu \"$THREADS\""
+    },
+    {
+      "url": "https://github.com/ayobi/ITSxRust/blob/94f42b567e80887297c0b5c238065d2eae2b5e8a/README.md",
+      "quote": "ITSxRust uses the same fungal HMM profiles as [ITSx](https://microbiology.se/software/itsx/)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

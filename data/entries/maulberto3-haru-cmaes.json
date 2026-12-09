@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/maulberto3/haru_cmaes",
+  "name": "haru_cmaes (CMA-ES optimizer, against the cmaes crate and Hansen's purecma)",
+  "domain": "numerics-and-media",
+  "category": "optimization-solvers",
+  "baseline": "The cmaes crate 0.2 (\"Pengowen's Rust implementation\") and Nikolaus Hansen's reference Python purecma, on a 10-dimensional sphere function",
+  "verdict": "reject",
+  "verdict_reason": "The README's '~3.6x faster' than the cmaes crate and '~525x faster' than Python (0.89 ms vs 3.25 ms vs 470 ms, labelled 'Time per Generation') compare different work. Each benchmark times a whole optimisation run, not a generation: haru_cmaes runs in f32 with only_diag set (separable CMA-ES, O(n) covariance) and stops on its own convergence test, while the cmaes-crate run uses full f64 covariance for a fixed 150 generations. The Python figure spawns a fresh python process per iteration, so interpreter start and importing cma dominate, and its script builds a 15-dimensional start point (popsize * [0.0]) rather than 10. None of the three numbers measures the same algorithm on the same problem.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; Criterion harnesses are public and the laptop is named, but the three harnesses run different configurations and the Python one hard-codes the author's paths.",
+  "claimed_speedup": "~0.89 ms vs Pengowen ~3.25 ms vs Hansen Python ~470 ms (README: ~3.6x and ~525x faster)",
+  "workload": "Minimising a sphere function (sum of squares) with population 15 until stop",
+  "metric": "time per full optimisation run (Criterion), labelled per generation in the README",
+  "hardware": "Intel Core i7-12650H (10 cores, 16 threads), 24 GB RAM, laptop on battery",
+  "os": "Windows 11 Home, WSL",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/README.md",
+  "repo_url": "https://github.com/maulberto3/haru_cmaes",
+  "docs_url": "https://docs.rs/haru_cmaes",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add haru_cmaes",
+  "maintenance_status": "active (last commit 2026-05-31)",
+  "stars": null,
+  "last_commit": "2026-05-31",
+  "one_liner": "CMA-ES crate whose 3.6x and 525x claims time a diagonal f32 run against full-covariance f64 and a Python process launch.",
+  "how_it_is_fast": "Uses nalgebra in f32 and, in the benchmark, a diagonal-only covariance matrix with an early convergence stop.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Choosing a CMA-ES implementation on speed: no like-for-like comparison is published"
+  ],
+  "caveats": [
+    "Diagonal-only f32 run vs full-covariance f64 run",
+    "Python timing includes interpreter start and imports",
+    "Python script uses 15 dimensions, not 10",
+    "Different stopping rules"
+  ],
+  "tradeoffs": [
+    "Diagonal covariance is cheaper but adapts worse on non-separable problems"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/README.md",
+      "quote": "**Hardware**: ASUS TUF Dash F15 | Intel Core i7-12650H (10 cores, 16 threads) | 24GB RAM | Windows 11 Home WSL"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/README.md",
+      "quote": "| Implementation | Time per Generation |\n|----------------|-------------------|\n| **haru_cmaes (Mine)** | **~0.89 ms** ⚡ |\n| Pengowen (Rust) | ~3.25 ms |\n| Hansen (Python CMA-ES) | ~470 ms |"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/README.md",
+      "quote": "haru_cmaes is **~3.6x faster** than Pengowen's Rust implementation and **~525x faster** than the reference Python implementation (Hansen)."
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/benches/mine.rs",
+      "quote": ".set_only_diag(true)"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/benches/mine.rs",
+      "quote": "|individual: &nalgebra::DVector<f32>| individual.iter().map(|x| x.powi(2)).sum(),"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/benches/mine.rs",
+      "quote": "if let Ok(true) = cmaes.is_done(&state, step) {"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/assets/pengowen.rs",
+      "quote": ".max_generations(150)"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/benches/hansen.rs",
+      "quote": "let output = Command::new(\"python\")"
+    },
+    {
+      "url": "https://github.com/maulberto3/haru_cmaes/blob/e929e541aa37cbef523edd4523458e6f6ad2f147/assets/hansen.py",
+      "quote": "es = pcma.CMAES(popsize * [0.0], sigma)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

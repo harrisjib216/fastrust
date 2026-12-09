@@ -1,0 +1,77 @@
+{
+  "id": "https://tee-git.com/hacer-bark/deflate-turbo",
+  "name": "deflate-turbo (safe-Rust DEFLATE/zlib/gzip with libdeflate's algorithms)",
+  "domain": "compression",
+  "category": "deflate-and-gzip",
+  "baseline": "flate2's default backend miniz_oxide; also zlib-rs, zune-inflate and libdeflate (C)",
+  "verdict": "confirm",
+  "verdict_reason": "On four Silesia files it compressed at 57 MiB/s at level 6 against 22 MiB/s for miniz_oxide (2.6x) with slightly smaller output, 37 against 17 MiB/s at level 9, and decoded at 489 against 281 MiB/s (1.7x, both derived from page data). It also beats zlib-rs everywhere except level 1, where zlib-rs is faster but its output 14 points larger; libdeflate in C is still 1.36x faster at decoding (derived).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmarks and reproduction steps are in the repository, but no CPU, OS or compiler is stated.",
+  "claimed_speedup": "MiB/s on Silesia (one core): level 6 57 vs miniz_oxide 22 and zlib-rs 48; level 9 37 vs miniz_oxide 17; level 1 122 vs zlib-rs 130; decode 489 vs miniz_oxide 281, zlib-rs 364, libdeflate 663",
+  "workload": "Compress dickens, ooffice, xml and x-ray from the Silesia corpus at levels 1, 6, 9 and 12, and decode libdeflate's level-6 stream.",
+  "metric": "throughput (MiB/s, one core) and compressed size",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+  "repo_url": "https://tee-git.com/hacer-bark/deflate-turbo",
+  "docs_url": "https://docs.rs/deflate-turbo",
+  "license": "0BSD OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc",
+  "install": "cargo add deflate-turbo",
+  "maintenance_status": "active (crate first published 2026-11-16)",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Safe-Rust port of libdeflate's algorithms: 2.6x miniz_oxide's compression speed at level 6 and 1.7x its decoding.",
+  "how_it_is_fast": "libdeflate's match finders and parameters (including near-optimal parsing at levels 10-12), with hot loops that run only while a fixed margin of input and output remains so bounds checks stay cheap, and SIMD CRC-32 from crc-turbo-rs.",
+  "use_it_when": [
+    "Whole-buffer gzip/zlib compression or decompression in safe Rust where miniz_oxide is the bottleneck"
+  ],
+  "skip_it_when": [
+    "Level-1 speed matters more than size: zlib-rs is a little faster there",
+    "You can link C: libdeflate is still faster at levels 1-6 and decoding"
+  ],
+  "caveats": [
+    "No hardware or compiler stated",
+    "Four Silesia files only",
+    "Crate first published November 2026"
+  ],
+  "tradeoffs": [
+    "Bounds checks cost about 1.4x libdeflate's instructions at levels 1-9, per the README"
+  ],
+  "evidence": [
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "Decoding is faster than `zlib-rs`, `miniz_oxide` and `zune-inflate`, at about 75% of libdeflate's speed."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "`cargo bench` ([criterion.rs](https://github.com/bheisler/criterion.rs)), one core, on `dickens`, `ooffice`, `xml` and `x-ray` from the"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| **deflate-turbo** | Rust | none | 122 (**48.7%**) | 57 (**45.1%**) | **37** (**44.8%**) | **6.2** (**43.3%**) | 489 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [libdeflate](https://github.com/ebiggers/libdeflate) | C | — | **138** (**48.7%**) | **61** (**45.1%**) | 35 (**44.8%**) | 6.1 (**43.3%**) | **663** |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [zlib-rs](https://crates.io/crates/zlib-rs) | Rust | yes | 130 (62.9%) | 48 (46.6%) | 26 (44.9%) | — | 364 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [miniz_oxide](https://crates.io/crates/miniz_oxide) | Rust | none | 115 (55.0%) | 22 (45.2%) | 17 (45.1%) | — | 281 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "`zlib-rs` is faster at level 1, but its output is 14 points larger."
+    }
+  ],
+  "checked": "2026-12-09"
+}

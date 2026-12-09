@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**@node-rs/xxhash (xxHash for Node.js, against xxhashjs)**](napi-rs-node-rs-xxhash.md) | Node.js binding of xxhash-rust (XXH32, XXH64, XXH3); 7.5x-528x faster than pure-JavaScript xxhashjs in its own benchmark, and only 5-16% ahead of an older C++ addon. | C | ✅ Holds up |
 | [**adler32furious (SIMD Adler-32 checksum)**](srijs-adler32furious.md) | Runtime-dispatched SIMD Adler-32 at 51 to 101 GiB/s on 1 MiB inputs, 5x to 10x adler2 and 1.1x to 2.5x simd-adler32. | C | ✅ Holds up |
+| [**crc-turbo-rs (every CRC up to 64 bits, SIMD-folded, safe Rust)**](tee-git-com-hacer-bark-crc-turbo.md) | Any CRC up to 64 bits at about 66 GiB/s: 10x to 18x the crc crate, level with crc32fast on CRC-32. | C | ✅ Holds up |
 | [**TentHash (160-bit non-cryptographic fingerprint hash)**](cessen-tenthash.md) | Simple, conservatively designed 160-bit non-cryptographic hash for data fingerprints; 9.0 GB/s vs 1.9 GB/s for SHA2-256, but far slower than xxHash3. | C | ✅ Holds up |
 | [**simd-adler32 (SIMD Adler-32 checksum)**](mcountryman-simd-adler32.md) | SIMD Adler-32 checksum, about 6x faster than adler2 on an Apple M3 Pro; the README's 36x to 85x figures are 2021 runs against adler 1.0.2. | A | 🟡 Holds up in part |
 | [**t1ha (Fast Positive Hash, Rust port)**](flier-rust-t1ha.md) | Rust port of the t1ha hash: 106.59 GB/s against 6.27 GB/s for std's SipHash in an independent run, but only with target-cpu=native enabling its AES path. | B | 🟡 Holds up in part |

@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/higherorderco/hvm1",
+  "name": "HVM1 (Higher-order Virtual Machine, interaction-net runtime)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "GHC (the Glasgow Haskell Compiler), single-threaded compiled Haskell running the same algorithm",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own FAQ says HVM is 'from 50% faster to 3x slower' than GHC on one core, and single-threaded HVM 'usually 3x slower'. The headline wins are 8-thread HVM vs single-thread GHC (2.5x on a parallel radix sort, with GHC not given par annotations) and asymptotic wins on λ-encoded, higher-order programs that GHC cannot fuse. Per-benchmark numbers exist only as charts, and HVM1 has been superseded by HVM2.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; benchmark scripts are in the repo but the results are only in PNG charts, with no CPU, compiler flags or dates stated.",
+  "claimed_speedup": "Radix sort with 8 threads: '2.5x faster' than single-thread GHC; single core: 'from 50% faster to 3x slower' than GHC, 'usually 3x slower'; exponential speed-ups only on λ-encoded higher-order programs",
+  "workload": "Bubble sort, radix sort over immutable trees, λ-encoded arithmetic and other functional micro-programs, written identically in HVM and Haskell",
+  "metric": "run time (charts)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/HigherOrderCO/HVM1/blob/7365a56cca56a5853c979755891cb86aa343c42d/README.md",
+  "repo_url": "https://github.com/HigherOrderCO/HVM1",
+  "docs_url": "https://docs.rs/hvm1",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (Rust nightly)",
+  "install": "cargo install hvm1",
+  "maintenance_status": "abandoned (superseded by HVM2; last commit 2024-02-07)",
+  "stars": null,
+  "last_commit": "2024-02-07",
+  "one_liner": "Interaction-net runtime for functional programs: beats GHC only with 8 threads or on λ-encoded code; usually 3x slower on one core.",
+  "how_it_is_fast": "Evaluates programs as interaction nets: lazy, beta-optimal sharing without a garbage collector, with independent redexes reduced on all cores automatically.",
+  "use_it_when": [
+    "Research into optimal reduction and automatic parallelism of pure functional programs"
+  ],
+  "skip_it_when": [
+    "Production Haskell workloads: single-thread GHC is usually faster",
+    "New projects: HVM1 is superseded by HVM2"
+  ],
+  "caveats": [
+    "Speedups compare multi-core HVM with single-core GHC without par annotations",
+    "Results only in charts, no machine stated",
+    "The crate is a 2024 republication of the original 2022 HVM code"
+  ],
+  "tradeoffs": [
+    "Untyped, limited language; no mutable arrays or ST monad equivalents"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/HigherOrderCO/HVM1/blob/7365a56cca56a5853c979755891cb86aa343c42d/README.md",
+      "quote": "With **8 threads**, HVM sorted a large list **2.5x faster** than GHC."
+    },
+    {
+      "url": "https://github.com/HigherOrderCO/HVM1/blob/7365a56cca56a5853c979755891cb86aa343c42d/README.md",
+      "quote": "No. For now, HVM seems to be from 50% faster to 3x slower in single thread\nperformance, to even worse if the Haskell code exploits optimizations that\nHVM doesn't have yet (ST Monad, mutable arrays, inlining, loops)."
+    },
+    {
+      "url": "https://github.com/HigherOrderCO/HVM1/blob/7365a56cca56a5853c979755891cb86aa343c42d/README.md",
+      "quote": "Notice all benchmarks include a line for single-threaded HVM\nexecution, which is usually 3x slower than GHC."
+    },
+    {
+      "url": "https://github.com/HigherOrderCO/HVM1/blob/7365a56cca56a5853c979755891cb86aa343c42d/README.md",
+      "quote": "Keep in mind, once again, the\nbenchmarks are NOT claiming that HVM is faster than GHC today."
+    },
+    {
+      "url": "https://github.com/HigherOrderCO/HVM1/blob/7365a56cca56a5853c979755891cb86aa343c42d/README.md",
+      "quote": "some cases, be exponentially (in the asymptotical sense) faster than alternatives, including Haskell's GHC."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/yeslogic/unicode-case-mapping",
+  "name": "unicode-case-mapping (table-driven char case mapping and case folding)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "std's char::to_uppercase / to_lowercase",
+  "verdict": "reject",
+  "verdict_reason": "The README says cargo bench shows its three-level lookup tables ~5-10x faster than the binary search std uses, but publishes no timings, and the benchmark behind it runs over an English paragraph with no non-ASCII characters. std's to_upper and to_lower return early for ASCII (Rust 1.95 checks c.is_ascii(); 1.96 widened the fast path to everything below U+00B5/U+00C0 and replaced the flat tables with range-compressed lookup tables), so std's binary search is never reached in that benchmark. Whatever gap it measured comes from the std side collecting the ToUppercase iterator into an array per char, not from table lookup. The crate's own README says you should almost certainly use the standard library unless you need titlecase, case folding or a pinned Unicode version.",
+  "evidence_tier": "D",
+  "tier_reason": "A single unquantified sentence with no hardware, toolchain or output; the nightly #[bench] harness is public but measures only ASCII input.",
+  "claimed_speedup": "~5–10× faster than the binary search approach used in the Rust standard library (no numbers published)",
+  "workload": "Uppercasing each char of a 1.4 KB all-ASCII English paragraph, crate function vs std's to_uppercase iterator (nightly #[bench]).",
+  "metric": "time per iteration",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (#![feature(test)])",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/yeslogic/unicode-case-mapping/blob/78b8b081e4474772d3007dadbd32b79a2b3e9610/benches/mapping.rs",
+  "repo_url": "https://github.com/yeslogic/unicode-case-mapping",
+  "docs_url": "https://docs.rs/unicode-case-mapping",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any (no_std)",
+  "install": "cargo add unicode-case-mapping",
+  "maintenance_status": "active (1.0.0; last commit 2024-10-08)",
+  "stars": null,
+  "last_commit": "2024-10-08",
+  "one_liner": "Case-mapping tables claiming ~5-10x over std's binary search, but the benchmark is all-ASCII text where std never binary-searches.",
+  "how_it_is_fast": "A build script compiles the Unicode case data into a three-level lookup table (about 101 KiB), so every char maps in constant time by indexing rather than by searching a sorted table.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Plain upper/lower-casing: use std, as the crate's README itself advises; pick this crate for titlecase, simple case folding or a pinned Unicode version"
+  ],
+  "caveats": [
+    "Benchmark input contains no characters that reach std's table lookup",
+    "std's case tables were rewritten in Rust 1.96; no comparison against them exists"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/yeslogic/unicode-case-mapping/blob/78b8b081e4474772d3007dadbd32b79a2b3e9610/README.md",
+      "quote": "This approach trades off some space for faster lookups. The tables take up\nabout 101KiB. Benchmarks (run with `cargo bench`) show this approach to be\n~5–10× faster than the binary search approach used in the Rust standard\nlibrary."
+    },
+    {
+      "url": "https://github.com/yeslogic/unicode-case-mapping/blob/78b8b081e4474772d3007dadbd32b79a2b3e9610/README.md",
+      "quote": "You should almost certainly use the standard library, unless:"
+    },
+    {
+      "url": "https://github.com/yeslogic/unicode-case-mapping/blob/78b8b081e4474772d3007dadbd32b79a2b3e9610/benches/mapping.rs",
+      "quote": "const INPUT: &str = \"Font shaping is the process of laying out the glyphs of a font in order to represent some input text."
+    },
+    {
+      "url": "https://github.com/yeslogic/unicode-case-mapping/blob/78b8b081e4474772d3007dadbd32b79a2b3e9610/benches/mapping.rs",
+      "quote": "ch.to_uppercase().enumerate().for_each(|(i, c)| res[i] = c);"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/unicode/unicode_data.rs",
+      "quote": "pub fn to_upper(c: char) -> [char; 3] {\n        if c.is_ascii() {\n            [(c as u8).to_ascii_uppercase() as char, '\\0', '\\0']"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96/library/core/src/unicode/unicode_data.rs",
+      "quote": "if c < '\\u{B5}' {\n            return [c.to_ascii_uppercase(), '\\0', '\\0'];\n        }\n\n        lookup(c, &UPPERCASE_LUT).unwrap_or([c, '\\0', '\\0'])"
+    }
+  ],
+  "checked": "2026-12-09"
+}

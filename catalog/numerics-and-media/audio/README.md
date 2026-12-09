@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chromaprint-next (pure-Rust Chromaprint, against the C library)**](attilagyorffy-chromaprint-next.md) | Pure-Rust Chromaprint with bit-identical fingerprints for all five algorithms, about 2x faster than the C library on long audio and 4x on short clips. | A | ✅ Holds up |
+| [**jbonsai (HMM speech synthesis engine, against HTS Engine)**](jpreprocess-jbonsai.md) | Rust rewrite of the HTS Engine speech synthesiser: identical audio 1.5-2.2x faster across x86, Apple M2 and Raspberry Pi. | A | ✅ Holds up |
 | [**midly (MIDI file parser)**](kovaxis-midly.md) | Zero-copy MIDI file parser that read medium and large files 3x to 4x faster than nom-midi and augmented-midi, and the only one of four that parsed every test file. | C | ✅ Holds up |
 | [**rusty_flac (pure-Rust FLAC encoder and decoder)**](remade-with-rust-rusty-flac.md) | Dependency-free Rust FLAC codec: 17% less CPU than FFmpeg to encode at level 8 and 23% less to decode, with smaller files; mixed against libFLAC. | C | ✅ Holds up |
 | [**rusty_mp3 (pure-Rust MP3 decoder and encoder)**](remade-with-rust-remade-ffmpeg-rs-rusty-mp3.md) | Pure-Rust MP3 decoder and encoder, bit-exact with FFmpeg's decoder; about 2x FFmpeg's decode speed and 2x LAME's encode speed on one core. | C | ✅ Holds up |

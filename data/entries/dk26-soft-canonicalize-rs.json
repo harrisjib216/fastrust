@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/dk26/soft-canonicalize-rs",
+  "name": "soft-canonicalize (canonicalize paths that may not exist yet)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "Python's pathlib.Path.resolve(strict=False); std::fs::canonicalize, the Rust default, fails on paths that do not exist and is not compared",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 'Linux ~3.0x (379,119 paths/s) faster than Python's pathlib' is the median of five cargo bench runs under WSL against a Python 3.13 pathlib.Path.resolve(strict=False) loop (125,762 paths/s); on Windows the median was 13,840 vs 7,315 paths/s (~1.89x). The only baseline is an interpreted Python library: nothing compares it with std::fs::canonicalize on existing paths or with other Rust crates, and the Rust runs alone ranged from 231,618 to 473,091 paths/s, a 2x spread, so the ratio is loose. The numbers were taken in October 2025 on an earlier release with no CPU stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the protocol and Python harness are public and the OS and Python version are given, but not the hardware, and run-to-run variance is large.",
+  "claimed_speedup": "Linux (WSL): median 379119 paths/s vs 125762 for pathlib (3.02x); Windows: 13840 vs 7315 paths/s (1.89x)",
+  "workload": "A mixed set of existing and non-existing paths, with dot-dot components and symlinks, canonicalized repeatedly; five runs, median reported.",
+  "metric": "throughput (paths per second)",
+  "hardware": "",
+  "os": "Linux (WSL) and Windows",
+  "toolchain": "Python 3.13 baseline on Linux",
+  "benchmark_date": "2025-10-11",
+  "benchmark_url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+  "repo_url": "https://github.com/DK26/soft-canonicalize-rs",
+  "docs_url": "https://docs.rs/soft-canonicalize",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo add soft-canonicalize",
+  "maintenance_status": "active (0.5.6; last commit 2026-04-19)",
+  "stars": null,
+  "last_commit": "2026-04-19",
+  "one_liner": "Canonicalizes not-yet-existing paths; '3x faster' is against Python's pathlib under WSL, not against any Rust path routine.",
+  "how_it_is_fast": "Calls std::fs::canonicalize on the longest existing prefix and resolves the remaining components lexically in one pass, with symlink-cycle detection, instead of going through Python's object-heavy pathlib.",
+  "use_it_when": [
+    "You need std::fs::canonicalize semantics for paths that may not exist yet (output files, sandbox checks)"
+  ],
+  "skip_it_when": [
+    "All paths exist: std::fs::canonicalize (or dunce on Windows) does the job"
+  ],
+  "caveats": [
+    "Baseline is Python, not a Rust implementation",
+    "Rust results varied about 2x between runs; no hardware stated"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/README.md",
+      "quote": "Mixed workload median performance: Windows ~1.8x (13,840 paths/s), Linux ~3.0x (379,119 paths/s) faster than Python's pathlib"
+    },
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+      "quote": "Rust mixed-workload runs (performance_comparison): 234778, 450725, 379119, 473091, 231618 — median **379119** paths/s"
+    },
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+      "quote": "Python baselines observed during runs: 75858, 83702, 125762, 143118, 146680 — median **125762** paths/s"
+    },
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+      "quote": "Median speedup vs Python: ~**3.02x**"
+    },
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+      "quote": "- Median: 13,840 paths/s vs Python 7,315 paths/s\n- Speedup: 1.89x"
+    },
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+      "quote": "Benchmarks here compare `soft_canonicalize` with Python’s `pathlib.Path.resolve(strict=False)` on a mixed workload similar to real usage."
+    },
+    {
+      "url": "https://github.com/DK26/soft-canonicalize-rs/blob/c5ea1ba3b93f9662eb6b1f3e37789c08d713c0a5/benches/README.md",
+      "quote": "- **Linux (5 runs, WSL, October 11)**"
+    }
+  ],
+  "checked": "2026-12-09"
+}

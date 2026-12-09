@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/wihlarkop/kumo",
+  "name": "kumo (async web crawling framework)",
+  "domain": "server-and-networking",
+  "category": "web-scraping",
+  "baseline": "Scrapy 2.16 (Python), the standard crawling framework, and Colly v2.3 (Go)",
+  "verdict": "downgrade",
+  "verdict_reason": "Against a real site, where the network dominates, kumo is 13.0 s against Colly's 13.6 s and Scrapy's 18.7 s: 4% and about 31%. The 3.0x and 69x come from a local nginx mock where kumo's whole run takes 0.08 s, timed from process start, so the Scrapy figure (5.57 s) largely measures Python and Scrapy start-up rather than per-page work. Memory use (12.5 MB vs 31.4 and 77.2 MB) is the steadier advantage.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Docker-based harness for all three frameworks is public, and the CPU, OS, Rust 1.96.0, Go 1.26.3, Python 3.14.5 and library versions are stated.",
+  "claimed_speedup": "Local mock server, 1 000 books: kumo 0.08 s (12 346 items/s) vs Colly 0.24 s (4 098) and Scrapy 5.57 s (180): 3.0x and 69x; real site books.toscrape.com: 13.0 s vs 13.6 s and 18.7 s (4% faster than Colly, Scrapy trails by ~31%); peak RSS 12.5 MB vs 31.4 MB and 77.2 MB",
+  "workload": "Scraping all 1,000 books (50 pages) from books.toscrape.com or an nginx mock of it, concurrency 16, robots.txt ignored",
+  "metric": "wall-clock time from process start to last item written (median of 3); peak RSS",
+  "hardware": "Intel Core i7-9750H (6 cores / 12 threads), 16 GB RAM",
+  "os": "Windows 11 Home, Docker Desktop (WSL2 backend)",
+  "toolchain": "Rust 1.96.0; Go 1.26.3 / Colly v2.3.0; Python 3.14.5 / Scrapy 2.16.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+  "repo_url": "https://github.com/wihlarkop/kumo",
+  "docs_url": "https://docs.rs/kumo",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Tokio target",
+  "install": "cargo add kumo",
+  "maintenance_status": "active (last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Scrapy-style async crawler in Rust: 69x Scrapy and 3x Colly on a 0.08 s mock run, 4-31% faster on a real site, less memory.",
+  "how_it_is_fast": "Compiled HTML parsing (scraper) and a Tokio JoinSet with bounded concurrency in one small process, versus Python callbacks in Twisted for Scrapy.",
+  "use_it_when": [
+    "Crawlers where CPU-side parsing or memory per worker matters",
+    "You want Scrapy-like spiders, middleware and pipelines in Rust"
+  ],
+  "skip_it_when": [
+    "Network-bound crawls: on a real site the gain is small",
+    "You rely on the Scrapy plugin ecosystem"
+  ],
+  "caveats": [
+    "Local-server times (0.08-5.57 s) include process start-up",
+    "Real-site gap is within 4% of Colly",
+    "Benchmarked under Docker Desktop on Windows"
+  ],
+  "tradeoffs": [
+    "Smaller ecosystem than Scrapy"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/README.md",
+      "quote": "On this local-server parsing workload, Kumo measured **3.0x faster than Colly, 69x faster than Scrapy**."
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "| **kumo** | Rust | **13.0** | **76.7** | **12.5 MB** |\n| Colly | Go | 13.6 | 73.5 | 31.4 MB |\n| Scrapy | Python | 18.7 | 53.3 | 77.2 MB |"
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "- kumo is **4% faster** than Colly; Scrapy trails by ~31%"
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "| **kumo** | Rust | **0.08** | **12 346** | **11.3 MB** |\n| Colly | Go | 0.24 | 4 098 | 15.8 MB |\n| Scrapy | Python | 5.57 | 180 | 69.9 MB |"
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "| Metric | Wall-clock time from process start to last item written |"
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "- **CPU:** Intel Core i7-9750H @ 2.60 GHz (6 cores / 12 threads)"
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "| `kumo/` | Rust | 1.96.0 / kumo from this repository |\n| `scrapy/` | Python | 3.14.5 / uv 0.11.16 / Scrapy 2.16.0 installed with `uv sync` |\n| `colly/` | Go | 1.26.3 / Colly v2.3.0 |"
+    },
+    {
+      "url": "https://github.com/wihlarkop/kumo/blob/9d005ec77e2f6f3bb654bbe5b7e6ad7ddfe02546/benchmark/README.md",
+      "quote": "Head-to-head comparison of kumo, Scrapy, and Colly scraping all 1 000 books from\n[books.toscrape.com](https://books.toscrape.com) — 50 pages, same concurrency (16),\nmedian of 3 runs."
+    }
+  ],
+  "checked": "2026-12-09"
+}

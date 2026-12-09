@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**djvu-rs (pure-Rust DjVu decoder, renderer and encoder)**](matyushkin-djvu-rs.md) | MIT-licensed pure-Rust DjVu library: renders 1.4-2.0x and encodes 3.1-4.4x faster than DjVuLibre in its own same-machine runs. | A | ✅ Holds up |
 | [**excel-rs (calamine and rust_xlsxwriter in WebAssembly for Node, against SheetJS and exceljs)**](10eputzen-excel-rs.md) | Rust (calamine, rust_xlsxwriter) spreadsheet import/export in WebAssembly for Node: xlsx read 6.2x and CSV 13.7x faster than SheetJS on 100k rows, xlsx write 2.6x. | A | ✅ Holds up |
 | [**fast-docx-text (DOCX to plain text in Rust/WebAssembly, against mammoth's extractRawText)**](2018kguo-fast-docx-text.md) | Byte-identical drop-in for mammoth's extractRawText in Rust/WebAssembly: 11-17x faster on text-heavy .docx files and a tenth of the memory. | A | ✅ Holds up |
 | [**Jetxl (XLSX writer for Python, against XlsxWriter and openpyxl)**](omarirfa-jetxl.md) | Rust XLSX writer for Python DataFrames: 31x faster than XlsxWriter and 54x faster than openpyxl on a 1M-row sheet, at about 1 GB of extra memory. | A | ✅ Holds up |
@@ -13,6 +14,7 @@
 | [**pdf-inspector (Firecrawl PDF classification and Markdown extraction)**](firecrawl-pdf-inspector.md) | Rust PDF classifier and text-to-Markdown extractor that converts native-text PDFs about 18x faster than MarkItDown or PyMuPDF4LLM in an independent re-run, with better table scores. | B | ✅ Holds up |
 | [**Typst (typesetting system and compiler)**](typst-typst.md) | Markup-based typesetting system with incremental compilation; independent users measured 27x faster than XeLaTeX on a small Pandoc document and 18 minutes cut to 1 on a 2000-page report. | B | ✅ Holds up |
 | [**@kuramajs/excel (calamine-based Excel reader/writer in WebAssembly, against SheetJS and exceljs)**](kuramajs-excel.md) | Rust (calamine) Excel reader and streaming xlsx writer in WebAssembly; read a 1M-row xlsx 3.6x faster than SheetJS with a tenth of the memory and wrote 1M rows 8x faster. | C | ✅ Holds up |
+| [**BetterOffice (Rust-native DOCX, XLSX and PPTX engines)**](openooxml-betteroffice.md) | Rust OOXML engines that render DOCX 2.3x and PPTX 7.3x faster than headless LibreOffice per file, startup included, on a 5,700-file corpus. | C | ✅ Holds up |
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
 | [**retex (TeX engine, against lualatex)**](gitlab-com-severin-lemaignan-retex.md) | Clean-room Rust reimplementation of lualatex with pixel-identical output on 640 of 647 test documents; full builds a median 2.5x faster, single passes 1.2-3.9x. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
@@ -26,4 +28,5 @@
 | [**office_oxide (Office document text extraction)**](yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
+| [**presse (PDF compressor)**](simonbure-presse.md) | PDF compressor that is about 7x faster than Ghostscript /ebook per document, but shrinks files far less (19.5% vs 60.5%). | C | 🟡 Holds up in part |
 | [**fop (XSL-FO to PDF processor, against Apache FOP)**](cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |

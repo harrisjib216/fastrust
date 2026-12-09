@@ -46,6 +46,7 @@
     {"slug": "parallelism", "title": "Data parallelism", "default": "std::thread with hand-split work"},
     {"slug": "lazy-and-once", "title": "Lazy statics and one-time init", "default": "lazy_static"},
     {"slug": "interior-mutability", "title": "Interior mutability (cells)", "default": "std::cell::RefCell (and Cell)"},
+    {"slug": "garbage-collection", "title": "Garbage collection and shared ownership", "default": "Rc<T>/Arc<T> reference counting (or the Rust-GC gc crate)"},
     {"slug": "object-pools", "title": "Object pools and concurrent slabs", "default": "Mutex<Vec<T>> / Mutex<Slab<T>>, or plain allocation"},
     {"slug": "wasm-runtimes", "title": "WebAssembly runtimes", "default": "Wasmtime (Cranelift compiler)"},
     {"slug": "embedded-scripting", "title": "Embedded scripting", "default": "mlua with Lua 5.4/5.5 (rlua is now a deprecated wrapper around mlua)"},
@@ -98,6 +99,7 @@
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},
+    {"slug": "web-scraping", "title": "Web crawling and scraping frameworks", "default": "Scrapy (Python)"},
     {"slug": "protobuf-and-rpc", "title": "Protocol Buffers and RPC", "default": "prost and tonic"},
     {"slug": "tls", "title": "TLS", "default": "native-tls (OpenSSL on Linux, Secure Transport/SChannel elsewhere)"},
     {"slug": "logging-and-tracing", "title": "Logging and tracing", "default": "tracing with tracing-subscriber, or log with env_logger"},

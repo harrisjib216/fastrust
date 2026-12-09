@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Rustwire (read or replace one protobuf field without decoding, against prost)**](basis-health-rustwire.md) | Reads or swaps single protobuf fields in the encoded bytes: 1.2x faster than prost on tiny messages, 7.7x at 4 KB, 17x for a rewrite. | C | ✅ Holds up |
 | [**buffa (protobuf with zero-copy view types)**](anthropics-buffa.md) | Pure-Rust protobuf with editions support; about even with prost on owned types, 1.1-2.8x faster decode through zero-copy views. | A | 🟡 Holds up in part |
 | [**pajamax (synchronous gRPC server)**](wubingzheng-pajamax.md) | Thread-per-connection gRPC server with a gRPC-specific HTTP/2 parser; 3-30% faster than tonic in a third-party run, not the 10x its author cites. | A | 🟡 Holds up in part |
 | [**wtx (gRPC server)**](c410-f3r-wtx.md) | Collection of web transports with its own HTTP/2 and gRPC stack; beat tonic in its author's grpc_bench run, lost by ~1.8x in the maintainer's. | A | 🟡 Holds up in part |

@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**djvu-rs (pure-Rust DjVu decoder, renderer and encoder)**](documents/matyushkin-djvu-rs.md) | MIT-licensed pure-Rust DjVu library: renders 1.4-2.0x and encodes 3.1-4.4x faster than DjVuLibre in its own same-machine runs. | A | ✅ Holds up |
 | [**excel-rs (calamine and rust_xlsxwriter in WebAssembly for Node, against SheetJS and exceljs)**](documents/10eputzen-excel-rs.md) | Rust (calamine, rust_xlsxwriter) spreadsheet import/export in WebAssembly for Node: xlsx read 6.2x and CSV 13.7x faster than SheetJS on 100k rows, xlsx write 2.6x. | A | ✅ Holds up |
 | [**fast-docx-text (DOCX to plain text in Rust/WebAssembly, against mammoth's extractRawText)**](documents/2018kguo-fast-docx-text.md) | Byte-identical drop-in for mammoth's extractRawText in Rust/WebAssembly: 11-17x faster on text-heavy .docx files and a tenth of the memory. | A | ✅ Holds up |
 | [**Jetxl (XLSX writer for Python, against XlsxWriter and openpyxl)**](documents/omarirfa-jetxl.md) | Rust XLSX writer for Python DataFrames: 31x faster than XlsxWriter and 54x faster than openpyxl on a 1M-row sheet, at about 1 GB of extra memory. | A | ✅ Holds up |
@@ -15,6 +16,7 @@
 | [**pdf-inspector (Firecrawl PDF classification and Markdown extraction)**](documents/firecrawl-pdf-inspector.md) | Rust PDF classifier and text-to-Markdown extractor that converts native-text PDFs about 18x faster than MarkItDown or PyMuPDF4LLM in an independent re-run, with better table scores. | B | ✅ Holds up |
 | [**Typst (typesetting system and compiler)**](documents/typst-typst.md) | Markup-based typesetting system with incremental compilation; independent users measured 27x faster than XeLaTeX on a small Pandoc document and 18 minutes cut to 1 on a 2000-page report. | B | ✅ Holds up |
 | [**@kuramajs/excel (calamine-based Excel reader/writer in WebAssembly, against SheetJS and exceljs)**](documents/kuramajs-excel.md) | Rust (calamine) Excel reader and streaming xlsx writer in WebAssembly; read a 1M-row xlsx 3.6x faster than SheetJS with a tenth of the memory and wrote 1M rows 8x faster. | C | ✅ Holds up |
+| [**BetterOffice (Rust-native DOCX, XLSX and PPTX engines)**](documents/openooxml-betteroffice.md) | Rust OOXML engines that render DOCX 2.3x and PPTX 7.3x faster than headless LibreOffice per file, startup included, on a 5,700-file corpus. | C | ✅ Holds up |
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](documents/tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
 | [**retex (TeX engine, against lualatex)**](documents/gitlab-com-severin-lemaignan-retex.md) | Clean-room Rust reimplementation of lualatex with pixel-identical output on 640 of 647 test documents; full builds a median 2.5x faster, single passes 1.2-3.9x. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](documents/jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
@@ -28,6 +30,7 @@
 | [**office_oxide (Office document text extraction)**](documents/yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
+| [**presse (PDF compressor)**](documents/simonbure-presse.md) | PDF compressor that is about 7x faster than Ghostscript /ebook per document, but shrinks files far less (19.5% vs 60.5%). | C | 🟡 Holds up in part |
 | [**fop (XSL-FO to PDF processor, against Apache FOP)**](documents/cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |
 
 ## [JSON](json/README.md)
@@ -41,8 +44,11 @@
 | [**serde_json_borrow (borrowed JSON Value)**](json/pseitz-serde-json-borrow.md) | A serde_json::Value replacement that borrows strings from the input and stores objects as vectors, parsing NDJSON 1.16x-2.48x faster than serde_json::Value. | A | ✅ Holds up |
 | [**simd-json (SIMD JSON parser with a serde-style API)**](json/simd-lite-simd-json.md) | Rust port of simdjson with serde support; in an independent benchmark it deserializes 1.2x-1.5x and serializes about 1.6x faster than serde_json. | A | ✅ Holds up |
 | [**bote (Rust-backed streaming JSON reader for Node.js)**](json/jankdc-bote.md) | A Node.js library with a Rust core that reads selected paths out of very large JSON files without loading them, about 1.9x faster than JSON.parse with a fifteenth of the memory on a 181 MB file. | C | ✅ Holds up |
+| [**formatjson (JSON validator and formatter)**](json/tusharsadhwani-formatjson.md) | Small Rust JSON formatter/validator CLI: 400 ms vs 15.3 s for prettier on a 25MB file (~38x). | C | ✅ Holds up |
+| [**genson-rs (JSON Schema inference CLI, Rust rewrite of Python GenSON)**](json/junyu-w-genson-rs.md) | Rust rewrite of Python's GenSON schema generator: 23x to 63x faster on 50 MB to 3 GB of JSON, mostly from multi-core parsing. | C | ✅ Holds up |
 | [**json-escape-simd**](json/napi-rs-escape-simd-json-escape-simd.md) | sonic-rs's SIMD JSON string escaper as a standalone crate: 1.5-2.8x faster than serde_json::to_string on a &str on three of four tested machines. | C | ✅ Holds up |
 | [**serde_fast_flatten (faster #[serde(flatten)] derive)**](json/maartendeprez-serde-fast-flatten.md) | Drop-in derive macros that make deserializing #[serde(flatten)] structs about 2.25x faster, as fast as an unflattened layout. | C | ✅ Holds up |
+| [**simd-json5 (SIMD JSON5 parser and serializer)**](json/lxl66566-simd-json5.md) | SIMD JSON5 parser: 1.5x to 2.9x the json5 crate, about serde_json speed on strict JSON. | C | ✅ Holds up |
 | [**typed-json (typed json! macro)**](json/conradludgate-typed-json.md) | A drop-in typed replacement for serde_json's json! macro that serializes a one-off document about 5x faster because it never builds a Value tree. | C | ✅ Holds up |
 | [**actson (push-based, non-blocking JSON parser)**](json/michel-kraemer-actson-rs.md) | An event-based JSON parser for non-blocking I/O; it beats serde_json on multi-GB GeoJSON, but by 1.18x-1.25x against serde_json's own streaming mode, not the 1.8x-3.3x against Value. | A | 🟡 Holds up in part |
 | [**deser**](json/mitsuhiko-deser.md) | Experimental serde alternative: much faster YAML and TOML reading and faster release builds, but not faster than serde_json for JSON. | A | 🟡 Holds up in part |
@@ -90,6 +96,7 @@
 | [**serde_cbor (CBOR through serde, archived)**](binary-serialization/pyfisch-cbor.md) | Archived serde CBOR crate that still beat serde_json in 2026: 1.9x-2.4x faster serialize, 1.35x-2.9x faster deserialize, 1.3x-2x smaller output, but unmaintained since 2021. | A | 🟡 Holds up in part |
 | [**speedy (binary serialization)**](binary-serialization/koute-speedy.md) | Fast custom-derive binary serializer, 3x-34x faster than bincode 1.3 to serialize, but unmaintained and dropped from the main benchmark. | A | 🟡 Holds up in part |
 | [**Müsli (binary serialization)**](binary-serialization/udoprog-musli.md) | Serde-like binary serialization framework whose packed mode beats bincode 1 by 1.4x-21x; its default storage and wire formats are slower than bincode. | C | 🟡 Holds up in part |
+| [**naumi (binary serialization format)**](binary-serialization/paradist-naumi.md) | Compact binary serializer: 4-17x faster than serde_cbor and simd-json on one integer struct, never compared with bincode. | C | 🟡 Holds up in part |
 | [**serde_avro_fast**](binary-serialization/ten0-serde-avro-fast.md) | Serde-native Avro (de)serializer that skips apache-avro's Value step; 11x to 20x faster decoding in its author's 2023 benchmark. | C | 🟡 Holds up in part |
 | [**borsh (Binary Object Representation Serializer for Hashing)**](binary-serialization/near-borsh-rs.md) | Canonical binary format from NEAR for hashing and consensus; benchmarks at the same speed as bincode 1.3, not faster. | A | ❌ Doesn't hold up |
 | [**ciborium (CBOR through serde)**](binary-serialization/enarx-ciborium.md) | The most-used serde CBOR crate, but not faster than serde_json: it deserialized 1.12x-1.60x slower on all four benchmark datasets, with 1.3x-2x smaller output. | A | ❌ Doesn't hold up |
@@ -105,9 +112,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**base32-simd**](base64-and-encoding/nugine-simd-base32-simd.md) | SIMD base32 codec measured 2-8.7x faster decoding and 1.8-5.1x faster encoding than data-encoding, but never published to crates.io. | A | ✅ Holds up |
+| [**base64-codec (SIMD Base64 with MIME line wrapping)**](base64-and-encoding/pimalaya-base64-codec.md) | SIMD Base64 codec with MIME line handling: 12x to 34x the base64 crate on AVX-512 and about 8x on AVX2. | A | ✅ Holds up |
 | [**const-hex**](base64-and-encoding/danipopes-const-hex.md) | Drop-in replacement for the hex crate with SIMD and const-eval, measured 6x-99x faster than hex and up to 158x faster than std formatting. | A | ✅ Holds up |
 | [**faster-hex**](base64-and-encoding/nervosnetwork-faster-hex.md) | SIMD hex encoding and decoding, measured 6x-71x faster than the hex crate by a third party. | A | ✅ Holds up |
 | [**muhex (SIMD hex encoding, against the hex crate)**](base64-and-encoding/cfcosta-muhex.md) | Nightly-only SIMD hex encoder/decoder: 100-200x faster than the hex crate on large buffers and 1.2-7.8x faster than faster-hex. | A | ✅ Holds up |
+| [**quoted-printable-codec (SIMD quoted-printable for MIME)**](base64-and-encoding/pimalaya-quoted-printable-codec.md) | SIMD quoted-printable encoder and decoder: 10x to 63x the quoted_printable crate on AVX-512. | A | ✅ Holds up |
 | [**yolow64 (SIMD Base64, against the base64 crate)**](base64-and-encoding/yolow92-yolow64.md) | SIMD Base64 codec that encoded and decoded 1 MiB about 10x faster than the base64 crate's default engine and 2x-2.5x faster than its SIMD engine on an AVX2 desktop, with strict RFC 4648 validation. | A | ✅ Holds up |
 | [**base58-turbo**](base64-and-encoding/tee-git-com-hacer-bark-base58-turbo.md) | Safe-Rust base58 codec for any length and alphabet that takes ~80-95% less time per operation than bs58 (about 5x-20x) on 16-128 byte inputs in its own benchmark. | C | ✅ Holds up |
 | [**base64 0.23 (Simd engine)**](base64-and-encoding/marshallpierce-rust-base64-simd-engine.md) | The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in. | C | ✅ Holds up |
@@ -162,6 +171,7 @@
 | [**ryu (Ryū float-to-string)**](numbers-to-and-from-text/dtolnay-ryu.md) | Ryū shortest float-to-string: 2.2x-2.4x faster than std's float Display, now overtaken by zmij. | A | ✅ Holds up |
 | [**std float parsing (Eisel-Lemire, Rust 1.55)**](numbers-to-and-from-text/std-num-f64-from-str.md) | Since Rust 1.55, str::parse::<f64> uses Eisel-Lemire and runs within about 1.2x of fast-float, down from 7x-8x behind. | A | ✅ Holds up |
 | [**zmij (Żmij float-to-string)**](numbers-to-and-from-text/dtolnay-zmij.md) | Rust port of Victor Zverovich's Żmij float printer: 8x-11x faster than std's float Display and about 4x faster than ryu. | A | ✅ Holds up |
+| [**b10 (fixed-exponent decimal numbers, formatting and parsing against std)**](numbers-to-and-from-text/pascaldekloe-b10.md) | Decimal counts with compile-time exponents whose Display and FromStr run 1.2-3x faster than formatting u64 or parsing f64. | C | ✅ Holds up |
 | [**std integer to_string without the Formatter (Rust 1.89)**](numbers-to-and-from-text/std-fmt-integer-to-string.md) | Since Rust 1.89, integer .to_string() formats into a stack buffer and allocates the String once, skipping the Formatter: about 2x faster for 16- to 128-bit types. | C | ✅ Holds up |
 | [**atoi_simd (integer parsing)**](numbers-to-and-from-text/rodmitry-atoi-simd.md) | SIMD &[u8]-to-integer parser, 1.7x-4.3x faster than str::parse::<u64>() when built with SSE4.1/AVX2 target features. | A | 🟡 Holds up in part |
 | [**dtoa (Grisu2 float-to-string)**](numbers-to-and-from-text/dtolnay-dtoa.md) | Rust port of Milo Yip's Grisu2 dtoa.h: 1.4x-1.7x faster than std's float Display, the slowest of the alternatives in dtoa-benchmark. | A | 🟡 Holds up in part |
@@ -169,6 +179,7 @@
 | [**lexical-core (number parsing and formatting)**](numbers-to-and-from-text/alexhuszagh-rust-lexical.md) | Configurable number parsing and formatting; 2.8x faster than std at printing floats, but no longer the fastest and only 1.1x-1.5x ahead at parsing. | A | 🟡 Holds up in part |
 | [**teju (Tejú Jaguá float-to-string)**](numbers-to-and-from-text/andrepd-teju-jagua-rs.md) | Rust port of Cassio Neri's Tejú Jaguá float printer: 3.2x-3.4x faster than std's float Display and 1.4x faster than ryu, but behind zmij. | A | 🟡 Holds up in part |
 | [**ufmt (μfmt, small core::fmt alternative)**](numbers-to-and-from-text/japaric-ufmt.md) | Panic-free, dyn-free replacement for core::fmt's write! and Debug; about 5.9x less flash for integer formatting, with speed gains mostly on constant arguments. | B | 🟡 Holds up in part |
+| [**human-units (integer-only human-readable sizes and durations)**](numbers-to-and-from-text/igankevich-human-units.md) | Integer-only size/duration formatting, 3.6-6.7x faster than human_bytes and human-repr in a single-input benchmark from an old release. | C | 🟡 Holds up in part |
 | [**hybrid-format (hformat!, against std format!)**](numbers-to-and-from-text/horacehoff-hybrid-format.md) | format! alternative that folds constant arguments at compile time; 3.25x-8.12x faster than format! in its own benchmarks, but its float output differs from std's. | C | 🟡 Holds up in part |
 | [**atoi_radix10 (SWAR base-10 integer parsing)**](numbers-to-and-from-text/gilescope-atoi-radix10.md) | A 2021 SWAR integer parser that claims about a third faster than std for u16-u64 and many times faster for u128, with no published measurements. | D | 🟡 Holds up in part |
 | [**itoa (integer-to-string)**](numbers-to-and-from-text/dtolnay-itoa.md) | Integer-to-decimal formatting without core::fmt::Formatter; std 1.98's NumBuffer::format_into now offers the same path built in. | D | 🟡 Holds up in part |
@@ -181,6 +192,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**astral-ini (Astral's INI parser for Python packaging, used by uv)**](parsers-and-csv/astral-sh-astral-ini.md) | Astral's INI parser for Python packaging files: about 8x faster than the configparser crate. | A | ✅ Holds up |
+| [**astral-mail-headers (Astral's METADATA/PKG-INFO/WHEEL header parser, used by uv)**](parsers-and-csv/astral-sh-astral-mail-headers.md) | Astral's parser for Python package metadata headers: 3x to 20x faster than mailparse. | A | ✅ Holds up |
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](parsers-and-csv/yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
 | [**nodejs-semver (npm-compatible SemVer)**](parsers-and-csv/cijiugechu-nodejs-semver.md) | npm-style semver version and range parser for Rust package tooling; 2x to 25x faster than the node-semver crate it forked from, and 1.2x to 2.5x faster than vlt's semantic-versions. | A | ✅ Holds up |
 | [**oxslt (XSLT 1.0 processor, against xsltproc)**](parsers-and-csv/pernilsson1980-oxslt.md) | Memory-safe drop-in for xsltproc (XSLT 1.0) with byte-identical output that was 1.1x-3.9x faster and used about half the memory on 15 workloads. | A | ✅ Holds up |
@@ -193,6 +206,7 @@
 | [**pg_raw_parse (PostgreSQL parser over libpg_query's C structs, against pg_query.rs)**](parsers-and-csv/pgdogdev-pg-raw-parse.md) | PgDog's PostgreSQL parser binding that skips libpg_query's Protobuf layer: 18x-59x faster parsing and 15x-18x faster deparsing than pg_query.rs, but normalization is only about 1.3x faster. | C | ✅ Holds up |
 | [**rlibphonenumber (libphonenumber port)**](parsers-and-csv/vloldik-rlibphonenumber.md) | A Rust port of Google's libphonenumber that parses numbers about 4.5x faster than the C++ library with RE2 and 3x faster than the phonenumber crate, by its own benchmarks. | C | ✅ Holds up |
 | [**roxmltree (read-only XML tree)**](parsers-and-csv/razrfalcon-roxmltree.md) | Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree. | C | ✅ Holds up |
+| [**serde_bibtex (BibTeX deserializer)**](parsers-and-csv/autobib-serde-bibtex.md) | Serde BibTeX deserializer: 1.2x biblatex on raw parsing, ~4.5x biblatex/nom-bibtex for fully expanded entries. | C | ✅ Holds up |
 | [**simd-csv (SIMD CSV reader)**](parsers-and-csv/medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
 | [**ua-parser (uap-rust user-agent parser)**](parsers-and-csv/ua-parser-uap-rust-ua-parser.md) | The ua-parser project's official Rust user-agent parser; on the same data it ran about 2.5x faster than uap-cpp in the README's single M1 Pro runs. | C | ✅ Holds up |
 | [**blazing-smtlib (SMT-LIB 2 parser)**](parsers-and-csv/onderjan-blazing-smtlib.md) | Zero-dependency Rust SMT-LIB 2 parser; in its paper at least 2.5x faster than the best existing parser on every corpus file and over 6x on the geometric mean. | D | ✅ Holds up |
@@ -218,6 +232,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**datealgo (low-level Gregorian date and Unix time conversion algorithms)**](dates-and-times/nakedible-datealgo-rs.md) | Neri-Schneider date algorithms as plain functions: 2-5x faster than chrono's and time's internal conversions in nanosecond micro-benchmarks. | C | ✅ Holds up |
 | [**jiff (datetime parsing and printing)**](dates-and-times/burntsushi-jiff.md) | Time-zone-aware datetime library whose own benchmarks parse about 3x and print 2.4x to 13x faster than chrono; chrono still wins some date arithmetic. | C | ✅ Holds up |
 | [**fastemporal (Luxon-style datetimes with Temporal types, against Luxon)**](dates-and-times/baselashraf81-fastemporal.md) | Luxon-like datetime API with TC39 Temporal types for Rust; its 7-216x is measured against Luxon on Node, not against chrono or jiff. | C | 🟡 Holds up in part |
 | [**humantime (RFC 3339 timestamps and human-readable durations)**](dates-and-times/chronotope-humantime.md) | RFC 3339 timestamps and "15days 2min" durations; its 8x-10x lead over chrono was measured against chrono 0.4.0 in 2018, and the crate is now unmaintained. | C | 🟡 Holds up in part |
@@ -241,6 +256,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**astral-html (Astral's HTML tokenizer and document parser, used by uv)**](html-and-markdown/astral-sh-astral-html.md) | Astral's HTML parser for uv: about 10x faster than scraper and 1.5x to 2.6x faster than tl at extracting links. | A | ✅ Holds up |
 | [**ferromark (Markdown to HTML)**](html-and-markdown/sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
 | [**pulldown-cmark (CommonMark pull parser)**](html-and-markdown/pulldown-cmark-pulldown-cmark.md) | Rust's default CommonMark parser: renders Markdown to HTML 1.05x-1.8x faster than md4c (C) and about 3.8x faster than comrak, though ferromark is now 2.3x-2.7x faster still. | A | ✅ Holds up |
 | [**pyromark (Markdown to HTML, Python package)**](html-and-markdown/monosans-pyromark.md) | pulldown-cmark for Python; renders Markdown to HTML 86-367x faster than the pure-Python parsers (mistune, markdown-it-py, Markdown) and 2.6x faster than cmarkgfm. | A | ✅ Holds up |
@@ -292,6 +308,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**parquet 57: custom Thrift footer metadata decoder**](columnar-data/apache-arrow-rs-parquet-thrift-metadata.md) | parquet 57 replaced the generated Thrift parser for Parquet footers with a hand-written one; the Arrow maintainers measured 2.5x-3.9x faster metadata decoding. | A | ✅ Holds up |
+| [**arrow-rs StringViewArray ("German-style" strings) for Parquet reads in DataFusion**](columnar-data/apache-arrow-rs-string-view.md) | Arrow's view-based string array in arrow-rs; its authors report Parquet string loading almost 2x faster than StringArray and string-heavy ClickBench queries 20-200% faster. | C | ✅ Holds up |
 | [**Vortex (columnar file format)**](columnar-data/vortex-data-vortex.md) | Columnar file format with cascading lightweight encodings; its own benchmarks show 19-35x faster random access and 7x faster decoding than Parquet, below its 100x and 10-20x headlines. | A | 🟡 Holds up in part |
 | [**Lance (columnar format for random access)**](columnar-data/lance-format-lance.md) | Columnar format built for point lookups; beats default Parquet by 100x-2000x, but tuned Parquet closes most of the gap and its files and SQL scans can be larger and slower. | B | 🟡 Holds up in part |
 | [**Minarrow (lightweight Arrow-compatible columnar arrays, against arrow-rs)**](columnar-data/pbower-minarrow.md) | Arrow-compatible columnar arrays with enum dispatch; its edge over arrow-rs in summing 1,000 ints compares a slice loop with arrow's indexed value(i). | C | ❌ Doesn't hold up |

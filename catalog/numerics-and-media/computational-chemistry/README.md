@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**MolAR (molecular dynamics trajectory analysis library)**](yesint-molar.md) | Rust MD-analysis library: 14.5x faster than MDAnalysis on trajectory RMSD and slightly ahead of CPPTRAJ, Gromacs and Pteros. | A | ✅ Holds up |
 | [**assembly-theory (molecular assembly index calculation)**](daymudelab-assembly-theory.md) | Rust library for molecular assembly indices; the same branch-and-bound as assembly_go runs 6.5-120x faster in Rust, and up to 410x with new bounds (1.48 h vs 13 s on 55 natural products). | C | ✅ Holds up |
 | [**XRD-Rust (Rust-accelerated pymatgen powder XRD calculator)**](bracerino-xrd-rust.md) | Drop-in Rust replacement for pymatgen's powder XRD calculator: about 10.8x median serial speedup on 33k MC3D structures and 10.7x on 515k COD structures, up to 19.5x with 8 threads. | C | ✅ Holds up |
 | [**BioForge (macromolecular structure preparation: cleaning, repair, protonation, solvation)**](tkanx-bio-forge.md) | Rust structure preparation library: a median 612x faster than PDBFixer, largely because it skips the OpenMM energy minimization PDBFixer always runs. | C | 🟡 Holds up in part |

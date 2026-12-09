@@ -6,6 +6,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**astral-ini (Astral's INI parser for Python packaging, used by uv)**](astral-sh-astral-ini.md) | Astral's INI parser for Python packaging files: about 8x faster than the configparser crate. | A | ✅ Holds up |
+| [**astral-mail-headers (Astral's METADATA/PKG-INFO/WHEEL header parser, used by uv)**](astral-sh-astral-mail-headers.md) | Astral's parser for Python package metadata headers: 3x to 20x faster than mailparse. | A | ✅ Holds up |
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
 | [**nodejs-semver (npm-compatible SemVer)**](cijiugechu-nodejs-semver.md) | npm-style semver version and range parser for Rust package tooling; 2x to 25x faster than the node-semver crate it forked from, and 1.2x to 2.5x faster than vlt's semantic-versions. | A | ✅ Holds up |
 | [**oxslt (XSLT 1.0 processor, against xsltproc)**](pernilsson1980-oxslt.md) | Memory-safe drop-in for xsltproc (XSLT 1.0) with byte-identical output that was 1.1x-3.9x faster and used about half the memory on 15 workloads. | A | ✅ Holds up |
@@ -18,6 +20,7 @@
 | [**pg_raw_parse (PostgreSQL parser over libpg_query's C structs, against pg_query.rs)**](pgdogdev-pg-raw-parse.md) | PgDog's PostgreSQL parser binding that skips libpg_query's Protobuf layer: 18x-59x faster parsing and 15x-18x faster deparsing than pg_query.rs, but normalization is only about 1.3x faster. | C | ✅ Holds up |
 | [**rlibphonenumber (libphonenumber port)**](vloldik-rlibphonenumber.md) | A Rust port of Google's libphonenumber that parses numbers about 4.5x faster than the C++ library with RE2 and 3x faster than the phonenumber crate, by its own benchmarks. | C | ✅ Holds up |
 | [**roxmltree (read-only XML tree)**](razrfalcon-roxmltree.md) | Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree. | C | ✅ Holds up |
+| [**serde_bibtex (BibTeX deserializer)**](autobib-serde-bibtex.md) | Serde BibTeX deserializer: 1.2x biblatex on raw parsing, ~4.5x biblatex/nom-bibtex for fully expanded entries. | C | ✅ Holds up |
 | [**simd-csv (SIMD CSV reader)**](medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
 | [**ua-parser (uap-rust user-agent parser)**](ua-parser-uap-rust-ua-parser.md) | The ua-parser project's official Rust user-agent parser; on the same data it ran about 2.5x faster than uap-cpp in the README's single M1 Pro runs. | C | ✅ Holds up |
 | [**blazing-smtlib (SMT-LIB 2 parser)**](onderjan-blazing-smtlib.md) | Zero-dependency Rust SMT-LIB 2 parser; in its paper at least 2.5x faster than the best existing parser on every corpus file and over 6x on the geometric mean. | D | ✅ Holds up |

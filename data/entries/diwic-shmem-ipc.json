@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/diwic/shmem-ipc",
+  "name": "shmem-ipc (memfd-sealed shared-memory ring buffer for untrusted IPC on Linux)",
+  "domain": "concurrency-and-runtime",
+  "category": "ipc-and-middleware",
+  "baseline": "A std UnixStream socket pair (and D-Bus signals through the dbus crate)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's Criterion chart shows the sharedring SPSC queue ahead of a Unix socket pair at every message size, and the text reads off a 64 KiB packet as three times faster than Unix sockets and 60 times faster than D-Bus. The mechanism is sound: data is written once into sealed shared memory instead of being copied through the kernel. The author is candid that a Unix socket is not that much slower and that D-Bus is a higher-level protocol. The benchmark sends and receives in the same thread of one process with the unsafe trusted send/receive path, so cross-process wake-up latency is not measured, and the numbers come from a 2020-2022 era chart with no hardware stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is in the repository, but the figures are read from a log-scale chart and no hardware, kernel or date is given.",
+  "claimed_speedup": "64K packet: three times faster than unix sockets and 60 times faster than D-Bus",
+  "workload": "Passing a buffer of u64s (40 B to 8 MiB) through the ring, a UnixStream pair or a D-Bus signal and summing it on the receiving side, in one thread.",
+  "metric": "time per transfer",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "Criterion 0.3",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/diwic/shmem-ipc/blob/e99076d2f36d7ad0a34d84187120d5a315f13ee4/README.md",
+  "repo_url": "https://github.com/diwic/shmem-ipc",
+  "docs_url": "https://docs.rs/shmem-ipc",
+  "license": "Apache-2.0/MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux only (memfd sealing, eventfd)",
+  "install": "cargo add shmem-ipc",
+  "maintenance_status": "stale (0.3.0; last commit 2022-11-22)",
+  "stars": null,
+  "last_commit": "2022-11-22",
+  "one_liner": "Linux shared-memory SPSC ring for untrusted processes: 3x faster than a Unix socket pair for 64 KiB messages in its own benchmark.",
+  "how_it_is_fast": "Sender and receiver map the same memfd, sealed so neither side can shrink it under the other, and pass data through a wait-free ring buffer signalled with eventfd, so each message is written once into shared memory instead of copied into and out of a kernel socket buffer.",
+  "use_it_when": [
+    "Streaming large buffers (audio, video frames) between processes on Linux where copies dominate",
+    "The peer is untrusted and you still want shared memory"
+  ],
+  "skip_it_when": [
+    "Small messages or non-Linux targets: a Unix socket is simpler and, by the author's account, not that much slower"
+  ],
+  "caveats": [
+    "Measured within one thread using the unsafe trusted send/receive calls; real cross-process use adds wake-ups",
+    "Ratios read from a chart; no hardware stated; no commits since 2022"
+  ],
+  "tradeoffs": [
+    "Setup requires passing the memfd and eventfds over another channel (D-Bus or a Unix socket)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/diwic/shmem-ipc/blob/e99076d2f36d7ad0a34d84187120d5a315f13ee4/README.md",
+      "quote": "Notice the log scale: for a 64K packet, sharedring is a three times faster than unix sockets,\nand 60 times faster than D-Bus. (D-Bus is a higher level protocol, so that comparison\nis to some degree comparing apples and oranges.)"
+    },
+    {
+      "url": "https://github.com/diwic/shmem-ipc/blob/e99076d2f36d7ad0a34d84187120d5a315f13ee4/README.md",
+      "quote": "is easier to set up and is not that much slower (see benchmark below)."
+    },
+    {
+      "url": "https://github.com/diwic/shmem-ipc/blob/e99076d2f36d7ad0a34d84187120d5a315f13ee4/README.md",
+      "quote": "As for Linux, this crate uses memfd sealing to ensure safety between untrusted processes,\nand ringbuffer signaling is done using eventfd for best performance."
+    },
+    {
+      "url": "https://github.com/diwic/shmem-ipc/blob/e99076d2f36d7ad0a34d84187120d5a315f13ee4/benches/sharedring1.rs",
+      "quote": "let (mut sender, mut receiver) = net::UnixStream::pair().unwrap();"
+    },
+    {
+      "url": "https://github.com/diwic/shmem-ipc/blob/e99076d2f36d7ad0a34d84187120d5a315f13ee4/benches/sharedring1.rs",
+      "quote": "s.send_trusted(|p| {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,58 @@
+{
+  "id": "https://github.com/erdikilic/whittle",
+  "name": "whittle (annotation-preserving long-read trimming and filtering)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "chopper (Rust) and fastplong (C++), the long-read quality/length filters and croppers",
+  "verdict": "confirm",
+  "verdict_reason": "The preprint reports that at eight threads whittle cropped and filtered untagged gzip FASTQ 1.2-1.4x as fast as chopper and 5.1-5.8x as fast as fastplong, while also rewriting move tables, modification calls and PacBio kinetics that the others leave stale. The archived benchmark harness runs each tool with matched worker threads and output compression, so the comparison looks fair; the gain over chopper is modest.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party preprint abstract; the benchmark scripts and results are archived on Zenodo, but the quoted figures come from the abstract, which states no machine.",
+  "claimed_speedup": "At eight threads, crop-and-filter of untagged gzip FASTQ: 1.2 to 1.4 times as fast as chopper and 5.1 to 5.8 times as fast as fastplong",
+  "workload": "Fixed cropping plus quality and length filtering of public ONT and PacBio FASTQ (gzip in, gzip out), untagged track.",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "whittle 1.0.0",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1380495%20AND%20SRC:PPR&format=json&resultType=core",
+  "repo_url": "https://github.com/erdikilic/whittle",
+  "docs_url": "https://doi.org/10.64898/2026.11.27.769621",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (binaries, Bioconda, crates.io); AVX2 needed on x86-64",
+  "install": "conda install -c conda-forge -c bioconda whittle (or RUSTFLAGS=\"-C target-cpu=x86-64-v3\" cargo install whittle)",
+  "maintenance_status": "active (last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust long-read trimmer that keeps base-modification and signal annotations in step: 1.2-1.4x faster than chopper and 5.1-5.8x faster than fastplong at eight threads.",
+  "how_it_is_fast": "Multi-threaded record processing with SIMD (AVX2) adapter search and a native gzip/BAM path, rather than piping through an external compressor.",
+  "use_it_when": [
+    "Trimming or filtering ONT/PacBio reads whose MM/ML, move-table or kinetics tags must stay valid",
+    "Replacing chopper or fastplong in a long-read QC step"
+  ],
+  "skip_it_when": [
+    "x86-64 CPUs without AVX2"
+  ],
+  "caveats": [
+    "Figures from the preprint abstract; machine not stated there",
+    "First-party benchmark"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1380495%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "At eight threads, whittle cropped and filtered untagged gzip FASTQ 1.2 to 1.4 times as fast as chopper and 5.1 to 5.8 times as fast as fastplong."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1380495%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "In the tested reads, its move tables, retained modification calls and PacBio kinetic arrays matched values calculated independently from the untrimmed input."
+    },
+    {
+      "url": "https://github.com/erdikilic/whittle/blob/33f66d6c40c91e1924bca9a4f9ac23d5e3e30f0f/README.md",
+      "quote": "The adapter search requires AVX2 on x86-64"
+    }
+  ],
+  "checked": "2026-12-09"
+}

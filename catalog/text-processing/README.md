@@ -65,6 +65,7 @@
 | [**simd-normalizer (SIMD Unicode normalization)**](utf8-and-unicode/devexzh-simd-normalizer.md) | SIMD-scanning NFC/NFD/NFKC/NFKD normalizer: far ahead of unicode-normalization and ICU4X on ASCII and already-normalized text, about level with ICU4X elsewhere, in a chart-only benchmark. | D | 🟡 Holds up in part |
 | [**ada-idna (IDNA to_ascii/to_unicode, against the idna crate)**](utf8-and-unicode/ada-url-idna-rust.md) | Zero-dependency Rust port of ada's C++ IDNA code whose '13-19x faster than idna' rows are implausible single-domain cases; on batches it is slower than the idna crate. | C | ❌ Doesn't hold up |
 | [**charset-normalizer-rs (encoding detection)**](utf8-and-unicode/nickspring-charset-normalizer-rs.md) | Rust port of Python's charset-normalizer encoding detector; its 2023 claim of 4x over the Python build no longer holds against the Python project's own 2026 numbers. | C | ❌ Doesn't hold up |
+| [**unicode-case-mapping (table-driven char case mapping and case folding)**](utf8-and-unicode/yeslogic-unicode-case-mapping.md) | Case-mapping tables claiming ~5-10x over std's binary search, but the benchmark is all-ASCII text where std never binary-searches. | D | ❌ Doesn't hold up |
 
 ## [Locales and internationalization](locales-and-i18n/README.md)
 
@@ -150,6 +151,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**chunkr (text chunking for RAG, against LangChain text splitters)**](nlp-text/d1pankarmedhi-chunkr.md) | Rust text chunker with Python bindings: 3x LangChain's recursive splitter and 13x Rust text-splitter on one core, but slower on BPE token chunks. | A | ✅ Holds up |
 | [**py3langid_rs (language identification, Rust port of py3langid)**](nlp-text/med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](nlp-text/daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](nlp-text/quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
@@ -162,6 +164,7 @@
 | [**Vibrato (MeCab-compatible Japanese tokenizer)**](nlp-text/daac-tools-vibrato.md) | A Rust reimplementation of the MeCab Japanese tokenizer that runs about 2x faster than MeCab on the same IPADIC or UniDic dictionary in its authors' benchmark. | C | ✅ Holds up |
 | [**ZSpell (affix-expanding Hunspell-format spellchecker)**](nlp-text/pluots-zspell.md) | Spellchecker that expands Hunspell affixes into hash sets at load: 4x to 27x faster checks than Hunspell on en_US, at 25x the memory and no compound support. | B | 🟡 Holds up in part |
 | [**@napi-rs/pinyin (Chinese-to-pinyin for Node.js, against pinyin and pinyin-pro)**](nlp-text/brooooooklyn-pinyin.md) | Rust Chinese-to-pinyin converter for Node.js that wins by 2x on long text and 100x with segmentation, but lost to the pure-JavaScript pinyin package on a short phrase without segmentation. | C | 🟡 Holds up in part |
+| [**bleuscore (BLEU score calculator)**](nlp-text/shenxiangzhuang-bleuscore.md) | Rust BLEU scorer with Python and WASM bindings: 137-142x faster than sacrebleu and HF evaluate on 1M pairs, using all cores. | C | 🟡 Holds up in part |
 | [**chunk (formerly memchunk; delimiter-based text chunking)**](nlp-text/chonkie-inc-chunk.md) | Size-targeted text chunker that cuts at the last delimiter before each target; fast because it skips most bytes, so its "1 TB/s" is not real throughput. | C | 🟡 Holds up in part |
 | [**fast2s (Traditional to Simplified Chinese conversion)**](nlp-text/tyrchen-fast2s.md) | Character-table Traditional-to-Simplified converter, 32x faster than OpenCC on its benchmark file but without OpenCC's phrase-level conversion. | C | 🟡 Holds up in part |
 | [**ferrous-opencc (Simplified/Traditional Chinese conversion, against OpenCC C++)**](nlp-text/apoint123-ferrous-opencc.md) | Pure-Rust OpenCC with embedded FST dictionaries: about 34x faster to initialise, but its 3-6x conversion lead was against an OpenCC release that has since become faster than it. | C | 🟡 Holds up in part |
@@ -169,6 +172,7 @@
 | [**Lingua (accuracy-focused language detection)**](nlp-text/pemistahl-lingua-rs.md) | Language detector built for accuracy on short text; its own benchmarks put it 21x to 131x slower than CLD2 single-threaded, and faster only than pure-Python detectors. | C | 🟡 Holds up in part |
 | [**Rustfst (weighted finite-state transducers)**](nlp-text/garvys-org-rustfst.md) | A Rust port of OpenFst whose 2019 benchmarks beat OpenFst on every linear FST operation measured, by about 2x to 10x on the algorithm and 1.2x to 1.7x end to end. | C | 🟡 Holds up in part |
 | [**seams (sentence splitting for narrative text, against nupunkt)**](nlp-text/knowseams-knowseams.md) | Dialog-aware sentence splitter whose 59x over nupunkt is 32 threads against one; single-threaded it is 4x faster on an i9 and slower on an M1. | C | 🟡 Holds up in part |
+| [**syllarust (English syllable counter)**](nlp-text/cyalen-syllarust.md) | CMU-dictionary syllable counter with Python bindings: 200x the Python regex estimator by lookup, 2-3x on the same heuristic. | C | 🟡 Holds up in part |
 | [**uroman-rs (universal romanizer, against uroman.py)**](nlp-text/stellanomia-uroman-rs.md) | Rust reimplementation of the uroman romanizer whose 188x over Python is start-up time on a 32-line file; no throughput figure is published. | C | 🟡 Holds up in part |
 | [**Harper (English grammar checker)**](nlp-text/automattic-harper.md) | Offline English grammar checker in Rust; its own table claims 10 ms per suggestion against LanguageTool's 650 ms, with no stated method or workload. | D | 🟡 Holds up in part |
 | [**pii-veil (PII and secrets redaction for LLM prompts)**](nlp-text/glastor-core-pii-veil.md) | Rust PII and secrets redactor for LLM prompts; 166 µs per 1 KB prompt measured, but its 212x lead over Presidio rests on an estimated 35 ms. | D | 🟡 Holds up in part |

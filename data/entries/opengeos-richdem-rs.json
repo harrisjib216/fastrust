@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/opengeos/richdem-rs",
+  "name": "richdem-rs (pure-Rust port of RichDEM terrain analysis)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "richdem2 2.4.3, Richard Barnes's C++ RichDEM through its Python bindings",
+  "verdict": "downgrade",
+  "verdict_reason": "Through the same Python interface on 1M- and 4M-cell DEMs, the Rust port was faster on six of nine operations (slope 3.54x and 3.19x, ResolveFlats about 2x, Zhou2016 depression filling 1.56x and 1.83x) but slower on breaching (0.92x, 0.89x) and D8 flow accumulation (0.86x, 0.91x), and level on D-infinity and Quinn. 'High-performance' holds as parity-or-better with C++ RichDEM on most operations, not across the board.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark script is public, outputs are checked against the C++ library, and the CPU, rustc version and settings are stated.",
+  "claimed_speedup": "1000×1000 DEM, richdem2 (C++) vs richdem-rs: slope 12.7 ms vs 3.6 ms (3.54×); ResolveFlats 354.7 vs 175.5 ms (2.02×); FillDepressions Zhou2016 41.6 vs 26.8 ms (1.56×); BreachDepressions 89.7 vs 97.9 ms (0.92×); D8 flow accumulation 43.4 vs 50.5 ms (0.86×). 2000×2000: FillDepressions 170.3 vs 93.0 ms (1.83×); BreachDepressions 397.6 vs 447.0 ms (0.89×)",
+  "workload": "Depression filling and breaching, flat resolution, flow accumulation and terrain attributes on synthetic Perlin-noise float64 DEMs of 1M and 4M cells, single-threaded, called from Python on identical NumPy arrays.",
+  "metric": "time per operation (median of 3 runs after warm-up)",
+  "hardware": "Intel Xeon w7-3445",
+  "os": "Linux x86_64",
+  "toolchain": "rustc 1.100.0, --release",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+  "repo_url": "https://github.com/opengeos/richdem-rs",
+  "docs_url": "https://docs.rs/richdem",
+  "license": "GPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust crate, CLI and Python package; no C/C++ or GDAL dependencies",
+  "install": "cargo add richdem (or pip install for the Python package)",
+  "maintenance_status": "active (crate first published 2026-11-20)",
+  "stars": null,
+  "last_commit": "2026-11-24",
+  "one_liner": "Pure-Rust RichDEM: 1.3x to 3.5x faster than the C++ original on filling, flats and slope, slightly slower on breaching and D8.",
+  "how_it_is_fast": "The same Priority-Flood and flat-resolution algorithms as RichDEM, compiled Rust loops that vectorize terrain attributes, and no GDAL or pybind11 layer in the Rust path.",
+  "use_it_when": [
+    "DEM hydrology pipelines that want RichDEM's algorithms without C++/GDAL build dependencies",
+    "Slope, curvature, depression filling and flat resolution, where it is clearly faster"
+  ],
+  "skip_it_when": [
+    "Breaching and D8 flow accumulation, where C++ RichDEM is still 8-14% faster"
+  ],
+  "caveats": [
+    "Synthetic Perlin-noise DEMs only, single machine",
+    "D-infinity outputs differ slightly from C++ (f32 proportions); other outputs match bit for bit",
+    "First-party port; crate first published November 2026"
+  ],
+  "tradeoffs": [
+    "GPL-3.0-only licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "Benchmarks were measured on synthetic Perlin-noise `float64` DEMs (`seed = 42`, warmup + median of 3 runs, single-threaded execution) on an **Intel Xeon w7-3445** running Linux (`x86_64`), compiled with **`rustc 1.100.0`** (`--release`), comparing **`richdem-rs 0.1.0`** against **`richdem2 2.4.3`** (C++ / pybind11)."
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "#### 1000 × 1000 (1,000,000 cells)"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "#### 2000 × 2000 (4,000,000 cells)"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `FillDepressions` (Zhou2016) | 41.6 ms | **26.8 ms** | **1.56×** | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `BreachDepressions` (Lindsay2016) | 89.7 ms | 97.9 ms | 0.92× | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `ResolveFlats` (Barnes2014) | 354.7 ms | **175.5 ms** | **2.02×** | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `FlowAccumulation` (`D8`) | 43.4 ms | 50.5 ms | 0.86× | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `TerrainAttribute` (`slope_degrees`) | 12.7 ms | **3.6 ms** | **3.54×** | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `FillDepressions` (Zhou2016) | 170.3 ms | **93.0 ms** | **1.83×** | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `BreachDepressions` (Lindsay2016) | 397.6 ms | 447.0 ms | 0.89× | `0.00e+00` |"
+    },
+    {
+      "url": "https://github.com/opengeos/richdem-rs/blob/5acda03b93ad830115c3b66952810a469d6aceae/README.md",
+      "quote": "| `TerrainAttribute` (`slope_degrees`) | 44.7 ms | **14.0 ms** | **3.19×** | `0.00e+00` |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

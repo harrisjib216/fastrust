@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/codetheweb/palmdoc-compression",
+  "name": "palmdoc-compression (PalmDoc/MOBI LZ77)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "Calibre's C PalmDoc compressor (cpalmdoc), the de facto implementation for MOBI/AZW files, built into the same benchmark",
+  "verdict": "confirm",
+  "verdict_reason": "On 4KB chunks, compression runs at 103-109 MiB/s against Calibre's 252-336 KiB/s, 314x and 443x (derived from page data), in line with the '300-400x' claim, with nearly the same ratio. The claim is about compression only: Calibre's decompressor is about 15% faster (922 vs 797 MiB/s and 1011 vs 876 MiB/s).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmark that compiles Calibre's C code into the same harness; CPU named (M1 Max) but no toolchain or date.",
+  "claimed_speedup": "Compression, 4KB lorem ipsum: 109 MiB/s vs Calibre 252 KiB/s; War and Peace chunk: 103 MiB/s vs 336 KiB/s (README: '300-400x'); decompression: 797 MiB/s vs 922 MiB/s and 876 MiB/s vs 1011 MiB/s (Calibre faster); ratio 0.57% vs 0.56%",
+  "workload": "Compressing and decompressing 4KB chunks (the MOBI record size) of lorem ipsum and of War and Peace",
+  "metric": "throughput",
+  "hardware": "Apple M1 Max",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/README.md",
+  "repo_url": "https://github.com/codetheweb/palmdoc-compression",
+  "docs_url": "https://docs.rs/palmdoc-compression",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add palmdoc-compression",
+  "maintenance_status": "stale (last commit 2024-07-21)",
+  "stars": null,
+  "last_commit": "2024-07-21",
+  "one_liner": "PalmDoc LZ77 for MOBI/AZW ebooks: compresses 314-443x faster than Calibre's C code; decompresses about 15% slower.",
+  "how_it_is_fast": "Finds matches with a hash table over 3-byte prefixes and a sliding window (hash chains), where Calibre's compressor searches backwards through the chunk with repeated memcmp calls for each position.",
+  "use_it_when": [
+    "Writing MOBI/AZW files or re-compressing ebook libraries"
+  ],
+  "skip_it_when": [
+    "Decompression-only workloads: Calibre is slightly faster there"
+  ],
+  "caveats": [
+    "Benchmarked only on an M1 Max, with no compiler flags stated for the C code",
+    "Single-chunk microbenchmarks"
+  ],
+  "tradeoffs": [
+    "Slightly worse compression ratio (0.57% vs 0.56% in the README table)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/README.md",
+      "quote": "Compression is **300-400x** faster than Calibre's implementation with a comparable compression ratio."
+    },
+    {
+      "url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/README.md",
+      "quote": "MOBI/AZW files are split into 4KB chunks, so benchmarks here also use 4KB chunks. Benchmarks were run on a M1 Max."
+    },
+    {
+      "url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/README.md",
+      "quote": "| Calibre | 922 MiB/s | 252 KiB/s |\n| palmdoc-compression | 797 MiB/s | 109 MiB/s |"
+    },
+    {
+      "url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/README.md",
+      "quote": "| Calibre | 1011 MiB/s | 336 KiB/s |\n| palmdoc-compression | 876 MiB/s | 103 MiB/s |"
+    },
+    {
+      "url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/README.md",
+      "quote": "| calibre | 0.56% (theoretical max) |\n| palmdoc-compression | 0.57% |"
+    },
+    {
+      "url": "https://github.com/codetheweb/palmdoc-compression/blob/fac3a82fca3d5eb40f38c2e0eb26476938ca15be/build.rs",
+      "quote": ".file(\"calibre/palmdoc.c\")"
+    }
+  ],
+  "checked": "2026-12-09"
+}

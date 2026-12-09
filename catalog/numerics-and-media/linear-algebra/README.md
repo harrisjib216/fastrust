@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**nalgebra with SIMD AoSoA types (f32x4/f32x8/f32x16)**](dimforge-nalgebra.md) | nalgebra's generic SIMD AoSoA types (Vector3<f32x4> and friends) ran 2x to 4x faster than plain f32 nalgebra on batched math in a 2020 benchmark, on par with ultraviolet. | A | ✅ Holds up |
+| [**CFAVML (SIMD vector math, against ndarray with OpenBLAS and SimSIMD)**](chillfish8-cfavml.md) | no_std SIMD vector math: ties OpenBLAS on dot, 2.4-3.7x ndarray on distances and sums, but SimSIMD wins on cosine. | C | ✅ Holds up |
 | [**glam (SIMD 3D math types)**](bitshifter-glam-rs.md) | 3D math library with SIMD-backed Vec4/Mat4/Quat; 2-12x faster than nalgebra on matrix and transform ops, slower on some vector ops. | A | 🟡 Holds up in part |
 | [**OxiBLAS**](cool-japan-oxiblas.md) | Pure-Rust BLAS/LAPACK that runs GEMM at 92-120% of OpenBLAS on one Apple M3 core; its bigger multi-thread wins come from OpenBLAS scaling poorly onto efficiency cores. | A | 🟡 Holds up in part |
 | [**ultraviolet (scalar and SoA "wide" graphics math)**](fu5ha-ultraviolet.md) | Non-generic graphics math with scalar and SoA "wide" types; 1.5-17x faster than nalgebra on matrix inverse and determinant, about even elsewhere. | A | 🟡 Holds up in part |

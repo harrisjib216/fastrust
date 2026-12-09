@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/artain-ai/ignite-ms",
+  "name": "IgniteMS (batch text-embedding engine)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "Hugging Face Text Embeddings Inference (TEI) 1.9 CUDA image, tuned for throughput; Fastembed and SentenceTransformers as further baselines",
+  "verdict": "downgrade",
+  "verdict_reason": "IgniteMS reports 1.4-3.6x the throughput of TEI on the same A100s, the gap shrinking from 3.4-3.6x on small E5 models to 1.4-1.5x on e5-large. The two are not measured the same way: TEI is timed through an HTTP client at saturation while IgniteMS is read from engine telemetry with input pre-loaded, and IgniteMS is an offline batch engine with TensorRT engines compiled per model, so part of the gap is serving overhead TEI must pay.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness (benchmark.py) is public and the instance type and TEI settings are stated, but measurement points differ between engines and the GPU memory size is given inconsistently (80 GB and 40 GB).",
+  "claimed_speedup": "1 GPU, e5-small-v2: 56,002 msg/s vs TEI 16,412 (3.4x), Fastembed 8,907, SentenceTransformers 2,468; e5-small 1 GPU 3.6x; e5-large 8 GPUs 40,445 vs 28,664 msg/s (1.4x)",
+  "workload": "Embed 1M MSMARCO v2.1 passages (about 68 tokens each) with E5 models on 1 and 8 GPUs; IgniteMS with TensorRT 11 mixed precision, TEI over HTTP.",
+  "metric": "steady-state throughput (messages/s, tokens/s)",
+  "hardware": "AWS p4d.24xlarge, 8x NVIDIA A100 (README says 80GB, methodology says 40GB), 96 vCPUs",
+  "os": "Linux",
+  "toolchain": "TensorRT 11, mixed precision (FP16 matmuls, FP32 reductions)",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+  "repo_url": "https://github.com/artain-ai/ignite-ms",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust with native TensorRT",
+  "platforms": "Linux with NVIDIA GPUs; Docker image",
+  "install": "docker run --gpus all with the published image, or build natively",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-04",
+  "one_liner": "Offline batch embedding engine in Rust on TensorRT: 1.4-3.6x the throughput of Hugging Face TEI on A100s, measured differently from TEI.",
+  "how_it_is_fast": "Compiles each model to a TensorRT engine with fused kernels, batches by length bucket for throughput, keeps all GPUs in one process and reads from disk with no HTTP stack.",
+  "use_it_when": [
+    "Re-embedding millions of documents offline (vector DB reindexing, model swaps)",
+    "You have NVIDIA GPUs and can afford per-model TensorRT compilation"
+  ],
+  "skip_it_when": [
+    "Online, request-by-request embedding serving: TEI is built for that",
+    "Large embedding models, where the gain is about 1.4x"
+  ],
+  "caveats": [
+    "TEI timed through an HTTP client, IgniteMS from engine telemetry with pre-loaded input",
+    "Published tables use \"representative clean runs\"",
+    "GPU memory size stated inconsistently"
+  ],
+  "tradeoffs": [
+    "First run needs ONNX export and TensorRT compilation (5-10 minutes)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/README.md",
+      "quote": "256,000 msg/s on 8x A100. Up to 3.6x faster than Hugging Face TEI on same hardware."
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "| e5-small-v2 | 1 | 56,002 | 2,860,377 | 16,412 | 3.4x |"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "| e5-small | 1 | 55,958 | 3,178,595 | 15,378 | 3.6x |"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "| e5-large | 8 | 40,445 | 2,297,994 | 28,664 | 1.4x |"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "| Fastembed (ORT+CUDA) | 8,907 | 0.16x |"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "| SentenceTransformers | 2,468 | 0.04x |"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "p4d.24xlarge (8x A100 80GB), 1M MSMARCO passages, TensorRT 11 mixed precision:"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "- GPUs: 8x NVIDIA A100 40GB, NVLink"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "- Image: ghcr.io/huggingface/text-embeddings-inference:cuda-1.9"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "- TEI measured via HTTP client at saturation"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "- IgniteMS measured from engine telemetry"
+    },
+    {
+      "url": "https://github.com/Artain-AI/ignite-ms/blob/7d1b69fb83fa98db42d2284007778e352ff17b45/BENCHMARKING.md",
+      "quote": "Raw engine throughput: input pre-loaded, no file I/O or output writes."
+    }
+  ],
+  "checked": "2026-12-09"
+}
