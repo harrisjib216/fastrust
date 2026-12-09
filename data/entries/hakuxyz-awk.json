@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/hakuxyz/awk",
+  "name": "awk (POSIX awk with GNU extensions in Rust)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "gawk 5.4.1 (GNU awk)",
+  "verdict": "reject",
+  "verdict_reason": "Billed as a fast awk that is competitive on text processing, its own benchmark table has it 3x to 8x slower than gawk on every record-processing workload (summing 3M records 3170 ms against 622 ms, a regex filter 4159 against 517 ms, string field splitting 838 against 257 ms), level only on regex field splitting, and ahead only on start-up (1466 against 1878 ms for 1000 runs).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is in the repository, but each figure is one warm run and no machine or toolchain is stated.",
+  "claimed_speedup": "One warm run, ms, awk vs gawk: sum 3M records 3170 vs 622; print two fields of 3M records 3152 vs 705; regex filter 1M records 4159 vs 517; regex FS 1065 vs 975; gsub 1976 vs 381; string FS 838 vs 257; startup x1000 1466 vs 1878",
+  "workload": "Seven awk jobs over generated records (sums, field printing, regex filters, gsub, field splitting) plus 1000 start-ups on /etc/passwd.",
+  "metric": "wall time (ms, one warm run)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+  "repo_url": "https://github.com/hakuxyz/awk",
+  "docs_url": "https://docs.rs/awk",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (Rust 1.88+)",
+  "install": "cargo install awk",
+  "maintenance_status": "active (crate first published 2026-11-11)",
+  "stars": null,
+  "last_commit": "2026-11-11",
+  "one_liner": "A Rust awk billed as fast that its own benchmarks show 3x to 8x slower than gawk on record processing.",
+  "how_it_is_fast": "A tree-walking interpreter with fast process start-up; it has no compiled or bytecode fast path for record loops.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Any record-heavy awk job: gawk (or the Rust frawk) is several times faster"
+  ],
+  "caveats": [
+    "One warm run per workload, machine unstated",
+    "Its own summary says gawk is still several times faster on record-heavy numeric loops"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "A fast `awk` written in Rust. It is a drop-in replacement for the system `awk`,"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "It starts faster than gawk and is competitive on text processing, while gawk still leads on numeric-heavy loops"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "`tools/bench.sh` compares against gawk 5.4.1 on the same machine (one warm run per workload, milliseconds):"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| sum 3M records               | 3170  | 622   |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| print `$1 $3`, 3M records    | 3152  | 705   |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| regex filter 1M records      | 4159  | 517   |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| regex FS, 1M records         | 1065  | 975   |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| gsub, 1M records             | 1976  | 381   |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| string FS, 1M records        | 838   | 257   |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "| startup x1000 (`/etc/passwd`)| 1466  | 1878  |"
+    },
+    {
+      "url": "https://github.com/hakuxyz/awk/blob/bd08df5a4fd01f2393e58b904416ab4e29856846/README.md",
+      "quote": "The honest summary: startup and small jobs are faster here, and regex field splitting is on par, but gawk's C interpreter is still several times faster on record-heavy numeric loops."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/supportlibrariesp4droid/residue-rs2.0",
+  "name": "residue-rs (exact integer arithmetic in a Residue Number System)",
+  "domain": "numerics-and-media",
+  "category": "big-numbers",
+  "baseline": "num-bigint 0.4.8 (the default), GMP 6.3.0 through rug, and FLINT 3.6.0",
+  "verdict": "confirm",
+  "verdict_reason": "With data kept in RNS form, a 100-bit exact dot product took 3.3 ns per element against 14.4 for FLINT, 21.9 for GMP and 49.1 for num-bigint, and a 64×64 matrix product 0.20 ms against 3.89 (GMP), 0.28 (FLINT) and 9.84 (num-bigint). The README states the weakness itself: converting in and out of RNS is slow, so starting from i128 values GMP wins element-wise products by 4.9 times, a single 1024-bit product is 23 times slower than FLINT, and FLINT is 1.4 times faster on the 64×64 determinant. Against num-bigint it is faster in every measured row.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the comparison benches (including the FLINT harness) are in the repository and the CPU, rustc version and library versions are stated, with medians of three sessions on a noisy VM.",
+  "claimed_speedup": "Data already in each library's format, residue vs GMP / FLINT / num-bigint: exact 100-bit dot product 3.3 vs 21.9 / 14.4 / 49.1 ns per element (4.3 times faster than FLINT); 64×64 matrix product 0.20 vs 3.89 / 0.28 / 9.84 ms; 64×64 determinant 2.18 vs 11.6 / 1.58 / 29.1 ms. Starting from i128: element-wise product 63.6 vs GMP 13.0 ns (GMP wins by 4.9 times)",
+  "workload": "Seven scenarios over 4096-element vectors and 32×32/64×64 matrices of 16- to 1024-bit integers, measured with data already in each library's representation and again starting from i128 and returning binary.",
+  "metric": "time per element or per operation (median of three sessions)",
+  "hardware": "Intel Xeon at 2.8 GHz, cloud VM with 2 vCPUs and AVX-512, single thread",
+  "os": "",
+  "toolchain": "rustc 1.97; GMP 6.3.0 via rug 1.30; FLINT 3.6.0 with -march=native",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+  "repo_url": "https://github.com/supportlibrariesp4droid/residue-rs2.0",
+  "docs_url": "https://docs.rs/residue-rs",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std; no unsafe code",
+  "install": "cargo add residue-rs",
+  "maintenance_status": "active (crate first published 2026-10-29)",
+  "stars": null,
+  "last_commit": "2026-11-02",
+  "one_liner": "Residue-number-system integers: 6.6x to 49x faster than GMP and num-bigint on dot and matrix products, if the data stays in RNS.",
+  "how_it_is_fast": "Integers are stored as remainders modulo a set of word-sized primes, so multiplication and addition are independent, carry-free, SIMD-friendly word operations; the O(n²) conversions in and out are the price.",
+  "use_it_when": [
+    "Exact linear algebra (dot products, matrix products) on large integers where data is converted once and used many times"
+  ],
+  "skip_it_when": [
+    "One-off operations on binary inputs: conversion costs make GMP or FLINT faster",
+    "Values that fit in i64 or i128"
+  ],
+  "caveats": [
+    "Wins depend on staying in RNS; the README shows the crossover points",
+    "Measured on a 2-vCPU shared VM where repeat measurements differed by up to 1.75x"
+  ],
+  "tradeoffs": [
+    "Slow conversion to and from binary"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "| Scenario | residue | GMP | FLINT | num-bigint |"
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "| A. Element-wise product, 126-bit (ns per element) | 3.6 / 63.6 | 6.3 / 13.0 | 7.2 / 24.5 | 40.3 / 75.6 |"
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "| B. Exact dot product, 100-bit (ns per element) | 3.3 / 44.9 | 21.9 / 27.0 | 14.4 / 31.7 | 49.1 / 73.0 |"
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "| F. Matrix product 64×64, 62-bit entries (ms) | 0.20 / 0.38 | 3.89 / 3.86 | 0.28 / 0.33 | 9.84 / 9.90 |"
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "| H. Determinant 64×64, 16-bit entries (ms) | 2.18 / 2.71 | 11.6 / 12.1 | 1.58 / 1.69 | 29.1 / 28.7 |"
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "1.8 times faster than GMP on the element-wise product and 4.3 times faster than FLINT on the dot product. Starting from `i128`, the conversions cost more than the arithmetic and GMP wins, by 4.9 times on the element-wise product."
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "but converting them in and out makes residue 23 times slower than FLINT."
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "The measurements were taken on an Intel Xeon at 2.8 GHz in a cloud virtual machine with 2 vCPUs and AVX-512, on a single thread, with rustc 1.97, GMP 6.3.0 through `rug` 1.30, FLINT 3.6.0 built from source with `-march=native`, and `num-bigint` 0.4.8, with 4096 elements per vector."
+    },
+    {
+      "url": "https://github.com/supportlibrariesp4droid/residue-rs2.0/blob/9227ea973f68ba2fcc7344600b2a40b5c4999f26/README.md",
+      "quote": "the same measurement differed by up to 1.75 times between sessions"
+    }
+  ],
+  "checked": "2026-12-09"
+}

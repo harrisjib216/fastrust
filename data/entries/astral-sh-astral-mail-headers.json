@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/astral-sh/astral-mail-headers",
+  "name": "astral-mail-headers (Astral's METADATA/PKG-INFO/WHEEL header parser, used by uv)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "The mailparse crate 0.16.1",
+  "verdict": "confirm",
+  "verdict_reason": "Extracting the dependency fields from wheel METADATA, astral-mail-headers took 0.53 to 78.19 µs against 2.37 to 288.96 µs for mailparse, 3.3x to 20x (derived from page data), with the largest gains on long folded license headers (NumPy 9.67 against 195.41 µs). On the tiny WHEEL files the gain is about 2x. The workloads are Python packaging metadata, not general e-mail.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with public harness and per-session CSVs, and the page states the date, mailparse version, CPU, OS, rustc build and profile settings.",
+  "claimed_speedup": "Dependency-metadata extraction: backcall 0.53 µs vs mailparse 2.37 µs; Apache Airflow 78.19 vs 260.62 µs; NumPy 9.67 vs 195.41 µs; pandas 25.07 vs 288.96 µs. Publication metadata, NumPy: 30.28 vs 373.59 µs. WHEEL headers: 0.53 to 0.64 µs vs 1.15 to 1.42 µs",
+  "workload": "Parse wheel METADATA, PKG-INFO and WHEEL files of nine packages, extract owned fields for dependency resolution or publishing, and drop the output.",
+  "metric": "time per document (µs, median of three session medians)",
+  "hardware": "Shared KVM VM on an AMD EPYC-Milan processor, pinned to one vCPU",
+  "os": "Linux 6.8.0, glibc 2.39",
+  "toolchain": "rustc 1.98.1-dev (f62703110 2026-09-08), thin LTO, one codegen unit, system allocator",
+  "benchmark_date": "2026-10-06",
+  "benchmark_url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/docs/performance.md",
+  "repo_url": "https://github.com/astral-sh/astral-mail-headers",
+  "docs_url": "https://docs.rs/astral-mail-headers",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add astral-mail-headers",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "Astral's parser for Python package metadata headers: 3x to 20x faster than mailparse.",
+  "how_it_is_fast": "Headers borrow the input and are decoded only when a value is asked for, and the body is left opaque, where mailparse decodes and allocates every header up front.",
+  "use_it_when": [
+    "Reading METADATA, PKG-INFO or WHEEL files in Python packaging tools"
+  ],
+  "skip_it_when": [
+    "General e-mail or MIME parsing: MIME parsing, writing and mutation are out of its scope"
+  ],
+  "caveats": [
+    "First-party numbers on a shared VM; the page says they describe this corpus and host",
+    "All code was written by an AI agent (GPT-6 Astra in Codex), per the README; version 0.0.1"
+  ],
+  "tradeoffs": [
+    "Headers only, with Python compat32 parsing rules"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "| astral-mail-headers |     0.53 |     2.14 |          78.19 |   9.67 |  25.07 |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "| mailparse           |     2.37 |     9.03 |         260.62 | 195.41 | 288.96 |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "| astral-mail-headers |     1.62 |     5.10 |          91.48 |  30.28 |  52.62 |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "| mailparse           |     6.20 |    19.91 |         367.20 | 373.59 | 533.58 |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "| astral-mail-headers |     0.64 |     0.56 |           0.55 |  0.53 |   0.53 |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "| mailparse           |     1.42 |     1.20 |           1.19 |  1.15 |   1.16 |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "The body remains opaque; MIME parsing, writing, and mutation are outside the library's scope."
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/README.md",
+      "quote": "additional documentation were authored entirely by GPT-6 Astra in Codex."
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/docs/performance.md",
+      "quote": "Measurements were collected on October 6, 2026, from clean source at"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-mail-headers/blob/9674eb4c77aa66f1b23028f892bc11f5beecd74d/docs/performance.md",
+      "quote": "using mailparse 0.16.1, the system allocator, thin LTO, and one codegen unit. The compiler was `rustc 1.98.1-dev (f62703110 2026-09-08)` from `ohm-1.98.1-1`, with Ohm's experimental Cargo defaults disabled. The shared KVM VM used an AMD EPYC-Milan processor, Linux 6.8.0, and glibc 2.39."
+    }
+  ],
+  "checked": "2026-12-09"
+}

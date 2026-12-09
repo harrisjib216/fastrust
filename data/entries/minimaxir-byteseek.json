@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/minimaxir/byteseek",
+  "name": "byteseek (literal and fuzzy text search with a ripgrep-compatible CLI)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "ripgrep 16.0.0 (rg)",
+  "verdict": "downgrade",
+  "verdict_reason": "The claim of 1.1x to 7.5x faster than rg end to end rests on ripgrep's benchsuite searches over one corpus (English subtitles) on one Apple M3 Pro, with per-query numbers only in chart images. byteseek handles literal patterns only, so the comparison leaves out regex search, much of what rg is used for, and the author says it has not been fully tested on real-world data and was written mostly by AI models to demonstrate them.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the benchmark code is in the repository, but the per-search timings are only in SVG charts, on one corpus and one laptop, with no toolchain stated.",
+  "claimed_speedup": "1.1x to 7.5x faster than rg end to end with about half of its peak memory, on ripgrep's benchsuite searches of its English subtitles corpus (Apple M3 Pro)",
+  "workload": "ripgrep's own benchsuite literal searches on its English subtitles corpus, each run starting a process, reading the file and printing a count of matching lines.",
+  "metric": "end-to-end wall time and peak memory",
+  "hardware": "Apple M3 Pro",
+  "os": "macOS (implied; not stated)",
+  "toolchain": "",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/minimaxir/byteseek/blob/069c6c8d84018042e51a420821a5bd98bff88763/README.md",
+  "repo_url": "https://github.com/minimaxir/byteseek",
+  "docs_url": "https://docs.rs/byteseek",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CLI and Rust library; Python bindings",
+  "install": "cargo install byteseek",
+  "maintenance_status": "active (crate first published 2026-11-27)",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "AI-built literal and fuzzy grep: 1.1x to 7.5x faster than ripgrep on one corpus, literal patterns only.",
+  "how_it_is_fast": "Literal-only multi-pattern search, which avoids a regex engine, with lower memory use than rg on the measured searches.",
+  "use_it_when": [
+    "Literal or typo-tolerant (fuzzy) searches, or searching JSON/YAML/TOML by path, where ripgrep has no equivalent"
+  ],
+  "skip_it_when": [
+    "Regular-expression search: only literal patterns are ripgrep-compatible",
+    "Production use on untrusted or varied data: the author says it is not yet fully tested on real-world data"
+  ],
+  "caveats": [
+    "Single corpus, single machine, per-query results only in charts",
+    "Built mostly by Claude Opus 5.5 and Fable 5.2 as a demonstration, per the README",
+    "Version 0.1, published November 2026"
+  ],
+  "tradeoffs": [
+    "No regex engine"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/minimaxir/byteseek/blob/069c6c8d84018042e51a420821a5bd98bff88763/README.md",
+      "quote": "on ripgrep's own benchmark corpora, the `byteseek` CLI is 1.1x to 7.5x faster than `rg` end to end with about half of its peak memory"
+    },
+    {
+      "url": "https://github.com/minimaxir/byteseek/blob/069c6c8d84018042e51a420821a5bd98bff88763/README.md",
+      "quote": "These results are for ripgrep's own [benchsuite](https://github.com/BurntSushi/ripgrep/tree/master/benchsuite) searches on its English subtitles corpus, comparing the `byteseek` and `rg` (16.0.0) command-line tools end to end on an Apple M3 Pro: each run starts a process, reads the file, and writes a count of matching lines."
+    },
+    {
+      "url": "https://github.com/minimaxir/byteseek/blob/069c6c8d84018042e51a420821a5bd98bff88763/README.md",
+      "quote": "Any `ripgrep` command that uses literal patterns works unchanged"
+    },
+    {
+      "url": "https://github.com/minimaxir/byteseek/blob/069c6c8d84018042e51a420821a5bd98bff88763/README.md",
+      "quote": "This project is being open-sourced earlier than typical in order to transparently demonstrate the power of Opus 5.5/Fable 5.2 in creating software which is faster than state-of-the-art implementations. It has not been fully tested on robust real-world data...yet."
+    },
+    {
+      "url": "https://github.com/minimaxir/byteseek/blob/069c6c8d84018042e51a420821a5bd98bff88763/BENCHMARKS.md",
+      "quote": "![](docs/cli_timings-light.min.svg)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

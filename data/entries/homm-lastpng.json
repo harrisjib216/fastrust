@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/homm/lastpng",
+  "name": "LastPNG (lossless PNG encoder)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "Rust's png crate 0.18.1 (what the image crate uses); libpng 1.6.59 with zlib 1.4 or zlib-ng; oxipng 10.2.1",
+  "verdict": "downgrade",
+  "verdict_reason": "Against libpng the claim holds: level 2 is nearly 16x as fast as libpng with zlib at level 6 at comparable size, and level 3 about 11x faster than libpng with zlib-ng at level 9 with 6% smaller files. Against the png crate, the default for Rust, the text supports less than the headline 5x: level 1 is 1.65x as fast as png's fastest preset with files almost 10% smaller, and 2.43 s against 6.81 s for png's fast preset at 10% larger output (2.8x, derived from page data); the 5x is visible only in the chart. OxiPNG is beaten on both time and size only at its level 0.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with the benchmark harness and corpus in the repository and the machine stated (Apple M4 Pro, single-threaded encoders), but no compiler versions or flags; some comparisons are only in a chart image.",
+  "claimed_speedup": "README: up to 16 times faster than libpng with zlib and up to 5 times faster than the png crate. Level 1: 1.65x as fast as png's fastest preset, almost 10% smaller files; whole corpus 2.43 s (1280 MB) vs png fast 6.81 s (1167 MB). Level 2 nearly 16x as fast as libpng+zlib level 6; level 3 about 11x faster than libpng+zlib-ng level 9 with roughly 6% smaller files. Fastest preset 4.34 GB/s on one core",
+  "workload": "In-memory encoding of a 1 GB corpus of 4,079 PNG images, each decoded and verified after encoding.",
+  "metric": "total encoding time (s) and output size (MB)",
+  "hardware": "Apple M4 Pro (one core per encoder)",
+  "os": "macOS (implied by the M4 Pro; not stated)",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+  "repo_url": "https://github.com/homm/lastpng",
+  "docs_url": "https://docs.rs/lastpng",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust crate, C API and a Pillow plugin",
+  "install": "cargo add lastpng (or pip install lastpng for the Pillow plugin)",
+  "maintenance_status": "active (crate first published 2026-11-29)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Fast lossless PNG encoder: about 16x libpng at level 6 and 1.65x to 2.8x the png crate's fast presets.",
+  "how_it_is_fast": "Its own DEFLATE encoder with fast match finding and automatic choice of palette, bit depth and color type, tuned on a large image corpus, where libpng drives general-purpose zlib.",
+  "use_it_when": [
+    "Encoding many PNGs where encode time dominates, such as screenshots, thumbnails or image pipelines",
+    "Replacing libpng/zlib level 6 in Pillow through the plugin"
+  ],
+  "skip_it_when": [
+    "You need the smallest PNGs: OxiPNG above level 0 still wins on size",
+    "You need RGB values in fully transparent pixels preserved: the README says they may change"
+  ],
+  "caveats": [
+    "The crates.io description calls it vibe-coded",
+    "The png-crate 5x headline is backed only by a chart image; the text supports 1.65x to 2.8x",
+    "First-party, one machine, toolchain not stated",
+    "MaxEffort (level 6) is marked experimental"
+  ],
+  "tradeoffs": [
+    "May rewrite color values of fully transparent pixels"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "It is up to 16 times faster than `libpng` with `zlib` and up to 5 times faster than Rust's `png` crate, with comparable output sizes. The fastest preset achieves a throughput of 4.34 GB/s on a single Apple M4 Pro core"
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "The benchmark measures in-memory PNG encoding on an Apple M4 Pro using a [1 GB test corpus](corpus/) of 4,079 images. Each encoded image is decoded and verified against the original."
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "- **rust-png** is the Rust `png` crate (0.18.1)."
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "On this corpus, LastPNG level 1 is 1.65× as fast as Rust's `png` fastest preset and produces files that are almost 10% smaller. Level 2 is nearly 16× as fast as `libpng` with `zlib` at level 6, with comparable output size. Level 3 is about 11× faster than `libpng` with `zlib-ng` at level 9, producing roughly 6% smaller files. LastPNG outperforms OxiPNG on both time and size only at OxiPNG level 0."
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "| lastpng  | 1      |       2.43 | 1280 |"
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "| rust-png | fast   |       6.81 | 1167 |"
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/README.md",
+      "quote": "RGB values in fully transparent pixels may change."
+    },
+    {
+      "url": "https://github.com/homm/lastpng/blob/f2223fc61f5da1df813a3554952697c3c2fdd23c/bench/README.md",
+      "quote": "Each encoder is single-threaded;"
+    },
+    {
+      "url": "https://crates.io/api/v1/crates/lastpng",
+      "quote": "A vibe-coded, blazingly fast PNG compressor"
+    }
+  ],
+  "checked": "2026-12-09"
+}

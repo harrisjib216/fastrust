@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/pimalaya/quoted-printable-codec",
+  "name": "quoted-printable-codec (SIMD quoted-printable for MIME)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "The quoted_printable crate 0.5.2 (Robust mode); also encodify 1.0.2 and mail-parser 0.11.9's decoder",
+  "verdict": "confirm",
+  "verdict_reason": "On AVX-512 VBMI2 it encodes 10 MiB of binary at 9.139 GiB/s against 0.145 for quoted_printable (the 63x) and 0.217 for encodify (the 44x is the 1 MiB binary cell), and decodes 1 MiB of ASCII text at 11.867 against 0.487 GiB/s (about 24x, derived from page data). Text encoding gains are smaller, about 10x over quoted_printable at 1 MiB (derived). Only the AVX-512 backend is measured; the AVX2 and NEON backends are not benchmarked yet.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with the Criterion harness in the repository, rustc version, CPU, pinning, run-to-run spread and perf cycle counts stated.",
+  "claimed_speedup": "README: up to 44x faster than encodify and 63x faster than the quoted_printable crate. Zen 5, AVX-512: binary encoding 10 MiB 9.139 GiB/s vs quoted_printable 0.145 and encodify 0.217; binary encoding 1 MiB 9.584 vs encodify 0.217 and quoted_printable 0.158; ASCII text decoding 1 MiB 11.867 vs quoted_printable 0.487, encodify 1.199 and mail-parser 0.534 GiB/s; ASCII encoding 1 MiB 5.763 vs 0.580",
+  "workload": "Encoding and decoding ASCII text, accented UTF-8 text and pseudo-random binary of 64 B to 10 MiB in 76-character CRLF lines; each decoder must give back the raw bytes.",
+  "metric": "throughput (GiB/s, median of three Criterion runs, one pinned core)",
+  "hardware": "AMD Ryzen AI Max+ 395 (Zen 5, AVX-512 VBMI2), shared machine",
+  "os": "Linux x86_64",
+  "toolchain": "rustc 1.99",
+  "benchmark_date": "2026-11-01",
+  "benchmark_url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+  "repo_url": "https://github.com/pimalaya/quoted-printable-codec",
+  "docs_url": "https://docs.rs/quoted-printable-codec",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86_64 (AVX-512 VBMI2, AVX2), aarch64 (NEON), portable fallback; no_std",
+  "install": "cargo add quoted-printable-codec",
+  "maintenance_status": "active (crate first published 2026-11-03)",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "SIMD quoted-printable encoder and decoder: 10x to 63x the quoted_printable crate on AVX-512.",
+  "how_it_is_fast": "Processes 64-byte blocks with the AVX-512 VBMI2 byte compress and no data-dependent branches, reading the next block ahead of the soft-line-break logic; writes into caller buffers instead of allocating.",
+  "use_it_when": [
+    "Encoding or decoding mail bodies and attachments in quoted-printable at volume",
+    "Binary payloads, where the gap over quoted_printable is largest"
+  ],
+  "skip_it_when": [
+    "CPUs without AVX-512 VBMI2, until the AVX2 and NEON backends are measured"
+  ],
+  "caveats": [
+    "All throughput numbers are from the AVX-512 VBMI2 backend; the page says the AVX2 and NEON backends are not measured yet",
+    "quoted_printable allocates its output by API design, part of its gap",
+    "First-party, on one shared Zen 5 machine; decoding cells moved by up to 11% between runs",
+    "Built with Claude Code under the Pimalaya AI policy; crate first published November 2026"
+  ],
+  "tradeoffs": [
+    "Requires installing CPU features through simd-cpu to get the SIMD backends"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/README.md",
+      "quote": "up to 44x faster than encodify and 63x faster than the quoted_printable crate"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "Measured on 2026-11-01, rustc 1.99, Linux x86_64 on an AMD Ryzen AI Max+ 395 (Zen 5), pinned to one core with `taskset -c 13`, all groups in one run, on a machine shared with other work."
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "- quoted_printable 0.5.2: `encode`, `encode_binary` and `decode` in `ParseMode::Robust`; they allocate their output, as their API asks."
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "| input | before | quoted-printable-codec | encodify | quoted_printable |"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "| ascii, 1 MiB | 3.530 | 5.763 | 1.045 | 0.580 |"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "| binary, 1 MiB | 5.526 | 9.584 | 0.217 | 0.158 |"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "| binary, 10 MiB | 4.225 | 9.139 | 0.217 | 0.145 |"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "| input | before | quoted-printable-codec | encodify | quoted_printable | mail-parser |"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "| ascii, 1 MiB | 10.114 | 11.867 | 1.199 | 0.487 | 0.534 |"
+    },
+    {
+      "url": "https://github.com/pimalaya/quoted-printable-codec/blob/7b8cade27562b666128721be5c009ad2def71a0c/benches/README.md",
+      "quote": "A CPU without AVX-512 VBMI2 runs the AVX2 backend, and aarch64 the NEON one; neither is measured yet."
+    }
+  ],
+  "checked": "2026-12-09"
+}
