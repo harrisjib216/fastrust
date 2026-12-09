@@ -26,6 +26,8 @@
 | [**snap (pure-Rust Snappy)**](other-codecs/burntsushi-rust-snappy.md) | Pure-Rust Snappy with raw and frame formats; measured within about 10% of C++ Snappy either way on x86_64. | C | ✅ Holds up |
 | [**lz4_flex (pure-Rust LZ4)**](other-codecs/pseitz-lz4-flex.md) | Pure-Rust LZ4 that matches the C library when unsafe features are on; the default safe build is up to 20% slower than C. | A | 🟡 Holds up in part |
 | [**lz4rip (safe-Rust LZ4, derived from lz4_flex)**](other-codecs/paddor-lz4rip.md) | Safe-Rust LZ4 forked from lz4_flex; its own table shows compression 1.15x faster than C lz4 for 8% larger output, not the 1.5-1.6x its README headline claims. | C | 🟡 Holds up in part |
+| [**zrip (pure-Rust zstd codec, levels -7 to 4)**](other-codecs/paddor-zrip.md) | Safe pure-Rust zstd for levels -7 to 4; its charts put it level with C zstd, not ahead, and about 4x faster than ruzstd. | D | 🟡 Holds up in part |
+| [**lz-fear (safe pure-Rust LZ4)**](other-codecs/main-rust-lz-fear.md) | Safe pure-Rust LZ4 whose "as fast as C" decompression measured 5.7x to 7.5x slower than C lz4 in lz4_flex's benchmark. | A | ❌ Doesn't hold up |
 | [**lzma-rs (pure-Rust LZMA/xz decoder)**](other-codecs/gendx-lzma-rs.md) | Pure-Rust LZMA, LZMA2 and .xz decoder written for clarity; decompresses 3.5x to 4.1x slower than C liblzma through xz2. | A | ❌ Doesn't hold up |
 | [**brotli (rust-brotli, pure-Rust Brotli)**](other-codecs/dropbox-rust-brotli.md) | Pure-Rust Brotli encoder and decoder ported from Google's C library; measured slower than C, from 72% of its decode speed (2016) to about 3x its time (2026 chart). | C | ❌ Doesn't hold up |
 | [**ruzstd (pure-Rust zstd)**](other-codecs/killingspark-zstd-rs.md) | Pure-Rust zstd decoder and partial encoder; 1.4x to 3.5x slower than the C library behind the zstd crate. | C | ❌ Doesn't hold up |
@@ -36,6 +38,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**sevenz-turbo (7z archive reader and writer; fork of sevenz-rust2)**](archives/scryer-media-sevenz-turbo.md) | Performance fork of sevenz-rust2: 1.5x to 3.1x faster than it, LZMA2 decode at 7-Zip parity, with C, assembly and unsafe code. | A | ✅ Holds up |
 | [**rawzip (zip archive reader and writer)**](archives/nickbabcock-rawzip.md) | Zero-dependency zip archive reader and writer; 9x faster than the zip crate at reading 100,000 tiny entries and 5.3x at writing, in its author's benchmark. | C | 🟡 Holds up in part |
 
 ## [Integer and float compression](numeric-compression/README.md)
@@ -45,4 +48,5 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**pco (Pcodec numerical compression)**](numeric-compression/pcodec-pcodec.md) | Numerical-column codec that compresses 1.4x-3.5x smaller than zstd or Parquet+zstd and decompresses 1.5x-3.7x faster, at similar compression speed. | A | ✅ Holds up |
+| [**fastpfor (pure-Rust FastPFor integer compression)**](numeric-compression/fast-pack-fastpfor-rs.md) | Pure-Rust FastPFor that encodes in 1.26x to 1.54x fewer cycles than the C++ original and decodes in 1.06x to 1.53x fewer, with compatible output. | C | ✅ Holds up |
 | [**bitpacking (SIMD integer bit-packing)**](numeric-compression/quickwit-oss-bitpacking.md) | Rust port of Lemire's simdcomp: SIMD bit-packing of u32 blocks, 3x-5x faster than its own scalar format in a 2018 benchmark. | C | 🟡 Holds up in part |

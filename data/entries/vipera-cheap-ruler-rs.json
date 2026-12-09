@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/vipera/cheap-ruler-rs",
+  "name": "cheap-ruler (flat-Earth approximations for geodesic distance)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "The geo crate's haversine distance, haversine destination and bearing (geo 0.17 when measured), with Vincenty distance alongside",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's headline, distance 'about 16 times faster' than geo's haversine, rests on 292.38 ps per call, which is about one clock cycle on the stated i7-8550U, although the benchmarked function computes a cosine and two square roots. The inputs are constant and never pass through black_box, so the compiler can hoist the work out of the timing loop; the 16x figure is a measurement artifact, not evidence. Destination (25.183 ns vs 82.670 ns, 3.3x) is more plausible, and bearing is level (16.239 vs 16.576 ns).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark with code in the repository and the CPU stated, but no rustc version, and dated by git history to March 2021. The harness flaw described in the verdict undermines the distance number.",
+  "claimed_speedup": "Criterion [low estimate high]: distance cheap_ruler 291.10 ps 292.38 ps 293.89 ps, haversine 4.7215 ns 4.8545 ns 5.0086 ns, vincenty 320.75 ns; bearing cheap_ruler 16.239 ns vs geo 16.576 ns; destination cheap_ruler 25.183 ns vs haversine 82.670 ns. The README rounds these to 'about 16 times faster' for distance and 'over 3 times faster' for destination.",
+  "workload": "One call between two fixed points about 2.7 km apart near 44.7° N (Stinica and Mišnjak, Croatia), with a CheapRuler constructed inside each call",
+  "metric": "time per call",
+  "hardware": "Intel Core i7-8550U",
+  "os": "",
+  "toolchain": "criterion 0.3, geo 0.17; rustc not stated",
+  "benchmark_date": "2021-03",
+  "benchmark_url": "https://github.com/vipera/cheap-ruler-rs/blob/c744613054b4f8a51ec3d1de4a59444a235c2e86/README.md",
+  "repo_url": "https://github.com/vipera/cheap-ruler-rs",
+  "docs_url": "https://docs.rs/cheap-ruler",
+  "license": "ISC",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add cheap-ruler",
+  "maintenance_status": "stale (last release 0.4.0 in November 2023; last commit 2025-02-06)",
+  "stars": null,
+  "last_commit": "2025-02-06",
+  "one_liner": "Port of Mapbox's cheap-ruler approximations; claims 16x over geo's haversine for distance, but that number comes from a benchmark the compiler can optimise away.",
+  "how_it_is_fast": "For a reference latitude it precomputes two multipliers (from the WGS84 radii of curvature) that turn degree differences into metres, so distance becomes two multiplies and a square root on a locally flat projection, with no trigonometry per pair once the ruler exists.",
+  "use_it_when": [
+    "Many distance, bearing or point-along-line calculations within a city-sized area at one latitude, where you build the ruler once and reuse it",
+    "Approximate answers within the cheap-ruler error bounds are acceptable"
+  ],
+  "skip_it_when": [
+    "Points span large distances or many latitudes, where the flat approximation drifts",
+    "You construct a new ruler for every pair, which adds a cosine and a square root to each call"
+  ],
+  "caveats": [
+    "The sub-nanosecond distance timing is not credible for the work done; the bench passes constant inputs without black_box, so loop-invariant code motion is likely",
+    "Benchmarks are from 2021 against geo 0.17; geo has since reorganised its distance API (current dev-dependency 0.26)",
+    "No accuracy numbers in the README; it points to the JavaScript cheap-ruler for those"
+  ],
+  "tradeoffs": [
+    "Approximation error grows with distance and with distance from the reference latitude"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/c744613054b4f8a51ec3d1de4a59444a235c2e86/README.md",
+      "quote": "Cheap ruler's distance calculation is about 16 times faster than the [geo]\ncrate's haversine algorithm implementation. Bearing calculation is on par with\ngeo's implementation, and destination is over 3 times faster.\n\nTimes below are from a machine with Intel Core i7-8550U."
+    },
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/c744613054b4f8a51ec3d1de4a59444a235c2e86/README.md",
+      "quote": "distance/cheap_ruler    time:   [291.10 ps 292.38 ps 293.89 ps]\ndistance/haversine      time:   [4.7215 ns 4.8545 ns 5.0086 ns]\ndistance/vincenty       time:   [315.83 ns 320.75 ns 325.93 ns]\n\nbearing/cheap_ruler     time:   [16.201 ns 16.239 ns 16.281 ns]\nbearing/geo             time:   [16.523 ns 16.576 ns 16.629 ns]\n\ndestination/cheap_ruler time:   [24.984 ns 25.183 ns 25.471 ns]\ndestination/haversine   time:   [82.251 ns 82.670 ns 83.169 ns]"
+    },
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/347d76d5ce05effac466c85fa660b6b2fec48d60/benches/distance_benchmark.rs",
+      "quote": "fn cheap_ruler_distance(from: &Point<f64>, to: &Point<f64>) -> f64 {\n    let ruler = CheapRuler::new(from.lat(), DistanceUnit::Meters);\n    ruler.distance(from, to)\n}"
+    },
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/347d76d5ce05effac466c85fa660b6b2fec48d60/benches/distance_benchmark.rs",
+      "quote": "    group.bench_with_input(\"cheap_ruler\", &input, |b, &(from, to)| {\n        b.iter(|| cheap_ruler_distance(&from, &to))\n    });"
+    },
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/347d76d5ce05effac466c85fa660b6b2fec48d60/Cargo.toml",
+      "quote": "geo = \"^0.17\""
+    },
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/c744613054b4f8a51ec3d1de4a59444a235c2e86/src/lib.rs",
+      "quote": "        let coslat = latitude.to_radians().cos();\n        let w2 = one / (one - e2 * (one - coslat * coslat));\n        let w = w2.sqrt();"
+    },
+    {
+      "url": "https://github.com/vipera/cheap-ruler-rs/blob/c744613054b4f8a51ec3d1de4a59444a235c2e86/src/lib.rs",
+      "quote": "        self.square_distance(a, b).sqrt()"
+    }
+  ],
+  "checked": "2026-12-08"
+}

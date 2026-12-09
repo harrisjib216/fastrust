@@ -61,10 +61,12 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**adler32furious (SIMD Adler-32 checksum)**](checksums-and-fast-hashes/srijs-adler32furious.md) | Runtime-dispatched SIMD Adler-32 at 51 to 101 GiB/s on 1 MiB inputs, 5x to 10x adler2 and 1.1x to 2.5x simd-adler32. | C | ✅ Holds up |
 | [**simd-adler32 (SIMD Adler-32 checksum)**](checksums-and-fast-hashes/mcountryman-simd-adler32.md) | SIMD Adler-32 checksum, about 6x faster than adler2 on an Apple M3 Pro; the README's 36x to 85x figures are 2021 runs against adler 1.0.2. | A | 🟡 Holds up in part |
 | [**t1ha (Fast Positive Hash, Rust port)**](checksums-and-fast-hashes/flier-rust-t1ha.md) | Rust port of the t1ha hash: 106.59 GB/s against 6.27 GB/s for std's SipHash in an independent run, but only with target-cpu=native enabling its AES path. | B | 🟡 Holds up in part |
 | [**crc-fast (SIMD CRC-16/32/64 for all catalogued variants)**](checksums-and-fast-hashes/awesomized-crc-fast-rust.md) | SIMD CRC for every CRC-16/32/64 variant, reaching ~111 GiB/s on AVX-512 servers; the '>220X' headline compares against crc's slowest default. | C | 🟡 Holds up in part |
 | [**crc32fast (SIMD CRC-32/IEEE)**](checksums-and-fast-hashes/srijs-rust-crc32fast.md) | CRC-32/IEEE with runtime-selected PCLMULQDQ or ARMv8 CRC instructions; 7.3 GB/s in its own table, far ahead of table-driven CRC. | C | 🟡 Holds up in part |
+| [**crc64fast-nvme (SIMD CRC-64/NVME)**](checksums-and-fast-hashes/awesomized-crc64fast-nvme.md) | SIMD CRC-64/NVME (the AWS S3 checksum) forked from TiKV's crc64fast, with an inherited table showing about 56x over the crc crate; now deprecated in favour of crc-fast-rust. | C | 🟡 Holds up in part |
 | [**fastmurmur3 (MurmurHash3 x64 128-bit)**](checksums-and-fast-hashes/kurtbuilds-fastmurmur3.md) | MurmurHash3 x64-128 in Rust; 8.4x faster than the murmur3 crate on one 43-byte constant, but its "fastest hash" claim is untested beyond that input. | C | 🟡 Holds up in part |
 | [**highway (HighwayHash)**](checksums-and-fast-hashes/nickbabcock-highway-rs.md) | Keyed HighwayHash with AVX2, SSE4.1 and NEON: 19.5 GB/s on 64 KiB, 3.1x std's SipHash, but 3.9x slower than SipHash on 1-byte inputs. | C | 🟡 Holds up in part |
 | [**twox-hash (xxHash64, XXH3)**](checksums-and-fast-hashes/shepmaster-twox-hash.md) | Pure-Rust xxHash (XXH32, XXH64, XXH3) that matches the C library; its only published win over a std hasher is a 2017 table against SipHash-2-4. | C | 🟡 Holds up in part |
@@ -80,3 +82,4 @@
 | [**rand SmallRng (Xoshiro256++ on 64-bit)**](random-numbers/rust-random-rand-smallrng.md) | rand's non-cryptographic SmallRng: about 2.7x to 3.6x faster than the ChaCha12 generator behind StdRng and rand::rng(). | B | ✅ Holds up |
 | [**nanorand (WyRand PRNG)**](random-numbers/absolucy-nanorand-rs.md) | Zero-dependency wyrand RNG: 0.51 ns per u64 vs 4.11 ns for rand's StdRng, but its byte fill is half the speed of rand's SmallRng. | B | 🟡 Holds up in part |
 | [**turborand (wyrand PRNG)**](random-numbers/bluefinger-turborand.md) | wyrand PRNG with its own trait API: 3.3x faster than rand's StdRng per u64 and 10x on byte fills, but no faster than SmallRng per u64 on an M1 Max. | B | 🟡 Holds up in part |
+| [**fast-uuid-v7 (UUID v7 generation)**](random-numbers/marcomq-fast-uuid-v7.md) | UUID v7 from a thread-local SmallRng: 180x faster than uuid's default OS-RNG now_v7, 8x with uuid's fast-rng, and without its ordering guarantee. | C | 🟡 Holds up in part |

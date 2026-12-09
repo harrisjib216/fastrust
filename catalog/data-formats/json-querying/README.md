@@ -7,3 +7,4 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**jaq (jq clone in Rust)**](01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
+| [**rsonpath (rq, SIMD streaming JSONPath engine)**](rsonquery-rsonpath.md) | Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup. | D | 🟡 Holds up in part |

@@ -123,6 +123,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chili (heartbeat-scheduled fork-join)**](parallelism/dragostis-chili.md) | Rust port of Spice's heartbeat fork-join; several times faster than rayon::join on very fine-grained recursion, the case rayon handles worst. | C | 🟡 Holds up in part |
+| [**orx-concurrent-iter (concurrent iterator over a generic Iterator)**](parallelism/orxfun-orx-concurrent-iter.md) | Thread-safe iterator that many threads pull from; chunked pulls ran 3x to 9x faster than rayon's par_bridge on the author's generic-iterator benchmark. | C | 🟡 Holds up in part |
 | [**orx-parallel (parallel iterators on concurrent iterators)**](parallelism/orxfun-orx-parallel.md) | Parallel iterators where workers pull chunks from a shared concurrent iterator; well ahead of rayon on early-exit and fallible pipelines, behind it on recursion and sorting. | C | 🟡 Holds up in part |
 | [**rayon (work-stealing data parallelism)**](parallelism/rayon-rs-rayon.md) | Work-stealing parallel iterators and join; its published speedups are against sequential code, not against hand-split std::thread. | C | 🟡 Holds up in part |
 | [**Paralight (parallel iterators over indexed sources)**](parallelism/gendx-paralight.md) | Lightweight parallel iterators for slices, ranges and Vecs; its rayon comparison was run on the precursor inside the author's vote counter, not on the crate. | D | 🟡 Holds up in part |
@@ -163,6 +164,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fasteval (algebraic expression evaluator)**](embedded-scripting/likebike-fasteval.md) | Expression evaluator 3x to 13x faster than meval and caldyn to parse and evaluate in 2019 tests; unmaintained since 2020, and evalexpr was never compared. | C | ✅ Holds up |
 | [**Luau through mlua (luau and luau-jit features)**](embedded-scripting/luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | D | ✅ Holds up |
 | [**Mun (AOT-compiled, hot-reloadable scripting language)**](embedded-scripting/mun-lang-mun.md) | Statically typed, LLVM-compiled, hot-reloadable scripting language; a 2020 chart put it near Rust and about 2.2x faster than LuaJIT on a biased loop benchmark. | D | 🟡 Holds up in part |
 | [**Roto (statically typed, Cranelift-JIT scripting language)**](embedded-scripting/codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |

@@ -1,0 +1,121 @@
+{
+  "id": "https://github.com/seancroach/simd_cesu8",
+  "name": "simd_cesu8 (SIMD CESU-8 and Modified UTF-8 encoding and decoding)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "The cesu8 crate 1.1.0 (to_cesu8, to_java_cesu8, from_cesu8, from_java_cesu8), the most used CESU-8/MUTF-8 crate",
+  "verdict": "downgrade",
+  "verdict_reason": "The committed criterion data backs the headline only for input that is already valid CESU-8: encoding ASCII or 2- and 3-byte text is 18.6x to 26.1x faster than cesu8 and decoding plain UTF-8 8x to 15.6x. Where CESU-8 differs from UTF-8, characters outside the BMP stored as 6-byte surrogate pairs, encoding gains 1.5x to 1.8x and decoding is slower than cesu8 (0.57x to 0.83x), which the README admits. Most of the decode gain is simdutf8 validation against core::str::from_utf8, since both crates borrow input that is valid UTF-8.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the raw criterion estimates for both crates are committed, the bench source is in the repository and the CPU, OS and nightly rustc are stated. The cesu8 side was produced by swapping the function names by hand, an edit that is described but not committed.",
+  "claimed_speedup": "README: \"Up to 25 times faster than known alternatives when encoding\" and \"Up to 14 times faster than known alternatives when decoding\"; encoding \"around %2,500 faster\" than cesu8 in optimal conditions and \"around %50 faster\" in suboptimal ones; decoding \"around %1,400 faster\", but slower on surrogate pairs. Medians per 16,380-byte input from the committed baselines, rounded (derived from page data): encode ASCII 4519 ns for cesu8 vs 184 ns, decode surrogate pairs 8561 ns vs 14374 ns. Ratios over all 34 rows (derived from page data): encode_cesu8 24.6x to 26.1x on ASCII, NUL and 2- or 3-byte text, 1.5x to 1.6x on 4-byte and mixed text; encode_mutf8 18.6x to 20.3x on ASCII and 2- or 3-byte text, 1.5x to 1.8x once NULs or 4-byte characters appear; decode 13.6x to 15.6x on 3-byte, 4-byte and mixed UTF-8, 8.0x on 2-byte, 1.5x on ASCII, 1.0x on MUTF-8 NULs, and 0.57x to 0.83x (slower) on surrogate pairs and mixed CESU-8/MUTF-8.",
+  "workload": "Criterion, one call per iteration on inputs of exactly 16,380 bytes drawn in turn from 1,000 pre-generated random strings per dataset (ASCII, ASCII with NULs, only NULs, 2-, 3- and 4-byte UTF-8, a mixed pattern, CESU-8 surrogate pairs, mixed CESU-8 and MUTF-8); encode takes &str, decode takes bytes; output passed to black_box.",
+  "metric": "time (criterion median per call)",
+  "hardware": "AMD Ryzen 9 7950X3D",
+  "os": "Windows (WSL2)",
+  "toolchain": "Rust 1.81.0-nightly, criterion 0.5, LTO off",
+  "benchmark_date": "2024-07",
+  "benchmark_url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+  "repo_url": "https://github.com/seancroach/simd_cesu8",
+  "docs_url": "https://docs.rs/simd_cesu8",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86/x86_64 (AVX2, SSE4.2), aarch64, wasm32 SIMD, partial PowerPC; word-at-a-time fallback elsewhere; no_std; fastest paths need the nightly feature",
+  "install": "cargo add simd_cesu8",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "CESU-8/MUTF-8 codec: 25x faster than cesu8 encoding text that needs no rewriting, but slower decoding the surrogate pairs that set CESU-8 apart from UTF-8.",
+  "how_it_is_fast": "UTF-8 without 4-byte characters (and, for MUTF-8, without NUL) is already valid CESU-8, so encode scans for the lead byte of a 4-byte character with SIMD (portable_simd on nightly, intrinsics otherwise) and returns the input borrowed when none is found; cesu8 checks the same condition one byte at a time. decode first validates with simdutf8 and borrows valid UTF-8, where cesu8 calls core::str::from_utf8. Only input that needs rewriting reaches the conversion loop, and there simd_cesu8 is no faster.",
+  "use_it_when": [
+    "You convert JNI or Java class-file strings (Modified UTF-8) or CESU-8 data that is mostly ASCII or BMP text, where both directions are usually a scan and a borrow",
+    "You already depend on cesu8 and want a drop-in with lossy and strict decoding modes"
+  ],
+  "skip_it_when": [
+    "Your data is full of characters outside the BMP (emoji, historic scripts): decoding their surrogate pairs measured 0.57x to 0.83x of cesu8",
+    "You cannot use nightly and need the published numbers, which were taken with a nightly toolchain"
+  ],
+  "caveats": [
+    "Numbers are from the initial commit in July 2024 (version 0.1); the crate is now 1.2 and the baselines were not re-run",
+    "The headline ratios come from inputs that need no conversion: both crates return them borrowed after a scan, so the speedup is SIMD scanning against a byte loop or core::str::from_utf8",
+    "The decode paragraphs name cesu8::to_cesu8 where cesu8::from_cesu8 is meant",
+    "The author reports simd_cesu8 is faster on every row with LTO but measured without it; no LTO numbers are published",
+    "First-party; no independent benchmark found"
+  ],
+  "tradeoffs": [
+    "More unsafe and platform-specific code than cesu8, which is a small safe crate",
+    "Best speed needs the nightly feature (portable_simd)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "- Up to 25 times faster than known alternatives when encoding.\n- Up to 14 times faster than known alternatives when decoding."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "These benchmarks were run with an AMD Ryzen 9 7950X3D on WSL2 with Rust\n1.81.0-nightly. Each of the operations were measured with an input exactly equal\nto 16,380 bytes."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "Any call to `simd_cesu8` was replaced with the `cesu8`\nequivalent when collecting the data for the `cesu8` benchmarks."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "`simd_cesu8::encode` is around %2,500 faster than `cesu8::to_cesu8` in optimal\nconditions. In suboptimal conditions, `simd_cesu8::encode` is around %50 faster\nthan `cesu8::to_cesu8`."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "In optimal conditions, `simd_cesu8::decode` can be around %1,400 faster than\n`cesu8::to_cesu8`. However, `simd_cesu8::decode` is slower\nthan `cesu8::to_cesu8` when decoding surrogate pairs."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "However, I didn't run the benchmarks with\nLTO enabled because it seems disingenuous to do so as LTO shouldn't be a\nrequirement for a library to be fast."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/README.md",
+      "quote": "The other catch is that we're slightly slower than `cesu8` when\ndecoding null bytes."
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/benches/baselines/cesu8.json",
+      "quote": "\"fullname\": \"cesu8/encode_cesu8/ascii_non_null_strings\""
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/benches/baselines/cesu8.json",
+      "quote": "\"point_estimate\": 4519.440872396197"
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/benches/baselines/cesu8.json",
+      "quote": "\"point_estimate\": 8560.518606825619"
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/benches/baselines/simd_cesu8.json",
+      "quote": "\"fullname\": \"simd_cesu8/decode_cesu8/surrogate_pairs_bytes\""
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/benches/baselines/simd_cesu8.json",
+      "quote": "\"point_estimate\": 183.9267531061747"
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/benches/baselines/simd_cesu8.json",
+      "quote": "\"point_estimate\": 14373.883809742032"
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/lib.rs",
+      "quote": "if let Ok(string) = from_utf8(bytes) {\n        Ok(Cow::Borrowed(string))"
+    },
+    {
+      "url": "https://github.com/seancroach/simd_cesu8/blob/5ada2bf19614c036e887a678b1dc9b31848a31e1/src/lib.rs",
+      "quote": "use simdutf8::basic::from_utf8;"
+    },
+    {
+      "url": "https://github.com/emk/cesu8-rs/blob/2d17a5c847760b3ea8ea732a2dfc9b330ac0f2bd/src/lib.rs",
+      "quote": "if utf8_char_width(b) > 3 { return false; }"
+    },
+    {
+      "url": "https://github.com/emk/cesu8-rs/blob/2d17a5c847760b3ea8ea732a2dfc9b330ac0f2bd/src/lib.rs",
+      "quote": "match from_utf8(bytes) {\n        Ok(str) => Ok(Cow::Borrowed(str)),"
+    }
+  ],
+  "checked": "2026-12-08"
+}

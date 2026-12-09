@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/wilsonzlin/minify-html",
+  "name": "minify-html (HTML, JS and CSS minifier)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "html-minifier 4.0.0 (Node.js, the long-standing default HTML minifier) and minimize 2.2.0",
+  "verdict": "downgrade",
+  "verdict_reason": "The only speed evidence is a bar chart of relative performance with no times: read from the image, minify-html is about 44% of its onepass variant's speed, html-minifier about 3% and minimize about 10%, which would make it roughly 14x html-minifier and 4x minimize. The chart has no hardware, date or absolute numbers, the inputs are 13 already-minified popular pages, and the comparison is against html-minifier 4.0.0, unmaintained since 2019, rather than its maintained fork html-minifier-terser.",
+  "evidence_tier": "D",
+  "tier_reason": "Chart-only first-party result (PNG committed in March 2025); runnable harness in bench/, but no numbers, machine or versions on the page.",
+  "claimed_speedup": "README: \"Advanced minification strategy beats other minifiers in effectiveness while still being much faster.\" Average speed chart, relative to the fastest (minify-html-onepass = 100%), read from the image (derived from page data): html-minifier about 3%, minimize about 10%, minify-html about 44%, so minify-html is roughly 14x html-minifier and 4x minimize.",
+  "workload": "Minify 13 HTML pages fetched from popular sites (Amazon, BBC, Google, Wikipedia and others), already mostly minified, with each minifier including inline CSS and JS; average relative speed.",
+  "metric": "relative speed (chart only)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-03",
+  "benchmark_url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/bench/README.md",
+  "repo_url": "https://github.com/wilsonzlin/minify-html",
+  "docs_url": "https://docs.rs/minify-html",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust crate, CLI (minhtml), Node.js, Python, Ruby, Java and WASM bindings",
+  "install": "cargo add minify-html",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-11-05",
+  "one_liner": "Rust HTML minifier with oxc and lightningcss for inline JS/CSS; a relative-speed chart puts it about 14x html-minifier, with no times or hardware.",
+  "how_it_is_fast": "A single Rust pass tokenizes HTML with context-aware whitespace and attribute rules instead of building and re-serialising a DOM in JavaScript, and inline CSS and JS go to lightningcss and oxc, both native. The onepass variant minifies in place in one pass and is faster still.",
+  "use_it_when": [
+    "You minify HTML in a build or at request time and html-minifier is a measurable cost",
+    "You want one native tool for HTML plus inline CSS and JS from Rust, Node, Python, Ruby or Java"
+  ],
+  "skip_it_when": [
+    "Your pages are already minified by a bundler; the benchmark pages already were, and gains there are in milliseconds",
+    "You need html-minifier-terser's full option set and exact output"
+  ],
+  "caveats": [
+    "Chart only: relative bars without times, machine, date or versions on the page",
+    "Compared against html-minifier 4.0.0 (2019), not the maintained html-minifier-terser",
+    "The inputs are mostly minified already, per the bench README",
+    "First-party; no independent benchmark found"
+  ],
+  "tradeoffs": [
+    "Output differs from html-minifier; aggressive whitespace removal must match how the page uses whitespace",
+    "Native binary or binding needed in JavaScript toolchains"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/README.md",
+      "quote": "- Advanced minification strategy beats other minifiers in effectiveness while still being much faster."
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/README.md",
+      "quote": "Comparison with [html-minifier](https://github.com/kangax/html-minifier) and [minimize](https://github.com/Swaagie/minimize), run on the top web pages."
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/README.md",
+      "quote": "<img width=\"400\" alt=\"Chart showing speed of HTML minifiers\" src=\"./bench/graphs/average-speeds.png\">"
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/bench/README.md",
+      "quote": "**Note that these pages are already mostly minified.**"
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/bench/README.md",
+      "quote": "Results depend on the input, so charts show performance relative to minify-html as a percentage."
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/bench/runners/html-minifier/package.json",
+      "quote": "\"html-minifier\": \"4.0.0\""
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/bench/runners/minimize/package.json",
+      "quote": "\"minimize\": \"2.2.0\""
+    },
+    {
+      "url": "https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/README.md",
+      "quote": "- Uses [oxc](https://github.com/oxc-project/oxc) and [lightningcss](https://github.com/parcel-bundler/lightningcss) for super fast JS and CSS minification."
+    }
+  ],
+  "checked": "2026-12-08"
+}

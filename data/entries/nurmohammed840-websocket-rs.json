@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/nurmohammed840/websocket.rs",
+  "name": "web-socket (WebSocket protocol for client and server)",
+  "domain": "server-and-networking",
+  "category": "websockets",
+  "baseline": "tokio-tungstenite, with fastwebsockets 0.4 and soketto in the same benchmark",
+  "verdict": "downgrade",
+  "verdict_reason": "The \"fastest\" link goes to the author's own benchmark, which shows one run contributed on an i9-13900K: 100,000 14-byte text messages sent, echoed and received through an in-memory buffer took 11.99 ms with web-socket, 16.73 ms with fastwebsockets and 35.43 ms with tokio-tungstenite (3.0x). That supports \"faster on tiny frames with no network\", but it is a single Instant-timed run, competitor versions are unpinned (\"*\") or old (fastwebsockets 0.4), nothing is measured over sockets or with larger payloads, and both crate and benchmark are untouched since 2023 to 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party harness in a public repository with the CPU named, but a single run with no toolchain, flags or repetition, and dependency versions not pinned in the manifest.",
+  "claimed_speedup": "README: \"This library provides [fastest](https://github.com/nurmohammed840/web-socket-benchmark) and intuitive WebSocket implementation\". Benchmark totals on an i9-13900K: web-socket 11.985043ms, fastwebsockets 16.732845ms, soketto 37.08868ms, tokio_tungstenite 35.427836ms; send 2.369528ms vs 7.722288ms for tokio-tungstenite. web-socket is 3.0x tokio-tungstenite and 1.4x fastwebsockets in total (derived from page data).",
+  "workload": "Client sends 100,000 \"Hello, World!\\n\" text frames, server echoes them, client receives them, all through an in-memory Vec-backed stream after the handshake; each phase and the total timed once with Instant.",
+  "metric": "time (single run, Instant)",
+  "hardware": "Intel Core i9-13900K",
+  "os": "",
+  "toolchain": "cargo run --release (rustc version not stated)",
+  "benchmark_date": "2023-06",
+  "benchmark_url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+  "repo_url": "https://github.com/nurmohammed840/websocket.rs",
+  "docs_url": "https://docs.rs/web-socket",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with tokio or futures AsyncRead/AsyncWrite",
+  "install": "cargo add web-socket",
+  "maintenance_status": "stale (last release 2023-05, last commit 2024-04)",
+  "stars": null,
+  "last_commit": "2024-04-17",
+  "one_liner": "Small WebSocket framing crate; one in-memory run of 100,000 tiny messages put it 3x ahead of tokio-tungstenite, unmaintained since 2024.",
+  "how_it_is_fast": "It only does framing over any AsyncRead/AsyncWrite: no handshake, TLS or message-queue layer, frames are written straight to the stream and received data is handed back without the per-message allocation and Sink machinery tokio-tungstenite uses.",
+  "use_it_when": [
+    "You already handle the HTTP upgrade and TLS yourself and want minimal WebSocket framing",
+    "You send very many small messages and framing overhead dominates"
+  ],
+  "skip_it_when": [
+    "You need a maintained crate or a handshake implementation (tokio-tungstenite, fastwebsockets)",
+    "Your workload is network-bound or uses large messages, which the benchmark never measured"
+  ],
+  "caveats": [
+    "One run per library, timed with Instant, from June 2023; numbers contributed by a third party on the author's harness",
+    "tokio-tungstenite and soketto are \"*\" in the benchmark manifest, so the measured versions are unknown",
+    "In-memory stream only: no syscalls, sockets, TLS or fragmentation",
+    "Passes the Autobahn test suite per its README"
+  ],
+  "tradeoffs": [
+    "No handshake or TLS; you wire those up yourself",
+    "Small user base (about 170,000 downloads) and no releases since May 2023"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nurmohammed840/websocket.rs/blob/a71fde0e0d6d86ead9a55874e7926a79cfcee8f8/README.md",
+      "quote": "This library provides [fastest](https://github.com/nurmohammed840/web-socket-benchmark) and intuitive WebSocket implementation for both client and server-side applications."
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "Intel® Core™ i9-13900K Processor"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "fastwebsockets:         16.732845ms"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "soketto:         37.08868ms"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "tokio_tungstenite (send):  7.722288ms"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "tokio_tungstenite:         35.427836ms"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "web-socket (send):  2.369528ms"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/README.md",
+      "quote": "web-socket:         11.985043ms"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/src/main.rs",
+      "quote": "const ITER: usize = 100000;\nconst MSG: &str = \"Hello, World!\\n\";"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/src/main.rs",
+      "quote": "let mut stream = bench::Stream::new(CAPACITY);\n        let total = Instant::now();"
+    },
+    {
+      "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/Cargo.toml",
+      "quote": "fastwebsockets    = \"0.4\"\nsoketto           = \"*\"\ntokio-tungstenite = \"*\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -4,6 +4,7 @@
     {"slug": "json", "title": "JSON", "default": "serde_json"},
     {"slug": "binary-serialization", "title": "Binary serialization", "default": "bincode through serde, or serde_json as the wire or disk format"},
     {"slug": "base64-and-encoding", "title": "Base64, hex and encoding", "default": "The base64 and hex crates"},
+    {"slug": "qr-codes", "title": "QR code generation", "default": "The qrcode crate"},
     {"slug": "numbers-to-and-from-text", "title": "Numbers to and from text", "default": "std's Display/format! and str::parse"},
     {"slug": "parsers-and-csv", "title": "Parsers and CSV", "default": "The csv crate, nom, and hand-written str::split parsing"},
     {"slug": "dates-and-times", "title": "Dates and times", "default": "chrono (marked unmaintained by RustSec in September 2026, which recommends jiff or time)"},
@@ -53,7 +54,8 @@
     {"slug": "diffing", "title": "Diffing", "default": "The similar crate"},
     {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"},
     {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"},
-    {"slug": "nlp-text", "title": "Language detection, tokenization, spelling and hyphenation", "default": "CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate"}]},
+    {"slug": "nlp-text", "title": "Language detection, tokenization, spelling and hyphenation", "default": "CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate"},
+    {"slug": "syntax-highlighting", "title": "Syntax highlighting", "default": "Pygments, TextMate grammars in the editor, or tree-sitter highlight"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},
@@ -76,7 +78,8 @@
     {"slug": "connection-pools", "title": "Connection pools", "default": "bb8 (async) or r2d2 (sync)"},
     {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},
     {"slug": "caches", "title": "In-memory caches", "default": "A HashMap with hand-written eviction, or the lru crate"},
-    {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"}]},
+    {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"},
+    {"slug": "erasure-coding", "title": "Erasure coding (Reed-Solomon)", "default": "reed-solomon-erasure"}]},
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},
@@ -136,5 +139,6 @@
     {"slug": "lightweight-dependencies", "title": "Lightweight dependencies for faster builds", "default": "syn (with quote and proc-macro2) for proc macros, clap for command-line parsing"},
     {"slug": "dynamic-dispatch", "title": "Dynamic dispatch", "default": "Box<dyn Trait> / &dyn Trait trait objects"},
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
+    {"slug": "ffi-bindings", "title": "FFI binding generators", "default": "UniFFI for Swift/Kotlin/Python, wasm-bindgen for JavaScript"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]

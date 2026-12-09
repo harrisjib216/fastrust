@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/rsonquery/rsonpath",
+  "name": "rsonpath (rq, SIMD streaming JSONPath engine)",
+  "domain": "data-formats",
+  "category": "json-querying",
+  "baseline": "jq for command-line filtering; the README chart compares only against the project's own no-SIMD reference engine",
+  "verdict": "downgrade",
+  "verdict_reason": "The only number against the default is a footnote in the project's book: rq can be up to 40x faster than jq, which takes over a second on a 20 MB file, and uses 12 KB of heap where jq peaks at 150 MB on a 22 MB file. No query, file, hardware or versions are given. The README throughput chart compares SIMD rsonpath with its own no-SIMD engine, the ASPLOS '24 paper compares it with JSONSki and JsonSurfer, and the benchmark crate runs jsonpath-rust and serde_json_path without publishing any results.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party and directional: one footnote with no benchmark setup. The benchmark crate is public, but no results against jq or the Rust JSONPath crates are published.",
+  "claimed_speedup": "Project book: \"up to 40x faster than jq\" even on queries adversarial to rq, with jq taking over a second on a 20 MB file. Memory: jq can use upwards of 6.5x the document size in heap, peaking at 150 MB on a 22 MB file, where rq uses 12 KB on the same file and query.",
+  "workload": "Unspecified JSONPath filtering queries over 20 to 22 MB JSON files, run through the rq CLI and jq",
+  "metric": "time and peak heap memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/book/src/intro/about-rsonpath.md",
+  "repo_url": "https://github.com/rsonquery/rsonpath",
+  "docs_url": "https://docs.rs/rsonpath-lib",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Tier 1 Rust targets; SIMD on x86, x86_64 and aarch64, with a no-SIMD build elsewhere",
+  "install": "cargo install rsonpath (the rq CLI), or cargo add rsonpath-lib",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-21",
+  "one_liner": "Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup.",
+  "how_it_is_fast": "rq never builds a DOM. A SIMD classifier tags quotes, brackets, colons and commas in blocks of input, and the query is compiled to a depth-stack automaton that consumes those structural events. Where the automaton doesn't care about a subtree it fast-forwards over it, and a query starting with a descendant selector (..key) becomes a SIMD search for the key, which the book says made one real query over ten times faster than its child-selector form.",
+  "use_it_when": [
+    "Filtering large or streamed JSON (files that don't fit in memory, or a socket) with JSONPath, where jq's memory use is the problem",
+    "Extracting a few values from big documents in a Rust program without parsing the whole thing into serde_json::Value"
+  ],
+  "skip_it_when": [
+    "You need to reshape or compute over JSON; rq only selects, like grep for JSON, while jq is a full transformation language",
+    "The whole document will be parsed into a DOM anyway; the book itself recommends serde_json_path or a similar crate then",
+    "Queries need filters, multi-selector segments or negative indices: only a subset of JSONPath (root, name, wildcard, index, forward slices; child and descendant segments) is supported",
+    "Inputs use Unicode escape sequences in keys, which the book lists as a known gap"
+  ],
+  "caveats": [
+    "The 40x and 150 MB vs 12 KB figures are a footnote with no query, input file, hardware or jq version",
+    "The README chart (logarithmic MB/s) is against the project's own no-SIMD reference engine, not jq or another crate",
+    "The ASPLOS '24 paper's measurements (rustc 1.67.1, Intel and AMD servers) compare against JSONSki (C++) and JsonSurfer (Java) only, and its numbers are in figures",
+    "The benchmark crate depends on jsonpath-rust and serde_json_path, but no results for them are published"
+  ],
+  "tradeoffs": [
+    "Supports only a subset of JSONPath; the book calls the query language support incomplete",
+    "Performance depends heavily on query shape: wildcards and non-descendant first selectors are slower, and the book has a chapter on rewriting queries for speed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/book/src/intro/about-rsonpath.md",
+      "quote": "[^jq-speed-note]: Even on queries adversarial to `rq` it can be up to\n$40 \\times$ faster than `jq`, which takes over a second to process\na $20$ MB file."
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/book/src/intro/about-rsonpath.md",
+      "quote": "[^jq-memory-note]: `jq` can consume upwards of $6.5 \\times$ the size of the\nJSON document in heap memory. On a $22$ MB file it reaches a peak of $150$ MB.\nOn the same file and query `rq` uses $12$ KB -- a miniscule fraction of the\nfile size."
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/book/src/intro/about-rsonpath.md",
+      "quote": "If one could describe `jq` as a \"`sed` or `awk` for JSON\",\nthen `rq` would be a \"`grep` for JSON\"."
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/book/src/intro/about-rsonpath.md",
+      "quote": "Performance gains of `rsonpath` are nullified then, since\nthere is no benefit of a rapid, low memory query processor if the full document\ngets parsed later anyway."
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/README.md",
+      "quote": "Benchmarks of `rsonpath` against a reference no-SIMD engine on the\n[Pison dataset](https://github.com/AutomataLab/Pison). **NOTE: Scale is logarithmic!**"
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/book/src/user/query-optimization.md",
+      "quote": "The rewritten query\nis over ten times faster than the original, so an order of magnitude."
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/crates/rsonpath-benchmarks/Cargo.toml",
+      "quote": "jsonpath-rust = \"1.0.4\""
+    },
+    {
+      "url": "https://github.com/rsonquery/rsonpath/blob/b96122e4800c45164d767b514a810514923ba047/README.md",
+      "quote": "SIMD is available on x86 and ARM (64-bit) platforms."
+    }
+  ],
+  "checked": "2026-12-08"
+}
