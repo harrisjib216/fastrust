@@ -1,0 +1,120 @@
+{
+  "id": "https://github.com/facebook/docusaurus#faster",
+  "name": "Docusaurus Faster (Rspack, SWC and Lightning CSS build for Docusaurus)",
+  "domain": "tooling",
+  "category": "static-sites",
+  "baseline": "Docusaurus 3 with its default build ('Docusaurus Slower'): webpack, Babel, Terser and cssnano, optionally with webpack's persistent cache for rebuilds",
+  "verdict": "confirm",
+  "verdict_reason": "The Docusaurus team's 3.6 post promised production builds 2 to 4 times faster and showed 2x to 3.27x on three community sites; its 3.8 follow-up measured cold builds of the ~2,000-page React Native site falling from 120 s to 31 s and of docusaurus.io from 146 s to 42 s. An unrelated team reported its CI build halving, from about 8 to about 4 minutes. The later, larger numbers include JavaScript-side changes (SSG worker threads, Rspack's persistent cache) shipped under the same flag, not only the Rust tools.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party release posts with per-site numbers and linked pull requests on the measured sites, but no published harness, hardware only for the worker-thread figure (a MacBook Pro M3), and run counts not stated. The one independent report gives rounded CI times with no detail.",
+  "claimed_speedup": "Docusaurus 3.6 (November 4, 2024): production builds 2 to 4 times faster; React Native website 3.04x, Babel website 3.27x, Lexical website 2x. Docusaurus 3.8 (May 26, 2025), all Faster flags on: ReactNative.dev (~2000 pages) cold build 120s vs 31s (3.8 × faster), warm rebuild 33s with webpack's cache vs 17s; docusaurus.io cold 146s vs 42s (3.5 × faster), warm 45s vs 24s. Rspack persistent cache: bundling ~2-5× faster on rebuilds; SSG worker threads: static site generation ~2× faster on a MacBook Pro M3. bitExpert (independent, December 10, 2024): CI build from about 8 minutes to about 4 minutes",
+  "workload": "Production builds (docusaurus build) of real Docusaurus sites: the React Native, Babel and Lexical websites and docusaurus.io itself (about 2,000 pages for React Native), cold and with a warm cache; independently, the bitExpert company blog built in CI",
+  "metric": "Total build wall time, cold and warm",
+  "hardware": "Not stated for the site builds; MacBook Pro M3 for the worker-thread figure; CI runner for the bitExpert report",
+  "os": "",
+  "toolchain": "Docusaurus 3.6 and 3.8 with @docusaurus/faster (Rspack, SWC loader and minifier, Lightning CSS minifier)",
+  "benchmark_date": "2025-05-26",
+  "benchmark_url": "https://docusaurus.io/blog/releases/3.8",
+  "repo_url": "https://github.com/facebook/docusaurus",
+  "docs_url": "https://docusaurus.io/blog/releases/3.6",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "TypeScript, running Rust tools (Rspack, SWC, Lightning CSS) through their Node.js bindings",
+  "platforms": "Node.js on Linux, macOS and Windows (prebuilt native binaries for the Rust tools)",
+  "install": "npm install @docusaurus/faster, then set future: { faster: true } in docusaurus.config.js (experimental_faster before 3.10); on by default for new sites and in Docusaurus v4",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Opt-in Docusaurus build on Rspack, SWC and Lightning CSS; 3x-4x faster cold builds on the Docusaurus team's own sites, about 2x in one independent CI report.",
+  "how_it_is_fast": "The flag swaps Docusaurus's webpack bundler for Rspack, Babel for SWC when transpiling, Terser for the SWC minifier and cssnano for Lightning CSS, so bundling and minifying the client and server bundles run as multithreaded native code instead of single-threaded JavaScript. Later releases added Rspack's persistent cache for rebuilds and a Node.js worker-thread pool for rendering each page to HTML, which is JavaScript work the Rust tools do not touch.",
+  "use_it_when": [
+    "Any Docusaurus 3 site whose build takes minutes: it is a dependency and a config flag, and it becomes the default in v4",
+    "Large sites in CI, where bundling is minutes of the build; the team also reports lower memory use"
+  ],
+  "skip_it_when": [
+    "You rely on plugins that modify webpack internals that Rspack does not implement; they need Rspack-compatible versions first",
+    "Small sites, where the build is already seconds and most of it is page rendering rather than bundling"
+  ],
+  "caveats": [
+    "First-party numbers; the per-site pull requests are linked from the posts but their measurement details are not on the release pages",
+    "The 3.8 cold-build figures include SSG worker threads and other non-Rust optimizations under the same flag, so they overstate what the Rust tools alone contribute",
+    "The 3.6 sample is three sites; '2 to 4 times' is the team's summary of them",
+    "The independent bitExpert figure is a rounded CI time and does not say what else the pipeline does"
+  ],
+  "tradeoffs": [
+    "A breaking change for plugins that configure webpack or Babel directly",
+    "Native binaries per platform under the Node.js packages"
+  ],
+  "evidence": [
+    {
+      "url": "https://docusaurus.io/blog/releases/3.6",
+      "quote": "November 4, 2024"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.6",
+      "quote": "Benchmarks on community site show that you can expect your production site to build ⚡️ 2 to 4 times faster"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.6",
+      "quote": "React Native website : 3.04x faster"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.6",
+      "quote": "Babel website : 3.27x faster"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.6",
+      "quote": "Lexical website : 2x faster"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.6",
+      "quote": "We think it's not a problem for the adoption of Rspack considering a cold Rspack build is usually as fast as a warm Webpack build using persistent caching."
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "May 26, 2025"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "Here's an updated benchmark showing the global Docusaurus Faster impact on total build time for a site with ~2000 pages:"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "ReactNative.dev Cold Build Warm Rebuild 🐢 Docusaurus Slower 120s (baseline) 33s (3.6 × faster) ⚡️ Docusaurus Faster 31s (3.8 × faster) 17s (7 × faster)"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "Docusaurus.io Cold Build Warm Rebuild 🐢️ Docusaurus Slower 146s (baseline) 45s (3.2 × faster) ⚡️ Docusaurus Faster 42s (3.5 × faster) 24s (6.1 × faster)"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "On average, you can expect your site's bundling time to be ~2-5× faster on rebuilds"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "On average, you can expect your site's static site generation time to be ~2× times faster"
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.8",
+      "quote": "This was measured on a MacBook Pro M3 and result may vary depending on your CI."
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.10",
+      "quote": "This includes Rspack, SWC, LightningCSS, and other optimizations."
+    },
+    {
+      "url": "https://docusaurus.io/blog/releases/3.10",
+      "quote": "Docusaurus Faster will be enabled by default in Docusaurus v4"
+    },
+    {
+      "url": "https://blog.bitexpert.de/blog/docusaurus_faster",
+      "quote": "December 10, 2024"
+    },
+    {
+      "url": "https://blog.bitexpert.de/blog/docusaurus_faster",
+      "quote": "In our case, Docusaurus Faster reduced the build time from about 8 minutes to about 4 minutes."
+    }
+  ],
+  "checked": "2026-12-08"
+}

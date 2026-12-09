@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/betterwebinit/rustyll",
+  "name": "Rustyll (Jekyll-compatible static site generator)",
+  "domain": "tooling",
+  "category": "static-sites",
+  "baseline": "Jekyll (Ruby), version not stated; Hugo and Eleventy also listed",
+  "verdict": "reject",
+  "verdict_reason": "The README says sites build 10-100x faster than with Jekyll and shows a 1,000-page table (Rustyll 0.8s, Jekyll 25.3s, Hugo 1.2s), but gives no hardware, versions, site content or code, and the same README lists a performance benchmarking suite as not yet built. The table's figures are also out of line with a public 2026 harness, where Jekyll 4.4.1 built 1,000 minimal pages in 484 ms and Hugo in 148 ms; the claim cannot be checked.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with no method, hardware, versions or benchmark code; the repository's roadmap marks the benchmarking suite as unfinished.",
+  "claimed_speedup": "README: Sites build 10-100x faster than with Ruby-based Jekyll; 1000 pages: Rustyll 0.8s and 45 MB, Jekyll 25.3s and 320 MB, Hugo 1.2s, Eleventy 8.5s. For comparison, the seite harness (Apple M4 Pro, 2026) measured 1,000 minimal pages at 484 ms for Jekyll and 148 ms for Hugo",
+  "workload": "'A site with 1000 pages', otherwise undescribed",
+  "metric": "Build time and memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/betterwebinit/rustyll/blob/eb388f33816311b3d7df09fe52e4030b43695cd6/README.md",
+  "repo_url": "https://github.com/betterwebinit/rustyll",
+  "docs_url": null,
+  "license": "AGPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets",
+  "install": "cargo install rustyll",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-26",
+  "one_liner": "Jekyll-compatible static site generator in Rust whose '10-100x faster than Jekyll' table has no method, hardware or benchmark code behind it.",
+  "how_it_is_fast": "Rustyll reimplements Jekyll's pipeline (front matter, Liquid templates, Markdown, collections, pagination) in compiled Rust, which removes Ruby interpreter start-up and per-object overhead. How much that saves on a real Jekyll site has not been published in a form anyone can check.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want a faster Jekyll replacement backed by measurements: the published table cannot be reproduced",
+    "You need proven Jekyll compatibility: the README promises it 'with minimal changes', and the v0.8.0 release notes list failing tests"
+  ],
+  "caveats": [
+    "No hardware, versions, content or harness given for the table; the README's roadmap lists 'Performance benchmarking suite' as unchecked",
+    "The Jekyll figure (25.3 s for 1,000 pages) is about 50x what an independent 2026 harness measured for Jekyll 4.4.1 on 1,000 minimal pages; content differences could explain part of that, but nothing is stated",
+    "The README links to a different GitHub organization (better-web-initiative) than the repository's"
+  ],
+  "tradeoffs": [
+    "AGPL-3.0",
+    "Compatibility with Jekyll themes and plugins is partial"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/betterwebinit/rustyll/blob/eb388f33816311b3d7df09fe52e4030b43695cd6/README.md",
+      "quote": "- **Dramatically faster builds** - Sites build 10-100x faster than with Ruby-based Jekyll"
+    },
+    {
+      "url": "https://github.com/betterwebinit/rustyll/blob/eb388f33816311b3d7df09fe52e4030b43695cd6/README.md",
+      "quote": "Here are some comparisons with other static site generators (building a site with 1000 pages):"
+    },
+    {
+      "url": "https://github.com/betterwebinit/rustyll/blob/eb388f33816311b3d7df09fe52e4030b43695cd6/README.md",
+      "quote": "| Rustyll       | 0.8s       | 45 MB        |\n| Jekyll        | 25.3s      | 320 MB       |\n| Hugo          | 1.2s       | 65 MB        |\n| Eleventy      | 8.5s       | 180 MB       |"
+    },
+    {
+      "url": "https://github.com/betterwebinit/rustyll/blob/eb388f33816311b3d7df09fe52e4030b43695cd6/README.md",
+      "quote": "- [ ] Performance benchmarking suite"
+    },
+    {
+      "url": "https://github.com/seite-sh/seite/blob/a04ca0a1baaa5c4b88fe82c79b0a40a614458fd8/bench/RESULTS.md",
+      "quote": "| hugo | 148 ms | 148 ms ± 2 ms | 145 ms | 151 ms | 134 MiB | 1.79× | 1.79× |"
+    },
+    {
+      "url": "https://github.com/seite-sh/seite/blob/a04ca0a1baaa5c4b88fe82c79b0a40a614458fd8/bench/RESULTS.md",
+      "quote": "| jekyll | 484 ms | 485 ms ± 4 ms | 483 ms | 493 ms | 71 MiB | 5.85× | 5.85× |"
+    },
+    {
+      "url": "https://github.com/seite-sh/seite/blob/a04ca0a1baaa5c4b88fe82c79b0a40a614458fd8/bench/RESULTS.md",
+      "quote": "Measured 2026-11-05 on one machine."
+    },
+    {
+      "url": "https://github.com/seite-sh/seite/blob/a04ca0a1baaa5c4b88fe82c79b0a40a614458fd8/bench/RESULTS.md",
+      "quote": "| Machine | Apple M4 Pro (14 cores), 48 GB RAM |"
+    }
+  ],
+  "checked": "2026-12-08"
+}
