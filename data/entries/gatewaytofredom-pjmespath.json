@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/gatewaytofredom/pjmespath",
+  "name": "pjmespath (Rust JMESPath engine, drop-in for Python's jmespath)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "jmespath (pure Python; version not stated)",
+  "verdict": "confirm",
+  "verdict_reason": "7-10x faster search() is plausible and the comparison is fair on caching: both pjmespath and jmespath keep a cache of parsed expressions, so the loop measures evaluation over Python dicts. Workloads are three fixed queries (a nested lookup, an AWS-style filter/projection, a sort over 1,000 items), single-threaded; hardware and versions are not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is public but machine, Python and jmespath versions are not stated.",
+  "claimed_speedup": "Small search 2.38 µs vs 0.23 µs (10.25×); medium AWS search 473.23 vs 59.31 µs (7.98×); large 1k-item sort/filter 1747.77 vs 203.99 µs (8.57×) on x86-64; 7.16×-8.16× on Apple M4",
+  "workload": "jmespath.search with three fixed expressions over in-memory Python data",
+  "metric": "mean microseconds per call",
+  "hardware": "Unnamed x86-64 machine; Apple M4",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gatewaytofredom/pjmespath/blob/557fcfa89f2516b4383743886545ec3670aca27b/README.md#performance",
+  "repo_url": "https://github.com/gatewaytofredom/pjmespath",
+  "docs_url": "https://pypi.org/project/pjmespath/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, abi3)",
+  "platforms": "cp39-abi3 wheels for Linux, macOS and Windows",
+  "install": "pip install pjmespath",
+  "maintenance_status": "active (new, 0.1.0; last commit 2026-11-28)",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "A Rust JMESPath evaluator for Python that runs jmespath.search about 8x faster on the same queries.",
+  "how_it_is_fast": "Parsed expressions are cached (up to 512) and evaluated in Rust directly against Python objects, avoiding jmespath's Python tree-walking interpreter and visitor dispatch.",
+  "use_it_when": [
+    "boto3/AWS CLI-style tooling or APIs that run JMESPath queries over large responses in hot loops"
+  ],
+  "skip_it_when": [
+    "Occasional queries over small documents"
+  ],
+  "caveats": [
+    "Three synthetic queries; no hardware or versions"
+  ],
+  "tradeoffs": [
+    "Reimplementation of the JMESPath spec; jmespath's custom-function hooks may differ"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gatewaytofredom/pjmespath/blob/557fcfa89f2516b4383743886545ec3670aca27b/README.md",
+      "quote": "a drop-in replacement for `jmespath` that runs **7–10× faster**"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/pjmespath/blob/557fcfa89f2516b4383743886545ec3670aca27b/README.md",
+      "quote": "| Workload | `jmespath` | `pjmespath` (x86-64) | `pjmespath` (Apple M4) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/pjmespath/blob/557fcfa89f2516b4383743886545ec3670aca27b/README.md",
+      "quote": "| Small (`search`) | 2.38 µs | 0.23 µs (10.25×) | 0.19 µs (7.16×) |\n| Medium AWS (`search`) | 473.23 µs | 59.31 µs (7.98×) | 41.20 µs (7.96×) |\n| Large 1k (`search`) | 1747.77 µs | 203.99 µs (8.57×) | 144.29 µs (8.16×) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/pjmespath/blob/557fcfa89f2516b4383743886545ec3670aca27b/src/parser.rs",
+      "quote": "const MAX_CACHE_SIZE: usize = 512;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

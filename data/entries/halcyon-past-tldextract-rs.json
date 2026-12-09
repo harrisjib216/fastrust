@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/halcyon-past/tldextract-rs",
+  "name": "tldextract-rs (Rust drop-in replacement for Python's tldextract)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "tldextract 5.4.0 (pure Python, bundled Public Suffix List snapshot)",
+  "verdict": "downgrade",
+  "verdict_reason": "'100x+ faster' is the cold-start figure (import plus first call: 88.34 ms vs 0.83 ms), where tldextract parses the suffix list at runtime and tldextract-rs compiles it in. Per call the gain is about 6.3x (single-URL loops of 100k and 1M URLs). The 14.96x and 23.64x rows compare rayon batches or GIL-free threads on 8 cores with tldextract's single-threaded loop. The baseline is set up fairly (no network fetch of the list).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the subprocess-isolated benchmark and stress-test scripts are public, with machine (Apple M3, 8 cores), Python 3.12, a release build and the baseline versions stated.",
+  "claimed_speedup": "Cold start + 1st extract 88.34 ms vs 0.83 ms (106.35x); single-URL loop 1M URLs 2.061 s vs 0.330 s (6.25x), 100k 6.33x; 5M URLs extract_domains_many (8 cores) vs loop 10.761 s vs 0.719 s (14.96x); 8-thread crawler 0.412 s vs 0.017 s (23.64x)",
+  "workload": "Splitting URLs into subdomain, domain and public suffix, from cold start, in single-call loops, in batches and from 8 threads",
+  "metric": "wall time",
+  "hardware": "Apple M3 (8 cores)",
+  "os": "macOS",
+  "toolchain": "maturin develop --release; Python 3.12",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/docs/benchmarks.md",
+  "repo_url": "https://github.com/halcyon-past/tldextract-rs",
+  "docs_url": "https://pypi.org/project/tldextract-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, rayon)",
+  "platforms": "CPython wheels",
+  "install": "pip install tldextract-rs",
+  "maintenance_status": "active (new, 0.1.0; last commit 2026-12-07)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "tldextract with the Public Suffix List compiled into a Rust trie: about 6x faster per call, 100x faster only at cold start.",
+  "how_it_is_fast": "The Public Suffix List is compiled into a trie at build time, so there is no runtime list parsing, and lookups walk labels in Rust; batch calls release the GIL and spread URLs across cores with rayon, optionally returning plain strings instead of result objects.",
+  "use_it_when": [
+    "Crawlers and log pipelines splitting millions of URLs",
+    "Short-lived processes and serverless functions where tldextract's start-up cost matters"
+  ],
+  "skip_it_when": [
+    "You need an up-to-date suffix list fetched at runtime: the list is fixed at build time",
+    "A few lookups per request: per-call gain is ~6x on a sub-microsecond operation"
+  ],
+  "caveats": [
+    "Batch and threaded figures use 8 cores against single-threaded tldextract",
+    "Headline 100x is cold start, not throughput"
+  ],
+  "tradeoffs": [
+    "Suffix list updates need a new release"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/README.md",
+      "quote": "Extract subdomains, domains, and public suffixes 100x+ faster"
+    },
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/docs/benchmarks.md",
+      "quote": "Measured on **Apple M3 (8 cores, macOS, Python 3.12)** using `python benchmarks/bench_tldextract.py`:"
+    },
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/docs/benchmarks.md",
+      "quote": "| **Cold start + 1st extract** | 88.34 ms | **0.83 ms** | **106.35x faster** |"
+    },
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/docs/benchmarks.md",
+      "quote": "| **Single-URL loop (100k)** | 0.205 s (488,449 URLs/s) | **0.032 s (3,090,784 URLs/s)** | **6.33x faster** |\n| **Single-URL loop (1M)** | 2.061 s (485,164 URLs/s) | **0.330 s (3,032,873 URLs/s)** | **6.25x faster** |"
+    },
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/docs/benchmarks.md",
+      "quote": "| **5M diverse URLs (`extract_domains_many` vs loop)** | 10.761 s (464,634 URLs/s) | **0.719 s (6,950,948 URLs/s)** | **14.96x faster** |\n| **8-thread crawler (200k URLs)** | 0.412 s | **0.017 s** | **23.64x faster** (GIL-free) |"
+    },
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/docs/benchmarks.md",
+      "quote": "| **`tldextract`** (`5.4.0`) | Loop | 2.058 s | 485,974 URLs/s | **17.90x faster** |"
+    },
+    {
+      "url": "https://github.com/halcyon-past/tldextract-rs/blob/fde34ba7c146cef6d1fac8da1b209585467bdab6/benchmarks/bench_tldextract.py",
+      "quote": "py_extractor = tldextract.TLDExtract(suffix_list_urls=())"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/HamedMP/packmem",
+  "name": "packmem (compressed columnar record lists for Python and Node, Rust core)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "A Python list of dicts (json.loads per line); also pandas (Arrow-backed) and polars with default and tuned types",
+  "verdict": "confirm",
+  "verdict_reason": "The claim is mainly about memory and holds up with unusually candid comparisons: 336,776 flight records take 20 MB instead of 712 MB as a list of dicts, loading is faster (0.25 s vs 0.61 s) and count/group-by queries run on the encoded columns in well under a millisecond instead of tens of milliseconds. The README states where it loses: looping over rows is about 5x slower than the list (153 ms vs 31 ms) unless lazy rows are used, polars loads 4-5x faster, and tuned polars narrows the memory gap to 1.6-2.9x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the scripts (bench.py, run_all.py) and per-machine results are public and the machines are named, but toolchain versions are not given and the README notes the timings were taken on a busy machine and are not final.",
+  "claimed_speedup": "nycflights13 (336,776 rows, Apple M4 Pro): resident 712 MB → 20 MB; load 0.61 s → 0.25 s; count by carrier 30 ms → 0.57 ms; group by dest 59 ms → 0.14 ms; loop over rows 31 ms → 153 ms (24 with lazy rows). Tools: jello query 2.54 s to 0.57 s, sqlite-utils insert 4.85 s to 5.46 s with peak 604 MB to 67 MB",
+  "workload": "Loading 104 MB of JSON-lines flight records and running counts, group-bys and row loops; one-line swaps in sqlite-utils and jello",
+  "metric": "resident memory (MB) and wall time, median of five fresh processes",
+  "hardware": "Apple M4 Pro; also Ryzen 9 7950X3D (Ubuntu 24.04)",
+  "os": "macOS; Linux (Ubuntu 24.04)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md#results",
+  "repo_url": "https://github.com/HamedMP/packmem",
+  "docs_url": "https://pypi.org/project/packmem/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3 and napi-rs bindings)",
+  "platforms": "Python 3.10+, Node.js, Rust crate",
+  "install": "pip install packmem",
+  "maintenance_status": "active (alpha, 0.3.4; last commit 2026-11-16)",
+  "stars": null,
+  "last_commit": "2026-11-16",
+  "one_liner": "Keeps a list of JSON-like records as encoded columns: 20-35x less memory than a list of dicts, with fast filters and aggregates, but slower row-by-row iteration.",
+  "how_it_is_fast": "Each field is stored as a column with an encoding chosen from a sample (dictionary, narrow integers and the like), and filters and aggregates run directly on the encoded data in Rust, so a count or group-by scans a few bytes per row instead of visiting Python dicts.",
+  "use_it_when": [
+    "Large in-memory lists of records shared by data-loader workers or long-lived services",
+    "Code that keeps JSON lines as list-of-dicts mostly for counting and filtering"
+  ],
+  "skip_it_when": [
+    "Hot code iterates rows one by one (about 5x slower than a list on macOS, 5.6x on Linux)",
+    "You can already use a typed dataframe: polars loads 4-5x faster and filters 2-4x faster at millions of rows"
+  ],
+  "caveats": [
+    "Timings were taken under load and are described as not final",
+    "pandas/polars defaults use inferred types; tuning them narrows the memory gap"
+  ],
+  "tradeoffs": [
+    "Building datasets with nested fields is 2-4x slower because nested values are stored as JSON text",
+    "Alpha status"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md",
+      "quote": "336,776 real flight records (nycflights13, 104 MB as JSON lines) on an Apple M4 Pro, median of five fresh processes at load average 4 to 5."
+    },
+    {
+      "url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md",
+      "quote": "| List of dicts | 712 | 0.61 | 30 | 59 | 31 |\n| packmem | 20 | 0.25 | 0.57 | 0.14 | 153 (24 with lazy rows) |"
+    },
+    {
+      "url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md",
+      "quote": "So packmem holds 1.6 to 2.9 times less than tuned polars"
+    },
+    {
+      "url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md",
+      "quote": "In return polars loads 4 to 5 times faster from JSON lines and far faster from parquet, and its filters are 2 to 4 times faster at millions of rows. These runs were taken on a busy machine; the memory figures are stable, the timings are not final."
+    },
+    {
+      "url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md",
+      "quote": "| sqlite-utils 4.2.1, insert a 104 MB JSON array | 4.85 s to 5.46 s | 604 MB to 67 MB |\n| jello 1.6.1, query 104 MB of JSON lines | 2.54 s to 0.57 s | 1,535 MB to 381 MB |"
+    },
+    {
+      "url": "https://github.com/HamedMP/packmem/blob/e4b814a02f54cc952713ccd42aa7a5785d803149/README.md",
+      "quote": "On Linux (Ryzen 9 7950X3D, Ubuntu 24.04, load average about 1)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

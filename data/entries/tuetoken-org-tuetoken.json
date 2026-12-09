@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/tuetoken-org/tuetoken",
+  "name": "tuetoken (Rust BPE tokenizer for Python, tiktoken- and transformers-compatible)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "tiktoken 0.12.0 (encode_ordinary_batch) and Hugging Face tokenizers 0.22.2 / transformers 4.57.6; also gigatoken 0.11.0 and fastokens 0.3.7",
+  "verdict": "confirm",
+  "verdict_reason": "The published harness and results file support the corpus numbers: on a 1 GB corpus with o200k_base, tuetoken encodes 490.8 MB/s on one thread against tiktoken's 12.1 MB/s (about 40x, derived from page data) and 4.50 GB/s against 63 MB/s on 14 threads (the headline 71x), with identical token ids. The 4,381x over transformers is a different algorithm rather than a faster one: tuetoken truncates in O(max_tokens) instead of tokenizing whole 50 KB documents and then cutting them to 512 tokens.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script and a results JSON with CPU, Python and library versions are public, but the corpus is a path passed on the command line and never identified, and no Rust build settings are given.",
+  "claimed_speedup": "1 GB cold corpus (o200k_base, 14 threads): 4.50 GB/s vs tiktoken 63 MB/s (71×) and HF tokenizers 9.5 MB/s (474×); one thread: 490.8 vs tiktoken 12.1 MB/s; startup 7.1–20.0 ms vs 84–348 ms for HF; 50 MB truncation to 512 tokens: 2.42 ms vs 10,602 ms for HF (4,381×)",
+  "workload": "Encoding a 1 GB text corpus split on <|endoftext|> with o200k_base; loading tokenizers; truncating 1000x50 KB documents to 512 tokens",
+  "metric": "MB/s (median of 3 fresh-process runs for tuetoken, 1 run for tiktoken/HF); ms",
+  "hardware": "Apple M4 Max, 14 cores",
+  "os": "macOS (arm64)",
+  "toolchain": "Python 3.12.9; tuetoken 0.1.10",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/tools/bench/results_vs_all.json",
+  "repo_url": "https://github.com/tuetoken-org/tuetoken",
+  "docs_url": "https://pypi.org/project/tuetoken/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels",
+  "install": "pip install tuetoken",
+  "maintenance_status": "active (0.1.12; last commit 2026-12-05)",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "A Rust BPE tokenizer that reproduces tiktoken and Hugging Face token ids and encodes tens of times faster than tiktoken even single-threaded.",
+  "how_it_is_fast": "Pre-tokenized chunks are resolved with one probe into a table shared by all threads, pre-seeded with the vocabulary and grown with every newly merged chunk, so repeated words are never re-merged; the merger is linear-time, documents are split and encoded in Rust from one bytes buffer, and outputs go to flat NumPy buffers.",
+  "use_it_when": [
+    "Bulk tokenization of training corpora or logs from Python",
+    "Services that pay tokenizer load time on start-up (7-20 ms load)",
+    "Truncating long documents to a few hundred tokens"
+  ],
+  "skip_it_when": [
+    "Tokenization is a small share of your pipeline's time",
+    "You rely on a tokenizer type tuetoken does not reproduce (it refuses to load rather than mistokenize)"
+  ],
+  "caveats": [
+    "The corpus behind the 1 GB figures is not identified",
+    "tiktoken and HF were run once per thread count; tuetoken three times",
+    "The 4,381x truncation figure reflects early stopping, not faster BPE",
+    "The chunk cache helps most on natural text with repeated words; its memory grows to a 128 MB default cap"
+  ],
+  "tradeoffs": [
+    "Young project (0.1.x)",
+    "Learned-chunk cache memory (128 MB cap by default)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/README.md",
+      "quote": "4.5 GB/s cold, up to 9.0 GB/s warm — 2.5–24× faster than `gigatoken`, 71× faster than `tiktoken`, and up to 4,381× faster than 🤗 `tokenizers`/`transformers`."
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/README.md",
+      "quote": "| **Cold 1 GB corpus** (`o200k_base`, fresh process, 14T) | **4.50 GB/s** | 1.79 GB/s | 63 MB/s | 9.5 MB/s | **2.5× vs gt** · **7.7× vs ft** · **71× vs tk** · **474× vs HF** |"
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/README.md",
+      "quote": "| **Startup (`o200k` / `Qwen3` / `DeepSeek` / `Gemma-3`)** | **7.1–20.0 ms** | 139–260 ms | — | 84–348 ms |"
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/README.md",
+      "quote": "| **50 MB truncation** (`1000×50KB`, `Qwen2.5`, `max_length=512`) | **2.42 ms (R) / 2.57 ms (L)** | 14.23 ms (R only) | — | 10,602 ms | **5.9× vs gt** · **4,381× vs HF**"
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/tools/bench/results_vs_all.json",
+      "quote": "\"cpu\": \"Apple M4 Max\",\n    \"machine\": \"arm64\",\n    \"cores\": 14,\n    \"python\": \"3.12.9\","
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/tools/bench/results_vs_all.json",
+      "quote": "\"tiktoken\": \"0.12.0\",\n      \"tokenizers\": \"0.22.2\",\n      \"transformers\": \"4.57.6\""
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/tools/bench/results_vs_all.json",
+      "quote": "\"tuetoken\": [\n        {\n          \"threads\": 1,\n          \"mbps\": 490.8,"
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/tools/bench/results_vs_all.json",
+      "quote": "\"tiktoken\": [\n        {\n          \"threads\": 1,\n          \"mbps\": 12.1,"
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/tools/bench/bench_vs_all.py",
+      "quote": "ntok += sum(map(len, enc.encode_ordinary_batch(docs[i : i + step], num_threads=threads)))"
+    },
+    {
+      "url": "https://github.com/tuetoken-org/tuetoken/blob/08484aea25177a391b299541e36a8dd39ea20a0c/README.md",
+      "quote": "Every chunk is resolved with one probe into a table shared by all threads: it starts with the vocabulary's own chunks, and anything else is merged once and added"
+    }
+  ],
+  "checked": "2026-12-09"
+}

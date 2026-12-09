@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/Karthik-beta/workclock",
+  "name": "workclock (business-time arithmetic for Rust, Python and JavaScript)",
+  "domain": "data-formats",
+  "category": "dates-and-times",
+  "baseline": "businesstimedelta 1.0.1 (pure Python), plus a hand-written datetime/zoneinfo loop",
+  "verdict": "confirm",
+  "verdict_reason": "Against businesstimedelta 1.0.1 the 43x-620x figures come from a public CI run with full machine details. The README also times a hand-written stdlib loop for the same schedule and reports it honestly: for one short span workclock is no faster (3.96 vs 4.01 us), it is 8.4x faster over a year with holidays and 4.7x on a million pairs with between_many. So the large multipliers reflect a slow incumbent library; the gain over a simple loop is real but more modest.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but run on a GitHub-hosted runner with CPU, OS, rustc 1.99.1, Python 3.15.1 and Node versions recorded alongside the public benchmark code.",
+  "claimed_speedup": "vs businesstimedelta 1.0.1: 5½-hour span 169 µs vs 3.96 µs (43×); year with bank holidays 53 ms vs 85.4 µs (620×); 1,000,000 pairs 9.9 min vs 2.13 s (280×). vs hand-written stdlib loop: 1×, 8.4× and 4.7×",
+  "workload": "Business-hours duration between two datetimes for a working-hours schedule with holidays: one short span, one year, and a million pairs",
+  "metric": "median wall time",
+  "hardware": "AMD EPYC 7763 (GitHub-hosted runner, 4 logical cores, 16 GiB)",
+  "os": "Ubuntu 24.04 (Linux 6.17 Azure kernel)",
+  "toolchain": "rustc 1.99.1; Python 3.15.1; Node.js v26.12.1",
+  "benchmark_date": "2026-10-26",
+  "benchmark_url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/benchmarks/RESULTS.md",
+  "repo_url": "https://github.com/Karthik-beta/workclock",
+  "docs_url": "https://pypi.org/project/workclock/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 and napi bindings)",
+  "platforms": "Rust crate, Python wheels, npm package",
+  "install": "pip install workclock",
+  "maintenance_status": "active (0.4.1; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A Rust business-hours calculator that is 43-620x faster than businesstimedelta, but only 1-8x faster than a hand-written datetime loop.",
+  "how_it_is_fast": "Schedules are compiled once into Rust and spans are computed by stepping over whole working intervals and holidays rather than iterating day by day in Python; between_many takes NumPy arrays so a million pairs cross the Python boundary once.",
+  "use_it_when": [
+    "Replacing businesstimedelta (a compat module keeps its API)",
+    "SLA or shift computations over long spans or large batches"
+  ],
+  "skip_it_when": [
+    "Single short spans on one simple schedule: a stdlib loop is as fast"
+  ],
+  "caveats": [
+    "CI runner timings move between runs; the ratios are measured within one run",
+    "The stdlib loop handles only one schedule, without overnight shifts or per-rule time zones"
+  ],
+  "tradeoffs": [
+    "Native dependency in place of a pure-Python package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/README.md",
+      "quote": "| One call, a 5½-hour span | 169 µs | 4.01 µs | 3.96 µs | 43× | 1× |\n| One call, a year with bank holidays | 53 ms | 719 µs | 85.4 µs | 620× | 8.4× |\n| 1,000,000 pairs | 9.9 min | 9.95 s | 2.13 s (`between_many` on NumPy arrays) | 280× | 4.7× |"
+    },
+    {
+      "url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/README.md",
+      "quote": "For one short span the hand-written loop keeps up: most of workclock's call goes on converting datetimes into and out of Rust."
+    },
+    {
+      "url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/benchmarks/RESULTS.md",
+      "quote": "| Date | 2026-10-26 |"
+    },
+    {
+      "url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/benchmarks/RESULTS.md",
+      "quote": "| CPU | AMD EPYC 7763 64-Core Processor, 4 logical cores |"
+    },
+    {
+      "url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/benchmarks/RESULTS.md",
+      "quote": "| Rust | rustc 1.99.1 (58cf8f9c3 2026-10-13) |\n| Python | 3.15.1 |\n| Node.js | v26.12.1 |"
+    },
+    {
+      "url": "https://github.com/Karthik-beta/workclock/blob/2f15db54d8d42b9fd702c6447ef5cfdd3e4e8e47/README.md",
+      "quote": "against businesstimedelta 1.0.1 and against a loop written by hand for this one schedule with `datetime` and `zoneinfo`"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/refixhq/refix",
+  "name": "ReFIX (FIX protocol engine in Rust with Python bindings)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "simplefix 1.0.17 (pure Python) and the QuickFIX 1.16.0 Python bindings",
+  "verdict": "confirm",
+  "verdict_reason": "Measured from Python on a 30-field ExecutionReport: reading a message and four fields takes 0.50 us raw / 0.88 us typed, 6.9-7.6x faster than QuickFIX's Python bindings and 51-83x faster than simplefix; writing is 7.7-9.1x faster than simplefix. The README flags the QuickFIX write row itself as unfair (QuickFIX reorders fields) and notes these are not numbers for QuickFIX's C++ engine. Single message type, single machine.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the comparison harness is public and the page states the machine (Apple M3 Max), macOS and Python versions and every library version.",
+  "claimed_speedup": "Read one message (us, median): ReFIX 0.50 raw / 0.88 typed vs QuickFIX 3.46 (6.9x) / 6.67 (7.6x) and simplefix 41.46 (83x) / 44.92 (51x); write one message: ReFIX 1.83 / 2.29 vs simplefix 14.21 (7.7x) / 20.88 (9.1x)",
+  "workload": "Parsing a 30-field FIX 4.4 ExecutionReport and reading four fields; writing 4 header and 22 body fields with BodyLength and CheckSum, all from Python",
+  "metric": "median microseconds per message",
+  "hardware": "Apple M3 Max (MacBook Pro)",
+  "os": "macOS 26.3",
+  "toolchain": "Python 3.12.13; refix 0.13.1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+  "repo_url": "https://github.com/refixhq/refix",
+  "docs_url": "https://pypi.org/project/refix/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "Python 3.12+ wheels; Rust crates",
+  "install": "pip install refix refix-fix44",
+  "maintenance_status": "active (early development; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A Rust FIX message reader/writer for Python, about 7x faster than QuickFIX's Python bindings and 50-80x faster than simplefix at parsing.",
+  "how_it_is_fast": "Messages are tokenized in Rust and fields are converted to Python values only when read, with generated typed message classes; writing frames and checksums in Rust instead of building strings in Python.",
+  "use_it_when": [
+    "Python tools that parse FIX logs or drop copies at volume"
+  ],
+  "skip_it_when": [
+    "You need a full FIX engine with sessions and networking: not implemented yet",
+    "You can use QuickFIX or another engine directly in C++/Java"
+  ],
+  "caveats": [
+    "Early development; APIs change between 0.x releases",
+    "One message type benchmarked"
+  ],
+  "tradeoffs": [
+    "Session and network layers missing"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+      "quote": "Measured on a MacBook Pro with an Apple M3 Max, running macOS 26.3 and Python 3.12.13."
+    },
+    {
+      "url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+      "quote": "| refix     | 0.13.1  |\n| simplefix | 1.0.17  |\n| quickfix  | 1.16.0  |"
+    },
+    {
+      "url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+      "quote": "| ReFIX     | 0.50        | 0.88         |\n| QuickFIX  | 3.46 (6.9x) | 6.67 (7.6x)  |\n| simplefix | 41.46 (83x) | 44.92 (51x)  |"
+    },
+    {
+      "url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+      "quote": "| ReFIX     | 1.83         | 2.29         |\n| simplefix | 14.21 (7.7x) | 20.88 (9.1x) |"
+    },
+    {
+      "url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+      "quote": "The QuickFIX row is not a fair comparison."
+    },
+    {
+      "url": "https://github.com/refixhq/refix/blob/ca7965ee908e034097a75810d594a4db6e5ced11/benchmarks/README.md",
+      "quote": "All three are called from Python, so these are not numbers for QuickFIX in C++."
+    }
+  ],
+  "checked": "2026-12-09"
+}
