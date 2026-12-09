@@ -1,0 +1,12 @@
+# Version control
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md)</sub>
+
+**The default:** git (C) and libgit2 (through git2).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**gitoxide (gix, pure-Rust Git: pack resolution, checkout, status)**](gitoxidelabs-gitoxide.md) | Pure-Rust Git implementation whose parallel pack resolution and checkout beat Git by 1.6x to 3.3x on many cores in its own 2026 runs, at near parity on one thread. | C | ✅ Holds up |
+| [**Mercurial's Rust extensions (hg-core, Rust status, rhg)**](foss-heptapod-net-mercurial-mercurial-devel.md) | The Rust core of Mercurial made hg status about 3x faster on large working copies in its developers' 2020 measurements, and update from an empty working copy up to 4x faster in 2024. | C | ✅ Holds up |
+| [**gitui (terminal UI for Git)**](gitui-org-gitui.md) | Rust terminal Git client whose README claims it loaded the Linux history 2.4x faster than lazygit and in 15x less memory, from a single May 2020 run. | C | 🟡 Holds up in part |
+| [**gix (gitoxide's library) as a replacement for git2/libgit2**](gitoxidelabs-gitoxide-gix-vs-git2.md) | Pure-Rust Git library that sped up every tool ported to it from git2, typically by about 25%; the 40x-plus headline gains came from changing what the tools did, not from the swap alone. | C | 🟡 Holds up in part |
