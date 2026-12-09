@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/egoist/dum",
+  "name": "dum (npm scripts runner)",
+  "domain": "tooling",
+  "category": "build-systems",
+  "baseline": "npm run (the npm CLI's script runner)",
+  "verdict": "downgrade",
+  "verdict_reason": "A single hyperfine run from December 2021 shows dum running a package.json script in 41.7 ms against 333.7 ms for npm run (8.01x); avoiding npm's Node.js startup is a real saving for short scripts. But the number is five years old, from an unstated machine, and the default has moved: Node.js 22 ships node --run, a deliberately limited native script runner aimed at the same startup cost, and the saving is irrelevant for scripts that themselves run for seconds.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine table with the exact command, but no hardware, OS, npm or Node.js version; the benchmarked script is not shown.",
+  "claimed_speedup": "'dum foo' 41.7 ms vs 'npm run foo' 333.7 ms ('8.01 ± 0.23' relative); 'Instead of waiting 200ms for your npm client to start, it will start immediately'",
+  "workload": "Running a package.json script named foo (contents not shown) through each runner",
+  "metric": "Mean wall time (hyperfine --warmup 10)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-12",
+  "benchmark_url": "https://github.com/egoist/dum/blob/ab57a24c5a7878202b544a0dec476f17652b0101/README.md",
+  "repo_url": "https://github.com/egoist/dum",
+  "docs_url": "https://docs.rs/crate/dum/latest",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux and Windows (Homebrew, AUR, Scoop, install script)",
+  "install": "cargo install dum (or brew install egoist/tap/dum)",
+  "maintenance_status": "stale (last commit January 2025)",
+  "stars": null,
+  "last_commit": "2025-01-19",
+  "one_liner": "Native replacement for npm run and npx that starts scripts without booting the npm CLI; 41.7 ms vs 333.7 ms for npm run in a 2021 hyperfine run.",
+  "how_it_is_fast": "A small native binary reads package.json, prepends node_modules/.bin to PATH and execs the script through the shell, skipping the Node.js startup and module loading that npm run pays on every call.",
+  "use_it_when": [
+    "Running many short package.json scripts interactively or in loops",
+    "Older Node.js versions without node --run"
+  ],
+  "skip_it_when": [
+    "Node.js 22 or later: node --run covers the common case without an extra binary",
+    "Scripts that rely on npm lifecycle behaviour or npm-specific environment variables"
+  ],
+  "caveats": [
+    "One run on an unstated machine in December 2021; npm and Node.js versions not given",
+    "Node.js 22 added node --run, a built-in runner focused on the same startup cost"
+  ],
+  "tradeoffs": [
+    "Another binary to install and keep in sync with package manager behaviour",
+    "Not a full npm run: package-manager-specific features may differ"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/egoist/dum/blob/ab57a24c5a7878202b544a0dec476f17652b0101/README.md",
+      "quote": "Instead of waiting 200ms for your npm client to start, it will start immediately."
+    },
+    {
+      "url": "https://github.com/egoist/dum/blob/ab57a24c5a7878202b544a0dec476f17652b0101/README.md",
+      "quote": "Benchmark (`hyperfine \"dum foo\" \"npm run foo\" --warmup 10`):"
+    },
+    {
+      "url": "https://github.com/egoist/dum/blob/ab57a24c5a7878202b544a0dec476f17652b0101/README.md",
+      "quote": "| `dum foo` | 41.7 ± 1.2 | 39.8 | 44.6 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/egoist/dum/blob/ab57a24c5a7878202b544a0dec476f17652b0101/README.md",
+      "quote": "| `npm run foo` | 333.7 ± 2.0 | 330.0 | 336.0 | 8.01 ± 0.23 |"
+    },
+    {
+      "url": "https://nodejs.org/api/cli.html",
+      "quote": "The Node.js implementation is intentionally more limited, in order to focus on top performance for the most common use cases."
+    }
+  ],
+  "checked": "2026-12-09"
+}

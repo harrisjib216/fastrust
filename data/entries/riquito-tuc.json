@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/riquito/tuc",
+  "name": "tuc (cut with multi-char delimiters)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "The system cut (presumably GNU coreutils; the version is not stated) and awk -F, extracting fields from a CSV",
+  "verdict": "confirm",
+  "verdict_reason": "The README's hyperfine table shows tuc extracting three fields from a 1,000,000-line CSV in 1.080 s against 5.726 s for cut (5.30x) and 35.852 s for awk, and handling a three-space delimiter in 1.464 s against 5.310 s for tr -s piped into cut. A memchr-based, mmap-reading splitter beating cut by several times is plausible, but most of the gap is shared with other Rust tools: uutils cut took 1.764 s and hck -L 1.276 s, so tuc's own margin over the field is 1.2-1.6x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine tables with the benchmark script and data source in the repository, but no CPU, OS, cut/awk versions or rustc version are given.",
+  "claimed_speedup": "Fields 1,8,19 of a 1,000,000-line CSV: tuc 1.080 s vs cut 5.726 s ('5.30 ± 0.06') and awk 35.852 s ('33.20 ± 0.39'), uutils cut 1.764 s, hck -L 1.276 s; three-space delimiter: tuc 1.464 s vs tr -s | cut 5.310 s ('3.63 ± 0.05'); regex delimiter \\s+: tuc 9.870 s vs hck 9.834 s",
+  "workload": "Selecting fields 1, 8 and 19 (in order and out of order) from the first 1,000,000 lines of the UCI all_train.csv data set, and the same with a multi-character and a regex delimiter, output to /dev/null",
+  "metric": "Mean wall time (hyperfine --warmup 3 -m 5)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-09",
+  "benchmark_url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+  "repo_url": "https://github.com/riquito/tuc",
+  "docs_url": "https://docs.rs/crate/tuc/latest",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (prebuilt binaries; Homebrew, MacPorts, AUR)",
+  "install": "cargo install tuc",
+  "maintenance_status": "active (release 1.3.0 in September 2025)",
+  "stars": null,
+  "last_commit": "2026-07-01",
+  "one_liner": "cut replacement with multi-character and regex delimiters, negative indexes and reordering; about 5x faster than cut on a 1M-line CSV in its README.",
+  "how_it_is_fast": "Memory-maps the input by default and scans for delimiters with memchr/memmem instead of byte-at-a-time parsing, writing selected fields straight to a buffered stdout.",
+  "use_it_when": [
+    "Extracting columns from large delimited text files in scripts",
+    "Delimiters longer than one character, where cut needs a tr -s pre-pass"
+  ],
+  "skip_it_when": [
+    "Quoted CSV with embedded delimiters: use a CSV-aware tool such as xsv/qsv",
+    "Portable shell scripts that must run where only POSIX cut exists"
+  ],
+  "caveats": [
+    "Hardware, OS and the versions of cut and awk are not stated; if the system was macOS, cut is BSD cut",
+    "The --no-mmap mode is 13-14% slower than the default",
+    "With a regex delimiter tuc is no faster than hck"
+  ],
+  "tradeoffs": [
+    "GPL-3.0 licence",
+    "Extra dependency compared with coreutils"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `./target/release/tuc -d , -f 1,8,19 tmp/data.csv > /dev/null` | 1.080 ± 0.012 | 1.071 | 1.101 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `uutils/coreutils cut -d , -f 1,8,19 tmp/data.csv > /dev/null` | 1.764 ± 0.008 | 1.756 | 1.774 | 1.63 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `hck -Ld, -f1,8,19 tmp/data.csv > /dev/null` | 1.276 ± 0.004 | 1.272 | 1.282 | 1.18 ± 0.01 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `cut -d, -f1,8,19 tmp/data.csv > /dev/null` | 5.726 ± 0.012 | 5.712 | 5.742 | 5.30 ± 0.06 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `awk -F, '{print $1, $8, $19}' tmp/data.csv > /dev/null` | 35.852 ± 0.121 | 35.683 | 36.006 | 33.20 ± 0.39 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `./target/release/tuc -d' ' -f 1,8,19 ./tmp/data-multichar.txt > /dev/null` | 1.464 ± 0.016 | 1.443 | 1.489 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `< ./tmp/data-multichar.txt tr -s ' ' \\| cut -d ' ' -f1,8,19 > /dev/null` | 5.310 ± 0.044 | 5.260 | 5.355 | 3.63 ± 0.05 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `hck -d'\\s+' -f1,8,19 ./tmp/data-multichar.txt > /dev/null` | 9.834 ± 0.049 | 9.749 | 9.872 | 6.72 ± 0.08 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/README.md",
+      "quote": "| `./target/release/tuc -e'\\s+' -f 1,8,19 ./tmp/data-multichar.txt > /dev/null` | 9.870 ± 0.056 | 9.801 | 9.940 | 6.74 ± 0.08 |"
+    },
+    {
+      "url": "https://github.com/riquito/tuc/blob/00bf52678333e49f8bbbf604c776cef5211ebf5c/benchmark.sh",
+      "quote": "| head -n 1000000 \\\n    > tmp/data.csv"
+    }
+  ],
+  "checked": "2026-12-09"
+}

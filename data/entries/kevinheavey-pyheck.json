@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/kevinheavey/pyheck",
+  "name": "PyHeck (Python bindings to heck)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "inflection (pure-Python case conversion, inflection.underscore)",
+  "verdict": "downgrade",
+  "verdict_reason": "The docs claim '5-10x performance benefits' over inflection. The committed pytest-benchmark means show 8.5x for a short string (1.11 µs vs 9.46 µs) but only 3.5x for a 1,000,000-character string (63.7 ms vs 223.5 ms); the 27x for 100,000 strings comes from snake_many running in parallel against a single-threaded list comprehension. The two libraries also give different results on some inputs, and PyHeck has not been updated since July 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pytest-benchmark script and saved results in the repository, but no hardware, Python version or run date beyond the commit.",
+  "claimed_speedup": "'5-10x performance benefits' over inflection; bench.json means: snake 1.11 µs vs underscore 9.46 µs on 'DeviceType' (8.5x), 1,000,000-character string 63.7 ms vs 223.5 ms (3.5x), 100,000 strings with parallel snake_many 23.0 ms vs 618.2 ms (27x) (derived from page data)",
+  "workload": "snake_case conversion of 'DeviceType', of 'DeviceType' repeated 100,000 times, and of a list of 100,000 copies, against inflection.underscore",
+  "metric": "Mean time per call (pytest-benchmark)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-01",
+  "benchmark_url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+  "repo_url": "https://github.com/kevinheavey/pyheck",
+  "docs_url": "https://kevinheavey.github.io/pyheck/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings to heck)",
+  "platforms": "CPython 3.7+ (abi3 wheels)",
+  "install": "pip install pyheck",
+  "maintenance_status": "abandoned (last commit July 2022, version 0.1.5)",
+  "stars": null,
+  "last_commit": "2022-07-18",
+  "one_liner": "Python case-conversion functions backed by Rust's heck; 3.5-8.5x faster than inflection single-threaded in its own benchmark, unmaintained since 2022.",
+  "how_it_is_fast": "Each call crosses into compiled Rust (heck) instead of running inflection's regex substitutions in Python; the _many variants convert a list in parallel with rayon.",
+  "use_it_when": [
+    "Converting large batches of identifiers between snake_case, camelCase and similar in Python"
+  ],
+  "skip_it_when": [
+    "You depend on inflection's exact output or its pluralisation helpers",
+    "Long-term projects that need a maintained dependency"
+  ],
+  "caveats": [
+    "Long-string speedup (3.5x) is below the claimed 5-10x",
+    "The 27x batch figure compares parallel Rust with single-threaded Python",
+    "Output can differ from inflection on edge cases, as the docs warn"
+  ],
+  "tradeoffs": [
+    "Binary wheel dependency",
+    "Different function set from inflection"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/docs/index.rst",
+      "quote": "PyHeck offers `5-10x performance benefits <https://gist.github.com/kevinheavey/eb97728437ebd0fc9bdbd94da61347f5>`_ over the established case conversion library, `inflection <https://github.com/jpvanhal/inflection>`_."
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/docs/index.rst",
+      "quote": "So be careful to check edge cases in whichever library you choose."
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+      "quote": "\"name\": \"test_snake\",\n    \"mean\": 1.1085157303173396e-06"
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+      "quote": "\"name\": \"test_inflection_underscore\",\n    \"mean\": 9.456906456645944e-06"
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+      "quote": "\"name\": \"test_snake_long_sentence\",\n    \"mean\": 0.0636802000004132"
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+      "quote": "\"name\": \"test_inflection_underscore_long_sentence\",\n    \"mean\": 0.22349539999995613"
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+      "quote": "\"name\": \"test_snake_many\",\n    \"mean\": 0.022970002631106917"
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.json",
+      "quote": "\"name\": \"test_inflection_underscore_many\",\n    \"mean\": 0.6182396799995331"
+    },
+    {
+      "url": "https://github.com/kevinheavey/pyheck/blob/3d1add480812d95851972aa0e08dc0f11479fb7a/bench.py",
+      "quote": "val = \"DeviceType\" * 100_000"
+    }
+  ],
+  "checked": "2026-12-09"
+}
