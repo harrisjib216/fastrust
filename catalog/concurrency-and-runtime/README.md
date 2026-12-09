@@ -38,6 +38,7 @@
 | [**cupchan (overwriting triple-buffer channel)**](channels/zyansheep-cupchan.md) | Wait-free single-slot channel that hands the latest value from one thread to another by swapping three buffers; faster than crossbeam only when skipping intermediate values is acceptable. | C | 🟡 Holds up in part |
 | [**cynosure (RingBuf SPSC queue)**](channels/git-zk2u-com-zk2u-cynosure.md) | Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max. | C | 🟡 Holds up in part |
 | [**disruptor (LMAX Disruptor port)**](channels/nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
+| [**disrustor (LMAX Disruptor port)**](channels/sklose-disrustor.md) | Rust port of the LMAX Disruptor ring buffer; only about 1.1x std mpsc per message, and the 27x headline needs batched publishing that mpsc doesn't offer. | C | 🟡 Holds up in part |
 | [**fibre (oneshot channels)**](channels/excsn-fibre.md) | Suite of sync/async SPSC, MPSC, SPMC, MPMC and oneshot channels; only its single-sender oneshot is shown beating tokio's, by about 1.3x. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**tokio-mpmc (async MPMC channel)**](channels/crates-io-crates-tokio-mpmc.md) | Async MPMC channel on crossbeam's ArrayQueue and tokio::sync::Notify, billed as 21x faster than tokio's mpsc on a single-threaded benchmark. | C | 🟡 Holds up in part |
@@ -93,6 +94,7 @@
 | [**affinitypool (sharded blocking-task pool)**](thread-pools/surrealdb-affinitypool.md) | SurrealDB's pool for blocking work from async code; up to 6.9x tokio's spawn_blocking with several producers, but rayon wins single-task round trips. | C | 🟡 Holds up in part |
 | [**lagoon (thread pool)**](thread-pools/zesterer-lagoon.md) | Thread pool with scoped and awaitable jobs that ran 100,000 trivial jobs 3.6x sooner than the threadpool crate, in a benchmark where its one apparent rival did not wait for its jobs. | C | 🟡 Holds up in part |
 | [**rusty_pool**](thread-pools/robinfriedli-rusty-pool.md) | Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design. | C | 🟡 Holds up in part |
+| [**uvth (thread pool)**](thread-pools/crates-io-crates-uvth.md) | Thread-pool alternative to the threadpool crate claiming 9x lower overhead in an unpublished 2019 benchmark; since 3.0.2 its shutdown no longer waits for queued jobs. | D | 🟡 Holds up in part |
 
 ## [HPC task runtimes and workflow managers](hpc-task-runtimes/README.md)
 
