@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/d0rianb/rtf-parser",
+  "name": "rtf-parser (RTF lexer and parser)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "rtf-grimoire 0.2.1, the only other RTF crate with a comparable lexer (lexing only)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports rtf-parser lexing and parsing a 500 kB RTF file in 7 ms against 13 ms for rtf-grimoire's lexer alone, which favours rtf-parser since it did more work. But it is a single 'quick benchmark' from v0.3.0 (April 2024) with no published harness for the rtf-grimoire side and no repetition counts, and the library has since reached 0.5.0.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, one rounded figure per crate on an unspecified Intel MacBook Pro; the timing method and the rtf-grimoire code are not published.",
+  "claimed_speedup": "500 kB RTF document: rtf-parser v0.3.0 (lexing and parsing) 7 ms vs rtf-grimoire v0.2.1 (lexing only) 13 ms. About 1.9x faster while doing more work (derived from page data).",
+  "workload": "Lexing and parsing the repository's 500 kB sample RTF file (resources/tests/file-sample_500kB.rtf) once; rtf-grimoire only lexes it",
+  "metric": "time (ms)",
+  "hardware": "Intel MacBook Pro (model not stated)",
+  "os": "macOS (implied by the hardware)",
+  "toolchain": "release build (rustc version not stated)",
+  "benchmark_date": "2024-04",
+  "benchmark_url": "https://github.com/d0rianb/rtf-parser/blob/53bb7a88d81dce535f9129a241494b5202b883a8/README.md",
+  "repo_url": "https://github.com/d0rianb/rtf-parser",
+  "docs_url": "https://docs.rs/rtf-parser",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; also published to npm as rtf-parser-wasm",
+  "install": "cargo add rtf-parser",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-09",
+  "one_liner": "Dependency-free RTF 1.9 lexer and parser; a 2024 quick test had it lex and parse a 500 kB file in 7 ms vs 13 ms for rtf-grimoire's lexer alone.",
+  "how_it_is_fast": "The lexer returns tokens that borrow &str slices of the input instead of allocating, and the parser walks that token list to build styled text blocks.",
+  "use_it_when": [
+    "You need to extract text and basic styling from RTF documents in Rust or WebAssembly",
+    "You want a pure-Rust RTF reader with no external dependencies"
+  ],
+  "skip_it_when": [
+    "You need images (base64 images are parsed but not supported) or full fidelity rendering",
+    "You need a measured speed guarantee: the only benchmark is a single, old, unreproducible timing"
+  ],
+  "caveats": [
+    "One document, one run, rounded to whole milliseconds; the rtf-grimoire timing harness is not in the repository",
+    "Measured on v0.3.0 (released 2024-04-28); the crate is now 0.5.0 and the figures were not refreshed",
+    "rtf-grimoire is a small, little-used crate rather than an established default; the README notes there is no comparable crate"
+  ],
+  "tradeoffs": [
+    "Tokens borrow from the input, so the source string must outlive the lexed form",
+    "Covers RTF text and formatting rather than every RTF destination"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/d0rianb/rtf-parser/blob/53bb7a88d81dce535f9129a241494b5202b883a8/README.md",
+      "quote": "For now, there is no comparable crates to [`rtf-parser`](https://crates.io/crates/rtf-parser).  \nHowever, the `rtf-grimoire` crate provide a similar *Lexer*. Here is a quick benchmark of the lexing and parsing of a [500kB rtf document](./resources/tests/file-sample_500kB.rtf)."
+    },
+    {
+      "url": "https://github.com/d0rianb/rtf-parser/blob/53bb7a88d81dce535f9129a241494b5202b883a8/README.md",
+      "quote": "| [`rtf-parser`](https://crates.io/crates/rtf-parser)                   | v0.3.0  |   _7 ms_ |\n| [`rtf-grimoire`](https://crates.io/crates/rtf-grimoire) (only lexing) | v0.2.1  |  _13 ms_ |"
+    },
+    {
+      "url": "https://github.com/d0rianb/rtf-parser/blob/53bb7a88d81dce535f9129a241494b5202b883a8/README.md",
+      "quote": "*This benchmark has been run on an Intel MacBook Pro, with the release build*."
+    },
+    {
+      "url": "https://github.com/d0rianb/rtf-parser/blob/53bb7a88d81dce535f9129a241494b5202b883a8/README.md",
+      "quote": "A safe Rust RTF parser &amp; lexer library designed for speed and memory efficiency, with no external dependencies."
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -125,6 +125,7 @@
     {"slug": "deep-learning-frameworks", "title": "Deep learning frameworks", "default": "PyTorch in eager mode driven from Python"},
     {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
     {"slug": "technical-analysis", "title": "Technical analysis indicators", "default": "ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python"},
+    {"slug": "chess", "title": "Chess move generation", "default": "Stockfish's move generator (C++), or the chess crate in Rust"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "computer-vision", "title": "Computer vision and OCR", "default": "OpenCV, Pillow or Tesseract"},
