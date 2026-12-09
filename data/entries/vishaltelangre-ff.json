@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/vishaltelangre/ff",
+  "name": "ff (find-files)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "find (GNU findutils or BSD find, not stated) with -iregex and -iname; fd alongside",
+  "verdict": "downgrade",
+  "verdict_reason": "On one small directory ff took 18.7 ms against 42.8 ms for find -iregex (2.29x) and 60.8 ms for find -iname (3.25x), but it tied fd at 18.8 ms, and the README says fd is sometimes 1-2 ms faster. The win over find comes from parallel directory walking that fd already offers; the runs are tens of milliseconds with large spread (2.29 ± 0.63), and the machine isn't stated. The project has had no commits since 2020.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with the commands shown; the directory, machine, OS and find version aren't stated.",
+  "claimed_speedup": "ff 18.7 ms vs find -iregex 42.8 ms (2.29x) and find -iname 60.8 ms (3.25x); fd -HI 18.8 ms (1.00x)",
+  "workload": "hyperfine (3 warm-up runs) searching a directory tree for file names matching .*[0-9]\\.jpg$ case-insensitively",
+  "metric": "time (mean wall clock)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-03",
+  "benchmark_url": "https://github.com/vishaltelangre/ff/blob/7084353a24ad7938cbc0428e4a75eb433f648aaf/README.md",
+  "repo_url": "https://github.com/vishaltelangre/ff",
+  "docs_url": "https://docs.rs/crate/find-files",
+  "license": "Unlicense OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows",
+  "install": "cargo install find-files",
+  "maintenance_status": "abandoned (last commit 2020-04-01)",
+  "stars": null,
+  "last_commit": "2020-04-01",
+  "one_liner": "A parallel regex file-name finder that ran 2.3-3.3x faster than find on a small tree and tied fd.",
+  "how_it_is_fast": "It walks the tree in parallel with the ignore crate's walker and matches names with the regex crate, where find walks one directory at a time and matches with fnmatch or POSIX regex.",
+  "use_it_when": [
+    "You want a minimal regex file finder and don't have fd"
+  ],
+  "skip_it_when": [
+    "fd is installed: it matched ff in the author's own benchmark and is maintained"
+  ],
+  "caveats": [
+    "Runs of 11-76 ms with wide spread (fd vs ff 1.00 ± 0.37)",
+    "Directory size, machine and find version not stated",
+    "find -iname spends time on glob matching that fd and ff replace with a regex"
+  ],
+  "tradeoffs": [
+    "Fewer filters than find (no -exec, size or time predicates)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vishaltelangre/ff/blob/7084353a24ad7938cbc0428e4a75eb433f648aaf/README.md",
+      "quote": "'ff .*[0-9]\\.jpg$' ran\n    1.00 ± 0.37 times faster than 'fd -HI '.*[0-9]\\.jpg$''\n    2.29 ± 0.63 times faster than 'find . -iregex '.*[0-9]\\.jpg$''\n    3.25 ± 0.88 times faster than 'find . -iname '*[0-9].jpg'"
+    },
+    {
+      "url": "https://github.com/vishaltelangre/ff/blob/7084353a24ad7938cbc0428e4a75eb433f648aaf/README.md",
+      "quote": "| `find . -iregex '.*[0-9]\\.jpg$'` | 42.8 ± 5.5 |    31.2…56.9 |\n| `find . -iname '*[0-9].jpg'`     | 60.8 ± 7.2 |    44.0…76.2 |\n| `fd -HI '.*[0-9]\\.jpg$'`         | 18.8 ± 5.3 |    11.2…41.6 |\n| `ff .*[0-9]\\.jpg$`               | 18.7 ± 4.6 |    11.7…30.4 |"
+    },
+    {
+      "url": "https://github.com/vishaltelangre/ff/blob/7084353a24ad7938cbc0428e4a75eb433f648aaf/README.md",
+      "quote": "**NOTE:** Sometimes, `fd` is a bit faster than `ff` by approximately `1 ms` to `2 ms`."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/freaky/cw",
+  "name": "cw (Count Words)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "FreeBSD 12 wc and GNU coreutils 8.30 wc (gwc)",
+  "verdict": "downgrade",
+  "verdict_reason": "The hyperfine results hold for the 2019 setup: cw -l was 3.44x faster than FreeBSD wc and 4.17x faster than GNU wc 8.30, and cw -m was 70.36x and 30.21x faster. GNU wc has since closed most of these gaps: coreutils 9.0 made wc -l up to 5 times faster with AVX2, and 9.10 and 9.12 sped up wc -l on Neon and wc -m by up to 14x on ASCII. The author also notes that gwc was pessimised by FreeBSD's weak memchr, and cw ignores locale.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine summaries with the OS, CPU and coreutils version stated; the test files aren't published and no rustc version or build flags are given for these runs.",
+  "claimed_speedup": "cw -l 3.44x faster than wc and 4.17x faster than gwc; cw -lL 1.73x and 15.07x; default counts 1.45x and 2.05x; cw -m 70.36x faster than wc and 30.21x faster than gwc on the Pickwick Papers XML, 84.74x and 124.21x on a UTF-8 test page; 12 threads over many files 11.55x faster than wc and 17.31x faster than gwc",
+  "workload": "hyperfine runs of wc-style counts (lines, max line length, chars, words) on a 341 MB XML file of the Pickwick Papers, a UTF-8 HTML test page, and a list of files fed through xargs",
+  "metric": "time (wall clock, hyperfine relative speed)",
+  "hardware": "2.1GHz Westmere Xeon",
+  "os": "FreeBSD 12",
+  "toolchain": "",
+  "benchmark_date": "2019-01",
+  "benchmark_url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+  "repo_url": "https://github.com/Freaky/cw",
+  "docs_url": "https://docs.rs/crate/cw",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like systems and Windows (anywhere Rust builds)",
+  "install": "cargo install cw",
+  "maintenance_status": "abandoned (last commit 2021-03-09)",
+  "stars": null,
+  "last_commit": "2021-03-09",
+  "one_liner": "A wc clone that counted lines 3.4-4.2x and UTF-8 characters 30-70x faster than FreeBSD and GNU coreutils 8.30 wc in 2019.",
+  "how_it_is_fast": "Line counts use the bytecount crate's SIMD byte counting, line-length counts use memchr, character counts use a bytecount fast path that counts UTF-8 lead bytes instead of decoding, and --threads counts several files in parallel. It works on bytes and ignores the locale.",
+  "use_it_when": [
+    "You count lines or UTF-8 characters in many large files on a system with an old wc, or want --threads over a file list"
+  ],
+  "skip_it_when": [
+    "You have GNU coreutils 9.0 or later, whose wc -l uses AVX2 (and Neon since 9.10)",
+    "You need locale-aware counting; cw never looks at the locale"
+  ],
+  "caveats": [
+    "Measured in January 2019 against coreutils 8.30; GNU wc -l and wc -m have since been vectorised",
+    "The author notes gwc was pessimised by FreeBSD's weak memchr; GNU wc on glibc would have been faster",
+    "Test files aren't published",
+    "The 11.55x and 17.31x multi-file numbers compare 12 cw threads against single-threaded wc"
+  ],
+  "tradeoffs": [
+    "Byte-oriented: no locale support and only UTF-8 for -m",
+    "Parallelism only across files, not within one file"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "'cw -l Dickens_Charles_Pickwick_Papers.xml' ran\n    3.44 ± 0.04 times faster than 'wc -l Dickens_Charles_Pickwick_Papers.xml'\n    4.17 ± 0.05 times faster than 'gwc -l Dickens_Charles_Pickwick_Papers.xml'"
+    },
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "'cw -lL Dickens_Charles_Pickwick_Papers.xml' ran\n    1.73 ± 0.01 times faster than 'wc -lL Dickens_Charles_Pickwick_Papers.xml'\n   15.07 ± 0.07 times faster than 'gwc -lL Dickens_Charles_Pickwick_Papers.xml'"
+    },
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "'cw Dickens_Charles_Pickwick_Papers.xml' ran\n    1.45 ± 0.01 times faster than 'wc Dickens_Charles_Pickwick_Papers.xml'\n    2.05 ± 0.00 times faster than 'gwc Dickens_Charles_Pickwick_Papers.xml'"
+    },
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "'cw -m Dickens_Charles_Pickwick_Papers.xml' ran\n   30.21 ± 0.39 times faster than 'gwc -m Dickens_Charles_Pickwick_Papers.xml'\n   70.36 ± 0.91 times faster than 'wc -m Dickens_Charles_Pickwick_Papers.xml'"
+    },
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "'cw -m test-utf-8.html' ran\n   84.74 ± 1.12 times faster than 'wc -m test-utf-8.html'\n  124.21 ± 1.64 times faster than 'gwc -m test-utf-8.html'"
+    },
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "'xargs <files cw --threads=12' ran\n    2.01 ± 0.03 times faster than 'xargs <files cw --threads=4'\n    7.07 ± 0.09 times faster than 'xargs <files cw'\n   11.55 ± 0.15 times faster than 'xargs <files wc'\n   17.31 ± 0.23 times faster than 'xargs <files gwc'"
+    },
+    {
+      "url": "https://github.com/Freaky/cw/blob/9bd1157310533179fa1a8d1ec53b3363342e55a2/README.md",
+      "quote": "These tests are on FreeBSD 12 on a 2.1GHz Westmere Xeon.  `gwc` is from GNU\ncoreutils 8.30 - note its performance here is rather pessimised in some areas by\nFreeBSD's rather weak `memchr` implementation."
+    },
+    {
+      "url": "https://github.com/coreutils/coreutils/blob/21901bd6ee481e1ab4233bed192f5cb2eda07426/NEWS",
+      "quote": "wc is up to 5 times faster when counting only new line characters,\n  where avx2 instructions are supported."
+    },
+    {
+      "url": "https://github.com/coreutils/coreutils/blob/21901bd6ee481e1ab4233bed192f5cb2eda07426/NEWS",
+      "quote": "'wc -m' counts ASCII up to 14x faster, and UTF-8 up to 7x faster."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "https://github.com/cryptape/cita-vm",
+  "name": "cita-vm",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "Parity (OpenEthereum) EVM and go-ethereum's EVM, 2018 versions",
+  "verdict": "downgrade",
+  "verdict_reason": "The README claims up to 5x faster than parity and calls cita-vm the fastest EVM, backed by two bar charts from December 2018 on the ethereum/tests vmPerformance suite with an unlabelled y axis. In the charts go-ethereum beats cita-vm on mulmod-2M, Parity is long discontinued, and today's fast EVMs (evmone, revm) aren't compared. The numbers are only in images, so the size of the lead can't be checked.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers only in chart images with no axis units, harness or versions; the CPU is given only as Xeon E5-26xx v3.",
+  "claimed_speedup": "up to 5x faster than parity",
+  "workload": "ethereum/tests VMTests vmPerformance cases (ackermann, fibonacci, manyFunctions, add, divadd, exp, mul, mulmod loops)",
+  "metric": "execution time (units not labelled)",
+  "hardware": "Intel Xeon E5-26xx v3",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018-12",
+  "benchmark_url": "https://github.com/cryptape/cita-vm/blob/c8d8adf1a42d409581a64483f95d47dd66dab790/README.md",
+  "repo_url": "https://github.com/cryptape/cita-vm",
+  "docs_url": "https://docs.rs/crate/cita-vm",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo add cita-vm",
+  "maintenance_status": "active (last commit 2026-08-14; dependency updates and fixes)",
+  "stars": null,
+  "last_commit": "2026-08-14",
+  "one_liner": "EVM implementation for the CITA chain that claimed in 2018 to run up to 5x faster than Parity's EVM.",
+  "how_it_is_fast": "It is an EVM interpreter written directly from the Yellow Paper on ethereum-types U256 arithmetic; the README doesn't say where the gain over Parity comes from.",
+  "use_it_when": [
+    "You run CITA or need a small, embeddable Yellow Paper EVM"
+  ],
+  "skip_it_when": [
+    "You need a current-hardfork EVM with the best performance; compare revm and evmone"
+  ],
+  "caveats": [
+    "Chart-only evidence with unlabelled units",
+    "Baselines are 2018 Parity and go-ethereum",
+    "go-ethereum was faster on mulmod-2M in the chart"
+  ],
+  "tradeoffs": [
+    "Targets the 2018 Yellow Paper rather than current Ethereum hard forks"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cryptape/cita-vm/blob/c8d8adf1a42d409581a64483f95d47dd66dab790/README.md",
+      "quote": "Fast EVM implementation for CITA. Tuned for high performance, up to 5x faster than parity."
+    },
+    {
+      "url": "https://github.com/cryptape/cita-vm/blob/c8d8adf1a42d409581a64483f95d47dd66dab790/README.md",
+      "quote": "In short, cita-vm is the fastest EVM. Below are [benchmark](https://github.com/ethereum/tests/tree/develop/VMTests/vmPerformance) results on **Intel(R) Xeon(R) CPU E5-26xx v3**."
+    }
+  ],
+  "checked": "2026-12-09"
+}

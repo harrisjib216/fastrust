@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/marcusklaas/sortedvec",
+  "name": "sortedvec",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashMap (SipHash) lookups and a linear Vec search",
+  "verdict": "downgrade",
+  "verdict_reason": "For 1000 integer keys a SortedVec lookup took 8 ns against 17 ns for std's HashMap and 231 ns for a linear Vec scan, but for 1000 string keys it took 59 ns against 26 ns for HashMap, so it only wins on small integer keys. Each benchmark looks up the same key on every iteration, which lets the branch predictor learn the binary search path, and the lookup is std's slice::binary_search_by on a sorted Vec, which std already provides; the int-key gap over HashMap is mostly SipHash's cost.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party #[bench] results with the bench code in the repository; hardware and toolchain aren't stated.",
+  "claimed_speedup": "int keys, 1000 entries: SortedVec 8 ns vs HashMap 17 ns vs Vec 231 ns; string keys, 1000 entries: SortedVec 59 ns vs HashMap 26 ns vs Vec 2,324 ns",
+  "workload": "Look up one fixed key (the middle element) in collections of 2-1000 u32 or 4-digit String keys",
+  "metric": "time per lookup (ns)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly Rust (#[bench])",
+  "benchmark_date": "2019-01",
+  "benchmark_url": "https://github.com/marcusklaas/sortedvec/blob/3f9e153d55e750eb54220fdaf865eec63b46156b/readme.md",
+  "repo_url": "https://github.com/marcusklaas/sortedvec",
+  "docs_url": "https://docs.rs/crate/sortedvec",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo add sortedvec",
+  "maintenance_status": "abandoned (last commit 2020-09-25)",
+  "stars": null,
+  "last_commit": "2020-09-25",
+  "one_liner": "Macro-generated sorted Vec with keyed binary search that beat std HashMap on small integer-keyed tables but lost on string keys.",
+  "how_it_is_fast": "Entries are kept sorted by a derived key and found with binary search over a contiguous slice, so a lookup touches log2(n) cache-friendly elements and never hashes; std's HashMap pays for SipHash on every lookup.",
+  "use_it_when": [
+    "You have a small, rarely modified lookup table with integer keys and want less memory than a HashMap"
+  ],
+  "skip_it_when": [
+    "Keys are strings, where HashMap was faster from 50 entries up",
+    "You can call slice::binary_search_by_key on a sorted Vec yourself",
+    "You can switch HashMap to a fast hasher such as FxHash or foldhash"
+  ],
+  "caveats": [
+    "The same key is looked up every iteration, which flatters binary search's branch prediction",
+    "HashMap used the default SipHash",
+    "Hardware and toolchain not stated"
+  ],
+  "tradeoffs": [
+    "Insertions and removals are O(n)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/marcusklaas/sortedvec/blob/3f9e153d55e750eb54220fdaf865eec63b46156b/readme.md",
+      "quote": "The table below displays how lookups scale (in nanoseconds) using `SortedVec`\ncompared to the standard library's `HashMap` and `Vec` for string and integer keys."
+    },
+    {
+      "url": "https://github.com/marcusklaas/sortedvec/blob/3f9e153d55e750eb54220fdaf865eec63b46156b/readme.md",
+      "quote": "| int |1000 | 17 | 8 | 231 |"
+    },
+    {
+      "url": "https://github.com/marcusklaas/sortedvec/blob/3f9e153d55e750eb54220fdaf865eec63b46156b/readme.md",
+      "quote": "| string |1000 | 26 | 59 | 2,324 |"
+    },
+    {
+      "url": "https://github.com/marcusklaas/sortedvec/blob/3f9e153d55e750eb54220fdaf865eec63b46156b/benches/lib.rs",
+      "quote": "let piv = ($gen)(($x / 2).saturating_sub(1));\n\n                    b.iter(|| sortedvec.find(&piv.borrow()));"
+    }
+  ],
+  "checked": "2026-12-09"
+}
