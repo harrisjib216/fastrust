@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/ratel-rust/toolshed",
+  "name": "toolshed (arena Set and BloomSet)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::HashSet<&str> with the default SipHash hasher, and FxHashSet",
+  "verdict": "downgrade",
+  "verdict_reason": "In the author's self-described 'very biased' benchmark on a five-word set, the arena Set read 2.5x faster than std HashSet but 1.4x slower than a plain FxHashSet, and only BloomSet beat FxHashSet (1.7x). Much of the gain over HashSet is the hasher (the arena map hashes with FxHasher), and set creation reuses a cleared arena, so it skips the allocation HashSet pays for.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest benchmark with public code; no hardware or rustc version, and a single tiny data set.",
+  "claimed_speedup": "Five-word set, looking up each word of a fixed list of Rust identifiers: Set 440 ns, BloomSet 181 ns, std HashSet 1,105 ns, FxHashSet 312 ns. Building the set: Set 37 ns, BloomSet 49 ns, HashSet 152 ns, FxHashSet 86 ns. BloomSet reads 6.1x faster than HashSet and 1.7x faster than FxHashSet; Set reads 2.5x faster than HashSet but 1.4x slower than FxHashSet (derived from page data).",
+  "workload": "Insert five strings, then call contains for each word of a fixed list of Rust keywords and identifiers (mostly absent); creation benchmark inserts the five strings into a fresh set",
+  "metric": "time per batch (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly cargo bench (version not stated)",
+  "benchmark_date": "2017-11",
+  "benchmark_url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/README.md",
+  "repo_url": "https://github.com/ratel-rust/toolshed",
+  "docs_url": "https://docs.rs/toolshed",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add toolshed",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2019-06-12",
+  "one_liner": "Arena allocator with Copy-only Set/Map and a BloomSet that read a five-word set 6.1x faster than std HashSet, but whose plain Set lost to FxHashSet.",
+  "how_it_is_fast": "Set and Map are binary trees of nodes allocated in a paginated arena and ordered by FxHash values, so inserting is a bump allocation and lookups avoid SipHash; BloomSet keeps a 64-bit filter built from a key's length and first bytes and rejects most absent keys with one AND.",
+  "use_it_when": [
+    "Parser or compiler code that builds many short-lived small sets and maps of Copy data in an arena (it was written for the Ratel JavaScript parser)",
+    "Lookups are mostly for absent short string keys, where the BloomSet filter pays off"
+  ],
+  "skip_it_when": [
+    "You just need a faster general-purpose set: FxHashSet or hashbrown beat the plain Set here",
+    "Your values are not Copy or must outlive an arena"
+  ],
+  "caveats": [
+    "The README calls the benchmark 'very biased': five set members and one fixed query list",
+    "The comparison with std HashSet mixes the data structure with the hasher; the arena map itself uses FxHasher",
+    "set_create clears and reuses the same arena, so it measures no fresh allocation, while HashSet::new allocates every iteration",
+    "2017 numbers against the pre-hashbrown std HashSet"
+  ],
+  "tradeoffs": [
+    "Only Copy types; nothing is freed until the arena is dropped or cleared (clear is unsafe)",
+    "Tree lookups are O(log n), so large sets favour a hash table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/README.md",
+      "quote": "Here is a very biased benchmark of the different sets:"
+    },
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/README.md",
+      "quote": "test bloom_set_create  ... bench:          49 ns/iter (+/- 0)\ntest bloom_set_read    ... bench:         181 ns/iter (+/- 10)\ntest fxhash_set_create ... bench:          86 ns/iter (+/- 1)\ntest fxhash_set_read   ... bench:         312 ns/iter (+/- 4)\ntest hash_set_create   ... bench:         152 ns/iter (+/- 94)\ntest hash_set_read     ... bench:       1,105 ns/iter (+/- 1)\ntest set_create        ... bench:          37 ns/iter (+/- 0)\ntest set_read          ... bench:         440 ns/iter (+/- 1)"
+    },
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/README.md",
+      "quote": "* `hash_set` is the default stdlib `HashSet`."
+    },
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/README.md",
+      "quote": "very simple but very fast bloom filter"
+    },
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/benches/bloomset.rs",
+      "quote": "static SET_WORDS: &[&str] = &[\"alloc_bytes\", \"alloc\", \"Cell\", \"String\", \"yetAnother\"];"
+    },
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/benches/bloomset.rs",
+      "quote": "unsafe { a.clear() };"
+    },
+    {
+      "url": "https://github.com/ratel-rust/toolshed/blob/8cff0c97ab34a70f1d45f39d854489637a0215c5/src/map.rs",
+      "quote": "use rustc_hash::FxHasher;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

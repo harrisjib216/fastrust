@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/aserebryakov/trie-rs",
+  "name": "gtrie (generic trie)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::HashMap<String, String> (SipHash, the pre-hashbrown implementation of 2018)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own benchmark is mixed, as its text says: on a map of four-digit keys the trie answered absent-key lookups 3.2x faster than HashMap but present-key lookups 1.5x slower. The single-key cases are a few nanoseconds apart and the HashMap match case discards its result without black_box.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest benchmarks with public code; no hardware or rustc version stated.",
+  "claimed_speedup": "Four-digit keys built from four nested loops over 1..9: every key present, HashMap 150,127 ns vs Trie 231,343 ns; the same number of lookups of a key that differs in its first character, HashMap 93,246 ns vs Trie 28,743 ns. One-key map: match 24 vs 10 ns, mismatch 20 vs 5 ns. The trie is 1.5x slower on hits and 3.2x faster on misses in the large case (derived from page data).",
+  "workload": "contains_key over every key of a map filled from four nested `for _ in 1..9` loops of digits, or the same count of lookups of an absent key; plus a one-entry map",
+  "metric": "time per batch of lookups (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly cargo bench (version not stated)",
+  "benchmark_date": "2018-07",
+  "benchmark_url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/README.md",
+  "repo_url": "https://github.com/aserebryakov/trie-rs",
+  "docs_url": "https://docs.rs/gtrie",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add gtrie",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2018-07-09",
+  "one_liner": "Generic trie keyed by iterators of symbols that rejected absent keys 3.2x faster than std HashMap but found present keys 1.5x slower in its own 2018 benchmark.",
+  "how_it_is_fast": "Nodes live in one Vec and each node keeps a sorted Vec of (symbol, child index) pairs searched with binary_search, so a miss on an early symbol ends the lookup without hashing the whole key; a hit has to walk one node per symbol.",
+  "use_it_when": [
+    "Most lookups are for absent keys that diverge early, as in dictionary or prefix filters",
+    "You need prefix-structured keys that are not strings"
+  ],
+  "skip_it_when": [
+    "Most lookups hit: HashMap (now hashbrown) was faster even in 2018",
+    "You want an actively maintained crate"
+  ],
+  "caveats": [
+    "2018 numbers against the old SipHash/Robin Hood HashMap; std has used hashbrown since Rust 1.36",
+    "Synthetic keys of four ASCII digits; the README warns that results depend heavily on the data",
+    "The hash_map_match benchmark calls h.get(&key) without black_box, so it may be partly optimized away"
+  ],
+  "tradeoffs": [
+    "One node per symbol uses more memory than a hash table for long keys",
+    "Keys are passed as iterators of symbols, not borrowed &str"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/README.md",
+      "quote": "Benchmark `std::HashMap<String, String>` vs `gtrie::Trie` shows that `Trie` is\nsignificantly faster in the case of key mismatch but significantly slower in the case of\nmatching key."
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/README.md",
+      "quote": "test hash_map_massive_match                        ... bench:     150,127 ns/iter (+/- 12,986)\ntest hash_map_massive_mismatch_on_0                ... bench:      93,246 ns/iter (+/- 5,108)"
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/README.md",
+      "quote": "test hash_map_match                                ... bench:          24 ns/iter (+/- 3)\ntest hash_map_mismatch                             ... bench:          20 ns/iter (+/- 0)\ntest trie_massive_match                            ... bench:     231,343 ns/iter (+/- 4,940)\ntest trie_massive_mismatch_on_0                    ... bench:      28,743 ns/iter (+/- 8,401)"
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/README.md",
+      "quote": "test trie_match                                    ... bench:          10 ns/iter (+/- 1)\ntest trie_mismatch                                 ... bench:           5 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/README.md",
+      "quote": "Search performance is highly dependent on the data stored in `Trie` and may be\nas significantly faster than `std::HashMap` as significantly slower."
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/benches/basic_benchmark.rs",
+      "quote": "for i in 1..9 {"
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/benches/basic_benchmark.rs",
+      "quote": "let mismatching = String::from(\"0999\");"
+    },
+    {
+      "url": "https://github.com/aserebryakov/trie-rs/blob/25a3d0776b6ff99442eee6260ee69f58ccb60704/benches/basic_benchmark.rs",
+      "quote": "h.get(&key);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

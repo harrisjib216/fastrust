@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/adamniederer/base100",
+  "name": "base100 (base💯 emoji encoding)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "GNU coreutils base64 8.28",
+  "verdict": "downgrade",
+  "verdict_reason": "The scalar figures are close (247 vs 232 MiB/s encoding, within what a /dev/urandom source and pv can resolve), and the larger AVX2 gap (1.14 GiB/s vs 479 MiB/s) was measured in 2017 with hand-written assembly that the 2025 code replaced with portable_simd. The two tools also produce different encodings, base100 output being about 3x larger than its input, so the comparison does not tell a base64 user anything.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pv measurements with both tool versions stated; no hardware, the SIMD run on a different, unnamed machine.",
+  "claimed_speedup": "Scalar, /dev/urandom through pv: base100 247MiB/s vs base64 232MiB/s encoding, 233MiB/s vs 176MiB/s for encode plus decode. AVX2 build on a weaker machine, /dev/zero: 1.14GiB/s vs 479MiB/s encoding, 412MiB/s vs 110MiB/s round trip.",
+  "workload": "Pipe /dev/urandom or /dev/zero through pv into the encoder (and decoder) and to /dev/null",
+  "metric": "throughput of input bytes (MiB/s shown by pv)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "base100 0.4.1; SIMD build with nightly and RUSTFLAGS=\"-C target-cpu=native\" --features simd",
+  "benchmark_date": "2017-10",
+  "benchmark_url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+  "repo_url": "https://github.com/AdamNiederer/base100",
+  "docs_url": "https://docs.rs/base100",
+  "license": "AGPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; SIMD path needs nightly",
+  "install": "cargo install base100",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-01-09",
+  "one_liner": "Encodes each byte as one emoji; it piped 247 MiB/s against GNU base64's 232 MiB/s, and 2.4x base64 with 2017 AVX2 code since replaced.",
+  "how_it_is_fast": "Each input byte maps to a fixed 4-byte UTF-8 emoji by two additions and a shift, with no lookup table, 3-byte grouping or padding, so the loop vectorizes; the SIMD build processes many bytes per instruction.",
+  "use_it_when": [
+    "You want hashes or short binary values shown as emoji for people to compare at a glance"
+  ],
+  "skip_it_when": [
+    "You need a standard, compact or interoperable encoding: base64 output is about a third the size",
+    "AGPL licensing is a problem for your project"
+  ],
+  "caveats": [
+    "Different encodings with different output sizes; throughput is measured on input bytes",
+    "The scalar runs read /dev/urandom, which may cap both tools; the gap is 6%",
+    "The SIMD numbers came from a different machine and from x86-64 assembly removed in 2025 in favour of portable_simd"
+  ],
+  "tradeoffs": [
+    "Output about 3x the input size (4 bytes per input byte)",
+    "SIMD path requires nightly Rust"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+      "quote": "base64 (GNU coreutils) 8.28"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+      "quote": "$ cat /dev/urandom | pv | base100 > /dev/null\n [ 247MiB/s]\n\n$ cat /dev/urandom | pv | base64 > /dev/null\n [ 232MiB/s]\n\n$ cat /dev/urandom | pv | base100 | base100 -d > /dev/null\n [ 233MiB/s]\n\n$ cat /dev/urandom | pv | base64 | base64 -d > /dev/null\n [ 176MiB/s]"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+      "quote": "Please note that the below benchmarks were taken on a significantly weaker\nmachine than the above benchmarks, and cannot be directly compared."
+    },
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+      "quote": "$ cat /dev/zero | pv | ./base100 > /dev/null\n [1.14GiB/s]\n\n$ cat /dev/zero | pv | base64 > /dev/null\n [ 479MiB/s]\n\n$ cat /dev/zero | pv | ./base100 | ./base100 -d > /dev/null\n [ 412MiB/s]\n\n$ cat /dev/zero | pv | base64 | base64 -d > /dev/null\n [ 110MiB/s]"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+      "quote": "On a machine supporting AVX2, base💯 gains a 4x performance boost via some\nhand-tuned x86-64 assembly."
+    },
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/README.md",
+      "quote": "It bloats the size of your data by around 3x,"
+    },
+    {
+      "url": "https://github.com/AdamNiederer/base100/blob/4d1650f5edffcec935f5cfd5a79859373d3bcdc1/src/lib.rs",
+      "quote": "#![cfg_attr(feature = \"simd\", feature(portable_simd))]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

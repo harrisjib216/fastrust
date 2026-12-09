@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/jonhoo/ordsearch",
+  "name": "ordsearch (Eytzinger-layout lower-bound search)",
+  "domain": "collections",
+  "category": "sorting-and-searching",
+  "baseline": "slice::binary_search on a sorted Vec (and BTreeSet range lookups)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 2023 plot, run with nightly prefetching and target-cpu=native, has ordsearch searches at roughly a quarter to a third of binary_search's time for 8 to 65,536 elements. But the numbers exist only as a chart, the README itself says the gain shrank after std's binary_search was optimized and depends on those flags, and the repository's older bench.dat shows binary_search 2-3x faster than ordsearch.",
+  "evidence_tier": "D",
+  "tier_reason": "Results are published only as an SVG plot (values read off its coordinates); the criterion benchmark, CPU, rustc version and flags are stated.",
+  "claimed_speedup": "Search on u32 keys at 8 to 65,536 elements, read off the README plot (i7-1068NG7, rustc 1.75.0-nightly, target-cpu=native, nightly prefetch feature): ordsearch about 9 to 29 ns vs binary search about 23 to 105 ns, roughly 2.6x to 3.8x faster (derived from page data). The older bench.dat in the repository shows the reverse: u32 search l1 103 ns vs sorted_vec 51 ns, l2 150 vs 67 ns, l3 352 vs 118 ns.",
+  "workload": "Lower-bound lookups of random keys in a sorted collection of n values of u8 to u64, n from 8 to 65,536; construction measured separately",
+  "metric": "time per lookup (ns)",
+  "hardware": "Intel Core i7-1068NG7 @ 2.30GHz",
+  "os": "",
+  "toolchain": "rustc 1.75.0-nightly (e0d7ed1f4 2023-10-01), RUSTFLAGS='-C target-cpu=native', --features nightly",
+  "benchmark_date": "2023-11",
+  "benchmark_url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/README.md",
+  "repo_url": "https://github.com/jonhoo/ordsearch",
+  "docs_url": "https://docs.rs/ordsearch",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; prefetching only with the nightly feature",
+  "install": "cargo add ordsearch",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-21",
+  "one_liner": "Branch-free lower-bound search over an Eytzinger-ordered array; its 2023 plot shows about 3x faster lookups than binary_search with nightly prefetching and target-cpu=native.",
+  "how_it_is_fast": "Values are stored in Eytzinger (BFS heap) order, so the search walks i -> 2i+1/2i+2 with a branch-free comparison and can prefetch the cache line holding the descendants several levels ahead, as in Khuong and Morin's 'Array Layouts for Comparison-Based Searching'.",
+  "use_it_when": [
+    "A static sorted set is queried many times for lower bounds and you can build with target-cpu=native (and nightly for prefetch)"
+  ],
+  "skip_it_when": [
+    "The collection changes often: it must be rebuilt, and construction is slower than sorting a Vec",
+    "You cannot use the nightly feature or native CPU flags, under which the older results favoured binary_search"
+  ],
+  "caveats": [
+    "Numbers exist only as a plotted SVG; values here were read from the plot coordinates",
+    "bench.dat dates from 2018 and an older harness; it shows binary_search ahead after std's binary_search was optimized",
+    "The README says the gain is best on Intel and smaller after std's binary_search improvement"
+  ],
+  "tradeoffs": [
+    "Static: no insertion or removal after construction",
+    "Results come back as references into the reordered array, not indices into the sorted order"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/README.md",
+      "quote": "The general\ntrend is that `ordsearch` is faster when `n` is smaller and `T` is larger as long as you\ncompile with"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/README.md",
+      "quote": "The\nperformance gain seems to be best on Intel processors, and is smaller since the (relatively)\nrecent improvement to [SliceExt::binary_search\nperformance](https://github.com/rust-lang/rust/pull/45333)."
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/README.md",
+      "quote": "Below are summarized results from an Intel(R) Core(TM) i7-1068NG7 CPU @ 2.30GHz CPU run with:"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/README.md",
+      "quote": "rustc 1.75.0-nightly (e0d7ed1f4 2023-10-01)\n$ env CARGO_INCREMENTAL=0 RUSTFLAGS='-C target-cpu=native' cargo +nightly bench --features nightly"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/plots/plot.svg",
+      "quote": "Execution time (ns.)"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/plots/plot.gnuplot",
+      "quote": "input_path.'/sorted_vec.csv' skip 1 using 1:2 with lp title 'binary search' ls 2"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/bench.dat",
+      "quote": "test b::sorted_vec::search::u32::l1             ... bench:          51 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/bench.dat",
+      "quote": "test b::sorted_vec::search::u32::l2             ... bench:          67 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/bench.dat",
+      "quote": "test b::sorted_vec::search::u32::l3             ... bench:         118 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/bench.dat",
+      "quote": "test b::this::search::u32::l1                   ... bench:         103 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/bench.dat",
+      "quote": "test b::this::search::u32::l2                   ... bench:         150 ns/iter (+/- 6)"
+    },
+    {
+      "url": "https://github.com/jonhoo/ordsearch/blob/876c8ac7a3474fe2c0dcfdb59454870ba6434f13/bench.dat",
+      "quote": "test b::this::search::u32::l3                   ... bench:         352 ns/iter (+/- 7)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

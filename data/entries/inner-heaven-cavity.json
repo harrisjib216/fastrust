@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/inner-heaven/cavity",
+  "name": "cavity / cavity-cli (zero-filled file creation)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "macOS mkfile(8)",
+  "verdict": "confirm",
+  "verdict_reason": "One timed run each creating a 10 GB file took 20.110 s with cavity-cli against 38.339 s with mkfile, matching the README's '2x'. The cause is independently documented: mkfile writes in 512-byte chunks and is syscall-bound on fast SSDs, and cavity writes 512 KB chunks, the buffer size at which that write-up found throughput levels off.",
+  "evidence_tier": "D",
+  "tier_reason": "A single unrepeated `time` run per tool that the author calls 'very unscientific', with no machine or OS version; the mechanism is backed by an independent blog post.",
+  "claimed_speedup": "Creating a 10G zero-filled file: cavity-cli 20.110 total (0.00s user, 9.92s system) vs mkfile 38.339 total (1.83s user, 31.84s system); the README calls it 2x faster. 1.9x less wall time (derived from page data).",
+  "workload": "Create a 10 GB file of zeros on a Mac SSD",
+  "metric": "wall time (s, one run)",
+  "hardware": "",
+  "os": "macOS",
+  "toolchain": "cargo build --release (version not stated)",
+  "benchmark_date": "2017-11",
+  "benchmark_url": "https://github.com/Inner-Heaven/cavity/blob/d5f5cca05d0e62f84cc5d0e80474e05bd17b50b4/README.md",
+  "repo_url": "https://github.com/Inner-Heaven/cavity",
+  "docs_url": "https://docs.rs/cavity",
+  "license": "BSD-2-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with Rust std",
+  "install": "cargo install cavity-cli (library: cargo add cavity)",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2017-11-13",
+  "one_liner": "mkfile(8) replacement that writes zeros in 512 KB chunks and created a 10 GB file in 20.1 s against mkfile's 38.3 s in one run on macOS.",
+  "how_it_is_fast": "It writes a zeroed buffer of configurable size (512 KB by default) per write call, where mkfile issues one write per 512 bytes and is limited by syscall overhead rather than the SSD.",
+  "use_it_when": [
+    "You create large preallocated or test files on macOS and mkfile is the bottleneck"
+  ],
+  "skip_it_when": [
+    "You only need a sparse or reserved file: truncate or fallocate (or dd with a large bs) avoid writing the data at all",
+    "On Linux, where fallocate -l is the usual tool"
+  ],
+  "caveats": [
+    "One unrepeated run per tool; no Mac model, macOS version or disk",
+    "The gain is from buffer size, which dd bs=512k matches; the README itself says not to credit Rust"
+  ],
+  "tradeoffs": [
+    "Writes real zeros rather than reserving space, so it still costs the full disk bandwidth"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Inner-Heaven/cavity/blob/d5f5cca05d0e62f84cc5d0e80474e05bd17b50b4/README.md",
+      "quote": "The tool is 2x times faster than `mkfile(8)`. Don't think it's faster because its rust."
+    },
+    {
+      "url": "https://github.com/Inner-Heaven/cavity/blob/d5f5cca05d0e62f84cc5d0e80474e05bd17b50b4/README.md",
+      "quote": "Very unscientific benchmark:"
+    },
+    {
+      "url": "https://github.com/Inner-Heaven/cavity/blob/d5f5cca05d0e62f84cc5d0e80474e05bd17b50b4/README.md",
+      "quote": "target/release/cavity-cli 10G test.wat  0.00s user 9.92s system 49% cpu 20.110 total"
+    },
+    {
+      "url": "https://github.com/Inner-Heaven/cavity/blob/d5f5cca05d0e62f84cc5d0e80474e05bd17b50b4/README.md",
+      "quote": "mkfile 10G test2.wat  1.83s user 31.84s system 87% cpu 38.339 total"
+    },
+    {
+      "url": "https://github.com/Inner-Heaven/cavity/blob/d5f5cca05d0e62f84cc5d0e80474e05bd17b50b4/README.md",
+      "quote": "this uses configurable chunksize and has default of 512Kb."
+    },
+    {
+      "url": "https://blog.metaobject.com/2017/02/mkfile8-is-severely-syscall-limited-on.html",
+      "quote": "If you check the mkfile source code , you will see that it writes to disk in 512 byte chunks."
+    },
+    {
+      "url": "https://blog.metaobject.com/2017/02/mkfile8-is-severely-syscall-limited-on.html",
+      "quote": "Upping the buffer size increases throughput until we hit 2GB/s at a 512KB buffer size."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/rayon-rs/rayon-hash",
+  "name": "rayon-hash (HashMap/HashSet with native Rayon iterators)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashSet iterated with rayon's par_iter (which collects into an intermediate Vec), and hashbrown's own rayon feature",
+  "verdict": "reject",
+  "verdict_reason": "The crate is deprecated by its own README. Its benchmark shows it summing a large set in parallel 5.0x faster than std's HashSet through rayon, but hashbrown's rayon support was 2.2x faster still, and hashbrown has been std's HashMap since Rust 1.36, so there is no case left for it.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest benchmark in the repository with the rustc version stated; no hardware.",
+  "claimed_speedup": "Summing a HashSet of 1024 * 1024 random u32 values, rustc 1.36.0-nightly: parallel rayon-hash 1,368,058 ns vs std HashSet par_iter 6,869,490 ns vs hashbrown par_iter 617,405 ns; serial 7,558,175 vs 7,591,704 vs 2,655,882 ns. rayon-hash was 5.0x faster than std's parallel path but 2.2x slower than hashbrown's (derived from page data).",
+  "workload": "par_iter().map(|&x| x as u64).sum() over a HashSet<u32> filled with 1024 * 1024 XorShift values",
+  "metric": "time per sum (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "rustc 1.36.0-nightly (e938c2b9a 2019-04-23)",
+  "benchmark_date": "2019-04",
+  "benchmark_url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/README.md",
+  "repo_url": "https://github.com/rayon-rs/rayon-hash",
+  "docs_url": "https://docs.rs/rayon-hash",
+  "license": "Apache-2.0/MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target supported by rayon",
+  "install": "cargo add rayon-hash (deprecated; use hashbrown with the rayon feature)",
+  "maintenance_status": "abandoned (deprecated)",
+  "stars": null,
+  "last_commit": "2019-04-25",
+  "one_liner": "Deprecated copy of the pre-2019 std HashMap with native Rayon splitting: 5x faster parallel iteration than std via rayon, but 2.2x slower than hashbrown's.",
+  "how_it_is_fast": "It copies the old std hash table into the crate so parallel iterators can split the raw bucket array directly, where rayon's impl for std's HashSet has to collect the entries into a Vec first.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Always: use hashbrown with its rayon feature, which the same benchmark measured 2.2x faster"
+  ],
+  "caveats": [
+    "Deprecated by its authors; it duplicates the Robin Hood table std replaced in Rust 1.36",
+    "Iteration-only benchmark; no lookup or insert comparison"
+  ],
+  "tradeoffs": [
+    "A separate HashMap type from std, with no #[may_dangle], so contents must strictly outlive the map"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/README.md",
+      "quote": "This crate is now **deprecated**, because the [new implementation in `std`]\nalso exists as the [`hashbrown`] crate with its own \"rayon\" feature."
+    },
+    {
+      "url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/README.md",
+      "quote": "Rayon does provide iterators for these standard types already, but since it\ncan't access internal fields, it has to collect to an intermediate vector to be\nsplit into parallel jobs."
+    },
+    {
+      "url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/README.md",
+      "quote": "Benchmarks using `rustc 1.36.0-nightly (e938c2b9a 2019-04-23)`, before the\n`hashbrown` implementation had merged into `std`:"
+    },
+    {
+      "url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/README.md",
+      "quote": "test hashbrown_set_sum_parallel  ... bench:     617,405 ns/iter (+/- 58,565)\ntest hashbrown_set_sum_serial    ... bench:   2,655,882 ns/iter (+/- 15,104)\ntest rayon_hash_set_sum_parallel ... bench:   1,368,058 ns/iter (+/- 75,984)\ntest rayon_hash_set_sum_serial   ... bench:   7,558,175 ns/iter (+/- 190,545)\ntest std_hash_set_sum_parallel   ... bench:   6,869,490 ns/iter (+/- 47,897)\ntest std_hash_set_sum_serial     ... bench:   7,591,704 ns/iter (+/- 154,438)"
+    },
+    {
+      "url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/benches/set_sum.rs",
+      "quote": "let set: $ty = default_set(1024 * 1024);"
+    },
+    {
+      "url": "https://github.com/rayon-rs/rayon-hash/blob/744d5c3c790316b5e91fcbe29dc698e37c5fc74b/benches/set_sum.rs",
+      "quote": "fn default_set<C: FromIterator<u32>>(n: usize) -> C {"
+    }
+  ],
+  "checked": "2026-12-09"
+}
