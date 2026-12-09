@@ -1,0 +1,109 @@
+{
+  "id": "https://github.com/alexpasmantier/grip-grab",
+  "name": "grip-grab (gg, recursive regex search, against ripgrep)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "ripgrep (rg) with its default settings on the same pattern and directory, plus GNU grep -r",
+  "verdict": "downgrade",
+  "verdict_reason": "On an 8-logical-CPU M3 MacBook Pro, gg beat rg by 1.19-2.23x on curl, tokio and neovim checkouts (e.g. curl regex 18.5 ms vs 37.0 ms), but every run is a 7-50 ms whole-process timing, and the README itself credits the gap to gg's 'default thread heuristic': gg defaults to 4 threads while rg uses every core, and rg's system time (200-298 ms vs 48-54 ms) shows that oversubscription, not search speed, is what separates them. The author also says rg 'will typically be faster out of the box on larger corpora' and on machines with more CPUs. The last commit is from November 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the exact commands and corpora named; machine stated, but no tool versions and no runs on other hardware are tabulated.",
+  "claimed_speedup": "M3 MacBook Pro: curl regex 18.5 ms vs rg 37.0 ms (2.00 ± 0.26 times faster); curl plaintext 22.3 ms vs 49.7 ms (2.23 ± 0.16); tokio regex 7.4 ms vs 8.8 ms (1.19 ± 0.15); neovim regex 19.0 ms vs 36.0 ms (1.89 ± 0.29)",
+  "workload": "Recursive regex and plain-text searches over checkouts of curl (~0.5M lines), tokio (~160k lines) and neovim (~1.3M lines)",
+  "metric": "wall time per command (hyperfine mean)",
+  "hardware": "M3 MacBook Pro, 16 GB RAM, 8 logical CPUs",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+  "repo_url": "https://github.com/alexpasmantier/grip-grab",
+  "docs_url": "https://docs.rs/crate/grip-grab",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install grip-grab",
+  "maintenance_status": "stale (last commit 2024-11-09)",
+  "stars": null,
+  "last_commit": "2024-11-09",
+  "one_liner": "ripgrep-like search that beats rg 1.2-2.2x on small repos on an 8-core Mac, mostly by using 4 threads instead of all cores.",
+  "how_it_is_fast": "Built on ripgrep's own grep and ignore crates; the main difference is a fixed default of 4 search threads, which avoids rg's thread start-up and contention on short runs.",
+  "use_it_when": [
+    "Interactive searches of small to medium repositories on laptops with mixed performance/efficiency cores"
+  ],
+  "skip_it_when": [
+    "Large corpora such as the Linux kernel or many-core machines, where the author says rg is faster",
+    "You need ripgrep's full flag set; rg -j4 gives the same thread setting"
+  ],
+  "caveats": [
+    "The gain is a thread-count default, reproducible with rg -j",
+    "All timings are under 70 ms, so process start and thread spawn dominate",
+    "No tool versions or benchmark date stated"
+  ],
+  "tradeoffs": [
+    "Fewer options than ripgrep"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "With default settings for both tools, `gg` will typically be faster than `rg` on small to moderatly sized codebases (<= a couple milion lines) running on everyday machines because of its default thread heuristic. `rg` will typically be faster out of the box on larger corpora (think a checkout of the linux kernel) and machines with more logical cpus."
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "The following benchmarks were run on an M3 Macbook Pro with 16GB of RAM and 8 logical CPUs."
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Benchmark 1: gg '[A-Z]+_NOBODY' .\n  Time (mean ± σ):      18.5 ms ±   0.7 ms    [User: 10.5 ms, System: 47.9 ms]"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Benchmark 2: rg '[A-Z]+_NOBODY' .\n  Time (mean ± σ):      37.0 ms ±   4.6 ms    [User: 15.1 ms, System: 201.0 ms]"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "2.00 ± 0.26 times faster than rg '[A-Z]+_NOBODY' ."
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Benchmark 1: gg 'test'\n  Time (mean ± σ):      22.3 ms ±   1.1 ms    [User: 16.5 ms, System: 51.0 ms]"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Benchmark 2: rg 'test'\n  Time (mean ± σ):      49.7 ms ±   2.7 ms    [User: 23.4 ms, System: 298.3 ms]"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "2.23 ± 0.16 times faster than rg 'test'"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Time (mean ± σ):       7.4 ms ±   0.7 ms"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Time (mean ± σ):       8.8 ms ±   0.8 ms"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "1.19 ± 0.15 times faster than rg 'in<\\w, W>'"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Time (mean ± σ):      19.0 ms ±   1.2 ms"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "Time (mean ± σ):      36.0 ms ±   4.9 ms"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/README.md",
+      "quote": "1.89 ± 0.29 times faster than rg '[a-z]+_buf\\b'"
+    },
+    {
+      "url": "https://github.com/alexpasmantier/grip-grab/blob/831a5646dd030785b6ea32c1c3ceb0f33b989779/src/cli.rs",
+      "quote": "#[clap(short = 'T', long, default_value_t = 4)]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/cahya-wirawan/json2bin",
+  "name": "json2bin (JSONL to RWKV binidx converter, against Python json2binidx)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "json2binidx_tool, the Python preprocess_data.py script (trimmed from GPT-NeoX) used to build RWKV training data",
+  "verdict": "downgrade",
+  "verdict_reason": "Converting a 19 GB English Wikipedia JSONL dump on an M2 took 52.64s (360.86MB/s) against 1:01:45 (5.13MB/s) for the Python tool, the README's '70 times faster'. json2bin ran with 7 threads, while preprocess_data.py defaults to a single worker process and its documented command lines do not raise it; the README does not say how many workers the Python run had. Spread over 7 threads the per-core advantage is roughly 10x (derived from page data), which is about what a compiled tokenizer against a pure-Python RWKV trie gives. One run, no versions.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, single run; dataset and machine named but no harness, no worker setting for the baseline and no tool versions.",
+  "claimed_speedup": "19GB Wikipedia: 52.64s or 360.86MB/s with 7 threads vs Python 1:01:45 or 5.13MB/s (70 times faster)",
+  "workload": "Tokenizing and converting the 19 GB 20231101.en English Wikipedia JSONL dump into RWKV binidx files",
+  "metric": "wall time and MB/s for one conversion",
+  "hardware": "Apple M2",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cahya-wirawan/json2bin/blob/8cd6d5be377859697800d5fa1aadc19b813cd49b/README.md",
+  "repo_url": "https://github.com/cahya-wirawan/json2bin",
+  "docs_url": "https://docs.rs/crate/json2bin",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with Rust",
+  "install": "cargo install json2bin",
+  "maintenance_status": "stale (last commit 2026-01-23)",
+  "stars": null,
+  "last_commit": "2026-01-23",
+  "one_liner": "Multithreaded JSONL-to-binidx converter for RWKV training data: 70x the Python tool, but with 7 threads against one worker.",
+  "how_it_is_fast": "Tokenizes documents with the Rust rwkv-tokenizer across a thread pool and writes the binidx files directly, instead of a Python trie tokenizer in one process.",
+  "use_it_when": [
+    "Preparing large RWKV pretraining corpora in binidx format"
+  ],
+  "skip_it_when": [
+    "Datasets for other tokenizers or GPT-NeoX setups the Python tool already covers"
+  ],
+  "caveats": [
+    "7 threads vs a single-process Python baseline (worker count not stated)",
+    "One run on one machine"
+  ],
+  "tradeoffs": [
+    "RWKV World vocabulary only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cahya-wirawan/json2bin/blob/8cd6d5be377859697800d5fa1aadc19b813cd49b/README.md",
+      "quote": "We converted a 19GB English Wikipedia (20231101.en) in jsonl format to binidx format in M2 Apple machine. \nThe Rust json2bin run with 7 threads, and it was 70 times faster than the Python json2binidx:\n- The Python [json2binidx](https://github.com/Abel2076/json2binidx_tool): 1:01:45 or 5.13MB/s\n- This Rust json2bin: 52.64s or 360.86MB/s"
+    },
+    {
+      "url": "https://github.com/Abel2076/json2binidx_tool/blob/9051dad73f9ef84c45cfe8bb0736f2edfe228619/tools/preprocess_data.py",
+      "quote": "\"--workers\", type=int, default=1, help=\"Number of worker processes to launch\""
+    },
+    {
+      "url": "https://github.com/cahya-wirawan/json2bin/blob/8cd6d5be377859697800d5fa1aadc19b813cd49b/README.md",
+      "quote": "-t, --thread <THREAD>          Number of threads [default: 8]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

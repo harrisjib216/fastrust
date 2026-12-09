@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/JunbeomL22/flashlog",
+  "name": "FlashLog (async logger, against tracing, slog, fern, ftlog and fast_log)",
+  "domain": "server-and-networking",
+  "category": "logging-and-tracing",
+  "baseline": "tracing with tracing-subscriber writing through a blocking tracing-appender RollingFileAppender, plus slog, fern, ftlog and fast_log file loggers",
+  "verdict": "downgrade",
+  "verdict_reason": "The README table times only the calling thread: 30 ns per message for FlashLog vs 4,003 ns for tracing on a Ryzen 7 7700 (i32 payload), and 40 ns vs 452 ns (slog) or 480 ns (ftlog) for an 80-byte struct. FlashLog hands an unformatted value to a logger thread pinned to its own core and serialises it later, while the tracing harness formats each event and writes it to the file synchronously through RollingFileAppender, without the non_blocking writer tracing-appender provides for this use. So the 100x gap against tracing is synchronous-vs-asynchronous, not equivalent work; against the other asynchronous loggers (ftlog, fast_log and slog through slog-async) the caller-side gain is about 8-14x (derived from page data). End-to-end throughput, flush latency and output format are not compared, and the numbers are from August-September 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; per-logger example programs are public and the CPUs are named, but timing is caller-side only, versions are not pinned and the harnesses are configured differently.",
+  "claimed_speedup": "Ryzen 7 7700, caller-side ns/message: flashlog 30 ns (i32) / 40 ns (struct) vs ftlog 260/480 ns, slog 250/452 ns, tracing 4,003/4,258 ns",
+  "workload": "Logging 500,000 messages (an i32 or an 80-byte struct) in a tight loop, 5 repetitions with a 2 s sleep between them",
+  "metric": "average time per log call on the calling thread",
+  "hardware": "AMD Ryzen 7 7700; Intel Core i5-14400F",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-09",
+  "benchmark_url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/README.md",
+  "repo_url": "https://github.com/JunbeomL22/flashlog",
+  "docs_url": "https://docs.rs/flashlog",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with std threads",
+  "install": "cargo add flashlog",
+  "maintenance_status": "stale (last commit 2026-01-31)",
+  "stars": null,
+  "last_commit": "2026-01-31",
+  "one_liner": "Lazy async logger with 30-40 ns caller-side cost; its 100x lead over tracing is against a synchronous file writer.",
+  "how_it_is_fast": "The log macro clones the value into a lock-free queue and returns; a logger thread pinned to a dedicated core does timestamping, JSON serialisation and buffered file writes.",
+  "use_it_when": [
+    "Latency-sensitive hot paths (e.g. trading) where only the caller-side cost of a log call matters and a spare core is available"
+  ],
+  "skip_it_when": [
+    "You need tracing spans, the log ecosystem or human-readable formats",
+    "No core can be dedicated to the logger thread"
+  ],
+  "caveats": [
+    "tracing was measured with a blocking file writer, not tracing-appender::non_blocking",
+    "Caller-side time only; no throughput or drop/flush behaviour measured",
+    "Messages are cloned and serialised as JSON on the logger thread"
+  ],
+  "tradeoffs": [
+    "Values must be Clone + Serialize; JSON output only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/README.md",
+      "quote": "Print 500,000 logs. Perform the test 5 times. Before each test, sleep for 2 seconds, then print a warm-up message, and then continuously print 500,000 messages."
+    },
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/README.md",
+      "quote": "### Test machine: Ryzen 7 7700, 3.8 Ghz\n| Logger    | i32           | 80 byte struct  |\n| --------- | ------------- | --------------- |\n| flashlog  | 30 ns         | 40 ns           |\n| ftlog     | 260 ns        | 480 ns          |\n| fast_log  | 410 ns        | 358 ns          |\n| slog      | 250 ns        | 452 ns          |\n| fern      | 3,813 ns      | 3,962 ns        |\n| tracing   | 4,003 ns      | 4,258 ns        |"
+    },
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/README.md",
+      "quote": "\"date\":\"20240915\""
+    },
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/examples/tracing/src/main.rs",
+      "quote": "let file_appender = RollingFileAppender::new(Rotation::DAILY, \"logs\", \"i32.log\");"
+    },
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/examples/tracing/src/main.rs",
+      "quote": ".with(fmt::Layer::new().with_writer(file_appender).with_ansi(false));"
+    },
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/examples/flashlog/src/main.rs",
+      "quote": ".with_logger_core(0)"
+    },
+    {
+      "url": "https://github.com/JunbeomL22/flashlog/blob/854ea52389a77cd3f78e08c68ddc99eb135fb430/README.md",
+      "quote": "Most evaluations are performed in the logger thread, resulting in exceptional performance."
+    }
+  ],
+  "checked": "2026-12-09"
+}
