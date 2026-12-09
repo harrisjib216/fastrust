@@ -4,6 +4,7 @@
     {"slug": "json", "title": "JSON", "default": "serde_json"},
     {"slug": "binary-serialization", "title": "Binary serialization", "default": "bincode through serde, or serde_json as the wire or disk format"},
     {"slug": "base64-and-encoding", "title": "Base64, hex and encoding", "default": "The base64 and hex crates"},
+    {"slug": "qr-codes", "title": "QR code generation", "default": "The qrcode crate"},
     {"slug": "numbers-to-and-from-text", "title": "Numbers to and from text", "default": "std's Display/format! and str::parse"},
     {"slug": "parsers-and-csv", "title": "Parsers and CSV", "default": "The csv crate, nom, and hand-written str::split parsing"},
     {"slug": "dates-and-times", "title": "Dates and times", "default": "chrono (marked unmaintained by RustSec in September 2026, which recommends jiff or time)"},
@@ -138,5 +139,6 @@
     {"slug": "lightweight-dependencies", "title": "Lightweight dependencies for faster builds", "default": "syn (with quote and proc-macro2) for proc macros, clap for command-line parsing"},
     {"slug": "dynamic-dispatch", "title": "Dynamic dispatch", "default": "Box<dyn Trait> / &dyn Trait trait objects"},
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
+    {"slug": "ffi-bindings", "title": "FFI binding generators", "default": "UniFFI for Swift/Kotlin/Python, wasm-bindgen for JavaScript"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]
