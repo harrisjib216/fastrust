@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/ua-parser/uap-rust#ua-parser",
+  "name": "ua-parser (uap-rust user-agent parser)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "uap-cpp, the C++ implementation of the same uap-core regexes.yaml standard (built on RE2); its version and build settings are not stated",
+  "verdict": "confirm",
+  "verdict_reason": "The README only claims to be 'rather competitive' with uap-cpp, and its numbers show more than that. With the same regexes.yaml and user-agent files on one M1 Pro machine, the Rust bench took 10.10 s vs 25.13 s and 98.46 s vs 246.49 s of user time, about 2.5x faster in both (derived from page data). These are single whole-process runs from June 2024, and the uap-cpp build isn't described.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The Rust bench example and the uap-cpp benchmark command are given and the machine is named, but there is one run per case, the time includes loading the YAML and compiling the regexes, and the rustc and uap-cpp versions and flags are not stated.",
+  "claimed_speedup": "User CPU time on an M1 Pro MacBook Pro, same uap-core regexes.yaml: uap-cpp's benchmarks/useragents.txt 10 times, uap-cpp 25.13s vs ua-parser 10.10s (wall 25.279 vs 10.169 total); uap-python's samples/useragents.txt 100 times, 246.49s vs 98.46s (wall 4:07.55 vs 1:38.73 total); about 2.5x faster in both cases (derived from page data)",
+  "workload": "Each tool loads uap-core's regexes.yaml, builds its extractors, then extracts user-agent, OS and device data for every line of a user-agent file, repeated 10 times (uap-cpp's benchmarks/useragents.txt) or 100 times (uap-python's samples/useragents.txt). uap-cpp runs its UaParserBench program and ua-parser its examples/bench.rs. Times come from the shell's time builtin for the whole process, so loading and regex compilation are included.",
+  "metric": "time (user CPU and wall clock for the whole process)",
+  "hardware": "Apple MacBook Pro with M1 Pro",
+  "os": "macOS (implied by the MacBook Pro; not stated)",
+  "toolchain": "cargo release profile (workspace sets debug = true); rustc version not stated; uap-cpp compiler and flags not stated",
+  "benchmark_date": "2024-06-22",
+  "benchmark_url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/ua-parser/README.md",
+  "repo_url": "https://github.com/ua-parser/uap-rust",
+  "docs_url": "https://docs.rs/ua-parser",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (pure Rust; uses regex, aho-corasick and serde)",
+  "install": "cargo add ua-parser (plus a serde format crate such as serde_yaml to load regexes.yaml)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-23",
+  "one_liner": "The ua-parser project's official Rust user-agent parser; on the same data it ran about 2.5x faster than uap-cpp in the README's single M1 Pro runs.",
+  "how_it_is_fast": "Matching goes through the sibling regex-filtered crate. For each regex it extracts the literal substrings a match requires, checks a user agent for all of them at once with an aho-corasick automaton, and then runs, in order, only the regexes whose required literals are present, instead of trying the regexes.yaml list one by one.",
+  "use_it_when": [
+    "Parsing large volumes of user-agent strings against the standard uap-core regexes.yaml",
+    "Replacing a C++ uap-cpp dependency (RE2, yaml-cpp) with pure Rust",
+    "You want browser, OS and device extraction that follows the shared uap-core test suite"
+  ],
+  "skip_it_when": [
+    "You need the data bundled: the crate ships no regexes.yaml or loader, so you supply the file and a serde format",
+    "Start-up matters more than throughput: building the extractors from the full regexes.yaml takes noticeable time and memory"
+  ],
+  "caveats": [
+    "One run per configuration, timed with the shell's time for the whole process, so YAML loading and regex compilation are included and there is no variance",
+    "How uap-cpp was built (compiler, optimisation level, RE2 version) is not stated",
+    "Numbers date from June 2024 (ua-parser 0.2.0) and haven't been rerun",
+    "The README itself says the package 'has not been profiled or optimised yet'"
+  ],
+  "tradeoffs": [
+    "Each extractor (user agent, OS, device) builds its own prefilter and compiled regexes, which costs start-up time and memory",
+    "Results borrow from the user-agent string and the parser data unless converted to owned values"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/ua-parser/README.md",
+      "quote": "The package has not been profiled or optimised yet, but it seems\nrather competitive with uap-cpp (tested on an M1 Pro MBP):"
+    },
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/ua-parser/README.md",
+      "quote": "> ./UaParserBench ../uap-core/regexes.yaml benchmarks/useragents.txt 10\n   25.13s user 0.07s system 99% cpu 25.279 total\n> ./UaParserBench ../uap-core/regexes.yaml ../uap-python/samples/useragents.txt 100\n  246.49s user 0.47s system 99% cpu 4:07.55 total"
+    },
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/ua-parser/README.md",
+      "quote": "> target/release/examples/bench -r 10 ../uap-core/regexes.yaml ../uap-cpp/benchmarks/useragents.txt\n   10.10s user 0.04s system 99% cpu 10.169 total\n\n> target/release/examples/bench -r 100 ../uap-core/regexes.yaml ../uap-python/samples/useragents.txt\n   98.46s user 0.04s system 99% cpu 1:38.73 total"
+    },
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/717a25436c2e5e0cd1971e65c7adc7ba11df5e09/ua-parser/README.md",
+      "quote": "rather competitive with uap-cpp (tested on an M1 Pro MBP):"
+    },
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/ua-parser/examples/bench.rs",
+      "quote": "let r = ua_parser::Extractor::try_from(serde_yaml::from_reader::<_, ua_parser::Regexes>(f)?)?;"
+    },
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/Cargo.toml",
+      "quote": "[profile.release]\ndebug = true"
+    },
+    {
+      "url": "https://github.com/ua-parser/uap-rust/blob/d6177e1ca6c5b320f4fb49ebc3bea94c5643d0fc/ua-parser/Cargo.toml",
+      "quote": "regex-filtered = { version = \"0.2.1\", path = \"../regex-filtered\" }"
+    }
+  ],
+  "checked": "2026-12-08"
+}
