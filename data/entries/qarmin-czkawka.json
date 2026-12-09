@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/qarmin/czkawka",
+  "name": "Czkawka (duplicate and junk file finder, duplicate search)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "fdupes 2.1.1 and jdupes 1.18.2 (independent run); FSlint 2.4.7 and dupeGuru 4.1.1 (the author's own, since removed)",
+  "verdict": "confirm",
+  "verdict_reason": "In fclones' independent cold-cache run Czkawka 3.1.0 found duplicates among 1.46 million files in 2:09.00 against 5:46.19 for fdupes and 5:01.91 for jdupes (about 2.7x and 2.3x), and the author's own 2021 run had it at 8 s against 86 s for the Python FSlint. Both are from 2021, and in the same independent run fclones was 3.7x faster than Czkawka and used a fifth of the memory.",
+  "evidence_tier": "B",
+  "tier_reason": "The fdupes and jdupes comparison was run by the author of a competing tool (fclones), with machine, kernel and versions stated but a private file set; the FSlint numbers are first-party and were taken out of the README in February 2024.",
+  "claimed_speedup": "fclones README (independent), NVMe SSD, 1,460,720 paths and 316 GB, page cache dropped before each run: Czkawka 3.1.0 2:09.00 vs fdupes 5:46.19, jdupes 5:01.91 and rmlint 2:28.43, about 2.7x, 2.3x and 1.15x (derived from page data); fclones 0:34.59. Peak memory 1.4 GB vs 342 MB for fdupes. Czkawka README before the benchmark section was removed (first-party), 363 215 files on a 256 GB SSD: FSlint 2.4.7 86s first run and 43s second, Czkawka 3.0.0 8s and 7s, DupeGuru 4.1.1 22s and 21s.",
+  "workload": "Find duplicate files in a large tree (1.46 million files and 316 GB in the independent run; 363,215 files and 221.8 GB with a 1 KB minimum size in the author's run)",
+  "metric": "time",
+  "hardware": "Independent run: Dell Precision 5520, Xeon E3-1505M v6 at 3.00 GHz, 32 GB RAM, 512 GB NVMe SSD. Author's run: i7-4770, 256 GB SSD",
+  "os": "Ubuntu Linux 20.10 (kernel 5.8.0-53) for the independent run; not stated for the author's",
+  "toolchain": "Czkawka 3.1.0 (independent) and 3.0.0 (author); fdupes 2.1.1, jdupes 1.18.2, rmlint 2.9.0, FSlint 2.4.7, DupeGuru 4.1.1",
+  "benchmark_date": "2021-06",
+  "benchmark_url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md#benchmarks",
+  "repo_url": "https://github.com/qarmin/czkawka",
+  "docs_url": "https://github.com/qarmin/czkawka/blob/master/instructions/Instruction.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (CLI and GUIs); Android (Cedinia)",
+  "install": "cargo install czkawka_cli (or release binaries, Flatpak, or your package manager), then czkawka_cli dup -d <dir>",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Multi-tool cleaner (duplicates, empty files, similar images and more) with CLI and GUIs; one independent 2021 run found duplicates about 2.7x faster than fdupes, though 3.7x slower than fclones.",
+  "how_it_is_fast": "Files are grouped by size, then by a partial hash of a small chunk (a prehash) so most non-duplicates are dropped without being read in full, and only the survivors get a full Blake3 (or XXH3 or CRC32) hash. Hashing runs on all cores, and hashes are cached on disk so later scans of the same tree skip unchanged files.",
+  "use_it_when": [
+    "You want a GUI or a single tool that also finds empty folders, similar images, broken files and similar music",
+    "Repeated scans of the same tree, where the hash cache makes later runs much faster",
+    "Replacing fdupes or the unmaintained FSlint on multi-core machines"
+  ],
+  "skip_it_when": [
+    "Pure duplicate finding at scale from the command line, where fclones was 3.7x faster in the same run",
+    "Memory-constrained machines: it peaked at 1.4 GB on the large file set, against 266 MB for fclones and 342 MB for fdupes",
+    "You need a byte-for-byte check before deleting; it relies on hashes"
+  ],
+  "caveats": [
+    "Both measurements are from 2021 with Czkawka 3.x; the current release is 12.x, and no newer numbers were found",
+    "The author removed the README's benchmark section in February 2024 without replacing it",
+    "The independent run used a private file set, and the SSD command lines are not shown",
+    "FSlint and dupeGuru are Python tools; the author's run says nothing about C tools like fdupes or jdupes"
+  ],
+  "tradeoffs": [
+    "High peak memory on large trees in the independent run (1.4 GB)",
+    "Hash-only comparison: no byte-by-byte confirmation of duplicates",
+    "The default GUI (Krokiet) is GPL-3.0, unlike the MIT core and CLI"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md",
+      "quote": "Before each run, the system page cache was evicted with `echo 3 > /proc/sys/vm/drop_caches`."
+    },
+    {
+      "url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md",
+      "quote": "- Model: Dell Precision 5520\n- CPU: Intel(R) Xeon(R) CPU E3-1505M v6 @ 3.00GHz\n- RAM: 32 GB\n- Storage: local NVMe SSD 512 GB \n- System: Ubuntu Linux 20.10, kernel 5.8.0-53-generic\n- Task: 1,460,720 paths, 316 GB of data"
+    },
+    {
+      "url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md",
+      "quote": "fclones                                                |  0.12.1   | Rust      |  0:34.59          | 266 MB"
+    },
+    {
+      "url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md",
+      "quote": "[czkawka](https://qarmin.github.io/czkawka/)           |  3.1.0    | Rust      |  2:09.00          | 1.4 GB\n[rmlint](https://github.com/sahib/rmlint)              |  2.9.0    | C, Python |  2:28.43          | 942 MB\n[jdupes](https://github.com/jbruchon/jdupes)           |  1.18.2   | C         |  5:01.91          | 332 MB"
+    },
+    {
+      "url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md",
+      "quote": "[fdupes](https://github.com/adrianlopezroche/fdupes)   |  2.1.1    | C         |  5:46.19          | 342 MB"
+    },
+    {
+      "url": "https://github.com/qarmin/czkawka/blob/51198c20438f7d964d58c012968fe7bc734dee39/README.md",
+      "quote": "Since Czkawka is written in Rust and it aims to be a faster alternative to FSlint or DupeGuru which are written in Python, we need to compare the speed of these tools.\n\nI tested it on a 256 GB SSD and an i7-4770 CPU."
+    },
+    {
+      "url": "https://github.com/qarmin/czkawka/blob/51198c20438f7d964d58c012968fe7bc734dee39/README.md",
+      "quote": "The disk contained 363 215 files, took 221,8 GB and had 62093 duplicate files in 31790 groups which occupied 4,1 GB.\n\nI set the minimal file size to check to 1KB on all programs."
+    },
+    {
+      "url": "https://github.com/qarmin/czkawka/blob/51198c20438f7d964d58c012968fe7bc734dee39/README.md",
+      "quote": "| FSlint 2.4.7 (First Run)    |      86s       |\n| FSlint 2.4.7 (Second Run)   |      43s       |\n| Czkawka 3.0.0 (First Run)   |       8s       |\n| Czkawka 3.0.0 (Second Run)  |       7s       |\n| DupeGuru 4.1.1 (First Run)  |      22s       |\n| DupeGuru 4.1.1 (Second Run) |      21s       |"
+    },
+    {
+      "url": "https://github.com/qarmin/czkawka/blob/9945e3521593e5c17247062942906aa0cc04b60e/instructions/FAQ.md",
+      "quote": "Czkawka uses hashes only (size + prehash + full hash pipeline) - no byte-by-byte comparison."
+    }
+  ],
+  "checked": "2026-12-08"
+}
