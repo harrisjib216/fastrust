@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/Dicklesworthstone/frankenpandas",
+  "name": "FrankenPandas (Rust reimplementation of the pandas API, against pandas)",
+  "domain": "storage",
+  "category": "query-engines",
+  "baseline": "pandas 2.2.3 called from Python",
+  "verdict": "downgrade",
+  "verdict_reason": "The 3.970x geomean is real but narrow: it covers the 146 of 364 benchmark lanes that passed the statistical gate (the rest are counted, not averaged), times the Rust library from a Rust binary against pandas called from Python, and some wins pit multi-threaded FrankenPandas against single-threaded pandas. The Python binding a pandas user would actually swap in is not what is timed and is not yet a drop-in replacement, and certified losses include transpose at 0.004x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness and committed result rows are public and gated by A/A nulls and bootstrap CIs, but the hardware is not named (rows come from local and remote VPS workers) and the comparison crosses languages.",
+  "claimed_speedup": "Certified census vs pandas 2.2.3: overall geomean 3.970x over 146 certified lanes (of 364); strings 7.295x, groupby 4.718x (9 of 90 lanes certified); worst certified loss df_transpose_full_materialize 0.004x",
+  "workload": "Workloads across DataFrame ops, datetime, groupby, indexing, IO, joins, rolling windows and strings at 10k-10M rows",
+  "metric": "pandas time divided by FrankenPandas time (median, bootstrap CI), geometric mean over certified lanes",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "release-perf profile (LTO, opt-level 3); pandas 2.2.3",
+  "benchmark_date": "2026-09-24",
+  "benchmark_url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+  "repo_url": "https://github.com/Dicklesworthstone/frankenpandas",
+  "docs_url": "https://docs.rs/frankenpandas",
+  "license": "MIT with an OpenAI/Anthropic rider (custom terms)",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings in progress)",
+  "platforms": "Rust crate; Python wheels built with maturin",
+  "install": "cargo add frankenpandas",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Rust clone of the pandas API: about 4x faster than pandas on the benchmark lanes that passed its gate, timed from Rust, not through its Python binding.",
+  "how_it_is_fast": "Columns are stored as typed arrays with bitpacked null masks, index alignment is planned once before execution, group-bys use dense integer paths where keys allow, and kernels run as compiled Rust (some with Rayon threads) rather than through pandas' Python dispatch and object-dtype fallbacks.",
+  "use_it_when": [
+    "You want pandas semantics (index alignment, MultiIndex, pandas dtype rules) in a Rust program",
+    "Rust services porting pandas-based logic"
+  ],
+  "skip_it_when": [
+    "You plan to swap it into Python code: the binding is partial and its speed isn't measured",
+    "Transpose- or .values-heavy code, which it measured hundreds of times slower",
+    "You can adopt Polars or DuckDB instead"
+  ],
+  "caveats": [
+    "Only 146 of 364 lanes are certified; undecidable and high-variance lanes are excluded from the geomean",
+    "Rust binary against pandas in Python, so Python call overhead is in the baseline",
+    "Some wins use several threads against single-threaded pandas",
+    "Custom licence rider restricts some AI-company use"
+  ],
+  "tradeoffs": [
+    "API breadth is huge and behaviour parity is still being established case by case"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+      "quote": "- Bench corpus: 916 files, 1351 rows, 364 lanes; newest row 2026-09-09.\n- Certified lanes: **146** (oldest certified row still standing: 2026-08-06).\n- Overall certified geomean: **3.970x**."
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+      "quote": "| groupby | 90 | 9 | 4.718x | 1.502x | 16.757x | 0 | FASTER 57, DROPPED_HIGH_CV 29, NULL_UNDECIDABLE 3, PARITY 1 |"
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+      "quote": "| strings | 24 | 13 | 7.295x | 1.357x | 46.687x | 0 | FASTER 20, NULL_UNDECIDABLE 4 |"
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+      "quote": "| 0.004x | dataframe_ops | `df_transpose_full_materialize` | 100k | float64 | 1 | 1 | `48f20936bf52` | 2026-08-28 |  |"
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+      "quote": "A win with FP on 8 threads against pandas on 1 is a real engine comparison, but not a single-threaded one"
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/artifacts/perf/SCORECARD.md",
+      "quote": "Rows that failed the gate (NULL_UNDECIDABLE, DROPPED_HIGH_CV, CONTRACT_INVALID) are **counted, not averaged**."
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/benches/vs_pandas_harness.py",
+      "quote": "Runs identical workloads on both FrankenPandas (Rust, release-perf) and\npandas 2.2.3"
+    },
+    {
+      "url": "https://github.com/Dicklesworthstone/frankenpandas/blob/9757ebb966988d930600d66a5da4d1bcdd776133/README.md",
+      "quote": "it is not yet a drop-in replacement (the member coverage is counted by name, and behavioral parity is measured case by case in a differential pytest suite against pandas 2.2.3)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

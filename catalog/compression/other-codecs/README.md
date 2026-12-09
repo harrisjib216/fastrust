@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@r1ck404/fast-brotli-wasm (rewritten Rust brotli hot paths, against brotli-wasm)**](r1ck404-fast-packages-fast-brotli-wasm.md) | The Rust brotli crates with rewritten encoder hot paths and a new decoder, as a byte-identical brotli-wasm drop-in: compression 2.4-3.4x and decompression 2.0-2.3x faster. | A | ✅ Holds up |
 | [**bzip2-turbo (BZip2 codec translated from 7-Zip)**](scryer-media-bzip2-turbo.md) | BZip2 codec translated from 7-Zip with the bzip2 crate's API; 1.5-1.8x faster encoding and 1.25-1.3x faster decoding on one thread, and it scales across threads. | A | ✅ Holds up |
 | [**draco-rust (draco-core, pure-Rust Draco codec)**](filyus-draco-rust.md) | Pure-Rust Draco mesh and point-cloud codec, bitstream-compatible with Google's; 1.67-3.14x faster encode and 1.30-2.02x faster decode than C++ Draco 1.5.9. | A | ✅ Holds up |
 | [**lzma-turbo (LZMA, LZMA2 and .xz codec)**](scryer-media-lzma-turbo.md) | Port of 7-Zip's LZMA/LZMA2/.xz codec; compresses about 1.9x faster than xz at identical output and decodes at 7-Zip speed, 1.5-3x faster than other Rust LZMA crates. | A | ✅ Holds up |

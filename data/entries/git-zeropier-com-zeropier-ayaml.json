@@ -1,0 +1,82 @@
+{
+  "id": "https://git.zeropier.com/zeropier/ayaml",
+  "name": "ayaml (pure-Rust YAML 1.2.2 parser and Serde layer, against yaml-serde)",
+  "domain": "data-formats",
+  "category": "yaml-and-toml",
+  "baseline": "yaml-serde 0.10.7 (the YAML organization's maintained fork of serde_yaml, libyaml-backed) parsing to its Value type; also yaml-rust2, saphyr and C libyaml",
+  "verdict": "confirm",
+  "verdict_reason": "Across a pinned suite of up to 26 generated YAML fixtures, ayaml's Value DOM parsed 4.22x faster than yaml-serde's (geometric mean) with 5.06x lower peak heap, 2.93-3.26x faster than yaml-rust2 and saphyr, and its event parser ran 2.91x faster than C libyaml. The harness pins a core, records the compiler, flags and versions and checks outputs semantically. These are generic-DOM numbers; typed struct deserialization against yaml-serde is not in the summary table.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Criterion harness, the seeded and SHA-256-pinned fixtures, the CPU, rustc and C compiler versions, build flags and three-round aggregation pinned to one core are all published with the release snapshot.",
+  "claimed_speedup": "Geomean over the pinned fixture suite, Intel Skylake-class quad-core @ 2.60 GHz: Value DOM 4.22x faster than yaml-serde (5.06x lower peak heap, 5.3x fewer allocations), 2.93x to 3.26x faster than yaml-rust2 / saphyr, 7.14x faster than serde-saphyr; Tape DOM 7.51x faster than yaml-serde; events 2.91x faster than C libyaml, 4.68x faster than libfyaml; emission 11.14x faster than yaml-serde",
+  "workload": "Parsing seeded, SHA-256-verified fixtures (cluster manifests, OpenAPI specs, CI workflows, lockfiles, anchors and merge keys, Unicode, comment-dense configs, scaling ladders up to 1 MiB) into each library's generic value type, plus event streaming and emission",
+  "metric": "geometric mean of Criterion median times (median of three rounds), peak heap and allocation counts",
+  "hardware": "x86_64 Intel Skylake-class quad-core (8 threads) @ 2.60 GHz, pinned to one core with the performance governor",
+  "os": "",
+  "toolchain": "rustc 1.97.0, release/bench profile (opt-level 3, no LTO, 16 codegen units); GCC 16.1.1 -O3 for libyaml and libfyaml; ayaml v1.2.0",
+  "benchmark_date": "2026-12-08",
+  "benchmark_url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/docs/benchmarks.md",
+  "repo_url": "https://git.zeropier.com/zeropier/ayaml",
+  "docs_url": "https://docs.rs/ayaml",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (forbid(unsafe_code), MSRV 1.88)",
+  "install": "cargo add ayaml",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Safe, pure-Rust YAML 1.2.2 library with Serde support that parses to a Value tree 4.2x faster than yaml-serde and streams events 2.9x faster than C libyaml.",
+  "how_it_is_fast": "A single scanner feeds every API, typed Serde decoding streams straight from parser events instead of building a tree first, the Tape DOM stores nodes in one flat zero-copy array, and the scanner avoids per-node allocation, which is where libyaml-backed yaml-serde spends its time and memory.",
+  "use_it_when": [
+    "Replacing serde_yaml or one of its forks in a project that parses a lot of YAML",
+    "You want a safe-Rust YAML parser with spans, comments and DoS limits"
+  ],
+  "skip_it_when": [
+    "YAML parsing is a negligible part of your run time",
+    "You rely on serde_yaml-specific behaviour not covered by its migration guide"
+  ],
+  "caveats": [
+    "Fixtures are generated, though modelled on real config shapes",
+    "Summary ratios are for generic Value trees and events; typed struct decoding against yaml-serde isn't in the summary table",
+    "Single machine; build uses 16 codegen units and no LTO for every Rust library"
+  ],
+  "tradeoffs": [
+    "A newer, single-vendor project compared with the serde_yaml lineage"
+  ],
+  "evidence": [
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/README.md",
+      "quote": "| Generic `Value` DOM vs Rust & C++ DOMs | **2.93x to 3.26x** faster than `yaml-rust2` / `saphyr`, **4.22x** faster than `yaml-serde` (**5.06x** lower peak heap, **5.3x** fewer allocs), **7.14x** faster than `serde-saphyr` (`serde_json::Value`), **2.57x** faster than C++ `fkYAML`, **1.37x** faster than `astral-yaml` `Value` at **4.19x** lower peak heap |"
+    },
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/README.md",
+      "quote": "| Flat-array zero-copy `Tape` DOM | **1.78x** faster than `ayaml::Value` (**1.93x** lower peak heap, **179x** fewer allocs); **7.51x** faster and **10.00x** lower peak heap than `yaml-serde`;"
+    },
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/README.md",
+      "quote": "| Streaming pull events (`parse_events`) | **2.91x** faster than C `libyaml` (**9.57x** lower peak heap), **4.68x** faster than C `libfyaml`;"
+    },
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/README.md",
+      "quote": "(**11.14x** geomean faster than `yaml-serde`, **4.46x** faster than C++ `fkYAML`)"
+    },
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/docs/benchmarks.md",
+      "quote": "independent rounds pinned to CPU core `2` with the `performance` governor on\n  dedicated `x86_64` hardware (`x86_64 Intel Skylake-class quad-core (8 threads) @ 2.60 GHz`)."
+    },
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/docs/benchmarks.md",
+      "quote": "- **Rust build flags & compilers:** `release / bench (opt-level=3, lto=false, codegen-units=16, default target-cpu)`, compiled with\n  `rustc 1.97.0 (2d8144b78 2026-07-07)` and `cc (GCC) 16.1.1 20260625`."
+    },
+    {
+      "url": "https://git.zeropier.com/zeropier/ayaml/raw/commit/b59edab77dd67659b885cdaf5a5e4a688571c74e/docs/benchmarks.md",
+      "quote": "`yaml-rust2 0.13.0`, `yaml-serde 0.10.7`."
+    },
+    {
+      "url": "https://crates.io/api/v1/crates/yaml-serde",
+      "quote": "serde_yaml maintained by The YAML Organization"
+    }
+  ],
+  "checked": "2026-12-09"
+}

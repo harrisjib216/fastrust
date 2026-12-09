@@ -1,0 +1,107 @@
+{
+  "id": "https://github.com/liquidos-ai/AutoAgents",
+  "name": "AutoAgents (Rust AI agent framework, against LangChain, LangGraph and other Python frameworks)",
+  "domain": "numerics-and-media",
+  "category": "agent-frameworks",
+  "baseline": "LangChain, LangGraph, LlamaIndex and PydanticAI (Python) running the same ReAct tool-calling agent against gpt-5.1",
+  "verdict": "downgrade",
+  "verdict_reason": "In a single run of 50 requests at concurrency 10 against OpenAI's API, AutoAgents averaged 5,714 ms end to end against 6,046 ms for LangChain (about 5%) and 10,155 ms for LangGraph. The raw results show the per-request LLM time was about the same or lower for LangChain (1,821 vs 1,866 ms); the measured difference is the parquet tool step (26 vs 148 ms) compounded by queueing, which is network noise plus a Rust-versus-pandas tool implementation rather than framework overhead. The memory gap (1,046 MB vs 5,706 MB peak) and cold start (4 ms vs 62 ms) are the more robust results, though the machine is not described.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness and raw JSON are public in autoagents-bench, but there is one run of 50 requests over a remote API, and no hardware, OS or library versions are given.",
+  "claimed_speedup": "gpt-5.1, 50 requests, 10 concurrent: average latency AutoAgents 5714 ms vs LangChain 6046 ms, LangGraph 10154.9 ms; average LLM time 1865.5 vs 1821.06 ms (LangChain); tool time 26.4 vs 148.1 ms; peak memory 1046 MB vs 5705.58984375 MB (LangChain); throughput 4.969 vs 4.255 rps. Claim: 25% faster than the average Python framework, 43.7% faster than LangGraph",
+  "workload": "A ReAct-style agent that calls one tool to compute average trip duration from a Parquet file and formats the answer, 50 requests at concurrency 10",
+  "metric": "end-to-end latency per request, throughput, peak RSS",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-02",
+  "benchmark_url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+  "repo_url": "https://github.com/liquidos-ai/AutoAgents",
+  "docs_url": "https://liquidos-ai.github.io/AutoAgents",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with Python bindings)",
+  "platforms": "Any Rust target with tokio; Python bindings",
+  "install": "cargo add autoagents",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust agent framework: about 5x less memory than Python frameworks, but its latency lead over LangChain (5%) is within LLM API noise.",
+  "how_it_is_fast": "A compiled tokio runtime with no interpreter start-up, so cold start and resident memory are small, and tools written in Rust (here a Parquet aggregation) run faster than their pandas equivalents; LLM calls cost the same as in any framework.",
+  "use_it_when": [
+    "Many agent instances per host, where Python frameworks' memory footprint is the limit",
+    "Serverless agents where cold start matters"
+  ],
+  "skip_it_when": [
+    "Latency is dominated by LLM calls, as in most agents: framework choice changes little",
+    "You rely on the Python ecosystem of integrations around LangChain"
+  ],
+  "caveats": [
+    "One 50-request run against a remote API; LLM time varies more between frameworks than the claimed gains",
+    "Machine and library versions not stated"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://dev.to/saivishwak/benchmarking-ai-agent-frameworks-in-2026-autoagents-rust-vs-langchain-langgraph-llamaindex-338f",
+      "quote": "Model: gpt-5.1 (same across all frameworks)"
+    },
+    {
+      "url": "https://dev.to/saivishwak/benchmarking-ai-agent-frameworks-in-2026-autoagents-rust-vs-langchain-langgraph-llamaindex-338f",
+      "quote": "Requests: 50 total, 10 concurrent"
+    },
+    {
+      "url": "https://dev.to/saivishwak/benchmarking-ai-agent-frameworks-in-2026-autoagents-rust-vs-langchain-langgraph-llamaindex-338f",
+      "quote": "Machine: Same hardware for all runs, no process affinity pinning"
+    },
+    {
+      "url": "https://dev.to/saivishwak/benchmarking-ai-agent-frameworks-in-2026-autoagents-rust-vs-langchain-langgraph-llamaindex-338f",
+      "quote": "The LLM network round-trip dominates, which is why all frameworks cluster between 5,700 and 7,000 ms."
+    },
+    {
+      "url": "https://dev.to/saivishwak/benchmarking-ai-agent-frameworks-in-2026-autoagents-rust-vs-langchain-langgraph-llamaindex-338f",
+      "quote": "AutoAgents beats the average Python framework by 25% on latency, and beats LangGraph by 43.7%."
+    },
+    {
+      "url": "https://dev.to/saivishwak/benchmarking-ai-agent-frameworks-in-2026-autoagents-rust-vs-langchain-langgraph-llamaindex-338f",
+      "quote": "AutoAgents peaks at 1,046 MB. The average Python framework peaks at 5,146 MB."
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"average_latency_ms\": 5714.003813640001,\n    \"average_llm_total_ms\": 1865.5009218799996,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"average_tool_ms\": 26.422214139999994,\n    \"cold_start_ms\": 4.017427,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"memory_peak_mb\": 1046.11328125,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"average_latency_ms\": 6046.395227079938,\n    \"average_llm_total_ms\": 1821.0600201798843,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"average_tool_ms\": 148.107763299995,\n    \"cold_start_ms\": 61.97922599949379,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"memory_peak_mb\": 5705.58984375,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"average_latency_ms\": 10154.920656539944,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"throughput_rps\": 4.9693351358051405,"
+    },
+    {
+      "url": "https://github.com/liquidos-ai/autoagents-bench/blob/3ec9ca93c78c297a49f1a5cfd96a200b5f9b3edc/benchmark_results_tool.json",
+      "quote": "\"throughput_rps\": 4.255333667772766,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

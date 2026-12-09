@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/scottydelta/snapconfig",
+  "name": "snapconfig (cached config loader for Python, against json, PyYAML, tomllib and python-dotenv)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "json.load, yaml.safe_load (PyYAML), tomllib.load and python-dotenv's dotenv_values",
+  "verdict": "downgrade",
+  "verdict_reason": "The 3-5,000x and 50-7,000x cached-load figures time snapconfig.load returning a memory-mapped rkyv view without reading any values, against parsers that build a complete Python dict, so the work compared differs; per-key access cost on the cached view is not measured. On a first (cold) load snapconfig is slower than Python's json module, as the README says, and faster than PyYAML, tomllib and python-dotenv (3-170x). The per-file timings exist only as a PNG image.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; benchmark.py is in the repository and the machine is an M3 Pro, but the README gives only ranges in text with the actual table as an image.",
+  "claimed_speedup": "M3 Pro: cold first load slower than json, 3-170x faster than YAML/TOML/ENV parsers; cached load (mmap only, ~30µs) 3-5,000x faster than json and 50-7,000x faster than YAML/TOML/ENV",
+  "workload": "Loading generated flat and nested JSON, YAML, TOML and .env configuration files of various sizes, first with a cleared cache and then from snapconfig's cache",
+  "metric": "mean wall time per load",
+  "hardware": "Apple M3 Pro",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/README.md",
+  "repo_url": "https://github.com/scottydelta/snapconfig",
+  "docs_url": "https://pypi.org/project/snapconfig/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, rkyv, simd-json) with a Python API",
+  "platforms": "CPython 3.8+ wheels from PyPI",
+  "install": "pip install snapconfig",
+  "maintenance_status": "stale (version 0.8.0, last commit on 2026-01-05)",
+  "stars": null,
+  "last_commit": "2026-01-05",
+  "one_liner": "Caches parsed config files as memory-mapped rkyv archives; its thousands-fold cached speedups time opening the map, not reading values.",
+  "how_it_is_fast": "The first load parses the file in Rust and writes a binary rkyv archive next to it; later loads check freshness and mmap that archive, exposing a dict-like proxy that decodes values lazily on access.",
+  "use_it_when": [
+    "Large configuration files (package-lock.json-sized) read by many short-lived processes or workers"
+  ],
+  "skip_it_when": [
+    "Small configs loaded once, where json.load is already faster on a cold start",
+    "You need real Python dicts to mutate or serialise"
+  ],
+  "caveats": [
+    "Cached timings exclude value access",
+    "Numbers are published as an image; text gives only ranges"
+  ],
+  "tradeoffs": [
+    "Writes a .snapconfig cache file beside each source file"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/README.md",
+      "quote": "Numbers from running `pipenv run python benchmark.py` on an M3 Pro (see `benchmark.py` for exact scenarios)."
+    },
+    {
+      "url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/README.md",
+      "quote": "| Cold (first load) | Parse + compile + write cache | Slower | **3-170x faster** |\n| Cached (subsequent) | mmap() only | **3-5,000x faster** | **50-7,000x faster** |"
+    },
+    {
+      "url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/README.md",
+      "quote": "Cold loads are slower than Python's `json` module (it's highly optimized C code), but faster than `pyyaml`, `tomllib`, and `python-dotenv`."
+    },
+    {
+      "url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/README.md",
+      "quote": "Subsequent:                              mmap() → zero-copy access (~30µs)"
+    },
+    {
+      "url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/benchmark.py",
+      "quote": "snapconfig.load(str(path))\n    cached_min, cached_avg = benchmark(snapconfig.load, str(path), iterations=20)"
+    },
+    {
+      "url": "https://github.com/scottydelta/snapconfig/blob/95ce0f1d382ac48f0209b7fbd289e55752831c0f/benchmark.py",
+      "quote": "pkg_min, pkg_avg = benchmark(lambda p: json.load(open(p)), str(path))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

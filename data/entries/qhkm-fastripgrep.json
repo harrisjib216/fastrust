@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/qhkm/fastripgrep",
+  "name": "fastripgrep (frg, sparse n-gram indexed regex search, against ripgrep)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "ripgrep scanning the same 9,000-file codebase without an index",
+  "verdict": "downgrade",
+  "verdict_reason": "frg's 1.06x-5.3x wins over ripgrep are searches through a prebuilt sparse n-gram index, timed warm, against ripgrep scanning from scratch; the ~23 s index build is excluded. At the best case (10 ms vs 53 ms) the build takes about 535 searches to repay, and about 960 for the broad `function` search (derived from page data), not 'a few searches' as the README says, and the index must be rebuilt with frg update after changes. The two non-indexed patterns are within 1.06-1.7x of ripgrep. No machine, ripgrep version or run count is given.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with no hardware, tool versions, run counts or harness for the ripgrep comparison (benches/bench.rs measures frg only).",
+  "claimed_speedup": "openclaw (9,000 files), warm cache: renderUsage 53ms vs 10ms (5.3x); useState|useEffect 54ms vs 13ms (4.2x); .* 197ms vs 74ms (2.7x); function 75ms vs 51ms (1.5x); ^\\s*export\\s 72ms vs 68ms (1.06x). Index build ~23s one-time for 9K files",
+  "workload": "Eight regex searches over the openclaw repository (about 9,000 files), case-sensitive, output to /dev/null, after the index is built",
+  "metric": "wall time per search (method not stated)",
+  "hardware": "Unstated",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+  "repo_url": "https://github.com/qhkm/fastripgrep",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS and Linux (Homebrew, install script, cargo)",
+  "install": "cargo install fastripgrep (binary frg); run frg index once per tree",
+  "maintenance_status": "stale (single release 0.3.0 and last commit in March 2026)",
+  "stars": null,
+  "last_commit": "2026-03-25",
+  "one_liner": "Cursor-style sparse n-gram index for regex search: 1.5-5x faster than ripgrep per query once a ~23 s index exists, which takes hundreds of queries to pay back.",
+  "how_it_is_fast": "An on-disk sparse n-gram index narrows selective patterns to a handful of candidate files before regex verification; patterns the index cannot use fall back to a rayon-parallel memchr scan with streaming output.",
+  "use_it_when": [
+    "Agents or editors issuing hundreds of searches against a large, slowly changing tree"
+  ],
+  "skip_it_when": [
+    "Ad-hoc searches or frequently changing trees, where ripgrep needs no index and the build cost dominates",
+    "Broad or anchored patterns, where the gain is 1.06-1.5x"
+  ],
+  "caveats": [
+    "Index build time is excluded from per-search figures",
+    "No machine, ripgrep version or repetition count",
+    "Index must be rebuilt (frg update) after changes"
+  ],
+  "tradeoffs": [
+    "Disk space and maintenance for the index"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+      "quote": "**Faster than ripgrep. Every pattern. Every time.**"
+    },
+    {
+      "url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+      "quote": "Tested on openclaw (9,000 files), case-sensitive, warm cache, output to `/dev/null`:"
+    },
+    {
+      "url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+      "quote": "| `renderUsage` | selective | 1,553ms | 53ms | **10ms** | **5.3x** |\n| `useState\\|useEffect` | alternation | 962ms | 54ms | **13ms** | **4.2x** |\n| `.*` | wildcard | — | 197ms | **74ms** | **2.7x** |"
+    },
+    {
+      "url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+      "quote": "| `function` (24K hits) | broad | 398ms | 75ms | **51ms** | **1.5x** |\n| `^\\s*export\\s` | anchored | — | 72ms | **68ms** | **1.06x** |"
+    },
+    {
+      "url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+      "quote": "- **Index build**: ~23s one-time cost for 9K files, pays for itself after a few searches"
+    },
+    {
+      "url": "https://github.com/qhkm/fastripgrep/blob/5f954d8813a3cea151013e12f448853285b34715/README.md",
+      "quote": "# Rebuild index\nfrg update [path]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

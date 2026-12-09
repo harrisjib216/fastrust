@@ -6,6 +6,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**HyperCast (allocation-free Rust scalar parsers for Swift, Java and other languages, against Foundation and java.time)**](skunkwerkx-hypercast.md) | Allocation-free Rust parsers for timestamps, UUIDs and numbers behind Swift and Java bindings: 17x faster than Foundation's ISO8601FormatStyle and 11x than Instant.parse on Linux. | A | ✅ Holds up |
+| [**Polars.NET (Rust Polars bindings for C# and F#, against Microsoft.Data.Analysis, LINQ and Deedle)**](errorlsc-polars-net.md) | Polars for .NET: 20-100x faster than Microsoft.Data.Analysis and LINQ on large dataframe jobs, though DuckDB.NET wins several of the same tests. | A | ✅ Holds up |
 | [**RuAnnoy (Annoy index reader for the JVM over JNI)**](hanabi1224-ruannoy.md) | A Rust port of Annoy's index reader with a JNI binding; about 6x faster per query than spotify's pure-Java annoy-java in the author's sample. | C | ✅ Holds up |
+| [**HyperUuid (one Rust UUID core for Swift, Java and other languages, against Foundation.UUID() and UUID.randomUUID())**](skunkwerkx-hyperuuid.md) | One Rust UUID v4/v5/v7 core behind Swift, Java and seven other bindings; 11-16x faster than Foundation.UUID() and 2.8-5.1x than UUID.randomUUID(), measured on Linux only. | A | 🟡 Holds up in part |
 | [**dotnet-fast (Rust formatter, linter and affected-project tool for .NET)**](rdalziel-dotnet-fast.md) | A closed-source Rust replacement for dotnet format's whitespace and style fixers and dotnet-affected; 6-10x faster on whole solutions, far more on small or already-clean projects. | C | 🟡 Holds up in part |
 | [**go-aho-corasick (BurntSushi's aho-corasick for Go via wazero)**](wasilibs-go-aho-corasick.md) | BurntSushi's aho-corasick wrapped for Go through WebAssembly; faster than the pure-Go port with 4+ patterns, slower with 1-3, and a wash in a real WAF. | C | 🟡 Holds up in part |

@@ -6,8 +6,10 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Ferrum (Rust LLM, image and video inference server, against llama.cpp and vLLM)**](sizzlecar-ferrum-infer-rs.md) | Single-binary Rust LLM server: 1.5-1.85x llama.cpp's throughput on a quantized 4B model under concurrent load on an RTX 5090; roughly vLLM parity, mixed by model. | A | ✅ Holds up |
 | [**llguidance (constrained decoding / structured outputs)**](guidance-ai-llguidance.md) | Grammar engine for LLM structured outputs; on MaskBench it averaged 64 vs 728 microseconds per token mask against XGrammar 0.1.17 (11x) and compiled grammars in about a millisecond. | A | ✅ Holds up |
 | [**model2vec-rs**](minishlab-model2vec-rs.md) | Rust implementation of Model2Vec static-embedding inference that encodes text 25x (one thread) to 37x (all cores) faster than the Python model2vec package. | A | ✅ Holds up |
+| [**tiktoken-fast (BPE tokenizer core as WebAssembly for JavaScript, against tiktoken, gpt-tokenizer and js-tiktoken)**](s3bastiankoch-tiktoken-fast.md) | BPE tokenizer with tiktoken's exact token ids; its WebAssembly npm build encoded unseen text 7.7-9.7x faster than the tiktoken npm package and 10-11x faster than gpt-tokenizer. | A | ✅ Holds up |
 | [**bpe-qwen (Qwen BPE tokenizer)**](sweepai-bpe-qwen.md) | Qwen-only BPE tokenizer on GitHub's rust-gems bpe crate, measured 6x faster than Hugging Face tokenizers sequentially and 12x with 8 workers. | C | ✅ Holds up |
 | [**cross-encode-rs (cross-encoder reranking)**](astrabert-cross-encode-rs.md) | Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one. | C | ✅ Holds up |
 | [**llm-multimodal (SMG gateway's image preprocessing for vision-language models)**](smg-project-smg-llm-multimodal.md) | Rust image preprocessing for vision-language models in the SMG gateway, 1.9x to 3.9x faster per image than the transformers image processors on one core, except for Llama 4. | C | ✅ Holds up |
@@ -39,4 +41,5 @@
 | [**bpe and bpe-openai (GitHub's byte-pair encoder)**](github-rust-gems-bpe.md) | GitHub's BPE tokenizer for exact token counting; about 3x faster than tiktoken and 10x faster than HF tokenizers per its README, with the tiktoken gap mostly from the regex. | D | 🟡 Holds up in part |
 | [**Candle (CPU embedding inference)**](huggingface-candle.md) | Hugging Face's pure-Rust ML framework; an independent CPU benchmark found it 6x-7x slower than ONNX Runtime (ort) on a small embedding model. | A | ❌ Doesn't hold up |
 | [**aprender-serve (formerly realizar, the realizr GGUF inference server)**](paiml-aprender.md) | Pure-Rust GGUF LLM inference server with fused DP4A kernels and CUDA graphs; 1.63x Candle's decode speed but 0.83x llama.cpp's on an RTX 4090, with worse GPU perplexity. | C | ❌ Doesn't hold up |
+| [**RAGE-QUANT (quantized GEMV kernels for GGUF CPU inference)**](onceupontry-rage-quant.md) | Q8_0, Q6_K and Q4_K dot-product kernels on GGUF blocks; its 3x and 257x are against the author's own naive engine, never llama.cpp. | C | ❌ Doesn't hold up |
 | [**Text Generation Inference (TGI v3)**](huggingface-text-generation-inference.md) | Hugging Face's LLM server with a Rust router; its 13x-faster-than-vLLM claim rests on one prefix-cached 70B case, and it is now in maintenance mode. | C | ❌ Doesn't hold up |

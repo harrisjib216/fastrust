@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/coseto6125/etoon",
+  "name": "etoon (Rust/PyO3 TOON encoder for Python, against toons and the official TS SDK)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "toons (alesanfra/toons), which etoon's harness calls the reference Python encoder; py-rtoon and the official @toon-format/toon 4.4 TypeScript SDK alongside",
+  "verdict": "confirm",
+  "verdict_reason": "On six payload shapes in the repository's harness (best-of-7 x 2000 calls, output compared byte for byte), etoon encoded 2.4-7.4x faster than toons and 2.9-8.7x faster than the official TypeScript SDK, and it was the only encoder besides the TS SDK whose output matched the spec on all six. The harness is public and fair in method (in-process calls, warm-up, best-of rounds); the TS SDK is timed in a Node sidecar, so that column compares runtimes as well as code, and no machine is named.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison script and Node sidecar are in the repository and check output parity, but no CPU, OS or Python/Node versions are given.",
+  "claimed_speedup": "Per-call encode: 1000 uniform objects 181 µs vs toons 802 µs (4.4×) vs TS SDK 535 µs (3.0×); deep nested 124 µs vs 302 µs (2.4×) vs 674 µs (5.4×); 1000 string records 97 µs vs 714 µs (7.4×); 500 mixed objects 141 µs vs 708 µs (5.0×) vs 1235 µs (8.7×); README: 2.4–8.7× faster than every other encoder",
+  "workload": "Encoding six generated Python payloads (uniform tabular objects, deep nesting, string records, mixed objects, nested field groups, keyed tabular rows) to TOON spec v4.4 text",
+  "metric": "best-of-7 average per-call time over 2000 calls",
+  "hardware": "Unstated",
+  "os": "",
+  "toolchain": "@toon-format/toon 4.4 (TS) on Node; Python versions unstated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/README.md",
+  "repo_url": "https://github.com/coseto6125/etoon",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3 extension, Rust crate and CLI)",
+  "platforms": "Python wheels and prebuilt CLI binaries for Linux, macOS and Windows (x86-64, aarch64)",
+  "install": "pip install etoon, or cargo install etoon for the CLI",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-05",
+  "one_liner": "Spec-exact TOON encoder for Python written in Rust: 2.4-7.4x faster than the toons package and 2.9-8.7x faster than the official TypeScript SDK on six payload shapes.",
+  "how_it_is_fast": "It walks Python objects directly from Rust through PyO3 (sonic-rs for JSON input), writes into one output buffer, and detects tabular arrays in a single pass, instead of building intermediate Python strings and lists.",
+  "use_it_when": [
+    "You convert JSON-like data to TOON in Python to cut LLM prompt tokens, at volume"
+  ],
+  "skip_it_when": [
+    "You only encode occasionally: a few hundred microseconds per call will not matter",
+    "You need decoding as well as encoding; the benchmark covers encoding only"
+  ],
+  "caveats": [
+    "No hardware or interpreter versions stated",
+    "The TS SDK column includes Node vs CPython runtime differences",
+    "The CLI adds process spawn and pipe I/O on top of these numbers"
+  ],
+  "tradeoffs": [
+    "A compiled extension instead of a pure-Python package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/README.md",
+      "quote": "Per-call encode time across representative payloads (`etoon` = Python/PyO3,\nbest-of-7 × 2000 calls). `✓` = output byte-identical to etoon"
+    },
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/README.md",
+      "quote": "| 1000 uniform objects     | 181 µs  | 802 µs (4.4×✓)  | 846 µs (4.7×✗)  | 535 µs (3.0×✓)             |\n| deep nested              | 124 µs  | 302 µs (2.4×✓)  | 723 µs (5.8×✗)  | 674 µs (5.4×✓)             |\n| 1000 string records      | 97 µs   | 714 µs (7.4×✓)  | 595 µs (6.1×✓)  | 633 µs (6.5×✓)             |\n| 500 mixed objects        | 141 µs  | 708 µs (5.0×✓)  | 605 µs (4.3×✗)  | 1235 µs (8.7×✓)            |"
+    },
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/README.md",
+      "quote": "**2.4–8.7× faster** than every other encoder, with **byte-identical,\nspec-canonical** output: only the official TS SDK matches etoon byte-for-byte on\nall six payloads."
+    },
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/README.md",
+      "quote": "**Up to 7.4× faster than `toons`**, **2.9–8.7× faster than the official TS SDK**"
+    },
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/benches/compare.py",
+      "quote": "  - toons      (reference Python encoder, Apache 2.0 — alesanfra/toons)"
+    },
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/benches/compare.py",
+      "quote": "  - TS SDK     (@toon-format/toon, via the benches/ts_bench.mjs Node sidecar)"
+    },
+    {
+      "url": "https://github.com/coseto6125/etoon/blob/26dea20d8bf65a04689764e60b48e96f20f0a928/README.md",
+      "quote": "The CLI (`… | etoon`) adds process-spawn + pipe I/O on top"
+    }
+  ],
+  "checked": "2026-12-09"
+}

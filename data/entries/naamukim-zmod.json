@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/NaamuKim/zmod",
+  "name": "zmod (jscodeshift-compatible codemod toolkit on oxc, against jscodeshift)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "jscodeshift with its babel-based tsx parser",
+  "verdict": "confirm",
+  "verdict_reason": "The repository's comparison harness runs the same nine jscodeshift-API operations through both libraries and records an average 7.9x speedup, from 4.9x (findJSXElements) to 11.5x (a complex transform on a large file, 2.64 ms vs 30.34 ms). These are per-file microbenchmarks on three inline React sources, with no hardware stated, and the speed partly comes from patching source spans instead of reprinting the AST, which is also a behavioural difference from jscodeshift's recast output.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the vitest benchmark file and its JSON results are in the repository, but the machine, Node version and run count are not given and the inputs are three small hand-written components.",
+  "claimed_speedup": "Per-operation means, zmod vs jscodeshift: parse + toSource (large) 2.57 vs 17.46 ms (6.8x); find + replaceWith (medium) 0.11 vs 1.11 ms (10.2x); complex transform (large) 2.64 vs 30.34 ms (11.5x); findJSXElements 4.9x; avgSpeedup 7.9 across 9 scenarios (README: ~8x)",
+  "workload": "jscodeshift-style operations (parse and print, find, filter, replaceWith, remove, findJSXElements, a multi-step transform) on small, medium and large inline TSX React components",
+  "metric": "mean time per operation (vitest bench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/bench-result.json",
+  "repo_url": "https://github.com/NaamuKim/zmod",
+  "docs_url": "https://naamukim.github.io/zmod",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (oxc, napi-rs) with a TypeScript API",
+  "platforms": "Node.js prebuilt binaries for Linux x86_64 (glibc), macOS (x86_64 and arm64) and Windows x86_64",
+  "install": "npm install zmod",
+  "maintenance_status": "stale (last commit on 2026-05-16)",
+  "stars": null,
+  "last_commit": "2026-05-16",
+  "one_liner": "jscodeshift-compatible codemod API on a Rust oxc core: about 8x faster per operation than jscodeshift in its own microbenchmarks.",
+  "how_it_is_fast": "Parsing and traversal run in Rust on oxc rather than babel in JavaScript, and edits are applied as span patches to the original text instead of reprinting the whole AST through recast.",
+  "use_it_when": [
+    "Running jscodeshift-style codemods over large JavaScript or TypeScript codebases",
+    "Migrating existing jscodeshift transforms, which its migrate tool rewrites to zmod imports"
+  ],
+  "skip_it_when": [
+    "Your transforms rely on recast's reprinting behaviour or on jscodeshift APIs zmod has not covered",
+    "Platforms without a prebuilt binary, such as Linux arm64"
+  ],
+  "caveats": [
+    "Microbenchmarks on three inline components; no whole-repository run against jscodeshift is published",
+    "No hardware or Node version stated"
+  ],
+  "tradeoffs": [
+    "Span patching keeps untouched code byte-identical but formats new nodes differently from recast"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/README.md",
+      "quote": "Average **~8x faster** than jscodeshift across 9 scenarios (Rust-powered oxc parsing, no AST re-printing)."
+    },
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/README.md",
+      "quote": "| parse + toSource   | ~8–11x  |\n| find + replaceWith | ~8x     |\n| complex transform  | ~6x     |"
+    },
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/bench-result.json",
+      "quote": "\"scenario\": \"parse + toSource (large)\",\n      \"zmod_ms\": 2.57,\n      \"jscodeshift_ms\": 17.46,\n      \"speedup\": 6.8"
+    },
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/bench-result.json",
+      "quote": "\"scenario\": \"find + replaceWith (medium)\",\n      \"zmod_ms\": 0.11,\n      \"jscodeshift_ms\": 1.11,\n      \"speedup\": 10.2"
+    },
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/bench-result.json",
+      "quote": "\"scenario\": \"findJSXElements (medium)\",\n      \"zmod_ms\": 0.13,\n      \"jscodeshift_ms\": 0.63,\n      \"speedup\": 4.9"
+    },
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/bench-result.json",
+      "quote": "\"scenario\": \"complex transform (large)\",\n      \"zmod_ms\": 2.64,\n      \"jscodeshift_ms\": 30.34,\n      \"speedup\": 11.5\n    }\n  ],\n  \"avgSpeedup\": 7.9"
+    },
+    {
+      "url": "https://github.com/NaamuKim/zmod/blob/2cd0c4b002e2165ae84f0b2813c6487e916e8737/benchmark/jscodeshift-compat.bench.ts",
+      "quote": "const jscodeshift = jscodeshiftBase.withParser(\"tsx\");"
+    }
+  ],
+  "checked": "2026-12-09"
+}

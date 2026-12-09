@@ -65,6 +65,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**asmcrypto (8-lane AVX-512 secp256k1 ecrecover and Keccak-256)**](blockchain/atomicincrement-asmcrypto.md) | AVX-512 IFMA batch ecrecover for Ethereum nodes: about 1.4x libsecp256k1's per-signature throughput on one Zen 5 core when eight signatures are processed together. | C | ✅ Holds up |
 | [**circom-witness-rs (Circom witness generator)**](blockchain/philsippl-circom-witness-rs.md) | A drop-in Circom witness generator that runs a precompiled circuit graph: about 25x faster than Circom's WASM generator and 10x faster than its C++ one on Semaphore depth 30. | C | ✅ Holds up |
 | [**solana-invoke (cross-program invocation for Solana programs)**](blockchain/solana-foundation-solana-invoke.md) | Drop-in for solana_program's invoke that skips copies and allocations; a two-account CPI cost 392 or 197 compute units instead of 536. | C | ✅ Holds up |
 | [**Reth (Ethereum and OP Stack execution client)**](blockchain/paradigmxyz-reth.md) | Rust Ethereum client: Base measured 1.4x faster median and 3.3x faster p99 block building than Geth archive nodes on 6x less disk; independent mainnet replays are mixed. | B | 🟡 Holds up in part |

@@ -104,8 +104,10 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Ferrum (Rust LLM, image and video inference server, against llama.cpp and vLLM)**](ml-inference/sizzlecar-ferrum-infer-rs.md) | Single-binary Rust LLM server: 1.5-1.85x llama.cpp's throughput on a quantized 4B model under concurrent load on an RTX 5090; roughly vLLM parity, mixed by model. | A | ✅ Holds up |
 | [**llguidance (constrained decoding / structured outputs)**](ml-inference/guidance-ai-llguidance.md) | Grammar engine for LLM structured outputs; on MaskBench it averaged 64 vs 728 microseconds per token mask against XGrammar 0.1.17 (11x) and compiled grammars in about a millisecond. | A | ✅ Holds up |
 | [**model2vec-rs**](ml-inference/minishlab-model2vec-rs.md) | Rust implementation of Model2Vec static-embedding inference that encodes text 25x (one thread) to 37x (all cores) faster than the Python model2vec package. | A | ✅ Holds up |
+| [**tiktoken-fast (BPE tokenizer core as WebAssembly for JavaScript, against tiktoken, gpt-tokenizer and js-tiktoken)**](ml-inference/s3bastiankoch-tiktoken-fast.md) | BPE tokenizer with tiktoken's exact token ids; its WebAssembly npm build encoded unseen text 7.7-9.7x faster than the tiktoken npm package and 10-11x faster than gpt-tokenizer. | A | ✅ Holds up |
 | [**bpe-qwen (Qwen BPE tokenizer)**](ml-inference/sweepai-bpe-qwen.md) | Qwen-only BPE tokenizer on GitHub's rust-gems bpe crate, measured 6x faster than Hugging Face tokenizers sequentially and 12x with 8 workers. | C | ✅ Holds up |
 | [**cross-encode-rs (cross-encoder reranking)**](ml-inference/astrabert-cross-encode-rs.md) | Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one. | C | ✅ Holds up |
 | [**llm-multimodal (SMG gateway's image preprocessing for vision-language models)**](ml-inference/smg-project-smg-llm-multimodal.md) | Rust image preprocessing for vision-language models in the SMG gateway, 1.9x to 3.9x faster per image than the transformers image processors on one core, except for Llama 4. | C | ✅ Holds up |
@@ -137,7 +139,16 @@
 | [**bpe and bpe-openai (GitHub's byte-pair encoder)**](ml-inference/github-rust-gems-bpe.md) | GitHub's BPE tokenizer for exact token counting; about 3x faster than tiktoken and 10x faster than HF tokenizers per its README, with the tiktoken gap mostly from the regex. | D | 🟡 Holds up in part |
 | [**Candle (CPU embedding inference)**](ml-inference/huggingface-candle.md) | Hugging Face's pure-Rust ML framework; an independent CPU benchmark found it 6x-7x slower than ONNX Runtime (ort) on a small embedding model. | A | ❌ Doesn't hold up |
 | [**aprender-serve (formerly realizar, the realizr GGUF inference server)**](ml-inference/paiml-aprender.md) | Pure-Rust GGUF LLM inference server with fused DP4A kernels and CUDA graphs; 1.63x Candle's decode speed but 0.83x llama.cpp's on an RTX 4090, with worse GPU perplexity. | C | ❌ Doesn't hold up |
+| [**RAGE-QUANT (quantized GEMV kernels for GGUF CPU inference)**](ml-inference/onceupontry-rage-quant.md) | Q8_0, Q6_K and Q4_K dot-product kernels on GGUF blocks; its 3x and 257x are against the author's own naive engine, never llama.cpp. | C | ❌ Doesn't hold up |
 | [**Text Generation Inference (TGI v3)**](ml-inference/huggingface-text-generation-inference.md) | Hugging Face's LLM server with a Rust router; its 13x-faster-than-vLLM claim rests on one prefix-cached 70B case, and it is now in maintenance mode. | C | ❌ Doesn't hold up |
+
+## [AI agent frameworks](agent-frameworks/README.md)
+
+**The default:** LangChain/LangGraph (Python).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**AutoAgents (Rust AI agent framework, against LangChain, LangGraph and other Python frameworks)**](agent-frameworks/liquidos-ai-autoagents.md) | Rust agent framework: about 5x less memory than Python frameworks, but its latency lead over LangChain (5%) is within LLM API noise. | C | 🟡 Holds up in part |
 
 ## [Model training (gradient boosting and AutoML)](ml-training/README.md)
 
@@ -156,6 +167,7 @@
 | [**floDl (Rust deep learning framework on libtorch)**](deep-learning-frameworks/flodl-labs-flodl.md) | Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones. | A | ✅ Holds up |
 | [**Ferrotensor (LoRA fine-tuning and training on any GPU through wgpu)**](deep-learning-frameworks/puranikyashaswin-ferrotensor.md) | A Rust LoRA fine-tuning and training stack on wgpu that runs steps about 1.1x to 1.9x faster than eager PyTorch + PEFT on an A10G, but still loses to compiled PyTorch. | A | 🟡 Holds up in part |
 | [**burn-flex (Burn's CPU backend)**](deep-learning-frameworks/tracel-ai-burn-burn-flex.md) | Burn's from-scratch CPU backend that replaced burn-ndarray; 2-4x faster on convolutions and large matmul in the team's own run, level on f32 elementwise ops. | C | 🟡 Holds up in part |
+| [**nabla (GPU tensor and training library, against PyTorch)**](deep-learning-frameworks/fumishiki-nabla.md) | Rust GPU tensor library whose 8-12x over PyTorch is Python dispatch overhead on a toy MLP; PyTorch with CUDA Graphs ties it at batch 1. | C | 🟡 Holds up in part |
 
 ## [Classical machine learning (clustering, trees, regression)](classical-ml/README.md)
 
@@ -166,6 +178,15 @@
 | [**Fwumious Wabbit (Vowpal Wabbit-compatible logistic regression and FFMs)**](classical-ml/outbrain-inc-fwumious-wabbit.md) | A Rust re-implementation of a slice of Vowpal Wabbit (logistic regression and field-aware factorization machines) that trains about 5x to 8x faster than VW 8.9.2 on its own benchmark. | A | 🟡 Holds up in part |
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
 | [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
+| [**varlingam-rs (LiNGAM causal discovery, against Python lingam)**](classical-ml/edy-os-varlingam-rs.md) | Rust rewrite of Python lingam's VarLiNGAM, DirectLiNGAM and RCD, claiming 15-50x speedups with no published benchmark code. | C | 🟡 Holds up in part |
+
+## [Statistical models (mixed-effects and regression)](statistical-models/README.md)
+
+**The default:** R lme4/stats or Python statsmodels.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**lme-rs (mixed-effects models in Rust, against R lme4 and Julia MixedModels.jl)**](statistical-models/x4g4p3x-lme-rs.md) | Rust mixed-effects models with lme4-style formulas; beats lme4 on small textbook fits but trails Julia's MixedModels.jl on larger crossed and nested designs. | C | 🟡 Holds up in part |
 
 ## [Technical analysis indicators](technical-analysis/README.md)
 
@@ -173,6 +194,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**talib-rs (pure-Rust TA-Lib replacement, against C TA-Lib)**](technical-analysis/0xcjun-talib-rs.md) | Bit-exact, C-free TA-Lib replacement with 158 indicators: median speed equal to C TA-Lib, with 1.5-10x wins on a handful of indicators at long series. | A | 🟡 Holds up in part |
 | [**Wickra (technical-analysis indicators)**](technical-analysis/wickra-lib-wickra.md) | Streaming technical indicators far faster than recompute-per-tick Python libraries; in Rust, ta-rs streams all six measured indicators faster and only its SIMD batch beats kand. | A | 🟡 Holds up in part |
 
 ## [Chess move generation](chess/README.md)
@@ -210,6 +232,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fast_image_resize (SIMD image resizing)**](images/cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | A | ✅ Holds up |
+| [**jpeg-lossless-wasm (DICOM JPEG Lossless decoder in Rust/WebAssembly, against jpeg-lossless-decoder-js)**](images/arifsisman-jpeg-lossless-wasm.md) | Rust/WebAssembly DICOM JPEG Lossless decoder, a drop-in for jpeg-lossless-decoder-js that decoded 5.2-9.8x faster in Node and 6.6-11.2x in Chromium with identical output. | A | ✅ Holds up |
 | [**oxipng (lossless PNG optimizer)**](images/oxipng-oxipng.md) | Multithreaded lossless PNG optimizer; an independent run found it 1.2x-8.4x faster than optipng at default settings on 14 images, with smaller files on 12. | B | ✅ Holds up |
 | [**png (image-rs PNG decoder, 0.18)**](images/image-rs-image-png.md) | The image crate's safe-Rust PNG codec; decodes about 1.9x faster than libpng and 1.4x-1.9x faster than spng across the 2848-image QOI corpus. | B | ✅ Holds up |
 | [**fast-thumbhash (ThumbHash image placeholder encoder and decoder)**](images/vectorprivacy-fast-thumbhash.md) | Rewrite of the thumbhash crate's ThumbHash encoder and decoder; the author measured both about 12x faster on a 100x75 image, with perceptually identical but not bit-identical hashes. | C | ✅ Holds up |
@@ -234,6 +257,7 @@
 | [**zenjpeg (JPEG decoder and jpegli-style encoder)**](images/imazen-zenjpeg.md) | Pure-Rust JPEG codec descended from jpegli; decodes within 6% of libjpeg-turbo on baseline files and 1.35x faster on progressive ones. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
 | [**jxl-rs (JPEG XL decoder in Chrome and Firefox)**](images/libjxl-jxl-rs.md) | The pure-Rust JPEG XL decoder shipping in Chrome and Firefox; claims parity with C++ libjxl, and the one third-party run on a 100 MP lossless image is consistent with that. | D | 🟡 Holds up in part |
+| [**rusty_gif (GIF codec fork of image-gif with content-routed quantization, against FFmpeg palettegen)**](images/remade-with-rust-rusty-gif.md) | Fork of the gif crate that picks a quantizer per frame by colour count; its 1.5-2.5x-faster-than-FFmpeg claim is a bare range with no data, hardware or harness. | D | 🟡 Holds up in part |
 | [**rav1e (AV1 encoder, used for AVIF through ravif and the image crate)**](images/xiph-rav1e.md) | Rust AV1 encoder billed as "the fastest"; a third-party AVIF test found it about 2.5x slower than libaom and 5x slower than SVT-AV1 at matched quality. | B | ❌ Doesn't hold up |
 | [**spng (Rust bindings to libspng)**](images/aloucks-spng-rs.md) | Rust bindings to the C libspng decoder; its 3-5x lead over the png crate is from png 0.17, and png 0.18 now decodes faster than spng. | B | ❌ Doesn't hold up |
 | [**Photon (photon-rs, Rust and WebAssembly image processing)**](images/silvia-odwyer-photon.md) | Rust/WebAssembly image-effects library advertised as faster than ImageMagick and PIL; its only published comparison has libvips winning on JPEG and no real PIL numbers. | C | ❌ Doesn't hold up |
@@ -249,6 +273,7 @@
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](computer-vision/kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
 | [**Faint Light (plate solver)**](computer-vision/fschuindt-faint-light.md) | Rust plate solver serving astrometry.net's Nova API from the same index files; 32x faster than astrometry.net as installed, about 6x faster than its solver alone. | C | 🟡 Holds up in part |
 | [**Vidformer (drop-in cv2 video rendering accelerator)**](computer-vision/ixlab-vidformer.md) | A cv2-compatible shim that records an OpenCV video script and renders it in a parallel Rust engine; its paper shows 2-3x faster full renders and playback that starts in under half a second. | C | 🟡 Holds up in part |
+| [**RustO! (pure-Rust OCR on PaddleOCR models, against Python PaddleOCR)**](computer-vision/byrizki-rusto-rs.md) | Pure-Rust OCR on PaddleOCR models: far smaller binary and memory, but with the same model its published latency is 1.8x Python PaddleOCR's. | C | ❌ Doesn't hold up |
 
 ## [Plotting and charts](plotting/README.md)
 
@@ -282,6 +307,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**chromaprint-next (pure-Rust Chromaprint, against the C library)**](audio/attilagyorffy-chromaprint-next.md) | Pure-Rust Chromaprint with bit-identical fingerprints for all five algorithms, about 2x faster than the C library on long audio and 4x on short clips. | A | ✅ Holds up |
 | [**midly (MIDI file parser)**](audio/kovaxis-midly.md) | Zero-copy MIDI file parser that read medium and large files 3x to 4x faster than nom-midi and augmented-midi, and the only one of four that parsed every test file. | C | ✅ Holds up |
 | [**rusty_flac (pure-Rust FLAC encoder and decoder)**](audio/remade-with-rust-rusty-flac.md) | Dependency-free Rust FLAC codec: 17% less CPU than FFmpeg to encode at level 8 and 23% less to decode, with smaller files; mixed against libFLAC. | C | ✅ Holds up |
 | [**rusty_mp3 (pure-Rust MP3 decoder and encoder)**](audio/remade-with-rust-remade-ffmpeg-rs-rusty-mp3.md) | Pure-Rust MP3 decoder and encoder, bit-exact with FFmpeg's decoder; about 2x FFmpeg's decode speed and 2x LAME's encode speed on one core. | C | ✅ Holds up |
@@ -386,6 +412,7 @@
 | [**rasusa (random read subsampling)**](bioinformatics/mbhall88-rasusa.md) | Random subsampling of FASTQ/FASTA reads (by coverage, bases, count or fraction) and of alignments; as fast as seqtk sample on paired short reads, with coverage-based targets seqtk lacks. | C | 🟡 Holds up in part |
 | [**rebop (Gillespie stochastic simulation)**](bioinformatics/armavica-rebop.md) | A Gillespie stochastic simulator for chemical reaction networks that ran a 100-simulation benchmark about 8x faster than GillesPy2 and BioNetGen in its authors' 2021 test. | C | 🟡 Holds up in part |
 | [**RustQC (RNA-seq QC suite)**](bioinformatics/seqeralabs-rustqc.md) | A Rust reimplementation of the nf-core/rnaseq QC tools that produced all outputs for a 186M-read BAM in 15 minutes versus ~15.5 hours of sequential tool time. | C | 🟡 Holds up in part |
+| [**hmmer-pure-rs (LLM-assisted Rust translation of HMMER 3.4)**](bioinformatics/henriksson-lab-hmmer-pure-rs.md) | LLM-mediated Rust translation of HMMER 3.4 with matching search output; its single-run 1.4-5x speed table is disclaimed by its own authors and does not control thread counts. | D | 🟡 Holds up in part |
 
 ## [Procedural noise](procedural-noise/README.md)
 
@@ -407,6 +434,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**AGG.rs (agg-rust, safe-Rust port of Anti-Grain Geometry, against C++ AGG 2.6)**](graphics-and-fonts/larsbrubaker-agg-rust.md) | Safe-Rust port of the Anti-Grain Geometry software renderer with byte-identical output, measured as fast as or faster than C++ AGG 2.6 on 9 of 11 demos. | A | ✅ Holds up |
 | [**Skia Canvas (Canvas API for Node.js, against node-canvas)**](graphics-and-fonts/samizdatco-skia-canvas.md) | Rust/Skia implementation of the browser Canvas API for Node.js that ran 1.3x-9.3x faster than Cairo-based node-canvas one operation at a time, and up to 39.5x with its multi-threaded async rendering. | A | ✅ Holds up |
 | [**glyphux (multi-channel signed distance fields, against msdfgen)**](graphics-and-fonts/azazel-labs-glyphux.md) | Pure-Rust MSDF/MTSDF/SDF generator that was 3.7x-3.9x faster than msdfgen 1.13 single-threaded on two fonts, with TrueType output bit-identical to msdfgen's. | C | ✅ Holds up |
 | [**Vello CPU (sparse-strips 2D renderer)**](graphics-and-fonts/linebender-vello-vello-cpu.md) | Linebender's CPU 2D renderer; about 3-5x faster than Cairo and 3-8x faster than tiny-skia single-threaded in the Blend2D benchmark, more with threads. | C | ✅ Holds up |

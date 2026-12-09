@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/edy-os/varlingam-rs",
+  "name": "varlingam-rs (LiNGAM causal discovery, against Python lingam)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "The Python lingam package 1.8.3 (VARLiNGAM, DirectLiNGAM)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports 15x-50x over lingam 1.8.3 on an M2 Pro (for example 20 variables and 2,000 samples, 35 s vs 700 ms), but the repository contains no benchmark script, no Python-side harness and no accuracy comparison against lingam, so neither the timings nor the 'same accuracy' claim can be reproduced. The numbers are rounded, the headline's 14x does not appear in the table (smallest row 15x), and the bootstrap row likely benefits from rayon parallelism against single-threaded Python.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with the lingam version and CPU named, but no benchmark code, run counts or toolchain in the repository.",
+  "claimed_speedup": "Apple M2 Pro, Python lingam vs varlingam-rs: 3 vars/200 samples 180ms vs 12ms (15x); 5 vars/500 samples 850ms vs 45ms (19x); 10 vars/1000 samples 4.2s vs 180ms (23x); bootstrap (100 resamples) 42s vs 1.8s (23x); 20 vars/2000 samples 35s vs 700ms (50x). Headline: 14-50x faster",
+  "workload": "VarLiNGAM causal discovery on multivariate time series of 3 to 20 variables and 200 to 2,000 samples, plus a 100-resample bootstrap",
+  "metric": "wall time per fit",
+  "hardware": "Apple M2 Pro",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/edy-os/varlingam-rs/blob/ec09309293ad57c2d4a95d20d8f15fe5c11bc30a/README.md",
+  "repo_url": "https://github.com/edy-os/varlingam-rs",
+  "docs_url": "",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (nalgebra, rayon) with PyO3 Python bindings",
+  "platforms": "Any Rust target; Python bindings built from source with maturin (no PyPI or crates.io release)",
+  "install": "git clone https://github.com/edy-os/varlingam-rs && cd varlingam-rs && maturin develop --release",
+  "maintenance_status": "stale (version 0.1.0, last commit on 2026-02-17)",
+  "stars": null,
+  "last_commit": "2026-02-17",
+  "one_liner": "Rust rewrite of Python lingam's VarLiNGAM, DirectLiNGAM and RCD, claiming 15-50x speedups with no published benchmark code.",
+  "how_it_is_fast": "Compiled linear algebra on nalgebra instead of NumPy calls from Python loops, with rayon parallelising bootstrap resamples and per-variable regressions.",
+  "use_it_when": [
+    "VarLiNGAM on larger variable counts or many bootstrap resamples is too slow in Python and you can validate results against lingam yourself"
+  ],
+  "skip_it_when": [
+    "You need lingam's full algorithm set or a maintained, published package"
+  ],
+  "caveats": [
+    "No benchmark harness or accuracy comparison in the repository",
+    "Rounded timings from a single machine",
+    "Not on PyPI or crates.io; build from source"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/edy-os/varlingam-rs/blob/ec09309293ad57c2d4a95d20d8f15fe5c11bc30a/README.md",
+      "quote": "**High-performance causal discovery for time series. 14-50x faster than Python.**"
+    },
+    {
+      "url": "https://github.com/edy-os/varlingam-rs/blob/ec09309293ad57c2d4a95d20d8f15fe5c11bc30a/README.md",
+      "quote": "`varlingam-rs` is a ground-up Rust rewrite. Same algorithms, same accuracy, 14-50x faster."
+    },
+    {
+      "url": "https://github.com/edy-os/varlingam-rs/blob/ec09309293ad57c2d4a95d20d8f15fe5c11bc30a/README.md",
+      "quote": "Benchmarked against Python `lingam` 1.8.3 on Apple M2 Pro:"
+    },
+    {
+      "url": "https://github.com/edy-os/varlingam-rs/blob/ec09309293ad57c2d4a95d20d8f15fe5c11bc30a/README.md",
+      "quote": "| 3 vars, 200 samples | 180ms | 12ms | **15x** |\n| 5 vars, 500 samples | 850ms | 45ms | **19x** |\n| 10 vars, 1000 samples | 4.2s | 180ms | **23x** |\n| Bootstrap (100 resamples) | 42s | 1.8s | **23x** |\n| 20 vars, 2000 samples | 35s | 700ms | **50x** |"
+    },
+    {
+      "url": "https://github.com/edy-os/varlingam-rs/blob/ec09309293ad57c2d4a95d20d8f15fe5c11bc30a/README.md",
+      "quote": "maturin develop --release"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/bumahkib7/qryon",
+  "name": "Qryon (formerly rust-monorepo-analyzer; static security scanner, against Semgrep)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "Semgrep OSS (semgrep --config auto)",
+  "verdict": "downgrade",
+  "verdict_reason": "The only measurement is one unnamed 500K-line monorepo scanned in 23 seconds against 4 minutes 12 seconds for Semgrep (about 11x, derived from page data), with no hardware, versions or finding counts. The two tools did not run the same rules: Semgrep's --config auto pulls registry rules over the network, and the README's own table lists 647+ Qryon rules against 2500+ for Semgrep. Semgrep's engine is compiled OCaml, so 'no interpreter overhead' is not the explanation offered by the evidence.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single anecdote with the hyperfine command shown but no repository, machine or rule-parity details.",
+  "claimed_speedup": "500K LOC monorepo: Qryon 23 seconds vs Semgrep 4 minutes 12 seconds; README table 1M lines 45s vs 8+ min. Headline: Qryon is 10x faster",
+  "workload": "Scanning a 500K-line monorepo for security issues with each tool's default rule set",
+  "metric": "wall time per scan (hyperfine)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/bumahkib7/qryon/blob/227241f2e0f8b256787d2b08b603287175d7ecda/README.md",
+  "repo_url": "https://github.com/bumahkib7/qryon",
+  "docs_url": "",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (tree-sitter)",
+  "platforms": "Linux, macOS and Windows (npm-distributed binary or cargo install)",
+  "install": "cargo install rma-cli",
+  "maintenance_status": "stale (version 0.20.1, last commit on 2026-02-12)",
+  "stars": null,
+  "last_commit": "2026-02-12",
+  "one_liner": "Rust security scanner compiling Semgrep-style rules to native matchers; its 10x over Semgrep is one unnamed repository with a quarter of the rules.",
+  "how_it_is_fast": "Semgrep YAML rules are compiled into Rust matchers at build time and run over tree-sitter syntax trees in parallel, so there is no rule parsing or pattern compilation at scan time.",
+  "use_it_when": [
+    "Fast local security scans in CI where its 647+ bundled rules cover your languages"
+  ],
+  "skip_it_when": [
+    "You depend on Semgrep's wider registry or custom rule authoring workflow",
+    "You need audited, reproducible detection coverage comparisons"
+  ],
+  "caveats": [
+    "No rule-parity or findings comparison with Semgrep",
+    "Semgrep timed with --config auto, which fetches rules over the network"
+  ],
+  "tradeoffs": [
+    "Fewer rules than Semgrep's registry (647+ vs 2500+)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bumahkib7/qryon/blob/227241f2e0f8b256787d2b08b603287175d7ecda/README.md",
+      "quote": "**Qryon is 10x faster** because it compiles Semgrep rules to native Rust matchers at build time - no interpreter overhead."
+    },
+    {
+      "url": "https://github.com/bumahkib7/qryon/blob/227241f2e0f8b256787d2b08b603287175d7ecda/README.md",
+      "quote": "hyperfine 'qryon scan /path/to/repo' 'semgrep --config auto /path/to/repo'"
+    },
+    {
+      "url": "https://github.com/bumahkib7/qryon/blob/227241f2e0f8b256787d2b08b603287175d7ecda/README.md",
+      "quote": "On a 500K LOC monorepo:\n- **Qryon**: 23 seconds\n- **Semgrep**: 4 minutes 12 seconds"
+    },
+    {
+      "url": "https://github.com/bumahkib7/qryon/blob/227241f2e0f8b256787d2b08b603287175d7ecda/README.md",
+      "quote": "| **Scan 1M lines** | 45s | 8+ min | 15+ min |"
+    },
+    {
+      "url": "https://github.com/bumahkib7/qryon/blob/227241f2e0f8b256787d2b08b603287175d7ecda/README.md",
+      "quote": "| **Rules** | 647+ | 2500+ | Varies |"
+    }
+  ],
+  "checked": "2026-12-09"
+}
