@@ -6,9 +6,11 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Krishiv (Spark-compatible engine)**](krishivai-krishiv-engine.md) | Spark-compatible SQL and DataFrame engine in Rust, run in-process with no JVM; 10.4x faster than Spark 4.2.0 on TPC-H SF100 and 7x on ClickBench. | B | ✅ Holds up |
 | [**Sail (Spark-compatible engine)**](lakehq-sail.md) | Rust engine built on DataFusion that serves Spark SQL and DataFrame code over Spark Connect; about 10x faster than Spark on TPC-H, and 2x-16x on ClickBench. | B | ✅ Holds up |
 | [**DataFusion Comet (native Spark accelerator)**](apache-datafusion-comet.md) | Spark plugin that runs Spark SQL operators natively on DataFusion; 2x faster than Spark 4.2 on 1 TB TPC-DS, but no faster on ClickBench in an older release. | C | ✅ Holds up |
 | [**Apache DataFusion (embeddable SQL query engine)**](apache-datafusion.md) | Extensible Rust SQL engine over Arrow and Parquet; its 'fastest Parquet engine' ClickBench claim held on hot runs in 2024, but DuckDB 2.0 is now level or ahead. | B | 🟡 Holds up in part |
+| [**Daft (distributed dataframe engine)**](eventual-inc-daft.md) | Python dataframe and SQL engine with a Rust core for tabular and multimodal data; 3.3x Spark on its own old TPC-H run, 2.4x on ClickBench, but well behind DuckDB on one machine. | B | 🟡 Holds up in part |
 | [**Polars (DataFrame and SQL query engine)**](pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
 | [**Ballista (distributed DataFusion)**](apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
 | [**Databend (cloud data warehouse)**](databendlabs-databend.md) | Rust cloud data warehouse on object storage; its 1.25x-faster-than-Snowflake claim is a 2024 first-party TPC-H run, and independent runs have it well behind ClickHouse. | C | 🟡 Holds up in part |
