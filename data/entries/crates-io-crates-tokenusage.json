@@ -1,0 +1,80 @@
+{
+  "id": "https://crates.io/crates/tokenusage",
+  "name": "tokenusage (tu)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "ccusage and @ccusage/codex 18.0.8 (TypeScript, launched with bunx)",
+  "verdict": "downgrade",
+  "verdict_reason": "Cold runs, where tu rebuilds its cache, were 22.6x (Codex logs) and 23.5x (Claude logs) faster than ccusage. The headline 214x and 138x compare tu's warm runs, which read its own cache, with ccusage runs that reparse every log file each time. One developer machine and the author's own logs; the source repository is no longer public.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers in the crate's README; machine, OS, versions and log sizes are stated, but the GitHub repository has gone private or been deleted, so the method can't be inspected or rerun from source.",
+  "claimed_speedup": "Apple M3 Max: Codex logs (91 JSONL files, 1.7 GB) tu 0.92s cold, 0.15s warm vs 20.76s for @ccusage/codex (22.6x, 138x); Claude logs (1 521 JSONL files, 2.2 GB) tu 0.73s cold, 0.08s warm vs 17.15s for ccusage (23.5x, 214x).",
+  "workload": "Default daily report (no date filters, online pricing, network enabled) over local Codex and Claude Code JSONL session logs; cold rebuilds tu's cache, warm is best of 5 / average of 3.",
+  "metric": "wall time per report",
+  "hardware": "Apple M3 Max",
+  "os": "macOS 15.6.1",
+  "toolchain": "",
+  "benchmark_date": "2026-03",
+  "benchmark_url": "https://docs.rs/crate/tokenusage/1.5.2",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/tokenusage",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Distributed through crates.io, npm, PyPI and cargo-binstall",
+  "install": "cargo install tokenusage --bin tu",
+  "maintenance_status": "unknown (GitHub repository no longer public; last crates.io release 1.5.2 on 2026-03-10)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Rust CLI that totals Claude Code and Codex token usage from local logs; about 23x faster than ccusage cold, with a 214x headline that depends on its own cache.",
+  "how_it_is_fast": "A native binary scans the JSONL session files in parallel and caches parsed results, so warm reports only read what changed; ccusage is a TypeScript tool started through bunx that reparses every file on each run.",
+  "use_it_when": [
+    "You run usage reports often over gigabytes of Claude Code or Codex logs"
+  ],
+  "skip_it_when": [
+    "You need to audit or build from source: only the published packages remain"
+  ],
+  "caveats": [
+    "The 138x and 214x figures compare a cached tu run with an uncached ccusage run",
+    "ccusage's time includes launching through bunx",
+    "Single machine and the author's own logs; tu 1.2.6 was measured, several releases older than the current 1.5.2"
+  ],
+  "tradeoffs": [
+    "Keeps an on-disk cache alongside the logs"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "214x faster than ccusage (Rust + parallel scan + cache)"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Machine: Apple M3 Max, macOS 15.6.1"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Codex — 91 JSONL files, 1.7 GB"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Cold (rebuild cache) 0.92s 20.76s 22.6x"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Warm (best of 5 / avg of 3) 0.15s 20.76s 138x"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Claude — 1 521 JSONL files, 2.2 GB"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Cold (rebuild cache) 0.73s 17.15s 23.5x"
+    },
+    {
+      "url": "https://docs.rs/crate/tokenusage/1.5.2",
+      "quote": "Warm (best of 5 / avg of 3) 0.08s 17.15s 214x"
+    }
+  ],
+  "checked": "2026-12-08"
+}
