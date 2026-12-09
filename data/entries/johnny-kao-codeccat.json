@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/Johnny-Kao/CodecCat",
+  "name": "CodecCat (character-encoding detection in Rust for Python)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "chardet and charset-normalizer",
+  "verdict": "downgrade",
+  "verdict_reason": "The README is candid that this is not a clear speed win. On 843 samples CodecCat used 779 ms total CPU against chardet's 1,008 ms (about 1.3x, derived) and charset-normalizer's 1,205 ms, and its p95 latency was lower. But chardet's typical (p50) latency was better, 0.49–0.83 ms against 0.94–1.04 ms, and chardet decoded slightly more samples correctly. The numbers come from a shared CI runner, and the author warns that small timing differences are not statistically meaningful.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party CI benchmark with stated OS and Python version, public scripts and workflow, but on a shared runner with no hardware details.",
+  "claimed_speedup": "Total CPU time 779 ms vs 1,008 ms (chardet) and 1,205 ms (charset-normalizer); p50 latency 0.94–1.04 ms vs 0.49–0.83 ms for chardet (slower); p95 latency 1.38–1.65 ms vs 3.23–3.86 ms; about 1.3x less total CPU than chardet (derived from page data)",
+  "workload": "Detecting and decoding 843 text samples across five fixed test sets",
+  "metric": "Total CPU time and per-sample latency percentiles",
+  "hardware": "",
+  "os": "Ubuntu 24.04",
+  "toolchain": "Python 3.12",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/docs/BENCHMARKS.md",
+  "repo_url": "https://github.com/Johnny-Kao/CodecCat",
+  "docs_url": "https://pypi.org/project/codeccat/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3/maturin)",
+  "platforms": "PyPI wheels (Python 3.10+)",
+  "install": "pip install codeccat",
+  "maintenance_status": "active (0.1.1; last commit 2026-11-08)",
+  "stars": null,
+  "last_commit": "2026-11-08",
+  "one_liner": "Rust-backed encoding detector for Python; lower total CPU and tail latency than chardet, but slower typical latency and slightly lower decode accuracy.",
+  "how_it_is_fast": "Detection runs a compiled model in a native Rust extension instead of chardet's pure-Python probers, which mainly cuts the slow tail cases.",
+  "use_it_when": [
+    "You care about tail latency on hard inputs and exact encoding names more than median latency"
+  ],
+  "skip_it_when": [
+    "Typical per-file latency or best decode accuracy matter: chardet was ahead on both in the author's tests"
+  ],
+  "caveats": [
+    "Benchmark includes 633 samples from the model's training source",
+    "Shared CI runner; the author warns small timing differences are not significant"
+  ],
+  "tradeoffs": [
+    "Higher peak RAM (66–69 MiB vs 61–64 MiB for chardet)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "| Total CPU time | **779 ms** | 1,008 ms | 1,205 ms |"
+    },
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "| Typical latency (p50 range) | 0.94–1.04 ms | **0.49–0.83 ms** | 0.85–1.16 ms |"
+    },
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "| Slower-case latency (p95 range) | **1.38–1.65 ms** | 3.23–3.86 ms | 3.55–5.15 ms |"
+    },
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "CodecCat v0.1.0 was compared with `chardet` and `charset-normalizer` using the same 843 text samples across five fixed test sets on Ubuntu 24.04 / Python 3.12."
+    },
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "These measurements were collected on a shared CI runner. Small timing differences should not be interpreted as statistical guarantees."
+    },
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "The 843-sample benchmark above includes **633 samples from the model's training source**"
+    },
+    {
+      "url": "https://github.com/Johnny-Kao/CodecCat/blob/25708680f74aff3f32f5967fbae72d4f0c412448/README.md",
+      "quote": "| Peak RAM | 66–69 MiB | 61–64 MiB | **40–44 MiB** |"
+    }
+  ],
+  "checked": "2026-12-09"
+}
