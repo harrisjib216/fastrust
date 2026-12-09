@@ -1,0 +1,201 @@
+{
+  "id": "std:fmt#integer-to-string",
+  "name": "std integer to_string without the Formatter (Rust 1.89)",
+  "domain": "data-formats",
+  "category": "numbers-to-and-from-text",
+  "baseline": "i16 to u128 .to_string() before Rust 1.89, which went through the generic ToString path: a Formatter writing into an empty String via the integer's Display impl (u8 and i8 had their own hand-written to_string)",
+  "verdict": "confirm",
+  "verdict_reason": "The PR's benchmark of to_string on a black-boxed value of 20 roughly halved the time for 16-, 32- and 64-bit integers (about 31-33 ns down to 15-17 ns) and a follow-up did the same for 128-bit (29.25 to 17.52 ns signed, 34.06 to 16.1 ns unsigned). The 8-bit types got slower, 10.57 to 13.00 ns for u8 and 13.21 to 14.93 ns for i8, because they lost a hand-written special case. Only .to_string() changed; format!, write! and {} formatting still go through the Formatter.",
+  "evidence_tier": "C",
+  "tier_reason": "The change's author measuring with a published libtest benchmark (the 128-bit PR includes its code); no CPU, OS or flags are stated and each value is one run.",
+  "claimed_speedup": "to_string of the value 20: i16 17.62 ns vs 32.06 ns (-45%), i32 15.10 vs 31.61 (-52%), i64 15.02 vs 31.71 (-52%), u16 16.14 vs 31.20 (-48%), u32 16.18 vs 33.27 (-51%), u64 16.62 vs 31.44 (-47%); i128 17.52 vs 29.25 (-40.1%), u128 16.1 vs 34.06 (-52.7%); slower for i8 14.93 vs 13.21 (+13%) and u8 13.00 vs 10.57 (+22%).",
+  "workload": "A libtest #[bench] per integer type calling to_string() on black_box(20), on the nightly of 2025-03-09 vs the PR (and the 2025-06 nightly vs the 128-bit follow-up).",
+  "metric": "time per call",
+  "hardware": "not stated",
+  "os": "",
+  "toolchain": "1.87.0-nightly (3ea711f17 2025-03-09) vs the PR build; flags not stated",
+  "benchmark_date": "2025-03",
+  "benchmark_url": "https://github.com/rust-lang/rust/pull/136264",
+  "repo_url": null,
+  "docs_url": "https://doc.rust-lang.org/std/string/trait.ToString.html",
+  "license": "MIT OR Apache-2.0",
+  "usability": "platform",
+  "language": "Rust",
+  "platforms": "All targets (not with the optimize_for_size std feature)",
+  "install": "built into std since 1.89",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Since Rust 1.89, integer .to_string() formats into a stack buffer and allocates the String once, skipping the Formatter: about 2x faster for 16- to 128-bit types.",
+  "how_it_is_fast": "ToString for integers is specialized: the digits are written into a stack buffer sized for the type's maximum length, then a String is allocated with that capacity and filled in one copy. That skips building a Formatter, the dynamic dispatch through fmt::Write, and growing an empty String from zero capacity.",
+  "use_it_when": [
+    "Code that turns integers into owned Strings with .to_string(); it is automatic",
+    "Prefer .to_string() over format!(\"{}\", n) for a lone integer, since only to_string has the fast path"
+  ],
+  "skip_it_when": [
+    "Writing many numbers into one buffer: write!/format! still use the Formatter, and the itoa crate or a reused buffer avoids a String allocation per number (see the itoa record)"
+  ],
+  "caveats": [
+    "Only one input value (20, two digits) was measured, so how the gain changes with digit count is unknown",
+    "u8 and i8 to_string got 13-22% slower in the same table",
+    "No machine or flags stated; one run per type"
+  ],
+  "tradeoffs": [
+    "More specialized code in alloc; std built with optimize_for_size keeps the older, smaller paths"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "Optimize ToString implementation for integers"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "1.87.0-nightly (3ea711f17 2025-03-09)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "32.06 ns/iter (+/- 0.12)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "17.62 ns/iter (+/- 0.03)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "31.61 ns/iter (+/- 0.04)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "15.10 ns/iter (+/- 0.06)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "31.71 ns/iter (+/- 0.07)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "15.02 ns/iter (+/- 0.20)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "13.21 ns/iter (+/- 0.14)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "14.93 ns/iter (+/- 0.16)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "31.20 ns/iter (+/- 0.06)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "16.14 ns/iter (+/- 0.11)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "33.27 ns/iter (+/- 0.05)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "16.18 ns/iter (+/- 0.10)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "31.44 ns/iter (+/- 0.06)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "16.62 ns/iter (+/- 0.21)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "10.57 ns/iter (+/- 0.30)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "13.00 ns/iter (+/- 0.43)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "-45%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "-52%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "-48%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "-51%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "-47%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "+13%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "+22%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "29.25 ns/iter (+/- 0.66)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "17.52 ns/iter (+/- 0.7)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "-40.1%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "34.06 ns/iter (+/- 0.21)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "16.1 ns/iter (+/- 0.6)"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "-52.7%"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "c.iter(|| convert_to_string(black_box({ let nb: $ty = 20; nb })));"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/3839a756d1176bb00e7013adf66e7319e3a2e0e4/library/alloc/src/string.rs",
+      "quote": "out = String::with_capacity(SIZE);"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/3839a756d1176bb00e7013adf66e7319e3a2e0e4/library/alloc/src/string.rs",
+      "quote": "let mut formatter =\n            core::fmt::Formatter::new(&mut buf, core::fmt::FormattingOptions::new());"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "bench_i64"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/136264",
+      "quote": "bench_u64"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "bench_i128"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/pull/142294",
+      "quote": "bench_u128"
+    }
+  ],
+  "checked": "2026-12-08"
+}
