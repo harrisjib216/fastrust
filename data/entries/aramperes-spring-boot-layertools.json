@@ -1,0 +1,56 @@
+{
+  "id": "https://github.com/aramperes/spring-boot-layertools",
+  "name": "spring-boot-layertools",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Spring Boot's built-in layertools jar mode (java -Djarmode=layertools -jar app.jar extract)",
+  "verdict": "downgrade",
+  "verdict_reason": "\"Up to 10x faster than the built-in Java CLI\" is the whole claim: no timings, jar sizes or JVM versions are published, and most of the plausible gain is JVM start-up in a Docker build stage. The project has not changed since September 2022, while current Spring Boot documentation extracts layers with the newer -Djarmode=tools extract command, whose output layout this tool does not produce.",
+  "evidence_tier": "D",
+  "tier_reason": "A single \"up to\" multiplier from the author with no measurements or harness.",
+  "claimed_speedup": "up to 10x faster than the built-in Java CLI",
+  "workload": "Extracting the layers of a Spring Boot layered jar in a Docker multi-stage build",
+  "metric": "Extraction time (unspecified)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-07",
+  "benchmark_url": "https://github.com/aramperes/spring-boot-layertools/blob/dd7007ec843fef51022ea7e6b0d10b54911b228c/README.md",
+  "repo_url": "https://github.com/aramperes/spring-boot-layertools",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (Docker image), any Rust target",
+  "install": "cargo install spring-boot-layertools (or the aramperes/spring-boot-layertools Docker image)",
+  "maintenance_status": "abandoned (last commit 2022-09-26)",
+  "stars": null,
+  "last_commit": "2022-09-26",
+  "one_liner": "Rust re-implementation of Spring Boot's layertools jar extraction, claimed up to 10x faster than the Java CLI with no numbers published.",
+  "how_it_is_fast": "Reads the jar as a zip and the layers.idx index natively and writes each layer directory, without starting a JVM.",
+  "use_it_when": [
+    "Docker builds on Spring Boot versions that still use the layertools layout, where JVM start-up in the build stage is noticeable"
+  ],
+  "skip_it_when": [
+    "Current Spring Boot images built with -Djarmode=tools extract",
+    "Builds where the extraction step is a small part of image build time"
+  ],
+  "caveats": [
+    "No benchmark published",
+    "Unmaintained since 2022; follows the older layertools layout and launcher class"
+  ],
+  "tradeoffs": [
+    "A third-party reimplementation that must track Spring Boot jar layout changes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aramperes/spring-boot-layertools/blob/dd7007ec843fef51022ea7e6b0d10b54911b228c/README.md",
+      "quote": "up to ✨10x faster✨ than the built-in Java CLI."
+    },
+    {
+      "url": "https://docs.spring.io/spring-boot/reference/packaging/container-images/dockerfiles.html",
+      "quote": "RUN java -Djarmode=tools -jar application.jar extract --layers --destination extracted"
+    }
+  ],
+  "checked": "2026-12-09"
+}

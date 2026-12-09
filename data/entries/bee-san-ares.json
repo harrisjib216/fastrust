@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/bee-san/ares",
+  "name": "Ares (project_ares, now ciphey in Rust)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "Ciphey, the Python automated decoding tool by the same authors",
+  "verdict": "downgrade",
+  "verdict_reason": "The README claims \"for every 1 decode Ciphey can do, ciphey can do ~7\", but gives no benchmark, inputs or timings, and the same README says the Rust tool has 16 decoders against about 50 in Ciphey, so the two do not search the same space. A Rust rewrite with Rayon is very likely faster than the Python original, but the 7x figure is unsupported.",
+  "evidence_tier": "D",
+  "tier_reason": "A single directional multiplier from the authors with no measurements; benchmark files exist in the repository but no results are published.",
+  "claimed_speedup": "For every 1 decode Ciphey can do, ciphey can do ~7 (a 700% increase in speed)",
+  "workload": "Automatic decoding of encoded or enciphered text (unspecified inputs)",
+  "metric": "Decodes per unit time (unspecified)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022",
+  "benchmark_url": "https://github.com/bee-san/Ares/blob/3b06c07f06ccf113aa20984e8ce5686d2cdaa983/README.md",
+  "repo_url": "https://github.com/bee-san/Ares",
+  "docs_url": "https://docs.rs/project_ares",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows",
+  "install": "cargo install project_ares (the newer crate is ciphey: cargo install ciphey)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Rust rewrite of the Ciphey auto-decoder, claimed to do ~7 decodes per Ciphey decode; no benchmark or inputs are published.",
+  "how_it_is_fast": "Native decoders run in parallel with Rayon and a cheap plaintext checker (lemmeknow, gibberish detection) decides when to stop, instead of Python decoders driven by a search heuristic.",
+  "use_it_when": [
+    "CTF-style decoding of layered encodings where the supported decoders suffice"
+  ],
+  "skip_it_when": [
+    "You need ciphers only Python Ciphey implements"
+  ],
+  "caveats": [
+    "No numbers, inputs or hardware behind the 7x",
+    "Different decoder sets (16 vs about 50) make the comparison unlike-for-like",
+    "The project_ares crate is superseded by the ciphey crate"
+  ],
+  "tradeoffs": [
+    "Fewer decoders than Ciphey"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bee-san/Ares/blob/3b06c07f06ccf113aa20984e8ce5686d2cdaa983/README.md",
+      "quote": "For every 1 decode Ciphey can do, ciphey can do ~7. That's a 700% increase in speed."
+    },
+    {
+      "url": "https://github.com/bee-san/Ares/blob/3b06c07f06ccf113aa20984e8ce5686d2cdaa983/README.md",
+      "quote": "ciphey currently supports 16 decoders and it is growing"
+    },
+    {
+      "url": "https://github.com/bee-san/Ares/blob/3b06c07f06ccf113aa20984e8ce5686d2cdaa983/README.md",
+      "quote": "Ciphey supports around ~50, and we are adding more everyday."
+    },
+    {
+      "url": "https://github.com/bee-san/Ares/blob/3b06c07f06ccf113aa20984e8ce5686d2cdaa983/README.md",
+      "quote": "Ciphey did not support multi-threading, it was quite slow. ciphey supports it natively using [Rayon]"
+    }
+  ],
+  "checked": "2026-12-09"
+}
