@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**ferrings (io_uring HTTP and TCP transport for Node.js, in Rust through napi-rs)**](web-frameworks/avifenesh-ferrings.md) | io_uring transport for Node.js in Rust: 2.0-2.5x the throughput of Node's http and net on loopback, with about half the syscalls per connection. | A | ✅ Holds up |
 | [**Oxidize (Rust routes inside a Symfony app)**](web-frameworks/dziulatex-oxidize.md) | An experimental bridge for moving Symfony routes to Rust, inside the PHP request or in an axum server in front of php-fpm: 6-21x on CPU- and memory-heavy endpoints, nothing on trivial ones. | A | ✅ Holds up |
 | [**matchit (radix-tree URL router)**](web-frameworks/ibraheemdev-matchit.md) | Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark. | C | ✅ Holds up |
 | [**PostHog feature-flags service (Rust rewrite of the Django flag endpoints)**](web-frameworks/posthog-posthog-feature-flags.md) | PostHog's feature-flag endpoints moved from Django to Rust: p99 latency 10.6x lower for evaluation and p50 10x lower for local-evaluation polling, on far fewer pods. | C | ✅ Holds up |
@@ -28,6 +29,7 @@
 | [**viz**](web-frameworks/crates-io-crates-viz.md) | Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker. | A | ❌ Doesn't hold up |
 | [**warp**](web-frameworks/seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |
 | [**Axeon (Express-style web framework, against axum)**](web-frameworks/axeon-rs-axeon.md) | Express-style Rust web framework that beats Express 4-5x but runs 6-10% below axum and actix-web on the same benchmark. | C | ❌ Doesn't hold up |
+| [**gonzales (DFA HTTP router from darpi)**](web-frameworks/rust-darpi-darpi-gonzales.md) | DFA-based HTTP router that edged out matchit in 2021 and is now about 1.7x slower than current matchit. | C | ❌ Doesn't hold up |
 | [**routerify (router and middleware for hyper)**](web-frameworks/routerify-routerify.md) | A hyper 0.14 router that matched bare hyper in its own 2021 hello-world benchmark; no axum comparison, and the project stopped before hyper 1.0. | C | ❌ Doesn't hold up |
 
 ## [HTTP clients](http-clients/README.md)
@@ -108,6 +110,14 @@
 | [**web-socket (WebSocket protocol for client and server)**](websockets/nurmohammed840-websocket-rs.md) | Small WebSocket framing crate; one in-memory run of 100,000 tiny messages put it 3x ahead of tokio-tungstenite, unmaintained since 2024. | C | 🟡 Holds up in part |
 | [**yawc (Yet Another WebSocket Crate)**](websockets/infinitefield-yawc.md) | WebSocket library with compression and HTTP/2 support; 1.25-1.41x tokio-tungstenite's throughput in its authors' run, with tuned buffers and batched replies. | C | 🟡 Holds up in part |
 
+## [Reliable UDP transports (RakNet, KCP, ENet)](reliable-udp/README.md)
+
+**The default:** TCP through Tokio, or QUIC (quinn); the C KCP library for game traffic.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rust-raknet (RakNet reliable UDP for Tokio, against TCP, C KCP and quic-go)**](reliable-udp/b23r0-rust-raknet.md) | RakNet reliable UDP in Rust: far ahead of TCP and quic-go under packet loss and ahead of C KCP on one link, but TCP wins clean many-connection runs. | C | 🟡 Holds up in part |
+
 ## [Message brokers and MQTT](message-brokers/README.md)
 
 **The default:** Mosquitto or EMQX for MQTT; Apache Kafka for logs.
@@ -137,6 +147,14 @@
 | [**xtce-rs (XTCE spacecraft telemetry decoder)**](protocol-parsing/rustspacelab-xtce-rs.md) | Rust XTCE loader and CCSDS packet decoder; 10-100x faster than the Python space_packet_parser depending on which of its published tables you read. | C | 🟡 Holds up in part |
 | [**psl2 (Public Suffix List lookups)**](protocol-parsing/karpeleslab-psl2.md) | A Public Suffix List crate using a data trie instead of generated code; its own benchmark shows lookups 3-6x slower than the psl crate, traded for unmeasured build-time savings. | C | ❌ Doesn't hold up |
 | [**thhp (Totemo-Hayai HTTP/1 parser)**](protocol-parsing/kei10in-thhp.md) | A 2018 HTTP/1 head parser whose README shows it level with httparse in a default build and ahead only when SSE4.2 is forced at compile time. | C | ❌ Doesn't hold up |
+
+## [IP geolocation lookups (MaxMind DB)](ip-geolocation/README.md)
+
+**The default:** maxminddb crate (oschwald/maxminddb-rust).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**geoip2 (MaxMind DB reader)**](ip-geolocation/incsw-geoip2-rs.md) | Borrowing MaxMind DB reader that decodes GeoIP2 records 7-9% faster than maxminddb by default and up to 1.9x faster with unchecked UTF-8. | A | ✅ Holds up |
 
 ## [Packet parsing, capture and eBPF](packet-processing/README.md)
 
@@ -210,6 +228,14 @@
 |---|---|:-:|---|
 | [**litep2p (libp2p-compatible networking library, Polkadot's network backend)**](peer-to-peer/paritytech-litep2p.md) | A libp2p-compatible P2P stack that runs Polkadot's networking on about half the CPU of rust-libp2p and warp-syncs a node about a third faster. | C | ✅ Holds up |
 
+## [BitTorrent trackers](bittorrent-trackers/README.md)
+
+**The default:** opentracker (C).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**aquatic (aquatic_udp BitTorrent tracker)**](bittorrent-trackers/greatest-ape-aquatic.md) | Multithreaded in-memory BitTorrent tracker (UDP, HTTP, WebTorrent); aquatic_udp serves 1.24-1.37x opentracker's request rate on 16 cores in its author's load test. | A | ✅ Holds up |
+
 ## [Game servers](game-servers/README.md)
 
 **The default:** Paper (Java) for Minecraft.
@@ -250,6 +276,7 @@
 | [**hypertext (type-checked maud!/rsx! HTML macros)**](templates/vidhanio-hypertext.md) | Compile-time type-checked HTML macros (maud! and rsx! syntax); 16x-37x faster than Tera in the askama suite, mid-pack among compiled engines. | B | ✅ Holds up |
 | [**maud (html! macro templates)**](templates/lambda-fairy-maud.md) | HTML templates written as a Rust macro DSL; renders 13.5x-31x faster than Tera in an independent suite, though mid-pack among compiled engines. | B | ✅ Holds up |
 | [**sailfish (compiled EJS-style templates)**](templates/rust-sailfish-sailfish.md) | Compiled EJS-style template engine; renders 36x (big table) to 51x (small page) faster than Tera in an independent 17-engine suite, fastest or second fastest of them all. | B | ✅ Holds up |
+| [**upon (template engine)**](templates/rossmacarthur-upon.md) | Small runtime template engine with configurable delimiters; renders about 3.5x faster than Tera and 9x faster than Handlebars in its criterion plots. | D | ✅ Holds up |
 | [**Proa (compiled SSR components)**](templates/proa-labs-proa.md) | A Rust web framework whose components compile to straight-line HTML writers; its maker's suite has it 13x to 58x ahead of MiniJinja and 47x to 91x ahead of React, but 1.1x to 4x ahead of Askama. | A | 🟡 Holds up in part |
 | [**askama (compiled Jinja templates)**](templates/askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |
 | [**markup.rs (define! macro templates)**](templates/utkarshkukreti-markup-rs.md) | Haml-style templates compiled by a Rust macro, with no unsafe code; 16x-33x faster than Tera, but no longer the second-fastest engine its README claims. | B | 🟡 Holds up in part |

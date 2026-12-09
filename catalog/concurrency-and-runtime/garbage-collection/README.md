@@ -6,4 +6,5 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hybrid-rc (biased reference counting, against std Rc and Arc)**](gitlab-com-cg909-rust-hybrid-rc.md) | Biased reference counting: one allocation usable as a non-atomic Rc on its owner thread and an atomic Arc elsewhere, at std's per-op costs. | C | ✅ Holds up |
 | [**Alloy (rustc fork with a tracing garbage-collected Gc<T>)**](softdevteam-alloy.md) | Research rustc fork adding a tracing Gc<T>; about 5% slower than Rc<T> across its paper's suite, 1.3x faster only on an allocation-heavy microbenchmark. | C | 🟡 Holds up in part |

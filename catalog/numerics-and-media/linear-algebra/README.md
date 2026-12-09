@@ -17,3 +17,4 @@
 | [**micro_ndarray (minimal n-dimensional array)**](tudbut-micro-ndarray.md) | Dependency-free n-dimensional array that is slower than ndarray in 2D to 4D and only wins in 7D against ndarray's dynamic-dimension path with a different loop body. | C | 🟡 Holds up in part |
 | [**numeris**](ssmichael1-numeris.md) | no_std numerics library whose small-matrix QR, SVD and eigendecompositions beat nalgebra by 1.5-2.5x, while nalgebra keeps the edge on matmul, LU and Cholesky. | C | 🟡 Holds up in part |
 | [**cgmath (computer graphics math)**](rustgd-cgmath.md) | Graphics math library with 2D-4D types; 17x faster than nalgebra on 4x4 determinant but 1.8-3.2x slower on 3x3 and transform ops in mathbench. | A | ❌ Doesn't hold up |
+| [**spaceform (SIMD 3D math, against cgmath)**](sparkypotato-spaceform.md) | SIMD 3D math library whose 'blows cgmath out of the water' table times loop-invariant work at about one cycle per op. | D | ❌ Doesn't hold up |

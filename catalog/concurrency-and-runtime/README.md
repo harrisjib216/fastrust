@@ -43,6 +43,7 @@
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
 | [**hel-rs (Hybrid Event Link)**](channels/vladbpython-hel.md) | A sharded bounded MPMC/SPSC channel with one API for sync and async, charted ahead of sharded crossbeam-channel and flume on dedicated cores. | D | 🟡 Holds up in part |
 | [**kanal**](channels/fereidani-kanal.md) | MPMC channel with sync and async APIs that leads most of its own 2025 charts against std mpsc and crossbeam, though not bounded SPSC. | D | 🟡 Holds up in part |
+| [**omango (bounded SPSC/MPMC queues)**](channels/tqtrungse-omango.md) | Lock-free bounded and unbounded SPSC/MPMC queues plus WaitGroup and single-flight helpers; chart-only claims of beating std's sync_channel and crossbeam-channel. | D | 🟡 Holds up in part |
 | [**postage (async channels: broadcast, dispatch, mpsc, watch)**](channels/austinjones-postage-rs.md) | A feature-rich, executor-agnostic async channel library whose own benchmarks show it no faster than tokio's channels and twice as slow as async-std's on a round trip. | C | ❌ Doesn't hold up |
 
 ## [Concurrent and work-stealing queues](concurrent-queues/README.md)
@@ -55,6 +56,7 @@
 | [**sharded_queue (ShardedQueue)**](concurrent-queues/ivanivanyuk1993-utility-sharded-queue.md) | Queue split over spin-locked shards; 4x to 8x faster than SegQueue and Mutex<VecDeque> in one push-then-pop test, at the cost of FIFO order and a spinning pop. | C | 🟡 Holds up in part |
 | [**St3 (bounded work-stealing queues)**](concurrent-queues/asynchronics-st3.md) | Fixed-capacity lock-free work-stealing queues (FIFO and a novel LIFO) that match or beat crossbeam-deque in the author's 2022 benchmarks, mostly in LIFO mode and on larger batches. | C | 🟡 Holds up in part |
 | [**stack-queue (TaskQueue auto-batching)**](concurrent-queues/bajix-stack-queue.md) | Thread-local auto-batching queue for Tokio that batched 16 echo tasks in 255 ns against 551 to 657 ns for crossbeam, flume and tokio::mpsc batching loops. | C | 🟡 Holds up in part |
+| [**swap-queue (buffer-swapping batch queue, against crossbeam-deque and tokio mpsc)**](concurrent-queues/bajix-swap-queue-rs.md) | Thread-owned queue whose stealer takes the whole buffer at once; its own published data shows a 4-8% batching win over crossbeam-deque, not 11-19%. | C | 🟡 Holds up in part |
 | [**takeaway (work-stealing task queue)**](concurrent-queues/codeberg-org-bal-e-takeaway.md) | A batched, prioritized work-stealing task queue; its author shows it matching or beating crossbeam-deque in charts, with the only text numbers from one compiler's profile. | D | 🟡 Holds up in part |
 | [**lockfree (queue, stack, map and channels)**](concurrent-queues/gitlab-com-bzim-lockfree.md) | Early lock-free queue, stack, map and channels for Rust whose own benchmarks show the queue and stack losing to a Mutex<VecDeque>; unmaintained and flagged unsound. | B | ❌ Doesn't hold up |
 | [**utils-atomics (FillQueue)**](concurrent-queues/aandreba-atomic-utils.md) | Atomic linked-list FillQueue claimed 2-3x faster to drain than Mutex<Vec> or SegQueue; the benchmark only times draining an already-empty queue. | C | ❌ Doesn't hold up |
@@ -85,6 +87,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**affinitypool (sharded blocking-task pool)**](thread-pools/surrealdb-affinitypool.md) | SurrealDB's pool for blocking work from async code; up to 6.9x tokio's spawn_blocking with several producers, but rayon wins single-task round trips. | C | 🟡 Holds up in part |
+| [**lagoon (thread pool)**](thread-pools/zesterer-lagoon.md) | Thread pool with scoped and awaitable jobs that ran 100,000 trivial jobs 3.6x sooner than the threadpool crate, in a benchmark where its one apparent rival did not wait for its jobs. | C | 🟡 Holds up in part |
 | [**rusty_pool**](thread-pools/robinfriedli-rusty-pool.md) | Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design. | C | 🟡 Holds up in part |
 
 ## [HPC task runtimes and workflow managers](hpc-task-runtimes/README.md)
@@ -211,6 +214,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**ForkUnion (NUMA-aware fork-join pool, Rust API over a C++ core, against Rayon)**](parallelism/ashvardanian-forkunion.md) | Fork-join thread pool for OpenMP-style parallel-for loops whose Rust API dispatched about 12x faster than Rayon on 128-192-core servers, but only about 1.5x faster, or slower, on desktops. | A | ✅ Holds up |
+| [**context-switch (Tokio async tasks vs kernel threads)**](parallelism/jimblandy-context-switch.md) | Benchmarks of Tokio async tasks against kernel threads: 0.2 vs 1.7 µs switches and 20x less memory, but only 30% faster end to end on a pipe brigade. | B | 🟡 Holds up in part |
 | [**chili (heartbeat-scheduled fork-join)**](parallelism/dragostis-chili.md) | Rust port of Spice's heartbeat fork-join; several times faster than rayon::join on very fine-grained recursion, the case rayon handles worst. | C | 🟡 Holds up in part |
 | [**orx-concurrent-iter (concurrent iterator over a generic Iterator)**](parallelism/orxfun-orx-concurrent-iter.md) | Thread-safe iterator that many threads pull from; chunked pulls ran 3x to 9x faster than rayon's par_bridge on the author's generic-iterator benchmark. | C | 🟡 Holds up in part |
 | [**orx-parallel (parallel iterators on concurrent iterators)**](parallelism/orxfun-orx-parallel.md) | Parallel iterators where workers pull chunks from a shared concurrent iterator; well ahead of rayon on early-exit and fallible pipelines, behind it on recursion and sorting. | C | 🟡 Holds up in part |
@@ -240,6 +244,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hybrid-rc (biased reference counting, against std Rc and Arc)**](garbage-collection/gitlab-com-cg909-rust-hybrid-rc.md) | Biased reference counting: one allocation usable as a non-atomic Rc on its owner thread and an atomic Arc elsewhere, at std's per-op costs. | C | ✅ Holds up |
 | [**Alloy (rustc fork with a tracing garbage-collected Gc<T>)**](garbage-collection/softdevteam-alloy.md) | Research rustc fork adding a tracing Gc<T>; about 5% slower than Rc<T> across its paper's suite, 1.3x faster only on an allocation-heavy microbenchmark. | C | 🟡 Holds up in part |
 
 ## [Object pools and concurrent slabs](object-pools/README.md)
@@ -287,6 +292,7 @@
 | [**ulua (Luau reimplemented in Rust, against official C++ Luau through mlua)**](embedded-scripting/webc-site-ulua.md) | Pure-Rust port of Luau (compiler, VM, type checker and JIT) that ran about as fast as C++ Luau through mlua in its author's benchmarks, useful for avoiding a C++ build rather than for speed. | C | 🟡 Holds up in part |
 | [**mexe (arithmetic expression evaluator)**](embedded-scripting/yds12-mexe.md) | Tiny LL(1) evaluator for + - * / expressions, said to be 4-10x faster than meval and about 2x faster than fasteval, with no published figures. | D | 🟡 Holds up in part |
 | [**Mun (AOT-compiled, hot-reloadable scripting language)**](embedded-scripting/mun-lang-mun.md) | Statically typed, LLVM-compiled, hot-reloadable scripting language; a 2020 chart put it near Rust and about 2.2x faster than LuaJIT on a biased loop benchmark. | D | 🟡 Holds up in part |
+| [**Neptune (embeddable scripting language)**](embedded-scripting/srinivasa314-neptune-lang.md) | Embeddable dynamically typed scripting language with async Rust interop; its CI charts show it about 2.5x faster than Lua 5.3 without a JIT, but it was abandoned at 0.1. | D | 🟡 Holds up in part |
 | [**Roto (statically typed, Cranelift-JIT scripting language)**](embedded-scripting/codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |
 | [**Rhai (embedded scripting, AST interpreter and Grain bytecode VM)**](embedded-scripting/rhaiscript-rhai.md) | Pure-Rust scripting engine built for easy Rust integration; its own book puts it 2-3x slower than Python 3, and it sorted Rust objects 7.2x slower than Lua 5.5 via mlua. | C | ❌ Doesn't hold up |
 | [**Koto (embedded scripting language)**](embedded-scripting/koto-lang-koto.md) | Lua-influenced scripting language in pure Rust that claims performance similar to other Rust engines; it sorted Rust objects 3.2x slower than Lua 5.5 via mlua. | D | ❌ Doesn't hold up |
@@ -308,6 +314,7 @@
 | [**pyre (Python in Rust with a PyPy-style tracing JIT)**](language-runtimes/youknowone-pyre.md) | An experimental Python 3.15t in Rust with a PyPy-style meta-tracing JIT; 1.24x to 28.5x faster than CPython on ten synthetic loops, but most of Python is not implemented yet. | C | 🟡 Holds up in part |
 | [**WinterJS (Service Workers JavaScript server)**](language-runtimes/wasmerio-winterjs.md) | A Rust HTTP server running WinterCG Service Workers on SpiderMonkey; 150k req/s native vs workerd's 40k on hello-world, but 12.5k as WASIX and now deprecated. | C | 🟡 Holds up in part |
 | [**HVM1 (Higher-order Virtual Machine, interaction-net runtime)**](language-runtimes/higherorderco-hvm1.md) | Interaction-net runtime for functional programs: beats GHC only with 8 threads or on λ-encoded code; usually 3x slower on one core. | D | 🟡 Holds up in part |
+| [**lulz (LOLCODE on LuaJIT, against lci and CPython)**](language-runtimes/monlih-lulz.md) | LOLCODE 1.3 implementation that transpiles to Lua and runs on LuaJIT: 220x faster than lci on recursive Fibonacci. | D | 🟡 Holds up in part |
 | [**pipa (ES2023 JavaScript runtime)**](language-runtimes/restsend-pipa.md) | A from-scratch Rust JavaScript VM whose README claims to outperform QuickJS while its own V8-suite table shows it 2.4% slower overall. | C | ❌ Doesn't hold up |
 | [**rphp (PHP runtime in Rust)**](language-runtimes/jolicode-rphp.md) | An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode. | C | ❌ Doesn't hold up |
 | [**RunMat (MATLAB-language runtime with a JIT, against GNU Octave)**](language-runtimes/runmat-org-runmat.md) | MATLAB-syntax runtime in Rust; its launch '150-180x faster than Octave' timed whole processes, so every Octave figure is mostly Octave's ~0.9 s startup. | C | ❌ Doesn't hold up |

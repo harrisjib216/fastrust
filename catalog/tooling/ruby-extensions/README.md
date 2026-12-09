@@ -6,9 +6,14 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fast_regexp (Ruby bindings to the regex crate)**](jetpks-fast-regexp.md) | Ruby bindings to Rust's regex: 7-9x faster match? and gsub than Onigmo on log-sized input, but compiling a pattern is about 230x slower. | A | ✅ Holds up |
 | [**Inkmark (pulldown-cmark Markdown renderer for Ruby)**](yaroslav-inkmark.md) | A CommonMark/GFM Markdown gem for Ruby on pulldown-cmark; matches or beats redcarpet (up to 1.29x) and is 3-9x faster than commonmarker and markly in its own feature-parity benchmark. | A | ✅ Holds up |
 | [**nosj (json-gem-compatible JSON parser and generator for Ruby)**](yaroslav-nosj-ruby.md) | A SIMD JSON parser/generator for Ruby that mirrors the json gem's API; 1.0-1.8x faster than the bundled json gem, more against Oj/Yajl, and up to 14x on Rails encoding. | A | ✅ Holds up |
+| [**roo-oxide (Rust read path for roo's xlsx, formerly roo-calamine)**](salasebas-roo-oxide.md) | Drop-in accelerator for roo's xlsx reads: 23-49x faster than roo 4.0 on a 100,000-row sheet and far less memory, with values checked identical. | A | ✅ Holds up |
 | [**ziperu (rubyzip-compatible zip library for Ruby on the zip crate)**](caplanmaor-ziperu.md) | A drop-in rubyzip replacement with a Rust core; 2.5-7.8x faster than rubyzip 3.7 on Linux for reading, inflating, deflating and appending, and up to 16.8x on Windows. | A | ✅ Holds up |
+| [**blusher (Rust carmine backend for rouge syntax highlighting)**](momiji-rs-blusher.md) | Drop-in rouge backend that lexes and formats HTML in Rust: 1.7x faster on rouge's own sample corpus with byte-identical output. | C | ✅ Holds up |
+| [**calx (CSV and spreadsheet reader for Ruby on the csv and calamine crates)**](7a6163-calx.md) | Row-by-row CSV and spreadsheet reader for Ruby: 4.5-13.4x faster than Ruby's CSV and 23x faster than roo on a 200,000-row xlsx. | C | ✅ Holds up |
+| [**fast_xlsx (Ruby .xlsx writer on rust_xlsxwriter)**](7a6163-fast-xlsx.md) | Ruby .xlsx writer on rust_xlsxwriter: 75-85 ms for 20,000 rows vs 592-671 ms for write_xlsx and caxlsx, and 3.2x the C-backed fast_excel. | C | ✅ Holds up |
 | [**OSV (CSV reader for Ruby on the csv crate)**](njaremko-osv.md) | A read-only CSV parser for Ruby on BurntSushi's csv crate; about 8-9x faster than Ruby's CSV for array rows and about 4.7x for hash rows on a 1M-record file. | C | ✅ Holds up |
 | [**oxcel (Excel reader and writer for Ruby on calamine and rust_xlsxwriter)**](ken3ypa-oxcel.md) | A Rust-backed Excel gem for Ruby replacing caxlsx and roo; 15.8x faster writes and 35.9x faster streaming reads on 100,000 rows with about a sixth of the memory. | C | ✅ Holds up |
 | [**scrubber_rb (PII and secret redaction for Ruby logs)**](thesolohacker47-scrubber-rb.md) | Rust-cored PII and secret redaction for Ruby logs: 13-16.9x logstop's throughput on logstop's own detectors, and 38x a pure-Ruby port of its full detector set. | C | ✅ Holds up |

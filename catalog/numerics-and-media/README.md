@@ -19,6 +19,7 @@
 | [**micro_ndarray (minimal n-dimensional array)**](linear-algebra/tudbut-micro-ndarray.md) | Dependency-free n-dimensional array that is slower than ndarray in 2D to 4D and only wins in 7D against ndarray's dynamic-dimension path with a different loop body. | C | 🟡 Holds up in part |
 | [**numeris**](linear-algebra/ssmichael1-numeris.md) | no_std numerics library whose small-matrix QR, SVD and eigendecompositions beat nalgebra by 1.5-2.5x, while nalgebra keeps the edge on matmul, LU and Cholesky. | C | 🟡 Holds up in part |
 | [**cgmath (computer graphics math)**](linear-algebra/rustgd-cgmath.md) | Graphics math library with 2D-4D types; 17x faster than nalgebra on 4x4 determinant but 1.8-3.2x slower on 3x3 and transform ops in mathbench. | A | ❌ Doesn't hold up |
+| [**spaceform (SIMD 3D math, against cgmath)**](linear-algebra/sparkypotato-spaceform.md) | SIMD 3D math library whose 'blows cgmath out of the water' table times loop-invariant work at about one cycle per op. | D | ❌ Doesn't hold up |
 
 ## [Differential equations](differential-equations/README.md)
 
@@ -87,6 +88,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**compiler-builtins integer/float conversions (u128 as f64, May 2022)**](soft-float/rustc-compiler-builtins-int-float-conversions.md) | Rewritten integer/float conversion intrinsics in compiler-builtins; u128 as f64 went from 7.7 ns to 4.8 ns in its author's benchmark and is now the default. | C | ✅ Holds up |
 | [**softfpu (software IEEE and x87 80-bit floating point, against Berkeley SoftFloat 3e)**](soft-float/robertothais-softfpu.md) | Safe-Rust, no_std soft-float library for 32-, 64- and 80-bit arithmetic and x87 transcendentals that beat Berkeley SoftFloat 3e in 39 of 40 native comparisons, mostly by 1.2x-2x. | C | ✅ Holds up |
 
 ## [Quantum circuit simulation](quantum-simulation/README.md)
@@ -255,6 +257,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Perpetual (PerpetualBooster, tuning-free gradient boosting)**](ml-training/perpetual-ml-perpetual.md) | Gradient boosting that needs no hyperparameter search; one fit matched a 100-trial Optuna-tuned LightGBM 72x-405x faster in wall time, by skipping the search. | C | 🟡 Holds up in part |
+| [**ModelFox tree (formerly Tangram, GBDT training)**](ml-training/modelfoxdotdev-modelfox.md) | Rust gradient boosted tree trainer from Tangram/ModelFox, 1.22x faster than LightGBM on one data set in a chart; abandoned since 2022. | D | 🟡 Holds up in part |
 
 ## [Deep learning frameworks](deep-learning-frameworks/README.md)
 
@@ -276,6 +279,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**femtocut (dense linear SVM with warm-start incremental updates)**](classical-ml/ealdent-femtocut.md) | Dense linear SVM that trains 3-5x faster than LIBLINEAR on small dense data and updates a model 23-26x faster than a LIBLINEAR retrain. | A | ✅ Holds up |
+| [**biosphere (random forests, against scikit-learn)**](classical-ml/mlondschien-biosphere.md) | Random forests that presort features once: faster than scikit-learn at every size, from 7x on tiny data to 1.17x at 2M rows. | C | ✅ Holds up |
 | [**Fwumious Wabbit (Vowpal Wabbit-compatible logistic regression and FFMs)**](classical-ml/outbrain-inc-fwumious-wabbit.md) | A Rust re-implementation of a slice of Vowpal Wabbit (logistic regression and field-aware factorization machines) that trains about 5x to 8x faster than VW 8.9.2 on its own benchmark. | A | 🟡 Holds up in part |
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
 | [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
@@ -342,6 +346,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**butteraugli (pure Rust perceptual image-difference metric)**](images/imazen-butteraugli.md) | Pure Rust port of libjxl's Butteraugli image-difference metric that matches its scores to within 0.0002% and runs 1.5x to 2.2x faster single-threaded, more with rayon. | A | ✅ Holds up |
 | [**fast_image_resize (SIMD image resizing)**](images/cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | A | ✅ Holds up |
 | [**jpeg-lossless-wasm (DICOM JPEG Lossless decoder in Rust/WebAssembly, against jpeg-lossless-decoder-js)**](images/arifsisman-jpeg-lossless-wasm.md) | Rust/WebAssembly DICOM JPEG Lossless decoder, a drop-in for jpeg-lossless-decoder-js that decoded 5.2-9.8x faster in Node and 6.6-11.2x in Chromium with identical output. | A | ✅ Holds up |
 | [**oxipng (lossless PNG optimizer)**](images/oxipng-oxipng.md) | Multithreaded lossless PNG optimizer; an independent run found it 1.2x-8.4x faster than optipng at default settings on 14 images, with smaller files on 12. | B | ✅ Holds up |
@@ -519,6 +524,7 @@
 | [**cheap-ruler (flat-Earth approximations for geodesic distance)**](geospatial/vipera-cheap-ruler-rs.md) | Port of Mapbox's cheap-ruler approximations; claims 16x over geo's haversine for distance, but that number comes from a benchmark the compiler can optimise away. | C | 🟡 Holds up in part |
 | [**geozero (FlatGeobuf and GeoPackage readers vs GDAL)**](geospatial/georust-geozero.md) | Zero-copy geometry streaming between formats; FlatGeobuf read through it was 2.9x to 6.8x faster than GDAL reading Shapefiles in 2020, but on the same GeoPackage the lead was 1.08x to 4.35x. | C | 🟡 Holds up in part |
 | [**PopGIS (GeoJSON/Shapefile loader for PostGIS, against ogr2ogr)**](geospatial/jjcfrancisco-popgis.md) | Rust PostGIS bulk loader using binary COPY: about 2x ogr2ogr on large Shapefile and GeoJSON imports, but without a spatial index. | C | 🟡 Holds up in part |
+| [**roaring-landmask (land/ocean lookup)**](geospatial/gauteh-roaring-landmask.md) | Land-or-ocean lookup for lat/lon points from a roaring-bitmap mask; about as fast as opendrift-landmask-data per core and 3x faster in parallel, with far less memory and disk. | C | 🟡 Holds up in part |
 | [**geographiclib-rs (pure-Rust geodesics)**](geospatial/georust-geographiclib-rs.md) | Pure-Rust port of GeographicLib's geodesic solver; 2% to 20% slower than the C library in its own benchmark, so not a speed pick. | C | ❌ Doesn't hold up |
 
 ## [Implicit surfaces and solid modeling](implicit-modeling/README.md)
@@ -561,6 +567,7 @@
 | [**gb-io.py (GenBank parsing, Python package)**](bioinformatics/althonos-gb-io-py.md) | Python bindings to the Rust gb-io GenBank parser; 8.55x faster than Bio.SeqIO.parse and 3.5x faster than Biopython's fastest scanner at extracting CDS features. | C | ✅ Holds up |
 | [**GGCAT (compacted and colored de Bruijn graph construction and querying)**](bioinformatics/algbio-ggcat.md) | Rust de Bruijn graph builder: 5-39x faster than BiFrost for colored graphs and over 480x for queries; versus Cuttlefish 2, par at small k and up to 20.8x at large k. | C | ✅ Holds up |
 | [**GRanges (Rust genomic-range library and granges CLI)**](bioinformatics/vsbuffalo-granges.md) | Rust genomic-ranges library whose proof-of-concept CLI beat bedtools on all ten timed operations, from 1.2x on map to 5.6x on windows. | C | ✅ Holds up |
+| [**guide-counter (CRISPR guide counting, against mageck count)**](bioinformatics/fulcrumgenomics-guide-counter.md) | Drop-in replacement for mageck count: 8x faster (14x exact-only) on a 247M-read screen while matching about 40% more reads. | C | ✅ Holds up |
 | [**isONclust3 (de novo clustering of long transcriptome reads into gene families)**](bioinformatics/aljpetri-isonclust3.md) | Rust successor to the Python isONclust: single-threaded, 10-100x faster than isONclust and other long-read clusterers, and the only one to finish a 37M-read Revio set. | C | ✅ Holds up |
 | [**ITSxRust (ITS region extraction for long-read fungal amplicons)**](bioinformatics/ayobi-itsxrust.md) | Rust ITS extractor for long-read amplicons: 4.6x faster than ITSx with more reads recovered, using the same HMMER profiles. | C | ✅ Holds up |
 | [**MerKurio (k-mer based read extraction and BAM tagging)**](bioinformatics/lschoenm-merkurio.md) | Rust tool that pulls FASTQ reads containing given k-mers; single-threaded, 24.5x faster than seqkit grep and 3.9-4.1x than grep -f, but only 1.23x ahead of back_to_sequences at 1M k-mers. | C | ✅ Holds up |
@@ -574,6 +581,7 @@
 | [**PhyloGrad (gradients of phylogenetic substitution-model likelihoods)**](bioinformatics/soedinglab-phylo-grad.md) | Rust library for analytic gradients of phylogenetic likelihoods: about 8-29x faster than IQ-TREE single-threaded for fitting a global GTR model, and 30-100x faster than PyTorch autodiff. | C | ✅ Holds up |
 | [**POASTA (optimal gap-affine partial order alignment)**](bioinformatics/broadinstitute-poasta.md) | Optimal partial order aligner in Rust: 4.1x faster than SPOA on average (up to 9.8x) with less memory, though banded abPOA is faster still. | C | ✅ Holds up |
 | [**polars-bio (genomic interval operations for Python)**](bioinformatics/biodatageeks-polars-bio.md) | Genomic interval operations for Polars and pandas on a Rust/DataFusion core, 6.5x to 38x faster than Bioframe in its peer-reviewed benchmark. | C | ✅ Holds up |
+| [**psdm (pairwise SNP distance matrix, against snp-dists)**](bioinformatics/mbhall88-psdm.md) | Rust pairwise SNP distance matrix tool: 2.4x faster than snp-dists on one thread, 1.2x at 16 threads, and it can compare two alignments. | C | ✅ Holds up |
 | [**ReadChop (barcode demultiplexing of long reads)**](bioinformatics/cherryamme-readchop.md) | Rust long-read demultiplexer: more than 2x faster than Nanoplexer, 6x faster than Dorado and 30x faster than Cutadapt at equal thread counts, with chimera filtering. | C | ✅ Holds up |
 | [**RustSASA (solvent accessible surface area)**](bioinformatics/maxall41-rustsasa.md) | Rust Shrake-Rupley SASA calculator; 5x faster than FreeSASA and 63x than Biopython on a whole proteome with 8 cores, about 1.8x single-threaded, and tied on a single protein. | C | ✅ Holds up |
 | [**Sassy (SIMD approximate DNA/ASCII pattern search, against Edlib)**](bioinformatics/ragnargrootkoerkamp-sassy.md) | SIMD approximate string matcher for short DNA patterns, peer-reviewed at 4-15x faster than Edlib and up to 2 Gbp/s. | C | ✅ Holds up |
