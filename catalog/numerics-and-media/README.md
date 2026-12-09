@@ -13,6 +13,7 @@
 | [**ultraviolet (scalar and SoA "wide" graphics math)**](linear-algebra/fu5ha-ultraviolet.md) | Non-generic graphics math with scalar and SoA "wide" types; 1.5-17x faster than nalgebra on matrix inverse and determinant, about even elsewhere. | A | 🟡 Holds up in part |
 | [**vek (generic 2D-4D game math)**](linear-algebra/yoanlcq-vek.md) | Generic 2D-4D math for game engines; 1.2-4x faster than nalgebra on 4x4 determinant, inverse, multiply and transforms in mathbench, even elsewhere. | A | 🟡 Holds up in part |
 | [**faer (dense linear algebra)**](linear-algebra/sarah-quinones-faer-rs.md) | Pure-Rust dense linear algebra; 5-13x faster than nalgebra on large decompositions, about even on matmul and slower on tiny matrices. | C | 🟡 Holds up in part |
+| [**iter_num_tools (linspace and numeric range iterators)**](linear-algebra/conradludgate-iter-num-tools.md) | linspace/logspace/arange iterators for floats that beat itertools-num by about 1.8x but are level with a hand-written std map. | C | 🟡 Holds up in part |
 | [**numeris**](linear-algebra/ssmichael1-numeris.md) | no_std numerics library whose small-matrix QR, SVD and eigendecompositions beat nalgebra by 1.5-2.5x, while nalgebra keeps the edge on matmul, LU and Cholesky. | C | 🟡 Holds up in part |
 | [**cgmath (computer graphics math)**](linear-algebra/rustgd-cgmath.md) | Graphics math library with 2D-4D types; 17x faster than nalgebra on 4x4 determinant but 1.8-3.2x slower on 3x3 and transform ops in mathbench. | A | ❌ Doesn't hold up |
 
@@ -86,6 +87,7 @@
 | [**tokie (BPE, WordPiece, SentencePiece and Unigram tokenizer)**](ml-inference/feyninc-tokie.md) | Tokenizer for Hugging Face tokenizer.json models claiming up to 190x; independently 2.5-3x HF tokenizers 0.23 on fresh text, with a fast decoder. | B | 🟡 Holds up in part |
 | [**wordchipper (byte-level BPE tokenizer for OpenAI-style vocabularies)**](ml-inference/zspacelabs-wordchipper.md) | BPE tokenizer for OpenAI-style vocabularies; independently about 6x HF tokenizers 0.23 per thread, with ids that differed on 4 of 16 cells. | B | 🟡 Holds up in part |
 | [**ffsvm**](ml-inference/ralfbiedert-ffsvm-rust.md) | Classifier for libSVM-trained models, reported 2.5-14x faster than libSVM on dense models, from 2018 measurements on a 2015 laptop. | C | 🟡 Holds up in part |
+| [**gline-rs (GLiNER inference)**](ml-inference/fbilhaut-gline-rs.md) | Rust GLiNER zero-shot NER runtime on ONNX Runtime, measured about 4x faster than the Python reference on one CPU run. | C | 🟡 Holds up in part |
 | [**mel_spec (mel spectrogram and filterbank frontends)**](ml-inference/wavey-ai-mel-spec.md) | Pure-Rust mel spectrogram and Kaldi filterbank frontends for ASR; 2x faster than NeMo's TorchScript featurizer on libtorch on one M1 core, with matching output. | C | 🟡 Holds up in part |
 | [**safetensors (tensor file format and loader)**](ml-inference/huggingface-safetensors.md) | Pickle-free tensor format with a Rust loader that memory-maps weights; loaded GPT-2 76.6x faster than torch.load on CPU and 2.1x on GPU in 2022. | C | 🟡 Holds up in part |
 | [**splintr (BPE, SentencePiece, Unigram and WordPiece tokenizer)**](ml-inference/ml-rust-splintr.md) | Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on heavily repeated text that its chunk cache absorbs; no independent check. | C | 🟡 Holds up in part |
@@ -112,6 +114,14 @@
 |---|---|:-:|---|
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
 
+## [Technical analysis indicators](technical-analysis/README.md)
+
+**The default:** ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Wickra (technical-analysis indicators)**](technical-analysis/wickra-lib-wickra.md) | Streaming technical indicators far faster than recompute-per-tick Python libraries; in Rust, ta-rs streams all six measured indicators faster and only its SIMD batch beats kand. | A | 🟡 Holds up in part |
+
 ## [GPU compute and graphics APIs](gpu-compute/README.md)
 
 **The default:** CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics.
@@ -135,6 +145,7 @@
 | [**png (image-rs PNG decoder, 0.18)**](images/image-rs-image-png.md) | The image crate's safe-Rust PNG codec; decodes about 1.9x faster than libpng and 1.4x-1.9x faster than spng across the 2848-image QOI corpus. | B | ✅ Holds up |
 | [**fast-thumbhash (ThumbHash image placeholder encoder and decoder)**](images/vectorprivacy-fast-thumbhash.md) | Rewrite of the thumbhash crate's ThumbHash encoder and decoder; the author measured both about 12x faster on a 100x75 image, with perceptually identical but not bit-identical hashes. | C | ✅ Holds up |
 | [**image 0.25: JPEG decoding switched to zune-jpeg**](images/image-rs-image-zune-jpeg-decoder.md) | Since 0.25.0 the image crate decodes JPEG with zune-jpeg instead of jpeg-decoder; upgrading gets the 1.5-2x faster decoder for free. | C | ✅ Holds up |
+| [**jpeg-rusturbo (SIMD JPEG encoder)**](images/naoto256-jpeg-rusturbo.md) | Pure-Rust JPEG encoder with SIMD kernels ported from libjpeg-turbo; about 5x faster than the image crate's scalar encoder on one thread, 7-10x with threads. | C | ✅ Holds up |
 | [**libblur (SIMD Gaussian, stack and box blurs)**](images/awxkee-libblur.md) | Pure-Rust SIMD blur library whose Gaussian blur ran 2.1x to 4.2x faster than OpenCV's (up to 8.8x in fixed point) and stack blur 1.6x to 2.0x faster, in its author's unnamed-hardware tests. | C | ✅ Holds up |
 | [**quantette (Wu and k-means colour quantization)**](images/ianmanske-quantette.md) | Image colour quantizer whose k-means mode matched imagequant's accuracy at 3.3x to 10.8x its speed without dithering (1.1x to 4.6x with), on its author's unnamed machine. | C | ✅ Holds up |
 | [**yuv (yuvutils-rs, YUV and RGB conversion)**](images/awxkee-yuvutils-rs.md) | Pure-Rust YUV/RGB conversion that matches or beats libyuv: 1.2x-2.4x faster on Apple M3 and roughly at parity (0.88x-1.9x) on AVX2/AVX-512 Linux, without a C build. | C | ✅ Holds up |
@@ -149,6 +160,7 @@
 | [**mozjpeg-rs (safe Rust port of the mozjpeg encoder)**](images/imazen-mozjpeg-rs.md) | Safe Rust mozjpeg encoder with byte-identical output; 6% faster than C with trellis on one synthetic image, 4.6x slower without it. | C | 🟡 Holds up in part |
 | [**mtpng (multithreaded PNG encoder)**](images/bvibber-mtpng.md) | Parallel PNG encoder; in 2018 it beat libpng 1.5x on one x86 thread and much more with many, but lost single-threaded on 32-bit ARM and was never compared with the png crate. | C | 🟡 Holds up in part |
 | [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | C | 🟡 Holds up in part |
+| [**zenjpeg (JPEG decoder and jpegli-style encoder)**](images/imazen-zenjpeg.md) | Pure-Rust JPEG codec descended from jpegli; decodes within 6% of libjpeg-turbo on baseline files and 1.35x faster on progressive ones. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
 | [**jxl-rs (JPEG XL decoder in Chrome and Firefox)**](images/libjxl-jxl-rs.md) | The pure-Rust JPEG XL decoder shipping in Chrome and Firefox; claims parity with C++ libjxl, and the one third-party run on a 100 MP lossless image is consistent with that. | D | 🟡 Holds up in part |
 | [**rav1e (AV1 encoder, used for AVIF through ravif and the image crate)**](images/xiph-rav1e.md) | Rust AV1 encoder billed as "the fastest"; a third-party AVIF test found it about 2.5x slower than libaom and 5x slower than SVT-AV1 at matched quality. | B | ❌ Doesn't hold up |
@@ -221,6 +233,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fast_hilbert (2D Hilbert curve mapping)**](spatial-indexes/becheran-fast-hilbert.md) | 2D Hilbert-curve encode/decode with a 512-byte lookup table that is about 3x faster than hilbert_curve on a full grid and up to 17x faster on small coordinates. | C | ✅ Holds up |
 | [**geo-index (packed static R-tree)**](spatial-indexes/kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
 | [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |
 
@@ -272,6 +285,7 @@
 | [**skani (average nucleotide identity)**](bioinformatics/bluenote-1577-skani.md) | ANI and aligned fraction for genomes and MAGs via sparse k-mer chaining; over 20x faster than FastANI in its Nature Methods paper, and about as fast as Mash on diverse all-to-all runs. | C | ✅ Holds up |
 | [**sylph (metagenome profiling)**](bioinformatics/bluenote-1577-sylph.md) | Species-level metagenome profiler built on k-mer sketches and a Poisson containment-ANI model; over 50x faster than Kraken2, MetaPhlAn4 and mOTUs3 in its paper, with less memory. | C | ✅ Holds up |
 | [**caps-sa**](bioinformatics/combine-lab-caps-sa.md) | Rust port of the CaPS-SA parallel suffix-array builder: up to 4x faster than the C++ original on small genomes, a few percent on the human genome. | A | 🟡 Holds up in part |
+| [**nanoq (nanopore read QC)**](bioinformatics/esteinig-nanoq.md) | Nanopore read filter and summary tool; 12-13x faster than the Python NanoStat/NanoFilt, but level with seqtk and slower than seqkit on small files. | C | 🟡 Holds up in part |
 | [**rasusa (random read subsampling)**](bioinformatics/mbhall88-rasusa.md) | Random subsampling of FASTQ/FASTA reads (by coverage, bases, count or fraction) and of alignments; as fast as seqtk sample on paired short reads, with coverage-based targets seqtk lacks. | C | 🟡 Holds up in part |
 | [**rebop (Gillespie stochastic simulation)**](bioinformatics/armavica-rebop.md) | A Gillespie stochastic simulator for chemical reaction networks that ran a 100-simulation benchmark about 8x faster than GillesPy2 and BioNetGen in its authors' 2021 test. | C | 🟡 Holds up in part |
 

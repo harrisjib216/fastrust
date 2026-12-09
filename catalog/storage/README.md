@@ -10,6 +10,7 @@
 |---|---|:-:|---|
 | [**AgateDB (Rust port of Badger for TiKV)**](embedded-databases/tikv-agatedb.md) | Experimental Rust port of Badger for TiKV; its own CI shows it 5x to 6x slower than RocksDB at writing small values, faster only at large-value reads. | A | 🟡 Holds up in part |
 | [**canopydb (B+tree KV store with a WAL)**](embedded-databases/arthurprs-canopydb.md) | Pure-Rust B+tree KV store with a write-ahead log; beat redb on every test and RocksDB on reads in its author's run, but LMDB still reads faster. | A | 🟡 Holds up in part |
+| [**doublets (links storage)**](embedded-databases/linksplatform-doublets-rs.md) | Associative links store that beats SQLite by 10x to 100x on (from, to) link operations but is mostly slower than SQLite when used to store ordinary records. | A | 🟡 Holds up in part |
 | [**fjall (pure-Rust LSM-tree)**](embedded-databases/fjall-rs-fjall.md) | Pure-Rust LSM-tree engine; beats RocksDB on batch writes and reads in one comparison, builds in seconds, compacts worse. | A | 🟡 Holds up in part |
 | [**heed (LMDB bindings)**](embedded-databases/meilisearch-heed.md) | Typed Rust wrapper over LMDB; fastest reads in redb's comparison, 4.6x RocksDB, but slower batch writes and 3x the disk. | A | 🟡 Holds up in part |
 | [**redb (copy-on-write B+tree KV store)**](embedded-databases/cberner-redb.md) | Pure-Rust ACID key-value store; 2.6x faster reads and single commits than RocksDB, but slower batch writes and larger files. | A | 🟡 Holds up in part |
@@ -69,6 +70,7 @@
 |---|---|:-:|---|
 | [**Qdrant (vector database server)**](vector-search/qdrant-qdrant.md) | Rust vector database server; leads throughput in its own 2024 benchmark against Milvus, Weaviate, Elasticsearch and Redis, but competitors' later runs put Postgres and Milvus ahead. | B | 🟡 Holds up in part |
 | [**arroy (Annoy-style ANN index on LMDB)**](vector-search/meilisearch-arroy.md) | Rust port of Spotify's Annoy onto LMDB; built its trees 1.3-1.5x faster than Annoy and fit more vectors in RAM, but only build time was compared and Meilisearch has moved to hannoy. | C | 🟡 Holds up in part |
+| [**fast-hnsw**](vector-search/nataliyakosmyna-fast-hnsw.md) | Pure-Rust HNSW index that inserts and searches 1.4x to 3.7x faster than hnsw_rs single-threaded, at the cost of much lower recall than rust-cv's hnsw on larger high-dimensional sets. | C | 🟡 Holds up in part |
 | [**turbovec (TurboQuant vector index)**](vector-search/ryancodrai-turbovec.md) | In-process 2- and 4-bit quantized vector index (Google's TurboQuant); 3.8x-5.1x faster search than FAISS FastScan at 100K vectors, with no training step. | C | 🟡 Holds up in part |
 | [**USearch (HNSW-style vector index, Rust bindings to a C++ core)**](vector-search/unum-cloud-usearch.md) | Embeddable HNSW-style vector index with Rust bindings; its crate README claims 10x faster than FAISS, but the authors' 2026 reruns show 1.9-4.4x faster builds and level to 3.7x faster search. | C | 🟡 Holds up in part |
 
@@ -148,6 +150,7 @@
 | [**io-uring (raw io_uring bindings, file reads)**](files-and-directories/tokio-rs-io-uring.md) | Low-level io_uring bindings from the Tokio project; 35x a sync pread loop on queue-depth-128 O_DIRECT NVMe reads, slower than plain read() on cached files. | B | 🟡 Holds up in part |
 | [**memmap2 (memory-mapped file reading)**](files-and-directories/razrfalcon-memmap2-rs.md) | Memory-mapped files for Rust; in ripgrep's 2016 tests about 25-39% faster than buffered reads on one big file, 2.5-4.8x slower across thousands of small files. | B | 🟡 Holds up in part |
 | [**jwalk (parallel directory walk)**](files-and-directories/byron-jwalk.md) | Parallel, sorted, streaming directory walker on rayon; about 3.6x walkdir on deep trees with 8 threads, no faster on one thread. | C | 🟡 Holds up in part |
+| [**scandir-rs (parallel directory walk for Rust and Python)**](files-and-directories/brmmm3-scandir-rs.md) | Parallel directory walker for Rust and Python; 1.5-1.7x faster than walkdir on Linux, 7-42x when every entry's metadata is read. | C | 🟡 Holds up in part |
 | [**tree_magic_mini (MIME type detection by type tree; fork of tree_magic)**](files-and-directories/mbrubeck-tree-magic.md) | MIME detection by walking a type tree; its "much faster than file" numbers are a 2017 run of an ancestor on a private folder. | C | ❌ Doesn't hold up |
 
 ## [Erasure coding (Reed-Solomon)](erasure-coding/README.md)
