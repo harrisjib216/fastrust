@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
 | [**ada-url (Rust bindings to the Ada C++ URL parser)**](ada-url-rust.md) | Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate. | C | ✅ Holds up |
+| [**bitter (bit reader)**](nickbabcock-bitter.md) | Bit reader 2x to 19x faster than bitstream-io and bitreader on small reads; only bitbuffer keeps up, and it wins at 57 to 63 bits. | C | ✅ Holds up |
 | [**roxmltree (read-only XML tree)**](razrfalcon-roxmltree.md) | Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree. | C | ✅ Holds up |
 | [**simd-csv (SIMD CSV reader)**](medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
 | [**chumsky (parser combinators)**](codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |

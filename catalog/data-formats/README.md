@@ -14,6 +14,7 @@
 | [**Formualizer (spreadsheet formula engine)**](documents/psu3d0-formualizer.md) | Rust xlsx formula engine that loads and calculates workbooks in about a fifth of LibreOffice Calc's time, mostly by grouping copied formulas and indexing lookups; slower on sheets of unique formulas. | C | 🟡 Holds up in part |
 | [**office_oxide (Office document text extraction)**](documents/yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
+| [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
 
 ## [JSON](json/README.md)
 
@@ -30,6 +31,7 @@
 | [**hifijson (high-fidelity JSON lexer and parser)**](json/01mf02-hifijson.md) | Dependency-free JSON parser that keeps numbers and strings exactly as written; vs serde_json (arbitrary_precision) it was 1.2x to 1.8x faster on three synthetic inputs, 1.1x to 1.4x slower on three. | C | 🟡 Holds up in part |
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
 | [**json-deserializer (borrowing JSON parser)**](json/jorgecarleitao-json-deserializer.md) | Safe JSON parser into a borrowing Value; 2.3x faster than serde_json's owned Value on string arrays, 1.2x to 1.6x on other shapes, in 2022. | C | 🟡 Holds up in part |
+| [**jsonbb (binary JSON value representation)**](json/risingwavelabs-jsonbb.md) | RisingWave's flat binary JSON value: parses 2.3x faster than serde_json's Value and copies subtrees 23x faster, but serializes and compares no faster, in 2023 benchmarks. | C | 🟡 Holds up in part |
 | [**json-rust (json crate, DOM parser)**](json/maciejhirsz-json-rust.md) | Untyped JSON DOM crate that beat serde_json's Value in a 2021 run but not serde_json struct parsing; unmaintained since 2020. | A | ❌ Doesn't hold up |
 
 ## [Binary serialization](binary-serialization/README.md)
@@ -84,6 +86,14 @@
 | [**varint-simd (SIMD LEB128 varints)**](base64-and-encoding/as-com-varint-simd.md) | SSSE3/AVX2 varint (LEB128) encoder and decoder measured 2x to 4x faster than prost's varint decoding, on x86_64 built with target-cpu only. | A | 🟡 Holds up in part |
 | [**base64-simd**](base64-and-encoding/nugine-simd-base64-simd.md) | SIMD base64 encoder/decoder; 6x-8.5x faster than the base64 crate in 2023, a gap base64 0.23's own SIMD engine has mostly closed. | C | 🟡 Holds up in part |
 
+## [QR code generation](qr-codes/README.md)
+
+**The default:** The qrcode crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fast_qr (QR code generator)**](qr-codes/erwanvivien-fast-qr.md) | QR code generator that built codes 6.51x to 7.85x faster than the qrcode crate in its own 2022 criterion run. | C | ✅ Holds up |
+
 ## [Numbers to and from text](numbers-to-and-from-text/README.md)
 
 **The default:** std's Display/format! and str::parse.
@@ -112,6 +122,7 @@
 |---|---|:-:|---|
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](parsers-and-csv/yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
 | [**ada-url (Rust bindings to the Ada C++ URL parser)**](parsers-and-csv/ada-url-rust.md) | Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate. | C | ✅ Holds up |
+| [**bitter (bit reader)**](parsers-and-csv/nickbabcock-bitter.md) | Bit reader 2x to 19x faster than bitstream-io and bitreader on small reads; only bitbuffer keeps up, and it wins at 57 to 63 bits. | C | ✅ Holds up |
 | [**roxmltree (read-only XML tree)**](parsers-and-csv/razrfalcon-roxmltree.md) | Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree. | C | ✅ Holds up |
 | [**simd-csv (SIMD CSV reader)**](parsers-and-csv/medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
@@ -147,6 +158,7 @@
 |---|---|:-:|---|
 | [**ferromark (Markdown to HTML)**](html-and-markdown/sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
 | [**lol_html (streaming HTML rewriter)**](html-and-markdown/cloudflare-lol-html.md) | Cloudflare's spec-following streaming HTML rewriter; a 2022 third-party run had it 4x-7.9x faster than html5ever's tokenizer with nothing to rewrite. | B | 🟡 Holds up in part |
+| [**html-to-markdown-rs (Kreuzberg/Xberg HTML to Markdown converter)**](html-and-markdown/xberg-io-html-to-markdown.md) | Rust rewrite of a markdownify-derived Python converter; much faster than its Python v1 and than Turndown, but several times slower than mdream in mdream's benchmark. | C | 🟡 Holds up in part |
 | [**mdream (HTML to Markdown, Rust engine)**](html-and-markdown/harlan-zw-mdream.md) | HTML-to-Markdown converter with a single-pass Rust engine; 6x to 10x faster than htmd and html2md in its own tables, but the "fastest" claim skips fast_html2md. | C | 🟡 Holds up in part |
 | [**tl (non-spec-compliant HTML DOM parser)**](html-and-markdown/y21-tl.md) | Zero-copy HTML DOM parser that built a tree about 10x faster than html5ever tokenized the same page in its author's 2022 run, by not following the HTML spec. | C | 🟡 Holds up in part |
 | [**rushdown (CommonMark/GFM parser and renderer)**](html-and-markdown/yuin-rushdown.md) | goldmark's author's extensible Markdown parser; its README shows it beating pulldown-cmark, but the pulldown-cmark timing also includes a comrak render. | C | ❌ Doesn't hold up |
@@ -166,6 +178,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**jaq (jq clone in Rust)**](json-querying/01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
+| [**rsonpath (rq, SIMD streaming JSONPath engine)**](json-querying/rsonquery-rsonpath.md) | Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup. | D | 🟡 Holds up in part |
 
 ## [Arrow and Parquet](columnar-data/README.md)
 

@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hamming-bitwise-fast (Hamming distance between bit vectors)**](emschwartz-hamming-bitwise-fast.md) | Auto-vectorised Hamming distance for binary embeddings; 4.6x faster than a plain u64 loop on 128-byte vectors on Zen 5 and ahead of simsimd and triple_accel when the size is a compile-time constant. | C | ✅ Holds up |
 | [**wide (f32x4/f32x8 SIMD types, measured through ultraviolet and nalgebra/simba AoSoA types)**](lokathor-wide.md) | Stable-Rust SIMD vector types; AoSoA math built on them runs 4-12x faster than one-at-a-time glam in mathbench, with target-cpu=native. | A | 🟡 Holds up in part |
 | [**argminmax (SIMD argmin and argmax)**](jvdd-argminmax.md) | SIMD argmin/argmax for slices, ndarray and arrow; 3x to 20x over a scalar loop for 32-bit and smaller types, little or nothing for 64-bit types on older CPUs and ARM. | C | 🟡 Holds up in part |
 | [**NumKong, formerly SimSIMD (SIMD distance kernels)**](ashvardanian-numkong.md) | SIMD distance kernels in C with Rust bindings; up to 118x faster than GCC's f16 loops, but 1.15-2.1x faster than GCC's auto-vectorized f32 loops, and never measured against Rust. | C | 🟡 Holds up in part |

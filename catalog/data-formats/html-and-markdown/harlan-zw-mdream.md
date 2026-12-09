@@ -49,6 +49,7 @@ A single-pass, zero-dependency tokenizer writes Markdown as it reads tags, witho
 - No CPU, OS or rustc version; the doc lists htmd 0.1, html2md-rs 0.10 and mdka 1.5 while the harness pins htmd 0.5.5, html2md-rs 0.12.2 and mdka 3.3.0
 - Three fixture pages; means from a simple timing loop after three warm-up runs, no spread reported
 - First-party; no independent benchmark found
+- The README's native table labels its html_to_markdown column as the kreuzberg crate, but the harness's Cargo.toml builds Zed's html_to_markdown 0.1 crate, so that row is not the kreuzberg html-to-markdown-rs project
 
 ## Evidence
 

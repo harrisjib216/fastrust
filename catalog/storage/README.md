@@ -17,6 +17,7 @@
 | [**Bf-Tree (larger-than-memory range index with mini-page buffer pool)**](embedded-databases/microsoft-bf-tree.md) | Microsoft Research's Rust range index; paper claims 2.5x RocksDB on scans and 6x a B-Tree on writes, each against the baseline that flatters it. | C | 🟡 Holds up in part |
 | [**Native DB (typed embedded database with secondary indexes on redb)**](embedded-databases/vincent-herlemont-native-db.md) | Typed Rust embedded database on redb; its 'Fast' claim links to benchmarks where SQLite wins most rows, by up to 148x. | C | 🟡 Holds up in part |
 | [**SurrealKV (LSM-tree KV store with async commit pipeline)**](embedded-databases/surrealdb-surrealkv.md) | Pure-Rust LSM store from SurrealDB; vendor numbers show 7x to 27x RocksDB with per-commit sync, but RocksDB writes 2x faster without it. | C | 🟡 Holds up in part |
+| [**SurrealMX (in-memory MVCC key-value engine)**](embedded-databases/surrealdb-surrealmx.md) | Lock-free in-memory MVCC key-value store from SurrealDB; 2.6x to 28x the throughput of in-memory RocksDB on its makers' benchmark, with persistence off. | C | 🟡 Holds up in part |
 | [**rust-speedb (Rust bindings to Speedb, a RocksDB fork)**](embedded-databases/speedb-io-rust-speedb.md) | Rust bindings to Speedb, a RocksDB fork claiming up to 155% faster overwrites from a memtable the bindings' typed API can't select. | D | 🟡 Holds up in part |
 | [**Sanakirja (copy-on-write B-tree KV store)**](embedded-databases/nest-pijul-com-pijul-sanakirja.md) | Pijul's copy-on-write B-tree store; its 20-50% lead over LMDB did not reproduce: 1.4x slower reads in an independent run, writes at parity. | A | ❌ Doesn't hold up |
 | [**sled (Bw-tree-style embedded KV store)**](embedded-databases/spacejam-sled.md) | Lock-free embedded KV store whose LSM-like write claim fails: batch writes 1.9x slower than RocksDB, slowest bulk load tested. | A | ❌ Doesn't hold up |
@@ -144,3 +145,12 @@
 | [**io-uring (raw io_uring bindings, file reads)**](files-and-directories/tokio-rs-io-uring.md) | Low-level io_uring bindings from the Tokio project; 35x a sync pread loop on queue-depth-128 O_DIRECT NVMe reads, slower than plain read() on cached files. | B | 🟡 Holds up in part |
 | [**memmap2 (memory-mapped file reading)**](files-and-directories/razrfalcon-memmap2-rs.md) | Memory-mapped files for Rust; in ripgrep's 2016 tests about 25-39% faster than buffered reads on one big file, 2.5-4.8x slower across thousands of small files. | B | 🟡 Holds up in part |
 | [**jwalk (parallel directory walk)**](files-and-directories/byron-jwalk.md) | Parallel, sorted, streaming directory walker on rayon; about 3.6x walkdir on deep trees with 8 threads, no faster on one thread. | C | 🟡 Holds up in part |
+| [**tree_magic_mini (MIME type detection by type tree; fork of tree_magic)**](files-and-directories/mbrubeck-tree-magic.md) | MIME detection by walking a type tree; its "much faster than file" numbers are a 2017 run of an ancestor on a private folder. | C | ❌ Doesn't hold up |
+
+## [Erasure coding (Reed-Solomon)](erasure-coding/README.md)
+
+**The default:** reed-solomon-erasure.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**reed-solomon-simd (O(n log n) Reed-Solomon erasure coding, Leopard-RS algorithm)**](erasure-coding/anderstrier-reed-solomon-simd.md) | O(n log n) Reed-Solomon erasure coding over GF(2^16); claims to beat reed-solomon-erasure and three others except small decodes, with no rival numbers shown. | D | 🟡 Holds up in part |

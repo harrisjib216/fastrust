@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fasteval (algebraic expression evaluator)**](likebike-fasteval.md) | Expression evaluator 3x to 13x faster than meval and caldyn to parse and evaluate in 2019 tests; unmaintained since 2020, and evalexpr was never compared. | C | ✅ Holds up |
 | [**Luau through mlua (luau and luau-jit features)**](luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | D | ✅ Holds up |
 | [**Mun (AOT-compiled, hot-reloadable scripting language)**](mun-lang-mun.md) | Statically typed, LLVM-compiled, hot-reloadable scripting language; a 2020 chart put it near Rust and about 2.2x faster than LuaJIT on a biased loop benchmark. | D | 🟡 Holds up in part |
 | [**Roto (statically typed, Cranelift-JIT scripting language)**](codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |

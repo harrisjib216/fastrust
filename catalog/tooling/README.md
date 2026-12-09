@@ -242,6 +242,14 @@
 | [**obstore (Python object storage client)**](python-extensions/developmentseed-obstore.md) | Python S3/GCS/Azure client built on Rust's object_store; 1.5x-2.9x the throughput of aioboto3 for many small concurrent async reads, about even for large ones. | C | 🟡 Holds up in part |
 | [**sourmash_plugin_branchwater (multithreaded sourmash commands)**](python-extensions/sourmash-bio-sourmash-plugin-branchwater.md) | Multithreaded Rust versions of sourmash sketch, search and gather; the one published example is 20x faster gather on 64 cores, short of the 'hundreds to thousands of times' in its docs. | C | 🟡 Holds up in part |
 
+## [FFI binding generators](ffi-bindings/README.md)
+
+**The default:** UniFFI for Swift/Kotlin/Python, wasm-bindgen for JavaScript.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**BoltFFI (bindings generator for Swift, Kotlin, Java, C#, Python and WASM)**](ffi-bindings/boltffi-boltffi.md) | Rust bindings generator; hundreds of times faster than UniFFI on Swift calls and wasm-bindgen on struct arrays, but 1.1x to 6.4x on JVM record calls and level on WASM scalars. | C | 🟡 Holds up in part |
+
 ## [Language tooling (parsers, compilers, formatters, bundlers)](language-tooling/README.md)
 
 **The default:** swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve).
@@ -276,5 +284,6 @@
 | [**Tailwind CSS v4 engine (Oxide scanner in Rust, with Lightning CSS)**](language-tooling/tailwindlabs-tailwindcss-oxide.md) | Tailwind CSS v4's rewritten engine, with its source scanner (Oxide) in Rust and Lightning CSS for transforms; 3.78x faster full builds than v3.4 in Tailwind's own table, not the 5x of the headline. | C | 🟡 Holds up in part |
 | [**tex-fmt (LaTeX formatter)**](language-tooling/wgunderwood-tex-fmt.md) | LaTeX formatter in Rust; its README times it at 0.055 s against latexindent's 106 s on its own 94k-line test suite, from a one-run latexindent measurement in 2024. | C | 🟡 Holds up in part |
 | [**Turbopack (Next.js's Rust bundler)**](language-tooling/vercel-next-js-turbopack.md) | Incremental Rust bundler built into Next.js; launched as '700x faster than webpack', now claimed by Vercel at 2x-5x for builds and up to 10x for Fast Refresh, on private apps only. | C | 🟡 Holds up in part |
+| [**minify-html (HTML, JS and CSS minifier)**](language-tooling/wilsonzlin-minify-html.md) | Rust HTML minifier with oxc and lightningcss for inline JS/CSS; a relative-speed chart puts it about 14x html-minifier, with no times or hardware. | D | 🟡 Holds up in part |
 | [**Farm (Rust web build tool)**](language-tooling/farm-fe-farm.md) | Rust web build tool with Vite-compatible plugins; its '20x faster than webpack, 10x faster than Vite' failed an independent 2026 run: builds 1x-2.9x faster than webpack, slower than Vite 8. | A | ❌ Doesn't hold up |
 | [**Zuban (Python type checker and language server)**](language-tooling/zubanls-zuban.md) | Mypy-compatible type checker in Rust by Jedi's author; it claims 20-200x over mypy, but two independent cross-checker runs measured 4x-17x. | A | ❌ Doesn't hold up |

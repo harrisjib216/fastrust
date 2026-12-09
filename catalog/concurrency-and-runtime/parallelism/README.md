@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chili (heartbeat-scheduled fork-join)**](dragostis-chili.md) | Rust port of Spice's heartbeat fork-join; several times faster than rayon::join on very fine-grained recursion, the case rayon handles worst. | C | 🟡 Holds up in part |
+| [**orx-concurrent-iter (concurrent iterator over a generic Iterator)**](orxfun-orx-concurrent-iter.md) | Thread-safe iterator that many threads pull from; chunked pulls ran 3x to 9x faster than rayon's par_bridge on the author's generic-iterator benchmark. | C | 🟡 Holds up in part |
 | [**orx-parallel (parallel iterators on concurrent iterators)**](orxfun-orx-parallel.md) | Parallel iterators where workers pull chunks from a shared concurrent iterator; well ahead of rayon on early-exit and fallible pipelines, behind it on recursion and sorting. | C | 🟡 Holds up in part |
 | [**rayon (work-stealing data parallelism)**](rayon-rs-rayon.md) | Work-stealing parallel iterators and join; its published speedups are against sequential code, not against hand-split std::thread. | C | 🟡 Holds up in part |
 | [**Paralight (parallel iterators over indexed sources)**](gendx-paralight.md) | Lightweight parallel iterators for slices, ranges and Vecs; its rayon comparison was run on the precursor inside the author's vote counter, not on the crate. | D | 🟡 Holds up in part |
