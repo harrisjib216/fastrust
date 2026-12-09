@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/lux-db/lux",
+  "name": "Lux (Redis-compatible database)",
+  "domain": "storage",
+  "category": "database-servers",
+  "baseline": "Redis 8.6.1 (redis-benchmark, 50 clients)",
+  "verdict": "downgrade",
+  "verdict_reason": "The March 2026 BENCHMARKS.md does show 6.09x Redis's SET throughput at pipeline depth 256, but at pipeline 1, where most application traffic is, SET was 0.92x and the per-command table 0.96x to 1.15x, and MSET was 0.27x at depth 64. In August 2026 the project deleted BENCHMARKS.md, and its README now says it publishes no comparative claims without pinned versions, hardware and raw results.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party file with the CPU and Redis version stated but no harness, build flags or raw data, since withdrawn by the project.",
+  "claimed_speedup": "SET, redis-benchmark, median of 10 runs: pipeline 1 264K vs 286K ops/s (0.92x); pipeline 16 3.44M vs 2.07M (1.66x); pipeline 256 18.2M vs 2.99M (6.09x); pipeline 512 20.4M vs 2.98M (6.85x). Pipeline 64, MSET (10 keys): 197K vs 727K (0.27x)",
+  "workload": "redis-benchmark with 50 clients and 1M requests per test, one server at a time, SET at pipeline depths 1 to 512 plus a per-command table at depths 64 and 1.",
+  "metric": "throughput (ops/s)",
+  "hardware": "Intel i9-14900K, 128GB RAM",
+  "os": "Ubuntu 24.04",
+  "toolchain": "",
+  "benchmark_date": "2026-03-16",
+  "benchmark_url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+  "repo_url": "https://github.com/lux-db/lux",
+  "docs_url": "https://luxdb.dev",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS; Docker image",
+  "install": "Docker image or build from source (the lux name on crates.io is an unrelated crate)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-06",
+  "one_liner": "Sharded, multi-threaded Redis-protocol database whose withdrawn 2026 benchmark beat Redis only on deeply pipelined single-key commands.",
+  "how_it_is_fast": "Keys map to shards behind parking_lot RwLocks on a Tokio runtime, and commands in a pipeline that hit the same shard are executed as one batch under one lock acquisition, so throughput scales with pipeline depth and cores where Redis runs commands one at a time on one thread.",
+  "use_it_when": [
+    "Clients pipeline heavily and Redis is CPU-bound on one core",
+    "You want its built-in tables, vectors and time series behind a Redis protocol"
+  ],
+  "skip_it_when": [
+    "Traffic is mostly unpipelined request/response: the project's own numbers were at parity with Redis",
+    "Multi-key commands such as MSET matter: they were several times slower"
+  ],
+  "caveats": [
+    "The project removed these numbers in August 2026 and now publishes no comparative claims",
+    "Redis ran with default single-threaded I/O on a 32-thread CPU",
+    "redis-benchmark ran on the same machine as the server",
+    "Earlier README versions quoted Redis 7 and Lux 0.4 with a different table; numbers moved between releases"
+  ],
+  "tradeoffs": [
+    "Cross-shard and multi-key commands take several locks",
+    "Young project; compatibility is documented as a subset of Redis"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+      "quote": "All benchmarks run with `redis-benchmark`, 50 clients, 1M requests per test. Sequential runs (one server at a time) on a 32-core Intel i9-14900K, 128GB RAM, Ubuntu 24.04."
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+      "quote": "| 1 | 264K | 286K | 0.92x |\n| 16 | 3.44M | 2.07M | **1.66x** |"
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+      "quote": "| 256 | **18.2M** | 2.99M | **6.09x** |\n| 512 | **20.4M** | 2.98M | **6.85x** |"
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+      "quote": "| MSET (10 keys) | 197K | 727K | 0.27x |"
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+      "quote": "| SPOP | 289K | 301K | 0.96x |"
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/489c7613eb678599311d30e9c6fa65b007282083/BENCHMARKS.md",
+      "quote": "| RPUSH | 295K | 257K | **1.15x** |"
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/5cae6d3623427c6e75377e29899f1623e97080c2/README.md",
+      "quote": "At pipeline depth 256, Lux hits **10.5 million SET ops/sec**. That's 5.6x faster than Redis."
+    },
+    {
+      "url": "https://github.com/lux-db/lux/blob/759c027d52ae52422a9fe03f2b0a4fcf9dae88a9/README.md",
+      "quote": "Lux does not publish comparative performance claims from this repository\nwithout pinned versions, configurations, hardware, raw results, and\nreproducible commands."
+    }
+  ],
+  "checked": "2026-12-08"
+}

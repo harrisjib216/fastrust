@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/callmealphabet/fastwc",
+  "name": "fastwc",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU wc (coreutils, version not stated) in the C.utf8 locale",
+  "verdict": "downgrade",
+  "verdict_reason": "On one 5 GiB file of random bytes, fastwc 0.2.7 took 1.169 s against 84.274 s for GNU wc, 72.1 times faster, and 3.957 s against 89.419 s on four parts. Random bytes in a UTF-8 locale are GNU wc's slowest path: every byte goes through multibyte decoding to count words. Text files, the C locale and line-only counts (wc -l) weren't measured, and each case has two runs and no warm-up.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with reproducible hyperfine commands, but the hardware is only linked off-site and the coreutils version isn't stated.",
+  "claimed_speedup": "random-5GiB.bin, one file: fastwc 0.2.7 1.169 ± 0.171 s vs GNU wc 84.274 ± 1.053 s (72.1× slower) and cw 15.124 s; four parts: 3.957 s vs GNU wc 89.419 s (22.6× slower)",
+  "workload": "hyperfine (2 runs, no warm-up) of the default wc counts (lines, words, bytes) on a 5 GiB file of random bytes, and on the same data split into four files, with LC_ALL=C.utf8.",
+  "metric": "time (mean wall clock)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "cargo build --release",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/CallMeAlphabet/fastwc/blob/6bf9c9faf2916cd22d111a117a1f51a98284e32a/README.md",
+  "repo_url": "https://github.com/CallMeAlphabet/fastwc",
+  "docs_url": "https://docs.rs/crate/fastwc",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux",
+  "install": "cargo install fastwc",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "GNU-compatible wc in Rust that counts a 5 GiB random-byte file 72x faster than GNU wc in a UTF-8 locale.",
+  "how_it_is_fast": "It memory-maps the input and splits it across rayon threads, so even a single file is counted on every core, and SIMD kernels count newlines and word boundaries in each chunk. GNU wc reads one file at a time on one thread and decodes every multibyte character in a UTF-8 locale.",
+  "use_it_when": [
+    "You count words or characters in very large files under a UTF-8 locale"
+  ],
+  "skip_it_when": [
+    "You only need wc -l, which GNU wc already does with a fast memchr-style loop",
+    "Your scripts run under LC_ALL=C, where GNU wc avoids multibyte decoding"
+  ],
+  "caveats": [
+    "Random binary data is GNU wc's worst case; no text corpus was measured",
+    "fastwc uses every core on one file while GNU wc is single-threaded, and the core count isn't stated",
+    "Two runs per case with no warm-up",
+    "Measured on 0.2.7; crates.io is at 0.2.27",
+    "Hardware only described on an external page"
+  ],
+  "tradeoffs": [
+    "Must track GNU wc's exact word and width rules, including locale-dependent whitespace"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/CallMeAlphabet/fastwc/blob/6bf9c9faf2916cd22d111a117a1f51a98284e32a/README.md",
+      "quote": "| **random-5GiB.bin, one file** | **default** | **fastwc 0.2.7** | **1.169 ± 0.171 s** | **—** |\n| random-5GiB.bin, one file | default | GNU wc | 84.274 ± 1.053 s | 72.1× slower |\n| random-5GiB.bin, one file | default | cw | 15.124 ± 0.137 s | 12.9× slower |"
+    },
+    {
+      "url": "https://github.com/CallMeAlphabet/fastwc/blob/6bf9c9faf2916cd22d111a117a1f51a98284e32a/README.md",
+      "quote": "| **random-5GiB.parts, four files** | **default** | **fastwc 0.2.7** | **3.957 ± 0.285 s** | **—** |\n| random-5GiB.parts, four files | default | GNU wc | 89.419 ± 4.285 s | 22.6× slower |"
+    },
+    {
+      "url": "https://github.com/CallMeAlphabet/fastwc/blob/6bf9c9faf2916cd22d111a117a1f51a98284e32a/README.md",
+      "quote": "hyperfine --shell=default --warmup 0 --runs 2 \\\n  'LC_ALL=C.utf8 ./target/release/fastwc \"$HOME/benchmark-inputs/random-5GiB.bin\" > /dev/null' \\\n  'LC_ALL=C.utf8 wc \"$HOME/benchmark-inputs/random-5GiB.bin\" > /dev/null'"
+    }
+  ],
+  "checked": "2026-12-08"
+}

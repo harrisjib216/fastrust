@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/toloco/warp_cache",
+  "name": "warp_cache (Python caching decorator)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "functools.lru_cache (with a threading.Lock when shared across threads) and cachetools",
+  "verdict": "downgrade",
+  "verdict_reason": "The \"25x faster than cachetools\" claim holds: 20.4M against 826K cached calls per second single-threaded. But against the standard library's functools.lru_cache it is slower on one thread, 20.4M against 31.0M, and only wins, by about 1.6x, when lru_cache has to be wrapped in a lock for thread safety. The README says both.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with the benchmark scripts in the repository and the Python and library versions stated, but the machine is only \"Apple M-series\" and each figure is a median of 3 rounds.",
+  "claimed_speedup": "Single-threaded, cache size 256, Zipf keys: lru_cache 31.0M ops/s, warp_cache 20.4M, cachetools 826K (about 25x cachetools, derived from page data). 8 threads with the GIL: warp_cache 20.4M vs lru_cache + Lock 12.6M vs cachetools + Lock 793K",
+  "workload": "Decorated-function calls with Zipf-distributed keys (2000 unique) and a 256-entry cache, single-threaded and with 1 to 16 threads, median of 3 rounds.",
+  "metric": "throughput (cached calls per second)",
+  "hardware": "Apple M-series (arm64)",
+  "os": "macOS",
+  "toolchain": "Python 3.13.2",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+  "repo_url": "https://github.com/toloco/warp_cache",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels",
+  "install": "pip install warp_cache",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-18",
+  "one_liner": "Thread-safe SIEVE cache decorator for Python in Rust; 25x faster than cachetools but slower than functools.lru_cache on one thread.",
+  "how_it_is_fast": "A sharded hashbrown table with a precomputed-hash borrowed key on lookups (no key allocation on a hit), SIEVE eviction so a hit only sets a visited bit instead of reordering a list, and a cell that relies on the GIL instead of taking a lock.",
+  "use_it_when": [
+    "You need a thread-safe or cross-process memoizing cache in Python",
+    "You're on cachetools and calls are hot"
+  ],
+  "skip_it_when": [
+    "Single-threaded code: functools.lru_cache is about 1.5x faster",
+    "You need LRU semantics exactly: SIEVE evicts differently"
+  ],
+  "caveats": [
+    "Machine described only as Apple M-series",
+    "Microbenchmark of cache hits with a small cache; real functions' own cost dwarfs these per-call differences"
+  ],
+  "tradeoffs": [
+    "A compiled dependency instead of the standard library",
+    "SIEVE's hit rate differs from LRU's (better on the project's Zipf tests)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+      "quote": "*Python 3.13.2, Apple M-series (arm64), cache size 256, Zipf-distributed keys (2000 unique), median of 3 rounds. Source: `benchmarks/`*"
+    },
+    {
+      "url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+      "quote": "| lru_cache | 31.0M | C code, no FFI, no safety overhead |\n| warp_cache | 20.4M | Rust via PyO3, thread-safe, SIEVE |"
+    },
+    {
+      "url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+      "quote": "| cachetools | 826K | Pure Python, not thread-safe |"
+    },
+    {
+      "url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+      "quote": "| 8 | 20.4M | 12.6M | 793K |"
+    },
+    {
+      "url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+      "quote": "`lru_cache` wins by about 1.5x single-threaded."
+    },
+    {
+      "url": "https://github.com/toloco/warp_cache/blob/80ea25968e1b94394812910b2d213e1275900fba/README.md",
+      "quote": "With multiple threads, warp_cache is about 1.6x faster than `lru_cache + Lock`."
+    }
+  ],
+  "checked": "2026-12-08"
+}
