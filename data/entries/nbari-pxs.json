@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/nbari/pxs",
+  "name": "pxs (Parallel X-Sync, fixed-block sync for large mutable files)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "rsync (version not stated), local copies",
+  "verdict": "confirm",
+  "verdict_reason": "The project claims only to beat rsync in the workloads it targets, and its changelog's local runs bear that out: a 1 GiB full copy took about 0.21 s against rsync's 0.64 s, a 64 KiB change to that file 0.53 s against 1.05 s, a no-change pass 0.003 s against 0.046 s, and with --checksum on both a 100 MiB aligned overwrite 0.043 s against 0.136 s. These are rough single timings on an unstated machine, and the delta cases force rsync's delta algorithm (--no-whole-file), which rsync turns off by default for local copies.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the scripts are in the repository, but the results are 'about' figures from single time runs recorded in the changelog with no machine, filesystem or rsync version.",
+  "claimed_speedup": "0.3.2 (2026-03-18), ./benchmark.sh: 1 GiB full copy pxs about 0.21s vs rsync 0.64s; 1 GiB with one 64 KiB change 0.53s vs 1.05s; no-change pass 0.003s vs 0.046s. 0.4.0, local_pxs_vs_rsync.sh with --checksum: 100 MiB aligned overwrite 0.043s vs 0.136s; 100 MiB prepend-byte shift 0.051s vs 0.985s",
+  "workload": "Local sync of a 1 GiB random file (full copy, one 64 KiB in-place change, no change) and of a 100 MiB file with an aligned 64 KiB overwrite or a one-byte prepend, checksums forced",
+  "metric": "Wall time (shell time, single runs)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo build --release",
+  "benchmark_date": "2026-03-18",
+  "benchmark_url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/CHANGELOG.md",
+  "repo_url": "https://github.com/nbari/pxs",
+  "docs_url": "https://docs.rs/pxs",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (local, SSH and raw TCP transports)",
+  "install": "cargo install pxs",
+  "maintenance_status": "active (0.7.0; last commit 2026-11-02)",
+  "stars": null,
+  "last_commit": "2026-11-02",
+  "one_liner": "Integrity-first sync tool for large files changed in place (PGDATA, VM images); 2-3x faster than rsync in its author's rough local timings.",
+  "how_it_is_fast": "It compares fixed 128 KiB blocks hashed in parallel (BLAKE3) instead of rsync's rolling checksum, walks trees concurrently, compares mmap-backed slices locally, tries a filesystem clone or reflink before copying staged data, and can skip SSH with raw TCP and zstd-compressed block batches.",
+  "use_it_when": [
+    "Repeated refreshes of large files modified in place, such as PostgreSQL data directories or VM images"
+  ],
+  "skip_it_when": [
+    "Files where data shifts (insertions), which fixed blocks cannot match",
+    "You need rsync's full option set (-aHAXx parity)"
+  ],
+  "caveats": [
+    "Single 'about' timings with no machine, filesystem or rsync version",
+    "The delta benchmarks force rsync's --no-whole-file, which local rsync copies do not use by default",
+    "The README itself says pxs is not universally faster than rsync"
+  ],
+  "tradeoffs": [
+    "Not a drop-in rsync replacement; different CLI subcommands (sync, push, pull, serve)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/README.md",
+      "quote": "It keeps existing copies accurate across local paths, SSH,\nand raw TCP, and it is designed to outperform `rsync` in the workloads it\ntargets."
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/README.md",
+      "quote": "- faster than `rsync` in its target workloads\n- not universally faster than `rsync`"
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/README.md",
+      "quote": "- It uses fixed 128 KiB blocks, which works well for many in-place update\n  workloads."
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/CHANGELOG.md",
+      "quote": "## [0.3.2] - 2026-03-18"
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/CHANGELOG.md",
+      "quote": "  - 1 GiB full copy: `pxs` about `0.21s`, `rsync` about `0.64s`\n  - 1 GiB incremental with one 64 KiB change: `pxs` about `0.53s`, `rsync` about `1.05s`\n  - no-change metadata pass: `pxs` about `0.003s`, `rsync` about `0.046s`"
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/CHANGELOG.md",
+      "quote": "  - 100 MiB aligned overwrite: `pxs` about `0.043s`, `rsync` about `0.136s`\n  - 100 MiB prepend-byte shift: `pxs` about `0.051s`, `rsync` about `0.985s`"
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/benchmark.sh",
+      "quote": "time rsync -ah --inplace --no-whole-file --progress $SRC $DST_RSYNC"
+    },
+    {
+      "url": "https://github.com/nbari/pxs/blob/3d9976f8357074bd902640dba4bcbf01dd10da53/local_pxs_vs_rsync.sh",
+      "quote": "RSYNC_FLAGS=(--checksum --no-whole-file --inplace)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

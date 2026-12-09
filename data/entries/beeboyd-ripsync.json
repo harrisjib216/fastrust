@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/beeboyd/ripsync",
+  "name": "ripsync (parallel local and SSH directory sync)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "rsync 3.4.4 from Homebrew on macOS (rsync 3.4.2 on Linux)",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline '2.2x faster than rsync' is one scenario on one Mac: 100,000 17-byte files copied in 11.21 s against rsync's 24.46 s with copy-on-write off. On the same Mac a 5 GiB copy is 3.74 s against 6.69 s (1.8x; the performance page rounds it to 2.0x) and a 100-file re-sync is a tie (0.50 vs 0.53 s). The project's own Linux run on a Ryzen 7 9800X3D shows 1.09x to 1.34x with its io_uring backend, and its portable engine slower than rsync on both tiny-file sets (0.688 vs 0.657 s, 6.889 vs 6.065 s) (derived from page data). The '480x' for copy-on-write clones does not match the table either: 6.69 s against 0.05 s is about 134x (derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, but with ten-repetition raw timings in a committed CSV, a public bench script, stated rsync versions and machine descriptions (the Mac's chip model is not named); no Rust toolchain stated.",
+  "claimed_speedup": "macOS/APFS medians (ripsync --reflink never vs rsync 3.4.4): 100k tiny files 11.21 s vs 24.46 s (2.2×); 5 GiB + 250 large files 3.74 s vs 6.69 s (1.8×); re-sync of 100 changed files 0.50 s vs 0.53 s (~1.0×); copy-on-write 5 GiB in 0.05 s ('480× faster'). Linux v0.3 (io_uring / portable / rsync): 100k tiny 0.568 / 0.688 / 0.657 s; 1M tiny 5.568 / 6.889 / 6.065 s; 10 GiB / 500 files 16.923 / 18.281 / 22.701 s",
+  "workload": "Local initial copies of 100k tiny files and of 5 GiB in 250 large files, and a re-sync of a 100k-file tree with 100 changed files; Linux runs used tmpfs for tiny files and NVMe for 10 GiB",
+  "metric": "Median wall time (10 warm-cache repetitions on macOS, 5 on Linux)",
+  "hardware": "Apple silicon, 14 cores, 48 GiB (chip not named); AMD Ryzen 7 9800X3D, 30 GiB for the Linux reference",
+  "os": "macOS 26 (APFS); Linux 7.0.3",
+  "toolchain": "ripsync release build v1.2.0 (Linux numbers from v0.3)",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+  "repo_url": "https://github.com/beeboyd/ripsync",
+  "docs_url": "https://docs.rs/ripsync-core",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (x86_64 and aarch64)",
+  "install": "cargo install ripsync",
+  "maintenance_status": "active (1.2.0; last commit 2026-06-21)",
+  "stars": null,
+  "last_commit": "2026-06-21",
+  "one_liner": "Rust rsync alternative for local and SSH sync; 2.2x faster on 100k tiny files on a Mac, 1.1-1.3x on Linux, and tied on re-syncs in its own benchmarks.",
+  "how_it_is_fast": "Copies files in parallel with page-aligned buffers and parallel hashing, uses fcopyfile on macOS and batched io_uring submissions on Linux for many-small-file workloads, can clone files with reflinks (APFS clonefile, Btrfs/XFS) instead of copying data, and keeps a persistent index for quick re-sync checks.",
+  "use_it_when": [
+    "Initial copies of large trees of small files on macOS",
+    "Copies on copy-on-write filesystems, where --reflink auto clones instead of copying"
+  ],
+  "skip_it_when": [
+    "Incremental re-syncs, where it ties rsync",
+    "You need rsync's protocol, daemon mode or its full option set"
+  ],
+  "caveats": [
+    "The 2.2x is the best of three macOS scenarios; Linux gains are 1.09x-1.34x with io_uring and the portable engine loses on tiny files",
+    "The 480x figure does not follow from the published table",
+    "Linux numbers are from an older v0.3 build and partly on tmpfs"
+  ],
+  "tradeoffs": [
+    "Copy-on-write mode is slower than plain copies for many tiny files (14.44 s vs 11.21 s)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/README.md",
+      "quote": "2.2× faster than rsync. Works on Linux, macOS, Windows."
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+      "quote": "| **100k tiny files, initial** | 14.44 s (0.20) | **11.21 s** (0.21) | 24.46 s (1.27) | **2.2×** |\n| **5 GiB / 250 files, initial** | **0.05 s** (0.02) | 3.74 s (1.62) | 6.69 s (1.96) | **2.0×** |\n| **100k tree, 100 changed (re-sync)** | 0.87 s (0.16) | **0.50 s** (0.19) | 0.53 s (0.03) | **~1.0×*** |"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/README.md",
+      "quote": "| 5 GiB + 250 large files | 0.05s | 3.74s | 6.69s | **1.8×** |"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+      "quote": "- **Hardware:** Apple silicon, 14 cores; 48 GiB RAM; macOS 26 (Darwin 25)"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+      "quote": "- **Tools:** Homebrew `rsync` 3.4.4; ripsync release build v1.2.0"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+      "quote": "| **CoW (auto)** is 480× faster on 5 GiB |"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+      "quote": "Earlier five-repetition measurements on an AMD Ryzen 7 9800X3D (8c/16t,\n30 GiB RAM, Linux 7.0.3, rsync 3.4.2)"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/docs/performance.md",
+      "quote": "| 100k tiny, initial | 0.568 s | 0.688 s | 0.657 s |\n| 1M tiny, initial | 5.568 s | 6.889 s | 6.065 s |\n| 10 GiB / 500, initial | 16.923 s | 18.281 s | 22.701 s |"
+    },
+    {
+      "url": "https://github.com/beeboyd/ripsync/blob/9a96118aa025302162c425a215e49817f3639c3b/bench-results.csv",
+      "quote": "warm,tiny-small,rsync,23.086519,100000,1700000,4331.53,0.000069,/"
+    }
+  ],
+  "checked": "2026-12-09"
+}
