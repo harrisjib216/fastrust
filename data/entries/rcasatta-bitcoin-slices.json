@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/rcasatta/bitcoin_slices",
+  "name": "bitcoin_slices (zero-allocation Bitcoin block and transaction parsing)",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "rust-bitcoin 0.32 consensus deserialize into bitcoin::Block / bitcoin::Transaction",
+  "verdict": "confirm",
+  "verdict_reason": "The README's Criterion run (updated January 2025 against rust-bitcoin 0.32) shows block parsing 11x faster and transaction parsing 15x faster, and the gap holds when every output is actually visited (block_sum_outputs, 11x), which answers the obvious objection that the slice parser does less work. Hashing gains are small once rust-bitcoin already has a parsed block (797 vs 743 µs).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is public and runs on a real mainnet block (702861) from bitcoin-test-data, but no CPU, OS or rustc version is stated, and the README notes some runs were on virtual CI machines.",
+  "claimed_speedup": "block_deserialize: 104902 vs 1177448 ns/iter (slices vs rust-bitcoin); block_sum_outputs: 109554 vs 1189417 ns; tx_deserialize: 13 vs 203 ns; find_tx: 327972 vs 1548186 ns; hash_block_txs: 742792 (650505 with sha2) vs 1976693 ns, or 797423 ns when the rust-bitcoin block is already deserialized; README: \"almost 10 times faster\", hashing \"about 7%\" and \"30%\" faster. Ratios are 11.2x, 10.9x, 15.6x, 4.7x, and 2.7x falling to 1.07x on hashing a ready block (derived from page data)",
+  "workload": "Parsing mainnet block 702861 (and one transaction) from bytes, summing all outputs via a visitor, finding a transaction, and hashing every transaction in the block",
+  "metric": "time (ns/iter, Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench --all-features (Criterion; rustc version not stated, MSRV 1.85.0)",
+  "benchmark_date": "2025-01",
+  "benchmark_url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+  "repo_url": "https://github.com/RCasatta/bitcoin_slices",
+  "docs_url": "https://docs.rs/bitcoin_slices",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std, no mandatory dependencies",
+  "install": "cargo add bitcoin_slices",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-28",
+  "one_liner": "Read-only Bitcoin block and transaction parser over borrowed byte slices that parses a mainnet block about 11x faster than rust-bitcoin deserialization.",
+  "how_it_is_fast": "Parsing only walks the bytes and records slice boundaries, so no Vec, Script or Transaction objects are allocated; a visitor callback sees each input, output or transaction in place, and hashing reuses the original bytes instead of re-serializing.",
+  "use_it_when": [
+    "Indexers, block explorers or database loaders that scan many blocks and only need some fields",
+    "You store raw transactions or blocks as database keys/values (it has a redb feature) and want free serialization"
+  ],
+  "skip_it_when": [
+    "You need to modify transactions or build them, since the types are read-only",
+    "You need streaming from a Read source; the whole block must be in memory",
+    "You already hold a deserialized rust-bitcoin Block, where hashing is only about 7% faster"
+  ],
+  "caveats": [
+    "block_deserialize/slices produces a validated view rather than owned Rust objects, so the bare parse numbers compare different work; the visitor benchmarks (sum_outputs, find_tx) are the fairer comparison",
+    "One block, first-party numbers with no hardware or toolchain stated; the README says sha2 results are not representative on virtual CI machines",
+    "Measured against rust-bitcoin 0.32 in January 2025"
+  ],
+  "tradeoffs": [
+    "Read-only types and a visitor API that needs user-written structs to collect data",
+    "Results borrow the input buffer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "test tx_deserialize/slices ... bench:                  13 ns/iter (+/- 0)\ntest tx_deserialize/bitcoin ... bench:                203 ns/iter (+/- 4)"
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "test block_deserialize/slices ... bench:           104902 ns/iter (+/- 4190)\ntest block_deserialize/bitcoin ... bench:         1177448 ns/iter (+/- 64613)"
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "test block_sum_outputs/slices ... bench:           109554 ns/iter (+/- 3753)\ntest block_sum_outputs/bitcoin ... bench:         1189417 ns/iter (+/- 49148)"
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "test hash_block_txs/slices ... bench:              742792 ns/iter (+/- 1269)\ntest hash_block_txs/slices_sha2 ... bench:         650505 ns/iter (+/- 3008)\ntest hash_block_txs/bitcoin ... bench:            1976693 ns/iter (+/- 12015)\ntest hash_block_txs/bitcoin_block_ready ... bench: 797423 ns/iter (+/- 4884)"
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "test find_tx/slices ... bench:                     327972 ns/iter (+/- 2049)\ntest find_tx/bitcoin ... bench:                   1548186 ns/iter (+/- 60774)"
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "`block_deserialize` is almost 10 times faster then `block_deserialize_bitcoin`. It may see unfair \ncomparison since you can't for example iterate transactions from the resulted object in case of \n`block_deserialize`, but looking at the `sum_outputs` example where a visitor is used to access \nevery outputs in a block we se there isn't noticeable difference."
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "`block_hash` and `block_hash_bitcoin` use the same code to hash, however bitcoin_slice is about 7% \nfaster because use a slice already available instead of serializing back data."
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "The performance increase is more notable (30%) between `hash_block_txs` and `hash_block_txs_bitcoin`."
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/README.md",
+      "quote": "`*_sha2` are not really representative on virtual CI machines since they are not hardware-accellerated."
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/benches/benches.rs",
+      "quote": "use bitcoin_test_data::blocks::mainnet_702861;"
+    },
+    {
+      "url": "https://github.com/RCasatta/bitcoin_slices/blob/9b6b2093e9918f1bb2feba161d0cf1f625f31a57/Cargo.toml",
+      "quote": "bitcoin = { version = \"0.32.0\", features = [\"rand\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

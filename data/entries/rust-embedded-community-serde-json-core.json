@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/rust-embedded-community/serde-json-core",
+  "name": "serde-json-core (heap-free JSON for no_std, against Parson in C firmware)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "Parson (C JSON library that builds a heap-allocated tree through newlib malloc), in the C version of the same STM32U585 datalogger firmware",
+  "verdict": "downgrade",
+  "verdict_reason": "In the Ariel OS industrial study, serde-json-core removed all heap use: the C firmware's measured 25,600-byte heap peak came entirely from Parson's JSON tree, while the Rust firmware ran with no heap and a smaller total RAM. But its serialization code was 11,433 bytes against 6,050 for Parson (about 1.9x), from serde's monomorphization. No parse or serialize speed was measured.",
+  "evidence_tier": "B",
+  "tier_reason": "Measured by a team independent of serde-json-core's maintainers (the Ariel OS authors), with bloaty and cargo-bloat on real firmware, but as one component of whole-firmware comparison; the source of neither firmware is published.",
+  "claimed_speedup": "README: 'serde-json for no_std programs'. Ariel OS study, Cortex-M33: C firmware peak heap 25,600 B 'entirely attributable to Parson's dynamic allocation of JSON tree nodes', Rust firmware 'no heap'; serialization code 11,433 vs 6,050 bytes (Rust vs C). About 1.9x more serialization flash, 25.6 KB less heap (derived from page data)",
+  "workload": "JSON command/response handling against a DTDL device model in sensor-datalogger firmware (deserializing commands into a nested struct of the device model).",
+  "metric": "heap RAM and code size (bytes)",
+  "hardware": "ST SensorTile.box Pro: STM32U585AII6Q (Cortex-M33) at 160 MHz",
+  "os": "Ariel OS (Rust) vs bare-metal C with newlib",
+  "toolchain": "C built with LTO and -Os; Rust settings not stated",
+  "benchmark_date": "2026-05",
+  "benchmark_url": "https://arxiv.org/html/2604.25679v2",
+  "repo_url": "https://github.com/rust-embedded-community/serde-json-core",
+  "docs_url": "https://docs.rs/serde-json-core",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target; no_std without alloc",
+  "install": "cargo add serde-json-core (with heapless for owned strings and vectors)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-08",
+  "one_liner": "serde JSON for no_std without a heap; replaced Parson's 25.6 KB heap peak in an MCU firmware, but its serialization code was 1.9x larger.",
+  "how_it_is_fast": "Deserialization goes straight into typed structs on the stack or in statics, with fixed-capacity heapless strings and vectors for variable parts, so no intermediate tree and no allocator are needed. Parson parses into a generic node tree allocated with malloc. The cost is code size: serde generates a separate (de)serializer per type.",
+  "use_it_when": [
+    "Firmware with no heap or a strict static-memory rule that still has to exchange JSON with a host or cloud service",
+    "The JSON shape is known at compile time and fits fixed-capacity buffers"
+  ],
+  "skip_it_when": [
+    "Flash is tighter than RAM: serialization code was 11,433 bytes against 6,050 for Parson",
+    "You need to walk arbitrary JSON whose schema is not known at compile time"
+  ],
+  "caveats": [
+    "One firmware; the RAM saving is the heap that Parson allocates, measured as a peak that depends on test coverage",
+    "No speed comparison was made"
+  ],
+  "tradeoffs": [
+    "Fixed capacities must be chosen up front and overflow is an error",
+    "Code size grows with every serialized type"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rust-embedded-community/serde-json-core/blob/3dba00595da6f0bcdb04a190256dd63025c4d5b7/README.md",
+      "quote": "> [`serde-json`] for `no_std` programs"
+    },
+    {
+      "url": "https://arxiv.org/html/2604.25679v2",
+      "quote": "The heap is entirely attributable to Parson’s dynamic allocation of JSON tree nodes; serde-json-core eliminates dynamic allocation by deserializing directly into typed stack structs"
+    },
+    {
+      "url": "https://arxiv.org/html/2604.25679v2",
+      "quote": "VDL-C uses a 2,048 B stack, 14,960 B of static memory, and a measured peak of 25,600 B of heap, totalling 44,656 B. VDL-Rust uses a 10,240 B stack, 14,400 B of static memory, and no heap"
+    },
+    {
+      "url": "https://arxiv.org/html/2604.25679v2",
+      "quote": "driven by application logic (24,064 vs. 18,084 bytes) and serialization (11,433 vs. 6,050 bytes), the latter a consequence of serde’s compile-time monomorphization."
+    },
+    {
+      "url": "https://arxiv.org/html/2604.25679v2",
+      "quote": "The SensorTile.box Pro is based on an ARM Cortex-M33 microcontroller (STM32U585AII6Q) clocked at 160 MHz"
+    }
+  ],
+  "checked": "2026-12-09"
+}

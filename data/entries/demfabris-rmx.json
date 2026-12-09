@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/demfabris/rmx",
+  "name": "rmx (rm replacement)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU rm -rf (also the rmt and rmd Rust tools)",
+  "verdict": "reject",
+  "verdict_reason": "The benchmark does not measure deletion. Each Criterion group builds its directory once, outside b.iter, so only the first of many iterations removes anything and the rest run rm/rmx against a path that no longer exists; and because the stored Command gets .arg(\"-r\").arg(\"-f\").arg(path) appended on every iteration, the argument list grows throughout the run. The 4x figures therefore reflect process start-up and argument handling, not removal speed. The project has had no commits since October 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion code is public and the machine is named (Alienware M15 R6), but no OS, rm version or rustc version, and the harness is flawed as described.",
+  "claimed_speedup": "Criterion times, rmx vs rm vs rmt vs rmd: files 4.9297ms vs 19.991ms vs 10.003ms vs 9.2056ms; recursively nested folders 4.9784ms vs 20.122ms vs 10.135ms vs 9.3328ms; multiple deeply nested folders 4.8809ms vs 19.504ms vs 10.308ms vs 9.2406ms. rmx vs rm is about 4.0x on each row (derived from page data)",
+  "workload": "rm -rf of 500 empty files, a chain of 100 nested directories, and 20 such chains, each fixture created once per Criterion group",
+  "metric": "time per invocation (Criterion)",
+  "hardware": "Alienware M15 R6",
+  "os": "",
+  "toolchain": "cargo bench (Criterion), rmx built with escargot in release mode",
+  "benchmark_date": "2022-10",
+  "benchmark_url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/README.md",
+  "repo_url": "https://github.com/demfabris/rmx",
+  "docs_url": "https://docs.rs/rmx",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install rmx",
+  "maintenance_status": "abandoned (last commit 2022-10-21)",
+  "stars": null,
+  "last_commit": "2022-10-21",
+  "one_liner": "GNU-rm-compatible remover with trash and shred options whose \"4x faster than rm\" benchmark mostly times process launches against already-deleted paths.",
+  "how_it_is_fast": "Not demonstrated; the author describes it as a close port of GNU rm with improved performance for large files and deep directories.",
+  "use_it_when": [
+    "You want rm-compatible flags plus system trash integration (-t) or shredding on several platforms"
+  ],
+  "skip_it_when": [
+    "You need faster deletion of large trees; there is no valid evidence it beats rm",
+    "You need a maintained tool"
+  ],
+  "caveats": [
+    "Fixtures are created outside the timed closure, so after the first iteration the path no longer exists",
+    "The same Command object accumulates arguments across iterations, so later iterations pass ever longer argument lists to both tools",
+    "Measurements include process spawning for every tool; no rm version or OS stated"
+  ],
+  "tradeoffs": [
+    "A third-party replacement for a core system tool with unmaintained code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/README.md",
+      "quote": "| files                                     |4.9297ms|19.991ms|10.003ms|9.2056ms|"
+    },
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/README.md",
+      "quote": "| recursively nested folders                |4.9784ms|20.122ms|10.135ms|9.3328ms|"
+    },
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/README.md",
+      "quote": "| multiple deeply nested folders            |4.8809ms|19.504ms|10.308ms|9.2406ms|"
+    },
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/README.md",
+      "quote": "_numbers obtained on a Alienware M15 R6, at commit: `34e1e5a2`_"
+    },
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/README.md",
+      "quote": "`rmx` consistently scores better performance while offering the same API as GNU `rm`"
+    },
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/benches/cli.rs",
+      "quote": "let dir = n_files(black_box(500));\n    group.bench_function(\"rmx -rf\", |b| {\n        b.iter(|| {\n            rmx.arg(\"-r\")\n                .arg(\"-f\")\n                .arg(dir.path())\n                .output()\n                .expect(\"to execute rmx\");"
+    },
+    {
+      "url": "https://github.com/demfabris/rmx/blob/fc1386d7b7fece326ae0666a0b6bc3b50b113a12/benches/cli.rs",
+      "quote": "let mut rm = rm();"
+    }
+  ],
+  "checked": "2026-12-09"
+}

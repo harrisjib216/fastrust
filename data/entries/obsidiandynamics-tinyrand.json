@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/obsidiandynamics/tinyrand",
+  "name": "tinyrand (no_std PRNGs: Wyrand, SplitMix, Xorshift)",
+  "domain": "crypto-and-hashing",
+  "category": "random-numbers",
+  "baseline": "rand 0.8's thread_rng (ChaCha12) and fastrand 1.8's Wyrand Rng",
+  "verdict": "downgrade",
+  "verdict_reason": "The 6x over rand compares a non-cryptographic generator with rand's reseeding ChaCha12 CSPRNG, not with rand's own fast SmallRng. The 2x over fastrand pits two implementations of the same Wyrand algorithm, where the fastrand side was benchmarked through a ranged call (u64(0..u64::MAX)) on fastrand 1.8's Cell-based Rng; fastrand 2.0 removed that interior mutability in 2023, and tinyrand has had no commit since December 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark comparing tinyrand, rand and fastrand is in the repository, but the README gives only a GB/s table with no hardware, OS, rustc version or explanation of how bandwidth was derived.",
+  "claimed_speedup": "README bandwidth (GB/s): rand ChaCha12 2.4, tinyrand SplitMix 6.5, tinyrand Xorshift 6.7, fastrand Wyrand 7.5, tinyrand Wyrand 14.6; \"tinyrand is 2x faster than fastrand and 6x faster than rand\". Wyrand vs fastrand is 1.95x and vs rand 6.08x (derived from page data)",
+  "workload": "Generating random u64 values in a tight Criterion loop (next_u64 for tinyrand and rand, u64(0..u64::MAX) for fastrand)",
+  "metric": "throughput (GB/s of random output)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench with Criterion 0.3.6 (rustc version not stated)",
+  "benchmark_date": "2022-12",
+  "benchmark_url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+  "repo_url": "https://github.com/obsidiandynamics/tinyrand",
+  "docs_url": "https://docs.rs/tinyrand",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std without an allocator (tinyrand-std adds clock and thread-local seeding)",
+  "install": "cargo add tinyrand",
+  "maintenance_status": "stale (last commit 2022-12-16)",
+  "stars": null,
+  "last_commit": "2022-12-16",
+  "one_liner": "Small no_std PRNG crate whose Wyrand generator the README puts at 14.6 GB/s against 7.5 for fastrand and 2.4 for rand's ChaCha12 thread_rng.",
+  "how_it_is_fast": "Wyrand is a single 64-bit add, a 128-bit multiply and an xor-fold per output, held in a plain struct called through &mut self; there is no reseeding, no thread-local lookup and no cryptographic block function.",
+  "use_it_when": [
+    "You need a tiny, dependency-free, no_std generator for simulations, tests or games and do not need cryptographic quality",
+    "You want the Mock RNG it ships for deterministic tests of code that consumes randomness"
+  ],
+  "skip_it_when": [
+    "You need unpredictable output (tokens, keys, nonces); use rand's ThreadRng/StdRng or getrandom",
+    "You already depend on fastrand 2.x or rand's SmallRng, which give comparable non-cryptographic speed with active maintenance"
+  ],
+  "caveats": [
+    "The rand baseline is thread_rng, a reseeding ChaCha12 CSPRNG, so the 6x compares different classes of generator; rand's non-cryptographic SmallRng was not measured",
+    "The fastrand benchmark calls rand.u64(0..u64::MAX), a ranged draw with range reduction, while tinyrand's calls next_u64 directly, which flatters tinyrand on the headline row",
+    "fastrand 2.0 (2023) removed interior mutability from Rng, the main structural difference between the two Wyrand implementations; the comparison predates it",
+    "How GB/s was computed from Criterion timings is not documented, and no hardware or rustc version is given",
+    "No commits since December 2022"
+  ],
+  "tradeoffs": [
+    "Non-cryptographic output that is predictable from a few samples",
+    "Default() uses a constant seed; real entropy needs tinyrand-std or a seed you supply"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+      "quote": "| `rand`     | ChaCha12  |              2.4 |"
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+      "quote": "| `tinyrand` | SplitMix  |              6.5 |"
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+      "quote": "| `tinyrand` | Xorshift  |              6.7 |"
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+      "quote": "| `fastrand` | Wyrand    |              7.5 |"
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+      "quote": "| `tinyrand` | Wyrand    |             14.6 |"
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/README.md",
+      "quote": "TL;DR: `tinyrand` is 2x faster than `fastrand` and 6x faster than `rand`."
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/tinyrand/benches/cri_rand.rs",
+      "quote": "let mut rand = thread_rng();"
+    },
+    {
+      "url": "https://github.com/obsidiandynamics/tinyrand/blob/3737b840ed9ec7eee79d84568a64e736f9b55b92/tinyrand/benches/cri_rand.rs",
+      "quote": "c.bench_function(\"fastrand/next_u64\", |b| {\n        b.iter(|| rand.u64(0..u64::MAX));"
+    },
+    {
+      "url": "https://github.com/smol-rs/fastrand/blob/c5d4dc152119058416ede96196cb1365915d1800/CHANGELOG.md",
+      "quote": "- **Breaking:** Remove interior mutability from `Rng`. (#47)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

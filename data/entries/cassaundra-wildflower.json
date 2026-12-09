@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/cassaundra/wildflower",
+  "name": "wildflower (wildcard * and ? matching)",
+  "domain": "text-processing",
+  "category": "glob-and-path-matching",
+  "baseline": "wildmatch (as of March 2023), and the glob and regex crates",
+  "verdict": "downgrade",
+  "verdict_reason": "The table supports large matching wins over glob (119x and 21x) and wildmatch, but the prose overstates its own numbers (\"76x\" where the table gives 416/7 = 59x), the benchmark code is not in the repository, and the comparison is against 2023 wildmatch: wildmatch's current README reports 186 ns and 310 ns for the same two matching cases, less than half the times wildflower measured for it. wildflower has had no commit since May 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, one machine (\"my machine\", unspecified), adapted from wildmatch's benchmark but without the adapted code or versions published.",
+  "claimed_speedup": "matching/text: wildflower 7 ns vs wildmatch 416 ns, regex 415 ns, glob 832 ns; matching/complex: 104 ns vs 494, 409 and 2,222 ns; compiling/text 362 ns vs 390, 131,770 and 2,041 ns; compiling/complex 218 ns vs 47, 84,236 and 165 ns. README: \"76x and 4x as fast as wildmatch\". From the table the matching ratios are 59x and 4.8x over wildmatch and 119x and 21x over glob (derived from page data)",
+  "workload": "wildmatch's pattern benchmark (a plain-text pattern and a complex pattern with several wildcards), compiling the pattern and matching one input string",
+  "metric": "time per operation (ns)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-03",
+  "benchmark_url": "https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md",
+  "repo_url": "https://github.com/cassaundra/wildflower",
+  "docs_url": "https://docs.rs/wildflower",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with optional alloc",
+  "install": "cargo add wildflower",
+  "maintenance_status": "stale (last commit 2024-05-21)",
+  "stars": null,
+  "last_commit": "2024-05-21",
+  "one_liner": "Small no_std wildcard matcher (* and ?) that matched in 7 to 104 ns against 416 to 494 ns for 2023 wildmatch and 832 to 2,222 ns for glob in its own benchmark.",
+  "how_it_is_fast": "Patterns are preprocessed into segments at compile time, with fast paths such as plain-text patterns that need no wildcard search, so matching avoids the general backtracking loop.",
+  "use_it_when": [
+    "You match many strings against simple * and ? patterns and compile each pattern once",
+    "You need no_std wildcard matching"
+  ],
+  "skip_it_when": [
+    "You need full shell glob syntax (character classes, braces, path separators), where glob or globset apply",
+    "You compile a pattern per match with complex patterns, where its compile step is slower than wildmatch and glob"
+  ],
+  "caveats": [
+    "The \"76x\" in the prose does not match the table (59x)",
+    "Benchmark code and library versions are not published; the regex and glob timings differ greatly from wildmatch's own README, so results are machine- and setup-specific",
+    "wildmatch has released many versions since (2.7.0 in October 2026) and now reports 186 ns and 310 ns on these cases"
+  ],
+  "tradeoffs": [
+    "Only * and ? wildcards (plus escapes), not character classes",
+    "Slower pattern compilation for complex patterns"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md",
+      "quote": "| Benchmark         | wildflower | wildmatch |      regex |     glob |"
+    },
+    {
+      "url": "https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md",
+      "quote": "| compiling/text    |     362 ns |    390 ns | 131,770 ns | 2,041 ns |\n| compiling/complex |     218 ns |     47 ns |  84,236 ns |   165 ns |\n| matching/text     |       7 ns |    416 ns |     415 ns |   832 ns |\n| matching/complex  |     104 ns |    494 ns |     409 ns | 2,222 ns |"
+    },
+    {
+      "url": "https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md",
+      "quote": "In this benchmark run, wildflower is shown to be 76x and 4x as fast as wildmatch in the simple and complex case of matching respectfully."
+    },
+    {
+      "url": "https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md",
+      "quote": "Using a benchmark similar to the one found in wildmatch"
+    },
+    {
+      "url": "https://github.com/becheran/wildmatch/blob/df84b98eaa35ed94f15301666d19d1e1f101cc09/README.md",
+      "quote": "| matching/text     |    **186 ns** |   4,065 ns |     456 ns     | 6,097 ns\n| matching/complex  |    **310 ns** |  16,085 ns |   1,426 ns     | 3,773 ns"
+    }
+  ],
+  "checked": "2026-12-09"
+}
