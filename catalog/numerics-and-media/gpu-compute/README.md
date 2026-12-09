@@ -1,0 +1,13 @@
+# GPU compute and graphics APIs
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md)</sub>
+
+**The default:** CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**CubeCL (GPU kernels in Rust: matmul and GEMV)**](tracel-ai-cubecl.md) | Write GPU kernels once in Rust and JIT them for CUDA, ROCm, Metal, Vulkan, WebGPU and CPU; its matmul and GEMV match cuBLAS and LibTorch on CUDA rather than beat them. | C | 🟡 Holds up in part |
+| [**krnl (Vulkan compute kernels written in Rust)**](charles-r-earp-krnl.md) | Rust GPGPU kernels on Vulkan; runs saxpy at CUDA's speed on its author's GPU but is not faster than CUDA, except at allocation thanks to a suballocator. | C | 🟡 Holds up in part |
+| [**std::offload (GPU offload built into rustc through LLVM Offload)**](rustc-offload.md) | Experimental rustc support for offloading ordinary Rust functions to NVIDIA and AMD GPUs; near hand-written CUDA/HIP on most RAJAPerf kernels, up to 46% slower on small ones. | C | 🟡 Holds up in part |
+| [**Blade (blade-graphics GPU abstraction)**](kvark-blade.md) | A lean Vulkan/Metal/GLES abstraction from a former wgpu lead; about as fast as wgpu in its own draw-call-heavy bunnymark, and well behind wgpu-hal. | D | 🟡 Holds up in part |
+| [**Emu (em: macro that offloads Rust loops to the GPU)**](calebwin-emu.md) | Abandoned macro that offloads Rust for loops to OpenCL; its 'up to 300x speedup' was never backed by a published benchmark. | D | ❌ Doesn't hold up |

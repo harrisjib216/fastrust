@@ -57,6 +57,17 @@
 | [**defmt (deferred-formatting logging for microcontrollers)**](embedded/knurling-rs-defmt.md) | Logging that sends interned format-string IDs and raw arguments and formats on the host; per its authors, about 8.7x less flash than core::fmt for a panic and 37% fewer instructions per log line. | C | ✅ Holds up |
 | [**Embassy (async executor and HALs for microcontrollers)**](embedded/embassy-rs-embassy.md) | Async/await executor and HALs for microcontrollers; beat FreeRTOS/C on interrupt latency, flash and RAM in one 2022 test, though FreeRTOS switched tasks faster and RTIC beat both. | B | 🟡 Holds up in part |
 
+## [Virtual machine monitors and container runtimes](virtualization-and-containers/README.md)
+
+**The default:** QEMU/KVM for virtual machines, runc (under containerd or Docker) for containers.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Cloud Hypervisor (Rust VMM)**](virtualization-and-containers/cloud-hypervisor-cloud-hypervisor.md) | Rust VMM on KVM or MSHV with about a tenth of QEMU's per-VM memory overhead in a 2020 measurement; no current HTML benchmark shows it faster than QEMU. | B | 🟡 Holds up in part |
+| [**Firecracker (microVM monitor)**](virtualization-and-containers/firecracker-microvm-firecracker.md) | AWS's Rust microVM monitor: about 3MB of VMM overhead vs QEMU's 131MB and a faster boot, but an independent study found slower teardown erasing most of the gain. | B | 🟡 Holds up in part |
+| [**youki (OCI container runtime)**](virtualization-and-containers/youki-dev-youki.md) | Rust OCI runtime that halves runc's create-to-delete time in its own README, but only edged runc by about 6% through containerd in an independent test. | B | 🟡 Holds up in part |
+| [**runwasi (containerd shims for Wasm workloads)**](virtualization-and-containers/containerd-runwasi.md) | containerd shims that run Wasm modules in-process; ran 1,000 hello-world tasks at 3.9x the rate of runc containers running wasmtime, in one first-party run. | C | 🟡 Holds up in part |
+
 ## [Async runtimes](async-runtimes/README.md)
 
 **The default:** Tokio's multi-threaded runtime.

@@ -32,6 +32,7 @@
 | [**Apache DataFusion (embeddable SQL query engine)**](query-engines/apache-datafusion.md) | Extensible Rust SQL engine over Arrow and Parquet; its 'fastest Parquet engine' ClickBench claim held on hot runs in 2024, but DuckDB 2.0 is now level or ahead. | B | 🟡 Holds up in part |
 | [**Polars (DataFrame and SQL query engine)**](query-engines/pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
 | [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
+| [**Databend (cloud data warehouse)**](query-engines/databendlabs-databend.md) | Rust cloud data warehouse on object storage; its 1.25x-faster-than-Snowflake claim is a 2024 first-party TPC-H run, and independent runs have it well behind ClickHouse. | C | 🟡 Holds up in part |
 | [**ConnectorX (database-to-dataframe loader)**](query-engines/sfu-db-connector-x.md) | Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers). | D | 🟡 Holds up in part |
 
 ## [Vector similarity search](vector-search/README.md)
@@ -44,6 +45,17 @@
 | [**arroy (Annoy-style ANN index on LMDB)**](vector-search/meilisearch-arroy.md) | Rust port of Spotify's Annoy onto LMDB; built its trees 1.3-1.5x faster than Annoy and fit more vectors in RAM, but only build time was compared and Meilisearch has moved to hannoy. | C | 🟡 Holds up in part |
 | [**USearch (HNSW-style vector index, Rust bindings to a C++ core)**](vector-search/unum-cloud-usearch.md) | Embeddable HNSW-style vector index with Rust bindings; its crate README claims 10x faster than FAISS, but the authors' 2026 reruns show 1.9-4.4x faster builds and level to 3.7x faster search. | C | 🟡 Holds up in part |
 
+## [Streaming, logging and analytics servers](data-infrastructure/README.md)
+
+**The default:** Kafka, Flink, Elasticsearch, Logstash/Fluentd/Fluent Bit, InfluxDB.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**GreptimeDB (observability database for metrics, logs and traces)**](data-infrastructure/greptimeteam-greptimedb.md) | Rust database for metrics, logs and traces on object storage; about 2x faster than Elasticsearch on JSONBench, but no longer first and behind ClickHouse. | B | 🟡 Holds up in part |
+| [**RisingWave (streaming database)**](data-infrastructure/risingwavelabs-risingwave.md) | Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases. | C | 🟡 Holds up in part |
+| [**Arroyo (streaming SQL engine)**](data-infrastructure/arroyosystems-arroyo.md) | Rust streaming SQL engine on Arrow and DataFusion; its '10x faster sliding windows than Flink' rests on two 2023 charts with no Flink version or setup. | D | 🟡 Holds up in part |
+| [**Vector (observability data pipeline)**](data-infrastructure/vectordotdev-vector.md) | Rust log and metrics pipeline from Datadog; its README's 2019 throughput wins over Fluent Bit and Logstash were withdrawn by its own harness in 2026. | C | ❌ Doesn't hold up |
+
 ## [SQL drivers and ORMs](sql-drivers/README.md)
 
 **The default:** sqlx and Diesel.
@@ -51,10 +63,12 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Clorinde (SQL-first code generator for tokio-postgres)**](sql-drivers/halcyonnouveau-clorinde.md) | Generates typed Rust from SQL files on top of tokio-postgres; matches hand-written tokio-postgres and loads rows 2x to 2.7x faster than sqlx. | A | ✅ Holds up |
+| [**mysql (synchronous MySQL driver)**](sql-drivers/blackbeam-rust-mysql-simple.md) | Blocking MySQL driver; 1.6x faster than sqlx on 10,000-row selects and 1.3x on one-row selects in Diesel's suite, level on inserts. | A | ✅ Holds up |
 | [**rusqlite (synchronous SQLite driver)**](sql-drivers/rusqlite-rusqlite.md) | Synchronous SQLite bindings; queries ran 11x to 49x faster than sqlx's async SQLite driver in Diesel's nightly suite. | A | ✅ Holds up |
 | [**zero-postgres (sync and async PostgreSQL client)**](sql-drivers/elbaro-zero-postgres.md) | New PostgreSQL client that tops Diesel's select benchmarks: 1.3x faster than tokio-postgres, about 2x sqlx on 10,000 rows. | A | ✅ Holds up |
 | [**Diesel (sync ORM and query builder)**](sql-drivers/diesel-rs-diesel.md) | Rust ORM with compile-time checked queries; loads 10,000-row results 1.2x to 1.4x faster than sqlx, ties it on single rows. | A | 🟡 Holds up in part |
 | [**tokio-postgres (async PostgreSQL driver)**](sql-drivers/rust-postgres-rust-postgres.md) | Async PostgreSQL driver; 1.5x to 1.9x faster than sqlx on 10,000-row results, slower on one-row queries in the same suite. | A | 🟡 Holds up in part |
+| [**zero-mysql (sync and async MySQL client)**](sql-drivers/elbaro-zero-mysql.md) | Young MySQL client with sync and async APIs; 1.5x to 1.6x faster than sqlx on 10,000-row selects in Diesel's suite, but level with the mysql crate. | A | 🟡 Holds up in part |
 
 ## [Connection pools](connection-pools/README.md)
 
@@ -71,6 +85,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**clickhouse-arrow (native-protocol ClickHouse client with Arrow)**](datastore-clients/georgeleepatterson-clickhouse-arrow.md) | ClickHouse client over the native protocol with Arrow RecordBatch I/O; 1.1x to 1.45x faster than the official HTTP client in its own benchmark. | A | 🟡 Holds up in part |
 | [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](datastore-clients/gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
 | [**kafkit-client (pure-Rust Kafka 4.x client)**](datastore-clients/crates-io-crates-kafkit-client.md) | Young pure-Rust client for Kafka 4.x; its README reports 10x rdkafka's produce rate and 3.7x its consume rate in one local run that cannot be reproduced. | C | 🟡 Holds up in part |
 | [**scylla (ScyllaDB Rust Driver, async CQL driver)**](datastore-clients/scylladb-scylla-rust-driver.md) | Pure-Rust shard-aware CQL driver for ScyllaDB and Cassandra; about 3x faster than gocql in a 2021 run, level with the DataStax C++ driver in charts. | C | 🟡 Holds up in part |
