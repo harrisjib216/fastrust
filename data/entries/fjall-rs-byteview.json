@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/fjall-rs/byteview",
+  "name": "byteview",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Arc<[u8]> (and bytes::Bytes in the memory tables)",
+  "verdict": "downgrade",
+  "verdict_reason": "The speed claim (constructed 2-2.5x faster than Arc<[u8]>) is shown only as a chart image. The memory tables hold for short values: 4.8 GB against 12.8 GB for 200M ten-byte strings, but the gain shrinks to 3.6 against 4.0 GB at the next size and disappears at 10,000 bytes.",
+  "evidence_tier": "D",
+  "tier_reason": "The construction speedup is only in an image; the memory figures are first-party text tables with no hardware, allocator or method described.",
+  "claimed_speedup": "Construction 2-2.5x faster than Arc<[u8]> (chart only). Memory: 200M empty strings Arc<[u8]> 9.6 GB, bytes::Bytes 6.4 GB, ByteView 4.8 GB; 200M 10-byte strings 12.8 GB vs 12.8 GB vs 4.8 GB; 100M 20-byte strings 6.4 GB vs 6.4 GB vs 2.4 GB; 50M strings labelled len=30 4.0 GB vs 4.0 GB vs 3.6 GB; 500k strings of \"helloworld\".repeat(1000) 5 GB for all three",
+  "workload": "Allocate millions of byte strings of a fixed length and hold them; construct values of known length",
+  "metric": "resident memory; construction time (chart)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-09",
+  "benchmark_url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+  "repo_url": "https://github.com/fjall-rs/byteview",
+  "docs_url": "https://docs.rs/byteview",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add byteview",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-24",
+  "one_liner": "Immutable, cheaply cloneable byte slice that inlines short values (used by the fjall LSM-tree); 2.7x less memory than Arc<[u8]> for 10-byte values, no gain at 10 KB.",
+  "how_it_is_fast": "A ByteView is a 24-byte handle that stores short values inline with no heap allocation, keeps a prefix inline for fast comparisons, and for longer values points into a reference-counted allocation without a weak count, so sub-slices clone without allocating.",
+  "use_it_when": [
+    "You hold many small keys or values, as an LSM-tree or cache does",
+    "You slice and clone byte buffers often"
+  ],
+  "skip_it_when": [
+    "Values are mostly kilobytes or larger, where memory is the same as Arc<[u8]>",
+    "You need mutability or the Bytes ecosystem integration"
+  ],
+  "caveats": [
+    "The construction-speed figure is only a chart image",
+    "The 30-byte row's sample string is actually 40 bytes long",
+    "No method, allocator or platform stated for the memory figures"
+  ],
+  "tradeoffs": [
+    "Inline storage makes every handle 24 bytes, even for long values"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "Values with a known length can be constructed 2-2.5x faster than using `Arc<[u8]>`:\n\n![Constructor benchmark](ctor_bench.png)"
+    },
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "Allocating 200M \"\" (len=0) strings:\n\n|  Struct         | Memory Usage |\n|-----------------|--------------|\n| `Arc<[u8]>`     | 9.6 GB      |\n| `tokio::Bytes`  | 6.4 GB       |\n| `ByteView`     | 4.8 GB       |"
+    },
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "Allocating 200M \"helloworld\" (len=10) strings:\n\n|  Struct         | Memory Usage |\n|-----------------|--------------|\n| `Arc<[u8]>`     | 12.8 GB      |\n| `tokio::Bytes`  | 12.8 GB       |\n| `ByteView`     | 4.8 GB       |"
+    },
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "| `Arc<[u8]>`     | 6.4 GB       |\n| `tokio::Bytes`  | 6.4 GB       |\n| `ByteView`     | 2.4 GB       |"
+    },
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "Allocating 50M \"helloworldhelloworldhelloworldhelloworld\" (len=30) strings:\n\n|  Struct         | Memory Usage |\n|-----------------|--------------|\n| `Arc<[u8]>`     | 4.0 GB       |\n| `tokio::Bytes`  | 4.0 GB       |\n| `ByteView`     | 3.6 GB       |"
+    },
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "Allocating 500k `\"helloworld\".repeat(1000)` (len=10'000) strings:\n\n|  Struct         | Memory Usage |\n|-----------------|--------------|\n| `Arc<[u8]>`     | 5 GB       |\n| `tokio::Bytes`  | 5 GB       |\n| `ByteView`     | 5 GB       |"
+    },
+    {
+      "url": "https://github.com/fjall-rs/byteview/blob/5c8a6831e86c6cba6a4626b99c36a8e8f9ddad5a/README.md",
+      "quote": "Allocating 100M \"helloworldhelloworld\" (len=20) strings:"
+    }
+  ],
+  "checked": "2026-12-08"
+}

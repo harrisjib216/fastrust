@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/longbridge/rquickjs",
+  "name": "quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "The QuickJS-NG interpreter: the same candidate binary with the JIT detached, so engine version and harness are identical (Bun 1.4.0 as an external reference)",
+  "verdict": "confirm",
+  "verdict_reason": "Against the same-version QuickJS-NG interpreter, 23 of 35 scenarios are faster with 95% confidence intervals, by up to 49x (18x to 49x on scalar, numeric, call-heavy and array-traversal loops); 5 are slightly slower (0.96x to 0.99x) and 7 tied, mostly strings, JSON, regexp, collections and closures where the JIT falls back to the interpreter. The README publishes every losing scenario, the raw records and the host, and it is clear that all 35 remain slower than Bun.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but measured with paired processes and 95% confidence intervals on a stated host (Intel Core i7-13700KF, Linux 7.2.5, pinned CPU) with a stated toolchain (rustc 1.98.1, LLVM 22.1.8), and the raw process records and machine-readable comparisons are committed.",
+  "claimed_speedup": "Latency in ms per ten workload calls, QuickJS vs quickjs-jit: scalar-control-flow 2.13 vs 0.0434 (49.2x), fibonacci-recursive 9.91 vs 0.361 (27.1x), strings-json 1.91 vs 2 (0.96x, slower), json-codec 78.6 vs 81.5 (0.96x, slower). Across 35 scenarios: 23 faster, 5 slower, 7 tied. Against Bun all 35 are slower, from 0.73x Bun speed (fibonacci-recursive) to 0.012x (methods-dynamic).",
+  "workload": "35 JavaScript micro and mixed workloads (scalar loops, calls, property access, typed arrays, strings, JSON, regexp, collections, exceptions, promises), each warmed for 640 calls with the JIT polled after every batch, then timed as ten workload calls per batch.",
+  "metric": "latency (ms per ten workload calls; paired geometric-mean speed ratio)",
+  "hardware": "13th Gen Intel Core i7-13700KF, CPU 8 pinned, powersave governor",
+  "os": "Linux 7.2.5 x86_64",
+  "toolchain": "rustc 1.98.1 / LLVM 22.1.8; QuickJS-NG fd0a0210 runtime in both columns; Bun 1.4.0 with default flags",
+  "benchmark_date": "2026-09-30",
+  "benchmark_url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+  "repo_url": "https://github.com/longbridge/rquickjs",
+  "docs_url": "https://docs.rs/quickjs-jit",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust and C (QuickJS-NG)",
+  "platforms": "Published measurements are Linux x86_64 only; check the README for which targets the JIT compiler supports",
+  "install": "Cargo.toml: rquickjs = { package = \"quickjs-jit\", version = \"=0.14.2\" } plus quickjs-jit-runtime with the compiler feature",
+  "maintenance_status": "active (experimental JIT; all crates of a release pin each other exactly)",
+  "stars": null,
+  "last_commit": "2026-11-04",
+  "one_liner": "Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout.",
+  "how_it_is_fast": "A tiered JIT bolted onto QuickJS-NG: a Tier 1 baseline compiler and a profitability-gated Tier 2 compile hot functions to native code, keeping values unboxed in scalar and typed-array loops; opcodes the JIT does not handle (or does not find profitable) stay in the interpreter.",
+  "use_it_when": [
+    "You embed JavaScript in Rust through rquickjs and the scripts are numeric, loop- or call-heavy",
+    "You need QuickJS's small footprint and embeddability but its interpreter is too slow for your hot paths"
+  ],
+  "skip_it_when": [
+    "Scripts are dominated by string building, JSON, regexp, Map/Set or exceptions: those ran at 0.96x to 1.02x of the interpreter",
+    "You can embed V8 or run Bun/Node instead: Bun was faster on all 35 workloads, by up to about 80x",
+    "You need stability over speed: the README documents a tiering regression and its fix within the last release cycle"
+  ],
+  "caveats": [
+    "Measured on revision 8fa2a48 (0.12.11); the current release is 0.14.2 on a newer QuickJS-NG and the matrix was not rerun for it",
+    "The harness warms 640 calls and polls the JIT after every batch, so it does not measure tier-up latency or host-call overhead; the README measures that separately with gpui-shell renders",
+    "One x86_64 host"
+  ],
+  "tradeoffs": [
+    "The JIT ABI depends on internal QuickJS structure layouts, so every crate in a release must be pinned to the exact same version",
+    "Compile time and memory for JIT tiers, and a larger attack surface than the interpreter"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "**Complete 35-scenario Linux x86_64 matrix, measured 2026-09-30: 0.12.11 gpui-shell tiering fixes.**"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "QuickJS is the candidate binary with the JIT detached, so the profitability comparison uses the same QuickJS-NG `fd0a0210b7be00957751871e7e01b8291268fc29` runtime and benchmark harness."
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "Relative to same-version QuickJS, 23 are faster, 5 are slower (`collections`, `strings-json`, `json-codec`, `map-set-bigint`, `exceptions-promises-async`), and 7 are tied. Relative to Bun, all 35 are slower: the closest are `fibonacci-recursive` (0.73x Bun speed)"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "the widest gaps are `methods-dynamic` (0.012x)"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "**QuickJS / Bun / quickjs-jit**: latency in ms per ten workload calls (lower is better)"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "| scalar‑control‑flow | 2.13 | 0.0238 | 0.0434 | 49.2x (faster) | 0.53x (slower) |"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "| fibonacci‑recursive | 9.91 | 0.266 | 0.361 | 27.1x (faster) | 0.73x (slower) |"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "| strings‑json | 1.91 | 0.0713 | 2 | 0.96x (slower) | 0.038x (slower) |"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "| json‑codec | 78.6 | 7.77 | 81.5 | 0.96x (slower) | 0.098x (slower) |"
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "Host: 13th Gen Intel Core i7-13700KF, Linux 7.2.5 x86_64, CPU 8 pinned, `powersave` governor. Toolchain: rustc 1.98.1 / LLVM 22.1.8. Bun 1.4.0, default flags."
+    },
+    {
+      "url": "https://github.com/longbridge/rquickjs/blob/c4d75b659ee2ef3e510e222203607b988fba494a/README.md",
+      "quote": "The JIT ABI includes internal QuickJS structure layouts, so mixing runtime, core, or sys crates from different releases may compile but is rejected during JIT startup."
+    }
+  ],
+  "checked": "2026-12-08"
+}

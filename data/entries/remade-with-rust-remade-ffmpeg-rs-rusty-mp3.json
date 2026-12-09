@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/remade-with-rust/remade_ffmpeg_rs#rusty_mp3",
+  "name": "rusty_mp3 (pure-Rust MP3 decoder and encoder)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "FFmpeg 8.0.1's native mp3float decoder (single thread) for decoding, and LAME through FFmpeg's libmp3lame for encoding",
+  "verdict": "confirm",
+  "verdict_reason": "Over 20 rotating, core-pinned rounds, rusty_mp3 1.2.4 decoded a 60-minute stream in 3.17 s against FFmpeg's 7.21 s (2.3x by median; the README states 2.0x by best run and 1.7x after removing FFmpeg's 0.6 s of demuxing) and encoded a 10-minute track in 3.95 s against LAME's 7.69 s (1.9x). Output is bit-exact with FFmpeg's decoder, while LAME still scores higher on PEAQ at every bitrate tested except 160 kbps on one clip (derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party measurements with the CPU, OS, FFmpeg version and method stated, but the timing harness is not published and the measurement build's flags are not given; the repository pins rustc 1.95.0.",
+  "claimed_speedup": "Decode 60-minute 192 kbps stream to f32, median of 20 rounds: rusty_mp3 1.2.4 3.17 s (~1,140× real time) vs FFmpeg mp3float 7.21 s (~500× real time); 2.0× faster by best run, or 1.7× after subtracting the 0.6 s FFmpeg spends demuxing. Encode 10-minute track at 192 kbps CBR: 3.95 s (~155× real time) vs LAME 7.69 s (~80× real time), about 2× faster. PEAQ mean ODG gap to LAME: +0.304 at 96 kbps, +0.084 at 192 kbps",
+  "workload": "Decode a 60-minute LAME 192 kbps CBR stream of real 44.1 kHz stereo music to interleaved f32, and encode a 10-minute track to 192 kbps CBR, one core each",
+  "metric": "wall time of codec work (median of 20 rounds)",
+  "hardware": "Intel Core i7-14650HX, one pinned core",
+  "os": "Linux (WSL2)",
+  "toolchain": "rustc 1.95.0 (rust-toolchain.toml); build flags not stated",
+  "benchmark_date": "2026-12",
+  "benchmark_url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+  "repo_url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs",
+  "docs_url": "https://docs.rs/rusty_mp3",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Every Rust target; AVX on x86-64 and NEON on AArch64, with bit-identical WebAssembly output",
+  "install": "cargo add rusty_mp3",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Pure-Rust MP3 decoder and encoder, bit-exact with FFmpeg's decoder; about 2x FFmpeg's decode speed and 2x LAME's encode speed on one core.",
+  "how_it_is_fast": "Hot kernels (polyphase synthesis, IMDCT, quantization search) have explicit AVX and NEON versions, each paired with a scalar reference that produces identical output, and the decoder follows FFmpeg's float pipeline without its demuxer and framework overhead.",
+  "use_it_when": [
+    "You decode or encode MP3 in a Rust program and want no C dependencies",
+    "Batch transcoding where per-core throughput matters"
+  ],
+  "skip_it_when": [
+    "You need the best perceptual quality at low bitrates; LAME still scores higher on PEAQ",
+    "You already go through FFmpeg for many formats and MP3 is a small share of the work"
+  ],
+  "caveats": [
+    "First-party numbers measured under WSL2 on a laptop CPU; no harness is published",
+    "The FFmpeg time includes about 0.6 s of demuxing that the README subtracts for its 1.7x figure"
+  ],
+  "tradeoffs": [
+    "Encoder quality trails LAME by up to about 0.3 ODG at 96 kbps"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "Measured on Linux (WSL2) on one core of an Intel Core i7-14650HX, against\nFFmpeg 8.0.1. All arms are pinned to the same core, run in rotating order for\n20 rounds, and report the time of their own codec work; the table gives\nmedians."
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "**Decode** (a 60-minute LAME 192 kbps CBR stream, output as interleaved f32):"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "**Encode** (a 10-minute track at 192 kbps CBR):"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "| Clip | 96 kbps | 128 kbps | 160 kbps | 192 kbps |"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "| rusty_mp3 1.2.4 | 3.17 s | ~1,140× real time |"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "| FFmpeg `mp3float`, `-threads 1`, `-c:a pcm_f32le` | 7.21 s | ~500× real time |"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "It is 2.0×\nfaster than FFmpeg by best run, or 1.7× after subtracting the 0.6 s FFmpeg\nspends only demuxing the file (measured with `-c:a copy`)."
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "| rusty_mp3 1.2.4 | 3.95 s | ~155× real time |"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "| LAME (FFmpeg `libmp3lame`, default settings) | 7.69 s | ~80× real time |"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "It is about 2× faster than LAME (20 of 20 rounds),\nthough LAME still scores higher on PEAQ: by up to 0.1 ODG at 160 kbps and\nabove, and by more at lower bitrates (see the table above)."
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/crates/rusty_mp3/README.md",
+      "quote": "| **Mean** | **+0.304** | **+0.225** | **+0.091** | **+0.084** |"
+    },
+    {
+      "url": "https://github.com/Remade-With-Rust/remade_ffmpeg_rs/blob/72c82849850a78f4794c03a09dbc46a8f67739bc/rust-toolchain.toml",
+      "quote": "channel = \"1.95.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
