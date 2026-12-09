@@ -6,4 +6,5 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**ManimGX (Manim API on a Rust/wgpu engine)**](academa-labs-manimgx.md) | Manim-compatible animation engine on Rust and wgpu: five 1080p60 scenes in 3.1 s against 279 s for ManimCE. | A | ✅ Holds up |
 | [**dataviz (plotting library)**](dataviz-rs-dataviz.md) | A Rust plotting library with its own rasterizer that beats plotters on most charts in its own benchmarks and matplotlib by 8x to 53x. | C | ✅ Holds up |

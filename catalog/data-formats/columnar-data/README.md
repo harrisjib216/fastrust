@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**parquet 57: custom Thrift footer metadata decoder**](apache-arrow-rs-parquet-thrift-metadata.md) | parquet 57 replaced the generated Thrift parser for Parquet footers with a hand-written one; the Arrow maintainers measured 2.5x-3.9x faster metadata decoding. | A | ✅ Holds up |
+| [**arrow-rs StringViewArray ("German-style" strings) for Parquet reads in DataFusion**](apache-arrow-rs-string-view.md) | Arrow's view-based string array in arrow-rs; its authors report Parquet string loading almost 2x faster than StringArray and string-heavy ClickBench queries 20-200% faster. | C | ✅ Holds up |
 | [**Vortex (columnar file format)**](vortex-data-vortex.md) | Columnar file format with cascading lightweight encodings; its own benchmarks show 19-35x faster random access and 7x faster decoding than Parquet, below its 100x and 10-20x headlines. | A | 🟡 Holds up in part |
 | [**Lance (columnar format for random access)**](lance-format-lance.md) | Columnar format built for point lookups; beats default Parquet by 100x-2000x, but tuned Parquet closes most of the gap and its files and SQL scans can be larger and slower. | B | 🟡 Holds up in part |
 | [**Minarrow (lightweight Arrow-compatible columnar arrays, against arrow-rs)**](pbower-minarrow.md) | Arrow-compatible columnar arrays with enum dispatch; its edge over arrow-rs in summing 1,000 ints compares a slice loop with arrow's indexed value(i). | C | ❌ Doesn't hold up |

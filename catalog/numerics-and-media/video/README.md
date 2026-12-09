@@ -8,4 +8,5 @@
 |---|---|:-:|---|
 | [**rav1d (AV1 decoder, Rust port of dav1d)**](memorysafety-rav1d.md) | Memory-safe Rust port of the dav1d AV1 decoder; it aims for parity with dav1d but runs about 5-9% slower in every published measurement. | A | 🟡 Holds up in part |
 | [**rust_h265 (pure-Rust HEVC decoder)**](roticv-rust-h265.md) | Standalone pure-Rust HEVC decoder that by its own benchmarks is 1.5x-1.6x slower than single-threaded FFmpeg on 8-bit video and 1.3x-1.5x faster on 10-bit. | A | 🟡 Holds up in part |
+| [**av1oxide (pure-Rust AV1 decoder reimplementing dav1d)**](hakantr-av1oxide.md) | Pure-Rust, libdav1d-ABI-compatible AV1 decoder: 1.2x to 1.4x slower than dav1d overall, faster on one of sixteen workloads. | C | 🟡 Holds up in part |
 | [**fframes (programmatic video rendering)**](dmtrkovalenko-fframes.md) | Rust framework for rendering video from code; its GPU backend exported a 99,000-circle stress scene about 27-32x faster than Remotion, its CPU backend about 1.6x. | C | 🟡 Holds up in part |

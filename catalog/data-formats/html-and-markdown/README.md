@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**astral-html (Astral's HTML tokenizer and document parser, used by uv)**](astral-sh-astral-html.md) | Astral's HTML parser for uv: about 10x faster than scraper and 1.5x to 2.6x faster than tl at extracting links. | A | ✅ Holds up |
 | [**ferromark (Markdown to HTML)**](sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
 | [**pulldown-cmark (CommonMark pull parser)**](pulldown-cmark-pulldown-cmark.md) | Rust's default CommonMark parser: renders Markdown to HTML 1.05x-1.8x faster than md4c (C) and about 3.8x faster than comrak, though ferromark is now 2.3x-2.7x faster still. | A | ✅ Holds up |
 | [**pyromark (Markdown to HTML, Python package)**](monosans-pyromark.md) | pulldown-cmark for Python; renders Markdown to HTML 86-367x faster than the pure-Python parsers (mistune, markdown-it-py, Markdown) and 2.6x faster than cmarkgfm. | A | ✅ Holds up |

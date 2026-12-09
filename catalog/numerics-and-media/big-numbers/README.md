@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**malachite (arbitrary-precision integers)**](mhogrefe-malachite.md) | Pure-Rust port of GMP and FLINT algorithms; 2.4x to 22x faster than num-bigint 0.5 in an independent benchmark, and ahead of GMP via rug on large inputs. | A | ✅ Holds up |
+| [**residue-rs (exact integer arithmetic in a Residue Number System)**](supportlibrariesp4droid-residue-rs2-0.md) | Residue-number-system integers: 6.6x to 49x faster than GMP and num-bigint on dot and matrix products, if the data stays in RNS. | A | ✅ Holds up |
 | [**rug (GMP big integers through Rust bindings)**](gitlab-com-tspiteri-rug.md) | Safe Rust API over GMP; 2.4x to 11x faster than num-bigint 0.5 in an independent benchmark, and the fastest library at factoring-sized numbers. | A | ✅ Holds up |
 | [**ancdec (anchored decimals with separate integer and fraction fields)**](ktg0413-ancdec.md) | Decimals with separate integer and fraction fields in four widths; the 19+19-digit type is 1.05x-1.4x faster than rust_decimal on arithmetic, slower on rem and parse. | A | 🟡 Holds up in part |
 | [**dashu (dashu-int arbitrary-precision integers)**](cmpute-dashu.md) | Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that. | A | 🟡 Holds up in part |

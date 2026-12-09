@@ -65,6 +65,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**algpath (certified homotopy path tracking)**](computer-algebra/gitlab-inria-fr-numag-algpath.md) | Rust certified homotopy path tracker; minutes-to-hours faster than Macaulay2's certified tracker and within a few times the step count of uncertified HomotopyContinuation.jl. | C | ✅ Holds up |
+| [**latred (parallel LLL lattice basis reduction)**](computer-algebra/etairi-latred.md) | Multithreaded LLL reduction in Rust: seconds where fplll takes hours, and 3x to 40x faster than BLASter. | C | ✅ Holds up |
 | [**Symbolica (computer algebra system)**](computer-algebra/symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | C | ✅ Holds up |
 | [**rssn-advanced (JIT evaluation)**](computer-algebra/apich-organization-rssn-advanced.md) | Symbolic expression engine with a Cranelift JIT; evaluates expressions 1.5-43x faster than NumPy by fusing them into one loop, unmeasured against numexpr or Numba. | C | 🟡 Holds up in part |
 
@@ -185,6 +186,7 @@
 | [**fastboundlessbpe (BoundlessBPE and SuperBPE tokenizer training and inference)**](ml-inference/kensho-technologies-fastboundlessbpe.md) | Rust trainer and tokenizer for BoundlessBPE/SuperBPE superword tokenization; trains on 1 GB in about 10 minutes instead of the original's 4.7 CPU days, though Rust itself contributes only about 3-4x. | C | 🟡 Holds up in part |
 | [**ffsvm**](ml-inference/ralfbiedert-ffsvm-rust.md) | Classifier for libSVM-trained models, reported 2.5-14x faster than libSVM on dense models, from 2018 measurements on a 2015 laptop. | C | 🟡 Holds up in part |
 | [**gline-rs (GLiNER inference)**](ml-inference/fbilhaut-gline-rs.md) | Rust GLiNER zero-shot NER runtime on ONNX Runtime, measured about 4x faster than the Python reference on one CPU run. | C | 🟡 Holds up in part |
+| [**IgniteMS (batch text-embedding engine)**](ml-inference/artain-ai-ignite-ms.md) | Offline batch embedding engine in Rust on TensorRT: 1.4-3.6x the throughput of Hugging Face TEI on A100s, measured differently from TEI. | C | 🟡 Holds up in part |
 | [**json2bin (JSONL to RWKV binidx converter, against Python json2binidx)**](ml-inference/cahya-wirawan-json2bin.md) | Multithreaded JSONL-to-binidx converter for RWKV training data: 70x the Python tool, but with 7 threads against one worker. | C | 🟡 Holds up in part |
 | [**lele (ahead-of-time ONNX-to-Rust inference)**](ml-inference/miuda-ai-lele.md) | Compiles ONNX models to Rust ahead of time; beats single-threaded ONNX Runtime on Apple Silicon (1.3-3x) but wins only 2 of 7 models on an AVX-512 EPYC. | C | 🟡 Holds up in part |
 | [**llm-tokenizer (SMG gateway's tokenizer crate)**](ml-inference/smg-project-smg-llm-tokenizer.md) | The SMG gateway's tokenizer crate: about 28x faster than tokenizers 0.23.2's default pipeline in its own csv, but behind fastokens on most byte-level BPE vocabularies. | C | 🟡 Holds up in part |
@@ -265,6 +267,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**volas (OHLCV DataFrame and technical indicators for Python)**](technical-analysis/kaelzhang-volas.md) | Rust-backed OHLCV DataFrame for Python: refreshes indicators on a new bar in under 1 µs against about 15 µs for TA-Lib recomputing. | A | ✅ Holds up |
 | [**talib-rs (pure-Rust TA-Lib replacement, against C TA-Lib)**](technical-analysis/0xcjun-talib-rs.md) | Bit-exact, C-free TA-Lib replacement with 158 indicators: median speed equal to C TA-Lib, with 1.5-10x wins on a handful of indicators at long series. | A | 🟡 Holds up in part |
 | [**Wickra (technical-analysis indicators)**](technical-analysis/wickra-lib-wickra.md) | Streaming technical indicators far faster than recompute-per-tick Python libraries; in Rust, ta-rs streams all six measured indicators faster and only its SIMD batch beats kand. | A | 🟡 Holds up in part |
 
@@ -323,6 +326,7 @@
 | [**zune-png (PNG decoder)**](images/etemesi254-zune-image-zune-png.md) | Pure-Rust PNG/APNG decoder; faster than the png crate on 8-bit interlaced images, but png 0.18 is faster on average across a 2,848-image corpus. | B | 🟡 Holds up in part |
 | [**@napi-rs/image (image transform and encoding for Node.js, against sharp)**](images/brooooooklyn-image.md) | Rust image pipeline for Node.js (image-rs with libwebp, libavif, mozjpeg and oxipng) that beat sharp by 1.1x-1.2x at default settings in 2022, and by 1.8x only for WebP with a bigger thread pool. | C | 🟡 Holds up in part |
 | [**heic-rs (pure-Rust HEIC decoder)**](images/tbraun96-heic-rs.md) | Permissively licensed, unsafe-free HEIC decoder; 1.07x to 4.28x faster than the AGPL heic crate on four synthetic images, mostly from decoding grid tiles in parallel. | C | 🟡 Holds up in part |
+| [**LastPNG (lossless PNG encoder)**](images/homm-lastpng.md) | Fast lossless PNG encoder: about 16x libpng at level 6 and 1.65x to 2.8x the png crate's fast presets. | C | 🟡 Holds up in part |
 | [**moxcms (ICC color management)**](images/awxkee-moxcms.md) | Pure-Rust ICC color management that its author measured 3x-7x faster than Little CMS, on a benchmark that mostly gives lcms2 a different destination profile and is no longer published. | C | 🟡 Holds up in part |
 | [**mozjpeg-rs (safe Rust port of the mozjpeg encoder)**](images/imazen-mozjpeg-rs.md) | Safe Rust mozjpeg encoder with byte-identical output; 6% faster than C with trellis on one synthetic image, 4.6x slower without it. | C | 🟡 Holds up in part |
 | [**mtpng (multithreaded PNG encoder)**](images/bvibber-mtpng.md) | Parallel PNG encoder; in 2018 it beat libpng 1.5x on one x86 thread and much more with many, but lost single-threaded on 32-bit ARM and was never compared with the png crate. | C | 🟡 Holds up in part |
@@ -358,6 +362,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**ManimGX (Manim API on a Rust/wgpu engine)**](plotting/academa-labs-manimgx.md) | Manim-compatible animation engine on Rust and wgpu: five 1080p60 scenes in 3.1 s against 279 s for ManimCE. | A | ✅ Holds up |
 | [**dataviz (plotting library)**](plotting/dataviz-rs-dataviz.md) | A Rust plotting library with its own rasterizer that beats plotters on most charts in its own benchmarks and matplotlib by 8x to 53x. | C | ✅ Holds up |
 
 ## [Big integers and decimals](big-numbers/README.md)
@@ -367,6 +372,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**malachite (arbitrary-precision integers)**](big-numbers/mhogrefe-malachite.md) | Pure-Rust port of GMP and FLINT algorithms; 2.4x to 22x faster than num-bigint 0.5 in an independent benchmark, and ahead of GMP via rug on large inputs. | A | ✅ Holds up |
+| [**residue-rs (exact integer arithmetic in a Residue Number System)**](big-numbers/supportlibrariesp4droid-residue-rs2-0.md) | Residue-number-system integers: 6.6x to 49x faster than GMP and num-bigint on dot and matrix products, if the data stays in RNS. | A | ✅ Holds up |
 | [**rug (GMP big integers through Rust bindings)**](big-numbers/gitlab-com-tspiteri-rug.md) | Safe Rust API over GMP; 2.4x to 11x faster than num-bigint 0.5 in an independent benchmark, and the fastest library at factoring-sized numbers. | A | ✅ Holds up |
 | [**ancdec (anchored decimals with separate integer and fraction fields)**](big-numbers/ktg0413-ancdec.md) | Decimals with separate integer and fraction fields in four widths; the 19+19-digit type is 1.05x-1.4x faster than rust_decimal on arithmetic, slower on rem and parse. | A | 🟡 Holds up in part |
 | [**dashu (dashu-int arbitrary-precision integers)**](big-numbers/cmpute-dashu.md) | Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that. | A | 🟡 Holds up in part |
@@ -410,6 +416,7 @@
 |---|---|:-:|---|
 | [**rav1d (AV1 decoder, Rust port of dav1d)**](video/memorysafety-rav1d.md) | Memory-safe Rust port of the dav1d AV1 decoder; it aims for parity with dav1d but runs about 5-9% slower in every published measurement. | A | 🟡 Holds up in part |
 | [**rust_h265 (pure-Rust HEVC decoder)**](video/roticv-rust-h265.md) | Standalone pure-Rust HEVC decoder that by its own benchmarks is 1.5x-1.6x slower than single-threaded FFmpeg on 8-bit video and 1.3x-1.5x faster on 10-bit. | A | 🟡 Holds up in part |
+| [**av1oxide (pure-Rust AV1 decoder reimplementing dav1d)**](video/hakantr-av1oxide.md) | Pure-Rust, libdav1d-ABI-compatible AV1 decoder: 1.2x to 1.4x slower than dav1d overall, faster on one of sixteen workloads. | C | 🟡 Holds up in part |
 | [**fframes (programmatic video rendering)**](video/dmtrkovalenko-fframes.md) | Rust framework for rendering video from code; its GPU backend exported a 99,000-circle stress scene about 27-32x faster than Remotion, its CPU backend about 1.6x. | C | 🟡 Holds up in part |
 
 ## [Physics engines](physics/README.md)
@@ -461,6 +468,7 @@
 | [**open-geocode (self-hosted geocoder)**](geospatial/open-geocode-rs-open-geocode.md) | A memory-mapped, single-file geocoder whose benchmark answers 3x to 26x faster than Photon and Pelias on a twentieth of the memory. | C | ✅ Holds up |
 | [**osmflow (OpenStreetMap PBF reader, against osmpbf)**](geospatial/nyurik-osmflow.md) | Parallel OpenStreetMap PBF reader that read files from a city extract to the planet 1.4x-1.7x as fast as osmpbf (with zlib-ng) and 4x-7x as fast as osmpbfreader on 16 Graviton4 cores. | C | ✅ Holds up |
 | [**geotiff-rust (tiff-reader / geotiff-reader, pure-Rust GeoTIFF and COG)**](geospatial/roteiro-gis-geotiff-rust.md) | Pure-Rust GeoTIFF/COG reader; 1.1-1.4x faster than single-threaded GDAL (via Python) on single-band rasters while decoding on all cores; its 26-38x planar results time a Python loop. | A | 🟡 Holds up in part |
+| [**richdem-rs (pure-Rust port of RichDEM terrain analysis)**](geospatial/opengeos-richdem-rs.md) | Pure-Rust RichDEM: 1.3x to 3.5x faster than the C++ original on filling, flats and slope, slightly slower on breaching and D8. | A | 🟡 Holds up in part |
 | [**geo (pure-Rust algorithms vs GEOS)**](geospatial/georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |
 | [**butterfly-route (road routing engine, against OSRM)**](geospatial/butterfly-osm-butterfly-osm.md) | Edge-based CCH routing server that beats OSRM on large distance matrices (2.7-4.8x over HTTP, up to 19x against an untiled libosrm wrapper) but is 15x slower on batched routes and uses 12x the memory. | C | 🟡 Holds up in part |
 | [**cheap-ruler (flat-Earth approximations for geodesic distance)**](geospatial/vipera-cheap-ruler-rs.md) | Port of Mapbox's cheap-ruler approximations; claims 16x over geo's haversine for distance, but that number comes from a benchmark the compiler can optimise away. | C | 🟡 Holds up in part |

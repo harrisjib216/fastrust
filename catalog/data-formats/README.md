@@ -30,6 +30,7 @@
 | [**office_oxide (Office document text extraction)**](documents/yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
+| [**presse (PDF compressor)**](documents/simonbure-presse.md) | PDF compressor that is about 7x faster than Ghostscript /ebook per document, but shrinks files far less (19.5% vs 60.5%). | C | 🟡 Holds up in part |
 | [**fop (XSL-FO to PDF processor, against Apache FOP)**](documents/cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |
 
 ## [JSON](json/README.md)
@@ -46,6 +47,7 @@
 | [**genson-rs (JSON Schema inference CLI, Rust rewrite of Python GenSON)**](json/junyu-w-genson-rs.md) | Rust rewrite of Python's GenSON schema generator: 23x to 63x faster on 50 MB to 3 GB of JSON, mostly from multi-core parsing. | C | ✅ Holds up |
 | [**json-escape-simd**](json/napi-rs-escape-simd-json-escape-simd.md) | sonic-rs's SIMD JSON string escaper as a standalone crate: 1.5-2.8x faster than serde_json::to_string on a &str on three of four tested machines. | C | ✅ Holds up |
 | [**serde_fast_flatten (faster #[serde(flatten)] derive)**](json/maartendeprez-serde-fast-flatten.md) | Drop-in derive macros that make deserializing #[serde(flatten)] structs about 2.25x faster, as fast as an unflattened layout. | C | ✅ Holds up |
+| [**simd-json5 (SIMD JSON5 parser and serializer)**](json/lxl66566-simd-json5.md) | SIMD JSON5 parser: 1.5x to 2.9x the json5 crate, about serde_json speed on strict JSON. | C | ✅ Holds up |
 | [**typed-json (typed json! macro)**](json/conradludgate-typed-json.md) | A drop-in typed replacement for serde_json's json! macro that serializes a one-off document about 5x faster because it never builds a Value tree. | C | ✅ Holds up |
 | [**actson (push-based, non-blocking JSON parser)**](json/michel-kraemer-actson-rs.md) | An event-based JSON parser for non-blocking I/O; it beats serde_json on multi-GB GeoJSON, but by 1.18x-1.25x against serde_json's own streaming mode, not the 1.8x-3.3x against Value. | A | 🟡 Holds up in part |
 | [**deser**](json/mitsuhiko-deser.md) | Experimental serde alternative: much faster YAML and TOML reading and faster release builds, but not faster than serde_json for JSON. | A | 🟡 Holds up in part |
@@ -108,9 +110,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**base32-simd**](base64-and-encoding/nugine-simd-base32-simd.md) | SIMD base32 codec measured 2-8.7x faster decoding and 1.8-5.1x faster encoding than data-encoding, but never published to crates.io. | A | ✅ Holds up |
+| [**base64-codec (SIMD Base64 with MIME line wrapping)**](base64-and-encoding/pimalaya-base64-codec.md) | SIMD Base64 codec with MIME line handling: 12x to 34x the base64 crate on AVX-512 and about 8x on AVX2. | A | ✅ Holds up |
 | [**const-hex**](base64-and-encoding/danipopes-const-hex.md) | Drop-in replacement for the hex crate with SIMD and const-eval, measured 6x-99x faster than hex and up to 158x faster than std formatting. | A | ✅ Holds up |
 | [**faster-hex**](base64-and-encoding/nervosnetwork-faster-hex.md) | SIMD hex encoding and decoding, measured 6x-71x faster than the hex crate by a third party. | A | ✅ Holds up |
 | [**muhex (SIMD hex encoding, against the hex crate)**](base64-and-encoding/cfcosta-muhex.md) | Nightly-only SIMD hex encoder/decoder: 100-200x faster than the hex crate on large buffers and 1.2-7.8x faster than faster-hex. | A | ✅ Holds up |
+| [**quoted-printable-codec (SIMD quoted-printable for MIME)**](base64-and-encoding/pimalaya-quoted-printable-codec.md) | SIMD quoted-printable encoder and decoder: 10x to 63x the quoted_printable crate on AVX-512. | A | ✅ Holds up |
 | [**yolow64 (SIMD Base64, against the base64 crate)**](base64-and-encoding/yolow92-yolow64.md) | SIMD Base64 codec that encoded and decoded 1 MiB about 10x faster than the base64 crate's default engine and 2x-2.5x faster than its SIMD engine on an AVX2 desktop, with strict RFC 4648 validation. | A | ✅ Holds up |
 | [**base58-turbo**](base64-and-encoding/tee-git-com-hacer-bark-base58-turbo.md) | Safe-Rust base58 codec for any length and alphabet that takes ~80-95% less time per operation than bs58 (about 5x-20x) on 16-128 byte inputs in its own benchmark. | C | ✅ Holds up |
 | [**base64 0.23 (Simd engine)**](base64-and-encoding/marshallpierce-rust-base64-simd-engine.md) | The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in. | C | ✅ Holds up |
@@ -186,6 +190,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**astral-ini (Astral's INI parser for Python packaging, used by uv)**](parsers-and-csv/astral-sh-astral-ini.md) | Astral's INI parser for Python packaging files: about 8x faster than the configparser crate. | A | ✅ Holds up |
+| [**astral-mail-headers (Astral's METADATA/PKG-INFO/WHEEL header parser, used by uv)**](parsers-and-csv/astral-sh-astral-mail-headers.md) | Astral's parser for Python package metadata headers: 3x to 20x faster than mailparse. | A | ✅ Holds up |
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](parsers-and-csv/yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
 | [**nodejs-semver (npm-compatible SemVer)**](parsers-and-csv/cijiugechu-nodejs-semver.md) | npm-style semver version and range parser for Rust package tooling; 2x to 25x faster than the node-semver crate it forked from, and 1.2x to 2.5x faster than vlt's semantic-versions. | A | ✅ Holds up |
 | [**oxslt (XSLT 1.0 processor, against xsltproc)**](parsers-and-csv/pernilsson1980-oxslt.md) | Memory-safe drop-in for xsltproc (XSLT 1.0) with byte-identical output that was 1.1x-3.9x faster and used about half the memory on 15 workloads. | A | ✅ Holds up |
@@ -247,6 +253,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**astral-html (Astral's HTML tokenizer and document parser, used by uv)**](html-and-markdown/astral-sh-astral-html.md) | Astral's HTML parser for uv: about 10x faster than scraper and 1.5x to 2.6x faster than tl at extracting links. | A | ✅ Holds up |
 | [**ferromark (Markdown to HTML)**](html-and-markdown/sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
 | [**pulldown-cmark (CommonMark pull parser)**](html-and-markdown/pulldown-cmark-pulldown-cmark.md) | Rust's default CommonMark parser: renders Markdown to HTML 1.05x-1.8x faster than md4c (C) and about 3.8x faster than comrak, though ferromark is now 2.3x-2.7x faster still. | A | ✅ Holds up |
 | [**pyromark (Markdown to HTML, Python package)**](html-and-markdown/monosans-pyromark.md) | pulldown-cmark for Python; renders Markdown to HTML 86-367x faster than the pure-Python parsers (mistune, markdown-it-py, Markdown) and 2.6x faster than cmarkgfm. | A | ✅ Holds up |
@@ -298,6 +305,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**parquet 57: custom Thrift footer metadata decoder**](columnar-data/apache-arrow-rs-parquet-thrift-metadata.md) | parquet 57 replaced the generated Thrift parser for Parquet footers with a hand-written one; the Arrow maintainers measured 2.5x-3.9x faster metadata decoding. | A | ✅ Holds up |
+| [**arrow-rs StringViewArray ("German-style" strings) for Parquet reads in DataFusion**](columnar-data/apache-arrow-rs-string-view.md) | Arrow's view-based string array in arrow-rs; its authors report Parquet string loading almost 2x faster than StringArray and string-heavy ClickBench queries 20-200% faster. | C | ✅ Holds up |
 | [**Vortex (columnar file format)**](columnar-data/vortex-data-vortex.md) | Columnar file format with cascading lightweight encodings; its own benchmarks show 19-35x faster random access and 7x faster decoding than Parquet, below its 100x and 10-20x headlines. | A | 🟡 Holds up in part |
 | [**Lance (columnar format for random access)**](columnar-data/lance-format-lance.md) | Columnar format built for point lookups; beats default Parquet by 100x-2000x, but tuned Parquet closes most of the gap and its files and SQL scans can be larger and slower. | B | 🟡 Holds up in part |
 | [**Minarrow (lightweight Arrow-compatible columnar arrays, against arrow-rs)**](columnar-data/pbower-minarrow.md) | Arrow-compatible columnar arrays with enum dispatch; its edge over arrow-rs in summing 1,000 ints compares a slice loop with arrow's indexed value(i). | C | ❌ Doesn't hold up |
