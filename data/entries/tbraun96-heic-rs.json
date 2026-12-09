@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/tbraun96/heic-rs",
+  "name": "heic-rs (pure-Rust HEIC decoder)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "imazen's heic 0.1.6 (AGPL pure-Rust decoder) with its parallel feature; in the browser, libheif-js 1.23.5 (C libheif compiled to wasm). Native libheif through libheif-rs, the usual choice, is not measured.",
+  "verdict": "downgrade",
+  "verdict_reason": "Against the heic crate the headline 4.28x (1.77 vs 7.58 ms) is one synthetic 12-tile image decoded on a 16-thread pool; on single-tile images the lead is 1.07x and 1.62x, and run serially heic-rs takes 17.00 ms on that photo, slower than heic's parallel 7.58 ms. In Chromium the wasm SIMD build beat libheif-js warm by 1.09x and 1.43x, while the non-SIMD build was slower warm on both images. There is no comparison with native libheif.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with the machine, OS, rustc version and method stated and the heic-rs harness and browser benchmark in the repository, but the corpus is four synthetic images and the harness used for the heic crate is not published.",
+  "claimed_speedup": "Apple M3 Max, whole file to RGB8, heic-rs vs heic (AGPL): flat-64.heic 64x64 0.023 ms vs 0.025 ms (1.07x); gradient-512.heic 1.42 ms vs 2.30 ms (1.62x); checker-1024.heic 2.60 ms vs 4.94 ms (1.90x); photo-2048.heic 2048x1536 1.77 ms vs 7.58 ms (4.28x). heic-rs serial vs pooled: photo-2048 17.00 ms vs 1.83 ms (9.3x), checker-1024 9.76 ms vs 2.67 ms (3.7x). Chromium warm decode median, libheif-js vs heic-rs: simd build checker-1024 4.8 ms vs 4.4 ms, photo-2048 34.7 ms vs 24.2 ms; baseline build 5.1 ms vs 6.3 ms and 35.5 ms vs 36.0 ms. The wasm SIMD build is 1.09x and 1.43x faster than libheif-js warm; serial heic-rs is 0.45x the speed of the parallel heic crate on photo-2048 (derived from page data).",
+  "workload": "Decoding four synthetic HEIC files (64x64 to 2048x1536, 1 to 12 tiles, made from synthetic PNGs with sips) from file to RGB8; in Chromium, cold and warm decodes of two of them in a Web Worker",
+  "metric": "time",
+  "hardware": "Apple M3 Max (12 performance and 4 efficiency cores, 64 GB); heic-rs on rayon's 16-thread default pool",
+  "os": "macOS 27.0",
+  "toolchain": "rustc 1.98.0, --release",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+  "repo_url": "https://github.com/tbraun96/heic-rs",
+  "docs_url": "https://docs.rs/heic-rs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc; wasm (with optional wasm SIMD)",
+  "install": "cargo add heic-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "Permissively licensed, unsafe-free HEIC decoder; 1.07x to 4.28x faster than the AGPL heic crate on four synthetic images, mostly from decoding grid tiles in parallel.",
+  "how_it_is_fast": "HEIC photos are grids of independent 512x512 HEVC pictures, which it decodes concurrently on a rayon pool; colour conversion was rewritten as row-at-a-time integer fixed point, and the serial HEVC path uses table lookups for the last significant coefficient and bounded dequantisation.",
+  "use_it_when": [
+    "You need HEIC decoding without a C toolchain, unsafe code or LGPL/GPL codec plugins, including in wasm",
+    "Decoding multi-tile photos on many-core machines, where parallel tile decoding pays off"
+  ],
+  "skip_it_when": [
+    "You already ship native libheif: no comparison with it is published",
+    "Single-threaded or single-tile decoding, where its lead over the heic crate is small or reversed"
+  ],
+  "caveats": [
+    "Four synthetic test images generated with sips, not camera photos",
+    "The harness for the heic crate is described but not in the repository",
+    "16 threads for heic-rs; the heic crate ran with its own parallel feature",
+    "The browser comparison is against libheif compiled to wasm, not native libheif"
+  ],
+  "tradeoffs": [
+    "Decode only; a young 0.1 crate",
+    "Without wasm SIMD the browser build was slower than libheif-js on warm decodes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+      "quote": "**Machine.** Apple M3 Max — 12 performance cores, 4 efficiency — macOS 27.0, 64 GB, `rustc 1.98.0`,\n`--release`. `heic-rs` on rayon's default pool, which is 16 threads here. The alternative is the\n`heic` crate by imazen 0.1.6 with `std` and its own `parallel` feature, which is the configuration\nits README recommends."
+    },
+    {
+      "url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+      "quote": "| `flat-64.heic` | 64x64 | **0.023 ms** | 0.025 ms | 1.07x | 177 against 165 Mpx/s |\n| `gradient-512.heic` | 512x512 | **1.42 ms** | 2.30 ms | 1.62x | 185 against 114 Mpx/s |\n| `checker-1024.heic` | 1024x1024 | **2.60 ms** | 4.94 ms | 1.90x | 403 against 212 Mpx/s |\n| `photo-2048.heic` | 2048x1536 | **1.77 ms** | 7.58 ms | 4.28x | 1777 against 415 Mpx/s |"
+    },
+    {
+      "url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+      "quote": "The same corpus of four HEICs for both,\ngenerated from our own synthetic PNGs with `sips`."
+    },
+    {
+      "url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+      "quote": "| `checker-1024.heic` | 9.76 ms | 2.67 ms | 3.7x | 4 |\n| `photo-2048.heic` | 17.00 ms | 1.83 ms | 9.3x | 12 |"
+    },
+    {
+      "url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+      "quote": "| baseline | checker-1024.heic | libheif-js | 1.23.5 | 5,360,107 | 49.4 ms | 5.1 ms (n=9) | 1997 KB (697 KB) | 1024×1024 | identical |\n| baseline | checker-1024.heic | heic-rs | 0.1.5 | — | 22.9 ms | 6.3 ms (n=9) | 232 KB (91 KB) | 1024×1024 | (reference) |\n| baseline | photo-2048.heic | libheif-js | 1.23.5 | 5,360,107 | 87.7 ms | 35.5 ms (n=9) | 1997 KB (697 KB) | 2048×1536 | 51.8 dB |\n| baseline | photo-2048.heic | heic-rs | 0.1.5 | — | 62.3 ms | 36.0 ms (n=9) | 232 KB (91 KB) | 2048×1536 | (reference) |\n| simd | checker-1024.heic | libheif-js | 1.23.5 | 5,360,107 | 48.1 ms | 4.8 ms (n=9) | 1997 KB (697 KB) | 1024×1024 | identical |\n| simd | checker-1024.heic | heic-rs | 0.1.5 | — | 18.5 ms | 4.4 ms (n=9) | 278 KB (96 KB) | 1024×1024 | (reference) |\n| simd | photo-2048.heic | libheif-js | 1.23.5 | 5,360,107 | 88.1 ms | 34.7 ms (n=9) | 1997 KB (697 KB) | 2048×1536 | 51.8 dB |\n| simd | photo-2048.heic | heic-rs | 0.1.5 | — | 43.0 ms | 24.2 ms (n=9) | 278 KB (96 KB) | 2048×1536 | (reference) |"
+    },
+    {
+      "url": "https://github.com/tbraun96/heic-rs/blob/5a60c35c57050e3d0db6cc942dd95c4f3cda9324/README.md",
+      "quote": "The `baseline` build, without wasm SIMD,\nis slower warm on both, and is listed so the difference is on the record."
+    }
+  ],
+  "checked": "2026-12-08"
+}
