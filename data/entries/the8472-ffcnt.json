@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/the8472/ffcnt",
+  "name": "ffcnt (file counting on HDDs)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "find -type f | wc -l (GNU findutils)",
+  "verdict": "confirm",
+  "verdict_reason": "On a cold-cache HDD with 826,536 files, ffcnt counted in 17.1 s (13.3 s with --prefetch) against 52.3 s for find piped to wc, and on a busy system in 10m36s against 45m55s. Ordering directory reads by their physical disk location is a sound way to cut seek time on spinning disks; the README limits the claim to HDDs with ext4-style fiemap support and says other filesystems gain nothing.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single runs with the commands shown, but no disk model, kernel or find version, and the author calls it unscientific.",
+  "claimed_speedup": "Idle HDD, caches dropped, 826536 files: find -type f | wc -l real 0m52.289s vs ffcnt --type f 0m17.072s and 0m13.311s with --prefetch; busy HDD: find 45m54.955s vs ffcnt 10m36.288s; about 3.1x, 3.9x and 4.3x (derived from page data)",
+  "workload": "Counting regular files in a tree at least two levels deep with a branching factor of 256 on hard disks, after dropping the page cache",
+  "metric": "Wall-clock time (real)",
+  "hardware": "HDDs (model not stated)",
+  "os": "Linux, ext4",
+  "toolchain": "",
+  "benchmark_date": "2017-01-27",
+  "benchmark_url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+  "repo_url": "https://github.com/the8472/ffcnt",
+  "docs_url": "https://docs.rs/crate/ffcnt",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux; the speedup needs a filesystem with directory fiemap support (ext4)",
+  "install": "cargo install ffcnt",
+  "maintenance_status": "abandoned (last commit March 2021)",
+  "stars": null,
+  "last_commit": "2021-03-18",
+  "one_liner": "A find/du replacement for spinning disks that walks directories in on-disk order; 3-4x faster than find | wc -l on cold HDDs in the author's runs.",
+  "how_it_is_fast": "Through the platter-walk crate it asks the filesystem for each directory's physical extents with the FIEMAP ioctl and visits directories and inodes sorted by disk offset, turning random seeks into mostly sequential reads; --prefetch also reads directory blocks from the block device ahead of time.",
+  "use_it_when": [
+    "Counting, listing or summing sizes of millions of files on ext4 hard disks with a cold cache"
+  ],
+  "skip_it_when": [
+    "SSDs or NVMe, where seek order hardly matters",
+    "Filesystems without directory fiemap support, where the README says it gains nothing over find",
+    "Warm caches"
+  ],
+  "caveats": [
+    "Single unscientific runs from January 2017",
+    "In the busy-system run ffcnt was given no --type filter while find used -type f, and file counts differ because of concurrent writes",
+    "Disk, kernel and find versions not stated"
+  ],
+  "tradeoffs": [
+    "Linux only",
+    "--prefetch needs read access to the block device (sudo in the README)",
+    "GPL-3.0"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "`ffcnt --type f` replaces `find -type f | wc -l`"
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "Incompatible filesystems will work but gain no speedup over `find`."
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "time find /tmp/foo/ -type f | wc -l\n826536\n\nreal\t0m52.289s"
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "time ffcnt /tmp/foo/ --type f\nfiles: 826536\n\nreal\t0m17.072s"
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "time sudo ffcnt /tmp/foo/ --prefetch --type f\nfiles: 826536\n\nreal\t0m13.311s"
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "time ffcnt . \n4411262\n\nreal\t10m36.288s"
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "time find . -type f | wc -l\n4412101\n\nreal\t45m54.955s"
+    },
+    {
+      "url": "https://github.com/the8472/ffcnt/blob/33a4ae003a4bfc18d954e54f344022f98060b5b2/README.md",
+      "quote": "Both tests were performed on HDDs with a directory structure of at least 2 nesting levels and a branching factor of 256"
+    }
+  ],
+  "checked": "2026-12-09"
+}
