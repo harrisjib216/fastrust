@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/swadhinbiswas/justapi",
+  "name": "JustAPI (Rust-core Python web framework, against FastAPI)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "FastAPI 0.109.0 on Uvicorn 0.27.0 with 4 workers (Granian 2.7.8 and Robyn 0.88 also measured)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 766k req/s headline against FastAPI's 36k is the native fast path, where a schema-backed route is validated and echoed entirely in Rust with no Python handler; the README's own caveats put ordinary Python-handler routes at about 60k req/s, and a schema-checked Python handler measured 3,531 req/s against 724,038 on the native path. Against Robyn, Python-handler routes were 1.2-1.5x faster on release builds. Real, but far smaller than the headline for apps whose logic is in Python; FastAPI 0.109 and Uvicorn 0.27 are also early-2024 releases.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but an append-only ledger in the repository gives the machine (i5-13600K), kernel, tool versions, commands (oha) and history, including runs where JustAPI lost.",
+  "claimed_speedup": "Hello-world, 100 concurrent connections: native fast path 766k req/s vs FastAPI + Uvicorn 36k and Granian 314k; JSON echo 782k vs 33k. Python-handler routes: ~60k req/s (hello-world 60,297 vs Robyn 39,103); schema-checked Python handler 3,531 req/s vs 724,038 on the native path",
+  "workload": "oha load tests (100 connections) against hello-world, JSON echo and schema-validated JSON endpoints, single-process JustAPI against multi-worker baselines",
+  "metric": "requests per second, p99 latency, RSS",
+  "hardware": "13th Gen Intel Core i5-13600K (6P+8E cores, 20 threads), 31 GiB",
+  "os": "CachyOS, Linux 7.1.2",
+  "toolchain": "oha 1.14.0; fastapi 0.109.0, uvicorn 0.27.0, granian 2.7.8; JustAPI release build via maturin",
+  "benchmark_date": "2026-07",
+  "benchmark_url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+  "repo_url": "https://github.com/swadhinbiswas/JustAPI",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Tokio, matchit; PyO3 bindings) with Python handlers",
+  "platforms": "CPython wheels; free-threaded 3.14t supported",
+  "install": "pip install justapi",
+  "maintenance_status": "active (last commit 2026-08-09)",
+  "stars": null,
+  "last_commit": "2026-08-09",
+  "one_liner": "Rust-core Python web framework: 766k req/s vs FastAPI's 36k only on Rust-native schema routes; Python-handler routes run about 60k req/s.",
+  "how_it_is_fast": "Routing, HTTP, validation and serialization run in Rust on Tokio; routes registered with native=True and a schema are validated and answered entirely in Rust without entering Python or taking the GIL.",
+  "use_it_when": [
+    "Services with many schema-validated pass-through endpoints that fit the native path",
+    "Replacing FastAPI where the Python handler is a thin layer"
+  ],
+  "skip_it_when": [
+    "Endpoints whose work is in Python: throughput is GIL-bound (about 60k req/s, 3.5k with schema checks in Python)",
+    "You need FastAPI's ecosystem and maturity"
+  ],
+  "caveats": [
+    "Headline compares a Rust-only path with Python handlers in FastAPI",
+    "Baseline FastAPI 0.109.0 and Uvicorn 0.27.0 date from early 2024",
+    "Ledger figures for the Python path vary between entries"
+  ],
+  "tradeoffs": [
+    "Native path only echoes the validated body; transforms need a Python handler"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/README.md",
+      "quote": "Hello-world, 100 concurrent connections, 30s, same hardware."
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/README.md",
+      "quote": "| **JustAPI (native fast path)** | **766k req/s** | **782k req/s** | **0.48 ms** | **12 MB** |"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/README.md",
+      "quote": "| Granian (ASGI) | 314k | 145k | 0.74 ms | 37 MB |"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/README.md",
+      "quote": "| FastAPI + Uvicorn | 36k | 33k | 24.63 ms | 29 MB |"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/README.md",
+      "quote": "Routes without a `Schema` fall back to the Python handler path (~60k req/s). The ~700k numbers apply to routes with `native=True` + `Schema`."
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "- **CPU:** 13th Gen Intel Core i5-13600K (6P+8E cores, 20 threads)"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "| fastapi | 0.109.0 | `pip install fastapi` |"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "### Verdict vs Uvicorn+FastAPI baseline (same hardware, 4 workers)"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "| hello-world (GET, tiny JSON) | 60,297 | 39,103 | **JustAPI ×1.54** |"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "Registering a route with `native=True` (and a `Schema`) serves it entirely in Rust — the request body is validated against the JSON schema via the Rust validator and, on success, echoed back as the response. No Python handler is invoked and no `Request` object is built."
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "| Python handler + schema check | `/validate` | 3,531 | 421.5 ms |"
+    },
+    {
+      "url": "https://github.com/swadhinbiswas/JustAPI/blob/c682305ea398872af9c770e549514c0cffcf609f/BENCHMARKS.md",
+      "quote": "| **Native Rust handler** (`native=True`) | `/validate_native` | **724,038** | — |"
+    }
+  ],
+  "checked": "2026-12-09"
+}
