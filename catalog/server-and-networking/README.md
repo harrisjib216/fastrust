@@ -22,6 +22,7 @@
 | [**Salvo**](web-frameworks/salvo-rs-salvo.md) | Feature-rich Rust web framework on hyper whose README claims top-tier speed, but it trails axum in three public benchmarks, from 13% to 4.6x behind. | A | ❌ Doesn't hold up |
 | [**viz**](web-frameworks/crates-io-crates-viz.md) | Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker. | A | ❌ Doesn't hold up |
 | [**warp**](web-frameworks/seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |
+| [**routerify (router and middleware for hyper)**](web-frameworks/routerify-routerify.md) | A hyper 0.14 router that matched bare hyper in its own 2021 hello-world benchmark; no axum comparison, and the project stopped before hyper 1.0. | C | ❌ Doesn't hold up |
 
 ## [HTTP clients](http-clients/README.md)
 
@@ -151,6 +152,14 @@
 |---|---|:-:|---|
 | [**Regorus (Rego policy engine)**](policy-engines/microsoft-regorus.md) | Microsoft's embeddable Rego interpreter; about 10x faster than the OPA CLI on a one-shot policy evaluation, and 1.35x-2.15x Cedar on Cedar's own benchmarks via its bytecode VM. | C | 🟡 Holds up in part |
 
+## [Peer-to-peer networking](peer-to-peer/README.md)
+
+**The default:** rust-libp2p.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**litep2p (libp2p-compatible networking library, Polkadot's network backend)**](peer-to-peer/paritytech-litep2p.md) | A libp2p-compatible P2P stack that runs Polkadot's networking on about half the CPU of rust-libp2p and warp-syncs a node about a third faster. | C | ✅ Holds up |
+
 ## [GraphQL servers, parsers and federation routers](graphql/README.md)
 
 **The default:** async-graphql for servers, graphql-parser for parsing, Apollo Router or @apollo/gateway for federation.
@@ -185,6 +194,7 @@
 | [**askama (compiled Jinja templates)**](templates/askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |
 | [**markup.rs (define! macro templates)**](templates/utkarshkukreti-markup-rs.md) | Haml-style templates compiled by a Rust macro, with no unsafe code; 16x-33x faster than Tera, but no longer the second-fastest engine its README claims. | B | 🟡 Holds up in part |
 | [**MiniJinja (runtime Jinja2 engine)**](templates/mitsuhiko-minijinja.md) | Runtime Jinja2 engine with few dependencies; renders small pages 1.45x-1.8x faster than Tera and parses templates 15x faster, but is level with Tera on large loops. | B | 🟡 Holds up in part |
+| [**MRML (MJML email renderer in Rust)**](templates/jdrouet-mrml.md) | A Rust reimplementation of the MJML email markup renderer; its README times the CLI at 3.48 ms against 606.59 ms for Node's mjml, a gap mostly due to Node startup. | C | 🟡 Holds up in part |
 
 ## [Proxies, load balancers and web servers](proxies/README.md)
 

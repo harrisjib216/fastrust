@@ -12,6 +12,7 @@
 | [**regex-lite (small, fast-building regex)**](regex/rust-lang-regex-regex-lite.md) | Drop-in subset of the regex crate that builds in about 40% of the time and adds about a sixth of the binary size, at the cost of much slower searches. | C | ✅ Holds up |
 | [**resharp (RE#, derivative-based regex engine)**](regex/ieviev-resharp.md) | Derivative-based regex engine with intersection, complement and lookarounds; the author measures it ahead of regex on many workloads, but it has no captures and compiles slower. | A | 🟡 Holds up in part |
 | [**hyperscan (Rust bindings to Intel Hyperscan)**](regex/flier-rust-hyperscan.md) | Rust bindings to Intel's Hyperscan; tops rebar's search ranking and wins big on multi-pattern scans, but with different match semantics and slow compiles. | B | 🟡 Holds up in part |
+| [**regex-filtered (FilteredRE2-style prefiltering for regex)**](regex/ua-parser-uap-rust-regex-filtered.md) | RE2's FilteredRE2 idea on top of the regex crate: about 13x faster than trying 633 regexes in turn and 1.25x faster than FilteredRE2 in its one published run. | C | 🟡 Holds up in part |
 | [**wellformed-validate**](regex/hariria-wellformed.md) | Hand-written TIN/SSN/ZIP format validators; the README's 94x win over regex compares against a scan of every built-in pattern, not one regex. | C | 🟡 Holds up in part |
 | [**pcre2 (Rust bindings to PCRE2 with JIT)**](regex/burntsushi-rust-pcre2.md) | Rust bindings to PCRE2; the JIT wins some rebar workloads but is about 2x slower than the regex crate overall. | C | ❌ Doesn't hold up |
 
