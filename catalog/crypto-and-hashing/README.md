@@ -32,6 +32,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**tlsh2 (TLSH similarity hash)**](similarity-hashes/vthib-tlsh.md) | TLSH fuzzy hashing, 1.8-2.5x faster than the tlsh-rs port at building digests in a third-party benchmark, though fast-tlsh is faster still. | B | ✅ Holds up |
+| [**Rensa (MinHash and LSH deduplication, Python package)**](similarity-hashes/beowolx-rensa.md) | Rust MinHash/LSH for Python; its sampling rho pipeline is 608x faster than Datasketch on average, a comparison against full-set MinHash rather than like for like. | C | 🟡 Holds up in part |
 
 ## [Password hashing and tokens](password-hashing-and-tokens/README.md)
 
@@ -39,7 +40,10 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@node-rs/argon2 (Argon2 for Node.js, against node-argon2 and node:crypto)**](password-hashing-and-tokens/napi-rs-node-rs-argon2.md) | Node.js binding of the SIMD argon2-rust crate that hashed Argon2id 1.5x-2.0x faster than node-argon2 and Node.js's built-in crypto.argon2 at identical parameters. | A | ✅ Holds up |
+| [**@node-rs/jsonwebtoken (JWT signing and verification for Node.js, against jsonwebtoken)**](password-hashing-and-tokens/napi-rs-node-rs-jsonwebtoken.md) | Node.js binding of the Rust jsonwebtoken crate; its HS256 benchmark signs and verifies 4.7x-5.1x faster than auth0's jsonwebtoken when both are called synchronously. | C | ✅ Holds up |
 | [**argon2-rust (pure-Rust Argon2 port with runtime-dispatched SIMD)**](password-hashing-and-tokens/brooooooklyn-argon2-rust.md) | Pure-Rust Argon2id that hashes a single lane 2.4x faster than RustCrypto's argon2 on a Sapphire Rapids core and beats the C reference's own AVX-512 build. | C | ✅ Holds up |
+| [**@node-rs/bcrypt (bcrypt for Node.js, against bcrypt and bcryptjs)**](password-hashing-and-tokens/napi-rs-node-rs-bcrypt.md) | Rust bcrypt for Node.js with prebuilt binaries; its own benchmark shows it tied with the C++ bcrypt addon and about 1.2x faster than pure-JavaScript bcryptjs, not the fastest by any margin. | C | 🟡 Holds up in part |
 | [**jwtiny (JWT validation on aws-lc-rs)**](password-hashing-and-tokens/sbstjn-jwtiny.md) | A validation-only JWT crate on aws-lc-rs that reports 18-31% faster RSA and over 3x faster ES384 checks than jsonwebtoken 9, from charts only. | D | 🟡 Holds up in part |
 | [**argon2rs**](password-hashing-and-tokens/bryant-argon2rs.md) | Early pure-Rust Argon2 that matched the C reference single-threaded in 2016 but trailed it threaded; unmaintained since 2017. | C | ❌ Doesn't hold up |
 
@@ -77,10 +81,12 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@node-rs/xxhash (xxHash for Node.js, against xxhashjs)**](checksums-and-fast-hashes/napi-rs-node-rs-xxhash.md) | Node.js binding of xxhash-rust (XXH32, XXH64, XXH3); 7.5x-528x faster than pure-JavaScript xxhashjs in its own benchmark, and only 5-16% ahead of an older C++ addon. | C | ✅ Holds up |
 | [**adler32furious (SIMD Adler-32 checksum)**](checksums-and-fast-hashes/srijs-adler32furious.md) | Runtime-dispatched SIMD Adler-32 at 51 to 101 GiB/s on 1 MiB inputs, 5x to 10x adler2 and 1.1x to 2.5x simd-adler32. | C | ✅ Holds up |
 | [**TentHash (160-bit non-cryptographic fingerprint hash)**](checksums-and-fast-hashes/cessen-tenthash.md) | Simple, conservatively designed 160-bit non-cryptographic hash for data fingerprints; 9.0 GB/s vs 1.9 GB/s for SHA2-256, but far slower than xxHash3. | C | ✅ Holds up |
 | [**simd-adler32 (SIMD Adler-32 checksum)**](checksums-and-fast-hashes/mcountryman-simd-adler32.md) | SIMD Adler-32 checksum, about 6x faster than adler2 on an Apple M3 Pro; the README's 36x to 85x figures are 2021 runs against adler 1.0.2. | A | 🟡 Holds up in part |
 | [**t1ha (Fast Positive Hash, Rust port)**](checksums-and-fast-hashes/flier-rust-t1ha.md) | Rust port of the t1ha hash: 106.59 GB/s against 6.27 GB/s for std's SipHash in an independent run, but only with target-cpu=native enabling its AES path. | B | 🟡 Holds up in part |
+| [**@node-rs/crc32 (CRC-32 and CRC-32C for Node.js)**](checksums-and-fast-hashes/napi-rs-node-rs-crc32.md) | Rust CRC-32/CRC-32C for Node.js whose published 2020 lead over a C++ addon and JavaScript code predates Node.js's own native zlib.crc32() and zlib.crc32c(), against which no numbers are published. | C | 🟡 Holds up in part |
 | [**crc-fast (SIMD CRC-16/32/64 for all catalogued variants)**](checksums-and-fast-hashes/awesomized-crc-fast-rust.md) | SIMD CRC for every CRC-16/32/64 variant, reaching ~111 GiB/s on AVX-512 servers; the '>220X' headline compares against crc's slowest default. | C | 🟡 Holds up in part |
 | [**crc32fast (SIMD CRC-32/IEEE)**](checksums-and-fast-hashes/srijs-rust-crc32fast.md) | CRC-32/IEEE with runtime-selected PCLMULQDQ or ARMv8 CRC instructions; 7.3 GB/s in its own table, far ahead of table-driven CRC. | C | 🟡 Holds up in part |
 | [**crc64fast (SIMD CRC-64/XZ)**](checksums-and-fast-hashes/tikv-crc64fast.md) | TiKV's SIMD CRC-64/XZ, about 56x the crc crate's default table in a 2019 measurement, closer to 10x against crc's slice-by-16 mode. | C | 🟡 Holds up in part |
@@ -104,4 +110,5 @@
 | [**turborand (wyrand PRNG)**](random-numbers/bluefinger-turborand.md) | wyrand PRNG with its own trait API: 3.3x faster than rand's StdRng per u64 and 10x on byte fills, but no faster than SmallRng per u64 on an M1 Max. | B | 🟡 Holds up in part |
 | [**fast-uuid-v7 (UUID v7 generation)**](random-numbers/marcomq-fast-uuid-v7.md) | UUID v7 from a thread-local SmallRng: 180x faster than uuid's default OS-RNG now_v7, 8x with uuid's fast-rng, and without its ordering guarantee. | C | 🟡 Holds up in part |
 | [**frand (non-cryptographic PRNG)**](random-numbers/engusmaze-frand.md) | Tiny non-cryptographic PRNG (a 64-bit counter plus a multiply-xorshift mix); its 6x-7x claim is against ThreadRng, while vs SmallRng it is 1.5x-3.4x faster. | C | 🟡 Holds up in part |
+| [**polya-gamma (Polya-Gamma random variate sampler)**](random-numbers/danlyng-polya-gamma.md) | A Rust Polya-Gamma sampler that beats R's BayesLogit in all 16 measured settings, from 1.13x at b = 1 to 69x at b = 5, with an optional Rayon path for bulk draws. | C | 🟡 Holds up in part |
 | [**zipf (Zipf-distributed random numbers)**](random-numbers/jonhoo-rust-zipf.md) | Deprecated bounded Zipf sampler (rejection-inversion); its 2018 bench beat a NumPy RandomKit binding, but its author now recommends rand_distr::Zipf. | C | ❌ Doesn't hold up |

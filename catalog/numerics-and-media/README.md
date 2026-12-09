@@ -76,6 +76,7 @@
 | [**fast-srgb8 (linear f32 to and from 8-bit sRGB)**](math-functions/thomcc-fast-srgb8.md) | Table-driven linear-float/sRGB-u8 conversion that skips powf; 6.7x to about 50x faster than the naive formula in its own benchmarks, and spec-exact. | C | ✅ Holds up |
 | [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](math-functions/jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
 | [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](math-functions/huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
+| [**fast-powi**](math-functions/mikem8891-fast-powi.md) | Integer powers through hard-coded shortest multiplication chains for i8/u8 exponents, about 10x faster than f64::powi with runtime exponents in the author's run. | C | 🟡 Holds up in part |
 | [**fastapprox (port of Paul Mineiro's fastapprox: fast and faster f32 approximations)**](math-functions/loony-bean-fastapprox-rs.md) | Rust port of fastapprox's f32 approximations; the 15%-error "faster" set beats std 1.2x-5.6x, the 1%-error "fast" set wins on log and pow only. | C | 🟡 Holds up in part |
 | [**erydanos (scalar and SIMD math routines)**](math-functions/awxkee-erydanos.md) | Scalar, NEON, SSE and AVX math routines (sin, pow, asin and others) whose published speedups over libm come from a broken benchmark. | D | ❌ Doesn't hold up |
 
@@ -101,7 +102,9 @@
 | [**cross-encode-rs (cross-encoder reranking)**](ml-inference/astrabert-cross-encode-rs.md) | Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one. | C | ✅ Holds up |
 | [**llm-multimodal (SMG gateway's image preprocessing for vision-language models)**](ml-inference/smg-project-smg-llm-multimodal.md) | Rust image preprocessing for vision-language models in the SMG gateway, 1.9x to 3.9x faster per image than the transformers image processors on one core, except for Llama 4. | C | ✅ Holds up |
 | [**riptoken (tiktoken-compatible BPE encoder)**](ml-inference/daechoi-riptoken.md) | tiktoken port with a precompiled DFA pre-tokenizer; its own runs show 2.4-6.5x tiktoken on one thread and up to 7x in batches. | C | ✅ Holds up |
+| [**speakrs (pyannote-style speaker diarization in Rust)**](ml-inference/avencera-speakrs.md) | A Rust port of pyannote's community-1 diarization pipeline that matches its DER on VoxConverse while running about 60x faster on an RTX 4090 and about 22x faster on an M4 Pro. | C | ✅ Holds up |
 | [**mistral.rs (LLM inference engine)**](ml-inference/ericlbuehler-mistral-rs.md) | Rust LLM inference engine; beats llama.cpp on Arm CPUs and long-context decode, but trails it on x86 prefill and short-context Q8_0 decode. | A | 🟡 Holds up in part |
+| [**tinymind-rs (port of the tinymind C++ embedded neural-network library)**](ml-inference/danmcleran-tinymind-rs.md) | A no_std Rust port of the tinymind C++ embedded neural-network library that matches its outputs bit for bit and beats its portable build on most models, but not its Cortex-M4 DSP build. | A | 🟡 Holds up in part |
 | [**fastokens (Crusoe and NVIDIA Dynamo's BPE tokenizer)**](ml-inference/crusoecloud-fastokens.md) | BPE tokenizer for LLM serving; independently about 6x HF tokenizers 0.23 per call, not the 9-10x it claims, and it parallelizes one prompt across cores. | B | 🟡 Holds up in part |
 | [**gigatoken (bulk tokenizer for training data)**](ml-inference/marcelroed-gigatoken.md) | Bulk tokenizer for LLM training corpora; independently 15.6x HF tokenizers 0.23 per thread and 23x across 8 instances, not the ~1000x it claims. | B | 🟡 Holds up in part |
 | [**kitoken (BPE, Unigram and WordPiece tokenizer)**](ml-inference/systemcluster-kitoken.md) | Tokenizer that loads SentencePiece, Hugging Face and tiktoken models; independently about 3x HF tokenizers 0.23, level with tiktoken, behind newer encoders. | B | 🟡 Holds up in part |
@@ -114,6 +117,7 @@
 | [**lele (ahead-of-time ONNX-to-Rust inference)**](ml-inference/miuda-ai-lele.md) | Compiles ONNX models to Rust ahead of time; beats single-threaded ONNX Runtime on Apple Silicon (1.3-3x) but wins only 2 of 7 models on an AVX-512 EPYC. | C | 🟡 Holds up in part |
 | [**llm-tokenizer (SMG gateway's tokenizer crate)**](ml-inference/smg-project-smg-llm-tokenizer.md) | The SMG gateway's tokenizer crate: about 28x faster than tokenizers 0.23.2's default pipeline in its own csv, but behind fastokens on most byte-level BPE vocabularies. | C | 🟡 Holds up in part |
 | [**mel_spec (mel spectrogram and filterbank frontends)**](ml-inference/wavey-ai-mel-spec.md) | Pure-Rust mel spectrogram and Kaldi filterbank frontends for ASR; 2x faster than NeMo's TorchScript featurizer on libtorch on one M1 core, with matching output. | C | 🟡 Holds up in part |
+| [**PegaInfer (Rust and CUDA LLM serving engine)**](ml-inference/pegainfer-project-pegainfer.md) | A Rust and CUDA LLM server with no Python runtime that starts in 3 s instead of vLLM's 70 s and uses a fifth of its host memory, and serves Qwen3-4B with lower latency than vLLM 0.24 under heavy load. | C | 🟡 Holds up in part |
 | [**safetensors (tensor file format and loader)**](ml-inference/huggingface-safetensors.md) | Pickle-free tensor format with a Rust loader that memory-maps weights; loaded GPT-2 76.6x faster than torch.load on CPU and 2.1x on GPU in 2022. | C | 🟡 Holds up in part |
 | [**splintr (BPE, SentencePiece, Unigram and WordPiece tokenizer)**](ml-inference/ml-rust-splintr.md) | Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on heavily repeated text that its chunk cache absorbs; no independent check. | C | 🟡 Holds up in part |
 | [**Tenya (compiled distilled Unigram tokenizer)**](ml-inference/spellsaif-tenya.md) | An experimental tokenizer that swaps SentencePiece Unigram's Viterbi search for a greedy trie match: about 9x faster on a tiny sample, but it agrees with SentencePiece on under half the tokens. | C | 🟡 Holds up in part |
@@ -139,6 +143,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**floDl (Rust deep learning framework on libtorch)**](deep-learning-frameworks/flodl-labs-flodl.md) | Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones. | A | ✅ Holds up |
+| [**Ferrotensor (LoRA fine-tuning and training on any GPU through wgpu)**](deep-learning-frameworks/puranikyashaswin-ferrotensor.md) | A Rust LoRA fine-tuning and training stack on wgpu that runs steps about 1.1x to 1.9x faster than eager PyTorch + PEFT on an A10G, but still loses to compiled PyTorch. | A | 🟡 Holds up in part |
 | [**burn-flex (Burn's CPU backend)**](deep-learning-frameworks/tracel-ai-burn-burn-flex.md) | Burn's from-scratch CPU backend that replaced burn-ndarray; 2-4x faster on convolutions and large matmul in the team's own run, level on f32 elementwise ops. | C | 🟡 Holds up in part |
 
 ## [Classical machine learning (clustering, trees, regression)](classical-ml/README.md)
@@ -147,6 +152,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Fwumious Wabbit (Vowpal Wabbit-compatible logistic regression and FFMs)**](classical-ml/outbrain-inc-fwumious-wabbit.md) | A Rust re-implementation of a slice of Vowpal Wabbit (logistic regression and field-aware factorization machines) that trains about 5x to 8x faster than VW 8.9.2 on its own benchmark. | A | 🟡 Holds up in part |
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
 | [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
 
@@ -208,6 +214,7 @@
 | [**mozjpeg (MozJPEG/libjpeg-turbo bindings, decoding)**](images/imageoptim-mozjpeg-rust.md) | Rust bindings to MozJPEG's libjpeg-turbo decoder; 1.1-1.3x faster than the image crate's zune-jpeg on baseline JPEGs, about even on progressive ones. | B | 🟡 Holds up in part |
 | [**webp (libwebp bindings, decoding)**](images/jaredforth-webp.md) | Rust bindings to Google's libwebp; decodes lossy WebP faster than the image crate's pure-Rust decoder, by up to 1.4x or by 2.5-3x depending on who measured. | B | 🟡 Holds up in part |
 | [**zune-png (PNG decoder)**](images/etemesi254-zune-image-zune-png.md) | Pure-Rust PNG/APNG decoder; faster than the png crate on 8-bit interlaced images, but png 0.18 is faster on average across a 2,848-image corpus. | B | 🟡 Holds up in part |
+| [**@napi-rs/image (image transform and encoding for Node.js, against sharp)**](images/brooooooklyn-image.md) | Rust image pipeline for Node.js (image-rs with libwebp, libavif, mozjpeg and oxipng) that beat sharp by 1.1x-1.2x at default settings in 2022, and by 1.8x only for WebP with a bigger thread pool. | C | 🟡 Holds up in part |
 | [**heic-rs (pure-Rust HEIC decoder)**](images/tbraun96-heic-rs.md) | Permissively licensed, unsafe-free HEIC decoder; 1.07x to 4.28x faster than the AGPL heic crate on four synthetic images, mostly from decoding grid tiles in parallel. | C | 🟡 Holds up in part |
 | [**moxcms (ICC color management)**](images/awxkee-moxcms.md) | Pure-Rust ICC color management that its author measured 3x-7x faster than Little CMS, on a benchmark that mostly gives lcms2 a different destination profile and is no longer published. | C | 🟡 Holds up in part |
 | [**mozjpeg-rs (safe Rust port of the mozjpeg encoder)**](images/imazen-mozjpeg-rs.md) | Safe Rust mozjpeg encoder with byte-identical output; 6% faster than C with trellis on one synthetic image, 4.6x slower without it. | C | 🟡 Holds up in part |
@@ -227,6 +234,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**visloc-rs (structure from motion and visual SLAM in Rust)**](computer-vision/rsasaki0109-visloc-rs.md) | A pure-Rust structure-from-motion and SLAM stack whose COLMAP-port mapper maps the ETH3D DSLR scenes about 7x faster than COLMAP 4.2 on the same matches, at the same accuracy. | C | ✅ Holds up |
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](computer-vision/kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
 | [**Faint Light (plate solver)**](computer-vision/fschuindt-faint-light.md) | Rust plate solver serving astrometry.net's Nova API from the same index files; 32x faster than astrometry.net as installed, about 6x faster than its solver alone. | C | 🟡 Holds up in part |
 | [**Vidformer (drop-in cv2 video rendering accelerator)**](computer-vision/ixlab-vidformer.md) | A cv2-compatible shim that records an OpenCV video script and renders it in a parallel Rust engine; its paper shows 2-3x faster full renders and playback that starts in under half a second. | C | 🟡 Holds up in part |
@@ -274,6 +282,8 @@
 | [**opus-rs (pure-Rust Opus encoder and decoder)**](audio/restsend-opus-rs.md) | Pure-Rust, unsafe-free port of libopus; on one AMD Zen 5 it encoded in 0.805 and decoded in 0.911 of libopus's time, per its maintainers. | C | 🟡 Holds up in part |
 | [**rusty-opus (pure-Rust Opus encoder, fork of opus-rs)**](audio/remade-with-rust-rusty-opus.md) | Pure-Rust Opus codec forked from opus-rs; its CELT encoder is 1.5-1.8x libopus's speed, but its own benchmarks contradict each other on speech. | C | 🟡 Holds up in part |
 | [**Symphonia (pure-Rust audio decoding)**](audio/pdeljanov-symphonia.md) | Pure-Rust audio demuxing and decoding; faster than FFmpeg on FLAC, ALAC and MP1/MP2 in its author's 2023 run, slower on AAC and Vorbis. | C | 🟡 Holds up in part |
+| [**WaveRs (WAV reader and writer)**](audio/jmg049-wavers.md) | A WAV reader and writer whose own benchmark reads 16-bit files about 60x faster than hound but writes them about 2.8x slower. | C | 🟡 Holds up in part |
+| [**espeak-ng-rs (pure-Rust port of eSpeak NG)**](audio/eugenehp-espeak-ng-rs.md) | A pure-Rust port of the eSpeak NG speech synthesizer whose '9,000x faster' claim is a comparison with launching the C program in a subprocess, and does not match its own benchmark report. | D | ❌ Doesn't hold up |
 
 ## [Video codecs](video/README.md)
 
@@ -325,6 +335,7 @@
 | [**fast-mvt (Mapbox Vector Tile reader and writer)**](geospatial/nyurik-fast-mvt.md) | Integer-only MVT reader and writer; 10.8x faster decoding than mvt-reader and 5.4x faster encoding than the mvt crate in its author's benchmark. | A | ✅ Holds up |
 | [**manby (tippecanoe-compatible vector tiler)**](geospatial/birkskyum-manby.md) | Drop-in tippecanoe replacement that makes the same vector tiles 10x to 20x faster, mostly by parallelizing the whole pyramid. | A | ✅ Holds up |
 | [**sgp4**](geospatial/neuromorphicsystems-sgp4.md) | Pure-Rust SGP4 satellite propagator that ran the full Celestrak catalogue 7% faster than the C++ reference at equal accuracy (2020 benchmark). | A | ✅ Holds up |
+| [**tzfpy (coordinates to time zone, Python package)**](geospatial/ringsaturn-tzfpy.md) | Python binding to tzf-rs for longitude/latitude to time zone lookups; 2.5x faster median and 7.8x faster mean than timezonefinder on random cities, 10x near borders. | A | ✅ Holds up |
 | [**Martin (PostGIS, MBTiles and PMTiles vector tile server)**](geospatial/maplibre-martin.md) | Rust vector tile server for PostGIS, MBTiles and PMTiles; an independent thesis found it 3-49x quicker per tile than Tegola and pg_tileserv on the same PostGIS data. | B | ✅ Holds up |
 | [**h3o (pure-Rust H3)**](geospatial/hydroniumlabs-h3o.md) | From-scratch Rust rewrite of Uber's H3 hexagonal grid; faster than the C library in 862 of 911 author benchmarks, from a few percent to 55x. | C | ✅ Holds up |
 | [**open-geocode (self-hosted geocoder)**](geospatial/open-geocode-rs-open-geocode.md) | A memory-mapped, single-file geocoder whose benchmark answers 3x to 26x faster than Photon and Pelias on a twentieth of the memory. | C | ✅ Holds up |
@@ -351,6 +362,7 @@
 | [**rust-lapper 2 (interval overlap queries)**](bioinformatics/sstadick-rust-lapper.md) | A sorted-array interval index whose 2.0 rewrite answers genomic overlap queries 1.4-1.6x faster than COITrees and removes the 1.x worst case on long intervals. | A | ✅ Holds up |
 | [**block-aligner (adaptive SIMD sequence alignment)**](bioinformatics/daniel-liu-c0deb0t-block-aligner.md) | Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores. | C | ✅ Holds up |
 | [**coitrees (cache-oblivious interval trees)**](bioinformatics/dcjones-coitrees.md) | Static interval tree in van Emde Boas layout for genomic overlap queries; 22x-56x faster than bedtools and 2x-6x faster than cgranges on its author's BED benchmark. | C | ✅ Holds up |
+| [**gb-io.py (GenBank parsing, Python package)**](bioinformatics/althonos-gb-io-py.md) | Python bindings to the Rust gb-io GenBank parser; 8.55x faster than Bio.SeqIO.parse and 3.5x faster than Biopython's fastest scanner at extracting CDS features. | C | ✅ Holds up |
 | [**polars-bio (genomic interval operations for Python)**](bioinformatics/biodatageeks-polars-bio.md) | Genomic interval operations for Polars and pandas on a Rust/DataFusion core, 6.5x to 38x faster than Bioframe in its peer-reviewed benchmark. | C | ✅ Holds up |
 | [**skani (average nucleotide identity)**](bioinformatics/bluenote-1577-skani.md) | ANI and aligned fraction for genomes and MAGs via sparse k-mer chaining; over 20x faster than FastANI in its Nature Methods paper, and about as fast as Mash on diverse all-to-all runs. | C | ✅ Holds up |
 | [**sylph (metagenome profiling)**](bioinformatics/bluenote-1577-sylph.md) | Species-level metagenome profiler built on k-mer sketches and a Poisson containment-ANI model; over 50x faster than Kraken2, MetaPhlAn4 and mOTUs3 in its paper, with less memory. | C | ✅ Holds up |
@@ -380,10 +392,12 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Skia Canvas (Canvas API for Node.js, against node-canvas)**](graphics-and-fonts/samizdatco-skia-canvas.md) | Rust/Skia implementation of the browser Canvas API for Node.js that ran 1.3x-9.3x faster than Cairo-based node-canvas one operation at a time, and up to 39.5x with its multi-threaded async rendering. | A | ✅ Holds up |
 | [**Vello CPU (sparse-strips 2D renderer)**](graphics-and-fonts/linebender-vello-vello-cpu.md) | Linebender's CPU 2D renderer; about 3-5x faster than Cairo and 3-8x faster than tiny-skia single-threaded in the Blend2D benchmark, more with threads. | C | ✅ Holds up |
 | [**tiny-skia (CPU 2D rasterizer)**](graphics-and-fonts/linebender-tiny-skia.md) | Pure-Rust port of a Skia subset; beats Cairo on gradients, filtered patterns and hairlines but loses on rectangles and blending, and is level with Cairo overall. | A | 🟡 Holds up in part |
 | [**ab_glyph (font loading, layout and rasterization)**](graphics-and-fonts/alexheretic-ab-glyph.md) | Rewrite of rusttype by its maintainer; 1.56x faster layout with .ttf fonts and 8.85x with .otf in a 2020 benchmark, with rasterization shared with rusttype. | C | 🟡 Holds up in part |
 | [**HarfRust (text shaping)**](graphics-and-fonts/harfbuzz-harfrust.md) | Rust port of HarfBuzz's shaper on Fontations' read-fonts, which aims for parity with HarfBuzz rather than a speedup; its last numbered claim was "less than 25% slower", since withdrawn. | C | 🟡 Holds up in part |
+| [**resvg-js (SVG to PNG for Node.js, against sharp and svg2img)**](graphics-and-fonts/yisibl-resvg-js.md) | Node.js and Wasm binding of the resvg SVG renderer; its single 2021 benchmark has it 1.33x faster than sharp and 2x faster than svg2img on one SVG. | C | 🟡 Holds up in part |
 | [**ttf-parser (font parsing and glyph outlining)**](graphics-and-fonts/harfbuzz-ttf-parser.md) | Zero-allocation, safe TrueType/OpenType parser; a 2021 benchmark had it outlining glyphs 1.3x to 5x faster than FreeType, numbers its maintainers have since withdrawn as stale. | C | 🟡 Holds up in part |
 | [**fontdue (glyph rasterizer and layout)**](graphics-and-fonts/mooman219-fontdue.md) | no_std pure-Rust glyph rasterizer and simple layout; 2020 charts show it ahead of rusttype, ab_glyph and FreeType, with no numbers in text. | D | 🟡 Holds up in part |
 | [**rustybuzz (text shaping)**](graphics-and-fonts/harfbuzz-rustybuzz.md) | Pure-Rust port of HarfBuzz's shaper on top of ttf-parser; by its own README 1.5-2x slower than HarfBuzz, and now archived in favour of HarfRust. | C | ❌ Doesn't hold up |

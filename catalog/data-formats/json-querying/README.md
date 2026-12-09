@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**jmespath-rs (JMESPath queries, Python package)**](brixtonpham-jmespath-rs.md) | A Rust drop-in for Python's jmespath; 6.9-14.3x faster queries on AWS and Kubernetes payloads, and 2.9-7.4x faster on raw JSON bytes, in its own benchmark. | C | ✅ Holds up |
 | [**jql (JSON query tool)**](yamafaktory-jql.md) | A JSON query tool in Rust with a smaller selector language than jq's; its CI benchmark picks fields out of a 61 MB file 8.7x faster than jq, with no difference on tiny inputs. | C | ✅ Holds up |
 | [**jsonata-core (JSONata engine)**](txjmb-jsonata-core.md) | Rust JSONata engine passing all 2013 reference tests; 3.5x-35x faster than jsonata-js on compiled expressions in its own benchmarks. | C | ✅ Holds up |
 | [**jaq (jq clone in Rust)**](01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |

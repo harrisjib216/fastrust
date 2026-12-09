@@ -6,4 +6,5 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**zarrs (Zarr V3 in Rust, and its zarr-python codec pipeline)**](zarrs-zarrs.md) | A Rust implementation of Zarr V3 whose tools read a 2 GB array 2x to 4.5x and round-trip it 5x to 9x faster than zarr-python, with a drop-in codec pipeline that brings part of that to zarr-python. | A | ✅ Holds up |
 | [**hidefix (concurrent HDF5/NetCDF4 reader)**](gauteh-hidefix.md) | A thread-safe HDF5/NetCDF4 reader that indexes chunks once; about 1.7x native HDF5 sequentially and about 26x with 8 concurrent reader threads. | C | ✅ Holds up |
