@@ -305,6 +305,7 @@
 |---|---|:-:|---|
 | [**Perpetual (PerpetualBooster, tuning-free gradient boosting)**](ml-training/perpetual-ml-perpetual.md) | Gradient boosting that needs no hyperparameter search; one fit matched a 100-trial Optuna-tuned LightGBM 72x-405x faster in wall time, by skipping the search. | C | 🟡 Holds up in part |
 | [**ModelFox tree (formerly Tangram, GBDT training)**](ml-training/modelfoxdotdev-modelfox.md) | Rust gradient boosted tree trainer from Tangram/ModelFox, 1.22x faster than LightGBM on one data set in a chart; abandoned since 2022. | D | 🟡 Holds up in part |
+| [**Rustuna (Optuna in Rust)**](ml-training/optuna-rustuna.md) | The Optuna team's Rust reimplementation of Optuna with Python and JavaScript bindings; faster studies per a README chart, with no figures in text. | D | 🟡 Holds up in part |
 
 ## [Word embedding training](word-embeddings/README.md)
 
@@ -360,7 +361,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fixreg / fereg (high-dimensional fixed-effects regression for R, Python and Stata on one Rust core)**](statistical-models/leoliu0-fereg.md) | A Rust fixed-effects regression engine with fixest-compatible R syntax that ran 5x faster than fixest on plain OLS and 16-100x faster on Poisson and hard fixed-effect graphs at 10M rows. | A | ✅ Holds up |
 | [**changeforest (random-forest multiple change point detection)**](statistical-models/mlondschien-changeforest.md) | Rust random-forest change point detector for Python and R; 2.6 s where R's ecp takes 5356 s on a 13,611-observation data set, and the most accurate method in its study. | C | ✅ Holds up |
+| [**dml-rs (double/debiased machine learning in Rust, for Python and R)**](statistical-models/asadgudzevic94-dml-rs.md) | A Rust reimplementation of DoubleML that returns the same estimates 1.7-11x faster, and runs 15-93x faster than causal-inference R packages written in plain R. | C | ✅ Holds up |
 | [**infomeasure-rs (information-theoretic measures and estimators)**](statistical-models/codeberg-org-cbueth-infomeasure-rs.md) | Rust port of the infomeasure entropy/MI/transfer-entropy estimators; single-threaded it averages 9.3x faster than the Python reference and 3.7-34.5x faster than JIDT per measure. | C | ✅ Holds up |
 | [**PALB (exact least-absolute-deviations line fitting, Rust with Python API)**](statistical-models/sv-97-piecewise-affine-lower-bounding.md) | Exact L1 line fitting in Rust: half the real-data problems within 1.8x of the best time, where CPLEX needs 15.89x and R's L1pack 66.35x, with identical objectives. | C | ✅ Holds up |
 | [**pelt (Pruned Exact Linear Time changepoint detection, Rust with Python bindings)**](statistical-models/cemsbv-pelt.md) | Rust PELT changepoint detector, callable from Python, that runs 240-4174x faster than ruptures on the author's synthetic signals. | C | ✅ Holds up |
@@ -529,6 +532,7 @@
 | [**ancdec (anchored decimals with separate integer and fraction fields)**](big-numbers/ktg0413-ancdec.md) | Decimals with separate integer and fraction fields in four widths; the 19+19-digit type is 1.05x-1.4x faster than rust_decimal on arithmetic, slower on rem and parse. | A | 🟡 Holds up in part |
 | [**dashu (dashu-int arbitrary-precision integers)**](big-numbers/cmpute-dashu.md) | Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that. | A | 🟡 Holds up in part |
 | [**decimax (fixed-size floating-point decimals, formerly lean-decimal)**](big-numbers/wubingzheng-decimax.md) | Fixed-size floating-point decimals packed into one integer; 2x-4x faster than rust_decimal on add and multiply in its author's benchmark, slower on some divisions. | A | 🟡 Holds up in part |
+| [**libbeef (Rust translation of libbf)**](big-numbers/lifthrasiir-libbeef.md) | Pure-Rust translation of Bellard's libbf arbitrary-precision floats; faster than the C original at small precisions, up to 1.3x slower at large ones. | A | 🟡 Holds up in part |
 | [**rust_decimal (128-bit Decimal)**](big-numbers/paupino-rust-decimal.md) | Copy-type 128-bit decimal (28 significant digits): 4x-16x faster than bigdecimal per operation, but no longer among the fastest fixed-size decimals. | A | 🟡 Holds up in part |
 | [**fastnum (fixed-width decimals)**](big-numbers/neogenie-fastnum.md) | Copyable fixed-width decimals (64 to 512+ bits); 1.4x to 145x faster than heap-allocated bigdecimal, but slower than rust_decimal in independent tests. | B | 🟡 Holds up in part |
 | [**fixed_num (Dec19x19 fixed-point decimal)**](big-numbers/wdanilo-fixed-num.md) | i128 fixed-point decimal with 19 integer and 19 fraction digits; 6x-40x faster than rust_decimal on add, compare and sum, but slower to multiply, divide and parse. | B | 🟡 Holds up in part |
@@ -561,6 +565,7 @@
 | [**rusty-opus (pure-Rust Opus encoder, fork of opus-rs)**](audio/remade-with-rust-rusty-opus.md) | Pure-Rust Opus codec forked from opus-rs; its CELT encoder is 1.5-1.8x libopus's speed, but its own benchmarks contradict each other on speech. | C | 🟡 Holds up in part |
 | [**Symphonia (pure-Rust audio decoding)**](audio/pdeljanov-symphonia.md) | Pure-Rust audio demuxing and decoding; faster than FFmpeg on FLAC, ALAC and MP1/MP2 in its author's 2023 run, slower on AAC and Vorbis. | C | 🟡 Holds up in part |
 | [**WaveRs (WAV reader and writer)**](audio/jmg049-wavers.md) | A WAV reader and writer whose own benchmark reads 16-bit files about 60x faster than hound but writes them about 2.8x slower. | C | 🟡 Holds up in part |
+| [**@yortyrh/tagpilot-lib (audio tag and cover-art reader/writer for Node.js on the lofty crate via napi-rs)**](audio/yortyrh-tagpilot-lib.md) | Audio tag reading and writing for Node.js on Rust's lofty crate; claims 12.3x over music-metadata, with no environment stated and latency figures that do not match its throughput. | D | 🟡 Holds up in part |
 | [**fast-vad (FFT band-energy + logistic-regression voice activity detection)**](audio/atharvbhat-fast-vad.md) | Tiny logistic-regression VAD in Rust; its streaming mode is reported about 2x faster than WebRTC VAD and 129x faster than Silero ONNX, at lower accuracy than Silero on real-world audio. | D | 🟡 Holds up in part |
 | [**Hearth (Discord audio streaming server)**](audio/hearth-industries-hearth.md) | Rust alternative to the Java LavaLink audio server for Discord bots, claimed to use 30x less memory but slightly more CPU, with no figures published. | D | 🟡 Holds up in part |
 | [**nnnoiseless (RNNoise port)**](audio/jneem-nnnoiseless.md) | Safe-Rust port of Xiph's RNNoise denoiser, reported 15% faster than the C original in 2020; upstream has since added AVX2/SSE4.1 builds. | D | 🟡 Holds up in part |

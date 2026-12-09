@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@rust-js-replacements/string-width (Rust drop-in for sindresorhus/string-width via napi-rs and wasm)**](teddydarkvador-rust-js-replacements-string-width.md) | A verified-identical Rust string-width that is 4-8x faster on CJK, emoji and mixed text on Node 24, and no faster on short coloured ASCII. | A | ✅ Holds up |
 | [**simd-utf16-len (UTF-16 length of a UTF-8 string)**](symind-simd-utf16-len.md) | Counts the UTF-16 length of a UTF-8 string without encoding it; 15.8x to 24.0x faster than encode_utf16().count() on non-ASCII text in its CI runs. | A | ✅ Holds up |
 | [**simdutf (Rust bindings to the simdutf C++ library)**](nugine-simdutf-rs.md) | Rust bindings to the simdutf C++ library: 10x to 15x faster UTF-8 validation than std on non-Latin text and 4.5x to 21x faster UTF-8 to UTF-16 than an encode_utf16 loop. | A | ✅ Holds up |
 | [**simdutf8 (SIMD UTF-8 validation)**](rusticstuff-simdutf8.md) | SIMD drop-in for std::str::from_utf8: up to 23x faster on valid non-ASCII text and up to 4x on ASCII for inputs of 64 bytes or more. | A | ✅ Holds up |

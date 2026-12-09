@@ -7,7 +7,9 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**mosh-rs (mosh rewritten in Rust)**](arunjay4213-mosh-rs.md) | A protocol-compatible Rust port of mosh that measures the same keystroke, output and recovery times as mosh 1.4.0 with a third of the memory, less server CPU and a native Windows client. | A | ✅ Holds up |
+| [**wongtty (Rust terminal engine for wasm and N-API, with an xterm.js-compatible Terminal API)**](openwong2kim-wongtty.md) | An Alacritty-based terminal engine in wasm with the xterm.js API: about 3.5x less renderer memory for many panes and 2.7-8x faster parsing than xterm.js headless, but slower whole-buffer text reads. | A | ✅ Holds up |
 | [**posh-tabcomplete (git tab completion for PowerShell)**](domsleee-posh-tabcomplete.md) | Rust-backed tab completion for git, npm and cargo in PowerShell that loads about 6x faster than posh-git and completes about 2x faster. | C | ✅ Holds up |
+| [**Romacs (Emacs in Rust)**](romacs-org-romacs.md) | Emacs-compatible editor rewritten in Rust with a multi-threaded core; 1.2-180x faster than GNU Emacs on editing operations, slower on pure Elisp. | A | 🟡 Holds up in part |
 | [**Alacritty (GPU-rendered terminal emulator)**](alacritty-alacritty.md) | OpenGL terminal emulator that sinks output several times faster than most default terminals, but in independent tests its keypress latency was no better than xterm, Terminal.app or conhost. | B | 🟡 Holds up in part |
 | [**beamterm (terminal-emulator example)**](junkdog-beamterm.md) | GPU terminal renderer for WebGL2 and OpenGL 3.3 whose example terminal beats alacritty and Konsole on cell-update and throughput tests but loses on scrolling and unicode. | C | 🟡 Holds up in part |
 | [**skim (sk, fuzzy finder)**](skim-rs-skim.md) | Rust fzf alternative; in its own runs it was 1.9x to 4x faster than fzf 0.70 at 10M to 100M lines, but tied at 100K and slower at 1M. | C | 🟡 Holds up in part |

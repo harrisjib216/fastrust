@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**kafka-crab-js (Kafka client for Node.js on Rust and librdkafka, against KafkaJS)**](flash-tecnologia-crab-js.md) | Kafka client for Node.js built on Rust, napi-rs and librdkafka that consumed small messages 1.98x faster than KafkaJS in batch mode and 1.40x faster one message at a time, with less JS heap. | A | ✅ Holds up |
+| [**rumongo (napi-rs MongoDB read driver for Node.js)**](piyushbhangale-rumongo.md) | MongoDB read driver for Node in Rust: 1.6-3.7x faster find than the official driver and about 2x faster than Mongoose .lean(), on localhost. | A | ✅ Holds up |
 | [**clickhouse-arrow (native-protocol ClickHouse client with Arrow)**](georgeleepatterson-clickhouse-arrow.md) | ClickHouse client over the native protocol with Arrow RecordBatch I/O; 1.1x to 1.45x faster than the official HTTP client in its own benchmark. | A | 🟡 Holds up in part |
 | [**redust (async Redis client and RESP parser)**](appellation-redust.md) | A small async Redis client whose README shows parity with redis-rs on single commands and about 1.3x on 1000-command pipelines; its RESP parser is several times faster in isolation. | A | 🟡 Holds up in part |
 | [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
