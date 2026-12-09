@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/stella/fuzzy-search",
+  "name": "@stll/fuzzy-search (Myers bit-parallel approximate substring search for Node.js and Bun)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "fastest-levenshtein (the fastest pure-JS Levenshtein distance package) run over a sliding window of the haystack",
+  "verdict": "confirm",
+  "verdict_reason": "On four public corpora the Rust engine found names within edit distance 1-2 16x to 34x faster than fastest-levenshtein over a sliding window. The baseline is the obvious way to do approximate substring search in JS, not a tuned JS implementation of the same Myers algorithm, and fuse.js and fuzzball, also in the harness, solve a different (scoring) problem.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers from a checked-in harness over downloadable corpora, with Bun and macOS versions stated but no CPU model, and on Bun rather than Node.js.",
+  "claimed_speedup": "Bun 1.3.12 on macOS 26.4.1 (Darwin arm64), substring mode, edit distance 1-2, 5 names: Czech legal 64 KB 2.41 ms vs 80.78 ms (33.5x); Bible 4.0 MB 239.91 ms vs 3903.26 ms (16.3x); Czech news 4.8 MB 262.39 ms vs 4350.52 ms (16.6x); German news 5.5 MB 405.72 ms vs 6816.03 ms (16.8x)",
+  "workload": "Finding all approximate occurrences (edit distance 1-2, substring mode) of 5 names in legal text, the Bible and news corpora from 64 KB to 5.5 MB",
+  "metric": "time per search",
+  "hardware": "Apple Silicon Mac (Darwin arm64; model not stated)",
+  "os": "macOS 26.4.1",
+  "toolchain": "Bun 1.3.12; @stll/fuzzy-search 1.4.x on napi-rs 3; Rust 1.100.0 pinned for CI builds",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/stella/fuzzy-search/blob/58d5d5504a9cc9779d4e9618bc0ee12730715c2f/README.md",
+  "repo_url": "https://github.com/stella/fuzzy-search",
+  "docs_url": "https://www.npmjs.com/package/@stll/fuzzy-search",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js and Bun native addon (napi-rs), with a WASI/WebAssembly build for browsers",
+  "install": "npm install @stll/fuzzy-search",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-19",
+  "one_liner": "Approximate substring search (within k edits, with offsets) for Node.js and Bun on a Rust Myers bit-vector engine, 16x to 34x faster than fastest-levenshtein over a sliding window.",
+  "how_it_is_fast": "Myers' bit-parallel algorithm computes a whole column of the edit-distance matrix with a few word-sized bit operations and scans the haystack once, reporting every end position within k edits. The JS baseline recomputes a full Levenshtein distance for every window position, which is O(n·m²) work and a function call per window.",
+  "use_it_when": [
+    "You need to find misspelled or OCR-damaged names or terms inside long texts from Node.js or Bun, with offsets you can use for highlighting or replacement",
+    "You currently slide fastest-levenshtein or a hand-written distance function across a document"
+  ],
+  "skip_it_when": [
+    "You rank whole records by similarity (fuse.js-style scoring): that is a different problem, and the package's own README says those rows are reference points, not equivalents",
+    "Your haystacks are a few hundred characters, where the Node-API crossing is a larger share (not measured)"
+  ],
+  "caveats": [
+    "Measured on Bun only, with no CPU model",
+    "The baseline is a naive sliding window over a distance function, not a JS implementation of Myers' algorithm",
+    "No benchmark date is given; the README was read at the 2026-11-19 commit"
+  ],
+  "tradeoffs": [
+    "A native addon per platform; browsers load a separate WASI build",
+    "Matches are reported as code-point edit distances with offsets in UTF-16 units, which callers must keep in mind when normalizing text"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stella/fuzzy-search/blob/58d5d5504a9cc9779d4e9618bc0ee12730715c2f/README.md",
+      "quote": "- runtime: Bun `1.3.12`\n- platform: macOS `26.4.1` (`Darwin arm64`)"
+    },
+    {
+      "url": "https://github.com/stella/fuzzy-search/blob/58d5d5504a9cc9779d4e9618bc0ee12730715c2f/README.md",
+      "quote": "| Czech legal, `64 KB`, `5` names  | `2.41 ms`            | `80.78 ms`                 | `33.5x`  |\n| Bible, `4.0 MB`, `5` names       | `239.91 ms`          | `3903.26 ms`               | `16.3x`  |\n| Czech news, `4.8 MB`, `5` names  | `262.39 ms`          | `4350.52 ms`               | `16.6x`  |\n| German news, `5.5 MB`, `5` names | `405.72 ms`          | `6816.03 ms`               | `16.8x`  |"
+    },
+    {
+      "url": "https://github.com/stella/fuzzy-search/blob/58d5d5504a9cc9779d4e9618bc0ee12730715c2f/README.md",
+      "quote": "These rows are substring mode (`wholeWords: false`)\nwith edit distance `1-2`, which is the core workload\nthis package is designed for."
+    },
+    {
+      "url": "https://github.com/stella/fuzzy-search/blob/58d5d5504a9cc9779d4e9618bc0ee12730715c2f/README.md",
+      "quote": "- [fastest-levenshtein](https://www.npmjs.com/package/fastest-levenshtein) + sliding window — fastest JS Levenshtein distance"
+    },
+    {
+      "url": "https://github.com/stella/fuzzy-search/blob/58d5d5504a9cc9779d4e9618bc0ee12730715c2f/README.md",
+      "quote": "`fuse.js` and `fuzzball` are included as reference\npoints, not as exact drop-in equivalents."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/holsee/spirit_fingers",
+  "name": "SpiritFingers (SimHash NIF for Elixir)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "The pure-Elixir SimHash packages: preciz/similarity (Similarity.simhash) and UniversalAvenue/simhash-ex",
+  "verdict": "confirm",
+  "verdict_reason": "In the author's separate Benchee comparison (v0.5.1, Apple M3 Max) SpiritFingers computed SimHash similarity of two 115-byte strings 276x faster than either pure-Elixir package (1,239.54K vs 4.49K ips) and of two 1.15 MB inputs 1,055x faster than similarity (0.00728 s vs 7.68 s per call), where simhash-ex errored. The README's '400-900x' summary comes from the older 0.4.x run. Benchee's memory column does not see the NIF's own allocations, so the 'orders of magnitude' memory claim is not shown by this data.",
+  "evidence_tier": "A",
+  "tier_reason": "Runnable public Benchee project with the machine, Elixir and Erlang versions and Benchee settings printed, though written by the SpiritFingers author and without the Rust toolchain stated.",
+  "claimed_speedup": "Benchee, Apple M3 Max, Elixir 1.19.1, Erlang 28.1.1, spirit_fingers 0.5.1: 115 bytes 1239.54 K ips vs simhash-ex 4.49 K (275.93x slower) and similarity 4.48 K (276.85x slower); 1150000 bytes 137.41 ips (0.00728 s) vs similarity 0.130 ips (7.68 s, 1055.07x slower). Older 0.4.x run: 399.92x and 470.50x at 115 bytes, 914.98x at 1150000 bytes",
+  "workload": "SimHash similarity of a string with itself, at 115 bytes and 1.15 MB (and 11.5 MB for SpiritFingers alone)",
+  "metric": "iterations per second (Benchee, 10 s run after 2 s warmup)",
+  "hardware": "Apple M3 Max, 16 cores, 128 GB",
+  "os": "macOS",
+  "toolchain": "Elixir 1.19.1, Erlang/OTP 28.1.1 (JIT); spirit_fingers 0.5.1 (Rustler 0.37, siphasher)",
+  "benchmark_date": "2025-10",
+  "benchmark_url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+  "repo_url": "https://github.com/holsee/spirit_fingers",
+  "docs_url": "https://hexdocs.pm/spirit_fingers",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Elixir/Erlang on the BEAM, built with Rustler (Rust toolchain required)",
+  "install": "{:spirit_fingers, \"~> 0.5\"} in mix.exs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-26",
+  "one_liner": "SimHash fingerprints and similarity for Elixir as a Rust NIF, about 276x faster than the pure-Elixir packages on short strings and over 1,000x on megabyte inputs.",
+  "how_it_is_fast": "Shingling, SipHash hashing and the 64-bit weighted bit vote run in a tight Rust loop over the binary with no per-feature allocation. The Elixir packages build lists of shingles and hashes on the process heap (over 5 GB for the 1.15 MB input in similarity's case).",
+  "use_it_when": [
+    "You compute SimHash fingerprints or near-duplicate similarity for many documents in Elixir",
+    "Inputs are large: the pure-Elixir packages took seconds or failed at 1.15 MB"
+  ],
+  "skip_it_when": [
+    "You need fingerprints identical to another package's: hashing and shingling choices differ between implementations",
+    "You hash very large binaries in latency-sensitive processes: the NIF runs on a normal scheduler and took 73 ms on 11.5 MB"
+  ],
+  "caveats": [
+    "Benchmarked by the SpiritFingers author",
+    "Benchee's memory column counts only BEAM-heap allocations, so the NIF's 40 B is not its real memory use",
+    "The README's 400-900x summary is from the older 0.4.x run",
+    "Each case compares a string with itself"
+  ],
+  "tradeoffs": [
+    "A NIF on a normal (not dirty) scheduler: long inputs block a scheduler thread for tens of milliseconds",
+    "Needs a Rust toolchain to compile; no precompiled NIFs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "### Version 0.5.1"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "Operating System: macOS\nCPU Information: Apple M3 Max\nNumber of Available Cores: 16\nAvailable memory: 128 GB\nElixir 1.19.1\nErlang 28.1.1\nJIT enabled: true"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "holsee/spirit_fingers          1239.54 K\nUniversalAvenue/simhash-ex        4.49 K - 275.93x slower +221.80 μs\npreciz/similarity                 4.48 K - 276.85x slower +222.54 μs"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "=== Using binary size: 1150000 bytes ==="
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "holsee/spirit_fingers        137.41      0.00728 s     ±3.14%      0.00722 s      0.00806 s\npreciz/similarity             0.130         7.68 s     ±8.42%         7.68 s         8.14 s"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "preciz/similarity             0.130 - 1055.07x slower +7.67 s"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "preciz/similarity             5.16 GB - 138427795.20x memory usage +5.16 GB"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "holsee/spirit_fingers (11.5 MB)           13.68       73.09 ms     ±1.23%       73.01 ms       75.17 ms"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "### Version 0.4.x"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "UniversalAvenue/simhash-ex        2.15 K - 399.92x slower +463.72 μs\npreciz/similarity                 1.83 K - 470.50x slower +545.78 μs"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/README.md",
+      "quote": "preciz/similarity            0.0805 - 914.98x slower +12.40 s"
+    },
+    {
+      "url": "https://github.com/holsee/simhash_benchmarks/blob/d7c08eff04ffd3689b45cd128741b69d21b570ed/benchmarks/simhashing.exs",
+      "quote": "\"holsee/spirit_fingers\" => fn -> SpiritFingers.SimHash.similarity(binary, binary) end"
+    },
+    {
+      "url": "https://github.com/holsee/spirit_fingers/blob/e9697e240d96dda0330a3d67db7eb86f3d4d1996/README.md",
+      "quote": "[Simhash Benchmarks](https://github.com/holsee/simhash_benchmarks) TL;DR 400-900x faster, orders of magnitude more memory efficient and handles large binaries where others cannot."
+    },
+    {
+      "url": "https://github.com/holsee/spirit_fingers/blob/e9697e240d96dda0330a3d67db7eb86f3d4d1996/native/simhash/src/lib.rs",
+      "quote": "#[rustler::nif]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

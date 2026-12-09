@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/takayamaki/shirobai",
+  "name": "shirobai (Rust implementations of RuboCop cops)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "Stock RuboCop 1.91.0 (with rubocop-rails 2.37.0 and rubocop-performance 1.27.0) run through its own CLI on each project's .rubocop.yml",
+  "verdict": "confirm",
+  "verdict_reason": "On three large Rails codebases the real rubocop CLI ran 32% to 42% faster with shirobai's Rust cops in place (Mastodon 109.97 s to 63.87 s, Discourse 179.37 s to 113.59 s, Redmine 54.56 s to 35.74 s), after checking that both report the same offenses. The project also publishes the case where it loses: on fluentd, whose config disables most default cops, it was 5.5% to 9% slower.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark is a checked-in GitHub Actions workflow on public corpora, with the runner type, RuboCop and plugin versions, the pinned Rust toolchain and the measured commit stated; each run verifies identical offense sets first.",
+  "claimed_speedup": "Real CLI, median of 5 rounds on a 4-vCPU ubuntu-latest runner: Mastodon 109.97s stock vs 74.36s (-32.4%) core only, 63.87s (-41.9%) with plugin gems; Discourse 179.37s vs 121.38s (-32.3%) / 113.59s (-36.7%); Redmine 54.56s vs 37.21s (-31.8%) / 35.74s (-34.5%); fluentd 5.75s vs 6.07s (+5.5%) / 6.27s (+9.0%)",
+  "workload": "Linting whole codebases (Mastodon 3,206 files, Discourse 10,229, Redmine 1,058, fluentd 456) with each project's own RuboCop configuration and plugins",
+  "metric": "wall-clock time of the rubocop CLI (median of 5 rounds)",
+  "hardware": "GitHub Actions ubuntu-latest, 4-vCPU shared runner",
+  "os": "Ubuntu (GitHub Actions ubuntu-latest)",
+  "toolchain": "Ruby 4.0 in the bench workflow; Rust 1.100.1 pinned in rust-toolchain.toml; RuboCop 1.91.0, rubocop-rails 2.37.0, rubocop-performance 1.27.0; shirobai at commit 2ba4154",
+  "benchmark_date": "2026-10-10",
+  "benchmark_url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+  "repo_url": "https://github.com/takayamaki/shirobai",
+  "docs_url": "https://rubygems.org/gems/shirobai",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CRuby 3.1+ with RuboCop, via rb_sys (precompiled or built from source)",
+  "install": "Add gem \"shirobai\" (and optionally shirobai-rspec, shirobai-rails, shirobai-performance) next to rubocop in the Gemfile",
+  "maintenance_status": "active (experimental)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Swaps 108 RuboCop cops (and 37 plugin cops) for byte-compatible Rust versions, cutting real rubocop runs on Rails codebases by about a third; slower on configs that disable most cops.",
+  "how_it_is_fast": "RuboCop stays in charge of configuration, reporting and autocorrect, but the replaced cops do their AST walks and checks in Rust through one native extension instead of running Ruby node-pattern matching and callbacks for every node.",
+  "use_it_when": [
+    "RuboCop takes minutes in CI or pre-commit on a large Ruby or Rails codebase with mostly default cops enabled",
+    "You want speed without leaving RuboCop's config, plugins and custom cops"
+  ],
+  "skip_it_when": [
+    "Your config disables most default cops: on fluentd the extension's load cost exceeded the saving",
+    "You cannot accept an experimental gem in the lint path; the author makes no production guarantee"
+  ],
+  "caveats": [
+    "First-party benchmark on shared CI runners",
+    "Results depend on how much of the time a codebase spends in the replaced cops; the authors say to measure first",
+    "Experimental: compatibility is verified against stock cop specs and the four corpora, not guaranteed"
+  ],
+  "tradeoffs": [
+    "A native extension in the linter, which must track each RuboCop release's cop behavior",
+    "A fixed load cost that small or restricted configurations don't win back"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+      "quote": "- **Real-world speedup** — real CLI, each project's own `.rubocop.yml`,\n  all plugin gems installed, median of 5 rounds:"
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+      "quote": "| Mastodon | 3,206 | 14 | 109.97s | 74.36s (-32.4%) | 63.87s (**-41.9%**) |\n  | Discourse | 10,229 | 25 | 179.37s | 121.38s (-32.3%) | 113.59s (**-36.7%**) |\n  | Redmine | 1,058 | 10 | 54.56s | 37.21s (-31.8%) | 35.74s (**-34.5%**) |\n  | fluentd | 456 | 0 | 5.75s | 6.07s (+5.5%) | 6.27s (+9.0%) |"
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+      "quote": "Measured on GitHub Actions `ubuntu-latest` (4-vCPU shared runner)\n  against shirobai at commit [`2ba4154`](https://github.com/takayamaki/shirobai/commit/2ba4154)\n  (RuboCop 1.91.0 / rubocop-rails 2.37.0 / rubocop-performance 1.27.0)."
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+      "quote": "Each run first verifies that stock and shirobai report the **same offense set**\n  on the corpus's own config; the table shows the median time to lint the same code."
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+      "quote": "fluentd is the honest fine print: its config disables most default cops,\n  so there is little for shirobai to replace and the fixed cost of loading\n  the native extension slightly exceeds the saving"
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/README.md",
+      "quote": "- **108 cops** reimplemented in Rust (Lint / Layout / Metrics / Naming / Style)."
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/.github/workflows/bench.yml",
+      "quote": "ruby-version: \"4.0\""
+    },
+    {
+      "url": "https://github.com/takayamaki/shirobai/blob/b5794c137e015debe9e704fa289c142e9c5dd656/rust-toolchain.toml",
+      "quote": "channel = \"1.100.1\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
