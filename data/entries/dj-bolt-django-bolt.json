@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/dj-bolt/django-bolt",
+  "name": "Django-Bolt (Rust HTTP server and router for Django APIs)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "FastAPI and Litestar on uvicorn, one process each",
+  "verdict": "confirm",
+  "verdict_reason": "In a seven-route harness with each framework alone in Docker on the same Ryzen 5 5600G, Django-Bolt serves a 1 KB JSON route at 43,541 req/s against Litestar's 15,477 and FastAPI's 7,517 (2.8x and 5.8x), and 10 rows from PostgreSQL at 2,881 against 1,321 and 1,237. The page states its conditions plainly: the database routes also compare Django ORM with psycopg against SQLAlchemy with asyncpg, FastAPI encodes with Pydantic while the other two use msgspec, and the load generator shares the machine. Heavier routes narrow the gap (20 articles: 301 vs 204 vs 197 req/s).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; machine, Python 3.14, method and reproduction commands are published, but framework versions are not listed on the page.",
+  "claimed_speedup": "Requests/s, Django-Bolt vs Litestar vs FastAPI, 1 process: 1 KB JSON 43,541 / 15,477 / 7,517 (2.8× Litestar, 5.8× FastAPI); 10 rows from PostgreSQL 2,881 / 1,321 / 1,237 (2.2× and 2.3×); 20 articles page 301 / 204 / 197",
+  "workload": "Seven API routes (JSON responses, PostgreSQL queries, JWT auth) served by one process each, loaded by bombardier with 100 connections",
+  "metric": "Requests per second (median of two starts)",
+  "hardware": "AMD Ryzen 5 5600G (6 cores, 12 threads), 16 GB RAM",
+  "os": "Linux",
+  "toolchain": "Python 3.14",
+  "benchmark_date": "2026-08-30",
+  "benchmark_url": "https://bolt.farhana.li/benchmarks/#against-litestar-and-fastapi",
+  "repo_url": "https://github.com/dj-bolt/django-bolt",
+  "docs_url": "https://bolt.farhana.li/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Actix-based server) with a Django-facing Python API",
+  "platforms": "CPython 3.12+ wheels; Django 5.2+",
+  "install": "pip install django-bolt",
+  "maintenance_status": "active (0.13.0; last commit 2026-11-29)",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "Rust-served API layer for Django that handles small JSON routes 2.8x faster than Litestar and 5.8x faster than FastAPI per process, about 2.2x on database routes.",
+  "how_it_is_fast": "HTTP parsing, routing, JWT checks and static files run in Rust, responses are encoded with msgspec, and Django middleware is skipped unless enabled, so Python runs only the handler.",
+  "use_it_when": [
+    "Building JSON APIs on an existing Django project where you would otherwise add DRF, Ninja or a separate FastAPI service"
+  ],
+  "skip_it_when": [
+    "You need the full Django middleware stack on every route (5,996 req/s with it on)",
+    "You need API stability: 0.x minor releases can break APIs"
+  ],
+  "caveats": [
+    "Database rows compare different ORM and driver stacks",
+    "Load generator runs on the same machine"
+  ],
+  "tradeoffs": [
+    "Own server (runbolt) instead of gunicorn/uvicorn"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dj-bolt/django-bolt/blob/f42ed9e45250bf4de31aa117683aed0558c3991e/README.md",
+      "quote": "| 1 KB JSON, 1 process, against Litestar | 2.8× |\n| 1 KB JSON, 1 process, against FastAPI | 5.8× |\n| 10 rows from PostgreSQL, 1 process, against Litestar and FastAPI | 2.2× and 2.3× |"
+    },
+    {
+      "url": "https://github.com/dj-bolt/django-bolt/blob/f42ed9e45250bf4de31aa117683aed0558c3991e/README.md",
+      "quote": "Measured on an AMD Ryzen 5 5600G with bombardier."
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "/json-1k \n 1 KB JSON response \n 43,541 \n 15,477 \n 7,517"
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "/db \n 10 rows from PostgreSQL \n 2,881 \n 1,321 \n 1,237"
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "/articles \n 20 articles with author and tags, one page \n 301 \n 204 \n 197"
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "Django-Bolt uses the Django ORM with psycopg 3 on a bounded thread pool."
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "Django-Bolt and Litestar encode with msgspec. FastAPI encodes with Pydantic."
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "AMD Ryzen 5 5600G (6 cores, 12 threads), 16 GB RAM, Linux"
+    },
+    {
+      "url": "https://bolt.farhana.li/benchmarks/",
+      "quote": "All of settings.MIDDLEWARE , and the messages framework \n 5,996"
+    }
+  ],
+  "checked": "2026-12-09"
+}
