@@ -7,7 +7,9 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**mimalloc (global allocator)**](purpleprotocol-mimalloc-rust.md) | Rust global allocator for Microsoft's mimalloc: 25x faster than musl's malloc in a 48-core test, 4-54% faster than glibc on most real programs. | A | ✅ Holds up |
+| [**smalloc (global allocator)**](zooko-smalloc.md) | A 406-line Rust memory allocator that cut simd-json and rebar benchmark time 18-27% versus the system allocator, in the same band as mimalloc and rpmalloc. | A | ✅ Holds up |
 | [**snmalloc-rs (snmalloc global allocator)**](microsoft-snmalloc.md) | Rust bindings for Microsoft's message-passing allocator; 7.2x faster than glibc on cross-thread frees and 4-18% faster on real programs. | A | ✅ Holds up |
+| [**stumpalo (bump allocator)**](codeberg-org-414owen-stumpalo.md) | A bump allocator with a six-instruction fast path; about 3.3x faster than bumpalo on fixed-size allocations, at parity on runtime-length slices and strings. | A | ✅ Holds up |
 | [**talc (no_std and WebAssembly allocator)**](sfbdragon-talc.md) | no_std and WebAssembly allocator; 2.4x the allocation throughput of Rust's default wasm allocator, dlmalloc, in its own benchmark, at about a quarter of the code size. | C | ✅ Holds up |
 | [**bump-scope (bump arena with scopes)**](bluurryy-bump-scope.md) | Bump arena with scopes and checkpoints; matches bumpalo or saves a few instructions per allocation, up to 3.4x fewer when the layout isn't known at compile time. | A | 🟡 Holds up in part |
 | [**rpmalloc (rpmalloc-rs global allocator)**](embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |

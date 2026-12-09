@@ -22,6 +22,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**async-unsync (thread-local async channels)**](channels/oliver-giersch-async-unsync.md) | Single-threaded async channels and semaphores with tokio::sync's API; 6-12x faster than Tokio's mpsc when sender and receiver share a task or thread. | C | ✅ Holds up |
 | [**splaycast (stream broadcast for many subscribers)**](channels/momentohq-splaycast.md) | A Stream broadcast built for huge subscriber counts: 12.27 ms vs 43.6 ms for tokio::sync::broadcast at 16,384 subscribers, from Momento, with tokio still better below ~128. | C | ✅ Holds up |
 | [**std::sync::mpsc (crossbeam-channel implementation, Rust 1.67)**](channels/std-sync-mpsc.md) | Since Rust 1.67 std::sync::mpsc wraps a copy of crossbeam-channel, closing most of the gap that made crossbeam the default recommendation. | D | ✅ Holds up |
 | [**crossfire (lock-free async and blocking channels)**](channels/frostyplanet-crossfire-rs.md) | Lock-free channels for async and blocking code; 5-15x Tokio mpsc's throughput in its author's runs, ahead of crossbeam on bounded but not unbounded channels. | A | 🟡 Holds up in part |
@@ -31,6 +32,7 @@
 | [**disruptor (LMAX Disruptor port)**](channels/nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
 | [**fibre (oneshot channels)**](channels/excsn-fibre.md) | Suite of sync/async SPSC, MPSC, SPMC, MPMC and oneshot channels; only its single-sender oneshot is shown beating tokio's, by about 1.3x. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
+| [**tokio-mpmc (async MPMC channel)**](channels/crates-io-crates-tokio-mpmc.md) | Async MPMC channel on crossbeam's ArrayQueue and tokio::sync::Notify, billed as 21x faster than tokio's mpsc on a single-threaded benchmark. | C | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
 | [**kanal**](channels/fereidani-kanal.md) | MPMC channel with sync and async APIs that leads most of its own 2025 charts against std mpsc and crossbeam, though not bounded SPSC. | D | 🟡 Holds up in part |
@@ -45,6 +47,7 @@
 | [**lfqueue (SCQ/LSCQ lock-free queues)**](concurrent-queues/discordjim-lfqueue.md) | Rust implementation of Nikolaev's SCQ and LSCQ lock-free MPMC queues; beats Mutex<VecDeque> under heavy contention in its own table but trails crossbeam-queue there. | C | 🟡 Holds up in part |
 | [**sharded_queue (ShardedQueue)**](concurrent-queues/ivanivanyuk1993-utility-sharded-queue.md) | Queue split over spin-locked shards; 4x to 8x faster than SegQueue and Mutex<VecDeque> in one push-then-pop test, at the cost of FIFO order and a spinning pop. | C | 🟡 Holds up in part |
 | [**St3 (bounded work-stealing queues)**](concurrent-queues/asynchronics-st3.md) | Fixed-capacity lock-free work-stealing queues (FIFO and a novel LIFO) that match or beat crossbeam-deque in the author's 2022 benchmarks, mostly in LIFO mode and on larger batches. | C | 🟡 Holds up in part |
+| [**takeaway (work-stealing task queue)**](concurrent-queues/codeberg-org-bal-e-takeaway.md) | A batched, prioritized work-stealing task queue; its author shows it matching or beating crossbeam-deque in charts, with the only text numbers from one compiler's profile. | D | 🟡 Holds up in part |
 | [**lockfree (queue, stack, map and channels)**](concurrent-queues/gitlab-com-bzim-lockfree.md) | Early lock-free queue, stack, map and channels for Rust whose own benchmarks show the queue and stack losing to a Mutex<VecDeque>; unmaintained and flagged unsound. | B | ❌ Doesn't hold up |
 
 ## [Memory reclamation for lock-free structures](memory-reclamation/README.md)
@@ -195,6 +198,7 @@
 | [**Stitch (makepad-stitch, threaded-code Wasm interpreter)**](wasm-runtimes/makepad-stitch.md) | Experimental threaded-code Wasm interpreter; starts modules over 100x faster than Wasmtime but runs 8x to 17x slower, and Wasmi 2.0 now outruns it on both counts. | A | 🟡 Holds up in part |
 | [**Wasmer (Cranelift, Singlepass and LLVM backends)**](wasm-runtimes/wasmerio-wasmer.md) | Wasm runtime with three backends: ties Wasmtime when both use Cranelift, while Singlepass compiles 10x faster but runs 2.3x to 3.6x slower. | A | 🟡 Holds up in part |
 | [**Pulley (Wasmtime's portable bytecode interpreter)**](wasm-runtimes/bytecodealliance-wasmtime-pulley.md) | Wasmtime's portable interpreter: runs where Cranelift has no backend, but executes 16x-21x slower than Cranelift and 2.2x-2.9x slower than Wasmi, and starts up as slowly as Cranelift. | B | 🟡 Holds up in part |
+| [**Wizer (WebAssembly pre-initializer)**](wasm-runtimes/bytecodealliance-wizer.md) | Snapshots a Wasm module after its initialization function runs, so startup skips that work; 1.35x to 6x faster instantiation in its two 2020 benchmarks. | C | 🟡 Holds up in part |
 
 ## [Embedded scripting](embedded-scripting/README.md)
 
@@ -220,6 +224,7 @@
 |---|---|:-:|---|
 | [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](language-runtimes/longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
 | [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
+| [**rphp (PHP runtime in Rust)**](language-runtimes/jolicode-rphp.md) | An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode. | C | ❌ Doesn't hold up |
 
 ## [Async combinators](async-utilities/README.md)
 
@@ -245,7 +250,9 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**mimalloc (global allocator)**](allocators/purpleprotocol-mimalloc-rust.md) | Rust global allocator for Microsoft's mimalloc: 25x faster than musl's malloc in a 48-core test, 4-54% faster than glibc on most real programs. | A | ✅ Holds up |
+| [**smalloc (global allocator)**](allocators/zooko-smalloc.md) | A 406-line Rust memory allocator that cut simd-json and rebar benchmark time 18-27% versus the system allocator, in the same band as mimalloc and rpmalloc. | A | ✅ Holds up |
 | [**snmalloc-rs (snmalloc global allocator)**](allocators/microsoft-snmalloc.md) | Rust bindings for Microsoft's message-passing allocator; 7.2x faster than glibc on cross-thread frees and 4-18% faster on real programs. | A | ✅ Holds up |
+| [**stumpalo (bump allocator)**](allocators/codeberg-org-414owen-stumpalo.md) | A bump allocator with a six-instruction fast path; about 3.3x faster than bumpalo on fixed-size allocations, at parity on runtime-length slices and strings. | A | ✅ Holds up |
 | [**talc (no_std and WebAssembly allocator)**](allocators/sfbdragon-talc.md) | no_std and WebAssembly allocator; 2.4x the allocation throughput of Rust's default wasm allocator, dlmalloc, in its own benchmark, at about a quarter of the code size. | C | ✅ Holds up |
 | [**bump-scope (bump arena with scopes)**](allocators/bluurryy-bump-scope.md) | Bump arena with scopes and checkpoints; matches bumpalo or saves a few instructions per allocation, up to 3.4x fewer when the layout isn't known at compile time. | A | 🟡 Holds up in part |
 | [**rpmalloc (rpmalloc-rs global allocator)**](allocators/embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |

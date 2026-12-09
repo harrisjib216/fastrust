@@ -25,6 +25,23 @@
 |---|---|:-:|---|
 | [**diffsol (ODE and DAE solvers)**](differential-equations/martinjrobins-diffsol.md) | Pure-Rust ODE/DAE solver library with BDF and SDIRK methods; roughly SUNDIALS-speed on small stiff problems, faster on large heat2d grids, up to 2 times slower on others. | C | 🟡 Holds up in part |
 
+## [Interpolation and spline curves](interpolation-and-splines/README.md)
+
+**The default:** The splines and bspline crates.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**enterpolation (B-spline sampling)**](interpolation-and-splines/nicolasklenert-enterpolation.md) | Generic linear, Bezier and B-spline interpolation; about 3x faster than the bspline crate only with compile-time-sized curves, slightly slower with Vec-backed ones. | C | 🟡 Holds up in part |
+
+## [Numerical optimization and LP/MILP solvers](optimization-solvers/README.md)
+
+**The default:** argmin for nonlinear optimization; HiGHS (via the highs crate) for LP/MILP.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Basin (numerical optimization)**](optimization-solvers/jolars-basin.md) | Pure-Rust optimization library modelled on argmin; 1.3-5x faster on scalar solves and 3.5x on dense BFGS in its author's benchmarks, level on L-BFGS. | C | ✅ Holds up |
+| [**microlp (LP/MILP solver)**](optimization-solvers/specy-microlp.md) | Pure-Rust LP/MILP solver (a fork of minilp) that beats HiGHS on small LPs and some MILPs in its own suite, but loses on harder MILPs and to SCIP. | C | 🟡 Holds up in part |
+
 ## [Computer algebra](computer-algebra/README.md)
 
 **The default:** Mathematica or SymPy; FLINT for polynomial arithmetic and FORM for large expressions.
@@ -57,6 +74,7 @@
 | [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](math-functions/jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
 | [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](math-functions/huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
 | [**fastapprox (port of Paul Mineiro's fastapprox: fast and faster f32 approximations)**](math-functions/loony-bean-fastapprox-rs.md) | Rust port of fastapprox's f32 approximations; the 15%-error "faster" set beats std 1.2x-5.6x, the 1%-error "fast" set wins on log and pow only. | C | 🟡 Holds up in part |
+| [**erydanos (scalar and SIMD math routines)**](math-functions/awxkee-erydanos.md) | Scalar, NEON, SSE and AVX math routines (sin, pow, asin and others) whose published speedups over libm come from a broken benchmark. | D | ❌ Doesn't hold up |
 
 ## [FFT and signal processing](fft-and-dsp/README.md)
 
@@ -116,6 +134,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**floDl (Rust deep learning framework on libtorch)**](deep-learning-frameworks/flodl-labs-flodl.md) | Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones. | A | ✅ Holds up |
+| [**burn-flex (Burn's CPU backend)**](deep-learning-frameworks/tracel-ai-burn-burn-flex.md) | Burn's from-scratch CPU backend that replaced burn-ndarray; 2-4x faster on convolutions and large matmul in the team's own run, level on f32 elementwise ops. | C | 🟡 Holds up in part |
 
 ## [Classical machine learning (clustering, trees, regression)](classical-ml/README.md)
 
@@ -124,6 +143,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
+| [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
 
 ## [Technical analysis indicators](technical-analysis/README.md)
 
@@ -313,6 +333,7 @@
 | [**nanoq (nanopore read QC)**](bioinformatics/esteinig-nanoq.md) | Nanopore read filter and summary tool; 12-13x faster than the Python NanoStat/NanoFilt, but level with seqtk and slower than seqkit on small files. | C | 🟡 Holds up in part |
 | [**rasusa (random read subsampling)**](bioinformatics/mbhall88-rasusa.md) | Random subsampling of FASTQ/FASTA reads (by coverage, bases, count or fraction) and of alignments; as fast as seqtk sample on paired short reads, with coverage-based targets seqtk lacks. | C | 🟡 Holds up in part |
 | [**rebop (Gillespie stochastic simulation)**](bioinformatics/armavica-rebop.md) | A Gillespie stochastic simulator for chemical reaction networks that ran a 100-simulation benchmark about 8x faster than GillesPy2 and BioNetGen in its authors' 2021 test. | C | 🟡 Holds up in part |
+| [**RustQC (RNA-seq QC suite)**](bioinformatics/seqeralabs-rustqc.md) | A Rust reimplementation of the nf-core/rnaseq QC tools that produced all outputs for a 186M-read BAM in 15 minutes versus ~15.5 hours of sequential tool time. | C | 🟡 Holds up in part |
 
 ## [Procedural noise](procedural-noise/README.md)
 

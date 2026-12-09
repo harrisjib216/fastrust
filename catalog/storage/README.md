@@ -43,6 +43,7 @@
 | [**SurrealDB (multi-model database server)**](database-servers/surrealdb-surrealdb.md) | Multi-model database in Rust; on its own crud-bench it writes single records 1.6x-2.1x faster than PostgreSQL 18 but reads and scans 1.6x-2.3x slower. | C | 🟡 Holds up in part |
 | [**PostgresML (pgml, a pgrx machine-learning extension for PostgreSQL)**](database-servers/postgresml-postgresml.md) | Machine learning inside Postgres as a pgrx extension; its 2022 posts claim 10x over SQL and PL/pgSQL for vector math and 8-40x over a Python+Redis inference service, all from chart-only benchmarks. | D | 🟡 Holds up in part |
 | [**TrailBase (application server on SQLite)**](database-servers/trailbaseio-trailbase.md) | A single-file Firebase-style backend on SQLite and axum whose own benchmarks insert records 11x faster than PocketBase and 40x faster than Supabase. | D | 🟡 Holds up in part |
+| [**BonsaiDb (Rust document database on the Nebari storage engine)**](database-servers/khonsulabs-bonsaidb.md) | A Rust-native document database whose 2022 benchmark showing it ahead of PostgreSQL was retracted by its author after finding its writes were never fsynced. | C | ❌ Doesn't hold up |
 
 ## [Dataframes and query engines](query-engines/README.md)
 
@@ -64,6 +65,7 @@
 | [**Apache Auron, formerly Blaze (native Spark accelerator)**](query-engines/apache-auron.md) | Kuaishou's Spark plugin, now an Apache top-level project, that runs Spark plans natively on DataFusion; ~2x on its own TPC-H/TPC-DS runs, 1.2x on ClickBench. | C | 🟡 Holds up in part |
 | [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
 | [**Databend (cloud data warehouse)**](query-engines/databendlabs-databend.md) | Rust cloud data warehouse on object storage; its 1.25x-faster-than-Snowflake claim is a 2024 first-party TPC-H run, and independent runs have it well behind ClickHouse. | C | 🟡 Holds up in part |
+| [**fastdedup (exact and MinHash dataset deduplication CLI)**](query-engines/wapplewhite4-data-dedup.md) | Single-machine Rust deduplicator for LLM training data: 2.7x faster than a DuckDB query for exact dedup of FineWeb-10BT, against a baseline query that isn't the fast way to do it in DuckDB. | C | 🟡 Holds up in part |
 | [**ConnectorX (database-to-dataframe loader)**](query-engines/sfu-db-connector-x.md) | Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers). | D | 🟡 Holds up in part |
 | [**DuckFlight (DuckDB server extension)**](query-engines/sidequery-duckflight-extension.md) | DuckDB extension that serves the open database over PostgreSQL, Flight SQL and HTTP; its ClickBench lead over DuckDB is a long-lived process, not a faster engine. | B | ❌ Doesn't hold up |
 
@@ -125,6 +127,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**clickhouse-arrow (native-protocol ClickHouse client with Arrow)**](datastore-clients/georgeleepatterson-clickhouse-arrow.md) | ClickHouse client over the native protocol with Arrow RecordBatch I/O; 1.1x to 1.45x faster than the official HTTP client in its own benchmark. | A | 🟡 Holds up in part |
+| [**redust (async Redis client and RESP parser)**](datastore-clients/appellation-redust.md) | A small async Redis client whose README shows parity with redis-rs on single commands and about 1.3x on 1000-command pipelines; its RESP parser is several times faster in isolation. | A | 🟡 Holds up in part |
 | [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](datastore-clients/gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
 | [**kafkit-client (pure-Rust Kafka 4.x client)**](datastore-clients/crates-io-crates-kafkit-client.md) | Young pure-Rust client for Kafka 4.x; its README reports 10x rdkafka's produce rate and 3.7x its consume rate in one local run that cannot be reproduced. | C | 🟡 Holds up in part |
 | [**scylla (ScyllaDB Rust Driver, async CQL driver)**](datastore-clients/scylladb-scylla-rust-driver.md) | Pure-Rust shard-aware CQL driver for ScyllaDB and Cassandra; about 3x faster than gocql in a 2021 run, level with the DataStax C++ driver in charts. | C | 🟡 Holds up in part |
