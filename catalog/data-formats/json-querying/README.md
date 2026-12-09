@@ -12,3 +12,4 @@
 | [**jaq (jq clone in Rust)**](01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
 | [**jsongrep (jg, DFA-based JSON path search)**](micahkepe-jsongrep.md) | grep-like JSON path search compiled to a DFA; about 1.8x faster than the jaq library on simple paths over a 190 MB file and 21x on recursive search, but it is a search tool, not a jq replacement. | A | 🟡 Holds up in part |
 | [**rsonpath (rq, SIMD streaming JSONPath engine)**](rsonquery-rsonpath.md) | Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup. | D | 🟡 Holds up in part |
+| [**rjx (jq-like JSON processor, against jq)**](abhinavcdev-rjx.md) | Small jq-like JSON query tool whose '4-7x faster than jq' rests on unpublished runs over a 21 KB file. | D | ❌ Doesn't hold up |

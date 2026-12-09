@@ -136,6 +136,7 @@
 | [**SeekStorm (lexical search library and server)**](full-text-search/seekstorm-seekstorm.md) | Rust lexical and vector search engine that shards each index per core; 7-9x lower latency than single-threaded Lucene and tantivy in its own benchmark, much less per core. | A | 🟡 Holds up in part |
 | [**Quickwit (log search engine on object storage)**](full-text-search/quickwit-oss-quickwit.md) | Log search engine on tantivy that searches straight from object storage; far faster than Loki on keyword search in its own test, level with Elasticsearch on ClickBench. | B | 🟡 Holds up in part |
 | [**ParadeDB pg_search (BM25 full-text search extension for PostgreSQL)**](full-text-search/paradedb-paradedb.md) | Tantivy-based BM25 index inside Postgres; Neon measured 1.4x to 1,100x (median ~17x) faster queries than tuned GIN full-text search on 10M rows. | C | 🟡 Holds up in part |
+| [**RISE (Rust inverted index library)**](full-text-search/angelosav-rise-rs.md) | Rust inverted-index library (PEF, BIC, block-max WAND/MaxScore); up to 2x faster than PISA on block-max MaxScore, but the C++ ds2i stays 10-20% faster on ranked OR, WAND and MaxScore. | C | 🟡 Holds up in part |
 | [**tantivy (full-text search library)**](full-text-search/quickwit-oss-tantivy.md) | Lucene-style full-text search library in Rust; its README claims 2x faster than Lucene, but the current runs of its own benchmark have Lucene 10 ahead on top-k. | A | ❌ Doesn't hold up |
 
 ## [Language detection, tokenization, spelling and hyphenation](nlp-text/README.md)

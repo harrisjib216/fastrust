@@ -7,3 +7,4 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**bitvec_simd (SIMD bit vector)**](gccfeli-bitvec-simd.md) | Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path. | C | 🟡 Holds up in part |
+| [**smol_bitmap (inline-storage bitmap, against bitvec)**](can1357-smol-bitmap.md) | 16-byte bitmap that keeps up to 127 bits inline: 2-6x faster than bitvec for small sets and on iteration, slightly slower at random access on larger ones. | C | 🟡 Holds up in part |
