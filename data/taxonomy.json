@@ -77,7 +77,8 @@
     {"slug": "connection-pools", "title": "Connection pools", "default": "bb8 (async) or r2d2 (sync)"},
     {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},
     {"slug": "caches", "title": "In-memory caches", "default": "A HashMap with hand-written eviction, or the lru crate"},
-    {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"}]},
+    {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"},
+    {"slug": "erasure-coding", "title": "Erasure coding (Reed-Solomon)", "default": "reed-solomon-erasure"}]},
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},

@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/ejmahler/strength_reduce",
+  "name": "strength_reduce (division by a runtime-constant divisor via multiply and shift)",
+  "domain": "numerics-and-media",
+  "category": "math-functions",
+  "baseline": "Hardware integer division (the / and % operators on a divisor only known at run time)",
+  "verdict": "confirm",
+  "verdict_reason": "The README gives only \"a 5-10x speedup\" with no data, but an independent criterion run by Paul Khuong (written while building the competing reciprocal crate) agrees at the low end: 10,000 u64 divisions by 7 took 17.6 µs against 96.1 µs for hardware division (5.5x), by 11 17.3 µs against 95.7 µs (5.5x), and by 2 2.9 µs (33x, a shift). When the divisor changes unpredictably between 2, 3, 7 and 11 the gain drops to 2.2x, and code with the divisor known at compile time is still 1.65x faster than strength_reduce.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent of the crate author (though from the author of a competing crate), criterion figures with the CPU stated; the benchmark source is not linked from the post.",
+  "claimed_speedup": "README: \"Benchmarking shows a 5-10x speedup on integer division and modulo operations.\" Independent, 10^4 u64 divisions, i7 7Y75 @ 1.3 GHz: by 7, hardware 96.096 us vs strength_reduce 17.582 us (compiled constant 10.666 us); by 11, 95.733 us vs 17.318 us; by 2, 95.762 us vs 2.9190 us; unpredictable divisors, 93.211 us vs 41.581 us. Ratios 5.5x, 5.5x, 33x and 2.2x (derived from page data).",
+  "workload": "10,000 independent u64 divisions in a tight loop by one precomputed divisor (2, 7 or 11), and by divisors cycling unpredictably among 2, 3, 7 and 11.",
+  "metric": "time (criterion, per 10,000 divisions)",
+  "hardware": "Intel Core i7-7Y75 @ 1.3 GHz",
+  "os": "",
+  "toolchain": "criterion.rs (rustc version not stated)",
+  "benchmark_date": "2021-05",
+  "benchmark_url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+  "repo_url": "https://github.com/ejmahler/strength_reduce",
+  "docs_url": "https://docs.rs/strength_reduce",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std",
+  "install": "cargo add strength_reduce",
+  "maintenance_status": "stale (last release 2022-11, last commit 2025-06)",
+  "stars": null,
+  "last_commit": "2025-06-23",
+  "one_liner": "Runtime-constant integer division by multiply and shift; independently 5.5x faster than hardware u64 division on a 2017 Intel, 2.2x when divisors vary.",
+  "how_it_is_fast": "StrengthReducedU64::new precomputes a fixed-point reciprocal of the divisor (128-bit for u64), so each division becomes a widening multiply and a shift instead of a DIV instruction that takes tens of cycles on many CPUs; powers of two take a separate branch that is a plain shift.",
+  "use_it_when": [
+    "A hot loop divides or takes remainders by the same divisor that is only known at run time (hash table sizes, image strides, FFT index maps)",
+    "You run on CPUs with slow 64-bit division, such as Intel before Ice Lake"
+  ],
+  "skip_it_when": [
+    "The divisor is a compile-time constant; the compiler already does this, and did it faster in the test",
+    "You divide by a handful of different divisors in an unpredictable order, or only a few times per divisor (the README puts break-even at 3 to 4 divisions)"
+  ],
+  "caveats": [
+    "The independent run is from May 2021 on a low-power 2017 Kaby Lake; newer CPUs (Ice Lake, Zen 2 and later) have much faster hardware division, so the gain is smaller there",
+    "The measurement comes from the author of the competing reciprocal crate, which beat strength_reduce on non-power-of-two divisors",
+    "The crate's own README gives no numbers"
+  ],
+  "tradeoffs": [
+    "Setup cost per divisor; one branch on power-of-two divisors makes performance depend on the mix of divisors",
+    "Stores a 128-bit multiplier per u64 divisor"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ejmahler/strength_reduce/blob/10c15455b0ed5e92446973609fa16265d58c8fff/README.md",
+      "quote": "Benchmarking shows a 5-10x speedup on integer division and modulo operations."
+    },
+    {
+      "url": "https://github.com/ejmahler/strength_reduce/blob/10c15455b0ed5e92446973609fa16265d58c8fff/README.md",
+      "quote": "Benchmarking has shown that takes 3 to 4 repeated divisions with the same StengthReduced## instance to be worth it."
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "when measuring the throughput of\nindependent divisions on my i7 7Y75 @ 1.3 GHz"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "hardware_u64_div_7      time:   [95.244 us 96.096 us 97.072 us]\ncompiled_u64_div_by_7   time:   [10.564 us 10.666 us 10.778 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "strength_reduce_u64_div_by_7\n                        time:   [17.366 us 17.582 us 17.827 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "hardware_u64_div_11     time:   [95.199 us 95.733 us 96.213 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "strength_reduce_u64_div_by_11\n                        time:   [17.026 us 17.318 us 17.692 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "hardware_u64_div_2      time:   [92.297 us 95.762 us 100.32 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "strength_reduce_u64_div_by_2\n                        time:   [2.8679 us 2.9190 us 2.9955 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "hardware_u64_div        time:   [91.592 us 93.211 us 95.125 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "strength_reduce_u64_div time:   [40.477 us 41.581 us 42.891 us]"
+    },
+    {
+      "url": "https://pvk.ca/Blog/2021/05/14/baseline-implementations-should-be-predictable/",
+      "quote": "and that strength_reduce is only faster than Reciprocal\nwhen dividing by powers of two"
+    }
+  ],
+  "checked": "2026-12-08"
+}

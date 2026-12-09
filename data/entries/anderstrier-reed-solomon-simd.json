@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/AndersTrier/reed-solomon-simd",
+  "name": "reed-solomon-simd (O(n log n) Reed-Solomon erasure coding, Leopard-RS algorithm)",
+  "domain": "storage",
+  "category": "erasure-coding",
+  "baseline": "reed-solomon-erasure (the most used Rust Reed-Solomon crate), with reed-solomon-16, reed-solomon-novelpoly and leopard-codec in the comparison example",
+  "verdict": "downgrade",
+  "verdict_reason": "The README publishes only its own throughput (10.2 GiB/s encode at 32:32 shards down to 1.6 GiB/s at 32768:32768 on one Zen 2 core) and says in prose that it is the fastest of five crates in all cases except decoding with about 42 or fewer recovery shards. No numbers for reed-solomon-erasure or the others are given, so the comparison is a statement, not a measurement on the page; the comparison program is in the repository for anyone to run.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party and directional: the cross-crate result is one sentence with no figures. The self-throughput table states the CPU and shard size but no toolchain.",
+  "claimed_speedup": "README: \"This crate is the fastest in all cases on my AMD Ryzen 5 3600, except in the case of decoding with about 42 or fewer recovery shards.\" Own throughput, single core AVX2, 1024-byte shards: 32:32 encode 10.237 GiB/s, decode 254.24 MiB/s (1% loss); 1024:1024 encode 4.8495 GiB/s, decode 1.3017 GiB/s; 32 768 : 32 768 encode 1.6049 GiB/s, decode 681.39 MiB/s. No figures for the other crates.",
+  "workload": "Encode (add all original shards, then encode) and decode (minimum shards supplied, 1% or 100% of originals lost) for original:recovery counts from 32:32 to 32768:32768, 1024-byte shards; throughput over original plus recovery bytes.",
+  "metric": "throughput (GiB/s, MiB/s)",
+  "hardware": "AMD Ryzen 5 3600 (Zen 2), single core, AVX2; Apple M1 said to be within 10%",
+  "os": "",
+  "toolchain": "cargo bench (criterion); rustc version not stated",
+  "benchmark_date": "2024-02",
+  "benchmark_url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+  "repo_url": "https://github.com/AndersTrier/reed-solomon-simd",
+  "docs_url": "https://docs.rs/reed-solomon-simd",
+  "license": "MIT AND BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86/x86_64 (SSSE3, AVX2) and AArch64 (Neon) with runtime detection; portable Rust fallback; no_std",
+  "install": "cargo add reed-solomon-simd",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-10-14",
+  "one_liner": "O(n log n) Reed-Solomon erasure coding over GF(2^16); claims to beat reed-solomon-erasure and three others except small decodes, with no rival numbers shown.",
+  "how_it_is_fast": "It implements the Leopard-RS construction: shards are encoded and decoded with additive FFTs over GF(2^16), so the cost grows as n log n in the shard count instead of the n squared matrix multiplication of Vandermonde/Cauchy codes such as reed-solomon-erasure. The field multiplications run through SSSE3, AVX2 or Neon table lookups chosen at run time.",
+  "use_it_when": [
+    "You need many shards (hundreds to tens of thousands), where an O(n log n) code pulls away from matrix-based ones",
+    "You want erasure coding in pure Rust with runtime SIMD selection on x86 and AArch64"
+  ],
+  "skip_it_when": [
+    "You decode with only a few dozen recovery shards, the case the author says it does not win",
+    "You need error detection inside shards: it only recovers erasures, so add a checksum per shard"
+  ],
+  "caveats": [
+    "The comparison with other crates is prose only; run `cargo run --release --example quick-comparison` to get figures",
+    "One-time table initialisation of under 10 ms can dominate tiny workloads, as the README notes",
+    "Table measured in February 2024 on a 2019 CPU; no rustc version",
+    "Shard sizes must be even; codes are not compatible with reed-solomon-erasure output"
+  ],
+  "tradeoffs": [
+    "Not wire-compatible with Vandermonde-matrix Reed-Solomon implementations",
+    "Up to 32768 original plus 32768 recovery shards (more with restrictions); per-instance work buffers"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "This crate is the fastest in all cases on my AMD Ryzen 5 3600, except in the\ncase of decoding with about 42 or fewer recovery shards."
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "to run few simple benchmarks against [`reed-solomon-16`], [`reed-solomon-erasure`], [`reed-solomon-novelpoly`] and [`leopard-codec`] crates."
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "| 32: 32              | 10.237 GiB/s | 254.24 MiB/s ; 253.60 MiB/s |"
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "| 1024 : 1024         | 4.8495 GiB/s | 1.3017 GiB/s ; 1.4178 GiB/s |"
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "| 32 768 : 32 768     | 1.6049 GiB/s | 681.39 MiB/s ; 667.93 MiB/s |"
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "- Single core AVX2 on an AMD Ryzen 5 3600 (Zen 2, 2019).\n- On an Apple Silicon M1 CPU throughput is about the same (+-10%)."
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "- Shards are 1024 bytes."
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "There's also a one-time initialization (< 10 ms) for computing tables\nwhich can dominate at really small data amounts."
+    },
+    {
+      "url": "https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md",
+      "quote": "Reed-Solomon erasure coding based on [Leopard-RS], featuring:\n\n- `O(n log n)` complexity."
+    }
+  ],
+  "checked": "2026-12-08"
+}

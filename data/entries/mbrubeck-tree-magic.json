@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/mbrubeck/tree_magic",
+  "name": "tree_magic_mini (MIME type detection by type tree; fork of tree_magic)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "file(1) / libmagic 5.30 (`file --mime-type`)",
+  "verdict": "reject",
+  "verdict_reason": "The only comparison is inherited from the original tree_magic README: tmagic 0.2.0 against file 5.30 over the author's private Downloads folder on a 2010 dual-core laptop, 0.063 s against 0.924 s, about 2017. It is stale (tree_magic 0.2.0 was released in April 2017; this fork is 3.2), unreproducible (private files, one warm run), not like-for-like (400 MIME types against libmagic's 855, magic numbers only), and cannot be rerun with this crate, which removed the tmagic binary.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; CPU, OS and timing tool stated, but the data set is private and the numbers are for an ancestor version of a different crate.",
+  "claimed_speedup": "README (original tree_magic text): \"This is fast. FAST.\" tmagic 0.2.0 real 0m0.063s against file-5.30 --mime-type real 0m0.924s on one folder, about 14.7x (derived from page data). Library microbenchmarks for tree_magic 0.2.0: from_u8 on a PNG 4,421 ns/iter, on plain text 112,578 ns/iter; no libmagic counterpart.",
+  "workload": "Detect the MIME type of every file in the author's Downloads folder with the tmagic CLI and with file --mime-type, warm cache, timed with time.",
+  "metric": "wall time (time real, single run)",
+  "hardware": "Intel Core i7 640M (dual core)",
+  "os": "openSUSE Tumbleweed",
+  "toolchain": "cargo build --release (rustc version not stated); file 5.30 from the distribution",
+  "benchmark_date": "2017-04",
+  "benchmark_url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+  "repo_url": "https://github.com/mbrubeck/tree_magic",
+  "docs_url": "https://docs.rs/tree_magic_mini",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; reads the shared-mime-info database at run time or embeds it with the GPL tree_magic_db feature",
+  "install": "cargo add tree_magic_mini",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-11-14",
+  "one_liner": "MIME detection by walking a type tree; its \"much faster than file\" numbers are a 2017 run of an ancestor on a private folder.",
+  "how_it_is_fast": "Types from the shared-mime-info database are arranged as a tree of subclasses, so detection starts at the root and only tests the children of types that matched, checking common types first; the first 4 KiB of a file are read once and handed to every checker. libmagic instead runs its flat list of magic rules, which also cover many more types and attributes.",
+  "use_it_when": [
+    "You want MIME types from the freedesktop shared-mime-info database without linking libmagic",
+    "You need to ask whether a file is of one given type (match_u8), which skips the full tree walk"
+  ],
+  "skip_it_when": [
+    "You need libmagic's coverage and detail (it knew 855 MIME types to tree_magic's 400 in the original test, plus non-MIME descriptions)",
+    "You chose it because of the speed comparison: nothing current measures it against file or the infer crate"
+  ],
+  "caveats": [
+    "The fork removed the tmagic binary, so the published comparison cannot be rerun with this crate",
+    "Private input set, single warm run, measured around April 2017",
+    "The README says its microbenchmarks are for tree_magic 0.2.0 on the same 2010 laptop"
+  ],
+  "tradeoffs": [
+    "Only magic-number and filename-free content checks from shared-mime-info; fewer types than libmagic",
+    "Embedding the database pulls in GPL-licensed data"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "This is fast. FAST."
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "This is a test of my Downloads folder (sorry, can't find a good publicly available set of random files) on OpenSUSE Tumbleweed."
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "System is a dual-core Intel Core i7 640M, and results were measured with `time`."
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "tmagic 0.2.0 | 0m0.063s | 0m0.052s | 0m0.004s\nfile-5.30 --mime-type | 0m0.924s | 0.800s | 0.116s"
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "(On my system tree_magic supports 400 types, while `/usr/share/misc/magic` contains 855 `!:mime` tags.)"
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "test from_u8::image_png        ... bench:       4,421 ns/iter (+/- 1,795)\n    test from_u8::text_plain       ... bench:     112,578 ns/iter (+/- 11,778)"
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "* Removed the optional `cli` feature and `tmagic` binary."
+    },
+    {
+      "url": "https://github.com/mbrubeck/tree_magic/blob/75bf1b01dc81d5c0b3377a3202792fa83097872c/README.md",
+      "quote": "Continue reading for the original `tree_magic` documentation."
+    },
+    {
+      "url": "https://crates.io/api/v1/crates/tree_magic/0.2.0",
+      "quote": "2017-04-15T15:47:56.092710Z"
+    }
+  ],
+  "checked": "2026-12-08"
+}
