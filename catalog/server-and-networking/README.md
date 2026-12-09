@@ -114,6 +114,16 @@
 | [**rathole (NAT-traversal reverse tunnel)**](vpns-and-tunnels/rathole-org-rathole.md) | Rust frp alternative for exposing services behind NAT; its 2021 loopback test beat frp 0.38 4.4x on TCP, a 2025 third-party run 1.8x, both CPU-bound. | B | 🟡 Holds up in part |
 | [**BoringTun (Cloudflare's userspace WireGuard)**](vpns-and-tunnels/cloudflare-boringtun.md) | Cloudflare's Rust userspace WireGuard; it never published speed numbers, and the one independent iperf3 test put it at half of wireguard-go's throughput. | B | ❌ Doesn't hold up |
 
+## [DNS, time and routing daemons](network-daemons/README.md)
+
+**The default:** BIND or Unbound for DNS; chrony for NTP; BIRD or FRRouting for BGP.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rDNS (rdns-server, caching DNS resolver and authoritative server)**](network-daemons/zerosandonesllc-rdns.md) | Rust DNS server whose own benchmark puts it level with multi-threaded Unbound on cached queries, not faster, with Unbound ahead on latency. | C | ✅ Holds up |
+| [**rsntp (multi-threaded NTP server front end)**](network-daemons/mlichvar-rsntp.md) | Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets. | D | ✅ Holds up |
+| [**RustyBGP (multi-threaded BGP daemon)**](network-daemons/osrg-rustybgp.md) | Multi-threaded Rust BGP daemon that converged full tables from 100 neighbors over 5x faster than BIRD or FRRouting in an independent 2021 test, but lost in that tester's smaller or earlier runs. | B | 🟡 Holds up in part |
+
 ## [GraphQL servers, parsers and federation routers](graphql/README.md)
 
 **The default:** async-graphql for servers, graphql-parser for parsing, Apollo Router or @apollo/gateway for federation.

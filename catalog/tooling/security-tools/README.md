@@ -1,0 +1,15 @@
+# Security scanning and forensics
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md)</sub>
+
+**The default:** nmap, gobuster, gitleaks, YARA or python-evtx, per task.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**boreal (YARA-compatible scanning engine)**](vthib-boreal.md) | YARA-compatible scanning engine in Rust; in its own benchmark scans 2x to 9x faster than libyara on 27 of 28 rule-set and file pairs, with compile times close to YARA's. | A | ✅ Holds up |
+| [**evtx (Windows event log parser and evtx_dump)**](omerbenamram-evtx.md) | Windows .evtx parser in Rust; dumps a 30 MB log about 34x faster than libevtx and over 2,000x faster than python-evtx on one thread, and uses all cores. | A | ✅ Holds up |
+| [**Kingfisher (secret scanner)**](mongodb-kingfisher.md) | Secret scanner derived from Nosey Parker; in MongoDB's own run about 2.6x to 9x faster than Gitleaks and 4x to 94x faster than TruffleHog across nine repositories. | A | ✅ Holds up |
+| [**Nosey Parker (secret scanner)**](praetorian-inc-noseyparker.md) | Retired Hyperscan-based secret scanner; in a competitor's 2026 run about 3x to 8x faster than Gitleaks and 3x to 70x faster than TruffleHog on nine repositories. | B | ✅ Holds up |
+| [**YARA-X (Rust rewrite of YARA)**](virustotal-yara-x.md) | VirusTotal's Rust rewrite of YARA; scans faster than libyara in nearly every independent case, but compiles and loads rules several times slower. | A | 🟡 Holds up in part |
+| [**ripsecrets (pre-commit secret scanner)**](sirwart-ripsecrets.md) | Rust secret scanner for pre-commit hooks built on ripgrep's search libraries; claims 95x over trufflehog from a single 2022 run with unstated versions. | C | 🟡 Holds up in part |
+| [**RustScan (port scanner that hands open ports to Nmap)**](rustscan-rustscan.md) | Fast TCP connect port discovery that pipes open ports into Nmap; its '65k ports in 3 seconds' and '17 minutes to 19 seconds' claims are unmeasured or GIF-only. | D | 🟡 Holds up in part |
