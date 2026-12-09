@@ -51,11 +51,13 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**cross-encode-rs (cross-encoder reranking)**](ml-inference/astrabert-cross-encode-rs.md) | Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one. | C | ✅ Holds up |
 | [**riptoken (tiktoken-compatible BPE encoder)**](ml-inference/daechoi-riptoken.md) | tiktoken port with a precompiled DFA pre-tokenizer; its own runs show 2.4-6.5x tiktoken on one thread and up to 7x in batches. | C | ✅ Holds up |
 | [**mistral.rs (LLM inference engine)**](ml-inference/ericlbuehler-mistral-rs.md) | Rust LLM inference engine; beats llama.cpp on Arm CPUs and long-context decode, but trails it on x86 prefill and short-context Q8_0 decode. | A | 🟡 Holds up in part |
 | [**fastokens (Crusoe and NVIDIA Dynamo's BPE tokenizer)**](ml-inference/crusoecloud-fastokens.md) | BPE tokenizer for LLM serving; independently about 6x HF tokenizers 0.23 per call, not the 9-10x it claims, and it parallelizes one prompt across cores. | B | 🟡 Holds up in part |
 | [**gigatoken (bulk tokenizer for training data)**](ml-inference/marcelroed-gigatoken.md) | Bulk tokenizer for LLM training corpora; independently 15.6x HF tokenizers 0.23 per thread and 23x across 8 instances, not the ~1000x it claims. | B | 🟡 Holds up in part |
 | [**kitoken (BPE, Unigram and WordPiece tokenizer)**](ml-inference/systemcluster-kitoken.md) | Tokenizer that loads SentencePiece, Hugging Face and tiktoken models; independently about 3x HF tokenizers 0.23, level with tiktoken, behind newer encoders. | B | 🟡 Holds up in part |
+| [**Text Embeddings Inference (TEI)**](ml-inference/huggingface-text-embeddings-inference.md) | Hugging Face's Rust embedding server; independently measured 3.2x faster than sentence-transformers on a GPU in 2024, but 4.3x slower on CPU. | B | 🟡 Holds up in part |
 | [**tiktoken (OpenAI's BPE tokenizer, Rust core)**](ml-inference/openai-tiktoken.md) | OpenAI's BPE tokenizer; independently about 3.2x HF tokenizers 0.23 on one thread, the low end of its 3-6x claim, and well behind the tokenizers 1.0 release candidate. | B | 🟡 Holds up in part |
 | [**tokie (BPE, WordPiece, SentencePiece and Unigram tokenizer)**](ml-inference/feyninc-tokie.md) | Tokenizer for Hugging Face tokenizer.json models claiming up to 190x; independently 2.5-3x HF tokenizers 0.23 on fresh text, with a fast decoder. | B | 🟡 Holds up in part |
 | [**wordchipper (byte-level BPE tokenizer for OpenAI-style vocabularies)**](ml-inference/zspacelabs-wordchipper.md) | BPE tokenizer for OpenAI-style vocabularies; independently about 6x HF tokenizers 0.23 per thread, with ids that differed on 4 of 16 cells. | B | 🟡 Holds up in part |
@@ -63,6 +65,8 @@
 | [**tiktoken (goliajp's pure-Rust BPE tokenizer crate)**](ml-inference/goliajp-rust-tiktoken.md) | Pure-Rust tiktoken-compatible encoder claiming 22-76x tiktoken-rs on repeated text; versus HF tokenizers 0.23 it claims at least 3.8x. | C | 🟡 Holds up in part |
 | [**tokenizers 1.0 release candidate (tk-encode pipeline)**](ml-inference/huggingface-tokenizers-v1.md) | Hugging Face's rewritten tokenizers 1.0 (release candidate) encodes 3x-30x faster than 0.23 on one thread with identical ids, partly by skipping offsets. | C | 🟡 Holds up in part |
 | [**bpe and bpe-openai (GitHub's byte-pair encoder)**](ml-inference/github-rust-gems-bpe.md) | GitHub's BPE tokenizer for exact token counting; about 3x faster than tiktoken and 10x faster than HF tokenizers per its README, with the tiktoken gap mostly from the regex. | D | 🟡 Holds up in part |
+| [**Candle (CPU embedding inference)**](ml-inference/huggingface-candle.md) | Hugging Face's pure-Rust ML framework; an independent CPU benchmark found it 6x-7x slower than ONNX Runtime (ort) on a small embedding model. | A | ❌ Doesn't hold up |
+| [**Text Generation Inference (TGI v3)**](ml-inference/huggingface-text-generation-inference.md) | Hugging Face's LLM server with a Rust router; its 13x-faster-than-vLLM claim rests on one prefix-cached 70B case, and it is now in maintenance mode. | C | ❌ Doesn't hold up |
 
 ## [GPU compute and graphics APIs](gpu-compute/README.md)
 
@@ -94,6 +98,7 @@
 | [**moxcms (ICC color management)**](images/awxkee-moxcms.md) | Pure-Rust ICC color management that its author measured 3x-7x faster than Little CMS, on a benchmark that mostly gives lcms2 a different destination profile and is no longer published. | C | 🟡 Holds up in part |
 | [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
+| [**jxl-rs (JPEG XL decoder in Chrome and Firefox)**](images/libjxl-jxl-rs.md) | The pure-Rust JPEG XL decoder shipping in Chrome and Firefox; claims parity with C++ libjxl, and the one third-party run on a 100 MP lossless image is consistent with that. | D | 🟡 Holds up in part |
 | [**rav1e (AV1 encoder, used for AVIF through ravif and the image crate)**](images/xiph-rav1e.md) | Rust AV1 encoder billed as "the fastest"; a third-party AVIF test found it about 2.5x slower than libaom and 5x slower than SVT-AV1 at matched quality. | B | ❌ Doesn't hold up |
 | [**spng (Rust bindings to libspng)**](images/aloucks-spng-rs.md) | Rust bindings to the C libspng decoder; its 3-5x lead over the png crate is from png 0.17, and png 0.18 now decodes faster than spng. | B | ❌ Doesn't hold up |
 | [**zune-jpeg (JPEG decoder)**](images/etemesi254-zune-image-zune-jpeg.md) | Pure-Rust JPEG decoder, 1.5-2x faster than jpeg-decoder per its author; it is now the image crate's default JPEG decoder. | C | ❌ Doesn't hold up |
@@ -234,3 +239,12 @@
 | [**Dioxus (React-like Rust UI framework, web renderer)**](frontend-and-gui/dioxuslabs-dioxus.md) | React-like Rust UI framework; on the web it is level with Leptos and about 1.2x faster than React 19 on DOM updates, but in the benchmark app its bundle is 2.2x React's and first paint 2.3x slower. | B | 🟡 Holds up in part |
 | [**Tauri (desktop and mobile apps on the system webview)**](frontend-and-gui/tauri-apps-tauri.md) | Desktop and mobile app shell on the OS webview with a Rust backend; builds are 54x to 125x smaller than Electron's and memory is lower on macOS and Linux, but not on Windows. | B | 🟡 Holds up in part |
 | [**Yew (virtual-DOM Rust web framework, WebAssembly)**](frontend-and-gui/yewstack-yew.md) | The longest-standing Rust web framework, React-like with a virtual DOM; in the independent js-framework-benchmark it is no faster than React 19 and about 1.5x to 1.7x slower than vanilla JS. | B | ❌ Doesn't hold up |
+
+## [Browser engine components](browser-engines/README.md)
+
+**The default:** The browser's existing C++ component.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Stylo (Quantum CSS, Firefox's parallel style engine)**](browser-engines/servo-stylo.md) | Servo's CSS engine, which replaced Gecko's C++ style system in Firefox 57: 3% to 27% faster page loads on Talos and 1.46x faster on StyleBench single-threaded, for 2% to 8% more memory. | C | 🟡 Holds up in part |
+| [**quinn-udp (Firefox's QUIC UDP I/O)**](browser-engines/quinn-rs-quinn-quinn-udp.md) | Quinn's UDP I/O crate, which replaced NSPR for Firefox's HTTP/3 traffic in 2025; Mozilla reports CPU-bound throughput rising from under 1 to 4 Gbit/s in extreme cases, with no details. | D | 🟡 Holds up in part |

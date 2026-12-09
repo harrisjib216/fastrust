@@ -87,9 +87,17 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**crabz (parallel gzip compressor)**](cli-tools/sstadick-crabz.md) | pigz-style parallel gzip, zlib, deflate, BGZF and Snappy compressor built on gzp; 1.6x to 2.6x faster than pigz 2.4 in its README, almost all of it from using zlib-ng instead of zlib. | A | ✅ Holds up |
+| [**frawk (JIT-compiled AWK with CSV/TSV support)**](cli-tools/ezrosent-frawk.md) | AWK dialect JIT-compiled with LLVM or Cranelift, with real CSV/TSV parsing; in its author's benchmarks up to 5.9x faster than gawk and mawk on one core, but tied gawk on group-by. | A | ✅ Holds up |
 | [**ripgrep (rg, recursive grep)**](cli-tools/burntsushi-ripgrep.md) | Recursive regex search in Rust; in its own benchsuite about 1.5x to 18x faster than GNU grep 3.8 on single large files and about 10x faster on a source tree when both search the same files. | A | ✅ Holds up |
+| [**Czkawka (duplicate and junk file finder, duplicate search)**](cli-tools/qarmin-czkawka.md) | Multi-tool cleaner (duplicates, empty files, similar images and more) with CLI and GUIs; one independent 2021 run found duplicates about 2.7x faster than fdupes, though 3.7x slower than fclones. | B | ✅ Holds up |
+| [**huniq (hash-based uniq)**](cli-tools/koraa-huniq.md) | Removes or counts duplicate lines with a hash set instead of sorting; about 20x to 32x faster than sort -u in two separate measurements, because it skips the sort. | B | ✅ Holds up |
 | [**choose (cut and awk field selection)**](cli-tools/theryangeary-choose.md) | Field selector with Python-style slices; about 1.6x GNU cut and 4.5x gawk on 10 million lines, level with cut on small inputs, and behind uutils' cut on large ones. | C | ✅ Holds up |
+| [**fclones (duplicate file finder)**](cli-tools/pkolaczk-fclones.md) | Parallel duplicate file finder that rules out files by size and by hashes of their first and last blocks before hashing them whole; 9x to 10x faster than fdupes and jdupes on an SSD in its README. | C | ✅ Holds up |
 | [**fd (find replacement)**](cli-tools/sharkdp-fd.md) | Parallel, gitignore-aware find replacement; one README run found the same 546 files 13x faster than find -iname and 23x faster than find -iregex. | C | ✅ Holds up |
+| [**runiq (duplicate line filter)**](cli-tools/whitfin-runiq.md) | Filters duplicate lines with a choice of hash-set, pre-hashed, Bloom-filter or sorted-input strategies; about 31x faster than sort -u and 2.4x faster than uniq in its README's run. | C | ✅ Holds up |
+| [**xsv (CSV command-line toolkit)**](cli-tools/burntsushi-xsv.md) | BurntSushi's CSV slicing, statistics and join toolkit, now unmaintained; about 2x faster than awk on column statistics in an independent run, roughly even on plain selects. | B | 🟡 Holds up in part |
+| [**qsv (CSV data-wrangling toolkit, xsv fork)**](cli-tools/dathere-qsv.md) | Large xsv fork for querying, validating and transforming CSV; its only published comparison, with xsv in 2021, was mixed: 1.1x to 1.5x faster on most commands, slower on stats. | C | 🟡 Holds up in part |
 | [**sd (sed-style find and replace)**](cli-tools/chmln-sd.md) | Find and replace with Rust regex syntax; much faster than sed on regex replacements, but in its new line-by-line default no faster than sed on a plain literal. | C | 🟡 Holds up in part |
 | [**uutils coreutils (Rust Coreutils)**](cli-tools/uutils-coreutils.md) | Rust reimplementation of GNU coreutils; a handful of utilities (sort, join, base32/base64, cut on large inputs) measure 1.2x to 3.7x faster than GNU, others are level or slower. | C | 🟡 Holds up in part |
 
@@ -147,6 +155,16 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Tango.rs (tango-bench, paired benchmarking harness)**](benchmark-harnesses/bazhenov-tango.md) | Benchmark harness that runs old and new code side by side in one process; in its author's A/A test its noise was 0.88% against Criterion's 7.78%. | C | 🟡 Holds up in part |
+
+## [HTTP load testing](load-testing/README.md)
+
+**The default:** wrk, k6 or Locust.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**oha (HTTP load generator)**](load-testing/hatoo-oha.md) | Rust replacement for hey with a live TUI; independently measured at 1.6x hey's request rate on a tiny page but about 80% of wrk's. | B | 🟡 Holds up in part |
+| [**Goose (load testing framework)**](load-testing/tag1consulting-goose.md) | Locust-style load testing framework in Rust; in Tag1's own two-core test it sent 21,400 req/s against Locust's 8,400 and k6's 15,800. | C | 🟡 Holds up in part |
+| [**Drill (YAML-driven HTTP load tester)**](load-testing/fcsonline-drill.md) | Rust HTTP load tester with Ansible-style YAML plans; the one independent benchmark (2020) measured 176 req/s against wrk's 50,000+. | B | ❌ Doesn't hold up |
 
 ## [Lightweight dependencies for faster builds](lightweight-dependencies/README.md)
 
