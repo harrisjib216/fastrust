@@ -52,6 +52,7 @@
 | [**Optimization Engine (OpEn, embedded nonconvex optimization solver)**](optimization-solvers/alphaville-optimization-engine.md) | Rust PANOC-based solver for embedded nonconvex optimization; 1.4 ms vs IPOPT's 8.2 ms on one small example in its 2020 paper, without hardware or matched accuracy. | D | 🟡 Holds up in part |
 | [**globalopt (Rust translation of the 1989 GlobalMinimum Bayesian optimizers)**](optimization-solvers/audrism-globalopt.md) | Rust port of Mockus's 1989 GlobalMinimum optimizers that ran up to 12x slower than the wrapped Fortran until a translation bug was fixed, and only reaches near parity afterwards. | C | ❌ Doesn't hold up |
 | [**haru_cmaes (CMA-ES optimizer, against the cmaes crate and Hansen's purecma)**](optimization-solvers/maulberto3-haru-cmaes.md) | CMA-ES crate whose 3.6x and 525x claims time a diagonal f32 run against full-covariance f64 and a Python process launch. | C | ❌ Doesn't hold up |
+| [**hungarian (Kuhn-Munkres assignment solver)**](optimization-solvers/nwtnni-hungarian.md) | Hungarian-algorithm assignment solver whose own README says the pathfinding crate is significantly faster (2x to 16.5x in its table) and recommends using that instead. | C | ❌ Doesn't hold up |
 
 ## [SAT and SMT solvers](sat-and-smt-solvers/README.md)
 
@@ -283,6 +284,14 @@
 | [**Perpetual (PerpetualBooster, tuning-free gradient boosting)**](ml-training/perpetual-ml-perpetual.md) | Gradient boosting that needs no hyperparameter search; one fit matched a 100-trial Optuna-tuned LightGBM 72x-405x faster in wall time, by skipping the search. | C | 🟡 Holds up in part |
 | [**ModelFox tree (formerly Tangram, GBDT training)**](ml-training/modelfoxdotdev-modelfox.md) | Rust gradient boosted tree trainer from Tangram/ModelFox, 1.22x faster than LightGBM on one data set in a chart; abandoned since 2022. | D | 🟡 Holds up in part |
 
+## [Word embedding training](word-embeddings/README.md)
+
+**The default:** Google's original word2vec C tool, gensim or fastText.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**word2vec-rs (skip-gram word2vec trainer)**](word-embeddings/mklf-word2vec-rs.md) | Skip-gram word2vec trainer in Rust that, in a 2017 README table, trained about 1.6x to 2.1x faster than the original word2vec C tool and gensim with a third of word2vec's memory. | C | 🟡 Holds up in part |
+
 ## [Deep learning frameworks](deep-learning-frameworks/README.md)
 
 **The default:** PyTorch in eager mode driven from Python.
@@ -389,6 +398,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@neplex/vectorizer (VTracer raster-to-SVG for Node.js, against imagetracerjs and potrace)**](images/neplextech-vectorizer.md) | VTracer's Rust raster-to-SVG tracer for Node.js, 4.5x faster than imagetracerjs and 6.8x faster than potrace on the project's sample image. | A | ✅ Holds up |
 | [**butteraugli (pure Rust perceptual image-difference metric)**](images/imazen-butteraugli.md) | Pure Rust port of libjxl's Butteraugli image-difference metric that matches its scores to within 0.0002% and runs 1.5x to 2.2x faster single-threaded, more with rayon. | A | ✅ Holds up |
 | [**fast_image_resize (SIMD image resizing)**](images/cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | A | ✅ Holds up |
 | [**jpeg-lossless-wasm (DICOM JPEG Lossless decoder in Rust/WebAssembly, against jpeg-lossless-decoder-js)**](images/arifsisman-jpeg-lossless-wasm.md) | Rust/WebAssembly DICOM JPEG Lossless decoder, a drop-in for jpeg-lossless-decoder-js that decoded 5.2-9.8x faster in Node and 6.6-11.2x in Chromium with identical output. | A | ✅ Holds up |
@@ -404,6 +414,7 @@
 | [**quantette (Wu and k-means colour quantization)**](images/ianmanske-quantette.md) | Image colour quantizer whose k-means mode matched imagequant's accuracy at 3.3x to 10.8x its speed without dithering (1.1x to 4.6x with), on its author's unnamed machine. | C | ✅ Holds up |
 | [**sc_extract (Supercell game asset extractor)**](images/ariusx7-sc-extract.md) | Rust port of the Python Supercell asset extractors; author's timings show sprite extraction under 20 s instead of over 4 minutes. | C | ✅ Holds up |
 | [**yuv (yuvutils-rs, YUV and RGB conversion)**](images/awxkee-yuvutils-rs.md) | Pure-Rust YUV/RGB conversion that matches or beats libyuv: 1.2x-2.4x faster on Apple M3 and roughly at parity (0.88x-1.9x) on AVX2/AVX-512 Linux, without a C build. | C | ✅ Holds up |
+| [**@next/safe-image-optimization (sandboxed Rust image pipeline for next/image, against sharp)**](images/vercel-labs-next-safe-image-optimization.md) | Vercel's memory-safe, process-isolated image optimizer for next/image: slightly faster than sharp on small images, less than half its throughput on photo-sized ones. | A | 🟡 Holds up in part |
 | [**blazediff (Rust image diff, core-native binary)**](images/teimurjan-blazediff.md) | SIMD Rust image differ; 5.1x to 5.9x faster than odiff on differing 4K images, but about 1.5x to 2x on identical or small images. | A | 🟡 Holds up in part |
 | [**FlashRaw (camera RAW decoder)**](images/ybouane-flashraw.md) | Pure-Rust camera RAW decoder that is 12-19x faster than LibRaw with all cores and 2-3.4x on one thread. | A | 🟡 Holds up in part |
 | [**libjpeg-turbo-rs**](images/developer0hye-libjpeg-turbo-rs.md) | Pure-Rust port of libjpeg-turbo; decodes up to 23% faster than C at most x86-64 sizes and beats zune-jpeg in 31 of 34 cases, but portable encoding trails C by 0%-8%. | A | 🟡 Holds up in part |
@@ -520,6 +531,7 @@
 | [**rust_h265 (pure-Rust HEVC decoder)**](video/roticv-rust-h265.md) | Standalone pure-Rust HEVC decoder that by its own benchmarks is 1.5x-1.6x slower than single-threaded FFmpeg on 8-bit video and 1.3x-1.5x faster on 10-bit. | A | 🟡 Holds up in part |
 | [**av1oxide (pure-Rust AV1 decoder reimplementing dav1d)**](video/hakantr-av1oxide.md) | Pure-Rust, libdav1d-ABI-compatible AV1 decoder: 1.2x to 1.4x slower than dav1d overall, faster on one of sixteen workloads. | C | 🟡 Holds up in part |
 | [**fframes (programmatic video rendering)**](video/dmtrkovalenko-fframes.md) | Rust framework for rendering video from code; its GPU backend exported a 99,000-circle stress scene about 27-32x faster than Remotion, its CPU backend about 1.6x. | C | 🟡 Holds up in part |
+| [**mpeg2ts-reader (zero-copy MPEG Transport Stream demultiplexer)**](video/dholroyd-mpeg2ts-reader.md) | Zero-copy MPEG-TS demultiplexer; its 2018 chart shows 10.4 GB/s vs FFmpeg's 1.5 GB/s, but its side only read PES timestamps while FFmpeg assembled every packet. | C | 🟡 Holds up in part |
 
 ## [Physics engines](physics/README.md)
 
@@ -578,6 +590,7 @@
 | [**geo (pure-Rust algorithms vs GEOS)**](geospatial/georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |
 | [**butterfly-route (road routing engine, against OSRM)**](geospatial/butterfly-osm-butterfly-osm.md) | Edge-based CCH routing server that beats OSRM on large distance matrices (2.7-4.8x over HTTP, up to 19x against an untiled libosrm wrapper) but is 15x slower on batched routes and uses 12x the memory. | C | 🟡 Holds up in part |
 | [**cheap-ruler (flat-Earth approximations for geodesic distance)**](geospatial/vipera-cheap-ruler-rs.md) | Port of Mapbox's cheap-ruler approximations; claims 16x over geo's haversine for distance, but that number comes from a benchmark the compiler can optimise away. | C | 🟡 Holds up in part |
+| [**flat_projection (flat-surface geodesic distance approximation)**](geospatial/turbo87-flat-projection-rs.md) | Projects WGS84 points onto a local flat plane (cheap-ruler style) so distances are a multiply and a sqrt; its 40x-over-haversine benchmark looks constant-folded, an earlier run showed about 3x. | C | 🟡 Holds up in part |
 | [**geozero (FlatGeobuf and GeoPackage readers vs GDAL)**](geospatial/georust-geozero.md) | Zero-copy geometry streaming between formats; FlatGeobuf read through it was 2.9x to 6.8x faster than GDAL reading Shapefiles in 2020, but on the same GeoPackage the lead was 1.08x to 4.35x. | C | 🟡 Holds up in part |
 | [**PopGIS (GeoJSON/Shapefile loader for PostGIS, against ogr2ogr)**](geospatial/jjcfrancisco-popgis.md) | Rust PostGIS bulk loader using binary COPY: about 2x ogr2ogr on large Shapefile and GeoJSON imports, but without a spatial index. | C | 🟡 Holds up in part |
 | [**roaring-landmask (land/ocean lookup)**](geospatial/gauteh-roaring-landmask.md) | Land-or-ocean lookup for lat/lon points from a roaring-bitmap mask; about as fast as opendrift-landmask-data per core and 3x faster in parallel, with far less memory and disk. | C | 🟡 Holds up in part |
@@ -617,6 +630,7 @@
 | [**coitrees (cache-oblivious interval trees)**](bioinformatics/dcjones-coitrees.md) | Static interval tree in van Emde Boas layout for genomic overlap queries; 22x-56x faster than bedtools and 2x-6x faster than cgranges on its author's BED benchmark. | C | ✅ Holds up |
 | [**CrossCell (Rust converter between Seurat RDS and AnnData H5AD single-cell files)**](bioinformatics/biodancerwangzhi-crosscell.md) | Rust RDS/H5AD single-cell converter: 2.5-4.9x median speedups over Zellkonverter, anndataR and others, narrowing to 1.1-1.7x on large files. | C | ✅ Holds up |
 | [**D4 format and d4tools**](bioinformatics/38-d4-format.md) | Read-depth file format and tools that the authors measured 3-440x faster than BigWig and compressed BED for queries and summaries. | C | ✅ Holds up |
+| [**faimm (mmap indexed FASTA)**](bioinformatics/veldsla-faimm.md) | Random access to .fai-indexed FASTA through a memory-mapped file, about 1.9x faster than rust-bio and slightly faster than bedtools nuc for exome GC counting. | C | ✅ Holds up |
 | [**fast-nnt (neighbour-net splits networks for R, Python and the CLI)**](bioinformatics/rhysnewell-fast-nnt.md) | Scriptable Rust neighbour-net that reproduces SplitsTree: about 11x faster than SplitsTree6 at 3333 taxa with less than half the memory. | C | ✅ Holds up |
 | [**FastDedup (FASTX PCR-duplicate removal)**](bioinformatics/raphaelribes-fastdedup.md) | Rust FASTQ deduplicator that hashes each read (pair) to a 64- or 128-bit xxh3 fingerprint: over 10x faster than fastp on paired-end reads. | C | ✅ Holds up |
 | [**flopp (polyploid haplotype phasing from long reads)**](bioinformatics/bluenote-1577-flopp.md) | Rust polyploid long-read phaser: 3-30x faster than H-PoPG single-threaded and about 11x faster than WhatsHap polyphase on a real potato chromosome at 10 threads. | C | ✅ Holds up |

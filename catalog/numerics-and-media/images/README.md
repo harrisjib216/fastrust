@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@neplex/vectorizer (VTracer raster-to-SVG for Node.js, against imagetracerjs and potrace)**](neplextech-vectorizer.md) | VTracer's Rust raster-to-SVG tracer for Node.js, 4.5x faster than imagetracerjs and 6.8x faster than potrace on the project's sample image. | A | ✅ Holds up |
 | [**butteraugli (pure Rust perceptual image-difference metric)**](imazen-butteraugli.md) | Pure Rust port of libjxl's Butteraugli image-difference metric that matches its scores to within 0.0002% and runs 1.5x to 2.2x faster single-threaded, more with rayon. | A | ✅ Holds up |
 | [**fast_image_resize (SIMD image resizing)**](cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | A | ✅ Holds up |
 | [**jpeg-lossless-wasm (DICOM JPEG Lossless decoder in Rust/WebAssembly, against jpeg-lossless-decoder-js)**](arifsisman-jpeg-lossless-wasm.md) | Rust/WebAssembly DICOM JPEG Lossless decoder, a drop-in for jpeg-lossless-decoder-js that decoded 5.2-9.8x faster in Node and 6.6-11.2x in Chromium with identical output. | A | ✅ Holds up |
@@ -21,6 +22,7 @@
 | [**quantette (Wu and k-means colour quantization)**](ianmanske-quantette.md) | Image colour quantizer whose k-means mode matched imagequant's accuracy at 3.3x to 10.8x its speed without dithering (1.1x to 4.6x with), on its author's unnamed machine. | C | ✅ Holds up |
 | [**sc_extract (Supercell game asset extractor)**](ariusx7-sc-extract.md) | Rust port of the Python Supercell asset extractors; author's timings show sprite extraction under 20 s instead of over 4 minutes. | C | ✅ Holds up |
 | [**yuv (yuvutils-rs, YUV and RGB conversion)**](awxkee-yuvutils-rs.md) | Pure-Rust YUV/RGB conversion that matches or beats libyuv: 1.2x-2.4x faster on Apple M3 and roughly at parity (0.88x-1.9x) on AVX2/AVX-512 Linux, without a C build. | C | ✅ Holds up |
+| [**@next/safe-image-optimization (sandboxed Rust image pipeline for next/image, against sharp)**](vercel-labs-next-safe-image-optimization.md) | Vercel's memory-safe, process-isolated image optimizer for next/image: slightly faster than sharp on small images, less than half its throughput on photo-sized ones. | A | 🟡 Holds up in part |
 | [**blazediff (Rust image diff, core-native binary)**](teimurjan-blazediff.md) | SIMD Rust image differ; 5.1x to 5.9x faster than odiff on differing 4K images, but about 1.5x to 2x on identical or small images. | A | 🟡 Holds up in part |
 | [**FlashRaw (camera RAW decoder)**](ybouane-flashraw.md) | Pure-Rust camera RAW decoder that is 12-19x faster than LibRaw with all cores and 2-3.4x on one thread. | A | 🟡 Holds up in part |
 | [**libjpeg-turbo-rs**](developer0hye-libjpeg-turbo-rs.md) | Pure-Rust port of libjpeg-turbo; decodes up to 23% faster than C at most x86-64 sizes and beats zune-jpeg in 31 of 34 cases, but portable encoding trails C by 0%-8%. | A | 🟡 Holds up in part |

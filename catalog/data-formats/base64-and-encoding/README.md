@@ -33,3 +33,4 @@
 | [**vb64**](mcy-vb64.md) | Portable-SIMD base64 codec; 2x to 2.5x faster decoding than base64 on Zen 2 with AVX2, even with SSSE3 only; nightly-only and unmaintained. | C | 🟡 Holds up in part |
 | [**corncobs (COBS encoder and decoder)**](cbiffle-corncobs.md) | Small no_std COBS codec that its author measured at about 60x faster decode and 3x faster encode than postcard-cobs in 2022. | D | 🟡 Holds up in part |
 | [**fast32 (base32/base64 for integers, UUIDs and bytes)**](rogusdev-fast32.md) | Integer-aware Crockford base32/base64 claiming 15-100% over crockford and data-encoding, without published numbers. | D | 🟡 Holds up in part |
+| [**uuidtoa (hyphenated UUID printing to io::Write)**](jwilm-uuidtoa.md) | 2018 crate that printed hyphenated UUIDs about 10x faster than uuid 0.6's Display; uuid 1.x now does the same itself, and uuidtoa only works with uuid <= 0.6. | C | ❌ Doesn't hold up |
