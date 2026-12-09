@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/lora-rs/lora-rs",
+  "name": "lorawan (lora-rs LoRaWAN frame encoding, formerly lorawan-encoding)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "ChirpStack's lrwn crate (v4.20.0-test.2)",
+  "verdict": "confirm",
+  "verdict_reason": "On an AMD EPYC 7302 with rustc 1.97.1, parsing an 18-byte uplink and reading its header takes 14.9 ns against lrwn's 83.0 ns, MIC validation 152 ns against 508 ns, and FRMPayload decryption 70.8 ns against 210 ns. The README says the gap is structural: lrwn decodes every frame into owned structs and re-serializes for the MIC, while lorawan validates once and reads through borrowed views. That holds up. The head-to-head harness is not in the repository, though the single-crate benchmarks are.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, hardware and rustc version stated; the cross-crate harness is described but not published.",
+  "claimed_speedup": "18-byte data uplink: parse + header 14.9 ns vs lrwn 83.0 ns (5.6x, derived from page data); MIC validation 152 ns vs 508 ns (3.3x, derived from page data); decrypt 70.8 ns vs 210 ns (3.0x, derived from page data)",
+  "workload": "Parse one 18-byte unconfirmed data uplink, read its header fields, validate the MIC and decrypt the FRMPayload",
+  "metric": "time per operation, inputs and outputs wrapped in black_box",
+  "hardware": "AMD EPYC 7302 (AES-NI)",
+  "os": "",
+  "toolchain": "rustc 1.97.1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+  "repo_url": "https://github.com/lora-rs/lora-rs",
+  "docs_url": "https://docs.rs/lorawan",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "no_std; embedded MCUs and hosts",
+  "install": "cargo add lorawan",
+  "maintenance_status": "active (last commit 2026-12-09; last crates.io release 0.9.0 in August 2024)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Zero-allocation LoRaWAN frame parser that reads, MIC-checks and decrypts an uplink 3x to 5.6x faster than ChirpStack's lrwn.",
+  "how_it_is_fast": "Validates the frame once and exposes borrowed views over the byte buffer, computing the MIC over the original bytes; lrwn allocates owned structs per frame and re-serializes the payload for the MIC. The crypto backend can cache the AES key schedule per session key.",
+  "use_it_when": [
+    "LoRaWAN end-device stacks on microcontrollers (no_std, no heap)",
+    "Network-server ingest paths parsing very high uplink rates"
+  ],
+  "skip_it_when": [
+    "You want owned, mutable frame structs as ChirpStack uses them"
+  ],
+  "caveats": [
+    "Cross-crate harness not published",
+    "One 18-byte frame",
+    "lrwn version is a test pre-release"
+  ],
+  "tradeoffs": [
+    "Borrowed-view API ties frames to their input buffer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "Measured with a separate harness running both\ncrates on the same vector on an AMD EPYC 7302 with `rustc 1.97.1`, inputs\nand outputs wrapped in `black_box`:"
+    },
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "| parse + read header fields | 14.9 ns | 83.0 ns |"
+    },
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "| MIC validation | 152 ns | 508 ns |"
+    },
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "| decrypt FRMPayload | 70.8 ns | 210 ns |"
+    },
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "(v4.20.0-test.2) is ChirpStack's Rust LoRaWAN framing library; it decodes\nframes into owned structs."
+    },
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "The gap is structural rather than a code-quality difference: `lrwn`\nallocates owned structures per frame and re-serializes the payload for MIC\ncomputation"
+    },
+    {
+      "url": "https://github.com/lora-rs/lora-rs/blob/5a5069235060fe55d6aea1ddc422f2425d47e2b2/lorawan-encoding/benches/README.md",
+      "quote": "The code is in `benches/lorawan.rs`; run with `cargo bench -p lorawan`. The\nbenchmarks work on the same 18-byte unconfirmed data uplink"
+    }
+  ],
+  "checked": "2026-12-09"
+}

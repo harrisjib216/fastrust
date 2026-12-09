@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/LukeMathWalker/officina#bunyan",
+  "name": "bunyan-rs (bunyan log pretty-printer)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "The Node.js bunyan CLI (npm bunyan)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README calls bunyan-rs 'roughly 5x faster' and itself labels the benchmark 'very non-scientific and highly inaccurate'. The script pipes a 4,092-line log into `npx bunyan` and times the whole shell script, so npx package resolution and Node start-up are inside the measurement. No timings, hardware or versions are given. The speed-up is believable for this short a file, but it is not a measure of formatting throughput.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional first-party statement with the scripts and log file in the repository but no published numbers beyond 'roughly 5x'.",
+  "claimed_speedup": "\"roughly 5x faster\" on the bundled benchmark log file",
+  "workload": "Pretty-print a 4,092-line bunyan JSON log file piped on stdin",
+  "metric": "wall-clock time of the whole script (time)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-10",
+  "benchmark_url": "https://github.com/LukeMathWalker/officina/blob/0521f24422cc316af21b4c87a23dc1106b6ab8e8/bunyan/README.md",
+  "repo_url": "https://github.com/LukeMathWalker/officina",
+  "docs_url": "https://crates.io/crates/bunyan",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install bunyan",
+  "maintenance_status": "active (0.1.11; officina workspace last commit 2026-11-10)",
+  "stars": null,
+  "last_commit": "2026-11-10",
+  "one_liner": "Rust port of the bunyan log viewer, 'roughly 5x' faster than npx bunyan on a 4,092-line file, mostly Node and npx start-up.",
+  "how_it_is_fast": "A native binary with no Node.js or npx start-up, parsing each line with serde_json and writing formatted output.",
+  "use_it_when": [
+    "Reading bunyan-format logs (e.g. from tracing-bunyan-formatter) without installing Node.js"
+  ],
+  "skip_it_when": [
+    "You need file arguments, -c/--condition filtering, DTrace snooping (-p) or output formats other than long, which the README lists as unsupported"
+  ],
+  "caveats": [
+    "Measures npx and Node start-up together with formatting",
+    "No numbers beyond 'roughly 5x'",
+    "Author calls the benchmark highly inaccurate"
+  ],
+  "tradeoffs": [
+    "Subset of the bunyan CLI: stdin input, long format and UTC times only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/LukeMathWalker/officina/blob/0521f24422cc316af21b4c87a23dc1106b6ab8e8/bunyan/README.md",
+      "quote": "On my system `bunyan-rs` is roughly 5x faster on this very non-scientific and highly inaccurate benchmark - your mileage may vary."
+    },
+    {
+      "url": "https://github.com/LukeMathWalker/officina/blob/0521f24422cc316af21b4c87a23dc1106b6ab8e8/bunyan/README.md",
+      "quote": "time ./benchmark_js.sh benchmark_logs.txt"
+    },
+    {
+      "url": "https://github.com/LukeMathWalker/officina/blob/0521f24422cc316af21b4c87a23dc1106b6ab8e8/bunyan/benchmark_js.sh",
+      "quote": "cat $1 | npx bunyan"
+    },
+    {
+      "url": "https://github.com/LukeMathWalker/officina/blob/0521f24422cc316af21b4c87a23dc1106b6ab8e8/bunyan/benchmark_rs.sh",
+      "quote": "cat ${1} | ./target/release/bunyan"
+    }
+  ],
+  "checked": "2026-12-09"
+}

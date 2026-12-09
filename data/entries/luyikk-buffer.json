@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/luyikk/buffer",
+  "name": "data-rw (binary serializer)",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "bincode 1.3 (also serde_json and rmp-serde)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only head-to-head serializes and deserializes the six-byte string \"123123\" 1,000 times: data-rw 53,023 ns against bincode 71,520 ns, rmp-serde 78,455 ns and serde_json 91,993 ns. One tiny string says little about structs or bulk data, the posted output is libtest format while the bench file in the repository is now criterion (whose struct benchmarks are not reported), and no hardware is given. The crate has not changed since September 2023.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark code in the repository; README output predates the current harness; no hardware or toolchain.",
+  "claimed_speedup": "\"123123\" round trip x1000: data-rw 53,023 ns vs bincode 71,520 ns (1.35x, derived from page data), rmp 78,455 ns (1.48x, derived from page data), json 91,993 ns (1.73x, derived from page data)",
+  "workload": "Serialize the string \"123123\" through serde into a fresh buffer and deserialize it back as &str, 1,000 times per iteration",
+  "metric": "time per 1,000 round trips",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/README.md",
+  "repo_url": "https://github.com/luyikk/buffer",
+  "docs_url": "https://docs.rs/data-rw",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add data-rw",
+  "maintenance_status": "stale (last commit 2023-09-06; release 1.6.4)",
+  "stars": null,
+  "last_commit": "2023-09-06",
+  "one_liner": "bincode-like serde format and byte buffer that round-trips a six-character string about 1.35x faster than bincode 1.3 in its one published microbenchmark.",
+  "how_it_is_fast": "Writes fixed-width and varint fields straight into a Vec-backed buffer and deserializes &str by borrowing from it, with no intermediate structures.",
+  "use_it_when": [
+    "You want a combined manual read/write buffer and serde format for a custom network protocol"
+  ],
+  "skip_it_when": [
+    "You need evidence on real message types: only a 6-byte string is benchmarked",
+    "Interop with other languages or a documented wire format matters"
+  ],
+  "caveats": [
+    "Single 6-byte string payload",
+    "README output is from an older libtest harness than the criterion file now in the repo",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "Custom wire format with no spec or cross-language support"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/README.md",
+      "quote": "## Similar to bincode, but beyond the performance of bincode"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/README.md",
+      "quote": "test bench_str           ... bench:      53,023 ns/iter (+/- 770)     data-rw"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/README.md",
+      "quote": "test bench_str_bincode   ... bench:      71,520 ns/iter (+/- 1,558)"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/README.md",
+      "quote": "test bench_str_json      ... bench:      91,993 ns/iter (+/- 1,074)"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/README.md",
+      "quote": "test bench_str_rmp       ... bench:      78,455 ns/iter (+/- 1,333)"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/benches/bench.rs",
+      "quote": "let buff = bincode::serialize(\"123123\").unwrap();\n        let v: &str = bincode::deserialize(&buff).unwrap();"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/benches/bench.rs",
+      "quote": "let size: usize = 1000;"
+    },
+    {
+      "url": "https://github.com/luyikk/buffer/blob/7a2e1044e1252173fbd29356d457e96edb301929/Cargo.toml",
+      "quote": "bincode = \"1.3.3\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
