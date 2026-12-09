@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**gorder (lipid order parameters from Gromacs trajectories)**](ladme-gorder.md) | Rust tool for lipid order parameters from Gromacs runs; 2.5x faster than gmx order on one thread and 6.9x on eight for an atomistic membrane, 4x-120x faster than other scripts. | A | ✅ Holds up |
 | [**MolAR (molecular dynamics trajectory analysis library)**](yesint-molar.md) | Rust MD-analysis library: 14.5x faster than MDAnalysis on trajectory RMSD and slightly ahead of CPPTRAJ, Gromacs and Pteros. | A | ✅ Holds up |
 | [**assembly-theory (molecular assembly index calculation)**](daymudelab-assembly-theory.md) | Rust library for molecular assembly indices; the same branch-and-bound as assembly_go runs 6.5-120x faster in Rust, and up to 410x with new bounds (1.48 h vs 13 s on 55 natural products). | C | ✅ Holds up |
 | [**PHENOMS (Rust Baker-Hubbard hydrogen-bond kernel)**](popov-lab-unc-phenoms.md) | Python HDX-MS hydrogen-bond analysis package whose Rust kernel detects backbone H-bonds about 17x faster than MDTraj and 24x faster than MDAnalysis. | C | ✅ Holds up |
