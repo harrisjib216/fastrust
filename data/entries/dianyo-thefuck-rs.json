@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/dianyo/thefuck-rs",
+  "name": "thefuck-rs",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "thefuck 3.32 (Python 3.11.6)",
+  "verdict": "downgrade",
+  "verdict_reason": "Start-up is 2.7 ms against 151 ms (56x), but a correction, the thing users wait for, is 112 ms against 233 ms (2.1x), and the Rust port ships 19 built-in rules, a small subset of the Python project's, so many corrections thefuck makes aren't attempted.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party summary numbers with only \"Apple Silicon (M-series)\" and versions; the correction workload isn't described.",
+  "claimed_speedup": "Startup time 2.7 ms vs 151 ms (56x faster); correction time 112 ms vs 233 ms (2.1x faster); memory 1.8 MB vs 36 MB",
+  "workload": "Start-up (--version) and producing a correction for a mistyped command in ZSH 5.9.",
+  "metric": "time and memory",
+  "hardware": "Apple Silicon (M-series)",
+  "os": "macOS 14.x (Sonoma)",
+  "toolchain": "Rust 1.75+ (release build with LTO)",
+  "benchmark_date": "2026-02",
+  "benchmark_url": "https://github.com/dianyo/thefuck-rs/blob/11ed098cdca959cf546152b3e31aae049cb80125/BENCHMARKS.md",
+  "repo_url": "https://github.com/dianyo/thefuck-rs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux (Bash, Zsh, Fish)",
+  "install": "Build from source (cargo build --release)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-02-27",
+  "one_liner": "Rust port of thefuck with 19 rules; starts 56x faster but corrects only about 2x faster.",
+  "how_it_is_fast": "A native binary with rules compiled in, so there is no Python interpreter start-up or dynamic rule loading before matching the failed command.",
+  "use_it_when": [
+    "You use thefuck mostly for the common mistakes its 19 rules cover and notice its start-up delay"
+  ],
+  "skip_it_when": [
+    "You rely on thefuck's wider rule set or custom Python rules"
+  ],
+  "caveats": [
+    "No description of which commands were corrected or how many runs",
+    "Start-up is timed with --version, not with a correction",
+    "Far fewer rules than the Python project"
+  ],
+  "tradeoffs": [
+    "Rules are compiled in; adding one needs a rebuild"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dianyo/thefuck-rs/blob/11ed098cdca959cf546152b3e31aae049cb80125/BENCHMARKS.md",
+      "quote": "| **Startup time** | 2.7 ms | 151 ms | **⚡ 56x faster** |\n| **Correction time** | 112 ms | 233 ms | **⚡ 2.1x faster** |\n| **Memory usage** | 1.8 MB | 36 MB | **📉 20x less** |"
+    },
+    {
+      "url": "https://github.com/dianyo/thefuck-rs/blob/11ed098cdca959cf546152b3e31aae049cb80125/BENCHMARKS.md",
+      "quote": "Real-world performance comparison between **thefuck-rs** (Rust on ZSH 5.9) and **thefuck** (The Fuck 3.32 using Python 3.11.6)."
+    },
+    {
+      "url": "https://github.com/dianyo/thefuck-rs/blob/11ed098cdca959cf546152b3e31aae049cb80125/BENCHMARKS.md",
+      "quote": "- **OS**: macOS 14.x (Sonoma)\n- **CPU**: Apple Silicon (M-series)\n- **Rust**: 1.75+ (release build with LTO)"
+    },
+    {
+      "url": "https://github.com/dianyo/thefuck-rs/blob/11ed098cdca959cf546152b3e31aae049cb80125/README.md",
+      "quote": "- 🧠 **19 built-in rules** - Covers common mistakes"
+    }
+  ],
+  "checked": "2026-12-08"
+}

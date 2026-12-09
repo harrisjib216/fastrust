@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/importcjj/rust-ajson",
+  "name": "ajson (path queries over raw JSON text)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "serde_json parsing into serde_json::Value (json-rust also measured)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 11x over serde_json (2.0865 vs 23.076 µs) comes from a benchmark that re-parses the whole document into a serde_json::Value for each of its five lookups; parsing once and indexing five times would cost about a fifth of that, leaving ajson roughly 2x ahead (derived from page data). The numbers are from August 2022 and the crate has not been released since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion output with the benchmark code in the repository, but no hardware, OS or toolchain, and the numbers are four years old.",
+  "claimed_speedup": "Five path lookups on a 1 KB document: 2.0865 µs for ajson vs 23.076 µs for serde_json and 12.289 µs for json-rust, each of which re-parses the document per lookup.",
+  "workload": "Look up four scalar paths and one filtered array query (widget.menu.#(sub_item>7)#.title) in a small widget JSON document; the serde_json and json-rust versions parse the document into a DOM before each lookup.",
+  "metric": "time per iteration (criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-08",
+  "benchmark_url": "https://github.com/importcjj/rust-ajson/blob/9c60f2d195ea806cee15e336e666814e9ec3d563/README.md",
+  "repo_url": "https://github.com/importcjj/rust-ajson",
+  "docs_url": "https://docs.rs/ajson",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add ajson",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2022-08-31",
+  "one_liner": "A Rust port of gjson that reads values by path straight from JSON text; 11x faster than serde_json in a benchmark that re-parses per lookup, about 2x otherwise.",
+  "how_it_is_fast": "It scans the raw bytes for the requested path and skips over values it doesn't need without building them, so a lookup touches only part of the document and allocates nothing for the rest.",
+  "use_it_when": [
+    "Pulling a few fields out of large or many JSON documents that you would otherwise parse whole"
+  ],
+  "skip_it_when": [
+    "You read most of the document or read it more than a few times: parse it once with serde_json or a typed serde struct",
+    "You need a maintained dependency: the last release was in 2022"
+  ],
+  "caveats": [
+    "The serde_json and json-rust benchmarks re-parse the document for each of five lookups",
+    "No hardware, OS or Rust version given; numbers from 2022",
+    "The typed serde-derive benchmark in the same file isn't reported in the README"
+  ],
+  "tradeoffs": [
+    "Each query rescans the input, so many queries on one document cost more than one parse",
+    "A gjson-style path syntax instead of serde types"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/importcjj/rust-ajson/blob/9c60f2d195ea806cee15e336e666814e9ec3d563/README.md",
+      "quote": "ajson benchmark         time:   [2.0816 us 2.0865 us 2.0917 us]"
+    },
+    {
+      "url": "https://github.com/importcjj/rust-ajson/blob/9c60f2d195ea806cee15e336e666814e9ec3d563/README.md",
+      "quote": "serde_json benchmark    time:   [23.033 us 23.076 us 23.119 us]"
+    },
+    {
+      "url": "https://github.com/importcjj/rust-ajson/blob/9c60f2d195ea806cee15e336e666814e9ec3d563/README.md",
+      "quote": "json-rust benchmark     time:   [12.225 us 12.289 us 12.381 us]"
+    },
+    {
+      "url": "https://github.com/importcjj/rust-ajson/blob/9c60f2d195ea806cee15e336e666814e9ec3d563/benches/ajson_benchmark.rs",
+      "quote": "let a = &serde_json::from_str::<Value>(json).unwrap();\n    black_box(a[\"widget\"][\"window\"][\"name\"].as_str().unwrap());\n    let b = &serde_json::from_str::<Value>(json).unwrap();"
+    },
+    {
+      "url": "https://github.com/importcjj/rust-ajson/blob/9c60f2d195ea806cee15e336e666814e9ec3d563/benches/ajson_benchmark.rs",
+      "quote": "ajson::get(json, \"widget.menu.#(sub_item>7)#.title\")"
+    }
+  ],
+  "checked": "2026-12-08"
+}

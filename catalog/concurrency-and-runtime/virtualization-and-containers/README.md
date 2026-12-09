@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Kiri (container runtime with a Docker Engine API)**](libracoder-kiri.md) | A Docker-API-compatible container engine whose own benchmarks start a container 3.7x faster than Docker Engine on Linux and 80x faster than Docker Desktop on a Mac. | C | ✅ Holds up |
 | [**microsandbox (local libkrun microVM sandboxes)**](superradcompany-microsandbox.md) | Rust microVM sandbox runner on libkrun: a 320 ms cold start vs 463 ms for docker run in the vendor's bare-metal harness; the speed is libkrun's. | A | 🟡 Holds up in part |
 | [**Monty (Pydantic's sandboxed Python interpreter in Rust)**](pydantic-monty.md) | Pydantic's Rust Python-subset sandbox: 0.8 ms to a new pooled sandbox vs 195 ms for a Docker container start, but slower than plain exec() and not full Python. | A | 🟡 Holds up in part |
 | [**Cloud Hypervisor (Rust VMM)**](cloud-hypervisor-cloud-hypervisor.md) | Rust VMM on KVM or MSHV with about a tenth of QEMU's per-VM memory overhead in a 2020 measurement; no current HTML benchmark shows it faster than QEMU. | B | 🟡 Holds up in part |

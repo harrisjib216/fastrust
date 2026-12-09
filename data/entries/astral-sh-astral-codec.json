@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/astral-sh/astral-codec",
+  "name": "tar-codec (Astral's tar reader and writer)",
+  "domain": "compression",
+  "category": "archives",
+  "baseline": "The tar crate 0.4.46 (and astral-tokio-tar 0.7.0, uv's previous tar implementation)",
+  "verdict": "downgrade",
+  "verdict_reason": "The \"roughly twice as fast\" claim is against astral-tokio-tar, and holds there for encoding and many-small extraction. Against the default tar crate the results are mixed: tar-codec is 1.78x and 1.58x faster on many small files, level on a large extraction, and slower encoding a single 16 MiB file (tar takes 0.70x of its time).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benches and CI workflow are public, and BENCHMARKS.md states the commit, CodSpeed Graviton runner, Ubuntu 22.04, Rust 1.98.1, the bench profile and the versions of both baselines.",
+  "claimed_speedup": "Blog: \"roughly twice as fast as our previous tar implementation (astral-tokio-tar)\". BENCHMARKS.md (2026-09-30), tar-codec vs tar vs astral-tokio-tar: encode 1 × 16 MiB 9.21 ms vs 6.44 ms (0.70×) vs 67.16 ms (7.29×); encode 1,024 × 1 KiB 20.91 ms vs 37.27 ms (1.78×) vs 178.10 ms (8.52×); extract ustar large 46.12 ms vs 46.46 ms (1.01×) vs 45.46 ms (0.99×); extract ustar many-small 64.33 ms vs 101.62 ms (1.58×) vs 138.32 ms (2.15×), where the multiplier is the baseline's time relative to tar-codec",
+  "workload": "Recursive directory encoding (one 16 MiB file; 1,024 files of 1 KiB) and extraction of ustar archives (large file; many small files); medians of 100 samples, one iteration each",
+  "metric": "wall time (median)",
+  "hardware": "CodSpeed Graviton macro runner (ARM64)",
+  "os": "Ubuntu 22.04",
+  "toolchain": "Rust 1.98.1, Cargo's default bench profile; codspeed-divan-compat 5.0.2",
+  "benchmark_date": "2026-09-30",
+  "benchmark_url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+  "repo_url": "https://github.com/astral-sh/astral-codec",
+  "docs_url": "https://docs.rs/tar-codec",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target uv supports (Linux, macOS, Windows)",
+  "install": "cargo add tar-codec",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "Strict tar parser and writer used by uv; about 2x to 8x faster than astral-tokio-tar, but against the tar crate only faster on many small files and slower on a single large one.",
+  "how_it_is_fast": "Separates a zero-copy framing layer (tar-framing) from the codec and processes headers without the per-entry async machinery of the tokio-tar family, which mostly pays off when an archive has many small entries; it also rejects ambiguous archives instead of guessing.",
+  "use_it_when": [
+    "You parse untrusted tar archives (for example Python source distributions) and want a strict parser that refuses differential-prone input",
+    "Your archives hold many small files, where it beat the tar crate by 1.6x to 1.8x"
+  ],
+  "skip_it_when": [
+    "You mostly pack or unpack a few large files, where the tar crate was as fast or faster",
+    "You need to read the malformed archives that lenient parsers accept; tar-codec deliberately refuses some of them"
+  ],
+  "caveats": [
+    "The blog's \"twice as fast\" compares against astral-tokio-tar, an async fork of tar-rs, not against the synchronous tar crate most code uses",
+    "One CI runner type (Graviton) and one run of 100 samples per row",
+    "Version 0.0.x: the API is young"
+  ],
+  "tradeoffs": [
+    "Strictness: archives that other tools accept may be rejected",
+    "Smaller ecosystem and fewer features than the tar crate"
+  ],
+  "evidence": [
+    {
+      "url": "https://astral.sh/blog/tar-codec",
+      "quote": "tar-codec is roughly twice as fast as our previous tar implementation (astral-tokio-tar) while\nalso reducing uv's exposure to parser differentials and other security risks."
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+      "quote": "## Results (2026-09-30)"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+      "quote": "Wall-clock measurements at `b6c7f43`, on a CodSpeed Graviton macro runner\n(ARM64, Ubuntu 22.04)."
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+      "quote": "Built with Rust 1.98.1 and Cargo's default bench profile, using `tar` 0.4.46,\n`astral-tokio-tar` 0.7.0, and `codspeed-divan-compat` 5.0.2."
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+      "quote": "| large: 1 × 16 MiB | 9.21 ms | 6.44 ms (0.70×) | 67.16 ms (7.29×) |\n| many-small: 1,024 × 1 KiB | 20.91 ms | 37.27 ms (1.78×) | 178.10 ms (8.52×) |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+      "quote": "| ustar large | 46.12 ms | 46.46 ms (1.01×) | 45.46 ms (0.99×) |\n| ustar many-small | 64.33 ms | 101.62 ms (1.58×) | 138.32 ms (2.15×) |"
+    },
+    {
+      "url": "https://github.com/astral-sh/astral-codec/blob/762eacb309ababe552e6d0ae8c9333363f53f1e4/crates/tar-codec/BENCHMARKS.md",
+      "quote": "Times are medians of 100 samples from one run, with one iteration per sample.\nParentheses give elapsed time relative to `tar-codec`; below 1.00× is faster."
+    }
+  ],
+  "checked": "2026-12-08"
+}

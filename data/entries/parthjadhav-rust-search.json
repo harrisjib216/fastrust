@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/parthjadhav/rust_search",
+  "name": "rust_search (parallel file search library)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "The glob crate (and fd as a command-line reference)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 17.25x over glob is real in the author's run but compares a multi-threaded walker built on the ignore crate with glob's single-threaded pattern expansion, so it mostly measures parallelism; against fd, which walks the same way, the gap is 1.09x. The numbers are from November 2022 and the benchmark scripts live in a Google Drive folder, not the repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine tables with the machine stated, but the benchmark files are in an external Drive folder, no toolchain is given, and the numbers predate the current 2.x code by four years.",
+  "claimed_speedup": "300K-file directory: 1.317 s vs 22.728 s for glob (17.25 times faster). 45K-file directory: 680.5 ms vs 738.7 ms for fd -e .js (1.09 times faster).",
+  "workload": "Search a directory tree for files by extension: 300K files against glob, 45K files against fd.",
+  "metric": "wall-clock time (hyperfine mean)",
+  "hardware": "MacBook Air M2, 16 GB",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2022-11",
+  "benchmark_url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+  "repo_url": "https://github.com/parthjadhav/rust_search",
+  "docs_url": "https://docs.rs/rust_search",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with std (built on the ignore crate's walker)",
+  "install": "cargo add rust_search",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "A file-search library built on the ignore crate's parallel walker; 17x faster than glob in its README, but only 1.09x faster than fd.",
+  "how_it_is_fast": "It walks directories with the ignore crate's multi-threaded walker and filters names as it goes, so all cores share the directory reads; glob expands a pattern on one thread.",
+  "use_it_when": [
+    "A program needs to find files by name, extension or depth across a large tree and glob or a hand-written walkdir loop is too slow"
+  ],
+  "skip_it_when": [
+    "You already use walkdir or ignore directly and can parallelise the walk yourself",
+    "Small trees, where thread start-up costs more than the walk"
+  ],
+  "caveats": [
+    "Benchmarks are from 2022 (crate 2.x on crates.io was last published in December 2022); the repository has moved on since",
+    "The glob comparison sets a parallel walker against a single-threaded one",
+    "The fd comparison uses a different, smaller tree, and the 1.09x gap is close to run-to-run noise",
+    "Benchmark scripts are in a Google Drive folder, not in the repository"
+  ],
+  "tradeoffs": [
+    "Spawns worker threads for every search",
+    "Results come back in nondeterministic order unless sorted"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "The benchmark is done on a `MacBook` Air M2, 16 GB Unified memory."
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "The benchmark was done on a directories containing 300K files."
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "| `rust_search` | 1.317 ± 0.002 | 1.314 | 1.320 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "| `glob` | 22.728 ± 0.023 | 22.690 | 22.746 | 17.25 ± 0.03 |"
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "The benchmark was done on a directories containing 45K files."
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "| `rust_search` | 680.5 ± 2.1 | 678.3 | 683.6 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/README.md",
+      "quote": "| `fd -e .js` | 738.7 ± 10.2 | 720.8 | 746.7 | 1.09 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/parthjadhav/rust_search/blob/66626d017bf371c4d1d2f5088bc2d94fed8e9486/Cargo.toml",
+      "quote": "ignore = \"0.4\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

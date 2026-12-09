@@ -76,6 +76,7 @@
 |---|---|:-:|---|
 | [**llguidance (constrained decoding / structured outputs)**](ml-inference/guidance-ai-llguidance.md) | Grammar engine for LLM structured outputs; on MaskBench it averaged 64 vs 728 microseconds per token mask against XGrammar 0.1.17 (11x) and compiled grammars in about a millisecond. | A | ✅ Holds up |
 | [**model2vec-rs**](ml-inference/minishlab-model2vec-rs.md) | Rust implementation of Model2Vec static-embedding inference that encodes text 25x (one thread) to 37x (all cores) faster than the Python model2vec package. | A | ✅ Holds up |
+| [**bpe-qwen (Qwen BPE tokenizer)**](ml-inference/sweepai-bpe-qwen.md) | Qwen-only BPE tokenizer on GitHub's rust-gems bpe crate, measured 6x faster than Hugging Face tokenizers sequentially and 12x with 8 workers. | C | ✅ Holds up |
 | [**cross-encode-rs (cross-encoder reranking)**](ml-inference/astrabert-cross-encode-rs.md) | Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one. | C | ✅ Holds up |
 | [**llm-multimodal (SMG gateway's image preprocessing for vision-language models)**](ml-inference/smg-project-smg-llm-multimodal.md) | Rust image preprocessing for vision-language models in the SMG gateway, 1.9x to 3.9x faster per image than the transformers image processors on one core, except for Llama 4. | C | ✅ Holds up |
 | [**riptoken (tiktoken-compatible BPE encoder)**](ml-inference/daechoi-riptoken.md) | tiktoken port with a precompiled DFA pre-tokenizer; its own runs show 2.4-6.5x tiktoken on one thread and up to 7x in batches. | C | ✅ Holds up |
@@ -107,6 +108,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Perpetual (PerpetualBooster, tuning-free gradient boosting)**](ml-training/perpetual-ml-perpetual.md) | Gradient boosting that needs no hyperparameter search; one fit matched a 100-trial Optuna-tuned LightGBM 72x-405x faster in wall time, by skipping the search. | C | 🟡 Holds up in part |
+
+## [Deep learning frameworks](deep-learning-frameworks/README.md)
+
+**The default:** PyTorch in eager mode driven from Python.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**floDl (Rust deep learning framework on libtorch)**](deep-learning-frameworks/flodl-labs-flodl.md) | Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones. | A | ✅ Holds up |
 
 ## [Classical machine learning (clustering, trees, regression)](classical-ml/README.md)
 
@@ -152,6 +161,7 @@
 | [**quantette (Wu and k-means colour quantization)**](images/ianmanske-quantette.md) | Image colour quantizer whose k-means mode matched imagequant's accuracy at 3.3x to 10.8x its speed without dithering (1.1x to 4.6x with), on its author's unnamed machine. | C | ✅ Holds up |
 | [**yuv (yuvutils-rs, YUV and RGB conversion)**](images/awxkee-yuvutils-rs.md) | Pure-Rust YUV/RGB conversion that matches or beats libyuv: 1.2x-2.4x faster on Apple M3 and roughly at parity (0.88x-1.9x) on AVX2/AVX-512 Linux, without a C build. | C | ✅ Holds up |
 | [**blazediff (Rust image diff, core-native binary)**](images/teimurjan-blazediff.md) | SIMD Rust image differ; 5.1x to 5.9x faster than odiff on differing 4K images, but about 1.5x to 2x on identical or small images. | A | 🟡 Holds up in part |
+| [**FlashRaw (camera RAW decoder)**](images/ybouane-flashraw.md) | Pure-Rust camera RAW decoder that is 12-19x faster than LibRaw with all cores and 2-3.4x on one thread. | A | 🟡 Holds up in part |
 | [**libjpeg-turbo-rs**](images/developer0hye-libjpeg-turbo-rs.md) | Pure-Rust port of libjpeg-turbo; decodes up to 23% faster than C at most x86-64 sizes and beats zune-jpeg in 31 of 34 cases, but portable encoding trails C by 0%-8%. | A | 🟡 Holds up in part |
 | [**resize (image resampling)**](images/pistondevelopers-resize.md) | Simple pure-Rust resampler that is 1.3x-2.3x faster than the image crate's resize, but 4x-10x slower than fast_image_resize. | A | 🟡 Holds up in part |
 | [**mozjpeg (MozJPEG/libjpeg-turbo bindings, decoding)**](images/imageoptim-mozjpeg-rust.md) | Rust bindings to MozJPEG's libjpeg-turbo decoder; 1.1-1.3x faster than the image crate's zune-jpeg on baseline JPEGs, about even on progressive ones. | B | 🟡 Holds up in part |
@@ -178,6 +188,14 @@
 |---|---|:-:|---|
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](computer-vision/kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
 
+## [Plotting and charts](plotting/README.md)
+
+**The default:** plotters (matplotlib in Python).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**dataviz (plotting library)**](plotting/dataviz-rs-dataviz.md) | A Rust plotting library with its own rasterizer that beats plotters on most charts in its own benchmarks and matplotlib by 8x to 53x. | C | ✅ Holds up |
+
 ## [Big integers and decimals](big-numbers/README.md)
 
 **The default:** num-bigint and rust_decimal.
@@ -194,6 +212,7 @@
 | [**fixed_num (Dec19x19 fixed-point decimal)**](big-numbers/wdanilo-fixed-num.md) | i128 fixed-point decimal with 19 integer and 19 fraction digits; 6x-40x faster than rust_decimal on add, compare and sum, but slower to multiply, divide and parse. | B | 🟡 Holds up in part |
 | [**num-prime (primality testing and factorization)**](big-numbers/uutils-num-prime.md) | Number-theory crate whose u64 primality test ran about 24x faster than primal-check and factorization 3.8x faster than number-theory, but 2.5x to 4.5x slower than glass_pumpkin on big integers. | C | 🟡 Holds up in part |
 | [**ibig (pure-Rust big integers, 0.3.6)**](big-numbers/tczajka-ibig.md) | Pure-Rust big integers whose large lead over num-bigint 0.4 is gone: num-bigint 0.5 now matches or beats ibig 0.3.6 on its author's own benchmark. | A | ❌ Doesn't hold up |
+| [**astro-float (arbitrary-precision floats)**](big-numbers/stencillogic-astro-float.md) | Pure-Rust arbitrary-precision floats 'designed for performance'; its author's benchmark has it slower than rug/MPFR in every row, by 2x to 368x. | C | ❌ Doesn't hold up |
 
 ## [Audio](audio/README.md)
 
@@ -263,6 +282,7 @@
 | [**manby (tippecanoe-compatible vector tiler)**](geospatial/birkskyum-manby.md) | Drop-in tippecanoe replacement that makes the same vector tiles 10x to 20x faster, mostly by parallelizing the whole pyramid. | A | ✅ Holds up |
 | [**sgp4**](geospatial/neuromorphicsystems-sgp4.md) | Pure-Rust SGP4 satellite propagator that ran the full Celestrak catalogue 7% faster than the C++ reference at equal accuracy (2020 benchmark). | A | ✅ Holds up |
 | [**h3o (pure-Rust H3)**](geospatial/hydroniumlabs-h3o.md) | From-scratch Rust rewrite of Uber's H3 hexagonal grid; faster than the C library in 862 of 911 author benchmarks, from a few percent to 55x. | C | ✅ Holds up |
+| [**open-geocode (self-hosted geocoder)**](geospatial/open-geocode-rs-open-geocode.md) | A memory-mapped, single-file geocoder whose benchmark answers 3x to 26x faster than Photon and Pelias on a twentieth of the memory. | C | ✅ Holds up |
 | [**geotiff-rust (tiff-reader / geotiff-reader, pure-Rust GeoTIFF and COG)**](geospatial/roteiro-gis-geotiff-rust.md) | Pure-Rust GeoTIFF/COG reader; 1.1-1.4x faster than single-threaded GDAL (via Python) on single-band rasters while decoding on all cores; its 26-38x planar results time a Python loop. | A | 🟡 Holds up in part |
 | [**geo (pure-Rust algorithms vs GEOS)**](geospatial/georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |
 | [**cheap-ruler (flat-Earth approximations for geodesic distance)**](geospatial/vipera-cheap-ruler-rs.md) | Port of Mapbox's cheap-ruler approximations; claims 16x over geo's haversine for distance, but that number comes from a benchmark the compiler can optimise away. | C | 🟡 Holds up in part |
@@ -286,6 +306,7 @@
 | [**rust-lapper 2 (interval overlap queries)**](bioinformatics/sstadick-rust-lapper.md) | A sorted-array interval index whose 2.0 rewrite answers genomic overlap queries 1.4-1.6x faster than COITrees and removes the 1.x worst case on long intervals. | A | ✅ Holds up |
 | [**block-aligner (adaptive SIMD sequence alignment)**](bioinformatics/daniel-liu-c0deb0t-block-aligner.md) | Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores. | C | ✅ Holds up |
 | [**coitrees (cache-oblivious interval trees)**](bioinformatics/dcjones-coitrees.md) | Static interval tree in van Emde Boas layout for genomic overlap queries; 22x-56x faster than bedtools and 2x-6x faster than cgranges on its author's BED benchmark. | C | ✅ Holds up |
+| [**polars-bio (genomic interval operations for Python)**](bioinformatics/biodatageeks-polars-bio.md) | Genomic interval operations for Polars and pandas on a Rust/DataFusion core, 6.5x to 38x faster than Bioframe in its peer-reviewed benchmark. | C | ✅ Holds up |
 | [**skani (average nucleotide identity)**](bioinformatics/bluenote-1577-skani.md) | ANI and aligned fraction for genomes and MAGs via sparse k-mer chaining; over 20x faster than FastANI in its Nature Methods paper, and about as fast as Mash on diverse all-to-all runs. | C | ✅ Holds up |
 | [**sylph (metagenome profiling)**](bioinformatics/bluenote-1577-sylph.md) | Species-level metagenome profiler built on k-mer sketches and a Poisson containment-ANI model; over 50x faster than Kraken2, MetaPhlAn4 and mOTUs3 in its paper, with less memory. | C | ✅ Holds up |
 | [**caps-sa**](bioinformatics/combine-lab-caps-sa.md) | Rust port of the CaPS-SA parallel suffix-array builder: up to 4x faster than the C++ original on small genomes, a few percent on the human genome. | A | 🟡 Holds up in part |
@@ -340,6 +361,7 @@
 | [**Sycamore (fine-grained reactive web framework, WebAssembly)**](frontend-and-gui/sycamore-rs-sycamore.md) | Rust web framework with fine-grained signals compiled to WebAssembly; about 1.2x faster than React 19 in the independent js-framework-benchmark, with less memory, but 1.26x behind vanilla JS. | B | ✅ Holds up |
 | [**Dioxus (React-like Rust UI framework, web renderer)**](frontend-and-gui/dioxuslabs-dioxus.md) | React-like Rust UI framework; on the web it is level with Leptos and about 1.2x faster than React 19 on DOM updates, but in the benchmark app its bundle is 2.2x React's and first paint 2.3x slower. | B | 🟡 Holds up in part |
 | [**Tauri (desktop and mobile apps on the system webview)**](frontend-and-gui/tauri-apps-tauri.md) | Desktop and mobile app shell on the OS webview with a Rust backend; builds are 54x to 125x smaller than Electron's and memory is lower on macOS and Linux, but not on Windows. | B | 🟡 Holds up in part |
+| [**rari (React Server Components framework on a Rust runtime)**](frontend-and-gui/rari-build-rari.md) | React Server Components framework whose server runs on a Rust/V8 runtime; it serves a static test page 4x to 60x faster than Next.js, but ties it on a Suspense streaming route. | C | 🟡 Holds up in part |
 | [**Yew (virtual-DOM Rust web framework, WebAssembly)**](frontend-and-gui/yewstack-yew.md) | The longest-standing Rust web framework, React-like with a virtual DOM; in the independent js-framework-benchmark it is no faster than React 19 and about 1.5x to 1.7x slower than vanilla JS. | B | ❌ Doesn't hold up |
 
 ## [Browser engine components](browser-engines/README.md)

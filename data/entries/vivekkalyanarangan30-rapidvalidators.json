@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/vivekkalyanarangan30/rapidvalidators",
+  "name": "rapidvalidators",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "validators (pure-Python validation library)",
+  "verdict": "confirm",
+  "verdict_reason": "Over 10,000 iterations of 5 valid and 5 invalid inputs per validator, the Rust versions are 18.6x (sha256) to 47.0x (ipv4) faster than the validators package, 29.1x on average across the 10 benchmarked functions. The script and report are in the repository; the machine isn't stated, and only 10 of its 48+ validators are measured.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party script and report in the repository; no hardware or Python version stated.",
+  "claimed_speedup": "Per batch of 10 validations: ipv4 45.65 vs 0.97 µs (47.0x); url 75.13 vs 2.09 µs (35.9x); email 52.14 vs 1.83 µs (28.5x); sha256 20.69 vs 1.11 µs (18.6x); average 29.1x",
+  "workload": "benchmarks/benchmark_comparison.py: 10 validators (ipv4, ipv6, url, email, domain, mac_address, md5, slug, uuid, sha256), each called on 5 valid and 5 invalid strings for 10,000 iterations after 100 warm-up iterations, timed with perf_counter_ns.",
+  "metric": "time per batch of 10 validations",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-01-25",
+  "benchmark_url": "https://github.com/vivekkalyanarangan30/rapidvalidators/blob/40a09a7b91a3e00ff48516005298be9d1c265fed/benchmarks/benchmark_report.md",
+  "repo_url": "https://github.com/vivekkalyanarangan30/rapidvalidators",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.8-3.13 wheels",
+  "install": "pip install rapidvalidators",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-01-26",
+  "one_liner": "Drop-in Rust (PyO3) replacement for Python's validators package, 19-47x faster on the 10 validators benchmarked.",
+  "how_it_is_fast": "Each check is a compiled Rust function over the string, where validators runs Python regexes and builds its result through a decorator on every call.",
+  "use_it_when": [
+    "You validate large volumes of emails, URLs or IPs in Python with the validators API"
+  ],
+  "skip_it_when": [
+    "Validation is a negligible share of your request time",
+    "You rely on exact edge-case behaviour of validators for inputs its test suite doesn't cover"
+  ],
+  "caveats": [
+    "Machine and Python version not stated",
+    "Only 10 of 48+ validators benchmarked, on 10 short strings each"
+  ],
+  "tradeoffs": [
+    "A compiled dependency; Python 3.14 and PyPy build from source"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vivekkalyanarangan30/rapidvalidators/blob/40a09a7b91a3e00ff48516005298be9d1c265fed/benchmarks/benchmark_report.md",
+      "quote": "| ipv4 | 45.65 | 0.97 | **47.0x** |"
+    },
+    {
+      "url": "https://github.com/vivekkalyanarangan30/rapidvalidators/blob/40a09a7b91a3e00ff48516005298be9d1c265fed/benchmarks/benchmark_report.md",
+      "quote": "| url | 75.13 | 2.09 | **35.9x** |\n| email | 52.14 | 1.83 | **28.5x** |"
+    },
+    {
+      "url": "https://github.com/vivekkalyanarangan30/rapidvalidators/blob/40a09a7b91a3e00ff48516005298be9d1c265fed/benchmarks/benchmark_report.md",
+      "quote": "| sha256 | 20.69 | 1.11 | **18.6x** |"
+    },
+    {
+      "url": "https://github.com/vivekkalyanarangan30/rapidvalidators/blob/40a09a7b91a3e00ff48516005298be9d1c265fed/benchmarks/benchmark_report.md",
+      "quote": "- **Average speedup:** 29.1x faster"
+    },
+    {
+      "url": "https://github.com/vivekkalyanarangan30/rapidvalidators/blob/40a09a7b91a3e00ff48516005298be9d1c265fed/benchmarks/benchmark_report.md",
+      "quote": "**Date:** 2026-01-25 00:50:31\n**Iterations:** 10,000 per test\n**Test values:** 10 per validator (5 valid + 5 invalid)"
+    }
+  ],
+  "checked": "2026-12-08"
+}

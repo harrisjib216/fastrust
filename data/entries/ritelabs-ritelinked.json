@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/ritelabs/ritelinked",
+  "name": "ritelinked (LinkedHashMap fork of hashlink)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "hashlink 0.7 (the crate it forks) and linked-hash-map 0.5",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's one criterion benchmark, an LRU-style insert plus pop_front on a preallocated map, puts ritelinked at 141.06 ns against 147.87 ns for hashlink, about 5%, and 309.86 ns for linked-hash-map. The gap over linked-hash-map is hashlink's too, the 5% is one microbenchmark with no hardware stated, and it pins hashlink 0.7 and hashbrown 0.11, both long superseded.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion output with the benchmark code in the repository; no hardware, compiler or date.",
+  "claimed_speedup": "Insert + pop_front per iteration: 141.06 ns vs 147.87 ns for hashlink and 309.86 ns for linked-hash-map (criterion mean).",
+  "workload": "Criterion loop inserting an incrementing u64 key with a 32-byte value into a LinkedHashMap preallocated for 2^22 entries with std's RandomState, popping the front entry once the map is full.",
+  "metric": "time per iteration",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-01",
+  "benchmark_url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/README.md",
+  "repo_url": "https://github.com/ritelabs/ritelinked",
+  "docs_url": "https://docs.rs/ritelinked",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "std and no_std",
+  "install": "cargo add ritelinked",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-03-21",
+  "one_liner": "hashlink fork for ordered/LRU maps: one microbenchmark puts it 5% ahead of hashlink 0.7 and 2.2x ahead of linked-hash-map.",
+  "how_it_is_fast": "Like hashlink, it keeps a doubly linked list of entries whose nodes are indexed by a hashbrown raw table, instead of linked-hash-map's separately boxed nodes and std HashMap. By default it uses griddle, an incrementally resizing hashbrown variant, to spread the cost of growth.",
+  "use_it_when": [
+    "You need an insertion-ordered map or LRU cache and want griddle's incremental resizing to avoid latency spikes on growth"
+  ],
+  "skip_it_when": [
+    "Raw speed is the reason: current hashlink delivers the same design, is maintained, and the 5% was measured against its 0.7 release"
+  ],
+  "caveats": [
+    "One microbenchmark, against hashlink 0.7 and linked-hash-map 0.5; hashlink has had many releases since",
+    "The benchmark preallocates 2^22 slots, so griddle's incremental resizing, the README's selling point, is never exercised",
+    "No hardware or compiler stated; last code change is a 2025 dependency bump, and the crate's last release was in 2021"
+  ],
+  "tradeoffs": [
+    "Depends on hashbrown 0.11 and griddle 0.5, older than what current hashlink and std use"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/README.md",
+      "quote": "ritelinked              time:   [140.15 ns 141.06 ns 142.15 ns]"
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/README.md",
+      "quote": "hashlink                time:   [147.01 ns 147.87 ns 148.75 ns]"
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/README.md",
+      "quote": "linked-hash-map         time:   [301.44 ns 309.86 ns 319.40 ns]"
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/README.md",
+      "quote": "Especially, it uses `griddle` by default, if you have a lot of data, it can effectively help you reduce the possible tail delay."
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/benches/lru.rs",
+      "quote": "const CAP: usize = 1 << 22;"
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/benches/lru.rs",
+      "quote": "let mut map = LinkedHashMap::with_capacity_and_hasher(CAP, hash_map::RandomState::new());"
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/Cargo.toml",
+      "quote": "hashlink = \"0.7\""
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/Cargo.toml",
+      "quote": "linked-hash-map = \"0.5\""
+    },
+    {
+      "url": "https://github.com/ritelabs/ritelinked/blob/ba7f676bda4d1927f5afe1b08ddbb4f9aacb9bca/Cargo.toml",
+      "quote": "hashbrown = { version = \"0.11\", default-features = false }"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/aidenaistar/json_fast",
+  "name": "json_fast",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "serde_json::from_str::<serde_json::Value>",
+  "verdict": "reject",
+  "verdict_reason": "The 107.92 ns vs 146.00 ns result comes from parse() matching the input bytes against twelve hard-coded strings such as {\"ok\": true} and returning a clone of a prebuilt value. Any other input is handed to serde_json and converted, which can only be slower than serde_json alone, and arrays are turned into Null. It is not a JSON parser.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion bench in the repository, but it only times the hard-coded inputs; no hardware or toolchain stated.",
+  "claimed_speedup": "README: json_fast/ok_true 107.92 ns vs serde_json/ok_true 146.00 ns (\"35% performance improvement\")",
+  "workload": "Criterion bench parsing {\"ok\": true}, {\"ok\": false}, {\"status\": true} and {\"status\": false}: exactly the strings in json_fast's lookup table.",
+  "metric": "time per parse",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-06",
+  "benchmark_url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/README.md",
+  "repo_url": "https://github.com/aidenaistar/json_fast",
+  "docs_url": "https://docs.rs/json_fast",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add json_fast (not recommended)",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-06-05",
+  "one_liner": "Crate advertised as 35% faster than serde_json that is a lookup table of twelve literal strings with a serde_json fallback.",
+  "how_it_is_fast": "It isn't a faster parser: parse() compares the whole input with twelve literal byte strings and clones a prebuilt HashMap on a match, and otherwise calls serde_json::from_str and converts the result.",
+  "use_it_when": [
+    "Never for real JSON: use serde_json, simd-json or sonic-rs"
+  ],
+  "skip_it_when": [
+    "Any input other than the twelve literals: it goes through serde_json plus a conversion",
+    "Input contains arrays: they become JsonValue::Null"
+  ],
+  "caveats": [
+    "The benchmark times only inputs that hit the lookup table",
+    "Arrays are silently converted to Null",
+    "The Cargo.toml description claims \"outperforms serde_json by 300%\"; no benchmark shows that"
+  ],
+  "tradeoffs": [
+    "Loses data (arrays) and number precision (all numbers become f64)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/README.md",
+      "quote": "- json_fast/ok_true:     107.92 ns\n- serde_json/ok_true:    146.00 ns  \n- **35% performance improvement!**"
+    },
+    {
+      "url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/src/lib.rs",
+      "quote": "// Ultra-optimized lookup table for common API patterns\n        match json.as_bytes() {\n            b\"{\\\"ok\\\": true}\" => Ok(self.ok_true.clone()),"
+    },
+    {
+      "url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/src/lib.rs",
+      "quote": "// For now, delegate to serde_json for compatibility"
+    },
+    {
+      "url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/src/lib.rs",
+      "quote": "serde_json::Value::Array(_) => {\n                // Arrays not yet optimized - coming in v0.2!\n                JsonValue::Null"
+    },
+    {
+      "url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/benches/comparison.rs",
+      "quote": "(\"ok_true\", r#\"{\"ok\": true}\"#),"
+    },
+    {
+      "url": "https://github.com/aidenaistar/json_fast/blob/d6e5858ac333deaeb6b39cbd74d31c31cc0d3dbd/Cargo.toml",
+      "quote": "description = \"Ultra-fast JSON parser that outperforms serde_json by 300%\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

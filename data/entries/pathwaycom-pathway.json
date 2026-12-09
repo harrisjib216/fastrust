@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/pathwaycom/pathway",
+  "name": "Pathway (Python stream processing on a Rust engine)",
+  "domain": "storage",
+  "category": "data-infrastructure",
+  "baseline": "Apache Flink (default and minibatching set-ups); Spark Structured Streaming, Spark GraphX and Kafka Streams also measured",
+  "verdict": "downgrade",
+  "verdict_reason": "The authors' own write-up has Pathway on par with Flink on streaming WordCount latency, behind Spark GraphX on batch PageRank, and well ahead of Flink only on streaming and backfilling PageRank (about 50x and about 20x). The numbers are from mid-2023 and the detailed results are only in charts.",
+  "evidence_tier": "D",
+  "tier_reason": "The benchmark code is public and the hardware is stated, but the results are published as images; the text gives only rounded factors.",
+  "claimed_speedup": "Streaming PageRank: an advantage over Flink with a factor of about 50x. Backfilling PageRank: approximately 20x faster than Flink on the first dataset; Flink ran out of memory or did not finish the full LiveJournal backfill within 2 hours on 6 cores. WordCount streaming: Flink and Pathway on par.",
+  "workload": "WordCount over 76 million words in streaming mode (latency vs throughput), and PageRank on LiveJournal-derived graphs in batch, streaming (results updated every 1000 edges) and backfilling modes, on up to 6 cores.",
+  "metric": "p95 latency, sustained throughput, total running time",
+  "hardware": "12-core AMD Ryzen 9 5900X, 128 GB RAM, SSD; up to 6 cores used",
+  "os": "Linux (Docker containers)",
+  "toolchain": "",
+  "benchmark_date": "2023-06",
+  "benchmark_url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+  "repo_url": "https://github.com/pathwaycom/pathway",
+  "docs_url": "https://pathway.com/developers/",
+  "license": "BUSL-1.1",
+  "usability": "reference",
+  "language": "Rust + Python",
+  "platforms": "Linux and macOS (Python 3.10+)",
+  "install": "pip install -U pathway",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A Python stream processor on a Rust differential-dataflow engine; on par with Flink for WordCount, about 20x to 50x faster on iterative PageRank in its own 2023 runs.",
+  "how_it_is_fast": "Pipelines written in Python compile to a Rust engine based on Differential Dataflow, which updates results incrementally from changes instead of recomputing, so iterative computations like PageRank only redo the work affected by new edges.",
+  "use_it_when": [
+    "Incremental or iterative computations over streams (graph algorithms, temporal joins) that Flink handles poorly",
+    "Teams that want a Python API without a JVM cluster"
+  ],
+  "skip_it_when": [
+    "Simple stateless or windowed streaming, where Flink performed the same",
+    "You need an OSI open-source licence: Pathway is under the Business Source License"
+  ],
+  "caveats": [
+    "All results are from the Pathway team and date from 2023",
+    "Detailed numbers are only in charts",
+    "Runs limited to 6 cores of one machine"
+  ],
+  "tradeoffs": [
+    "Business Source License 1.1, not an OSI open-source licence",
+    "A smaller connector and operator ecosystem than Flink or Spark"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "all benchmarks were run on dedicated machines with: 12-core AMD Ryzen 9 5900X Processor, 128GB of RAM and SSD drives."
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "Out of the four tested solutions, Flink and the Pathway Live Data Framework are on-par, both clearly outperforming Spark Structured Streaming and Kafka Streams."
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "The fastest performance is achieved by the Spark GraphX implementation and the more aggressively-optimized Pathway Live Data Framework build."
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "It is hard to say whether this advantage is “constant” (with a factor of about 50x) or increases “asymptotically” with dataset size."
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "completing the first of the datasets considered approximately 20x faster than Flink."
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "For backfilling on the complete LiveJournal dataset, Flink either ran out of memory or failed to complete the task on 6 cores within 2 hours, depending on the setup."
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway-benchmarks/blob/26ed67dba581fcf3d3de9d49497f2c5ecca37905/README.md",
+      "quote": "The WordCount benchmarks are run on a dataset of 76 million words"
+    },
+    {
+      "url": "https://github.com/pathwaycom/pathway/blob/c7895dfc607287890d00b990f136d95c7b07e512/Cargo.toml",
+      "quote": "license = \"BUSL-1.1\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

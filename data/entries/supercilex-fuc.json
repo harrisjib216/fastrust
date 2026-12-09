@@ -1,0 +1,115 @@
+{
+  "id": "https://github.com/supercilex/fuc",
+  "name": "fuc (cpz and rmz, parallel cp and rm)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU coreutils cp -r and rm -r (find -delete, rsync, tar, xcp and fcp also measured)",
+  "verdict": "confirm",
+  "verdict_reason": "On nested trees of 10,000 to 1 million files rmz deletes 1.75x to 4x faster than rm -r and cpz copies 3.4x to 4.8x faster than cp -r. The gains shrink to almost nothing on a single flat directory (1.02x for rm, 1.43x for cp, where xcp is fastest), and the speed comes from using many cores: rmz spent about twice rm's system CPU time on the million-file delete.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party but thorough: hyperfine with warm-ups, exact commands, generated file trees (ftzz), the kernel, CPU and file system stated, and every variant including in-repo strawmen published. No Rust toolchain version is given and the runs date from March 2023.",
+  "claimed_speedup": "1M empty files: rmz 4.711 s vs rm -r 9.491 s (2.01x); 1M files, 1 GB total: 6.559 vs 23.354 s (3.56x). Copy 1M empty files: cpz 5.076 s vs cp -r 18.436 s (3.63x); 1M files, 1 GB: 7.593 vs 28.173 s (3.71x). Flat directory (remove_100_000_files_0_bytes_0_depth and the copy equivalent): rmz 830.7 ms vs rm -r 847.1 ms (1.02x); cpz 1.365 s vs cp -r 1.618 s, with xcp at 1.133 s.",
+  "workload": "Delete or copy generated directory trees of 10 to 1 million files, empty or totalling 1 GB, nested or flat, on XFS; each command timed with hyperfine after 3 warm-ups, the tree regenerated before each run.",
+  "metric": "wall-clock time (hyperfine mean)",
+  "hardware": "Intel i7-7700, 15 GiB RAM, /tmp on XFS",
+  "os": "Linux 5.14.0-162.18.1.el9_1.x86_64",
+  "toolchain": "cargo b --workspace --release (rustc version not stated)",
+  "benchmark_date": "2023-03",
+  "benchmark_url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+  "repo_url": "https://github.com/supercilex/fuc",
+  "docs_url": "https://docs.rs/fuc_engine",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux first; macOS and Windows on a best-effort basis",
+  "install": "cargo install cpz rmz",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-04",
+  "one_liner": "Parallel replacements for cp and rm that copy and delete large file trees 2x to 4.8x faster than coreutils on Linux.",
+  "how_it_is_fast": "Directories are processed in parallel across threads, and on Linux the tools work relative to directory file descriptors (openat, unlinkat, mkdirat, statx) and copy file contents with copy_file_range, avoiding repeated path resolution and user-space copies.",
+  "use_it_when": [
+    "Deleting or copying build outputs, node_modules or other trees with many thousands of files on Linux",
+    "Fast multi-core machines with SSDs, where a single-threaded walk leaves the disk idle"
+  ],
+  "skip_it_when": [
+    "A single flat directory: rmz is within 2% of rm -r and xcp copies faster than cpz",
+    "You need coreutils' full option set or portable behaviour on other platforms"
+  ],
+  "caveats": [
+    "All numbers are from the author, on one 4-core machine, in March 2023",
+    "No Rust toolchain version stated",
+    "The tools trade more total CPU (system time) for less wall-clock time"
+  ],
+  "tradeoffs": [
+    "Uses many threads and much more system CPU than rm or cp",
+    "Fewer options than coreutils; Linux is the primary target"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "- Linux: 5.14.0-162.18.1.el9_1.x86_64\n- CPU: Intel i7-7700\n- Memory: 15GiB"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| *`./target/release/rmz /tmp/ftzz`* | 4.711 ± 0.649 | 4.208 | 6.099 | 0.535 | 18.650 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `rm -r /tmp/ftzz` | 9.491 ± 0.059 | 9.444 | 9.650 | 0.465 | 8.768 | 2.01 ± 0.28 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| *`./target/release/rmz /tmp/ftzz`* | 6.559 ± 0.463 | 5.977 | 7.689 | 0.556 | 28.872 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `rm -r /tmp/ftzz` | 23.354 ± 0.990 | 21.777 | 24.772 | 0.563 | 17.907 | 3.56 ± 0.29 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| *`./target/release/cpz /tmp/ftzz /tmp/ftzzz`* | 5.076 ± 0.976 | 4.283 | 6.700 | 2.769 | 23.713 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `cp -r /tmp/ftzz /tmp/ftzzz` | 18.436 ± 0.097 | 18.313 | 18.622 | 2.836 | 15.261 | 3.63 ± 0.70 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| *`./target/release/cpz /tmp/ftzz /tmp/ftzzz`* | 7.593 ± 0.735 | 7.141 | 9.648 | 3.151 | 40.109 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `cp -r /tmp/ftzz /tmp/ftzzz` | 28.173 ± 0.091 | 28.047 | 28.343 | 2.950 | 24.495 | 3.71 ± 0.36 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "#### `remove_100_000_files_0_bytes_0_depth.md`"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| *`./target/release/rmz /tmp/ftzz`* | 830.7 ± 21.7 | 805.1 | 863.2 | 31.6 | 769.5 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `rm -r /tmp/ftzz` | 847.1 ± 15.3 | 833.9 | 871.3 | 53.1 | 775.2 | 1.02 ± 0.03 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `xcp -r /tmp/ftzz /tmp/ftzzz` | 1.133 ± 0.014 | 1.109 | 1.161 | 0.474 | 3.606 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| *`./target/release/cpz /tmp/ftzz /tmp/ftzzz`* | 1.365 ± 0.005 | 1.357 | 1.373 | 0.167 | 1.171 | 1.20 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `cp -r /tmp/ftzz /tmp/ftzzz` | 1.618 ± 0.012 | 1.594 | 1.636 | 0.255 | 1.335 | 1.43 ± 0.02 |"
+    },
+    {
+      "url": "https://github.com/supercilex/fuc/blob/c2d634f092576430d1b24603f702261d2ba71984/comparisons/README.md",
+      "quote": "| `cp -r /tmp/ftzz /tmp/ftzzz` | 159.8 ± 2.5 | 156.7 | 164.3 | 29.7 | 126.2 | 4.75 ± 0.09 |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

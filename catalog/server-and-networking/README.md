@@ -150,6 +150,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**datalogic-rs (JSONLogic rule engine)**](policy-engines/goplasmatic-datalogic-rs.md) | A JSONLogic engine that compiles rules to opcodes and runs them in an arena; 28x faster than jsonlogic-rs and 84x faster than json-logic-js in its benchmark. | A | ✅ Holds up |
 | [**Regorus (Rego policy engine)**](policy-engines/microsoft-regorus.md) | Microsoft's embeddable Rego interpreter; about 10x faster than the OPA CLI on a one-shot policy evaluation, and 1.35x-2.15x Cedar on Cedar's own benchmarks via its bytecode VM. | C | 🟡 Holds up in part |
 
 ## [Peer-to-peer networking](peer-to-peer/README.md)
@@ -220,5 +221,6 @@
 | [**agentgateway (LLM proxy mode)**](llm-gateways/agentgateway-agentgateway.md) | Linux Foundation Rust proxy for LLM, MCP and agent traffic whose maintainers measured 54-70x lower latency than the LiteLLM proxy at the same 3,000 QPS against a mock. | C | ✅ Holds up |
 | [**TensorZero Gateway**](llm-gateways/tensorzero-tensorzero.md) | Rust LLM gateway that measured far lower latency than the LiteLLM proxy, though by less than its docs claim, and whose repository was archived in June 2026. | A | 🟡 Holds up in part |
 | [**Doubleword Control Layer (dwctl)**](llm-gateways/doublewordai-control-layer-public.md) | Rust AI gateway with auth and user management that added far less latency than LiteLLM in its maker's 2025 tests, with headline 450x and 15.3x figures each taken from a different best case. | C | 🟡 Holds up in part |
+| [**Fast LiteLLM (Rust acceleration for LiteLLM)**](llm-gateways/neul-labs-fast-litellm.md) | PyO3 extension that monkey-patches parts of LiteLLM; its own report shows a 1.22x average and slower token counting and routing. | C | 🟡 Holds up in part |
 | [**LiteLLM Rust gateway (LITELLM_RUST_FIRST)**](llm-gateways/berriai-litellm-rust-gateway.md) | LiteLLM's Rust front end for its Python proxy: far lower overhead in vendor runs, but the big ratios came from a toy forwarder and a branch, and the shipped path covers only /v1/messages. | C | 🟡 Holds up in part |
 | [**Helicone AI Gateway**](llm-gateways/helicone-ai-gateway.md) | Helicone's Rust LLM gateway, whose README comparison against a "Typical Setup" has no named or measured baseline behind it. | D | ❌ Doesn't hold up |

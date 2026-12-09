@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/flodl-labs/flodl",
+  "name": "floDl (Rust deep learning framework on libtorch)",
+  "domain": "numerics-and-media",
+  "category": "deep-learning-frameworks",
+  "baseline": "PyTorch 2.10.0 in eager mode from Python, same CUDA kernels (no torch.compile, CUDA Graphs or mixed precision on either side)",
+  "verdict": "confirm",
+  "verdict_reason": "Training epochs ran 4% to 31% faster than PyTorch on 8 of 10 models and tied on the two compute-bound ones (convnet, lstm_seq), with no regressions. The gain is framework overhead between kernel launches, so it is largest on dispatch-bound models and vanishes when the GPU is saturated.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the suite ships in the repository and runs in Docker, with 10 interleaved rounds, locked GPU clocks, and the GPU, CPU, driver, CUDA, PyTorch and Rust (1.94.0) versions stated.",
+  "claimed_speedup": "Median epoch time, PyTorch vs flodl (v0.3.0, April 2026): transformer 3183.0 ms vs 2199.8 ms (-31%), mlp 291.1 ms vs 207.0 ms (-29%), residual_tower 406.9 ms vs 309.7 ms (-24%), gru_seq 1105.1 ms vs 1057.5 ms (-4%), lstm_seq 692.3 ms vs 692.3 ms (0%), convnet 1298.0 ms vs 1298.2 ms (0%)",
+  "workload": "Training epochs of 10 small and medium models (transformer, MLP, residual tower, GRU and LSTM sequences, convnet, MoE routing and loop models) with identical architectures and hyperparameters; median of 10 interleaved rounds, best of 3 runs per round",
+  "metric": "time per epoch (median)",
+  "hardware": "NVIDIA GeForce RTX 5060 Ti (16 GB), AMD Ryzen 7 7800X3D",
+  "os": "Ubuntu 24.04 (Docker on WSL2)",
+  "toolchain": "Rust 1.94.0; CUDA 12.8; PyTorch 2.10.0+cu128; flodl 0.3.0",
+  "benchmark_date": "2026-04",
+  "benchmark_url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+  "repo_url": "https://github.com/flodl-labs/flodl",
+  "docs_url": "https://docs.rs/flodl",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (over the libtorch C++ library)",
+  "platforms": "Linux and Windows (WSL2) with CUDA or ROCm GPUs; CPU builds; needs libtorch",
+  "install": "cargo add flodl (plus libtorch, which ./fdl setup downloads)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones.",
+  "how_it_is_fast": "Both sides call the same libtorch CUDA kernels; floDl removes the Python interpreter, garbage collector and per-op dispatch between kernel launches, and adds pre-computed graph routing and cached execution buffers, so small, launch-heavy models keep the GPU busier.",
+  "use_it_when": [
+    "Your models are dispatch-bound (many small kernels per step: small transformers, MLPs, recurrent or looped graphs) and you can train from Rust",
+    "You want steadier epoch times without Python GC pauses"
+  ],
+  "skip_it_when": [
+    "Your model is compute-bound (large convnets, LSTMs here), where it tied PyTorch",
+    "You rely on torch.compile, CUDA Graphs or the Python ecosystem; the benchmark turned these off on both sides"
+  ],
+  "caveats": [
+    "The published table is from flodl v0.3.0; the README says a fresh run on 0.9.0 follows the release",
+    "PyTorch ran in eager mode without torch.compile or CUDA Graphs, which target the same launch overhead",
+    "One GPU and one host, under WSL2"
+  ],
+  "tradeoffs": [
+    "Smaller ecosystem than PyTorch: fewer layers, pretrained models and tools",
+    "Still depends on the large libtorch C++ distribution"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "## Results (v0.3.0 - April 2026)"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| transformer | 3183.0 ms | 2199.8 ms | **-31%** |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| mlp | 291.1 ms | 207.0 ms | **-29%** |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| residual_tower | 406.9 ms | 309.7 ms | **-24%** |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| gru_seq | 1105.1 ms | 1057.5 ms | **-4%** |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| lstm_seq | 692.3 ms | 692.3 ms | 0% |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| convnet | 1298.0 ms | 1298.2 ms | 0% |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| PyTorch | 2.10.0+cu128 |\n| Rust | 1.94.0 |\n| CUDA | 12.8 (runtime) |\n| GPU | NVIDIA GeForce RTX 5060 Ti (16 GB) |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "| CPU | AMD Ryzen 7 7800X3D |"
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/docs/benchmark.md",
+      "quote": "The benchmark suite does not enable CUDA Graphs, mixed\nprecision, or channels-last format to ensure a fair apples-to-apples\ncomparison with standard PyTorch."
+    },
+    {
+      "url": "https://github.com/flodl-labs/flodl/blob/f18be6e1d2d1593c01133e09d5bdeb8d375678a5/README.md",
+      "quote": "clocks (RTX 5060 Ti, v0.3.0 vs PyTorch 2.10.0; a fresh run on 0.9.0\nfollows the release):"
+    }
+  ],
+  "checked": "2026-12-08"
+}
