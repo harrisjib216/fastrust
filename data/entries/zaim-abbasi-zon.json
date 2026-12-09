@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/zaim-abbasi/zon",
+  "name": "ZON (zon-lib zero-copy binary format, against JSON)",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "serde_json deserializing a three-field struct into an owned value",
+  "verdict": "reject",
+  "verdict_reason": "The '6.2x faster than JSON' figure compares serde_json fully deserializing a struct (parsing text and allocating a String) with ZON reading three u32s and a string slice at hand-computed offsets from a buffer that was laid out by hand. That is a comparison of parsing against not parsing: any zero-copy format (rkyv, FlatBuffers, Cap'n Proto) does the same, and none was measured. The committed Criterion output also shows different numbers (147 ns vs 22 ns, flagged as a regression) from the README's 117.43 ns vs 18.83 ns, with no hardware stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion bench and one raw output file are in the repository, but the README's numbers are from an unspecified 'consumer workstation' and the benchmark is a single 3-field struct.",
+  "claimed_speedup": "README: JSON ~117.43 ns vs ZON ~18.83 ns per access (6.2×). Committed Criterion output: json_deserialize 147.06 ns vs zon_access 21.973 ns",
+  "workload": "Reading id, score and name from one Player struct: serde_json::from_str into the struct versus ZonReader::new plus three offset reads on a pre-built buffer",
+  "metric": "mean time per access (Criterion)",
+  "hardware": "Unstated ('a consumer workstation')",
+  "os": "",
+  "toolchain": "serde_json via serde 1.0; Criterion 0.5",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/crates/zon-core/benches/serialization_bench.rs",
+  "repo_url": "https://github.com/zaim-abbasi/zon",
+  "docs_url": "https://docs.rs/zon-lib",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with a WebAssembly/JavaScript package)",
+  "platforms": "Rust and JavaScript via WebAssembly",
+  "install": "cargo add zon-lib",
+  "maintenance_status": "abandoned (single release 0.1.0 in February 2026; last commit 2026-02-07)",
+  "stars": null,
+  "last_commit": "2026-02-07",
+  "one_liner": "Hand-laid-out zero-copy binary buffer whose '6.2x faster than JSON' compares reading fixed offsets with parsing JSON text; no comparison with rkyv, FlatBuffers or Cap'n Proto.",
+  "how_it_is_fast": "It does not parse: the writer places fields at 64-byte-aligned offsets and the reader validates a header and reads integers and string slices in place. That is the standard zero-copy trade, without a schema or derive to generate the layout.",
+  "use_it_when": [
+    "Probably never in place of an established zero-copy format; it is a single-release experiment"
+  ],
+  "skip_it_when": [
+    "You want zero-copy reads: rkyv, FlatBuffers and Cap'n Proto are mature and benchmarked against each other",
+    "You need self-describing interchange: it is not a JSON replacement"
+  ],
+  "caveats": [
+    "The benchmark is one 3-field struct",
+    "The ZON buffer is built by hand with manual padding and offsets",
+    "README and committed Criterion numbers disagree",
+    "One release and no activity since February 2026"
+  ],
+  "tradeoffs": [
+    "No schema evolution, derive support or tooling"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/README.md",
+      "quote": "**A Zero-Copy, Schema-Less Binary Format**  \n**6.2× Faster than JSON**"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/README.md",
+      "quote": "<td align=\"right\">~117.43 ns</td>"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/README.md",
+      "quote": "<td align=\"right\"><b>~18.83 ns</b></td>"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/README.md",
+      "quote": "> *Benchmark conducted on a strictly aligned composite workload on a consumer workstation.*"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/crates/zon-core/benches/serialization_bench.rs",
+      "quote": "let p: Player = serde_json::from_str(black_box(&json_str)).unwrap();"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/crates/zon-core/benches/serialization_bench.rs",
+      "quote": "let id = reader.read_u32(root).unwrap();\n            let score = reader.read_u32(root + 4).unwrap();\n            let name_ptr = reader.read_u32(root + 8).unwrap();\n            let name = reader.read_string(name_ptr).unwrap();"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/crates/zon-core/benches/serialization_bench.rs",
+      "quote": "// 2. pad to 64-byte alignment"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/crates/zon-core/benches/bench_results.txt",
+      "quote": "serialization/json_deserialize\n                        time:   [141.49 ns 147.06 ns 153.92 ns]"
+    },
+    {
+      "url": "https://github.com/zaim-abbasi/zon/blob/07267c711be5369658917addbc6f7334f59b19a4/crates/zon-core/benches/bench_results.txt",
+      "quote": "serialization/zon_access\n                        time:   [21.568 ns 21.973 ns 22.474 ns]"
+    }
+  ],
+  "checked": "2026-12-09"
+}
