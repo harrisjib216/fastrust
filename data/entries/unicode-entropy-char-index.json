@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/unicode-entropy/char_index",
+  "name": "char_index (IndexedChars)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "str::chars().nth(i) on a String, and a Vec<char>",
+  "verdict": "confirm",
+  "verdict_reason": "On the README's benchmark, fetching the 200th character took 4 ns with IndexedChars against 126 ns with chars().nth on the String, while using about half the memory of a Vec<char> (2,009 vs 4,012 bytes), which answers in 0.6 ns. The test is a single 1,003-character string that is almost all ASCII, so it shows the intended trade-off rather than its limits.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark with the code in the repository; no hardware, compiler or date, and one input.",
+  "claimed_speedup": "Index the 200th codepoint: 4ns vs 126ns for String (chars().nth) and 0.6ns for Vec<char>; memory 2,009B vs 1,006B (String) and 4,012B (Vec<char>).",
+  "workload": "Criterion: get the character at index 200 of a shuffled string of 1,000 'e's plus three non-ASCII characters, with IndexedChars::get_char, chars().nth and Vec<char> indexing.",
+  "metric": "latency; memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-08",
+  "benchmark_url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/README.md",
+  "repo_url": "https://github.com/unicode-entropy/char_index",
+  "docs_url": "https://docs.rs/char_index",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "no_std with alloc; MSRV 1.60",
+  "install": "cargo add char_index",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "Char-indexable string: 4 ns to fetch a character by index vs 126 ns for chars().nth, at half the memory of a Vec<char>.",
+  "how_it_is_fast": "Next to the UTF-8 string it keeps one byte per character recording how far that character's byte offset has drifted from its index, plus a short list of the points where that drift overflows a u8. A character index becomes a byte offset with one table read and a binary search of the overflow list, instead of decoding every character up to the index.",
+  "use_it_when": [
+    "You index into text by character position repeatedly (editors, cursor math, protocol offsets counted in chars) and a Vec<char> is too large"
+  ],
+  "skip_it_when": [
+    "You index once or sequentially: chars() is fine and needs no side table",
+    "Text is mostly three- or four-byte characters (CJK, emoji): the side table costs one byte per character, so the total approaches or exceeds a Vec<char>'s four bytes per character"
+  ],
+  "caveats": [
+    "One input string of 1,003 characters with three non-ASCII characters; lookup cost with many multi-byte characters (more overflow points to search) is not reported",
+    "The String figure is a linear scan to index 200, so the gap grows with the index and shrinks near the start",
+    "No hardware or compiler stated"
+  ],
+  "tradeoffs": [
+    "Lookups are about 7x slower than a Vec<char> (4 vs 0.6 ns, derived from page data)",
+    "MPL-2.0 licensed (weak copyleft)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/README.md",
+      "quote": "A crate for ~O(1) charwise indexing into a string, without normally using as much memory as a `Vec<char>`."
+    },
+    {
+      "url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/README.md",
+      "quote": "1000 \"e\"'s with 3 extra non ascii chars, shuffled:"
+    },
+    {
+      "url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/README.md",
+      "quote": "|`Vec<char>`|4,012B (+ 24B direct)|0.6ns|"
+    },
+    {
+      "url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/README.md",
+      "quote": "|`IndexedChars`|2,009B (+ 64B direct)|4ns|"
+    },
+    {
+      "url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/README.md",
+      "quote": "|`String`|1,006B (+ 24B direct)|126ns|"
+    },
+    {
+      "url": "https://github.com/unicode-entropy/char_index/blob/9e771e27f8ce0fdec761093169cc3df25bb2a9d8/benches/char_index.rs",
+      "quote": "b.iter(|| black_box(base_str.chars().nth(200)))"
+    }
+  ],
+  "checked": "2026-12-08"
+}

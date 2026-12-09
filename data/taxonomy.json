@@ -64,6 +64,7 @@
     {"slug": "syntax-highlighting", "title": "Syntax highlighting", "default": "Pygments, TextMate grammars in the editor, or tree-sitter highlight"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
+    {"slug": "similarity-hashes", "title": "Similarity (fuzzy) hashes (TLSH, ssdeep)", "default": "The tlsh crate (tlsh-rs, a Rust port of Trend Micro's reference TLSH), or ssdeep"},
     {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},
     {"slug": "certificates-and-pgp", "title": "Certificates, ASN.1 and OpenPGP", "default": "OpenSSL for X.509 and ASN.1 parsing, GnuPG for OpenPGP"},
     {"slug": "blockchain", "title": "Blockchain clients, EVMs and Ethereum tooling", "default": "geth and its EVM (evmone as the C++ reference), solc, Hardhat, ethers-rs, RISC Zero for zkVM proving"},

@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/sile/patricia_tree",
+  "name": "patricia_tree (PatriciaSet/PatriciaMap)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashSet<String> and BTreeSet<String>",
+  "verdict": "downgrade",
+  "verdict_reason": "The memory claim holds on the README's own runs: 13.45 million Wikipedia titles took 424 MB in a PatriciaSet against 978 MB in a HashSet and 1,086 MB in a BTreeSet, and Google 5-grams 218 MB against 1,089 and 920 MB. But inserting them was far slower: 1:12.55 against 0:10.23 for HashSet on the titles (about 7x), and 0:25.62 against 0:06.85 for BTreeSet on the 5-grams. The numbers date from the crate's 2017 0.1 era.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the example program and the public input files are named, so it can be rerun, but there is no hardware, compiler or date, and the timings come from /usr/bin/time around cargo run.",
+  "claimed_speedup": "Wikipedia titles: peak RSS 424 MB vs 978 MB (HashSet) and 1,086 MB (BTreeSet); elapsed 1:12.55 vs 0:10.23 and 0:10.90. Google 5-gram: 218 MB vs 1,089 MB and 920 MB; elapsed 0:25.62 vs 0:08.36 and 0:06.85.",
+  "workload": "Insert every line of a 271 MB Wikipedia title list (13,450,823 lines) or a 331 MB Google Books 5-gram file (9,814,743 lines) into each set, measured with /usr/bin/time around cargo run --release.",
+  "metric": "peak memory (max RSS) and elapsed time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo run --release",
+  "benchmark_date": "2017-09",
+  "benchmark_url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+  "repo_url": "https://github.com/sile/patricia_tree",
+  "docs_url": "https://docs.rs/patricia_tree",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets; MSRV 1.85",
+  "install": "cargo add patricia_tree",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-19",
+  "one_liner": "Radix-tree set and map that stored 13.4M Wikipedia titles in 424 MB vs 978 MB for HashSet, but took about 7x longer to build.",
+  "how_it_is_fast": "Keys that share a prefix share one path of nodes, so a highly redundant key set (titles, URLs, n-grams) stores each common prefix once instead of once per String, and there is no hash-table slack to pay for. The cost is pointer-chasing and node splitting on every insert and lookup.",
+  "use_it_when": [
+    "Memory is the constraint and keys share long prefixes (paths, URLs, titles, n-grams)",
+    "You need prefix queries (common_prefixes, iteration under a prefix) as well as membership"
+  ],
+  "skip_it_when": [
+    "Insert or lookup speed matters more than memory: HashSet and BTreeSet built the same sets 3-7x faster",
+    "Keys are short or random, so there is little prefix sharing to exploit"
+  ],
+  "caveats": [
+    "The benchmark output dates from 2017 (insert_lines 0.1.0) and has not been rerun on current releases",
+    "Elapsed times include cargo's startup inside /usr/bin/time and are single runs",
+    "No lookup benchmark is published, only bulk insertion"
+  ],
+  "tradeoffs": [
+    "Several times slower inserts than std's sets on these inputs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "Memory-efficient data structures based on patricia tree (a.k.a, radix tree)."
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "insert_lines 0.1.0"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "271M    enwiki-latest-all-titles-in-ns0"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "--kind hash < enwiki-latest-all-titles-in-ns0\n# LINES: 13450823\n# ELAPSED: 0:10.23\n# MEMORY: 1001548  // 978 MB"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "--kind btree < enwiki-latest-all-titles-in-ns0\n# LINES: 13450823\n# ELAPSED: 0:10.90\n# MEMORY: 1112068  // 1,086 MB"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "--kind patricia < enwiki-latest-all-titles-in-ns0\n# LINES: 13450823\n# ELAPSED: 1:12.55\n# MEMORY: 434340   // 424 MB"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "331M    googlebooks-eng-all-5gram-20120701-0"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "--kind hash < googlebooks-eng-all-5gram-20120701-0\n# LINES: 9814743\n# ELAPSED: 0:08.36\n# MEMORY: 1115544  // 1,089 MB"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "--kind btree < googlebooks-eng-all-5gram-20120701-0\n# LINES: 9814743\n# ELAPSED: 0:06.85\n# MEMORY: 942236   // 920 MB"
+    },
+    {
+      "url": "https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md",
+      "quote": "--kind patricia < googlebooks-eng-all-5gram-20120701-0\n# LINES: 9814743\n# ELAPSED: 0:25.62\n# MEMORY: 223616   // 218 MB"
+    }
+  ],
+  "checked": "2026-12-08"
+}
