@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/delta-io/delta-rs",
+  "name": "delta-rs (native Rust/Python Delta Lake library)",
+  "domain": "storage",
+  "category": "data-infrastructure",
+  "baseline": "Hopsworks' legacy offline feature store write path: a Python client streams rows to Kafka and a Spark job (Hudi DeltaStreamer) materializes them into Apache Hudi tables on HopsFS; reads went through an Arrow Flight server with DuckDB",
+  "verdict": "downgrade",
+  "verdict_reason": "An independent master's thesis found delta-rs writes 10x to 40x faster and reads 47% to 40x faster than Hopsworks' Spark-based pipeline on small tables (1 GB - 100 GB, up to eight cores), so going JVM-free does pay off at that scale. But the baseline is a whole Kafka-plus-Spark ingestion pipeline writing a different table format (Hudi), not a Spark writer for Delta tables, so the ratio measures removing that pipeline rather than Rust against the JVM; a follow-up thesis on the same platform measured an Iceberg-based Python writer up to 7 times faster than delta-rs on large tables.",
+  "evidence_tier": "B",
+  "tier_reason": "Measured by a Politecnico di Milano/KTH master's student working with Hopsworks, not by the delta-rs maintainers, with each configuration repeated fifty times (per the thesis PDF); the student did write the HopsFS storage backend that was measured. The machine (an AMD Threadripper PRO 5955WX workstation, virtualized and shared) and the per-table results are only in the thesis PDF, which the catalog's verifier cannot read; the quotable abstract gives only the ranges.",
+  "claimed_speedup": "Thesis (2024): delta-rs beat the Spark system \"in all write operations with a latency reduction from ten up to forty times\" and in reads \"with a latency reduction of forty-seven percent, up to forty times\", on small-scale (1 GB - 100 GB) data. Follow-up thesis on the same feature store: an Iceberg-based writer showed \"reduced write latency for large tables -- up to 7 times lower\" than delta-rs with \"equal read latency\". First-party: Scribd's kafka-delta-ingest, built on delta-rs, cut data ingestion costs by 95%.",
+  "workload": "Writing a pandas DataFrame from a Python client into the Hopsworks offline feature store and reading it back, on TPC-H supplier and lineitem tables from 10K to 60M rows, with 1, 2, 4 and 8 CPU cores; delta-rs writing Delta tables to HopsFS (and to local disk) versus the legacy Kafka + Spark + Hudi pipeline",
+  "metric": "end-to-end write and read latency (seconds); throughput (rows/second)",
+  "hardware": "Virtualized shared workstation with an AMD Ryzen Threadripper PRO 5955WX (16 cores), 192 GB RAM, SSD; at most 8 cores used (stated in the thesis PDF)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-12-11",
+  "benchmark_url": "https://www.politesi.polimi.it/handle/10589/229575",
+  "repo_url": "https://github.com/delta-io/delta-rs",
+  "docs_url": "https://delta-io.github.io/delta-rs/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable Rust (toolchain 1.95.0); Python package deltalake with prebuilt wheels; object stores (S3, Azure, GCS), local disk and HDFS",
+  "install": "pip install deltalake, or cargo add deltalake",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Reads and writes Delta Lake tables from Rust or Python without Spark or a JVM; on small tables it was 10x-40x faster to write than a Kafka-plus-Spark ingestion pipeline in an independent thesis.",
+  "how_it_is_fast": "delta-rs implements the Delta transaction log and Parquet writing natively on Arrow, so a Python process writes a DataFrame's Arrow buffers straight to object storage and commits the log itself. The legacy pipeline it replaced converted the columnar DataFrame to rows, sent them through Kafka one at a time, and waited for a Spark job to rebuild columns and write them, paying a JVM job's fixed start-up and scheduling cost on every write; for small tables that fixed cost is nearly all of the time.",
+  "use_it_when": [
+    "Python or Rust services write or read small to medium Delta tables (gigabytes, not terabytes) and running a Spark cluster for each write costs more than the data does",
+    "You want Delta tables usable from pandas, Polars, DuckDB or DataFusion without a JVM"
+  ],
+  "skip_it_when": [
+    "Tables are large and writes need a cluster: the thesis only went up to 60M rows on eight cores, and delta-rs write latency improved only modestly as cores were added",
+    "You need Delta features delta-rs has not implemented yet; check the protocol support table against your tables' reader and writer features"
+  ],
+  "caveats": [
+    "The 10x-40x baseline is Hopsworks' Kafka + Spark + Hudi ingestion pipeline, whose write time is dominated by a Spark materialization job and row-by-row Kafka upload; it is not a comparison with Spark writing the same Delta table",
+    "Table format differs between the two sides (Hudi before, Delta after), so format overheads are mixed into the result",
+    "Numbers beyond the abstract (per-table latencies, hardware) are in the thesis PDF only; delta-rs's HopsFS backend was written for the thesis by its author",
+    "The 95% cost figure is first-party (Scribd created delta-rs) and is for kafka-delta-ingest as a whole, with no published method"
+  ],
+  "tradeoffs": [
+    "Write latency scales modestly with cores on one machine; there is no distributed execution",
+    "Feature coverage of the Delta protocol trails Spark's reference implementation"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.politesi.polimi.it/handle/10589/229575",
+      "quote": "Results confirmed the superior performance of the delta-rs library over the Spark system in all write operations with a latency reduction from ten up to forty times. Delta-rs also surpassed the Spark alternative in read operations with a latency reduction of forty-seven percent, up to forty times."
+    },
+    {
+      "url": "https://www.politesi.polimi.it/handle/10589/229575",
+      "quote": "The system was then evaluated by performing and measuring read and write operations increasing the number of CPU cores up to eight."
+    },
+    {
+      "url": "https://www.politesi.polimi.it/handle/10589/229575",
+      "quote": "These findings encourage future research investigating Spark alternative when optimizing perfor- mance in small-scale (1 GB - 100 GB) data management systems."
+    },
+    {
+      "url": "https://www.politesi.polimi.it/handle/10589/229575",
+      "quote": "The hypothesis of this work is that the limitation is caused by Spark, which the system uses to write data on Apache Hudi tables."
+    },
+    {
+      "url": "https://www.politesi.polimi.it/handle/10589/229575",
+      "quote": "Data 11-dic-2024"
+    },
+    {
+      "url": "https://www.politesi.polimi.it/handle/10589/234607",
+      "quote": "Compared to delta-rs, IcedHops demonstrates reduced write latency for large tables -- up to 7 times lower -- and equal read latency"
+    },
+    {
+      "url": "https://delta.io/user-stories/scribd/",
+      "quote": "This talk discusses the kafka-delta-ingest connector that enabled Scribd to reduce data ingestion costs by 95%."
+    },
+    {
+      "url": "https://delta.io/blog/delta-lake-without-spark/",
+      "quote": "Using Delta Lake with delta-rs avoids the JVM entirely."
+    },
+    {
+      "url": "https://github.com/delta-io/delta-rs/blob/ad2cd77bc93caa4cc05d2162e224d427de02a8bd/rust-toolchain.toml",
+      "quote": "channel = \"1.95.0\""
+    },
+    {
+      "url": "https://github.com/delta-io/delta-rs/blob/ad2cd77bc93caa4cc05d2162e224d427de02a8bd/Cargo.toml",
+      "quote": "license = \"Apache-2.0\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
