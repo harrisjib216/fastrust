@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/jsquared-labs/oxradon",
+  "name": "oxradon (Python code metrics, against radon)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "radon 6.0.1 on CPython 3.14, the standard Python tool for cyclomatic complexity, Halstead, raw and maintainability-index metrics",
+  "verdict": "confirm",
+  "verdict_reason": "On an Apple M5, oxradon on one core was 10x-16x faster than radon for cc and hal and 40x-180x faster for raw and mi on 1,872-3,824-file trees; with all cores it was 25x-776x. The README attributes most of the raw/mi gap to radon re-tokenizing a growing buffer per logical line (quadratic), so it is largely an algorithmic fix rather than a language speedup.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but scripts/bench.py is in the repository and checks radon analyzed every file, the machine, release profile (fat LTO, one codegen unit), radon and CPython versions and the date are stated, and a one-core column is reported next to the parallel one.",
+  "claimed_speedup": "Apple M5, best of 7 runs (3 for radon hal, raw, mi): cc -s on 3,824 third-party files 6.89 s vs 167 ms (41x) and 482 ms on one core (14x); hal -j 6.55 s vs 259 ms (25x), 653 ms one core (10x); raw -s 139 s vs 179 ms (776x), 771 ms one core (180x); mi -s 156 s vs 326 ms (478x), 1.52 s one core (103x); CPython stdlib (1,872 files) cc 5.00 s vs 90 ms (56x); one small file 34-36 ms vs 3 ms (11-12x)",
+  "workload": "All four radon commands over the CPython 3.14 standard library (1,872 files) and 3,824 files from Django, SymPy, SQLAlchemy, Pydantic, Rich, Black, FastAPI and httpx, plus a single small file",
+  "metric": "wall time (best of N runs)",
+  "hardware": "Apple M5, 10 cores, warm file cache",
+  "os": "macOS",
+  "toolchain": "Release profile with fat LTO, codegen-units = 1, panic = abort (rustc 1.97+); radon 6.0.1 on CPython 3.14.10",
+  "benchmark_date": "2026-11-15",
+  "benchmark_url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/README.md",
+  "repo_url": "https://github.com/jsquared-labs/oxradon",
+  "docs_url": "https://docs.rs/oxradon",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt wheels and binaries for Linux (x86-64, ARM, Alpine) and macOS; no Windows build",
+  "install": "uv tool install oxradon (or pip install oxradon, cargo install oxradon)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Rust reimplementation of radon with the same output and configuration; on one core 10x-16x faster for complexity and Halstead metrics and 40x-180x for raw and MI, more with all cores.",
+  "how_it_is_fast": "It parses with Ruff's compiled Python parser and analyzes files on every core. For raw and mi it computes logical lines in one pass, where radon re-tokenizes a growing buffer for each logical line, which is quadratic in long statements; that algorithmic change accounts for most of the 100x-plus gaps.",
+  "use_it_when": [
+    "You run radon in CI or pre-commit on large Python codebases, especially raw or mi",
+    "You want radon's numbers and thresholds without a Python environment"
+  ],
+  "skip_it_when": [
+    "You analyze Jupyter notebooks (oxradon skips them)",
+    "You need Windows binaries"
+  ],
+  "caveats": [
+    "Parallel rows compare all 10 cores with single-process radon; the one-core column is the like-for-like comparison",
+    "radon's hal, raw and mi were timed 3 times rather than 7",
+    "Single machine with a warm file cache",
+    "A new project (0.1.x, published November 2026)"
+  ],
+  "tradeoffs": [
+    "A reimplementation: edge cases such as Unicode name escapes can parse differently from CPython, as the compatibility notes list",
+    "No Windows build"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/README.md",
+      "quote": "Measured with `scripts/bench.py` on an Apple M5 with 10 cores and a warm file cache. Each time is\nthe best of 7 runs, except radon's `hal`, `raw` and `mi`, which got 3. The script first checks that radon analyzed"
+    },
+    {
+      "url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/README.md",
+      "quote": "| `cc -s` | CPython 3.14 stdlib (1,872 files) | 5.00 s | **90 ms** (56x) | 311 ms (16x) |\n| `cc -s` | Third-party packages (3,824 files) | 6.89 s | **167 ms** (41x) | 482 ms (14x) |\n| `hal -j` | stdlib | 3.96 s | **131 ms** (30x) | 350 ms (11x) |\n| `hal -j` | Third-party packages | 6.55 s | **259 ms** (25x) | 653 ms (10x) |\n| `raw -s` | stdlib | 32.1 s | **206 ms** (156x) | 500 ms (64x) |\n| `raw -s` | Third-party packages | 139 s | **179 ms** (776x) | 771 ms (180x) |\n| `mi -s` | stdlib | 38.1 s | **224 ms** (170x) | 957 ms (40x) |\n| `mi -s` | Third-party packages | 156 s | **326 ms** (478x) | 1.52 s (103x) |\n| any | One small file | 34-36 ms | **3 ms** (11-12x) | 3 ms (12-13x) |"
+    },
+    {
+      "url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/README.md",
+      "quote": "`cc` and `hal` gain from Ruff's compiled parser and from using every core. `raw` and `mi` gain\nmuch more. For each logical line, radon re-tokenizes a growing buffer, which is quadratic in long\nstatements. oxradon gets the same answers in one pass, so most of that gap is the algorithm, not\nRust. The one-file row is mostly Python's start-up time."
+    },
+    {
+      "url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/README.md",
+      "quote": "oxradon is checked against radon 6.0.1 on Python 3.14.10"
+    },
+    {
+      "url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/docs/bench.json",
+      "quote": "\"measured\": \"2026-11-15\""
+    },
+    {
+      "url": "https://github.com/jsquared-labs/oxradon/blob/52ca833f696549dbd7bd4561ece08d2b5ea3a4b2/Cargo.toml",
+      "quote": "lto = \"fat\"\ncodegen-units = 1"
+    }
+  ],
+  "checked": "2026-12-09"
+}

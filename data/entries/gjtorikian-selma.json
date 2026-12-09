@@ -1,0 +1,102 @@
+{
+  "id": "https://github.com/gjtorikian/selma",
+  "name": "Selma (lol_html HTML sanitizer and rewriter for Ruby)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "The sanitize gem (Nokogiri-based, the usual Ruby HTML sanitizer) with its RELAXED config, and Nokogiri (libxml2) for CSS-selector rewriting",
+  "verdict": "confirm",
+  "verdict_reason": "Sanitizing with equivalent RELAXED configs, Selma runs 8.11x faster than sanitize on a 25 KB document, 8.32x on 87 KB and 28.03x on 7.2 MB. For select-and-rewrite it is 3.79x to 6.88x faster than Nokogiri; Nokolexbor, a C (lexbor) parser, beats it on the two smaller inputs and loses on the 7.2 MB one.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness and inputs are in the repository and the Ruby version is stated, but the machine is given only as arm64-darwin23 and the README results date from July 2024 on Ruby 3.3.0.",
+  "claimed_speedup": "Sanitization vs sanitize (RELAXED): 25,309-byte document 1277.9 vs 157.6 i/s (8.11x slower), 86,686 bytes 333.0 vs 40.0 (8.32x), 7,172,510 bytes 3.963 vs 0.141 i/s (28.03x). Rewriting vs Nokogiri: 3.79x, 4.89x and 6.88x slower than Selma; Nokolexbor 1.27x faster than Selma on the small input and 2.53x slower on the large one",
+  "workload": "benchmark-ips (30 s runs) on three HTML documents of 25 KB, 87 KB and 7.2 MB: full sanitization with each library's RELAXED config, and a rewrite that changes link hrefs, appends a div after each span and removes images.",
+  "metric": "throughput",
+  "hardware": "Apple Silicon Mac (arm64-darwin23; model not stated)",
+  "os": "macOS",
+  "toolchain": "Ruby 3.3.0; Selma on Cloudflare's lol_html via magnus",
+  "benchmark_date": "2024-07-15",
+  "benchmark_url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+  "repo_url": "https://github.com/gjtorikian/selma",
+  "docs_url": "https://rubygems.org/gems/selma",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (lol_html; Ruby extension through magnus and rb-sys)",
+  "platforms": "CRuby 3.2 to 4.x; precompiled native gems for common platforms",
+  "install": "gem 'selma' (Selma::Rewriter.new(sanitizer: Selma::Sanitizer.new(Selma::Sanitizer::Config::RELAXED)).rewrite(html))",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "An HTML sanitizer and CSS-selector rewriter for Ruby on Cloudflare's streaming lol_html; 8-28x faster than the sanitize gem and 3.8-6.9x faster than Nokogiri rewrites.",
+  "how_it_is_fast": "lol_html is a streaming rewriter: it tokenises HTML once, matches CSS selectors as tags stream past, and writes output without ever building a DOM. sanitize and Nokogiri parse the whole document into a libxml2 tree, wrap nodes as Ruby objects and walk them in Ruby, so their cost grows faster with document size, which is why the gap widens to 28x on the 7.2 MB input.",
+  "use_it_when": [
+    "You sanitize user-supplied HTML (comments, Markdown output) with sanitize or Loofah and it shows in profiles",
+    "You apply simple selector-based rewrites (rewrite links, strip tags, add attributes) to large documents"
+  ],
+  "skip_it_when": [
+    "You need DOM queries that look ahead, at siblings or at parents: a streaming rewriter can't",
+    "Small documents where Nokolexbor is already faster for rewriting"
+  ],
+  "caveats": [
+    "First-party numbers from Ruby 3.3.0 on an unnamed Apple Silicon machine; not rerun for current releases",
+    "Selma's RELAXED config mirrors sanitize's, but the two sanitizers are separate implementations whose output is not guaranteed identical"
+  ],
+  "tradeoffs": [
+    "Streaming model: handlers see one element at a time and can't inspect the rest of the document",
+    "A native extension in place of the widely used Nokogiri stack"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "It's mostly an idiomatic wrapper around Cloudflare's [lol-html](https://github.com/cloudflare/lol-html) project."
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "input size = 25309 bytes, 0.03 MB"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "ruby 3.3.0 (2023-12-25 revision 5124f9ac75) [arm64-darwin23]"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "selma-sm: 1277.9 i/s\nsanitize-sm: 157.6 i/s - 8.11x slower"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "input size = 86686 bytes, 0.09 MB"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "selma-md: 333.0 i/s\nsanitize-md: 40.0 i/s - 8.32x slower"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "input size = 7172510 bytes, 7.17 MB"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "sanitize-lg 0.141 (± 0.0%) i/s - 5.000 in 35.426127s\nselma-lg 3.963 (± 0.0%) i/s - 119.000 in 30.037386s"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "sanitize-lg: 0.1 i/s - 28.03x slower"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "nokolexbor-sm: 3033.1 i/s\nselma-sm: 2386.3 i/s - 1.27x slower\nnokogiri-sm: 800.5 i/s - 3.79x slower"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "nokogiri-md: 85.0 i/s - 4.89x slower"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/README.md",
+      "quote": "selma-lg: 5.5 i/s\nnokolexbor-lg: 2.2 i/s - 2.53x slower\nnokogiri-lg: 0.8 i/s - 6.88x slower"
+    },
+    {
+      "url": "https://github.com/gjtorikian/selma/blob/afdb63cfc8deb37086024d6759219264b598c3d2/test/benchmark.rb",
+      "quote": "Sanitize.document(html, Sanitize::Config::RELAXED)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/caplanmaor/ziperu",
+  "name": "ziperu (rubyzip-compatible zip library for Ruby on the zip crate)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "rubyzip 3.7.0, the standard Ruby zip library (pure Ruby over Zlib)",
+  "verdict": "confirm",
+  "verdict_reason": "Across 15 scenarios on three CI platforms, ziperu 0.2.3 beats rubyzip 3.7.0 in every row: 1.4x to 1.6x when the time goes to files rather than the format, 1.6x to 6.1x for listing, reading and inflating on Linux, and up to 7.8x on Linux (16.8x on Windows) for appending to a large archive. The report itself warns that shared runners are noisy and that only gains over 2x should be read as real; most rows clear that bar.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the bench script and CI workflow are in the repository, the run is linked, and versions, runner OS and core counts, Ruby version and the median-of-5 alternating method are stated.",
+  "claimed_speedup": "ubuntu-latest (4 cores), Ruby 3.4.12, median of 5: read 1000 x 8 KB deflated entries 110 ms vs 18 ms (6.1x), inflate one 64 MB entry 112 ms vs 38 ms (3.0x), open and list 10000 entries 184 ms vs 75 ms (2.5x), deflate one 64 MB entry 323 ms vs 101 ms (3.2x), append one entry to a 10000-entry archive 1.16 s vs 148 ms (7.8x), Zip::File add 100 files and commit 14 ms vs 8 ms (1.6x). windows-latest: read 1000 entries 11.8x, append 16.8x",
+  "workload": "bench/bench.rb in the Bench workflow: both libraries loaded in one process, each scenario run five times per library alternately (open/list, read and inflate entries, OutputStream writes, extract_all, get_output_stream and commit, appending to a 10,000-entry archive, adding files from disk).",
+  "metric": "time",
+  "hardware": "GitHub-hosted runners: ubuntu-latest (4 cores), macos-latest (5 cores), windows-latest (4 cores)",
+  "os": "Linux, macOS and Windows",
+  "toolchain": "Ruby 3.4.12; ziperu 0.2.3 (zip crate via magnus) vs rubyzip 3.7.0",
+  "benchmark_date": "2026-11-11",
+  "benchmark_url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+  "repo_url": "https://github.com/caplanmaor/ziperu",
+  "docs_url": "https://rubygems.org/gems/ziperu",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (zip crate; Ruby extension through magnus)",
+  "platforms": "CRuby 3.1 to 4.0; precompiled for Linux (glibc and musl), macOS and Windows",
+  "install": "gem 'ziperu' (require \"zip\" aliases Zip = Ziperu for existing rubyzip code)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "A drop-in rubyzip replacement with a Rust core; 2.5-7.8x faster than rubyzip 3.7 on Linux for reading, inflating, deflating and appending, and up to 16.8x on Windows.",
+  "how_it_is_fast": "Entries are inflated and deflated by the zip crate in Rust with the GVL released, the central directory is parsed once, unchanged entries are copied byte for byte on commit, and a commit that only adds entries appends them in place instead of rewriting the archive, which is where the 8x-17x append gains come from. rubyzip does its bookkeeping in Ruby and rewrites the archive on commit.",
+  "use_it_when": [
+    "Apps that read, generate or append to zip files with rubyzip (exports, uploads, xlsx/docx tooling)",
+    "Multi-threaded servers, where ziperu releases the GVL during compression and file I/O"
+  ],
+  "skip_it_when": [
+    "Adding a few small files: both libraries take about the same time",
+    "Archives are read from arbitrary seekable Ruby IO objects, where the GVL stays held"
+  ],
+  "caveats": [
+    "First-party; shared CI runners are noisy and the report itself says to read 1.2x as 'about the same'",
+    "Measured on ziperu 0.2.3; the current gem is 0.4.x"
+  ],
+  "tradeoffs": [
+    "Native dependency in place of a pure-Ruby gem",
+    "API compatibility targets rubyzip 3.7, so code relying on rubyzip internals may differ"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/README.md",
+      "quote": "**A drop-in replacement for [rubyzip](https://github.com/rubyzip/rubyzip) with a Rust core.**"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "ziperu 0.2.3 against rubyzip 3.7.0, both loaded in one process, on\nGitHub's hosted runners with Ruby 3.4.12"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "on 2026-11-11. Each scenario runs five times per library, alternating,\nand the median is shown. Shared CI machines are noisy: read a 1.2x as\n\"about the same\" and anything over 2x as real."
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "## ubuntu-latest (4 cores)"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| open and list 10000 entries | 184 ms | 75 ms | 2.5x |\n| read 1000 x 8 KB deflated entries | 110 ms | 18 ms | 6.1x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| inflate one 64 MB entry | 112 ms | 38 ms | 3.0x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| deflate one 64 MB entry (OutputStream) | 323 ms | 101 ms | 3.2x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| Zip::File add 100 files and commit | 14 ms | 8 ms | 1.6x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| append one entry to a 10000-entry archive | 1.16 s | 148 ms | 7.8x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| read 1000 x 8 KB deflated entries | 265 ms | 22 ms | 11.8x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "| append one entry to a 10000-entry archive | 2.59 s | 154 ms | 16.8x |"
+    },
+    {
+      "url": "https://github.com/caplanmaor/ziperu/blob/794ec8daa6ee51c2754ba732781413fc01cdfcb6/docs/benchmarks.md",
+      "quote": "median of 5 runs; ruby 3.4.12 (2026-10-23 revision 366f5fdc00) +PRISM [x86_64-linux]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

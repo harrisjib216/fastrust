@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**codespell-rs (spell checker for code, against Python codespell)**](navidghoreyshi-codespell-rs.md) | Rust port of codespell with byte-identical findings; 7x-9x faster on real source trees and 9x-20x faster to start than the Python tool. | A | ✅ Holds up |
 | [**Dynoxide (DynamoDB emulator on SQLite)**](nubo-db-dynoxide.md) | A DynamoDB emulator in Rust on SQLite that starts in milliseconds instead of seconds and runs test suites several times faster than the JVM-based DynamoDB Local. | A | ✅ Holds up |
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
 | [**sofka (Kubernetes terminal UI)**](nklmilojevic-sofka.md) | Rust Kubernetes terminal UI modelled on k9s; 5-11x faster on filtering and resource switches with under half the memory, but startup only about 1.4x faster. | A | ✅ Holds up |

@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/azazel-labs/glyphux",
+  "name": "glyphux (multi-channel signed distance fields, against msdfgen)",
+  "domain": "numerics-and-media",
+  "category": "graphics-and-fonts",
+  "baseline": "msdfgen 1.13 (Viktor Chlumský's C++ generator, built with -O3 and OpenMP), the reference MSDF/MTSDF generator behind msdf-atlas-gen",
+  "verdict": "confirm",
+  "verdict_reason": "On a 2-core Xeon VM, single-threaded MSDF and MTSDF generation of 94 ASCII glyphs was 3.7x-3.9x faster than msdfgen for both a TrueType and a CFF font, and plain SDF 2.3x-2.4x faster, with output the README says is bit-identical to msdfgen for TrueType fonts. The gain comes from culling edges, an algorithmic change, so it is plausible; only the glyphux side of the benchmark is in the repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the glyphux side runs with cargo bench, but the msdfgen timing harness is not published, the VM is described only as a 2-core Xeon at 2.1 GHz, and results are best of several runs with no date or rustc version.",
+  "claimed_speedup": "94 printable ASCII glyphs, error correction on, msdfgen vs glyphux: DejaVu Sans MSDF 32 px 144.9 ms vs 36.7 ms (3.9×); 64 px 436.9 ms vs 111.6 ms (3.9×); Inter Regular (CFF) MSDF 32 px 158.3 ms vs 42.0 ms (3.8×); DejaVu SDF 32 px 34.0 ms vs 14.9 ms (2.3×); atlas with 2 threads 88.1 ms vs 18.7 ms (4.7×); 256 px glyphs with 2 threads 3055 ms vs 788 ms (3.9×)",
+  "workload": "Generating MSDF, MTSDF and SDF bitmaps for the 94 printable ASCII glyphs of DejaVu Sans and Inter Regular at 32, 64 and 256 px, with the same shapes and simple edge coloring, single-threaded and with 2 threads",
+  "metric": "time per glyph set (best of several runs)",
+  "hardware": "2-core Intel Xeon @ 2.1 GHz VM",
+  "os": "",
+  "toolchain": "msdfgen built with -O3 and OpenMP (OMP_NUM_THREADS=1 for single-thread rows); glyphux via cargo bench, rustc version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/azazel-labs/glyphux/blob/03abe521d0fb63e5cd4da9a44a2b6998fbf7db03/README.md",
+  "repo_url": "https://github.com/azazel-labs/glyphux",
+  "docs_url": "https://docs.rs/glyphux",
+  "license": "MIT-0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (MSRV 1.85), with optional GPU (wgpu) generation and atlas and CLI crates",
+  "install": "cargo add glyphux",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Pure-Rust MSDF/MTSDF/SDF generator that was 3.7x-3.9x faster than msdfgen 1.13 single-threaded on two fonts, with TrueType output bit-identical to msdfgen's.",
+  "how_it_is_fast": "msdfgen evaluates the distance to every edge of the glyph for every texel. glyphux computes provable distance bounds for each 8x8 tile and per texel, rejecting edges that cannot be nearest, so only about 1-3 edges per texel get a full evaluation; it also visits texels in serpentine order and starts each search from the previous texel's nearest edges and curve parameters.",
+  "use_it_when": [
+    "You generate MSDF font atlases at build time or at run time and msdfgen is the bottleneck",
+    "You want a pure-Rust generator without a C++ build"
+  ],
+  "skip_it_when": [
+    "You need msdfgen's exact output for CFF/cubic fonts; bit-identical output is stated for TrueType only, and its cubic distance differs on purpose",
+    "Your glyph sets are small and generated once offline, where 4x saves little"
+  ],
+  "caveats": [
+    "The msdfgen timing harness is not in the repository",
+    "Measured on a 2-core VM, so the threaded rows say little about scaling",
+    "The headline's 3.2x lower bound does not appear in the table, whose MSDF/MTSDF rows are 3.7x-3.9x",
+    "A new project (0.7.0) published in October 2026"
+  ],
+  "tradeoffs": [
+    "Different (more exact) cubic distance results from msdfgen on CFF fonts",
+    "A younger codebase than msdfgen and msdf-atlas-gen"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/azazel-labs/glyphux/blob/03abe521d0fb63e5cd4da9a44a2b6998fbf7db03/README.md",
+      "quote": "**Faster:** 3.2 to 3.9× faster than msdfgen 1.13 single-threaded for MSDF/MTSDF, more with threads:"
+    },
+    {
+      "url": "https://github.com/azazel-labs/glyphux/blob/03abe521d0fb63e5cd4da9a44a2b6998fbf7db03/README.md",
+      "quote": "| Workload (94 printable ASCII glyphs, error correction on) | msdfgen | glyphux | speedup |\n|---|---:|---:|---:|\n| DejaVu Sans (TrueType) MSDF 32 px, 1 thread | 144.9 ms | 36.7 ms | **3.9×** |\n| DejaVu Sans MSDF 64 px, 1 thread | 436.9 ms | 111.6 ms | **3.9×** |\n| DejaVu Sans MTSDF 32 px, 1 thread | 146.0 ms | 37.0 ms | **3.9×** |\n| DejaVu Sans SDF 32 px, 1 thread | 34.0 ms | 14.9 ms | 2.3× |\n| Inter Regular (CFF / cubic) MSDF 32 px, 1 thread | 158.3 ms | 42.0 ms | **3.8×** |\n| Inter Regular MSDF 64 px, 1 thread | 492.0 ms | 134.8 ms | **3.7×** |\n| Inter Regular SDF 32 px, 1 thread | 50.3 ms | 20.6 ms | 2.4× |\n| Atlas: DejaVu MSDF 32 px, 2 threads (msdfgen: OpenMP; glyphux: `par_map`) | 88.1 ms | 18.7 ms | **4.7×** |\n| Large: DejaVu MSDF 256 px, 2 threads in each glyph | 3055 ms | 788 ms | **3.9×** |"
+    },
+    {
+      "url": "https://github.com/azazel-labs/glyphux/blob/03abe521d0fb63e5cd4da9a44a2b6998fbf7db03/README.md",
+      "quote": "<sub>2-core Intel Xeon @ 2.1 GHz VM, msdfgen built with `-O3` and OpenMP (`OMP_NUM_THREADS=1`\nfor the single-thread rows), same shapes, same \"simple\" edge coloring, best of several runs.\nglyphux side: `cargo bench -p glyphux`.</sub>"
+    },
+    {
+      "url": "https://github.com/azazel-labs/glyphux/blob/03abe521d0fb63e5cd4da9a44a2b6998fbf7db03/README.md",
+      "quote": "* *Bit-identical to msdfgen* for TrueType fonts in all four modes"
+    },
+    {
+      "url": "https://github.com/azazel-labs/glyphux/blob/03abe521d0fb63e5cd4da9a44a2b6998fbf7db03/README.md",
+      "quote": "Only about 1 to 3 edges per texel get a\n  full distance evaluation (msdfgen evaluates every edge)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -6,4 +6,5 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**limn (lexical syntax highlighter, against syntect)**](ekesti-limn.md) | Lexical syntax highlighter with runtimes for Rust, Go, JS and Zig; its Rust side made HTML 66x-189x faster than syntect on small files, with less precise highlighting. | A | ✅ Holds up |
 | [**syntect (Sublime Text syntax highlighting)**](trishume-syntect.md) | Library that highlights code with Sublime Text grammars; in 2017 hand timings it was about 3x faster than VS Code's highlighter but about 6x slower than Sublime Text itself. | D | 🟡 Holds up in part |

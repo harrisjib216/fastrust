@@ -1,0 +1,123 @@
+{
+  "id": "https://github.com/ermakov-oleg/serpyco-rs",
+  "name": "serpyco-rs (dataclass serialization and validation, Python package)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "marshmallow 4.3.0 (via marshmallow-dataclass), the common pure-Python schema library; also mashumaro 3.22 (pure-Python code generation), serpyco 1.3.13 (Cython) and pydantic 2.13.4",
+  "verdict": "confirm",
+  "verdict_reason": "The README's tables show loading (deserializing with validation) a nested dataclass about 53x faster than marshmallow on both Linux ARM64 and an Apple M4 Max, and 3x faster than mashumaro and pydantic. Dumping is 17-18x faster than marshmallow and 3.3-3.5x faster than pydantic, but only 1.04-1.35x faster than mashumaro and the Cython serpyco, so the large gains are mostly on load and against marshmallow. The README omits msgspec, which the same harness also benchmarks.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the pytest-benchmark harness and every competitor's schema are in the repository, competitor versions are pinned in uv.lock, and OS, Python version and (on macOS) CPU are stated.",
+  "claimed_speedup": "Median latency relative to serpyco-rs, Linux ARM64: load marshmallow 53.66, serpyco 9.19, pydantic 3.55, mashumaro 3.05; dump marshmallow 17.45, pydantic 3.3, mashumaro 1.13, serpyco 1.04. Apple M4 Max: load marshmallow 53.11, mashumaro 2.96; dump marshmallow 17.94, mashumaro 1.35, serpyco 1.11",
+  "workload": "Dump a nested dataclass instance to Python primitives, and load it back with validation, using each library's schema for the same dataclass (pytest-benchmark, medians).",
+  "metric": "latency",
+  "hardware": "Apple M4 Max (36 GB) for the macOS table; Linux table on an unnamed ARM64 machine",
+  "os": "macOS Sequoia 15.6; Debian 13 ARM64",
+  "toolchain": "Python 3.14; marshmallow 4.3.0, mashumaro 3.22, pydantic 2.13.4, serpyco 1.3.13 (uv.lock)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+  "repo_url": "https://github.com/ermakov-oleg/serpyco-rs",
+  "docs_url": "https://pypi.org/project/serpyco-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython 3.10+ wheels for Linux, macOS and Windows",
+  "install": "pip install serpyco-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-22",
+  "one_liner": "Rust-backed dataclass (de)serializer with validation; loads about 53x faster than marshmallow and 3x faster than pydantic or mashumaro in its own benchmark, with dump gains much smaller.",
+  "how_it_is_fast": "The dataclass's type hints are compiled once into a tree of Rust encoders and validators; each load or dump then walks the Python objects from Rust in one call, with no per-field Python function calls. marshmallow builds field objects and runs Python-level validation and post-load hooks for every field.",
+  "use_it_when": [
+    "You load and validate dataclasses from JSON-like dicts at high volume (API payloads, message consumers)",
+    "You are on marshmallow or serpyco and want a dataclass-native replacement"
+  ],
+  "skip_it_when": [
+    "You mainly dump objects: mashumaro and serpyco were within 1.04-1.35x on dump",
+    "You are already on msgspec or pydantic v2's compiled core and do not need dataclasses specifically"
+  ],
+  "caveats": [
+    "First-party benchmark of one nested schema",
+    "The README tables leave out msgspec, which the harness in bench/compare also runs",
+    "The Linux table names no CPU and no date is given for either table"
+  ],
+  "tradeoffs": [
+    "A compiled dependency",
+    "Works on dataclasses and TypedDicts with its own annotations for aliases and formats, not marshmallow schemas"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "Linux Debian 13 ARM64 / Python 3.14"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| serpyco_rs | 0.05 | 18212.1 | 1 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| mashumaro | 0.17 | 5975.3 | 3.05 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| pydantic | 0.19 | 5131 | 3.55 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| serpyco | 0.51 | 1979.7 | 9.19 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| marshmallow | 2.95 | 338.4 | 53.66 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| serpyco | 0.04 | 24676.2 | 1.04 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| mashumaro | 0.04 | 22632.2 | 1.13 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| pydantic | 0.13 | 7787.2 | 3.3 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| marshmallow | 0.68 | 1475.2 | 17.45 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "macOS Sequoia 15.6 / Apple M4 Max / 36GB RAM / Python 3.14"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| mashumaro | 0.14 | 7078.3 | 2.96 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| marshmallow | 2.53 | 394.7 | 53.11 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| serpyco | 0.04 | 27437.9 | 1.11 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| mashumaro | 0.04 | 22598.9 | 1.35 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/README.md",
+      "quote": "| marshmallow | 0.59 | 1700.5 | 17.94 |"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/bench/compare/test_benchmarks.py",
+      "quote": "'marshmallow': marshmallow,\n    'mashumaro': mashumaro,\n    'msgspec_struct': msgspec_struct,"
+    },
+    {
+      "url": "https://github.com/ermakov-oleg/serpyco-rs/blob/8a580ec31455b7a444c25adb9f56a5cc51348568/uv.lock",
+      "quote": "name = \"marshmallow\"\nversion = \"4.3.0\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/yaroslav/inkmark",
+  "name": "Inkmark (pulldown-cmark Markdown renderer for Ruby)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "redcarpet (C extension, the usual fast Ruby Markdown gem) and kramdown (pure Ruby), plus markly, commonmarker and rdiscount",
+  "verdict": "confirm",
+  "verdict_reason": "The headline is stated carefully and the eight-input table matches it: Inkmark beats redcarpet by 1.10x to 1.29x on documents of 3.7 KB and up, the two are within 5% on inputs of 1 KB and under (redcarpet is ahead on two of them), and every other gem is 2.6x to 147x slower. Since redcarpet is not CommonMark-conformant, Inkmark gives redcarpet-class speed with conformance.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the harness and vendored inputs are in the repository and the README names the EC2 instance type, the Ruby version and YJIT, and tunes every gem to the same feature set.",
+  "claimed_speedup": "README: 'Up to 1.3× faster than redcarpet', 'about 3×–9× faster than other Ruby Markdown gems with native extensions'. i/s on EC2 c7a.large, Ruby 4.0.2 + YJIT: commonmark-spec (201.3 KB) inkmark 1,172, redcarpet 908 (1.29x slower), kramdown 26 (45.08x slower); commonmarker-readme inkmark 16,658, redcarpet 12,988 (1.28x), kramdown 113 (147.42x); large-4k inkmark 64,051, redcarpet 58,420 (1.10x); medium-1k redcarpet 216,968, inkmark 213,478 (1.02x slower); tiny-256b redcarpet 535,972, inkmark 511,019 (1.05x slower)",
+  "workload": "Markdown to HTML on eight real documents from a 0.3 KB snippet to the 201 KB CommonMark spec, each gem configured for CommonMark + core GFM (tables, strikethrough, task lists, footnotes, tagfilter) without typographics, autolinks, highlighting or heading ids; benchmark-ips through rake benchmark.",
+  "metric": "throughput",
+  "hardware": "AWS EC2 c7a.large (AMD EPYC)",
+  "os": "Linux",
+  "toolchain": "Ruby 4.0.2 with YJIT; pulldown-cmark 0.13 with its simd feature, via magnus 0.9",
+  "benchmark_date": "2026-04-22",
+  "benchmark_url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+  "repo_url": "https://github.com/yaroslav/inkmark",
+  "docs_url": "https://rubygems.org/gems/inkmark",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (pulldown-cmark; Ruby extension through magnus)",
+  "platforms": "CRuby 3.3+; precompiled gems, no toolchain needed",
+  "install": "gem 'inkmark' (Inkmark.to_html(markdown))",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-24",
+  "one_liner": "A CommonMark/GFM Markdown gem for Ruby on pulldown-cmark; matches or beats redcarpet (up to 1.29x) and is 3-9x faster than commonmarker and markly in its own feature-parity benchmark.",
+  "how_it_is_fast": "pulldown-cmark is a pull parser that streams events straight into an HTML writer with no AST, and its simd feature speeds up scanning for special characters. Inkmark caches its default options and runs Ruby handlers inside that single pass, so a plain render is one native call; commonmarker and markly build a node tree first, and kramdown does everything in Ruby.",
+  "use_it_when": [
+    "You want redcarpet-level speed with CommonMark/GFM conformance",
+    "You render many Markdown documents server-side (comments, docs, LLM output) and kramdown or commonmarker shows in profiles"
+  ],
+  "skip_it_when": [
+    "You depend on redcarpet's custom renderer classes or kramdown's extended syntax",
+    "Inputs are tiny snippets where redcarpet is as fast or slightly faster"
+  ],
+  "caveats": [
+    "First-party benchmark on one EC2 instance size; competing gem versions are not listed in the README",
+    "The 'other native gems' are 2.6x-9.3x slower, a slightly wider range than the README's 'about 3×–9×' (derived from page data)"
+  ],
+  "tradeoffs": [
+    "Young gem (0.3.x), so the API may still change",
+    "Native extension in place of a pure-Ruby or long-established C gem"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "Up to 1.3× faster than redcarpet _(not CommonMark-conformant)_, about 3×–9× faster than other Ruby Markdown gems with native extensions."
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "Numbers below are from AWS EC2 `c7a.large` (AMD EPYC), Ruby 4.0.2 with YJIT on."
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "Measuring apples to apples: every adapter is tuned for **feature parity** with\nInkmark's defaults"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "inkmark:        1,172 i/s\nredcarpet:        908 i/s -  1.29x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "kramdown:          26 i/s - 45.08x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "inkmark:       16,658 i/s\nredcarpet:     12,988 i/s -   1.28x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "kramdown:         113 i/s - 147.42x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "inkmark:       64,051 i/s\nredcarpet:     58,420 i/s -   1.10x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "redcarpet:    216,968 i/s\ninkmark:      213,478 i/s -  1.02x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "redcarpet:    535,972 i/s\ninkmark:      511,019 i/s -   1.05x slower"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "| `tiny-256b` | 0.3 KB | 3-line CommonMark snippet—parser setup/overhead-bound |"
+    },
+    {
+      "url": "https://github.com/yaroslav/inkmark/blob/e06bb7f8108b55a15c99c62ef57fb116ac108042/README.md",
+      "quote": "| `commonmark-spec` | 201.3 KB | CommonMark spec—code-block-heavy, edge-case-heavy |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

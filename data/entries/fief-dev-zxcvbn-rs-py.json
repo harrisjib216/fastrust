@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/fief-dev/zxcvbn-rs-py",
+  "name": "zxcvbn-rs-py (password strength estimation, Python package)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "zxcvbn (zxcvbn-python), the pure-Python port of Dropbox's zxcvbn",
+  "verdict": "confirm",
+  "verdict_reason": "The README says about 5x; the committed benchmark data is better than that, with zxcvbn-rs-py 6.4x-16.5x faster per call than zxcvbn-python across five passwords (0.0067 vs 0.110 ms for a 4-character password, 0.327 vs 2.083 ms for 32 characters). The claim holds, conservatively stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the timeit script and raw data are in the repository, but no hardware, Python version or library versions are stated.",
+  "claimed_speedup": "README: ~5 times faster. benchmark.dat, ms per call zxcvbn vs zxcvbn_rs_py: Length 4 0.1100 vs 0.00667; Length 8 0.3304 vs 0.0407; Length 16 0.6488 vs 0.0832; Length 32 2.0829 vs 0.3269; Repetition 0.8670 vs 0.0900 (16.5x, 8.1x, 7.8x, 6.4x, 9.6x, ratios derived from page data)",
+  "workload": "Score one password per call (lengths 4, 8, 16 and 32 plus a 16-character repetition), best of 5 repeats of 500 calls.",
+  "metric": "latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+  "repo_url": "https://github.com/fief-dev/zxcvbn-rs-py",
+  "docs_url": "https://fief-dev.github.io/zxcvbn-rs-py/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3, zxcvbn-rs) with a Python API",
+  "platforms": "CPython wheels for Linux, macOS and Windows",
+  "install": "pip install zxcvbn-rs-py",
+  "maintenance_status": "stale (last commit 2025-11-29)",
+  "stars": null,
+  "last_commit": "2025-11-29",
+  "one_liner": "Python bindings to zxcvbn-rs; scores passwords 6.4-16.5x faster than the pure-Python zxcvbn in its committed benchmark data, more than the ~5x the README claims.",
+  "how_it_is_fast": "Matching against the frequency dictionaries, keyboard patterns and dates, and the minimum-guesses search, run in compiled Rust over prebuilt tables; zxcvbn-python does the same pattern matching and dynamic programming in interpreted loops.",
+  "use_it_when": [
+    "You check password strength server-side on every signup or password change and the check shows in latency",
+    "You score passwords in bulk (audits, breach analysis)"
+  ],
+  "skip_it_when": [
+    "Scoring is rare enough that a few milliseconds per call do not matter",
+    "You depend on zxcvbn-python's exact feedback strings or scores: it is a different implementation"
+  ],
+  "caveats": [
+    "No hardware, Python or library versions are given; the data was last regenerated in December 2024 (per the repository history)",
+    "Five single-password cases; long passwords are where the absolute time grows"
+  ],
+  "tradeoffs": [
+    "A compiled dependency in place of a pure-Python one",
+    "Last commit November 2025"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/README.md",
+      "quote": "Thanks to its Rust core, zxcvbn-rs-py is **~5 times faster** than the pure Python implementation, [zxcvbn-python](https://github.com/dwolfhub/zxcvbn-python)."
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+      "quote": "\"Case\"\t\"zxcvbn\"\t\"zxcvbn_rs_py\""
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+      "quote": "\"Length 4\"\t0.11003966799999998\t0.0066710000000000935"
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+      "quote": "\"Length 8\"\t0.3304292499999999\t0.04077016600000016"
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+      "quote": "\"Length 16\"\t0.6488995840000005\t0.08322083399999958"
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+      "quote": "\"Length 32\"\t2.0829839999999997\t0.3269414159999968"
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/benchmark.dat",
+      "quote": "\"Repetition\"\t0.8670672499999981\t0.0900664159999991"
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/run.py",
+      "quote": "NB_LOOP = 500\nREPEAT = 5"
+    },
+    {
+      "url": "https://github.com/fief-dev/zxcvbn-rs-py/blob/ce3cfd6bb67b460e4cb767cb9aa807d83fcabdd3/benchmark/run.py",
+      "quote": "row.append(result / NB_LOOP * 1000)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

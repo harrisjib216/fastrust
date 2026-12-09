@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/hexay/ktrs",
+  "name": "ktrs (Kotlin formatter and linter, against ktfmt and ktlint)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "ktfmt 0.65 and ktlint 2.0 run as JVM jars on JDK 21 (with ktfmt's published GraalVM native image alongside)",
+  "verdict": "confirm",
+  "verdict_reason": "On a Ryzen 7 9700X, ktrs formatted okhttp 24x faster than the ktfmt jar and 16x faster than ktfmt's GraalVM native image, and linted it 37x faster than ktlint, with output matching ktfmt on 6,121 of 6,123 files. Against a fully warmed JVM the margin is still 4x for formatting and 25x for linting.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the scenarios are scripted (tools/bench/public.sh, jvm-warm.sh), the CPU, JDK, ktrs version, release profile and date are stated, and a warmed-JVM table is published next to the fresh-process one.",
+  "claimed_speedup": "Median of 5 fresh-process runs on a Ryzen 7 9700X: format okhttp (617 files) 73 ms vs 1.13 s (ktfmt GraalVM) and 1.74 s (ktfmt JVM), 16x and 24x; format 7 projects (6,123 files) 298 ms vs 4.68 s and 4.70 s, 16x; lint okhttp 119 ms vs 4.41 s (ktlint), 37x; autocorrect okhttp 219 ms vs 42.73 s, 195x. JVM warmed up: format 73 ms vs 276 ms (4x), lint 119 ms vs 2.96 s (25x)",
+  "workload": "Formatting and linting real Kotlin projects (okhttp, 617 files; seven projects, 6,123 files) from the command line, plus single-file editor and pre-commit scenarios",
+  "metric": "wall time (median of 5 hyperfine runs), binary size, max RSS",
+  "hardware": "AMD Ryzen 7 9700X, 16 CPUs (shared with other work)",
+  "os": "Linux",
+  "toolchain": "ktrs 0.5.3 built with the dist profile (fat LTO, codegen-units = 1); JDK 21 for the jars; hyperfine 1.20+",
+  "benchmark_date": "2026-10-30",
+  "benchmark_url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/docs/performance.md",
+  "repo_url": "https://github.com/Hexay/ktrs",
+  "docs_url": "https://docs.rs/ktrs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt binaries for Linux, macOS and Windows, a WebAssembly playground, and Gradle, Maven and editor integrations",
+  "install": "cargo install ktrs (or cargo binstall ktrs, Homebrew, npm)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-25",
+  "one_liner": "Native drop-in ktfmt and ktlint binaries with matching output; 16x-24x faster formatting and 31x-37x faster linting than the JVM tools on real projects, 4x-25x against a warmed JVM.",
+  "how_it_is_fast": "A lossless Kotlin parser and the ported formatting and lint rules compiled ahead of time, so each invocation skips JVM start-up, class loading and a cold JIT, and files are processed on every core. The warmed-JVM comparison shows that the compiled code itself is still 4x (formatting) to 25x (linting) faster than ktfmt and ktlint at steady state.",
+  "use_it_when": [
+    "You run ktfmt or ktlint in pre-commit hooks, editors or CI and want the same output without a JVM",
+    "You lint large Kotlin codebases, where ktlint's per-run cost is seconds to tens of seconds"
+  ],
+  "skip_it_when": [
+    "You rely on third-party ktlint rule sets other than compose-rules; ktrs runs those through the real ktlint jar at JVM speed",
+    "You need ktfmt or ktlint versions newer than the ones ktrs tracks (ktfmt 0.65, ktlint 2.0 and 1.8)"
+  ],
+  "caveats": [
+    "The benchmark machine was shared with other work and runs were not interleaved",
+    "Single-file editor and pre-commit rows are bounds (<5 ms) dominated by hyperfine's shell correction",
+    "ktfmt's GraalVM image was measured without PGO; the README notes a PGO build should do better",
+    "A young project: first published to crates.io in September 2026 (0.5.x)"
+  ],
+  "tradeoffs": [
+    "A reimplementation that has to track upstream formatting and rule changes to stay identical",
+    "Custom ktlint rule sets other than compose-rules fall back to the JVM"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/README.md",
+      "quote": "runs of a **fresh process**, on one Linux machine (Ryzen 7 9700X, 16 CPUs, JDK 21)."
+    },
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/README.md",
+      "quote": "| Format okhttp (617 files) | 73 ms | 1.13 s | 1.74 s | **16x** | **24x** |\n| Format okhttp, 1 core | 250 ms | 2.48 s | 6.81 s | **10x** | **27x** |\n| Format 7 projects (6,123 files) | 298 ms | 4.68 s | 4.70 s | **16x** | **16x** |"
+    },
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/README.md",
+      "quote": "| 2.0: lint okhttp | 119 ms | 4.41 s | **37x** |\n| 2.0: lint 7 projects | 640 ms | 19.65 s | **31x** |\n| 2.0: autocorrect okhttp (`-F`) | 219 ms | 42.73 s | **195x** |"
+    },
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/README.md",
+      "quote": "| Format (ktfmt) | 73 ms | 1.74 s | 276 ms | **4x** |\n| Lint (ktlint 2.0) | 119 ms | 4.41 s | 2.96 s | **25x** |"
+    },
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/README.md",
+      "quote": "Byte-identical to ktfmt 0.65 on 6,121 of 6,123 real-world files (both\n  tools reject the other two)."
+    },
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/docs/performance.md",
+      "quote": "All figures: ktrs 0.5.3, Ryzen 7 9700X, 16 CPUs, Linux, JDK 21, 2026-10-30. The machine is shared with other\nwork."
+    },
+    {
+      "url": "https://github.com/Hexay/ktrs/blob/17b61172c54af8390fc7826e8dc6bacb00bf455c/Cargo.toml",
+      "quote": "lto = \"fat\"\ncodegen-units = 1"
+    }
+  ],
+  "checked": "2026-12-09"
+}

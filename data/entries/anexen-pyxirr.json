@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/Anexen/pyxirr",
+  "name": "PyXIRR (XIRR, XNPV and other financial functions, Python package)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The xirr package's approach (a Python XNPV solved with scipy.optimize.newton) and a pure-Python XIRR from Stack Overflow",
+  "verdict": "confirm",
+  "verdict_reason": "The continuous benchmark's latest run (July 2025) shows PyXIRR computing XIRR over 100 cash flows in 5.8 us against 385 us for the SciPy-based version (66x) and 954 us for the pure-Python one (163x); at 1,000 cash flows the gaps are 45x and 178x. 'Much faster than the other implementations' holds by one to two orders of magnitude.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark code and the workflow (Python 3.11, nightly Rust, GitHub-hosted ubuntu-latest runner) are public and every run's raw data is committed, but no CPU is stated.",
+  "claimed_speedup": "ns per XIRR call on 100 cash flows: pyxirr 5841.05, SciPy-based 385499.5, pure Python 954203.5; on 1000 cash flows: pyxirr 56698.71, SciPy-based 2564157.1, pure Python 10084645.1. 66x and 163x at 100, 45x and 178x at 1000 (ratios derived from page data)",
+  "workload": "cargo bench calling each implementation through PyO3 on the same random cash-flow series of 50, 100, 500 and 1,000 payments.",
+  "metric": "latency",
+  "hardware": "GitHub Actions ubuntu-latest runner",
+  "os": "Ubuntu (GitHub-hosted runner)",
+  "toolchain": "Python 3.11, Rust nightly, scipy 1.x",
+  "benchmark_date": "2025-07-13",
+  "benchmark_url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+  "repo_url": "https://github.com/Anexen/pyxirr",
+  "docs_url": "https://anexen.github.io/pyxirr/",
+  "license": "Unlicense",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython wheels for Linux, macOS and Windows",
+  "install": "pip install pyxirr",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-11-03",
+  "one_liner": "Rust implementations of XIRR, XNPV and numpy-financial-style functions; XIRR runs 45-66x faster than a SciPy Newton solver and 163-178x faster than pure Python.",
+  "how_it_is_fast": "The root finder and the XNPV sums run as compiled loops over the cash flows in one native call; the SciPy version calls a Python lambda that rebuilds the sum with Python arithmetic and date subtraction on every Newton iteration.",
+  "use_it_when": [
+    "You compute XIRR or XNPV for many portfolios or cash-flow series",
+    "You want numpy-financial functions (PMT, IRR, NPV) with a faster implementation"
+  ],
+  "skip_it_when": [
+    "You compute a handful of IRRs where milliseconds do not matter"
+  ],
+  "caveats": [
+    "First-party CI benchmark; the latest committed run is from July 2025",
+    "The pure-Python baseline is a simple step-halving search, not a library"
+  ],
+  "tradeoffs": [
+    "A compiled dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/README.md",
+      "quote": "PyXIRR is much faster than the other implementations."
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/README.md",
+      "quote": "Rust implementation has been tested against existing [xirr](https://pypi.org/project/xirr/) package\n(uses [scipy.optimize](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.newton.html) under the hood)"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"timestamp\": \"2025-07-13T09:48:32Z\","
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"name\": \"bench_python_100\",\n            \"value\": 954203.5,"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"name\": \"bench_python_1000\",\n            \"value\": 10084645.1,"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"name\": \"bench_rust_100\",\n            \"value\": 5841.05,"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"name\": \"bench_rust_1000\",\n            \"value\": 56698.71,"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"name\": \"bench_scipy_100\",\n            \"value\": 385499.5,"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/docs/bench/data.js",
+      "quote": "\"name\": \"bench_scipy_1000\",\n            \"value\": 2564157.1,"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/benches/comparison.rs",
+      "quote": "return scipy.optimize.newton(lambda r: xnpv(r, values, dates), 0.0)"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/benches/comparison.rs",
+      "quote": "bench_rust!(bench_rust_100, \"tests/samples/rw-100.csv\");"
+    },
+    {
+      "url": "https://github.com/Anexen/pyxirr/blob/5f31a85684051fb6badb542afba0ac1af5a68f9c/.github/workflows/bench.yaml",
+      "quote": "python-version: 3.11"
+    }
+  ],
+  "checked": "2026-12-09"
+}
