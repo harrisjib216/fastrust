@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/anshgoyalevil/ferro-pdf",
+  "name": "ferro-pdf (layout-aware PDF text extraction in Rust, pyferro-pdf)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "pdfminer.six (pure-Python PDF text extraction), with pypdfium2 (PDFium C++) also measured",
+  "verdict": "downgrade",
+  "verdict_reason": "The 138.6x is on nine generated PDFs with standard fonts; on six real arXiv papers the README gives 32.1x at 98% word parity and itself says to quote that figure. Even that compares rayon page-parallel extraction on a 14-core M4 Pro with single-threaded pdfminer.six, and the bench.py and gen_corpus.py scripts the README says to run are not in the repository. Against pypdfium2, a compiled extractor, the margin is 1.7x on the papers.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers with the machine and OS stated, but the benchmark scripts and corpus are not published and no Python or rustc versions are given.",
+  "claimed_speedup": "Synthetic corpus (198 pages): pdfminer.six 2.68 s, pypdfium2 0.098 s (27.3×), ferro-pdf 0.019 s (138.6×). Real papers (213 pages): pdfminer.six 4.33 s, pypdfium2 0.224 s (19.4×), ferro-pdf 0.135 s (32.1×) at 98% word parity; per paper 19–43×.",
+  "workload": "Text extraction with reading order from 9 generated single- and two-column PDFs (198 pages) and 6 arXiv papers (213 pages), best of 5, warm cache",
+  "metric": "Wall-clock time (s), best of 5",
+  "hardware": "Apple M4 Pro (14 cores)",
+  "os": "macOS 26.5",
+  "toolchain": "",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+  "repo_url": "https://github.com/anshgoyalevil/ferro-pdf",
+  "docs_url": "https://pypi.org/project/pyferro-pdf/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (lopdf, rayon; PyO3 bindings)",
+  "platforms": "CPython abi3 wheels; Rust crate",
+  "install": "pip install pyferro-pdf",
+  "maintenance_status": "active (all commits in June 2026; version 0.1.0)",
+  "stars": null,
+  "last_commit": "2026-06-23",
+  "one_liner": "Rust PDF text extractor with reading-order reconstruction for Python; 32x faster than pdfminer.six on real papers in its own run, using all cores against single-threaded pdfminer.",
+  "how_it_is_fast": "lopdf parses and inflates the file in Rust, glyph extraction and the column/line layout engine run natively, and pages are laid out in parallel with rayon, whereas pdfminer.six interprets content streams in pure Python on one thread.",
+  "use_it_when": [
+    "Bulk text extraction for RAG or search ingestion where pdfminer.six is the bottleneck",
+    "Multi-column documents where content-stream order scrambles text"
+  ],
+  "skip_it_when": [
+    "You need exact pdfminer.six output or its layout objects (LTTextBox and friends)",
+    "Math-, figure- or table-heavy papers where word parity was 91-95% at measurement time",
+    "You already use pypdfium2, which was within 1.7x"
+  ],
+  "caveats": [
+    "The 138.6x headline is on generated clean PDFs; real papers give 32.1x",
+    "Parallel Rust on 14 cores against single-threaded pdfminer.six",
+    "Benchmark scripts referenced in the README are not in the repository"
+  ],
+  "tradeoffs": [
+    "Young project (0.1.0) with a single author",
+    "Binary wheel dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "Machine: Apple M4 Pro (14 cores), macOS 26.5. Best-of-5, warm cache."
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "| pdfminer.six      |    2.68 |                1.0× |                        100% |"
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "| pypdfium2 (C++)   |    0.098 |               27.3× |                        100% |"
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "| **ferro-pdf**     |  **0.019** |          **138.6×** |                    **100%** |"
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "| pdfminer.six      |    4.33 |                1.0× |                        100% |"
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "| pypdfium2 (C++)   |    0.224 |               19.4× |                        100% |"
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "| **ferro-pdf**     |  **0.135** |           **32.1×** |                     **98%** |"
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "Per-paper: 19–43× faster, 91–100% word parity."
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "9 generated PDFs, 198 pages, single- and two-column."
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "6 papers (Attention, BERT, GPT-3, InstructGPT, LLaMA, ResNet), 213 pages total."
+    },
+    {
+      "url": "https://github.com/anshgoyalevil/ferro-pdf/blob/4e10c5d53157a5aebfa8bef30739b9ea15f6ec60/README.md",
+      "quote": "rayon                 lay out pages in parallel (pdfminer is single-threaded)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

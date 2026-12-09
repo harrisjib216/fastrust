@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/yiyinzhang/docxtplrs",
+  "name": "docxtplrs (docxtpl reimplemented in Rust)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "docxtpl (python-docx-template, built on python-docx, lxml and jinja2)",
+  "verdict": "confirm",
+  "verdict_reason": "The benchmark is engine-against-engine from Python on identical generated templates, timing a full load-render-save cycle, and the README gives the per-render ranges behind its ratios: 0.3-4.0 ms against 4.3-25 ms for 10-400 item loops, and 0.3 s against about 20 s on an 8.9 MB document. The ratios hold for those templates, with the caveats that the templates are synthetic, the hardware is not stated, and templating runs on minijinja rather than jinja2.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark script in the repository (tests/benchmark.py) run on CPython 3.13 with a release build; no hardware stated and no committed raw output.",
+  "claimed_speedup": "~6-12x faster than docxtpl on small templates (10/100/400 items, 30 renders each: 0.3-0.5/0.8-1.1/3.2-4.0ms vs 4.3-4.8/7.7-9.3/20-25ms per render); ~60x on an 8.9MB / 20k-paragraph document (0.3s vs ~20s for a full load-render-save cycle)",
+  "workload": "Generated templates with a title, a {%p %} paragraph loop and a {%tr %} table-row loop over 10, 100 and 400 items, plus an 8.9 MB document.xml with 20k paragraphs and nested loops; load, render and save to BytesIO",
+  "metric": "Time per full render cycle (best median over 3 interleaved rounds)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "CPython 3.13, release build",
+  "benchmark_date": "2026-07-28",
+  "benchmark_url": "https://github.com/yiyinzhang/docxtplrs/blob/3a1f7bee385a7d204c7cf696d891f2576cb9a9f5/README.md",
+  "repo_url": "https://github.com/yiyinzhang/docxtplrs",
+  "docs_url": "https://pypi.org/project/docxtplrs/",
+  "license": "LGPL-2.1-or-later",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings; minijinja, quick-xml, zip)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install docxtplrs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust reimplementation of python-docx-template with the same Python API; 6-12x faster per render on small templates and about 60x on an 8.9 MB document in its own engine-vs-engine benchmark.",
+  "how_it_is_fast": "The whole pipeline (zip, XML, template preprocessing, table fixing, document model) is native Rust with minijinja, so a render no longer builds lxml trees, runs docxtpl's regex passes in Python and goes through jinja2; on large documents linear scanners replace regexes that backtrack.",
+  "use_it_when": [
+    "Generating many Word documents from templates, or very large ones, in Python",
+    "You want docxtpl without the lxml/python-docx dependency chain"
+  ],
+  "skip_it_when": [
+    "Templates that rely on jinja2-specific behaviour (minijinja differs in edge cases; undefined variables render empty)",
+    "Code that passes get_docx() to third-party python-docx consumers: it returns a facade, not a python-docx Document",
+    "Decimal or Fraction values whose exact formatting matters (they become floats)"
+  ],
+  "caveats": [
+    "Synthetic generated templates; the author advises re-measuring with your own templates",
+    "No hardware stated",
+    "Template engine is minijinja, not jinja2"
+  ],
+  "tradeoffs": [
+    "Binary wheel dependency",
+    "Compatibility differences listed in the README's Limitations section",
+    "LGPL licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yiyinzhang/docxtplrs/blob/3a1f7bee385a7d204c7cf696d891f2576cb9a9f5/README.md",
+      "quote": "- **Fast** — **~6-12x faster** than docxtpl (lxml + jinja2) on small templates\n  (title + paragraph loop + `{%tr %}` table-row loop over 10/100/400 items,\n  30 renders each: 0.3-0.5/0.8-1.1/3.2-4.0ms vs 4.3-4.8/7.7-9.3/20-25ms per\n  render), and **~60x** on an 8.9MB / 20k-paragraph document (0.3s vs ~20s\n  for a full load-render-save cycle). CPython 3.13, release build; reproduce with\n  `tests/benchmark.py [--big]`"
+    },
+    {
+      "url": "https://github.com/yiyinzhang/docxtplrs/blob/3a1f7bee385a7d204c7cf696d891f2576cb9a9f5/README.md",
+      "quote": "- The engine is minijinja, not jinja2: broadly compatible, but exotic jinja2 edge\n  behavior is not guaranteed"
+    },
+    {
+      "url": "https://github.com/yiyinzhang/docxtplrs/blob/3a1f7bee385a7d204c7cf696d891f2576cb9a9f5/tests/benchmark.py",
+      "quote": "Engine-vs-engine benchmark: docxtplrs vs python-docx-template (docxtpl)."
+    }
+  ],
+  "checked": "2026-12-09"
+}
