@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/monosans/pyromark",
+  "name": "pyromark (Markdown to HTML, Python package)",
+  "domain": "data-formats",
+  "category": "html-and-markdown",
+  "baseline": "Pure-Python Markdown renderers: mistune 3.3.4, markdown-it-py 4.2.0, Markdown 3.11.1, mistletoe 1.6.0, markdown2 2.5.5, marko 2.2.4; also cmarkgfm (C) and comrak (Rust)",
+  "verdict": "confirm",
+  "verdict_reason": "The published table matches the README: rendering Rust's INSTALL.md 1,000 times takes 0.034 s with pyromark against 2.951 s for mistune (86x) up to 12.675 s for marko (367x), and markdown-it-py and Markdown are 99x and 114x slower. Against compiled alternatives the margin is 2.6x (cmarkgfm, comrak). The benchmark script is on the same page, so it can be rerun.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the full benchmark script, library versions, CPU and Python version are published, and the method (30 randomized rounds, medians of per-round ratios) is described.",
+  "claimed_speedup": "Seconds to render Rust's INSTALL.md 1000 times (times slower than pyromark): marko 12.675 (367), markdown2 6.050 (175), mistletoe 3.928 (114), markdown 3.925 (114), markdown-it-py 3.356 (99), mistune 2.951 (86), cmarkgfm 0.090 (2.6), comrak 0.088 (2.6), pyromark 0.034",
+  "workload": "Convert one real Markdown file (Rust 1.82.0's INSTALL.md) to HTML 1,000 times per round, 30 rounds in random library order; medians reported.",
+  "metric": "time",
+  "hardware": "AMD Ryzen 9 9900X",
+  "os": "",
+  "toolchain": "CPython 3.14; pyromark 0.10.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+  "repo_url": "https://github.com/monosans/pyromark",
+  "docs_url": "https://monosans.github.io/pyromark/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3, pulldown-cmark) with a Python API",
+  "platforms": "CPython wheels for Linux, macOS and Windows",
+  "install": "pip install pyromark",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "pulldown-cmark for Python; renders Markdown to HTML 86-367x faster than the pure-Python parsers (mistune, markdown-it-py, Markdown) and 2.6x faster than cmarkgfm.",
+  "how_it_is_fast": "pulldown-cmark is a pull parser that streams events into an HTML writer without building a document tree, all in Rust; pyromark makes one call per document and releases the GIL while rendering, while the pure-Python libraries tokenize with regular expressions and build token or node objects in the interpreter.",
+  "use_it_when": [
+    "You render CommonMark (with GFM-style extensions) to HTML in bulk or per request from Python",
+    "You render from several threads: html and write_html release the GIL"
+  ],
+  "skip_it_when": [
+    "You depend on Python-level extension APIs (Markdown's extensions, mistune or markdown-it-py plugins) that a compiled parser cannot load",
+    "You render untrusted Markdown and rely on the renderer to sanitize: pyromark's output is not sanitized"
+  ],
+  "caveats": [
+    "First-party benchmark on a single document and machine",
+    "The comparison is CommonMark rendering; libraries with different dialects (Markdown, markdown2) produce different HTML"
+  ],
+  "tradeoffs": [
+    "No plugin system in Python; options are the fixed pulldown-cmark flags",
+    "A compiled dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/README.md",
+      "quote": "2.6x faster than [cmarkgfm](https://pypi.org/project/cmarkgfm/) (C) and [comrak](https://pypi.org/project/comrak/) (Rust).\n86x to 367x faster than pure Python parsers:"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "Time to render [Rust's INSTALL.md](https://raw.githubusercontent.com/rust-lang/rust/refs/tags/1.82.0/INSTALL.md) to HTML 1000 times, on Python 3.14 and an AMD Ryzen 9 9900X:"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| marko          | 2.2.4      | Python     | 12.675  | 367                        |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| markdown2      | 2.5.5      | Python     | 6.050   | 175                        |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| mistletoe      | 1.6.0      | Python     | 3.928   | 114                        |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| markdown       | 3.11.1     | Python     | 3.925   | 114                        |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| markdown-it-py | 4.2.0      | Python     | 3.356   | 99                         |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| mistune        | 3.3.4      | Python     | 2.951   | 86                         |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| cmarkgfm       | 2025.10.22 | C          | 0.090   | 2.6                        |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| comrak         | 0.0.16     | Rust       | 0.088   | 2.6                        |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "| pyromark       | 0.10.0     | Rust       | 0.034   | 1                          |"
+    },
+    {
+      "url": "https://github.com/monosans/pyromark/blob/19fcf3fe8a32cf394f22e838bd87dcb04d79777d/docs/performance.md",
+      "quote": "Each library ran once per round, in random order, for 30 rounds. The table shows medians."
+    }
+  ],
+  "checked": "2026-12-08"
+}

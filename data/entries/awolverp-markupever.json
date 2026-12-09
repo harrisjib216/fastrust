@@ -1,0 +1,109 @@
+{
+  "id": "https://github.com/awolverp/markupever",
+  "name": "MarkupEver (HTML and XML parsing, Python package)",
+  "domain": "data-formats",
+  "category": "html-and-markdown",
+  "baseline": "BeautifulSoup4 (html.parser and lxml backends) and html5lib; Parsel (lxml) for reference",
+  "verdict": "confirm",
+  "verdict_reason": "On the docs' benchmark MarkupEver parses in 4,927 µs against 35,828 µs for BeautifulSoup with html.parser (7.3x), 22,809 µs with the lxml backend (4.6x) and 63,489 µs for html5lib, and its CSS selection and serialization are about 9.7x and 7.6x faster than BeautifulSoup's. The page itself says Parsel (lxml) is faster at every step (4,072 µs parsing, 161 µs selecting), so the claim holds against BeautifulSoup, not against lxml.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers with the machine stated, but no document, library versions, or benchmark code published.",
+  "claimed_speedup": "Parsing avg: markupever 4927µs, beautifulsoup4 (html.parser) 35828µs, beautifulsoup4 (lxml) 22809µs, parsel 4072µs, html5lib (etree) 63489µs. Selecting (CSS) avg: markupever 310µs, beautifulsoup4 2995µs, parsel 161µs. Serializing avg: markupever 1952µs, beautifulsoup4 14900µs, parsel 1276µs",
+  "workload": "Parse an HTML document, select elements with CSS selectors, and serialize it back, with each library (document not named).",
+  "metric": "latency",
+  "hardware": "Intel Core i3-1115G4, 8 GB",
+  "os": "Manjaro Linux x86_64",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+  "repo_url": "https://github.com/awolverp/markupever",
+  "docs_url": "https://awolverp.github.io/markupever/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3, html5ever and selectors) with a Python API",
+  "platforms": "CPython 3.10+ wheels",
+  "install": "pip install markupever",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-16",
+  "one_liner": "An html5ever-based HTML/XML parser for Python; 7.3x faster parsing and about 10x faster CSS selection than BeautifulSoup, but slower than lxml/Parsel by its own numbers.",
+  "how_it_is_fast": "Parsing uses Servo's html5ever tokenizer and tree builder in Rust and stores the tree in Rust; CSS selectors are matched by Servo's selectors crate, and only matched nodes become Python objects. BeautifulSoup builds a Python object for every node and matches selectors in Python (soupsieve).",
+  "use_it_when": [
+    "You use BeautifulSoup for scraping or HTML manipulation and want a spec-compliant (html5ever) parser with full tree editing that is several times faster"
+  ],
+  "skip_it_when": [
+    "Raw speed is the priority and lxml-based tools (lxml, Parsel, selectolax) fit: Parsel was faster at parsing, selecting and serializing",
+    "You depend on BeautifulSoup's API or its tolerant navigation helpers"
+  ],
+  "caveats": [
+    "No document, library versions or benchmark script are published",
+    "The docs page says MPL-2.0 while the LICENSE file and Cargo.toml say MIT"
+  ],
+  "tradeoffs": [
+    "A different API from BeautifulSoup",
+    "A compiled dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/README.md",
+      "quote": "_MarkupEver is a modern, fast (high-performance), XML & HTML languages parsing library written in Rust._"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "The system on which the benchmarks are done: **Manjaro Linux x86_64, 8G, Intel i3-1115G4**"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| markupever                | 4907µs | 4966µs | 4927µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| beautifulsoup4 (html.parser)| 35283µs| 36460µs| 35828µs|"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| beautifulsoup4 (lxml)     | 22576µs| 23092µs| 22809µs|"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| parsel                    | 3937µs | 4147µs | 4072µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| html5lib (etree)          | 63214µs | 63844µs | 63489µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| markupever                | 308µs | 314µs | 310µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| beautifulsoup4            | 2936µs| 3074µs| 2995µs|"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| parsel                    | 159µs | 165µs | 161µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| markupever                | 1932µs | 1973µs | 1952µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| beautifulsoup4            | 14705µs| 15021µs| 14900µs|"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "| parsel                    | 1264µs | 1290µs | 1276µs |"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "The **Parsel** is the fastest library (Actually `lxml` is) and is specially designed for scraping,"
+    },
+    {
+      "url": "https://github.com/awolverp/markupever/blob/4e6e596f3df5df17312605ca0be5eab9f8755336/docs/docs/index.md",
+      "quote": "This project is licensed under the terms of the MPL-2.0 license."
+    }
+  ],
+  "checked": "2026-12-08"
+}

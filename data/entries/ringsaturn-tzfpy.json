@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/ringsaturn/tzfpy",
+  "name": "tzfpy (coordinates to time zone, Python package)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "timezonefinder 9.0.0 (TimezoneFinder(in_memory=True)), the common Python package for this lookup",
+  "verdict": "confirm",
+  "verdict_reason": "In the author's cross-library benchmark, a tzfpy lookup for a random world city has a median of 708 ns against 1,792 ns for timezonefinder (2.53x), and near time-zone borders 1,125 ns against 11,875 ns (about 10.6x); mean latencies are 7.8x and 12.5x apart because timezonefinder has long tails. 'Probably the fastest Python package' holds against the one Python alternative measured. The lite data is simplified, which is part of the speed.",
+  "evidence_tier": "A",
+  "tier_reason": "The benchmark harness is public in a separate repository, with the CPU, OS, Python version and pinned library versions stated; it is by tzfpy's author.",
+  "claimed_speedup": "pytest-benchmark per lookup, Python 3.14.0 on Apple M3 Max, tzfpy vs timezonefinder: random cities median 708.0016 vs 1,791.9956 ns (2.53), mean 913.7036 vs 7,158.5244 ns (7.83); random edge cities median 1,125.0013 vs 11,875.0031 ns, mean 1,283.9529 vs 16,081.5488 ns. tzfpy README: later calls take under 1 µs; median 0.6825 µs on M3 Max",
+  "workload": "Look up the IANA time zone for a random world city's longitude/latitude, and for a random point near a time-zone border, one call per benchmark iteration.",
+  "metric": "latency",
+  "hardware": "Apple M3 Max",
+  "os": "macOS (darwin/arm64)",
+  "toolchain": "CPython 3.14.0; tzfpy 2.1.2 (lite), timezonefinder 9.0.0",
+  "benchmark_date": "2026-09-11",
+  "benchmark_url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+  "repo_url": "https://github.com/ringsaturn/tzfpy",
+  "docs_url": "https://pypi.org/project/tzfpy/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3, tzf-rs) with a Python API",
+  "platforms": "CPython 3.11+ wheels for Linux, macOS and Windows",
+  "install": "pip install tzfpy",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Python binding to tzf-rs for longitude/latitude to time zone lookups; 2.5x faster median and 7.8x faster mean than timezonefinder on random cities, 10x near borders.",
+  "how_it_is_fast": "The boundary polygons ship as an embedded binary dataset that tzf-rs pre-indexes (Y-stripes) so a lookup tests only a few candidate polygons in Rust; the whole query is one native call. timezonefinder checks shortcut cells and polygons with NumPy arrays and Python control flow.",
+  "use_it_when": [
+    "You geocode many points to time zones in Python (log enrichment, scheduling, analytics)"
+  ],
+  "skip_it_when": [
+    "Points within about 111 m of a zone border must be exact: the default lite data is simplified (full-precision wheels exist on tzfpy's own index only)",
+    "You call it once: the finder is built on the first call (15 ms on the README's machine)"
+  ],
+  "caveats": [
+    "The benchmark repository is maintained by tzfpy's author",
+    "Timings include Python call overhead and random coordinate generation"
+  ],
+  "tradeoffs": [
+    "About 40 MB of memory after import and first query",
+    "Simplified polygons in the default build"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+      "quote": "Benchmarks ran [`53547e6`][commit] locally on an Apple M3 Max (macOS, darwin/arm64);"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+      "quote": "platform darwin -- Python 3.14.0, pytest-9.1.1, pluggy-1.5.0"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+      "quote": "test_tzfpy_random_cities 374.9956 (1.0) 27,500.0057 (1.0) 913.7036 (1.0) 734.0160 (1.0) 708.0016 (1.0)"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+      "quote": "test_tzfpy_random_edge_cities 457.9997 (1.22) 207,083.9982 (7.53) 1,283.9529 (1.41) 1,175.4593 (1.60) 1,125.0013 (1.59)"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+      "quote": "test_timezonefinder_random_city 957.9962 (2.55) 10,931,041.0044 (397.49) 7,158.5244 (7.83) 76,258.0336 (103.89) 1,791.9956 (2.53)"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/README.md",
+      "quote": "test_timezonefinder_random_edge_city 1,041.0004 (2.78) 780,792.0047 (28.39) 16,081.5488 (17.60) 13,241.5370 (18.04) 11,875.0031 (16.77)"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/python/pyproject.toml",
+      "quote": "\"timezonefinder==9.0.0\","
+    },
+    {
+      "url": "https://github.com/ringsaturn/tz-benchmark/blob/3df25c0aa0618844a11c3001555049555c2ddbe5/python/tz_test.py",
+      "quote": "tf = TimezoneFinder(in_memory=True)"
+    },
+    {
+      "url": "https://github.com/ringsaturn/tzfpy/blob/a70288742fce2ecef00aea48c00a7f330fa65759/README.md",
+      "quote": "machine used in [Performance](#performance); later calls take under 1 µs."
+    },
+    {
+      "url": "https://github.com/ringsaturn/tzfpy/blob/a70288742fce2ecef00aea48c00a7f330fa65759/README.md",
+      "quote": "| Default (pre-index + YStripes) | 0.6825 | 0.8990 | 1112.3 | ~40.4 MB |"
+    }
+  ],
+  "checked": "2026-12-08"
+}
