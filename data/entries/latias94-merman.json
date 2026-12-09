@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/latias94/merman",
+  "name": "merman (Mermaid diagram renderer)",
+  "domain": "tooling",
+  "category": "static-sites",
+  "baseline": "mermaid-cli (mmdc 12.2.0), which renders through headless Chromium; in-process, mermaid 13.0.0-alpha.3 and pele 1.13.0 on Node",
+  "verdict": "confirm",
+  "verdict_reason": "As a fresh CLI process it renders SVG in about 12 ms against mmdc's 388-566 ms and PNG in 22-68 ms against 420-607 ms, a gap that is mostly Chromium start-up. In the fairer same-process Node comparison its compact mode is still 1.35x to 6.58x faster than mermaid on all nine workloads. The previous release's default PNG path on macOS was nearly as slow as mmdc (397 ms) because of a font scan.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party but careful: same host, warm-ups, 9 alternating rounds with rotating order, output hashes checked and a JSON receipt published; rustc version not given and one machine.",
+  "claimed_speedup": "Fresh CLI process per diagram, Apple M4 Pro: Flowchart -> SVG 11.58 ms vs mmdc 537.29 ms and Sequence -> SVG 11.67 ms vs 387.95 ms (33x-46x faster than mmdc); Flowchart -> PNG 23.84 ms vs 572.52 ms and Sequence -> PNG 22.05 ms vs 419.90 ms; released 0.11.0 default PNG 397.27 ms. Windows x64 (0.11.0): 77.77 ms Flowchart SVG vs 2,347.97 ms for mmdc. Same-process Node: 1.35x to 6.58x faster than mermaid@13.0.0-alpha.3, cold start 10.18 ms vs 32.15 ms.",
+  "workload": "Rendering frozen official examples (Latin flowchart, sequence diagram, mixed Latin/CJK flowchart) to SVG and PNG, one fresh CLI process per diagram; plus nine one-shot workloads up to 500-node graphs in a running Node process",
+  "metric": "median wall time per diagram (ms), peak RSS",
+  "hardware": "Apple M4 Pro (arm64)",
+  "os": "macOS 27.2.1",
+  "toolchain": "merman-cli built with --locked --profile dist and the cli-release features; rustc not stated; mmdc 12.2.0 with chrome-headless-shell; Node v26.11.0",
+  "benchmark_date": "2026-12-04",
+  "benchmark_url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+  "repo_url": "https://github.com/Latias94/merman",
+  "docs_url": "https://docs.rs/merman",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust library and CLI on Linux, macOS and Windows; Node (N-API and WASM), browsers, Python, Swift, Android, Flutter, C/C++",
+  "install": "cargo install merman-cli (library: cargo add merman)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Headless Rust implementation of Mermaid parsing, layout and rendering; 33-46x faster than mermaid-cli per SVG export, 1.35-6.58x faster than mermaid.js in-process.",
+  "how_it_is_fast": "Parsing, layout (Dagre/ELK ports and its own Shoal engine) and SVG/PNG painting run as native code in one short-lived process, so an export never launches a browser or JavaScript engine; current builds query fonts on demand from the OS instead of scanning font directories.",
+  "use_it_when": [
+    "Docs builds or CI render many Mermaid diagrams and mmdc's Chromium start-up dominates",
+    "You need Mermaid rendering where no browser or Node is available"
+  ],
+  "skip_it_when": [
+    "You need pixel-exact browser output: text measurement, fonts and HTML labels can differ",
+    "Diagram types or options merman has not reached parity on"
+  ],
+  "caveats": [
+    "The CLI comparison is dominated by mmdc launching headless Chromium; the in-process gap is 1.35-6.58x",
+    "The Node comparison's fastest lane is merman's Compact output, not the default Mermaid-v12-parity SVG",
+    "One Apple M4 Pro host for the main reports; mmdc rendered the CJK diagram at a different viewport"
+  ],
+  "tradeoffs": [
+    "Native font measurement depends on the OS font service; deterministic mode trades metric accuracy for zero font discovery"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/README.md",
+      "quote": "Parse, lay out, and render [Mermaid] diagrams for documentation, editor previews, reports, and\napplications. Merman runs headlessly: its native rendering path needs no browser or JavaScript\nruntime. Use it as a Rust library, a CLI, or through browser and native bindings.\n\nMerman targets Mermaid **12.4.1** syntax, behavior, and SVG structure. Rendering uses Mermaid's\nthemes by default; custom Merman themes are optional."
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "Same-host Apple M4 Pro comparison of released `merman-cli v0.11.0` (official `aarch64-apple-darwin` release archive), current `merman-cli` (`dist` profile, `cli-release` features, including on-demand platform discovery for deterministic system painting), and headless Chromium `mmdc 12.2.0` across fresh single-diagram CLI exports in PNG and SVG. [Measurement receipt](2026-12-04-cli-exports-and-fonts.json) | [CLI font guide](../../crates/merman-cli/README.md#explicit-fonts)"
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "- **Host:** Apple M4 Pro (`arm64`), macOS `27.2.1` (`26B131`), full system font library"
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "- **Schedule:** one fresh child CLI process per diagram; 2 untimed warmups per mode followed by 9 alternating rounds with rotating mode order. Wall latency uses monotonic `perf_counter_ns()`; peak RSS comes from `wait4` (`ru_maxrss`); every output is verified for PNG `IHDR`/`IEND` or SVG labels and SHA-256 repeatability across all 9 rounds."
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "| Scenario | `0.11.0` default (`bounded` + native) | `0.11.0` `--font-measurement deterministic` | Current `--font-system bounded` (control) | Current default (`platform` + native) | Current `--font-measurement deterministic` | `mmdc 12.2.0` |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| Flowchart -> PNG (`family-flowchart`) | `397.27 ms` (`396.56-399.09`) / `458.8 MiB` | `45.68 ms` (`44.45-48.73`) / `27.2 MiB` | `391.17 ms` (`390.92-393.75`) / `456.1 MiB` | **`23.84 ms`** (`23.45-24.89`) / `30.6 MiB` | **`23.68 ms`** (`23.11-23.72`) / `30.4 MiB` | `572.52 ms` (`564.04-588.43`) / `173.8 MiB` |\n| Sequence -> PNG (`family-sequence`) | `406.69 ms` (`404.46-408.11`) / `453.8 MiB` | `42.89 ms` (`42.17-43.65`) / `23.4 MiB` | `400.47 ms` (`390.38-407.63`) / `451.5 MiB` | **`22.05 ms`** (`21.89-22.18`) / `27.6 MiB` | **`21.57 ms`** (`20.73-21.76`) / `26.4 MiB` | `419.90 ms` (`417.03-424.96`) / `130.2 MiB` |\n| CJK Flowchart -> PNG (`outlined-svg-cjk`) | Budget limit (`412.30 ms`, `450.8 MiB`, `0/9`) | `63.11 ms` (`61.47-67.01`) / `33.6 MiB` | `470.35 ms` (`469.26-474.93`) / `455.7 MiB` | **`68.46 ms`** (`68.23-70.00`) / `62.7 MiB` | **`65.73 ms`** (`65.32-66.44`) / `62.3 MiB` | `607.48 ms` (`601.85-616.53`) / `189.0 MiB` |"
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "| Scenario | `0.11.0` default (`deterministic`) | `0.11.0` `--font-measurement native` (`bounded`) | Current default (`deterministic`) | Current `--font-measurement native` (`platform`) | Current `--svg-outlines` (`platform`) | `mmdc 12.2.0` |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| Flowchart -> SVG (`family-flowchart`) | `13.36 ms` / `20.9 MiB` | `390.87 ms` / `454.0 MiB` | **`11.58 ms`** / `18.4 MiB` | `17.02 ms` / `27.0 MiB` | `19.74 ms` / `28.8 MiB` (`14,480 B`) | `537.29 ms` / `181.5 MiB` (`199,515 B`) |\n| Sequence -> SVG (`family-sequence`) | `12.91 ms` / `17.7 MiB` | `399.60 ms` / `450.8 MiB` | **`11.67 ms`** / `15.2 MiB` | `17.94 ms` / `24.9 MiB` | `18.68 ms` / `26.3 MiB` (`8,849 B`) | `387.95 ms` / `139.3 MiB` (`189,946 B`) |\n| CJK Flowchart -> SVG (`outlined-svg-cjk`) | `13.87 ms` / `22.7 MiB` | Budget limit (`407.72 ms`, `450.7 MiB`, `0/9`) | **`12.78 ms`** / `19.9 MiB` | `30.14 ms` / `57.0 MiB` | `35.84 ms` / `58.6 MiB` (`105,660 B`) | `565.94 ms` / `191.2 MiB` (`34,684 B`) |"
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "- Deterministic SVG improved from `12.91-13.87 ms` to **`11.58-12.78 ms`** (`33x-46x` faster than `mmdc`), with `family-flowchart` byte-identical (`33,280 B`) between `0.11.0` and current."
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-04-cli-exports-and-fonts.md",
+      "quote": "- **Windows x64 (`0.11.0` DirectWrite vs. `mmdc 12.2.0`):** See the [2026-11-23 Windows x64 report](reports/2026-11-23-windows-x64.md#command-line-exports) (`77.77 ms` Flowchart SVG, `99.97 ms` Flowchart PNG vs. `2,347.97 ms` and `2,457.30 ms` for `mmdc`)."
+    },
+    {
+      "url": "https://github.com/Latias94/merman/blob/3e5774ed63679d3020dfd2b67b314193f2e3ffb9/docs/performance/2026-12-05-dual-lane-and-node-comparison.md",
+      "quote": "- **9 of 9 one-shot sweep vs. `mermaid@13.0.0-alpha.3` (async and `renderSync`):** Merman Compact is\n  **`1.35x` to `6.58x` faster** across all 9 workloads (`chain-500` `2.60x`, `fan-in-500` `3.18x`,\n  `fan-out-500` `2.76x`), with **`3.16x` faster cold start** (`10.18 ms` vs. `32.15 ms`) and\n  **`54%` lower peak RSS** (`70.0 MiB` vs. `153.5 MiB`)."
+    }
+  ],
+  "checked": "2026-12-08"
+}

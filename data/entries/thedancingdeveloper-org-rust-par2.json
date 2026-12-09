@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/thedancingdeveloper-org/rust-par2",
+  "name": "rust-par2 (PAR2 verify and repair)",
+  "domain": "compression",
+  "category": "archives",
+  "baseline": "par2cmdline-turbo (version not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "Verifying a damaged set is 1.5x faster (2.8 vs 4.1 s), but the 1.1x repair win times repair_from_verify alone, after a verify pass has already run; the standalone repair() that does both takes about 6.5 s against par2cmdline-turbo's 3.7 s. Intact verification is level.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with one workload and a vague machine ('16-thread AMD/Intel system'), no version of par2cmdline-turbo, no toolchain and no published harness output.",
+  "claimed_speedup": "1 GB random data, 3% damage, 8% redundancy, 768 KB blocks: verify intact 1.4s vs 1.3s (~1.0x), verify damaged 2.8s vs 4.1s (1.5x faster), repair 3.4s vs 3.7s (1.1x faster) using repair_from_verify; standalone repair() ~6.5s.",
+  "workload": "Verifying and repairing a 1 GB random-data PAR2 set with 3% damage and 8% recovery data at 768 KB block size",
+  "metric": "wall time (s)",
+  "hardware": "16-thread AMD/Intel system (model not stated)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/TheDancingDeveloper-org/Rust-PAR2/blob/d6e96b51e7bb244779ac9fdaaeac7fd357923cab/README.md",
+  "repo_url": "https://github.com/TheDancingDeveloper-org/Rust-PAR2",
+  "docs_url": "https://docs.rs/rust-par2",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; AVX2/SSSE3 GF(2^16) kernels on x86_64 with a scalar fallback; MSRV 1.85",
+  "install": "cargo add rust-par2",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-23",
+  "one_liner": "Pure-Rust PAR2 verify and repair library; verifies damaged sets 1.5x faster than par2cmdline-turbo, but a full repair is slower unless verify was already run.",
+  "how_it_is_fast": "GF(2^16) multiply-accumulate runs in AVX2 or SSSE3 split-table kernels (about 15 GB/s per the README), slice checksums are computed incrementally, and repair inverts the Vandermonde submatrix once before reconstructing blocks.",
+  "use_it_when": [
+    "You embed PAR2 verification in a Rust program (a downloader, a backup tool) instead of shelling out",
+    "Your workflow verifies first and repairs only when needed, so repair_from_verify applies"
+  ],
+  "skip_it_when": [
+    "You need to create PAR2 files; it only verifies and repairs",
+    "One-shot repair speed matters: par2cmdline-turbo was faster end to end"
+  ],
+  "caveats": [
+    "The repair comparison excludes rust-par2's verify pass; par2cmdline-turbo's figure presumably includes its own",
+    "One synthetic workload on an unnamed machine",
+    "par2cmdline-turbo version and flags not stated"
+  ],
+  "tradeoffs": [
+    "No PAR2 creation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/TheDancingDeveloper-org/Rust-PAR2/blob/d6e96b51e7bb244779ac9fdaaeac7fd357923cab/README.md",
+      "quote": "Parses PAR2 parity files, verifies data file integrity, and repairs damaged or\nmissing files using Reed-Solomon error correction -- all without any C\ndependencies. Competitive with par2cmdline-turbo on repair performance, and\nfaster on verification."
+    },
+    {
+      "url": "https://github.com/TheDancingDeveloper-org/Rust-PAR2/blob/d6e96b51e7bb244779ac9fdaaeac7fd357923cab/README.md",
+      "quote": "Benchmarked against [par2cmdline-turbo](https://github.com/animetosho/par2cmdline-turbo)\non 1 GB random data with 3% damage, 8% redundancy, 768 KB block size\n(16-thread AMD/Intel system):\n\n| Operation         | rust-par2 | par2cmdline-turbo | Ratio            |\n|-------------------|-----------|-------------------|------------------|\n| Verify (intact)   | 1.4s      | 1.3s              | ~1.0x            |\n| Verify (damaged)  | 2.8s      | 4.1s              | **1.5x faster**  |\n| Repair            | 3.4s      | 3.7s              | **1.1x faster**  |\n\nRepair time uses `repair_from_verify` (typical workflow where verify has already\nbeen called). The standalone `repair()` function includes an internal verify pass\nand takes ~6.5s."
+    },
+    {
+      "url": "https://github.com/TheDancingDeveloper-org/Rust-PAR2/blob/d6e96b51e7bb244779ac9fdaaeac7fd357923cab/README.md",
+      "quote": "| Path     | Width   | Throughput (single core)  |\n|----------|---------|--------------------------|\n| AVX2     | 256-bit | ~15 GB/s                 |\n| SSSE3    | 128-bit | ~8 GB/s                  |\n| Scalar   | 16-bit  | ~0.3 GB/s                |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

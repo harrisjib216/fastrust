@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/menketechnologies/zshrs",
+  "name": "zshrs (zsh-compatible shell with a bytecode VM and JIT)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "zsh 5.9 (zsh 5.9.2 for the recursive-glob test), with fish, nushell, bash, ksh, mksh and dash in the cross-shell table",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2000-5000x builtin figure is arithmetic from an assumed 2-5 ms fork cost, and the 100x is cached versus uncached compilation of its own scripts. In the project's hyperfine table against zsh, zshrs is slower at start-up, arithmetic loops, function calls and globbing, and faster at string appends, command substitution and spawning; recursive globbing wins only through parallel descent.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the scripts in the repository (bench/run.sh, bench/rglob.sh), versions and run counts, on an unnamed Apple Silicon Mac; no rustc version.",
+  "claimed_speedup": "Claimed: builtins 2000-5000x per invocation (2-5ms fork overhead → 0.001ms builtin call); warm vs cold script 7ms vs 717ms. Measured, mean ms, zshrs vs zsh: startup 7.4 vs 4.6, arithmetic loop 178.4 vs 122.3, function calls 124.8 vs 107.6, string append 23.8 vs 52.4, command substitution 90.3 vs 268.9, external spawn 226.1 vs 315.4, glob 7.0 vs 3.9; recursive **/*.rs 58.4 (parallel) and 99.6 (serial) vs 89.1.",
+  "workload": "Shell micro-workloads run with config files skipped: no-op start-up, a 100,000-iteration arithmetic loop, 20,000 function calls, 5,000 string appends, 500 command substitutions, 200 spawns of /usr/bin/true, a sort pipeline and globs; recursive globs over 30,000 files in 1,100 directories",
+  "metric": "mean wall time (hyperfine, 3 warm-ups, 15 runs)",
+  "hardware": "Apple Silicon Mac (18 logical cores; model not named)",
+  "os": "macOS (Darwin 25.6.0 arm64)",
+  "toolchain": "zshrs 0.13.27 and 0.13.34 release builds; rustc not stated",
+  "benchmark_date": "2026-10-10",
+  "benchmark_url": "https://github.com/MenkeTechnologies/zshrs/blob/95394066a496f3d968a2f2e6c437fb14d4c0d40a/README.md",
+  "repo_url": "https://github.com/MenkeTechnologies/zshrs",
+  "docs_url": "https://docs.rs/zshrs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS and Linux; x86-64 and aarch64 JIT",
+  "install": "cargo install zshrs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "zsh port in Rust with a bytecode VM, Cranelift JIT and in-process coreutils; faster than zsh at command substitution and string appends, slower at start-up and loops.",
+  "how_it_is_fast": "Commands compile to fusevm bytecode, hot blocks go to a Cranelift JIT, compiled chunks are cached across runs as rkyv images, a persistent worker pool replaces fork+exec, and 48 coreutils commands run as in-process builtins.",
+  "use_it_when": [
+    "Scripts dominated by command substitution, string building or coreutils calls that zshrs runs in-process",
+    "Large recursive globs on many-core machines, where parallel descent helps"
+  ],
+  "skip_it_when": [
+    "Interactive start-up time or arithmetic and function-heavy scripts: zsh was faster in the project's own table",
+    "You need exact zsh behaviour in production; it is a young reimplementation"
+  ],
+  "caveats": [
+    "The 2000-5000x and 100x figures are not comparisons with zsh",
+    "The cross-shell table has zshrs behind zsh on four of eight workloads",
+    "Serial recursive globbing was slower than zsh on every pattern",
+    "Unnamed machine; single host"
+  ],
+  "tradeoffs": [
+    "Caches compiled bytecode under ~/.zshrs/",
+    "A large workspace with a JIT and daemon instead of a small C binary"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/MenkeTechnologies/zshrs/blob/95394066a496f3d968a2f2e6c437fb14d4c0d40a/README.md",
+      "quote": "**Speedup: 2000-5000x** per invocation (2-5ms fork overhead → 0.001ms builtin call)."
+    },
+    {
+      "url": "https://github.com/MenkeTechnologies/zshrs/blob/95394066a496f3d968a2f2e6c437fb14d4c0d40a/README.md",
+      "quote": "**Benchmark: 100x warm start speedup**\n\n```\nCold (cache miss):  717ms  — lex + parse + compile + cache write + execute\nWarm (cache hit):     7ms  — deserialize + execute\n```"
+    },
+    {
+      "url": "https://github.com/MenkeTechnologies/zshrs/blob/95394066a496f3d968a2f2e6c437fb14d4c0d40a/README.md",
+      "quote": "Mean wall time in milliseconds, lower is better. Release build of zshrs 0.13.27; hyperfine --warmup 3 --runs 15; Darwin 25.6.0 arm64; generated 2026-10-10 13:42:51 UTC. Source: `bench/results.md`.\n\n| Workload | zshrs | zsh | fish | nu | bash | ksh | mksh | dash |\n|:---|---:|---:|---:|---:|---:|---:|---:|---:|\n| Startup (no-op) | 7.4 | 4.6 | 5.9 | 11.0 | 6.5 | 5.5 | 2.3 | 2.3 |\n| Arithmetic loop (100000 iterations) | 178.4 | 122.3 | 1626.5 | 48.0 | 150.8 | 47.5 | 104.0 | 150.4 |\n| Function calls (20000) | 124.8 | 107.6 | 353.8 | 26.8 | 59.2 | 16.9 | 31.0 | 51.3 |\n| String append (5000) | 23.8 | 52.4 | 200.4 | 25.6 | 71.4 | 11.3 | 87.4 | 16.6 |\n| Command substitution (500) | 90.3 | 268.9 | 18.9 | 707.2 | 281.6 | 5.3 | 209.9 | 229.1 |\n| External command spawn (200 x /usr/bin/true) | 226.1 | 315.4 | 214.8 | 276.9 | 329.2 | 215.5 | 297.0 | 295.3 |\n| Pipeline (seq 200000 \\| sort -n \\| uniq \\| wc -l) | 57.1 | 54.7 | 54.5 | 58.9 | 54.4 | 57.8 | 54.2 | 53.0 |\n| Glob (src/*/*.rs) | 7.0 | 3.9 | 3.5 | 7.7 | 4.5 | 3.9 | 1.9 | 2.0 |"
+    },
+    {
+      "url": "https://github.com/MenkeTechnologies/zshrs/blob/95394066a496f3d968a2f2e6c437fb14d4c0d40a/README.md",
+      "quote": "Mean wall time in milliseconds, lower is better. Release build of zshrs 0.13.34; zsh 5.9.2; 30000 files in 1100 directories; 18 logical cores; hyperfine --warmup 3 --runs 15; Darwin 25.6.0 arm64; generated 2026-10-13 21:24:48 UTC. Source: `bench/results_rglob.md`.\n\n| Pattern | zsh | zshrs (parallel) | zshrs (serial) |\n|:---|---:|---:|---:|\n| `**/*` | 131.3 | 104.7 | 151.0 |\n| `**/*.rs` | 89.1 | 58.4 | 99.6 |\n| `**/*(.)` | 145.4 | 122.9 | 160.9 |\n\nParallel descent is 1.2x to 1.5x faster than zsh on this tree. Serial zshrs is slower than zsh on every pattern here, so the win comes from the fan-out, not from the single-threaded walk."
+    }
+  ],
+  "checked": "2026-12-08"
+}

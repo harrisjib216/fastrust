@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/swornsystems/wayfind",
+  "name": "wayfind (HTTP path router)",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "matchit (axum's router), with path-tree, xitca-router, ntex-router, route-recognizer and actix-router as further references",
+  "verdict": "downgrade",
+  "verdict_reason": "wayfind's README puts it 26-35% ahead of matchit (89.8 vs 121.3 µs for 130 lookups on x86_64), but matchit's README, measuring wayfind 0.8 in January 2025, has wayfind at 4.95 µs against matchit's 2.45 µs, half the speed. The two suites disagree by an order of magnitude on absolute times, so neither settles 'fastest Rust router'.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party tables backed by public benches and a live CodSpeed page, but the README names only x86_64 and aarch64, not the machines, and gives no toolchain or date; the competing first-party suite disagrees.",
+  "claimed_speedup": "wayfind README, 130 templates / 130 paths, default mode: wayfind 89.8 µs vs matchit 121.3 µs on x86_64 (127.3 vs 162.7 µs on aarch64), actix-router 35.1 ms; 320 templates / 80 paths: 57.4 µs vs matchit 87.2 µs. matchit README (wayfind 0.8): matchit 2.4456 µs vs wayfind 4.9539 µs.",
+  "workload": "Matching every path once in a router of 130 routes (matchit's GitHub API set) and of 320 templates with 80 paths (path-tree's set), extracting parameters",
+  "metric": "time per full set of lookups; allocations and memory",
+  "hardware": "Not named (x86_64 and aarch64 columns)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md",
+  "repo_url": "https://github.com/SwornSystems/wayfind",
+  "docs_url": "https://docs.rs/wayfind",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; MSRV 1.88; no unsafe",
+  "install": "cargo add wayfind",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Radix-tree HTTP path router with inline and multi-segment wildcards; its own benchmarks show it beating matchit by about 1.3x, matchit's show the reverse.",
+  "how_it_is_fast": "Templates are compiled into a radix tree whose static, dynamic and wildcard nodes are tried in a fixed priority order, and matching returns parameters as slices of the path with zero allocations.",
+  "use_it_when": [
+    "You need routing features matchit lacks, such as inline parameters (<a>.<b>) and wildcards in the middle of a path",
+    "You want a zero-allocation match with no unsafe code"
+  ],
+  "skip_it_when": [
+    "You are on axum and matchit's routing is enough; the speed difference is unsettled and small in absolute terms",
+    "You rely on percent-decoding in the router, which wayfind leaves to you"
+  ],
+  "caveats": [
+    "The two projects' benchmarks disagree on which router is faster, and matchit's comparison used the older wayfind 0.8",
+    "Absolute times differ by about 18x between the two suites for the same 130-route workload",
+    "Machines, toolchain and date are not given in wayfind's README"
+  ],
+  "tradeoffs": [
+    "Lazy parameters consume as little of the path as possible, which changes which route wins for some overlapping templates"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md",
+      "quote": "`wayfind` is the fastest Rust router according to our benchmarks.\nIt achieves this without compromising on features.\nIn fact, it offers more routing capabilities than most Rust routers in use."
+    },
+    {
+      "url": "https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md",
+      "quote": "`wayfind` is competitive with the fastest Rust routers across all benchmarks we run."
+    },
+    {
+      "url": "https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md",
+      "quote": "See the live results at: https://app.codspeed.io/SwornSystems/wayfind/benchmarks\n\n### `matchit` inspired benches\n\nIn a router of 130 templates, benchmark matching 130 paths.\n\n#### Default\n\n| Library          | `x86_64` | `aarch64` | Allocs |   Memory |\n|:-----------------|---------:|----------:|-------:|---------:|\n| wayfind          |  89.8 µs |  127.3 µs |      0 |      0 B |\n| matchit          | 121.3 µs |  162.7 µs |      1 |    128 B |\n| xitca-router     | 138.4 µs |  191.5 µs |    103 | 13.18 KB |\n| path-tree        | 188.0 µs |  250.2 µs |      0 |      0 B |\n| ntex-router      | 196.7 µs |  263.2 µs |    103 | 16.48 KB |\n| route-recognizer |   1.0 ms |    1.2 ms |   3596 | 195.6 KB |\n| actix-router     |  35.1 ms |   44.0 ms |   6934 | 447.4 KB |"
+    },
+    {
+      "url": "https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md",
+      "quote": "### `path-tree` inspired benches\n\nIn a router of 320 templates, benchmark matching 80 paths.\n\n#### Default\n\n| Library          | `x86_64` | `aarch64` | Allocs |   Memory |\n|:-----------------|---------:|----------:|-------:|---------:|\n| wayfind          |  57.4 µs |   77.1 µs |      0 |      0 B |\n| matchit          |  87.2 µs |  113.9 µs |     81 | 10.36 KB |\n| xitca-router     |  95.2 µs |  125.8 µs |    150 | 18.06 KB |\n| path-tree        | 110.7 µs |  152.0 µs |      0 |      0 B |\n| ntex-router      | 125.5 µs |  165.2 µs |     58 |  9.28 KB |"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/README.md",
+      "quote": "```text\nCompare Routers/matchit \ntime:   [2.4451 µs 2.4456 µs 2.4462 µs]\n\nCompare Routers/gonzales\ntime:   [4.2618 µs 4.2632 µs 4.2646 µs]\n\nCompare Routers/path-tree\ntime:   [4.8666 µs 4.8696 µs 4.8728 µs]\n\nCompare Routers/wayfind\ntime:   [4.9440 µs 4.9539 µs 4.9668 µs]\n\nCompare Routers/route-recognizer\ntime:   [49.203 µs 49.214 µs 49.226 µs]\n\nCompare Routers/routefinder\ntime:   [70.598 µs 70.636 µs 70.670 µs]"
+    },
+    {
+      "url": "https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/Cargo.toml",
+      "quote": "wayfind = \"0.8\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
