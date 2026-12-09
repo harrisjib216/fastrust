@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/sciguy16/xorfiles",
+  "name": "xorfiles (XOR two files on the command line)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "Small Python and Ruby XOR scripts shipped in the repository",
+  "verdict": "reject",
+  "verdict_reason": "The 'high throughput compared to Python and Ruby' claim rests on 6.5 MiB/s for Rust against 4.7 MiB/s for Python and 2.45 MiB/s for Ruby: 1.4x over Python. 6.5 MiB/s is a few hundred times slower than memory bandwidth because the Rust code pulls one byte at a time through Bytes iterators and calls io::stdout().write for every output byte, taking the stdout lock each time. The Python side buffers 4 KiB reads but builds a str with chr() per byte. Neither side is a meaningful speed reference, and a buffered chunked XOR in any of the three languages would be far faster.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pv throughput numbers with the command and the comparison scripts in the repository; no hardware or versions.",
+  "claimed_speedup": "1 GB file XORed with itself: Rust (files) 6.5 MiB/s, Rust (stdin) 6.4 MiB/s, Python 4.7 MiB/s, Ruby 2.45 MiB/s",
+  "workload": "XOR a 1 GB all-zero file with itself, output piped through pv to /dev/null",
+  "metric": "Throughput (pv)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-02",
+  "benchmark_url": "https://github.com/sciguy16/xorfiles/blob/bcf2797248b6cde8f0d268a11ac8f98b53bc4d61/README.md",
+  "repo_url": "https://github.com/sciguy16/xorfiles",
+  "docs_url": null,
+  "license": "GPL-3.0-or-later",
+  "usability": "reference",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo install xorfiles",
+  "maintenance_status": "abandoned (0.1.1, last commit 2020-02)",
+  "stars": null,
+  "last_commit": "2020-02-28",
+  "one_liner": "CTF file-XOR tool advertised as faster than Python and Ruby, at 6.5 MiB/s because it writes one byte per stdout call.",
+  "how_it_is_fast": "It is not: it iterates bytes one at a time and issues a locked stdout write per byte; the only advantage is avoiding the scripts' per-byte string building.",
+  "use_it_when": [
+    "Small CTF inputs where throughput does not matter"
+  ],
+  "skip_it_when": [
+    "Anything over a few megabytes: a buffered chunked XOR is orders of magnitude faster"
+  ],
+  "caveats": [
+    "Per-byte io::stdout().write with the return value ignored",
+    "Python script decodes XORed bytes through chr() and print, so its output is not the raw bytes for values above 127",
+    "No hardware or versions stated"
+  ],
+  "tradeoffs": [
+    "Stops at the end of the shorter input"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sciguy16/xorfiles/blob/bcf2797248b6cde8f0d268a11ac8f98b53bc4d61/README.md",
+      "quote": "* High throughput compared to Python and Ruby implementations"
+    },
+    {
+      "url": "https://github.com/sciguy16/xorfiles/blob/bcf2797248b6cde8f0d268a11ac8f98b53bc4d61/README.md",
+      "quote": "| Rust (files)   | 6.5 MiB/s          |\n| Rust (stdin)   | 6.4 MiB/s          |\n| Ruby           | 2.45 MiB/s         |\n| Python         | 4.7 MiB/s          |"
+    },
+    {
+      "url": "https://github.com/sciguy16/xorfiles/blob/bcf2797248b6cde8f0d268a11ac8f98b53bc4d61/README.md",
+      "quote": "<implementation> big_file big_file | pv > /dev/null"
+    },
+    {
+      "url": "https://github.com/sciguy16/xorfiles/blob/bcf2797248b6cde8f0d268a11ac8f98b53bc4d61/src/main.rs",
+      "quote": "io::stdout().write(&[pair.0 ^ pair.1])?;"
+    },
+    {
+      "url": "https://github.com/sciguy16/xorfiles/blob/bcf2797248b6cde8f0d268a11ac8f98b53bc4d61/benchmarks/xorfiles.py",
+      "quote": "lambda x: chr(x[0] ^ x[1]),"
+    }
+  ],
+  "checked": "2026-12-09"
+}

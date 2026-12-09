@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/yeslogic/unicode-script",
+  "name": "yeslogic-unicode-script (two-level table lookup of the Unicode Script property)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "The unicode-script crate (unicode-rs), which looks up scripts by binary search over range tables",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only figure is that 'Benchmarks showed this approach to be ~5–10× faster than the typical binary search approach'; no benchmark code, numbers, hardware or date beyond the January 2020 commit are published. A two-level table indexed by code point is O(1) against an O(log n) binary search over about 2,000 ranges, so the direction is very likely right. The binary-search baseline still applies: unicode-rs/unicode-script still uses bsearch_range_value_table. Treat the magnitude as unverified.",
+  "evidence_tier": "D",
+  "tier_reason": "A single first-party sentence with no published benchmark.",
+  "claimed_speedup": "'~5–10× faster than the typical binary search approach' (no published measurements)",
+  "workload": "Looking up the Unicode Script property of a char",
+  "metric": "Time per lookup (not published)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-01",
+  "benchmark_url": "https://github.com/yeslogic/unicode-script/blob/3ffadf0720e4d285bafe68fa91cd2c042f1fe90e/README.md",
+  "repo_url": "https://github.com/yeslogic/unicode-script",
+  "docs_url": "https://docs.rs/yeslogic-unicode-script",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std",
+  "install": "cargo add yeslogic-unicode-script",
+  "maintenance_status": "active (1.0.0 with Unicode 16.0 data, 2024-10)",
+  "stars": null,
+  "last_commit": "2024-10-30",
+  "one_liner": "Unicode Script lookup via a two-level table, claimed ~5-10x faster than binary search in one unbenchmarked README sentence.",
+  "how_it_is_fast": "A build script turns ucd-generate's range table into a two-level array: the code point's high bits select a deduplicated block and the low bits index into it, so a lookup is two array loads instead of a binary search.",
+  "use_it_when": [
+    "Script lookup sits in a hot loop, e.g. text shaping or itemisation"
+  ],
+  "skip_it_when": [
+    "You need Script_Extensions, which this crate does not provide",
+    "43 KiB of tables matters more than lookup speed"
+  ],
+  "caveats": [
+    "No benchmark code or numbers published"
+  ],
+  "tradeoffs": [
+    "About 43 KiB of tables"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yeslogic/unicode-script/blob/3ffadf0720e4d285bafe68fa91cd2c042f1fe90e/README.md",
+      "quote": "This approach trades off some space for faster lookups. The tables take up\nabout 43KiB. Benchmarks showed this approach to be ~5–10× faster than the\ntypical binary search approach."
+    },
+    {
+      "url": "https://github.com/yeslogic/unicode-script/blob/3ffadf0720e4d285bafe68fa91cd2c042f1fe90e/README.md",
+      "quote": "compiles this into a two level look up table. The look up time is constant as\nit is just indexing into two arrays."
+    },
+    {
+      "url": "https://github.com/unicode-rs/unicode-script/blob/e4a3c2e7af8ab8c29f33f7154893608f22eeb2c7/src/tables.rs",
+      "quote": "pub fn bsearch_range_value_table<T: Copy>(c: char, r: &'static [(char, char, T)]) -> Option<T> {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

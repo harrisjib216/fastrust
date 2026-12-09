@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/Robbepop/bucket_vec",
+  "name": "bucket_vec (BucketVec, a vector of fixed-capacity buckets)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Vec<Box<T>>, the usual way to get elements that never move (plus plain Vec<T> as the unattainable optimum)",
+  "verdict": "downgrade",
+  "verdict_reason": "Avoiding one heap allocation per element is a real win, and the Criterion run shows push at 43.861 us against 410.91 us for Vec<Box<i32>>, with iteration about 2x faster. But every push benchmark creates its container outside b.iter, so each iteration appends another 10,000 elements to an ever-growing container, and the numbers mix steady-state growth with whatever size Criterion reached. The README picks the best configuration per operation: with the quadratic config used for push, get is 244.75 us against 14.485 us for Vec<Box<T>>. The crate was last touched in February 2020; arena crates such as typed-arena or boxcar now cover this need.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion output with the CPU named; benchmark code is in the repository but has a setup bug, and no toolchain is given.",
+  "claimed_speedup": "10k elements: push bucket_vec 43.861 us vs vec_box 410.91 us (vec_value 25.915 us); iter 4.4316 us vs 9.6246 us; get (fast config) 17.782 us vs 14.485 us, (mid config) 244.75 us",
+  "workload": "Push, get, iterate and reverse-iterate 10,000 i32 values",
+  "metric": "Time per 10,000 operations (Criterion)",
+  "hardware": "Intel Core i7-6700HQ @ 2.60GHz",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-02",
+  "benchmark_url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+  "repo_url": "https://github.com/Robbepop/bucket_vec",
+  "docs_url": "https://docs.rs/bucket_vec",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add bucket_vec",
+  "maintenance_status": "abandoned (last commit and release 0.8.0, 2020-02)",
+  "stars": null,
+  "last_commit": "2020-02-24",
+  "one_liner": "Pointer-stable vector of fixed buckets; its README has push 9.4x faster than Vec<Box<T>>, from a benchmark whose container keeps growing across iterations.",
+  "how_it_is_fast": "Elements are stored inline in a list of buckets that are never reallocated, so references stay valid without boxing each element: one allocation per bucket instead of one per element, and contiguous memory inside each bucket for iteration.",
+  "use_it_when": [
+    "You need references into a growing vector to stay valid and want to avoid a Box per element"
+  ],
+  "skip_it_when": [
+    "Random access dominates and you would use the growing-bucket configs: get is up to 24x slower than Vec<Box<T>>",
+    "You want a maintained crate (typed-arena, boxcar or an index-based slab)"
+  ],
+  "caveats": [
+    "Push benchmarks build the container outside b.iter, so it grows by 10,000 elements every iteration",
+    "The README picks a different configuration per benchmark group; no single config wins push and get",
+    "Single 2020 run, no toolchain stated; the author notes the crate was not battle tested"
+  ],
+  "tradeoffs": [
+    "Index lookup costs a bucket computation (cheap only with equal-size buckets)",
+    "About 50% slower than plain Vec<T> on push and iteration per the README"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "Benchmarks have been run on a Intel(R) Core(TM) i7-6700HQ CPU @ 2.60GHz."
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "bucket_vec::push              time:   [43.647 us 43.861 us 44.108 us]"
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "vec_box::push                 time:   [405.37 us 410.91 us 417.20 us]"
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "vec_value::push               time:   [25.826 us 25.915 us 26.020 us]"
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "bucket_vec::get (fast config) time:   [17.732 us 17.782 us 17.840 us]\nbucket_vec::get (mid config)  time:   [243.95 us 244.75 us 245.66 us]"
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "vec_box::get                  time:   [14.446 us 14.485 us 14.537 us]"
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "bucket_vec::iter              time:   [4.4195 us 4.4316 us 4.4454 us]\nvec_box::iter                 time:   [9.5925 us 9.6246 us 9.6610 us]"
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/README.md",
+      "quote": "Note that for every of the benchmark groups (`push`, `get` and `iter`) the\nmost efficient configuration for the `BucketVec` has been chosen."
+    },
+    {
+      "url": "https://github.com/Robbepop/bucket_vec/blob/d39ac8c3e793263793f1bedce6ee6ddd1697b2eb/benches/bench.rs",
+      "quote": "let mut vec = Vec::<Box<i32>>::new();\n            b.iter(|| {\n                for _ in 0..size {\n                    vec.push(Box::new(0));"
+    }
+  ],
+  "checked": "2026-12-09"
+}

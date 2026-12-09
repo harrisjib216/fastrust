@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/ctylim/rhuffle",
+  "name": "rhuffle (external-memory line shuffler)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU shuf (in-memory), with terashuf (C++ external-memory shuffler) as the second comparison",
+  "verdict": "downgrade",
+  "verdict_reason": "'rhuffle works very fast' needs qualifying against its own table. On the 5.3 GB Kaggle file GNU shuf finished in 0m59s and rhuffle in 1m56s, so the default tool was twice as fast whenever the input fits in RAM. rhuffle's real win is over terashuf, the other external-memory shuffler: 2.6x on that file (5m06s) and 4.6x on a 9.0 GB file (8m12s vs 1m47s), where GNU shuf was too slow to measure on a 16 GB machine. The algorithm is a uniform chunk-shuffle-and-merge, so the output is a correct shuffle. These are single `time` runs from 2019 on a MacBook Pro.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single runs with commands and machine stated; no tool versions or repetitions.",
+  "claimed_speedup": "5.3GB, 55423856 lines: GNU shuf 0m59s, terashuf 5m06s, rhuffle 1m56s; 9.0GB, 21550072 lines: terashuf 8m12s, rhuffle 1m47s, GNU shuf not measurable",
+  "workload": "Shuffle all lines of a 5.3 GB CSV (NYC taxi fare Kaggle data) and a 9.0 GB custom file into a new file",
+  "metric": "Wall-clock time (time, single run)",
+  "hardware": "MacBook Pro 2017, Core i7 3.1GHz, RAM 16GB",
+  "os": "macOS (implied)",
+  "toolchain": "",
+  "benchmark_date": "2019-08",
+  "benchmark_url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/README.md",
+  "repo_url": "https://github.com/ctylim/rhuffle",
+  "docs_url": "https://docs.rs/rhuffle",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo install rhuffle",
+  "maintenance_status": "active (0.4.0 released 2026-09)",
+  "stars": null,
+  "last_commit": "2026-09-08",
+  "one_liner": "Shuffles files larger than RAM 2.6-4.6x faster than terashuf, but GNU shuf was 2x faster on a 5.3 GB file that fit in memory.",
+  "how_it_is_fast": "Reads the input in RAM-sized chunks, Fisher-Yates shuffles each chunk to a temp file, then merges by drawing each next line from a temp file with probability proportional to its remaining lines, giving a uniform shuffle with sequential I/O.",
+  "use_it_when": [
+    "The file is larger than available RAM and shuf thrashes",
+    "You need to keep CSV header lines in place (--head)"
+  ],
+  "skip_it_when": [
+    "The file fits in memory: GNU shuf was faster in the author's own run"
+  ],
+  "caveats": [
+    "Single 2019 runs, no versions for shuf or terashuf",
+    "GNU shuf's failure on the 9.0 GB file on a 16 GB machine is reported without numbers"
+  ],
+  "tradeoffs": [
+    "Needs temporary disk space about the size of the input",
+    "Merge step picks a temp file per line by a linear scan over files"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/README.md",
+      "quote": "- rhuffle works very fast (see [benchmark results](#benchmarks).)"
+    },
+    {
+      "url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/README.md",
+      "quote": "Benchmarks are executed on MacBook Pro 2017, Core i7 3.1GHz, RAM 16GB.\nExecution time is measured by `time`."
+    },
+    {
+      "url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/README.md",
+      "quote": "5.3GB size, 55423856 lines\n\n|Software|real|user|sys|\n|---|---|---|---|\n|GNU shuf|0m59s|0m34s|0m14s|\n|terashuf|5m06s|4m43s|0m14s|\n|rhuffle|1m56s|1m06s|0m40s|"
+    },
+    {
+      "url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/README.md",
+      "quote": "9.0GB size, 21550072 lines\n\n|Software|real|user|sys|\n|---|---|---|---|\n|GNU shuf|x|x|x|\n|terashuf|8m12s|7m16s|0m31s|\n|rhuffle|1m47s|0m39s|0m51s|"
+    },
+    {
+      "url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/README.md",
+      "quote": "GNU shuf was impossible to measure (very slow)."
+    },
+    {
+      "url": "https://github.com/ctylim/rhuffle/blob/ab4015ffb8fb1440d573a31b9a081889387549dd/src/shuffler/shuffle.rs",
+      "quote": "let shuf: Vec<usize> = fisher_yates_shuffle_n(rows.len());"
+    }
+  ],
+  "checked": "2026-12-09"
+}
