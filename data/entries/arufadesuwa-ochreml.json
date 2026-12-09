@@ -1,0 +1,103 @@
+{
+  "id": "https://github.com/arufadesuwa/ochreml",
+  "name": "OchreML (scikit-learn-compatible estimators in Rust)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "scikit-learn 1.6.1 estimators (and PyTorch for the nn module), called from Python 3.13",
+  "verdict": "downgrade",
+  "verdict_reason": "The '62 / 62 wins' suite times fit plus predict on toy datasets of 128 to 3,200 rows, where scikit-learn's per-call input validation and Python orchestration dominate; the 103x OPTICS case is 350 rows by 8 features, and the README labels it .fit(X) while the benchmark page says fit plus predict. The README and benchmark page disagree on the same rows (GammaRegressor 0.79 vs 70.71 ms, 89.0x, against 0.87 vs 71.16 ms, 82.04x), the 'exact numerical parity' line is unsupported for the clustering and anomaly rows, which show no score comparison, and the 1,618x import figure compares a lazy PEP 562 import with scikit-learn's full import.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the machine is described only as a 4-core x86_64 Linux box and the benchmark harness is not in the repository.",
+  "claimed_speedup": "Classical ML suite (62 estimators, CPU 4c): 4.03x median, 103.05x max; OPTICS (350, 8) 3.67 ms vs 378.55 ms (103.05x); GammaRegressor (1200, 12) 0.87 ms vs 71.16 ms (82.04x; README: 0.79 ms vs 70.71 ms, 89.0x); LinearRegression (3200, 20) 3.23 ms vs 26.65 ms (8.26x); MLPClassifier 1.22x; import 0.61 ms vs 987.5 ms (1,618x)",
+  "workload": "fit + predict of 62 scikit-learn-compatible estimators on synthetic datasets of 128-3,200 rows and 8-20 features",
+  "metric": "Total fit + predict time",
+  "hardware": "4-core x86_64 CPU (model not stated); 2x NVIDIA T4 for the GPU profile",
+  "os": "Linux",
+  "toolchain": "Python 3.13.18, scikit-learn 1.6.1, OchreML v0.3.7a1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+  "repo_url": "https://github.com/arufadesuwa/ochreml",
+  "docs_url": "https://pypi.org/project/ochreml/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (rayon, wgpu, CUDA) with PyO3 bindings",
+  "platforms": "Python wheels (CPU, wgpu and CUDA backends)",
+  "install": "pip install ochreml",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust reimplementation of 63 scikit-learn estimators; its 103x-over-sklearn headline is measured on datasets of a few hundred rows, where sklearn's Python overhead dominates.",
+  "how_it_is_fast": "Estimators are implemented natively in Rust with rayon and optional GPU backends, so a fit is one call into compiled code without scikit-learn's per-call parameter and input validation or Python-level loops (OPTICS in scikit-learn iterates in Python).",
+  "use_it_when": [
+    "Many fits on small datasets (hyperparameter sweeps, per-group models) where per-call overhead matters"
+  ],
+  "skip_it_when": [
+    "Large datasets, where the suite gives no evidence",
+    "Code that needs scikit-learn's exact numerical behaviour for clustering or anomaly detection (no parity reported)"
+  ],
+  "caveats": [
+    "Toy dataset sizes (128-3,200 rows)",
+    "README and benchmark page give different numbers for the same estimators",
+    "Import-time comparison is lazy import vs full import",
+    "Benchmark harness not published"
+  ],
+  "tradeoffs": [
+    "Reimplementation: results can differ from scikit-learn (score_diff up to 0.01 on MLPClassifier)",
+    "Young project with a large API surface"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "All numbers below come directly from OchreML `v0.3.7a1` benchmark runs against **scikit-learn `1.6.1`** on Linux (`x86_64`, 4 CPU cores)"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "Python `3.13.18`"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "| **Classical ML** | CPU 4c | 62 / 63 | 62 | 62 | **100.0%** | **4.03x** | **9.89x** | **103.05x** |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "## Classical ML — CPU 4c Highlights (Total Fit + Predict Time)"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "| `OPTICS` | Cluster | `(350, 8)` | 3.67 ms | 378.55 ms | **103.05x** | — |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "| `GammaRegressor` | GLM | `(1200, 12)` | 0.87 ms | 71.16 ms | **82.04x** | 0.0001 |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "| `LinearRegression` | Linear | `(3200, 20)` | 3.23 ms | 26.65 ms | **8.26x** | 0.0000 |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/docs/content/docs/core/explanation/benchmarks.mdx",
+      "quote": "| `MLPClassifier` | Neural Net | `(1200, 12)` | 359.32 ms | 439.01 ms | **1.22x** | 0.0100 |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/README.md",
+      "quote": "| **`GammaRegressor().fit(X, y)` (CPU 4c)** | **0.79 ms** | 70.71 ms (`scikit-learn`) | **89.0x faster** |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/README.md",
+      "quote": "| **`OPTICS().fit(X)` (CPU 4c)** | **3.67 ms** | 378.55 ms (`scikit-learn`) | **103.0x faster** |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/README.md",
+      "quote": "| **Cold Import (`import ochreml`)** | **0.61 ms** | 987.5 ms (`sklearn`) / 1,497.9 ms (`torch`) | **1,618x faster** |"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/README.md",
+      "quote": "**Instant Startup (PEP 562 Lazy Imports):**"
+    },
+    {
+      "url": "https://github.com/arufadesuwa/ochreml/blob/cff1aa6e650d3b73a537afab3d82e9d595248961/README.md",
+      "quote": "Measured on CPU 4-core and 2x NVIDIA T4 GPU (`cuda:all`) with exact numerical parity:"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/opticswolf/binaryornot-rs",
+  "name": "binaryornot-rs (Rust port of binaryornot)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "binaryornot, the pure-Python binary-vs-text file check used by Cookiecutter",
+  "verdict": "confirm",
+  "verdict_reason": "A same-API port measured against the original on the original test fixtures; a median 7.2x for a small pure-Python byte-heuristic function is in line with what moving the loop to Rust gives. The numbers are small absolute times on tiny files, and no machine or versions are stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is committed but no hardware or versions are published.",
+  "claimed_speedup": "Median speedup 7.2x overall (45 tests); file-based is_binary 5.6x median (10.4x mean); string-based is_binary_string 20.4x median (25.4x mean)",
+  "workload": "binaryornot's own test fixtures (images, fonts, encodings, source files), 10 iterations of 100 calls each",
+  "metric": "Speedup per call (median and mean over test cases)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/opticswolf/binaryornot-rs/blob/834d615703ab198dbdca848ebc5138ee36b74714/README.md",
+  "repo_url": "https://github.com/opticswolf/binaryornot-rs",
+  "docs_url": "https://pypi.org/project/binaryornot-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with PyO3 bindings",
+  "platforms": "Python wheels on PyPI; Rust crate and CLI",
+  "install": "pip install binaryornot-rs (Rust CLI: cargo install binaryornot)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-31",
+  "one_liner": "Rust port of the binaryornot file-type check with Python bindings; about 7x faster than the pure-Python original on its test fixtures.",
+  "how_it_is_fast": "The byte-frequency and encoding heuristics run as a compiled loop over the first chunk of the file instead of Python byte iteration and chardet-style decoding attempts.",
+  "use_it_when": [
+    "Scanning many files (templating, indexing, backup tools) where binaryornot sits in a loop"
+  ],
+  "skip_it_when": [
+    "A handful of checks per run, where the pure-Python call is already microseconds"
+  ],
+  "caveats": [
+    "No hardware or versions given",
+    "Fixtures are small files, so per-call overhead weighs heavily"
+  ],
+  "tradeoffs": [
+    "Compiled wheel instead of a pure-Python package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/opticswolf/binaryornot-rs/blob/834d615703ab198dbdca848ebc5138ee36b74714/README.md",
+      "quote": "The PyO3 bindings achieve approximately **7.2x median speedup** over the original pure Python implementation (averaged across 10 runs):"
+    },
+    {
+      "url": "https://github.com/opticswolf/binaryornot-rs/blob/834d615703ab198dbdca848ebc5138ee36b74714/README.md",
+      "quote": "| File-based (`is_binary`) | 35 | **5.6x** | 10.4x |"
+    },
+    {
+      "url": "https://github.com/opticswolf/binaryornot-rs/blob/834d615703ab198dbdca848ebc5138ee36b74714/README.md",
+      "quote": "| String-based (`is_binary_string`) | 10 | **20.4x** | 25.4x |"
+    },
+    {
+      "url": "https://github.com/opticswolf/binaryornot-rs/blob/834d615703ab198dbdca848ebc5138ee36b74714/README.md",
+      "quote": "| **Overall** | **45** | **7.2x** | **13.7x** |"
+    },
+    {
+      "url": "https://github.com/opticswolf/binaryornot-rs/blob/834d615703ab198dbdca848ebc5138ee36b74714/README.md",
+      "quote": "See `tests/benchmark.py` for methodology (10 iterations, 100 calls/iteration)."
+    }
+  ],
+  "checked": "2026-12-09"
+}
