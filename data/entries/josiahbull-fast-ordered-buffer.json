@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/JosiahBull/fast-ordered-buffer",
+  "name": "fast-ordered-buffer (ordered stream buffering, against futures' buffered)",
+  "domain": "concurrency-and-runtime",
+  "category": "async-utilities",
+  "baseline": "futures::StreamExt::buffered (with buffer_unordered as the unordered lower bound)",
+  "verdict": "confirm",
+  "verdict_reason": "With futures that sleep a random 0-5 ms, collecting 10k results at concurrency 50 took 755 ms against 1169 ms for buffered, and 1k at concurrency 10 took 399 ms against 514 ms (1.55x and 1.29x, derived from page data), close to buffer_unordered (734 and 366 ms). The win comes from a semantic change, not faster polling: buffered counts finished-but-not-yet-yielded results against its limit, so one slow future stalls new work, while this crate parks finished results in an unbounded heap and keeps the limit for in-flight futures only.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion bench in the repository comparing all three adapters on a Tokio runtime, hardware named; the workload is timer sleeps, so it measures scheduling, not CPU cost.",
+  "claimed_speedup": "Random 0-5 ms futures, MacBook Pro M2: 10k items, concurrency 50: fast_ordered_buffer 755ms vs buffered 1169ms (buffer_unordered 734ms); 1k items, concurrency 10: 399ms vs 514ms (366ms)",
+  "workload": "Collecting a stream of 1k or 10k futures that each sleep a random 0-5 ms, with order preserved",
+  "metric": "mean wall time (Criterion)",
+  "hardware": "MacBook Pro M2",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2025-03",
+  "benchmark_url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/README.md",
+  "repo_url": "https://github.com/JosiahBull/fast-ordered-buffer",
+  "docs_url": "https://docs.rs/fast-ordered-buffer",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any async runtime",
+  "install": "cargo add fast-ordered-buffer",
+  "maintenance_status": "stale (last commit 2025-03-17)",
+  "stars": null,
+  "last_commit": "2025-03-17",
+  "one_liner": "Order-preserving alternative to futures' buffered that avoids head-of-line stalls, 1.3-1.55x faster wall time on uneven futures at the cost of unbounded buffering.",
+  "how_it_is_fast": "Runs up to n futures in a FuturesUnordered and puts results that finish out of order into a priority queue keyed by sequence number, so a slow head-of-line future does not stop new futures from starting.",
+  "use_it_when": [
+    "Ordered fan-out over futures with very uneven latencies (HTTP requests, RPCs) where buffered leaves capacity idle"
+  ],
+  "skip_it_when": [
+    "You need backpressure or bounded memory: finished results are buffered without limit",
+    "Order does not matter: buffer_unordered is as fast"
+  ],
+  "caveats": [
+    "Synthetic sleep-based workload on one machine",
+    "Version 0.1.0, single release"
+  ],
+  "tradeoffs": [
+    "Unbounded memory for results waiting behind a slow future"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/README.md",
+      "quote": "| `fast_ordered_buffer` | 755ms                                 | 399ms                                |\n| `unordered_buffer`    | 734ms                                 | 366ms                                |\n| `buffer`              | 1169ms                                | 514ms                                |"
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/README.md",
+      "quote": "- 10k Random Futures (Concurrency = 50)\n- 1k Random Futures (Concurrency = 10)"
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/README.md",
+      "quote": "All benchmarks taken on a Macbook Pro M2, standard YMMV disclaimer applies."
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/README.md",
+      "quote": "In the case of `.buffered` it will wait for a slow future to complete to retain ordering - even if there are more futures waiting to be spawned concurrently."
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/README.md",
+      "quote": "This crate does not provide any form of backpressure"
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/benches/fast_ordered_buffer_bench.rs",
+      "quote": "let delay = rng.random_range(0..=max_delay_ms);"
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/benches/fast_ordered_buffer_bench.rs",
+      "quote": "let stream = stream_of_random_delayed_futures(items, 5);"
+    },
+    {
+      "url": "https://github.com/JosiahBull/fast-ordered-buffer/blob/1a5788f71db26d2715cf4a73c42e7fabd175603a/src/lib.rs",
+      "quote": "this.pending_release.push(Pending { id, output });"
+    }
+  ],
+  "checked": "2026-12-09"
+}

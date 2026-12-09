@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/beeb/lintspec",
+  "name": "lintspec (Solidity NatSpec linter, against natspec-smells)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "natspec-smells (@defi-wonderland/natspec-smells, Node.js) run through npx",
+  "verdict": "confirm",
+  "verdict_reason": "Linting Uniswap v4-core's src folder, hyperfine measured lintspec at 7.3 ms against 12.445 s for natspec-smells, which the summary puts at 1708.61 times faster. A gap of that size is not explained by lintspec's multithreading (16.6 ms of user CPU against 14.510 s) or by npx start-up alone; the Node tool spends seconds per run. The comparison is end-to-end CLI time on one repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with both command lines, the target repository and the lintspec version; hardware is only 'a regular laptop with 16 cores' and the natspec-smells version is not given.",
+  "claimed_speedup": "Uniswap/v4-core src: natspec-smells 12.445 s vs lintspec 7.3 ms; 1708.61 ± 218.10 times faster (lintspec v0.11.3)",
+  "workload": "Linting NatSpec comments of all Solidity files in Uniswap/v4-core/src with equivalent rules (inheritdoc, constructor NatSpec)",
+  "metric": "mean wall time (hyperfine)",
+  "hardware": "16-core laptop",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/beeb/lintspec/blob/a9e8a9437c74d8d4fd30a39e3d25197b98196264/README.md",
+  "repo_url": "https://github.com/beeb/lintspec",
+  "docs_url": "https://docs.rs/lintspec",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; GitHub Action",
+  "install": "cargo install lintspec",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-02",
+  "one_liner": "NatSpec linter for Solidity that checks Uniswap v4-core in 7 ms where natspec-smells takes 12 s.",
+  "how_it_is_fast": "Parses Solidity sources with the solar-parse crate (Slang optional) and checks files in parallel with rayon, with no Node.js runtime or TypeScript AST tooling.",
+  "use_it_when": [
+    "Checking NatSpec documentation in CI or pre-commit hooks on Solidity projects"
+  ],
+  "skip_it_when": [
+    "You depend on a natspec-smells rule that lintspec does not implement"
+  ],
+  "caveats": [
+    "Single repository and machine; natspec-smells version not stated",
+    "Includes npx start-up in the Node timing"
+  ],
+  "tradeoffs": [
+    "Different configuration format and rule names from natspec-smells"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/beeb/lintspec/blob/a9e8a9437c74d8d4fd30a39e3d25197b98196264/README.md",
+      "quote": "linux, lintspec v0.11.3 is about 1700x faster, or 0.06% of the execution time:"
+    },
+    {
+      "url": "https://github.com/beeb/lintspec/blob/a9e8a9437c74d8d4fd30a39e3d25197b98196264/README.md",
+      "quote": "Benchmark 1: npx @defi-wonderland/natspec-smells --include 'src/**/*.sol' --enforceInheritdoc --constructorNatspec\n  Time (mean ± σ):     12.445 s ±  0.204 s    [User: 14.510 s, System: 0.461 s]"
+    },
+    {
+      "url": "https://github.com/beeb/lintspec/blob/a9e8a9437c74d8d4fd30a39e3d25197b98196264/README.md",
+      "quote": "Benchmark 2: lintspec src --compact --param-required struct\n  Time (mean ± σ):       7.3 ms ±   0.9 ms    [User: 16.6 ms, System: 7.7 ms]"
+    },
+    {
+      "url": "https://github.com/beeb/lintspec/blob/a9e8a9437c74d8d4fd30a39e3d25197b98196264/README.md",
+      "quote": "1708.61 ± 218.10 times faster than npx @defi-wonderland/natspec-smells"
+    },
+    {
+      "url": "https://github.com/beeb/lintspec/blob/a9e8a9437c74d8d4fd30a39e3d25197b98196264/README.md",
+      "quote": "On a regular laptop with 16 cores, linting the [Uniswap/v4-core](https://github.com/Uniswap/v4-core) `src` folder on"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/rust-seq/simd-minimizers",
+  "name": "simd-minimizers (SIMD random minimizers, against minimizer-iter)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "The minimizer-iter crate 1.2.1 (queue-based sliding-window minimum), and a scalar rescan implementation",
+  "verdict": "confirm",
+  "verdict_reason": "The peer-reviewed SEA 2025 paper reports canonical minimizers over 15x faster than minimizer-iter and the SIMD forward kernel up to 6.8x faster than a scalar rescan at w = 5 (3.4x at w = 19), all single-threaded, with a 3.2 Gbp human genome processed in 5.2 s (6.7 s canonical). The paper puts minimizer-iter at about 26 ns/bp forward and 33 ns/bp canonical, largely independent of w and k because its queue pops are unpredictable. The gain is from processing 8 chunks of the sequence in SIMD lanes with a branch-predictable two-stacks sliding minimum.",
+  "evidence_tier": "A",
+  "tier_reason": "Peer-reviewed paper with the benchmark code in the repository (bench/), stating the CPU (Intel Core i7-10750H at a fixed 2.6 GHz, hyperthreading off) and the compiler (rustc 1.88 nightly); the minimizer-iter baseline is by a co-author.",
+  "claimed_speedup": "Paper: up to 6.8× faster than scalar rescan at w = 5, 3.4× at w = 19; canonical minimizers over 15× faster than minimizer-iter; 3.2 Gbp human genome in 5.2 (canonical 6.7) seconds. Current README: 4 seconds (6 seconds canonical) single-threaded",
+  "workload": "Computing all random (forward and canonical) minimizers of a fixed random 100-million-base DNA string with the (w, k) settings of Kraken2 (5, 31), SSHash (11, 21) and minimap2 (19, 19), plus the human genome, single thread; median of five runs",
+  "metric": "time per base (ns/bp) and total time",
+  "hardware": "Intel Core i7-10750H, fixed 2.6 GHz, AVX2 (NEON results on Apple M1 in the appendix)",
+  "os": "",
+  "toolchain": "rustc 1.88.0-nightly, -C target-cpu=native",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2025.20",
+  "repo_url": "https://github.com/rust-seq/simd-minimizers",
+  "docs_url": "https://docs.rs/simd-minimizers",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86-64 with AVX2 (x86-64-v3) or aarch64 NEON",
+  "install": "cargo add simd-minimizers",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-16",
+  "one_liner": "SIMD minimizer computation over packed DNA, over 15x faster than minimizer-iter: a human genome's canonical minimizers in about 6 s on one thread.",
+  "how_it_is_fast": "Splits the packed sequence into 8 chunks streamed in parallel through AVX2/NEON lanes, hashes k-mers with a SIMD ntHash or mulHash, and finds window minima with the deterministic two-stacks sliding-window algorithm, which has no unpredictable branches.",
+  "use_it_when": [
+    "Sketching, k-mer indexing or super-k-mer construction over large DNA collections"
+  ],
+  "skip_it_when": [
+    "Targets without AVX2 or NEON (it requires them)",
+    "You need a minimizer order other than random/hash-based"
+  ],
+  "caveats": [
+    "Baseline crate is by a co-author",
+    "Requires compiling with target-cpu=native or x86-64-v3"
+  ],
+  "tradeoffs": [
+    "Input must be converted to packed 2-bit sequences (packed-seq)"
+  ],
+  "evidence": [
+    {
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2025.20",
+      "quote": "Our library is up to 6.8× faster than a scalar implementation of the rescan method when w = 5 is small, and 3.4× faster for larger w = 19."
+    },
+    {
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2025.20",
+      "quote": "Computing canonical minimizers is less than 50% slower than computing forward minimizers, and over 15× faster than the existing implementation in the minimizer-iter crate."
+    },
+    {
+      "url": "https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.SEA.2025.20",
+      "quote": "Our library finds all (canonical) minimizers of a 3.2 Gbp human genome in 5.2 (resp. 6.7) seconds."
+    },
+    {
+      "url": "https://github.com/rust-seq/simd-minimizers/blob/c09c1e1b13a9195747dc8b6823877504fedc22db/README.md",
+      "quote": "It can compute all the minimizers of a human genome in 4 seconds using a single thread."
+    },
+    {
+      "url": "https://github.com/rust-seq/simd-minimizers/blob/c09c1e1b13a9195747dc8b6823877504fedc22db/README.md",
+      "quote": "which takes 6 seconds on a human genome."
+    },
+    {
+      "url": "https://github.com/rust-seq/simd-minimizers/blob/c09c1e1b13a9195747dc8b6823877504fedc22db/bench/Cargo.toml",
+      "quote": "minimizer-iter = \"1.2.1\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
