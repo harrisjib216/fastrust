@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/patwie/compdb-rs",
+  "name": "compdb-rs (compilation database tool, against Python compdb)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "compdb, the single-threaded Python tool that adds header entries to compile_commands.json",
+  "verdict": "downgrade",
+  "verdict_reason": "The '135x' is '12+ seconds' against '89 milliseconds' (derived from page data) on an unnamed codebase and machine, with no harness, and the two runs did different work: compdb-rs used every core against Python's one, and it found 3,200+ files to compdb's ~2,600 because it resolves include paths per source file. A large speedup is plausible for a parallel native rewrite of a filesystem crawl, but the figure is anecdotal.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, one informal table with no codebase, hardware, versions, run counts or benchmark script.",
+  "claimed_speedup": "Time: Python compdb 12+ seconds vs compdb-rs 89 milliseconds; files found ~2,600 vs 3,200+; CPU cores 1 vs all; crates.io description: 135x faster than Python compdb",
+  "workload": "Generating a compilation database with header entries for a large C++ codebase (not named)",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/patwie/compdb-rs/blob/218e18c86e0889d0c17bfab60a43593574ef4b97/README.md",
+  "repo_url": "https://github.com/patwie/compdb-rs",
+  "docs_url": "https://docs.rs/compdb",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets",
+  "install": "cargo install compdb",
+  "maintenance_status": "stale (last commit 2025-10-06)",
+  "stars": null,
+  "last_commit": "2025-10-06",
+  "one_liner": "Parallel Rust rewrite of Python compdb for header-aware compile_commands.json; its 135x claim is a single informal measurement.",
+  "how_it_is_fast": "Scans include directories in parallel with rayon's work-stealing scheduler, caches filesystem lookups and prunes system headers instead of re-walking them for every source file.",
+  "use_it_when": [
+    "Generating header entries for compile_commands.json on large C/C++ trees where Python compdb is slow"
+  ],
+  "skip_it_when": [
+    "You need output identical to Python compdb: it resolves headers differently and finds more files"
+  ],
+  "caveats": [
+    "No harness, codebase, hardware or versions",
+    "Parallel Rust vs single-threaded Python, and different file counts"
+  ],
+  "tradeoffs": [
+    "Different header resolution from the Python tool, so outputs differ"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/patwie/compdb-rs/blob/218e18c86e0889d0c17bfab60a43593574ef4b97/README.md",
+      "quote": "| **Time** | 12+ seconds | **89 milliseconds** | “Did it even run??” |"
+    },
+    {
+      "url": "https://github.com/patwie/compdb-rs/blob/218e18c86e0889d0c17bfab60a43593574ef4b97/README.md",
+      "quote": "| **Files found** | \\~2,600 (The ones it felt like finding) | **3,200+ (All of them)** |"
+    },
+    {
+      "url": "https://github.com/patwie/compdb-rs/blob/218e18c86e0889d0c17bfab60a43593574ef4b97/README.md",
+      "quote": "| **CPU Cores** | 1 (The lonely one) | **ALL OF THEM** |"
+    },
+    {
+      "url": "https://github.com/patwie/compdb-rs/blob/218e18c86e0889d0c17bfab60a43593574ef4b97/Cargo.toml",
+      "quote": "description = \"A blazingly fast compilation database manipulation tool - 135x faster than Python compdb\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

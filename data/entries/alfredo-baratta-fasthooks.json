@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/alfredo-baratta/fasthooks",
+  "name": "fasthooks (Git hooks manager, against Husky)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Husky (Node.js Git hooks manager), measured as `npx husky --version`",
+  "verdict": "reject",
+  "verdict_reason": "The 27x and 117x figures divide fasthooks' time by 1,400 ms for Husky, and the project's own benchmark command gets Husky's time by running `npx husky --version`, which measures npx resolving a package. Committing with Husky does not do that: Git runs Husky's POSIX shell wrapper through core.hooksPath, which execs the hook script, and Husky documents it as running in about 1 ms. No commit-time comparison with Husky (or Husky plus lint-staged) is published.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party figures with no hardware, versions or repetition stated; the only harness is the tool's own benchmark subcommand, which times the wrong Husky command.",
+  "claimed_speedup": "Startup 12ms vs Husky (via npx) 1400ms (117x); hook overhead 52ms vs 1400ms (27x)",
+  "workload": "Hook startup on a JavaScript/TypeScript project with ESLint, Prettier and TypeScript",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/alfredo-baratta/fasthooks/blob/6478674ddb014451a2058bc6b96772826acaf908/README.md",
+  "repo_url": "https://github.com/alfredo-baratta/fasthooks",
+  "docs_url": "https://docs.rs/fasthooks",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install fasthooks",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-05",
+  "one_liner": "Rust Git hooks manager with parallel tasks; its 27x-faster-than-Husky claim times `npx husky --version`, not Husky's hook runner.",
+  "how_it_is_fast": "A native binary runs configured hook tasks, in parallel where allowed; the claimed gain is avoiding Node.js startup, which Husky's shell-script hooks already avoid.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Choosing on speed alone: Husky's own hook wrapper is a shell script, so per-commit overhead is dominated by the linters both tools run"
+  ],
+  "caveats": [
+    "The Husky baseline is `npx husky --version`, not a hook run",
+    "No hardware, versions or run counts"
+  ],
+  "tradeoffs": [
+    "A separate binary and YAML config instead of npm-installed hooks"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alfredo-baratta/fasthooks/blob/6478674ddb014451a2058bc6b96772826acaf908/README.md",
+      "quote": "| **Startup time** | 12ms | 1400ms | **117x** |\n| **Hook overhead** | 52ms | 1400ms | **27x** |"
+    },
+    {
+      "url": "https://github.com/alfredo-baratta/fasthooks/blob/6478674ddb014451a2058bc6b96772826acaf908/README.md",
+      "quote": "Drop-in replacement for Husky with 27x faster startup."
+    },
+    {
+      "url": "https://github.com/alfredo-baratta/fasthooks/blob/6478674ddb014451a2058bc6b96772826acaf908/src/commands/benchmark.rs",
+      "quote": "let husky_startup = benchmark_startup(\"npx\", &[\"husky\", \"--version\"]);"
+    },
+    {
+      "url": "https://github.com/typicode/husky/blob/3f0023dc10d7003d70f2e31aa56300eab80e76d6/husky",
+      "quote": "#!/usr/bin/env sh"
+    },
+    {
+      "url": "https://github.com/typicode/husky/blob/3f0023dc10d7003d70f2e31aa56300eab80e76d6/husky",
+      "quote": "export PATH=\"node_modules/.bin:$PATH\"\nsh -e \"$s\" \"$@\""
+    },
+    {
+      "url": "https://github.com/typicode/husky/blob/3f0023dc10d7003d70f2e31aa56300eab80e76d6/docs/index.md",
+      "quote": "- Fastest due to being lightweight (runs in `~1ms`)\n- Uses new Git feature (`core.hooksPath`)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

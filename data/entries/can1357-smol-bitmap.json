@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/can1357/smol_bitmap",
+  "name": "smol_bitmap (inline-storage bitmap, against bitvec)",
+  "domain": "collections",
+  "category": "bitsets",
+  "baseline": "bitvec 1.0's BitVec",
+  "verdict": "downgrade",
+  "verdict_reason": "SmolBitmap wins clearly where it stores bits inline (up to 127 bits: 6.0x faster creation, 2.2x faster set, 3.7x faster sparse iteration) and on iteration generally, but at 1,000 and 10,000 bits BitVec was 1.2-1.4x faster to set and get bits and 1.6x faster to count ones at 10,000. It is a small-bitmap optimisation, not a general speedup, and it was measured against bitvec rather than the usual fixedbitset.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion comparison with the bench file in the repository; no CPU, OS or rustc version.",
+  "claimed_speedup": "Creation, 100 bits 2.6ns vs 15.7ns (6.0x faster); set bit, 100 bits 12.8ns vs 28.3ns (2.2x) but 1000 bits 132.6ns vs 97.2ns (BitVec 1.4x faster); iteration, 100 bits 19.3ns vs 71.9ns (3.7x); count ones, 10000 bits 17.4ns vs 11.1ns (BitVec 1.6x faster)",
+  "workload": "Creating bitmaps, setting and getting bits, iterating a sparse (every 10th bit) bitmap and counting ones at 100, 1,000 and 10,000 bits",
+  "metric": "time per operation (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+  "repo_url": "https://github.com/can1357/smol_bitmap",
+  "docs_url": "https://docs.rs/smol_bitmap",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std",
+  "install": "cargo add smol_bitmap",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-10-20",
+  "one_liner": "16-byte bitmap that keeps up to 127 bits inline: 2-6x faster than bitvec for small sets and on iteration, slightly slower at random access on larger ones.",
+  "how_it_is_fast": "Up to 127 bits live directly in the 16-byte struct with no heap allocation, and iteration skips empty words; past that it spills to a Vec<u64>.",
+  "use_it_when": [
+    "Many small bitsets (flags, small-id sets) where allocation and memory per set matter",
+    "Iterating sparse bitmaps"
+  ],
+  "skip_it_when": [
+    "Large bitmaps dominated by random get/set, where bitvec was faster",
+    "You need bit-level slicing and ordering control, which bitvec provides"
+  ],
+  "caveats": [
+    "No hardware stated",
+    "Not compared with fixedbitset"
+  ],
+  "tradeoffs": [
+    "Size-dependent behaviour: inline below 128 bits, heap Vec<u64> above"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "Performance comparison with `bitvec` (lower is better):"
+    },
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "| **Creation**    | 100 bits   | 2.6ns      | 15.7ns  | **SmolBitmap** (6.0x faster) |"
+    },
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "| **Set bit**     | 100 bits   | 12.8ns     | 28.3ns  | **SmolBitmap** (2.2x faster) |\n|                 | 1000 bits  | 132.6ns    | 97.2ns  | BitVec (1.4x faster)         |\n|                 | 10000 bits | 163.8ns    | 138.8ns | BitVec (1.2x faster)         |"
+    },
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "|                 | 1000 bits  | 648ns      | 535ns   | BitVec (1.2x faster)         |"
+    },
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "| **Iteration** ² | 100 bits   | 19.3ns     | 71.9ns  | **SmolBitmap** (3.7x faster) |"
+    },
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "|                 | 10000 bits | 17.4ns     | 11.1ns  | BitVec (1.6x faster)         |"
+    },
+    {
+      "url": "https://github.com/can1357/smol_bitmap/blob/9973b4266ee57bf432beebfe5538cad89a1d3a07/README.md",
+      "quote": "- **Inline Storage** (≤127 bits): Stored directly in 16 bytes, no heap allocation"
+    }
+  ],
+  "checked": "2026-12-09"
+}

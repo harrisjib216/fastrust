@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/mcmah309/unchecked-refcell",
+  "name": "unchecked-refcell (RefCell without release-mode borrow checks)",
+  "domain": "concurrency-and-runtime",
+  "category": "interior-mutability",
+  "baseline": "std::cell::RefCell",
+  "verdict": "confirm",
+  "verdict_reason": "In the crate's Criterion bench (three nested borrows per iteration, a million iterations) the unchecked cell took 0.68 ms against RefCell's 2.53 ms for shared borrows and 1.03 ms against 2.94 ms for mutable ones, 3.7x and 2.9x (derived from page data), matching the '2-4x' claim. The speed comes from removing the borrow flag entirely in release builds, behind safe-looking methods, so a violated borrow becomes undefined behaviour instead of a panic.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion output with the bench file in the repository, but no CPU, OS or rustc version.",
+  "claimed_speedup": "std_refcell_borrow 2.5345 ms vs unchecked_refcell_borrow 678.54 µs; std_refcell_borrow_mut 2.9377 ms vs unchecked_refcell_borrow_mut 1.0268 ms; README: roughly 2–4x faster than RefCell",
+  "workload": "1,000,000 iterations of three borrow()/borrow_mut() calls on a RefCell<usize>",
+  "metric": "time per batch (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Release build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mcmah309/unchecked-refcell/blob/29c671bfdfb13d92d9199869ec990ff6b7b61677/README.md",
+  "repo_url": "https://github.com/mcmah309/unchecked-refcell",
+  "docs_url": "https://docs.rs/unchecked-refcell",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (no_std-compatible core::cell replacement)",
+  "install": "cargo add unchecked-refcell",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-10-05",
+  "one_liner": "RefCell look-alike that checks borrows in debug builds and skips them in release: 3-4x faster per borrow, at the price of undefined behaviour if a borrow rule is ever broken.",
+  "how_it_is_fast": "In release builds borrow() and borrow_mut() hand out references without reading or updating RefCell's borrow counter, so each borrow costs nothing beyond the pointer; debug builds (or the checked feature) keep RefCell's checks.",
+  "use_it_when": [
+    "Profiled hot paths where RefCell borrow bookkeeping shows up and the borrow discipline is already verified in debug and tests"
+  ],
+  "skip_it_when": [
+    "Any code where a borrow conflict is possible: in release it is undefined behaviour, not a panic",
+    "Public APIs or libraries: the unchecked methods have safe signatures, which makes the type unsound by Rust's rules"
+  ],
+  "caveats": [
+    "Microbenchmark of borrow calls only",
+    "No hardware or toolchain stated"
+  ],
+  "tradeoffs": [
+    "Trades RefCell's guaranteed panic on misuse for silent undefined behaviour in release builds"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mcmah309/unchecked-refcell/blob/29c671bfdfb13d92d9199869ec990ff6b7b61677/README.md",
+      "quote": "In **release builds**, all borrow checks are **skipped** for maximum performance. Use this only when you are certain borrow violations cannot occur as otherwise this may lead to **undefined behavior** if multiple mutable references exist simultaneously."
+    },
+    {
+      "url": "https://github.com/mcmah309/unchecked-refcell/blob/29c671bfdfb13d92d9199869ec990ff6b7b61677/README.md",
+      "quote": "std_refcell_borrow:   [2.5263 ms 2.5345 ms 2.5427 ms]\n\nstd_refcell_borrow_mut:   [2.9351 ms 2.9377 ms 2.9406 ms]\n\nunchecked_refcell_borrow:  [677.66 µs 678.54 µs 679.50 µs]\n\nunchecked_refcell_borrow_mut:   [1.0260 ms 1.0268 ms 1.0276 ms]"
+    },
+    {
+      "url": "https://github.com/mcmah309/unchecked-refcell/blob/29c671bfdfb13d92d9199869ec990ff6b7b61677/README.md",
+      "quote": "> In release builds without `checked`, `UncheckedRefCell` is roughly **2–4x faster** than `RefCell`."
+    },
+    {
+      "url": "https://github.com/mcmah309/unchecked-refcell/blob/29c671bfdfb13d92d9199869ec990ff6b7b61677/benches/bench.rs",
+      "quote": "const ITER: usize = 1_000_000;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

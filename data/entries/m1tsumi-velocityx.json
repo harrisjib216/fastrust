@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/m1tsumi/velocityx",
+  "name": "VelocityX (lock-free queues, maps and stacks, against std::sync and crossbeam)",
+  "domain": "concurrency-and-runtime",
+  "category": "concurrent-queues",
+  "baseline": "std::sync (Mutex-wrapped collections) and crossbeam",
+  "verdict": "reject",
+  "verdict_reason": "The tables claiming 2.1-7.6x over std and crossbeam have no code behind them: the repository has no benches directory, its only performance program (examples/performance_benchmark.rs) measures VelocityX alone, and the README's own measured figure for the MPMC queue, 4.1M ops/s at 242 ns/op, is a twelfth of the 52M ops/s the comparison table gives. The 'Intel i7-9700K, Rust 1.65' table is labelled approximate.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party tables with no harness that produces them and internally inconsistent figures.",
+  "claimed_speedup": "Table: bounded MPMC queue 52M ops/s vs std 15M vs crossbeam 28M (3.5x); lock-free stack 61M vs 8M vs 19M (7.6x). Measured example output: 4,127,701 ops/sec, 242 ns/op",
+  "workload": "Queue, map, deque and stack operations (unspecified thread counts)",
+  "metric": "operations per second, ns per operation",
+  "hardware": "Intel i7-9700K (stated for one table)",
+  "os": "",
+  "toolchain": "Rust 1.65 (stated)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/README.md",
+  "repo_url": "https://github.com/M1tsumi/VelocityX",
+  "docs_url": "https://docs.rs/velocityx",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add velocityx",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-18",
+  "one_liner": "Lock-free concurrent collections whose 2-7.6x-over-crossbeam tables have no benchmark code and contradict the README's own measured throughput.",
+  "how_it_is_fast": "Claims lock-free algorithms with cache-line padding, prefetching and adaptive backoff; none of it is measured against the baselines.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Choosing on performance: use crossbeam, whose queues are widely benchmarked"
+  ],
+  "caveats": [
+    "No benches in the repository; comparison numbers have no source",
+    "Measured example throughput is about 12x below the table's figure"
+  ],
+  "tradeoffs": [
+    "Young project in place of crossbeam's established implementations"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/README.md",
+      "quote": "Throughput: 4,127,701 ops/sec (v0.4.1 MPMC Queue)\nLatency: 242 ns/op average"
+    },
+    {
+      "url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/README.md",
+      "quote": "| Bounded MPMC Queue | 52M ops/s | 15M ops/s | 28M ops/s | **3.5x** |"
+    },
+    {
+      "url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/README.md",
+      "quote": "| Lock-Free Stack | 61M ops/s | 8M ops/s | 19M ops/s | **7.6x** |"
+    },
+    {
+      "url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/README.md",
+      "quote": "### Benchmark Results (Intel i7-9700K, Rust 1.65)"
+    },
+    {
+      "url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/README.md",
+      "quote": "*Results are approximate and may vary by hardware and workload.*"
+    },
+    {
+      "url": "https://github.com/M1tsumi/VelocityX/blob/4e53f7c20384b18014022cbe3471c48afa2f1262/examples/performance_benchmark.rs",
+      "quote": "println!(\"VelocityX Comprehensive Performance Benchmark\");"
+    }
+  ],
+  "checked": "2026-12-09"
+}
