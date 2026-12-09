@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/rjulius23/blurhash-rs",
+  "name": "blurhash-rs (Rust BlurHash with Node.js and Python bindings)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "The pure-JavaScript blurhash package (npm) and blurhash-python (PyPI)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 437-445x encode figures set Criterion timings of native Rust against blurhash-python, not the Python binding against it, and the encoder box-downsamples every input to at most 32x32 before the DCT, so it does less work than the reference and produces different hashes (the README shows its hash differing from another Rust implementation's on the same image). Decode speedups of about 100-118x are like-for-like; the Node.js table has approximate numbers and no committed JavaScript-side benchmark.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; Rust and Python versions and 'Apple Silicon' are stated for the Python table and Apple M2 with Node.js 20 for the JavaScript one, but the JavaScript numbers are rounded approximations and the TypeScript benchmark script measures only the binding.",
+  "claimed_speedup": "Node.js (Apple M2, Node.js 20): encode 128x128 ~45 ms vs ~0.8 ms (56x), 256x256 ~170 ms vs ~3.0 ms (57x); decode to 32x32 ~5 ms vs ~0.05 ms (100x), to 128x128 100x. Python vs native Rust (Criterion): encode 32x32 6.37 ms vs 14.3 µs (445x), 256x256 372 ms vs 851 µs (437x); decode to 256x256 408 ms vs 3.5 ms (117x). Against another Rust BlurHash on a 16.9-megapixel image: 1,131 µs vs 32,838 µs (29x)",
+  "workload": "BlurHash encode of 32x32 to 256x256 RGB images with 4x3 or 4x4 components, and decode to 32x32-256x256 pixels",
+  "metric": "time per encode or decode",
+  "hardware": "Apple M2 (Node.js table); Apple Silicon, aarch64 (Python table)",
+  "os": "macOS",
+  "toolchain": "Rust 1.93, Python 3.14, Node.js 20; single-threaded",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/bindings/typescript/README.md",
+  "repo_url": "https://github.com/rjulius23/blurhash-rs",
+  "docs_url": "https://www.npmjs.com/package/blurhash-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (napi-rs and PyO3 bindings)",
+  "platforms": "Rust crate (blurhash-core), Node.js addon (blurhash-rs), CPython wheels (blurhash-rust)",
+  "install": "npm install blurhash-rs, or pip install blurhash-rust",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-02-07",
+  "one_liner": "Rust BlurHash for Node.js and Python whose 445x headline pits native Rust and a downsampling encoder against blurhash-python; the like-for-like decode gain is about 100x.",
+  "how_it_is_fast": "The DCT is split into two 1-D passes with precomputed cosine and sRGB tables in stack buffers, and encode first box-filters the image down to at most 32x32 pixels, since BlurHash keeps at most 9x9 components; decode uses the same tables without the downsampling.",
+  "use_it_when": [
+    "Generating placeholder hashes for many uploaded images on a server",
+    "Decoding many hashes server-side"
+  ],
+  "skip_it_when": [
+    "You need hashes byte-identical to the reference encoder",
+    "A handful of hashes per request, where the reference packages are fast enough"
+  ],
+  "caveats": [
+    "The 445x Python comparison uses the native Rust benchmark, not the Python binding",
+    "Encode does less work than the reference because of downsampling, and outputs differ",
+    "JavaScript-side numbers are approximate (~) and not produced by a committed script"
+  ],
+  "tradeoffs": [
+    "A native addon or wheel per platform",
+    "Hashes can differ slightly from other implementations"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/bindings/typescript/README.md",
+      "quote": "| Operation | Pure JS | blurhash-rs (native) | Speedup |\n|---|---|---|---|\n| Encode 128x128, 4x4 components | ~45 ms | ~0.8 ms | **56x** |\n| Encode 256x256, 4x4 components | ~170 ms | ~3.0 ms | **57x** |\n| Decode to 32x32 | ~5 ms | ~0.05 ms | **100x** |\n| Decode to 128x128 | ~70 ms | ~0.7 ms | **100x** |\n\n> *Measured on Apple M2, Node.js 20, single-threaded.*"
+    },
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/README.md",
+      "quote": "**blurhash-rs** rewrites the core algorithm in Rust with precomputed lookup tables, cache-friendly memory layout, and zero unsafe code -- then exposes it to Python and TypeScript as native packages. The result is an **up to 445x performance improvement** with a minimal-migration API."
+    },
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/README.md",
+      "quote": "| Operation | Python (blurhash-python) | Rust (blurhash-rs) | Speedup |\n|---|---|---|---|\n| Encode 32x32, 4x3 components | 6.37 ms | 14.3 µs | **445x** |\n| Encode 128x128, 4x3 components | 94.2 ms | 212 µs | **444x** |\n| Encode 256x256, 4x3 components | 372 ms | 851 µs | **437x** |\n| Decode to 32x32 | 6.49 ms | 56 µs | **116x** |\n| Decode to 128x128 | 104 ms | 884 µs | **118x** |\n| Decode to 256x256 | 408 ms | 3.5 ms | **117x** |\n| Base83 decode (4 chars) | 300 ns | 3.2 ns | **94x** |\n| sRGB LUT (256 values) | 37.3 µs | 133 ns | **280x** |\n\n> *Measured on Apple Silicon (aarch64). Python 3.14, Rust 1.93, single-threaded. Rust benchmarks via Criterion.rs. Run `cargo bench` to reproduce.*"
+    },
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/README.md",
+      "quote": "We also outperform [Zaczero's blurhash-rs](https://github.com/Zaczero/pkgs/tree/main/blurhash-rs) (`blurhash-rs` on PyPI), another Rust-based BlurHash implementation. On a **16.9-megapixel** image (5504x3072):"
+    },
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/README.md",
+      "quote": "| **Encode time** | 1,131 µs | 32,838 µs |\n| **Speedup** | **29x faster** | baseline |\n| Hash | `LH9jNDxb0dNGX4fkV@V@tPkBVrfi` | `LJA0d[s:0dV[X4j]i{axtPWoRObG` |"
+    },
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/crates/blurhash-core/src/encode_impl.rs",
+      "quote": "//! Large images are automatically downsampled before encoding since BlurHash\n//! only uses a few frequency components. All intermediate buffers are"
+    },
+    {
+      "url": "https://github.com/rjulius23/blurhash-rs/blob/150a4d4717e2ffc390e8da4481f818ba99067c18/crates/blurhash-core/src/encode_impl.rs",
+      "quote": "/// Maximum downsampled dimension. After downsampling, w and h are at most this.\n/// 32 is well above the Nyquist requirement for 9 components (need 18 samples).\nconst MAX_DS: usize = 32;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

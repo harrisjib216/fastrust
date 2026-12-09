@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/MWATelescope/mwa_hyperbeam",
+  "name": "mwa_hyperbeam (MWA primary beam model)",
+  "domain": "numerics-and-media",
+  "category": "scientific-simulation",
+  "baseline": "mwa_pb, the MWA's Python FEE beam code (and the mwa-reduce C++ implementation)",
+  "verdict": "confirm",
+  "verdict_reason": "On one Ryzen 9 3900X, serial hyperbeam computes 500 directions in 10.0 ms against 98.8 ms for mwa_pb and 115.2 ms for mwa-reduce, and 100,000 and 1,000,000 directions about 7x faster than mwa_pb (1.82 s vs 13.4 s, 18.1 s vs 139.8 s) while using megabytes of memory where mwa_pb needs gigabytes. A parallel run and a CUDA build go further. The numbers are the authors' own and undated, and they say they may be calling the C++ code wrongly.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with the CPU and GPU named; how each code was timed is described, but no scripts or versions.",
+  "claimed_speedup": "Serial, 500 directions: 10.0 ms vs mwa_pb 98.8 ms and mwa-reduce 115.2 ms; 100000 directions 1.82 s vs 13.4 s; 1000000 directions 18.1 s vs 139.8 s (25.0 MiB vs 51.6 GiB peak memory); parallel 1.55 s; about 7.4x and 7.7x over mwa_pb at the larger sizes (derived from page data)",
+  "workload": "Compute the MWA FEE beam response for N unique azimuth/zenith directions, serial unless marked parallel",
+  "metric": "Wall time and peak memory (time -v)",
+  "hardware": "AMD Ryzen 9 3900X (12 cores, 24 threads); NVIDIA GeForce RTX 2070 for CUDA",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/MWATelescope/mwa_hyperbeam/blob/1200cbfb7bf27b48ebc23948727cca023c783db9/README.md",
+  "repo_url": "https://github.com/MWATelescope/mwa_hyperbeam",
+  "docs_url": "https://docs.rs/mwa_hyperbeam",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS; Python bindings and optional CUDA/HIP",
+  "install": "cargo add mwa_hyperbeam, or pip install mwa_hyperbeam",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-24",
+  "one_liner": "Rust (with Python, C and CUDA interfaces) implementation of the MWA FEE primary beam; about 7-10x faster than the Python mwa_pb and far lighter on memory in its authors' table.",
+  "how_it_is_fast": "Caches the per-frequency, per-delay spherical-harmonic coefficients, evaluates directions in compiled loops without Python array temporaries, and parallelises across directions with rayon or on the GPU.",
+  "use_it_when": [
+    "Calibrating or simulating MWA observations over many directions",
+    "You hit memory limits with mwa_pb at 10^5+ directions"
+  ],
+  "skip_it_when": [
+    "You need a different telescope's beam",
+    "You need Everybeam's broader instrument support (no comparison published)"
+  ],
+  "caveats": [
+    "First-party, undated numbers on one machine",
+    "The authors suspect they may be calling the C++ mwa-reduce code wrongly"
+  ],
+  "tradeoffs": [
+    "Needs the MWA FEE HDF5 coefficient file",
+    "HDF5 is a native dependency unless built with hdf5-static"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/MWATelescope/mwa_hyperbeam/blob/1200cbfb7bf27b48ebc23948727cca023c783db9/README.md",
+      "quote": "on the same system. The CPU is a Ryzen 9 3900X, which has 12 cores and SMT (24\nthreads). The CUDA benchmarks uses an NVIDIA GeForce RTX 2070."
+    },
+    {
+      "url": "https://github.com/MWATelescope/mwa_hyperbeam/blob/1200cbfb7bf27b48ebc23948727cca023c783db9/README.md",
+      "quote": "| [mwa_pb](https://github.com/MWATelescope/mwa_pb) | 500     | 98.8 ms  | 134.6 MiB |\n|                                                  | 100000  | 13.4 s   | 5.29 GiB  |\n|                                                  | 1000000 | 139.8 s  | 51.6 GiB  |\n| mwa-reduce (C++)                                 | 500     | 115.2 ms | 48.9 MiB  |"
+    },
+    {
+      "url": "https://github.com/MWATelescope/mwa_hyperbeam/blob/1200cbfb7bf27b48ebc23948727cca023c783db9/README.md",
+      "quote": "| mwa_hyperbeam                                    | 500     | 10.0 ms  | 9.75 MiB  |\n|                                                  | 100000  | 1.82 s   | 11.3 MiB  |\n|                                                  | 1000000 | 18.1 s   | 25.0 MiB  |\n| mwa_hyperbeam (parallel)                         | 1000000 | 1.55 s   | 88.8 MiB  |"
+    },
+    {
+      "url": "https://github.com/MWATelescope/mwa_hyperbeam/blob/1200cbfb7bf27b48ebc23948727cca023c783db9/README.md",
+      "quote": "Not sure what's up with the C++ code. Maybe I'm calling `CalcJonesArray` wrong,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,135 @@
+{
+  "id": "https://github.com/certainlach/jrsonnet",
+  "name": "jrsonnet (Jsonnet interpreter)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "go-jsonnet v0.22.0-rc1 (the reference Jsonnet implementation) and C++ jsonnet v0.22.0-rc1; sjsonnet 0.6.2 and rsjsonnet also measured",
+  "verdict": "confirm",
+  "verdict_reason": "In the April 2026 hyperfine run jrsonnet is faster than go-jsonnet on every one of the 27 cases, by 17.5x and 24.5x on the two real-world workloads (GraalVM CI config, kube-prometheus manifests: 34.4 vs 600.3 ms and 43.6 vs 1068.4 ms) and by 1.9x at the low end (std.manifestJsonEx), and C++ jsonnet was slower than jrsonnet wherever it was measured and was left out of the real-world cases as too slow. The README's 'better than all existing implementations' is slightly overstated: sjsonnet's native build wins four microbenchmarks (for example inheritance recursion, 46.7 vs 160.1 ms) and rsjsonnet one.",
+  "evidence_tier": "A",
+  "tier_reason": "Nix-driven hyperfine harness in the repository (warm-up and minimum run counts stated), fat-LTO release profile in Cargo.toml, CPU and every compared version listed; run by the jrsonnet author.",
+  "claimed_speedup": "GraalVM CI: 34.4 ms vs Go 600.3 ms (17.47x); kube-prometheus manifests: 43.6 ms vs Go 1068.4 ms (24.52x), sjsonnet native 204.6 ms; std.manifestJsonEx 748.5 vs 1426.9 ms (1.91x); foldl string concat 3.7 vs 4076.3 ms; but inheritance recursion 160.1 ms vs 46.7 ms for sjsonnet native (3.43x slower)",
+  "workload": "Evaluating Jsonnet programs from the command line: two real-world configurations, C++ jsonnet's perf_tests and benchmarks, and go-jsonnet's builtin benchmarks",
+  "metric": "Mean wall-clock time per run (hyperfine)",
+  "hardware": "AMD Ryzen 9 9950X3D (16 cores, 32 threads)",
+  "os": "Linux (Nix)",
+  "toolchain": "stable Rust via rust-toolchain.toml; release profile with opt-level 3, lto = \"fat\", codegen-units = 1, panic = \"abort\"",
+  "benchmark_date": "2026-04-02",
+  "benchmark_url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+  "repo_url": "https://github.com/CertainLach/jrsonnet",
+  "docs_url": "https://docs.rs/jrsonnet-evaluator",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (release builds for each); library crates for embedding",
+  "install": "cargo install jrsonnet, or a release binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-23",
+  "one_liner": "Rust Jsonnet interpreter that renders real-world configurations 17-25x faster than go-jsonnet in its author's hyperfine runs and beats it on every listed benchmark.",
+  "how_it_is_fast": "A Rust tree-walking evaluator with lazily evaluated, cached object fields and array elements, interned strings, and native implementations of many standard-library functions, built with fat LTO; the largest gaps against go-jsonnet are on string building and folds, where the reference implementation is quadratic or allocation-heavy.",
+  "use_it_when": [
+    "Generating large Kubernetes or CI configurations with Jsonnet where go-jsonnet takes seconds",
+    "Embedding a Jsonnet evaluator in a Rust program"
+  ],
+  "skip_it_when": [
+    "You rely on go-jsonnet-specific behaviour or its Go API",
+    "You depend on exact error messages or formatting of the reference implementation in tests"
+  ],
+  "caveats": [
+    "Author-run on one machine; the comparison versions are release candidates (v0.22.0-rc1) and a jrsonnet pre-release",
+    "sjsonnet's native build is faster on four of the microbenchmarks and rsjsonnet on one",
+    "jrsonnet is still versioned 0.5.0-pre and adds some syntax extensions beyond the Jsonnet specification"
+  ],
+  "tradeoffs": [
+    "Pre-1.0 releases",
+    "Extensions beyond the standard can make configurations non-portable if used"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/README.adoc",
+      "quote": "This implementation shows performance better than all existing implementations."
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "CPU: AMD Ryzen 9 9950X3D 16-Core Processor, 32 threads"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "* Go: Jsonnet commandline interpreter (Go implementation) v0.22.0-rc1"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "* C++: Jsonnet commandline interpreter v0.22.0-rc1"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "* Scala (native/GraalVM): Sjsonnet 0.6.2"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "* Rust: jrsonnet 0.5.0-pre97"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "=== Graalvm CI"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Rust` \n| 34.4 ± 1.2 \n| 31.8 \n| 37.3 \n| 1.00"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Go` \n| 600.3 ± 18.6 \n| 566.1 \n| 631.0 \n| 17.47 ± 0.82"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "=== Kube-prometheus manifests"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Rust` \n| 43.6 ± 1.8 \n| 38.5 \n| 46.9 \n| 1.00"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Go` \n| 1068.4 ± 16.5 \n| 1033.7 \n| 1090.4 \n| 24.52 ± 1.10"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Scala (native)` \n| 204.6 ± 2.3 \n| 201.8 \n| 209.1 \n| 4.70 ± 0.20"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Rust` \n| 748.5 ± 89.4 \n| 618.9 \n| 1457.9 \n| 1.00"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Go` \n| 1426.9 ± 76.1 \n| 1206.5 \n| 2024.4 \n| 1.91 ± 0.25"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Rust` \n| 3.7 ± 0.3 \n| 3.4 \n| 5.0 \n| 1.00"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Go` \n| 4076.3 ± 32.7 \n| 4016.9 \n| 4129.6 \n| 1096.62 ± 85.35"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Rust` \n| 160.1 ± 2.0 \n| 155.9 \n| 163.7 \n| 3.43 ± 0.10"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/docs/benchmarks.adoc",
+      "quote": "| `Scala (native)` \n| 46.7 ± 1.2 \n| 44.3 \n| 50.2 \n| 1.00"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/nix/benchmarks.nix",
+      "quote": "hyperfine -N -w4 -m20"
+    },
+    {
+      "url": "https://github.com/CertainLach/jrsonnet/blob/593ddbc3c43c1e8ac3e0da056d4996a67de3d2ee/Cargo.toml",
+      "quote": "lto = \"fat\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

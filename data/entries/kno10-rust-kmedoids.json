@@ -1,0 +1,103 @@
+{
+  "id": "https://github.com/kno10/rust-kmedoids",
+  "name": "kmedoids (FasterPAM k-medoids clustering)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "sklearn_extra.cluster.KMedoids 0.2.0 (also ELKI's Java FasterPAM, PyClustering and biopython)",
+  "verdict": "confirm",
+  "verdict_reason": "The JOSS paper's comparison on the first 10,000 MNIST digits with k=10 has the Rust crate, called through its Python wrapper, fastest for every algorithm. On the same algorithm against scikit-learn-extra it is 1.5x faster for Alternating (8.91 vs 13.44 ns per N²) and 7.1x for PAM (212.34 vs 1506.52); FasterPAM at 5.53 ns per N² beats sklearn_extra's fastest option with a lower loss. It is also about 4x faster than the authors' own Java FasterPAM single-threaded. The numbers are first-party and from 2022, but the workload, versions and CPU are given and the speedup comes from the algorithm and the memory layout.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party figures in a peer-reviewed JOSS paper with CPU and library versions stated; no toolchain or harness script published.",
+  "claimed_speedup": "MNIST 10,000, k=10, ns per N²: PAM 212.34 vs sklearn_extra 1506.52 (7.1x, derived from page data); Alternating 8.91 vs 13.44 (1.5x, derived from page data); FasterPAM 5.53 vs ELKI 17.81; single-thread FasterPAM 4.48 vs Java 21.04 ns per N² (\"about 4 times\"); BanditPAM \"55 times slower\"",
+  "workload": "k-medoids with k=10 on a precomputed distance matrix of the first 10,000 MNIST instances, averaged over 25 restarts",
+  "metric": "run time normalized by N² (ns per N²) and average loss",
+  "hardware": "AMD EPYC 7302",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022",
+  "benchmark_url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+  "repo_url": "https://github.com/kno10/rust-kmedoids",
+  "docs_url": "https://docs.rs/kmedoids",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; Python wheels via the kmedoids package",
+  "install": "cargo add kmedoids (Python: pip install kmedoids)",
+  "maintenance_status": "active (0.5.5; last commit 2026-05-22)",
+  "stars": null,
+  "last_commit": "2026-05-22",
+  "one_liner": "FasterPAM k-medoids in Rust (with a Python wrapper) that runs PAM 7x faster than scikit-learn-extra and FasterPAM 3x to 4x faster than the authors' Java original.",
+  "how_it_is_fast": "FasterPAM evaluates swaps for all k medoids at once (an O(k) saving over PAM), and the Rust port uses compact arrays over the distance matrix with optional rayon parallelism.",
+  "use_it_when": [
+    "Clustering up to roughly 100,000 points with a custom dissimilarity",
+    "Python users on scikit-learn-extra's KMedoids"
+  ],
+  "skip_it_when": [
+    "Data is too large for an O(N²) distance matrix",
+    "GPL-3.0 licensing is a problem"
+  ],
+  "caveats": [
+    "Authors' own benchmark, 2022, sklearn_extra 0.2.0",
+    "Times exclude computing the distance matrix",
+    "Python-wrapper timings, not pure Rust"
+  ],
+  "tradeoffs": [
+    "Needs a full N x N dissimilarity matrix",
+    "GPL-3.0-or-later"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "Even without parallelization, the FasterPAM in Rust with 4.48 ns per N², is about 4 times less than the original Java FasterPAM implementation with 21.04 ns per N²."
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "we report run times normalized by N² averaged over 25 restarts on an AMD EPYC 7302 processor with up to 16 threads for Rust."
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "Our implementations (via the Python wrapper) are the fastest for all algorithms (PAM, Alternating, and FasterPAM)."
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "Results on first 10000 MNIST instances with k = 10."
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "kmedoids FasterPAM Python, Rust 5.53 18755648"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "ELKI FasterPAM Java 17.81 18744453"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "kmedoids Alternating Python, Rust 8.91 19238742"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "sklearn_extra Alternating Python 13.44 19238742"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "kmedoids PAM Python, Rust 212.34 18780639"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "sklearn_extra PAM Python 1506.52 18755237"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "sklearn_extra.cluster.KMedoids (v0.2.0,"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f8a7e20aa01ebfe78c4034ffdc97ce56d25b5b01/joss.04183/10.21105.joss.04183.jats",
+      "quote": "BanditPAM was 55 times slower than FasterPAM in Rust."
+    },
+    {
+      "url": "https://github.com/kno10/rust-kmedoids/blob/72f7a9f28dbbb0ea31b040c080abaa48b22f54a0/README.md",
+      "quote": "This software package has been introduced in JOSS:"
+    }
+  ],
+  "checked": "2026-12-09"
+}

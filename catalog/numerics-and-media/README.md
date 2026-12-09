@@ -121,6 +121,7 @@
 | [**XRD-Rust (Rust-accelerated pymatgen powder XRD calculator)**](computational-chemistry/bracerino-xrd-rust.md) | Drop-in Rust replacement for pymatgen's powder XRD calculator: about 10.8x median serial speedup on 33k MC3D structures and 10.7x on 515k COD structures, up to 19.5x with 8 threads. | C | ✅ Holds up |
 | [**BioForge (macromolecular structure preparation: cleaning, repair, protonation, solvation)**](computational-chemistry/tkanx-bio-forge.md) | Rust structure preparation library: a median 612x faster than PDBFixer, largely because it skips the OpenMM energy minimization PDBFixer always runs. | C | 🟡 Holds up in part |
 | [**fastatomstruct (structural analysis of atomic simulations)**](computational-chemistry/zivgitlab-uni-muenster-de-ag-salinga-fastatomstruct.md) | Rust atomic-structure analysis library for Python; about 20x faster than MDAnalysis for an RDF, but using 36 cores against MDAnalysis's single-threaded code. | C | 🟡 Holds up in part |
+| [**molly (xtc trajectory reader and writer)**](computational-chemistry/git-sr-ht-ma3ke-molly.md) | Pure Rust reader and writer for Gromacs xtc trajectories; its author estimates about 2x faster than the Gromacs xdrf C code, without published measurements. | D | 🟡 Holds up in part |
 
 ## [Domain scientific simulators (ecology, neuroscience, particle transport)](scientific-simulation/README.md)
 
@@ -128,6 +129,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**mwa_hyperbeam (MWA primary beam model)**](scientific-simulation/mwatelescope-mwa-hyperbeam.md) | Rust (with Python, C and CUDA interfaces) implementation of the MWA FEE primary beam; about 7-10x faster than the Python mwa_pb and far lighter on memory in its authors' table. | C | ✅ Holds up |
 | [**SEUIF97 (IAPWS-IF97 water and steam properties)**](scientific-simulation/thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
 | [**lambert-bate**](scientific-simulation/jack-dinsmore-lambert-bate.md) | Universal-variables Lambert's-problem solver in Rust, 36 ms vs 2,700 ms for 10,000 solves against the pure-Python lamberthub 0.1. | C | 🟡 Holds up in part |
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](scientific-simulation/juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
@@ -183,6 +185,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**cqt-rs (constant-Q transform)**](fft-and-dsp/f0rty-tw0-cqt-rs.md) | Multi-rate constant-Q transform: 1.7 ms vs librosa's 18.0 ms on a 30 s signal on one core, and ahead of essentia and other Rust CQT crates. | A | ✅ Holds up |
+| [**lowpass-filter (first-order low-pass filter)**](fft-and-dsp/phip1611-lowpass-filter.md) | no_std first-order low-pass filter; 1.3-1.5x biquad's throughput per sample and 1.4-6.2x on slices (up to 9x with SIMD) in its own benchmarks. | A | ✅ Holds up |
 | [**idsp (fixed- and floating-point IIR biquads and DSP for microcontrollers)**](fft-and-dsp/quartiq-idsp.md) | no_std DSP crate with fixed-point biquads at ~9-11 cycles/sample on Cortex-M7; its own benchmark shows f32 ties or trails the biquad crate. | A | 🟡 Holds up in part |
 | [**RustFFT**](fft-and-dsp/ejmahler-rustfft.md) | Pure-Rust FFT of any length; beat a non-SIMD FFTW build on Apple Silicon at large sizes, but there is no published comparison with a SIMD FFTW. | B | 🟡 Holds up in part |
 | [**Fluxion (differentiable audio DSP runtime: IIR/FIR filters)**](fft-and-dsp/matteospanio-fluxion.md) | Rust audio DSP runtime for differentiable IIR/FIR filters; 9-41x torchaudio and 1.1-1.7x torchfx on multi-threaded CPU filtering, but slower to train on CPU and only ties SoX on files. | C | 🟡 Holds up in part |
@@ -267,6 +270,7 @@
 |---|---|:-:|---|
 | [**floDl (Rust deep learning framework on libtorch)**](deep-learning-frameworks/flodl-labs-flodl.md) | Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones. | A | ✅ Holds up |
 | [**Ferrotensor (LoRA fine-tuning and training on any GPU through wgpu)**](deep-learning-frameworks/puranikyashaswin-ferrotensor.md) | A Rust LoRA fine-tuning and training stack on wgpu that runs steps about 1.1x to 1.9x faster than eager PyTorch + PEFT on an A10G, but still loses to compiled PyTorch. | A | 🟡 Holds up in part |
+| [**Bagua-Net (Rust NCCL network plugin from Bagua)**](deep-learning-frameworks/baguasys-bagua-bagua-net.md) | Rust replacement for NCCL's TCP transport that balances traffic across sockets; its authors measured VGG16 training on 32 V100s over Ethernet at 4046.6 vs 2744.9 images/s. | C | 🟡 Holds up in part |
 | [**burn-flex (Burn's CPU backend)**](deep-learning-frameworks/tracel-ai-burn-burn-flex.md) | Burn's from-scratch CPU backend that replaced burn-ndarray; 2-4x faster on convolutions and large matmul in the team's own run, level on f32 elementwise ops. | C | 🟡 Holds up in part |
 | [**data-core (Rust/Arrow data loader for LeRobot imitation learning)**](deep-learning-frameworks/pair-data-platform-data-core-rs.md) | Rust/Arrow data loader for LeRobot datasets; 3.94x torchcodec in isolation, but its own paper shows no measurable change in end-to-end training time. | C | 🟡 Holds up in part |
 | [**nabla (GPU tensor and training library, against PyTorch)**](deep-learning-frameworks/fumishiki-nabla.md) | Rust GPU tensor library whose 8-12x over PyTorch is Python dispatch overhead on a toy MLP; PyTorch with CUDA Graphs ties it at batch 1. | C | 🟡 Holds up in part |
@@ -280,8 +284,10 @@
 |---|---|:-:|---|
 | [**femtocut (dense linear SVM with warm-start incremental updates)**](classical-ml/ealdent-femtocut.md) | Dense linear SVM that trains 3-5x faster than LIBLINEAR on small dense data and updates a model 23-26x faster than a LIBLINEAR retrain. | A | ✅ Holds up |
 | [**biosphere (random forests, against scikit-learn)**](classical-ml/mlondschien-biosphere.md) | Random forests that presort features once: faster than scikit-learn at every size, from 7x on tiny data to 1.17x at 2M rows. | C | ✅ Holds up |
+| [**kmedoids (FasterPAM k-medoids clustering)**](classical-ml/kno10-rust-kmedoids.md) | FasterPAM k-medoids in Rust (with a Python wrapper) that runs PAM 7x faster than scikit-learn-extra and FasterPAM 3x to 4x faster than the authors' Java original. | C | ✅ Holds up |
 | [**Fwumious Wabbit (Vowpal Wabbit-compatible logistic regression and FFMs)**](classical-ml/outbrain-inc-fwumious-wabbit.md) | A Rust re-implementation of a slice of Vowpal Wabbit (logistic regression and field-aware factorization machines) that trains about 5x to 8x faster than VW 8.9.2 on its own benchmark. | A | 🟡 Holds up in part |
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
+| [**crfs (pure Rust port of CRFsuite tagging)**](classical-ml/messense-crfs-rs.md) | Pure Rust reader and Viterbi tagger for CRFsuite models; 579 vs 1185 ns per call on a toy model, where the C side pays for its binding's string conversions. | C | 🟡 Holds up in part |
 | [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
 | [**varlingam-rs (LiNGAM causal discovery, against Python lingam)**](classical-ml/edy-os-varlingam-rs.md) | Rust rewrite of Python lingam's VarLiNGAM, DirectLiNGAM and RCD, claiming 15-50x speedups with no published benchmark code. | C | 🟡 Holds up in part |
 | [**LeNLP (Rust-backed text vectorizers and FlashText for Python)**](classical-ml/raphaelsty-lenlp.md) | Rust CountVectorizer, TfidfVectorizer, BM25 and FlashText for Python; about 2x scikit-learn in its original charts, with the newer charts extrapolated rather than measured. | D | 🟡 Holds up in part |
@@ -309,6 +315,7 @@
 | [**volas (OHLCV DataFrame and technical indicators for Python)**](technical-analysis/kaelzhang-volas.md) | Rust-backed OHLCV DataFrame for Python: refreshes indicators on a new bar in under 1 µs against about 15 µs for TA-Lib recomputing. | A | ✅ Holds up |
 | [**talib-rs (pure-Rust TA-Lib replacement, against C TA-Lib)**](technical-analysis/0xcjun-talib-rs.md) | Bit-exact, C-free TA-Lib replacement with 158 indicators: median speed equal to C TA-Lib, with 1.5-10x wins on a handful of indicators at long series. | A | 🟡 Holds up in part |
 | [**Wickra (technical-analysis indicators)**](technical-analysis/wickra-lib-wickra.md) | Streaming technical indicators far faster than recompute-per-tick Python libraries; in Rust, ta-rs streams all six measured indicators faster and only its SIMD batch beats kand. | A | 🟡 Holds up in part |
+| [**ta-tools (Rust/WebAssembly technical-analysis indicators for JavaScript)**](technical-analysis/bnn1-ta-tools.md) | Technical-analysis indicators in Rust compiled to WASM that beat JavaScript libraries on large batch calculations but are level or slower on small inputs and single streaming updates. | C | 🟡 Holds up in part |
 
 ## [Chess move generation](chess/README.md)
 
@@ -318,6 +325,15 @@
 |---|---|:-:|---|
 | [**ruci (UCI chess-engine protocol messages, parsing and I/O)**](chess/tigerros-ruci.md) | UCI protocol crate: parses engine info lines 3.4x faster than shakmaty-uci and 23x faster than vampirc-uci, costs that rarely matter next to search. | C | ✅ Holds up |
 | [**shakmaty (chess move generation)**](chess/niklasf-shakmaty.md) | Chess and chess-variant rules library used by lichess tooling; its 2019 perft snapshot beat Stockfish 8's perft and trailed the chess crate by about 25%. | C | ✅ Holds up |
+| [**ultrachess (Rust chess core compiled to WebAssembly, for JavaScript)**](chess/yahorbarkouski-ultrachess.md) | A magic-bitboard chess move generator in Rust/WASM for JavaScript whose ~55x-over-chess.js perft claim compares a bulk-counting perft against a cited chess.js figure. | C | 🟡 Holds up in part |
+
+## [Game rules, scoring and difficulty calculation](game-logic/README.md)
+
+**The default:** The game's own reference implementation (for osu!: osu!lazer's C# difficulty and performance calculators).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rosu-pp (osu! difficulty and performance calculation)**](game-logic/maxohn-rosu-pp.md) | Rust port of osu!lazer's star rating and pp calculators for all four modes; about 6-7x faster than the C# originals in its author's 100-map benchmark. | C | ✅ Holds up |
 
 ## [Forward error correction (Viterbi and Reed-Solomon)](forward-error-correction/README.md)
 
@@ -333,6 +349,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Naga (shader translator, SPIR-V to MSL path)**](gpu-compute/gfx-rs-wgpu-naga.md) | Pure-Rust shader translator behind wgpu; in the gfx-rs team's 2021 Dota 2 test it translated SPIR-V to Metal shading language about 4x faster than SPIRV-Cross. | C | ✅ Holds up |
 | [**cuda-oxide (Rust-to-PTX compiler backend)**](gpu-compute/nvlabs-cuda-oxide.md) | NVIDIA's rustc backend for writing CUDA kernels in Rust; an independent study puts it at parity to 41% slower than hand-written CUDA C++, never faster. | B | 🟡 Holds up in part |
 | [**CubeCL (GPU kernels in Rust: matmul and GEMV)**](gpu-compute/tracel-ai-cubecl.md) | Write GPU kernels once in Rust and JIT them for CUDA, ROCm, Metal, Vulkan, WebGPU and CPU; its matmul and GEMV match cuBLAS and LibTorch on CUDA rather than beat them. | C | 🟡 Holds up in part |
 | [**krnl (Vulkan compute kernels written in Rust)**](gpu-compute/charles-r-earp-krnl.md) | Rust GPGPU kernels on Vulkan; runs saxpy at CUDA's speed on its author's GPU but is not faster than CUDA, except at allocation thanks to a suballocator. | C | 🟡 Holds up in part |
@@ -366,7 +383,9 @@
 | [**webp (libwebp bindings, decoding)**](images/jaredforth-webp.md) | Rust bindings to Google's libwebp; decodes lossy WebP faster than the image crate's pure-Rust decoder, by up to 1.4x or by 2.5-3x depending on who measured. | B | 🟡 Holds up in part |
 | [**zune-png (PNG decoder)**](images/etemesi254-zune-image-zune-png.md) | Pure-Rust PNG/APNG decoder; faster than the png crate on 8-bit interlaced images, but png 0.18 is faster on average across a 2,848-image corpus. | B | 🟡 Holds up in part |
 | [**@napi-rs/image (image transform and encoding for Node.js, against sharp)**](images/brooooooklyn-image.md) | Rust image pipeline for Node.js (image-rs with libwebp, libavif, mozjpeg and oxipng) that beat sharp by 1.1x-1.2x at default settings in 2022, and by 1.8x only for WebP with a bigger thread pool. | C | 🟡 Holds up in part |
+| [**blurhash-rs (Rust BlurHash with Node.js and Python bindings)**](images/rjulius23-blurhash-rs.md) | Rust BlurHash for Node.js and Python whose 445x headline pits native Rust and a downsampling encoder against blurhash-python; the like-for-like decode gain is about 100x. | C | 🟡 Holds up in part |
 | [**heic-rs (pure-Rust HEIC decoder)**](images/tbraun96-heic-rs.md) | Permissively licensed, unsafe-free HEIC decoder; 1.07x to 4.28x faster than the AGPL heic crate on four synthetic images, mostly from decoding grid tiles in parallel. | C | 🟡 Holds up in part |
+| [**imgkit (napi-rs image processing for Bun and Node.js, formerly bun-image-turbo)**](images/nexus-aissam-imgkit.md) | A napi-rs image library for Bun and Node.js whose 950x headline is header-only metadata reading; resizing and transforms are 1.2-1.6x faster than sharp. | C | 🟡 Holds up in part |
 | [**LastPNG (lossless PNG encoder)**](images/homm-lastpng.md) | Fast lossless PNG encoder: about 16x libpng at level 6 and 1.65x to 2.8x the png crate's fast presets. | C | 🟡 Holds up in part |
 | [**moxcms (ICC color management)**](images/awxkee-moxcms.md) | Pure-Rust ICC color management that its author measured 3x-7x faster than Little CMS, on a benchmark that mostly gives lcms2 a different destination profile and is no longer published. | C | 🟡 Holds up in part |
 | [**mozjpeg-rs (safe Rust port of the mozjpeg encoder)**](images/imazen-mozjpeg-rs.md) | Safe Rust mozjpeg encoder with byte-identical output; 6% faster than C with trellis on one synthetic image, 4.6x slower without it. | C | 🟡 Holds up in part |
@@ -410,6 +429,7 @@
 |---|---|:-:|---|
 | [**ManimGX (Manim API on a Rust/wgpu engine)**](plotting/academa-labs-manimgx.md) | Manim-compatible animation engine on Rust and wgpu: five 1080p60 scenes in 3.1 s against 279 s for ManimCE. | A | ✅ Holds up |
 | [**dataviz (plotting library)**](plotting/dataviz-rs-dataviz.md) | A Rust plotting library with its own rasterizer that beats plotters on most charts in its own benchmarks and matplotlib by 8x to 53x. | C | ✅ Holds up |
+| [**rustplotlib (matplotlib-compatible plotting with a tiny-skia renderer)**](plotting/thi4gon-rustplotlib.md) | A from-scratch Rust reimplementation of the matplotlib pyplot API that saves simple figures 2-6x faster, with an 18.7x histogram headline and no gain on large line plots. | C | 🟡 Holds up in part |
 
 ## [Big integers and decimals](big-numbers/README.md)
 
@@ -486,6 +506,7 @@
 | [**RustKNN (cover trees for exact k-nearest-neighbor search)**](spatial-indexes/crowdstrike-rustknn.md) | Rust cover-tree k-NN from a NeurIPS 2026 study; beats mlpack throughout and the C++ reference 1.6-3.7x on the largest sets, but a kd-tree (kiddo) is 50x faster at 32 dimensions. | A | 🟡 Holds up in part |
 | [**FNNTW (Fastest Nearest Neighbor in the West)**](spatial-indexes/cavemanloverboy-fnntw.md) | Parallel-build kd-tree for kNN that beat 2022 kiddo 34 ms to 110 ms on its benchmark; kiddo v5 now answers queries faster. | C | 🟡 Holds up in part |
 | [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |
+| [**rtbvh (ray-tracing BVH)**](spatial-indexes/meirbon-rtbvh.md) | SAH/binned BVH with 4-wide MBVH and ray packets, 1.4x to 5.8x faster than bvh 0.5 on a teapot, partly because bvh 0.5 was run without closest-hit culling. | C | 🟡 Holds up in part |
 
 ## [Polygon clipping and triangulation](computational-geometry/README.md)
 

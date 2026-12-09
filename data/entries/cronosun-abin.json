@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/cronosun/abin",
+  "name": "abin (stack/static/Arc binaries and strings)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "String and Arc<str> from std (also a hand-optimized Arc<str>/&'static str mix and the bytes crate)",
+  "verdict": "downgrade",
+  "verdict_reason": "On the crate's own synthetic workload, abin's SStr finishes in 67.2 ms, while always using String takes 121.2 ms and always using Arc<str> 118.9 ms, and it allocates 389 MB against 848 MB and 1.2 GB. Against the fair baselines the gap is small: 79.8 ms for the hand-optimized std mix of Arc<str> and &'static str, 91.3 ms for bytes. The README says these 'perform about the same'. No hardware is given, and the crate was published and abandoned in October 2020.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion and allocation-counting benchmark crate in the repository; no hardware or toolchain.",
+  "claimed_speedup": "abin SStr 67.157 ms vs StdLibStringOnly 121.24 ms (1.8x, derived from page data), StdLibArcStrOnly 118.90 ms, StdLibOptimized 79.765 ms (1.19x, derived from page data), bytes 91.279 ms; bytes allocated 388755346 vs 848171274 (String only)",
+  "workload": "Synthetic two-thread mix of creating, slicing, cloning, concatenating and keeping a rolling set of strings, small strings over-represented",
+  "metric": "time per run (criterion) and bytes allocated (counting allocator)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-10",
+  "benchmark_url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+  "repo_url": "https://github.com/cronosun/abin",
+  "docs_url": "https://docs.rs/abin",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add abin",
+  "maintenance_status": "abandoned (only releases in October 2020; last commit 2020-10-08)",
+  "stars": null,
+  "last_commit": "2020-10-08",
+  "one_liner": "Binary/string type that picks stack, static, Rc or Arc storage automatically; 1.8x faster than always-String code but only 1.19x over a hand-tuned Arc<str> mix.",
+  "how_it_is_fast": "Small values live inline on the stack, &'static data is never copied, and larger values are shared reference-counted buffers that can be sliced without copying, cutting allocations from 21,754 (String) to 3,154.",
+  "use_it_when": [
+    "Protocol or serde code that clones and slices many byte strings"
+  ],
+  "skip_it_when": [
+    "You want a maintained crate: bytes, smol_str, arcstr or hipstr cover the same ground"
+  ],
+  "caveats": [
+    "Synthetic benchmark designed by the author",
+    "Gains over hand-optimized std types are about 19%",
+    "Abandoned since 2020"
+  ],
+  "tradeoffs": [
+    "Custom string/binary types in APIs",
+    "Unmaintained"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "As you can see, `abin`, `StdLibOptimized` and `BytesBenchStr` perform about the same (`abin` is slightly better and has fewer outliers); but are almost twice as fast as `StdLibStringOnly` and `StdLibArcStrOnly`."
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "**Results for `abin` (using `SStr`)**\n```\ntime:   [65.503 ms 67.157 ms 68.869 ms]"
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "**Results for `StdLibOptimized`**\n```\ntime:   [78.972 ms 79.765 ms 80.556 ms]"
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "**Results for `BytesBenchStr`**\n```\ntime:   [89.518 ms 91.279 ms 93.124 ms]"
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "**Results for `StdLibStringOnly`**\n```\ntime:   [118.53 ms 121.24 ms 124.15 ms]"
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "**Results for `StdLibArcStrOnly`**\n```\ntime:   [118.36 ms 118.90 ms 119.56 ms]"
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "{ allocations: 3154, deallocations: 3154, reallocations: 12, bytes_allocated: 388755346,"
+    },
+    {
+      "url": "https://github.com/cronosun/abin/blob/ec10d5918d42d6a9221d9ec97d5021bd5b7ee1c7/README.md",
+      "quote": "{ allocations: 21754, deallocations: 21754, reallocations: 1212, bytes_allocated: 848171274,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

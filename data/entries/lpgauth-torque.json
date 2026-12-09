@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/lpgauth/torque",
+  "name": "Torque (sonic-rs JSON NIF for Elixir and Erlang)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "OTP's built-in json module (OTP 27+, which Elixir's JSON wraps) and Jason, the long-standing Elixir default; jiffy and glazer (C NIFs) as other references",
+  "verdict": "confirm",
+  "verdict_reason": "On two machines and two payload sizes Torque decodes about 3-4x faster than OTP json and 4-5x faster than Jason, and encodes 2-6x faster, with far less BEAM memory; the margin over glazer, the fastest C NIF, is only 1.0-1.2x on decode, and both NIFs were built with PGO and target-cpu=native for the tables.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark script and PGO build scripts are committed, both machines are described with OTP, Elixir, C compiler and rustc versions, competitor versions are stated, and per-commit results are published.",
+  "claimed_speedup": "Decode 1.2 KB OpenRTB, arm64: torque 403.3K ips vs otp json 138.8K vs jason 103.8K (glazer 351.5K); x86_64: 183.0K vs 60.1K vs 53.0K. Decode 750 KB Twitter, arm64: 740.9 vs 205.2 vs 143.2 ips; x86_64: 356.5 vs 88.6 vs 70.8. Encode 1.2 KB, arm64: torque encode!/1 2200K ips vs otp json 1120K vs jason encode!/1 370K. Encode 750 KB, arm64: 1514.0 vs 259.1 vs 134.2 ips",
+  "workload": "Benchee runs of decode, encode, parse and field extraction on a 1.2 KB OpenRTB bid request/response and the 750 KB twitter.json",
+  "metric": "iterations per second; memory per call",
+  "hardware": "Apple M1 Pro (arm64); Intel Xeon E5-2630 v3, pinned to one core of a shared server (x86_64)",
+  "os": "macOS; Ubuntu 22.04 container",
+  "toolchain": "OTP 29, Elixir 1.20.3/1.20.2, rustc 1.98.1/1.99.0; PGO builds with -C target-cpu=native; glazer 1.1.5",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+  "repo_url": "https://github.com/lpgauth/torque",
+  "docs_url": "https://hexdocs.pm/torque",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Rustler NIF over a vendored sonic-rs)",
+  "platforms": "Elixir and Erlang; precompiled NIFs for macOS and glibc Linux on aarch64 and x86_64, source build elsewhere",
+  "install": "{:torque, \"~> 0.5.6\"} in mix.exs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-19",
+  "one_liner": "A Rustler NIF around sonic-rs that decodes JSON 3-5x faster than OTP json and Jason and encodes 2-6x faster, level with the fastest C NIF on decode.",
+  "how_it_is_fast": "sonic-rs parses with SIMD (AVX2 or NEON) and Torque builds BEAM terms directly from it in one NIF call, rather than walking binaries in Erlang code; the encoder writes into a single binary, which is why it allocates 64-88 bytes per call against kilobytes for json/Jason. Inputs over 20 KB are moved to a dirty scheduler.",
+  "use_it_when": [
+    "JSON-heavy services (ad tech, APIs, event ingestion) where encode/decode shows up in profiles",
+    "You only need a few fields from each document: the parse-and-get API avoids building the whole term"
+  ],
+  "skip_it_when": [
+    "You cannot ship NIFs (a crash takes down the VM) or need pure-BEAM code",
+    "Small, occasional payloads where OTP json is already fast enough"
+  ],
+  "caveats": [
+    "The published numbers are PGO builds with target-cpu=native; the precompiled hex packages are not PGO-tuned to your CPU",
+    "The x86_64 machine is an older Haswell Xeon on a shared server"
+  ],
+  "tradeoffs": [
+    "A native NIF dependency instead of pure Elixir/Erlang",
+    "Small encodes run on the normal scheduler unless dirty: true is passed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "Every table below comes from one run of `bench/torque_bench.exs`, against\nglazer 1.1.5, on each of two machines:\n\n- **arm64**: Apple M1 Pro, macOS, OTP 29, Elixir 1.20.3, Apple clang 21, rustc 1.98.1\n- **x86_64**: Intel Xeon E5-2630 v3 (Haswell, 2.4 GHz), Ubuntu 22.04 container pinned to one core of a shared server, OTP 29, Elixir 1.20.2, GCC 13.4, rustc 1.99.0"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "Both libraries are profile-guided optimised (PGO) builds on both machines:\n**Torque PGO** (via `scripts/pgo-build.sh`, which builds with\n`-C target-cpu=native`) and **Glazer PGO** (via"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "### Decode (1.2 KB OpenRTB)\n\n**arm64**\n\n| Library | ips | mean | median | p99 | memory |\n|---|---|---|---|---|---|\n| **torque** | **403.3K** | **2.48 μs** | **2.38 μs** | **2.79 μs** | 1.56 KB |\n| **glazer** | 351.5K | 2.85 μs | 2.75 μs | 3.67 μs | 1.56 KB |\n| **jiffy** | 205.2K | 4.87 μs | 4.54 μs | 8.25 μs | **1.55 KB** |\n| **otp json** | 138.8K | 7.20 μs | 7.00 μs | 10.71 μs | 7.73 KB |\n| **jason** | 103.8K | 9.63 μs | 9.13 μs | 15.91 μs | 9.54 KB |\n\n**x86_64**\n\n| Library | ips | mean | median | p99 | memory |\n|---|---|---|---|---|---|\n| **torque** | **183.0K** | **5.46 μs** | **5.24 μs** | **9.35 μs** | 1.56 KB |\n| **glazer** | 167.5K | 5.97 μs | 5.71 μs | 10.04 μs | 1.56 KB |\n| **jiffy** | 90.6K | 11.03 μs | 9.57 μs | 21.12 μs | **1.55 KB** |\n| **otp json** | 60.1K | 16.63 μs | 16.11 μs | 24.10 μs | 7.73 KB |\n| **jason** | 53.0K | 18.87 μs | 18.27 μs | 28.57 μs | 9.46 KB |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "### Decode (750 KB Twitter)\n\n**arm64**\n\n| Library | ips | mean | median | p99 | memory |\n|---|---|---|---|---|---|\n| **torque** | **740.9** | **1.35 ms** | **1.24 ms** | **1.71 ms** | **1.57 KB** |\n| **glazer** | 611.9 | 1.63 ms | 1.55 ms | 2.06 ms | 1.58 KB |\n| **jiffy** | 298.1 | 3.35 ms | 3.47 ms | 3.81 ms | 2.30 MB |\n| **otp json** | 205.2 | 4.87 ms | 4.93 ms | 5.59 ms | 2.48 MB |\n| **jason** | 143.2 | 6.99 ms | 6.95 ms | 7.39 ms | 3.54 MB |\n\n**x86_64**\n\n| Library | ips | mean | median | p99 | memory |\n|---|---|---|---|---|---|\n| **torque** | **356.5** | **2.81 ms** | **2.81 ms** | 3.79 ms | **1.57 KB** |\n| **glazer** | 344.1 | 2.91 ms | 2.91 ms | **3.73 ms** | 1.58 KB |\n| **jiffy** | 146.5 | 6.82 ms | 6.14 ms | 8.71 ms | 2.30 MB |\n| **otp json** | 88.6 | 11.29 ms | 11.41 ms | 14.06 ms | 2.48 MB |\n| **jason** | 70.8 | 14.11 ms | 13.99 ms | 16.97 ms | 3.54 MB |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "| **torque** | `encode!/1` | map, atom keys | 2200K | 0.45 μs | 0.42 μs | 0.50 μs | 88 B |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "| **otp json** | `json:encode/1` | map, atom keys | 1120K | 0.89 μs | 0.83 μs | 1.12 μs | 3.84 KB |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "| **jason** | `encode!/1` | map, atom keys | 370K | 2.69 μs | 2.50 μs | 4.08 μs | 3.82 KB |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "| **torque** | `encode!/1` | map, binary keys | 1514.0 | 0.66 ms | 0.64 ms | 0.77 ms | 88 B |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "| **otp json** | `json:encode/1` | map, binary keys | 259.1 | 3.86 ms | 4.23 ms | 5.08 ms | 5.40 MB |"
+    },
+    {
+      "url": "https://github.com/lpgauth/torque/blob/bcd8c6aa39c1914aa53670da9fde172aa2026f14/README.md",
+      "quote": "| **jason** | `encode!/1` | map, binary keys | 134.2 | 7.45 ms | 7.31 ms | 8.52 ms | 4.96 MB |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

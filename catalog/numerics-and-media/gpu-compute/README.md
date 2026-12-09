@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Naga (shader translator, SPIR-V to MSL path)**](gfx-rs-wgpu-naga.md) | Pure-Rust shader translator behind wgpu; in the gfx-rs team's 2021 Dota 2 test it translated SPIR-V to Metal shading language about 4x faster than SPIRV-Cross. | C | ✅ Holds up |
 | [**cuda-oxide (Rust-to-PTX compiler backend)**](nvlabs-cuda-oxide.md) | NVIDIA's rustc backend for writing CUDA kernels in Rust; an independent study puts it at parity to 41% slower than hand-written CUDA C++, never faster. | B | 🟡 Holds up in part |
 | [**CubeCL (GPU kernels in Rust: matmul and GEMV)**](tracel-ai-cubecl.md) | Write GPU kernels once in Rust and JIT them for CUDA, ROCm, Metal, Vulkan, WebGPU and CPU; its matmul and GEMV match cuBLAS and LibTorch on CUDA rather than beat them. | C | 🟡 Holds up in part |
 | [**krnl (Vulkan compute kernels written in Rust)**](charles-r-earp-krnl.md) | Rust GPGPU kernels on Vulkan; runs saxpy at CUDA's speed on its author's GPU but is not faster than CUDA, except at allocation thanks to a suballocator. | C | 🟡 Holds up in part |

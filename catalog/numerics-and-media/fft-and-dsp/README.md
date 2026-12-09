@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**cqt-rs (constant-Q transform)**](f0rty-tw0-cqt-rs.md) | Multi-rate constant-Q transform: 1.7 ms vs librosa's 18.0 ms on a 30 s signal on one core, and ahead of essentia and other Rust CQT crates. | A | ✅ Holds up |
+| [**lowpass-filter (first-order low-pass filter)**](phip1611-lowpass-filter.md) | no_std first-order low-pass filter; 1.3-1.5x biquad's throughput per sample and 1.4-6.2x on slices (up to 9x with SIMD) in its own benchmarks. | A | ✅ Holds up |
 | [**idsp (fixed- and floating-point IIR biquads and DSP for microcontrollers)**](quartiq-idsp.md) | no_std DSP crate with fixed-point biquads at ~9-11 cycles/sample on Cortex-M7; its own benchmark shows f32 ties or trails the biquad crate. | A | 🟡 Holds up in part |
 | [**RustFFT**](ejmahler-rustfft.md) | Pure-Rust FFT of any length; beat a non-SIMD FFTW build on Apple Silicon at large sizes, but there is no published comparison with a SIMD FFTW. | B | 🟡 Holds up in part |
 | [**Fluxion (differentiable audio DSP runtime: IIR/FIR filters)**](matteospanio-fluxion.md) | Rust audio DSP runtime for differentiable IIR/FIR filters; 9-41x torchaudio and 1.1-1.7x torchfx on multi-threaded CPU filtering, but slower to train on CPU and only ties SoX on files. | C | 🟡 Holds up in part |

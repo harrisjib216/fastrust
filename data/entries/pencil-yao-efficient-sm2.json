@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/Pencil-Yao/efficient-sm2",
+  "name": "efficient-sm2 (SM2 signatures)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "libsm 0.6 (the citahub SM2/SM3/SM4 crate)",
+  "verdict": "downgrade",
+  "verdict_reason": "The July 2024 README run has efficient-sm2 signing in 52.5 microseconds against libsm's 105.2 and verifying in 118.0 against 562.7, about 2x and 4.8x, even though its benchmark hashes a 128-byte message to libsm's 11 bytes. The README says it beats 'other sm2' libraries, but libsm is the only one measured. The RustCrypto sm2 crate, which reached 0.14.0 in October 2026, is not compared, and the hardware is not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest benchmarks in the source tree; no hardware or toolchain beyond nightly.",
+  "claimed_speedup": "sign 52,532 ns vs libsm 105,183 ns (2.0x, derived from page data); sign without SM3 27,474 ns vs 82,389 ns (3.0x, derived from page data); verify 117,975 ns vs 562,687 ns (4.8x, derived from page data)",
+  "workload": "SM2 sign and verify on the sm2p256 curve with a fixed key; efficient-sm2 hashes a 128-byte message, libsm 'hello world'",
+  "metric": "time per operation (libtest bench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (cargo +nightly bench)",
+  "benchmark_date": "2024-07",
+  "benchmark_url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+  "repo_url": "https://github.com/Pencil-Yao/efficient-sm2",
+  "docs_url": "https://docs.rs/efficient-sm2",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add efficient-sm2",
+  "maintenance_status": "active (0.2.5 released 2026-05-14)",
+  "stars": null,
+  "last_commit": "2026-05-14",
+  "one_liner": "SM2 sign/verify 2x and 4.8x faster than libsm; not compared with RustCrypto's sm2.",
+  "how_it_is_fast": "Montgomery-form field arithmetic on 64-bit limbs in Jacobian coordinates, with a precomputed base-point table for signing and windowed point multiplication for verification.",
+  "use_it_when": [
+    "You need SM2 signatures and currently use libsm"
+  ],
+  "skip_it_when": [
+    "You are on RustCrypto's sm2 crate: no comparison exists",
+    "You need SM2 encryption or key exchange: the public API covers key pairs, signing and verification"
+  ],
+  "caveats": [
+    "Only libsm is compared",
+    "Messages differ in length between the two sides (favours libsm)",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "Signature-only public API",
+    "Still depends on libsm, which it calls for the SM3 message digest"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "this repo is pure rust to achieve sm2 signing/verification algorithm, and it's performance better than other sm2"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "test ec::signing::sign_bench::es_sign_bench                ... bench:      52,532 ns/iter (+/- 730)"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "test ec::signing::sign_bench::es_sign_without_sm3_bench    ... bench:      27,474 ns/iter (+/- 336)"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "test ec::signing::sign_bench::es_verify_bench              ... bench:     117,975 ns/iter (+/- 992)"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "test ec::signing::sign_bench::libsm_sign_bench             ... bench:     105,183 ns/iter (+/- 1,347)"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "test ec::signing::sign_bench::libsm_sign_without_sm3_bench ... bench:      82,389 ns/iter (+/- 1,235)"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/README.md",
+      "quote": "test ec::signing::sign_bench::libsm_verify_bench           ... bench:     562,687 ns/iter (+/- 43,833)"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/src/ec/signing.rs",
+      "quote": "let test_word = b\"hello world\";\n        let ctx = libsm::sm2::signature::SigCtx::new();"
+    },
+    {
+      "url": "https://github.com/Pencil-Yao/efficient-sm2/blob/e9a0dbd74280ed4fb7b714e0fbe5d3560044fb89/Cargo.toml",
+      "quote": "libsm = \"0.6\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

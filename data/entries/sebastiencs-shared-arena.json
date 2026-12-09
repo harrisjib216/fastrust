@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/sebastiencs/shared-arena",
+  "name": "shared_arena (thread-safe memory pool)",
+  "domain": "concurrency-and-runtime",
+  "category": "object-pools",
+  "baseline": "Box::new through the system allocator (glibc malloc on Clear Linux)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's single-allocation criterion run shows SharedArena at 12.4 ns, Arena at 9.5 ns and Pool at 8.9 ns against 73.0 ns for Box::new on an i7-10750H under Clear Linux, the claimed 6 to 8 times. Every case uses iter_with_large_drop, so the frees happen outside the timer and only allocation is measured. The baseline is glibc malloc, the slowest common choice; mimalloc or jemalloc, a one-line swap, were not tried. The numbers are from October 2020 and the crate has not been touched since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark in the repository with CPU and OS stated; no toolchain.",
+  "claimed_speedup": "Single 40-byte allocation: SharedArena 12.423 ns, Arena 9.4895 ns, Pool 8.9305 ns vs Box (System Allocator) 72.995 ns; \"6 to 8 times faster than the system allocator\"",
+  "workload": "Allocate one small struct (Option<usize>, &str, usize) per iteration; drops happen outside the timed region",
+  "metric": "time per allocation (criterion median)",
+  "hardware": "Intel Core i7-10750H laptop",
+  "os": "Clear Linux OS 33840",
+  "toolchain": "",
+  "benchmark_date": "2020-10",
+  "benchmark_url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/README.md",
+  "repo_url": "https://github.com/sebastiencs/shared-arena",
+  "docs_url": "https://docs.rs/shared_arena",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add shared_arena",
+  "maintenance_status": "abandoned (last commit and release 0.8.4 in October 2020)",
+  "stars": null,
+  "last_commit": "2020-10-21",
+  "one_liner": "Bitmap-paged free-list pool whose allocations are 6-8x faster than glibc Box::new in an allocation-only microbenchmark from 2020.",
+  "how_it_is_fast": "Pages of 63 slots with a 64-bit occupancy bitfield, so finding a free slot is one trailing-zero count, and no size-class lookup or allocator lock.",
+  "use_it_when": [
+    "Many same-typed objects allocated and freed across threads, where the global allocator shows in profiles"
+  ],
+  "skip_it_when": [
+    "You can switch the global allocator to mimalloc or jemalloc, which was not benchmarked",
+    "You want a maintained crate"
+  ],
+  "caveats": [
+    "Frees excluded from timing for every case",
+    "Only glibc malloc as baseline",
+    "Unmaintained since 2020"
+  ],
+  "tradeoffs": [
+    "One pool per type; memory held in pages until the arena shrinks",
+    "Custom smart-pointer types (ArenaBox, ArenaArc) instead of Box/Arc"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/README.md",
+      "quote": "On my laptop, with Intel i7-10750H, running Clear Linux OS 33840, an allocation\nwith `shared_arena` is 6 to 8 times faster than the system allocator:"
+    },
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/README.md",
+      "quote": "SingleAlloc/SharedArena              time:   [12.153 ns 12.423 ns 12.724 ns]"
+    },
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/README.md",
+      "quote": "SingleAlloc/Arena                    time:   [9.2267 ns 9.4895 ns 9.7559 ns]"
+    },
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/README.md",
+      "quote": "SingleAlloc/Pool                     time:   [8.8624 ns 8.9305 ns 9.0033 ns]"
+    },
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/README.md",
+      "quote": "SingleAlloc/Box (System Allocator)   time:   [71.042 ns 72.995 ns 74.442 ns]"
+    },
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/benches/mempool.rs",
+      "quote": "b.iter_with_large_drop(|| Box::new(black_box(MyStruct::default())))"
+    },
+    {
+      "url": "https://github.com/sebastiencs/shared-arena/blob/84ad0095f4bd5e3981861689aeadd6ab81c1ef53/benches/mempool.rs",
+      "quote": "b.iter_with_large_drop(|| shared_arena.alloc(black_box(MyStruct::default())))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

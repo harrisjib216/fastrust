@@ -69,6 +69,7 @@
 | [**flat-veb**](maps-and-sets/hegdahl-flat-veb.md) | Allocation-free van Emde Boas tree for bounded integers, said to be about 10x faster than BTreeSet on predecessor queries, I/O included. | D | 🟡 Holds up in part |
 | [**thincollections (ThinMap)**](maps-and-sets/mohrezaei-thincollections.md) | Open-addressing maps for small keys, claimed 2x to 5x faster than std HashMap in 2018 charts measured against std's pre-hashbrown implementation. | D | 🟡 Holds up in part |
 | [**BWSPI (Bit-Width Sparse Pointer Index)**](maps-and-sets/ariajsarkar-bwspi.md) | An integer set that routes u64 values to 65 buckets by bit-width; its own benchmark shows inserts ~1.3x faster than HashSet but lookups ~450x slower. | A | ❌ Doesn't hold up |
+| [**index-map (map with generated usize keys)**](maps-and-sets/lutetium-vanadium-index-map.md) | Slab-style map that hands out usize keys; its 1.3-3.7x lead over HashMap is a slab against a hash table, and slab itself was not compared. | C | ❌ Doesn't hold up |
 
 ## [Graph data structures and algorithms](graphs/README.md)
 
@@ -106,6 +107,7 @@
 | [**lean_string (LeanString)**](small-vectors-and-strings/ryota2357-lean-string.md) | Two-word clone-on-write String with 16 bytes inline; clones charted 1.5-3.3x faster than String, though heap strings are about 1.5x slower to create. | D | ✅ Holds up |
 | [**smallbox (inline small Box)**](small-vectors-and-strings/andylokandy-smallbox.md) | A Box that stores values up to a chosen size inline and only heap-allocates larger ones: about 7x faster than Box for small values, slower than Box when it spills. | A | 🟡 Holds up in part |
 | [**smol_str (inline immutable string)**](small-vectors-and-strings/rust-lang-rust-analyzer-smol-str.md) | Immutable string type that stores up to 23 bytes inline and clones in O(1); far fewer allocations than String for short tokens. | B | 🟡 Holds up in part |
+| [**abin (stack/static/Arc binaries and strings)**](small-vectors-and-strings/cronosun-abin.md) | Binary/string type that picks stack, static, Rc or Arc storage automatically; 1.8x faster than always-String code but only 1.19x over a hand-tuned Arc<str> mix. | C | 🟡 Holds up in part |
 | [**beef (compact Cow)**](small-vectors-and-strings/maciejhirsz-beef.md) | Cow replacement whose 2-word lean::Cow halves the size of 2020's std Cow<str> and creates borrowed values 1.8x faster; the 3-word Cow now matches std's size. | C | 🟡 Holds up in part |
 | [**cold-string (ColdString)**](small-vectors-and-strings/tomtomwombat-cold-string.md) | One-word immutable string, 8 bytes inline: collections 12-75% smaller and short strings 3-6x faster to create, but reads and longer strings are slower. | C | 🟡 Holds up in part |
 | [**combo_vec (ComboVec stack array with heap overflow)**](small-vectors-and-strings/virxec-combo-vec.md) | Inline-array vector with a Vec for overflow, usable in const contexts; one first-party push benchmark has it 2.1x faster than SmallVec. | C | 🟡 Holds up in part |
@@ -177,6 +179,7 @@
 | [**Congee (concurrent adaptive radix tree, ART-OLC)**](concurrent-maps/xiangpenghao-congee.md) | Concurrent adaptive radix tree for 8-byte keys with optimistic lock coupling; ordered range scans, and point throughput that trails DashMap until very high thread counts in its own charts. | D | 🟡 Holds up in part |
 | [**flashmap (single-writer, eventually consistent concurrent map)**](concurrent-maps/cassy343-flashmap.md) | evmap-style left-right concurrent hash map with near Arc<HashMap>-cost reads that out-scales dashmap on almost read-only workloads and falls well behind it once writes are more than occasional. | D | 🟡 Holds up in part |
 | [**Lariv (Linked Atomic Random Insert Vector)**](concurrent-maps/alonely0-lariv.md) | Lock-free growable ring-buffer vector for short-lived shared entries, shown in chart images beating DashMap on 4 KB elements, in a comparison its author calls not apples to apples. | D | 🟡 Holds up in part |
+| [**node-replication (NUMA-replicated data structures)**](concurrent-maps/vmware-node-replication.md) | Turns a sequential data structure into a NUMA-aware concurrent one by replicating it per node behind an operation log; charts show big wins on a 4-socket box. | D | 🟡 Holds up in part |
 | [**papaya (lock-free read-optimized hash map)**](concurrent-maps/ibraheemdev-papaya.md) | Lock-free concurrent hash table where reads never block; aimed at read-heavy workloads and predictable latency. | D | 🟡 Holds up in part |
 
 ## [Bloom filters and sketches](probabilistic-filters/README.md)
@@ -229,6 +232,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**qwt (Quad Wavelet Tree)**](succinct-data-structures/rossanoventurini-qwt.md) | Rust wavelet tree on a 4-ary layout that halves cache misses, answering access, rank and select about 2x faster than sdsl-lite and sucds in less space. | A | ✅ Holds up |
+| [**fcsd (front-coded string dictionary)**](succinct-data-structures/kampersanda-fcsd.md) | Front-coded, bucketed string dictionary with ID-to-key decoding; builds about 10x faster than an fst Map and iterates faster at similar size, but looks keys up 1.5-2x slower. | A | 🟡 Holds up in part |
 
 ## [Persistent collections](persistent-collections/README.md)
 
@@ -236,6 +240,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**im_ternary_tree (TernaryTreeList persistent sequence)**](persistent-collections/calcit-lang-ternary-tree-rs.md) | Persistent 2-3 ternary tree list with finger-tree-style shallow ends; 1.4-3.2x faster than rpds' persistent vector at bulk build and tail push/pop, up to 33x slower at random reads. | A | 🟡 Holds up in part |
 | [**imbl (maintained fork of the im persistent collections)**](persistent-collections/jneem-imbl.md) | Maintained fork of im; its HashMap is 1.4x-5.6x faster than im's, but its OrdMap only wins on clone-then-mutate and std still beats both when nothing is shared. | A | 🟡 Holds up in part |
 | [**perennial (im-compatible persistent collections)**](persistent-collections/avarok-cybersecurity-perennial.md) | im-compatible persistent collections with an RRB Vector; concatenates 28.7x faster than imbl, but its HashMap inserts, lookups and removes are slower than imbl's. | A | 🟡 Holds up in part |
 | [**vart**](persistent-collections/surrealdb-vart.md) | SurrealDB's versioned adaptive radix trie: point reads about 2x faster than BTreeMap and 1.6x faster than imbl::OrdMap, but slower inserts and range scans. | C | 🟡 Holds up in part |

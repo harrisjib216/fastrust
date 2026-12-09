@@ -1,0 +1,61 @@
+{
+  "id": "https://git.sr.ht/~ma3ke/molly",
+  "name": "molly (xtc trajectory reader and writer)",
+  "domain": "numerics-and-media",
+  "category": "computational-chemistry",
+  "baseline": "xdrf/xdrfile, the Gromacs C xtc implementation (via the xdrfile crate), and chemfiles",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says molly is around 2x faster than xdrf and around 4x faster than chemfiles, but publishes no measurements, no machine and no trajectory, and says itself that this is not yet the time for hard promises. The repository's hyperfine script compares whole-file reads against the xdrfile crate, which is a reasonable setup, but the results are not shown. The chemfiles comparison was dropped after 0.6.0. Treat the figures as directional.",
+  "evidence_tier": "D",
+  "tier_reason": "Approximate first-party figures with no published data; benchmark scripts exist but their results are not given.",
+  "claimed_speedup": "Around 2× faster than xdrf and around 4× faster than chemfiles reading xtc trajectories; buffered reading around 20% slower than unbuffered once disk I/O is factored out",
+  "workload": "Read every frame of an xtc trajectory (hyperfine over example readers)",
+  "metric": "Wall time to read a trajectory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://static.crates.io/readmes/molly/molly-0.7.0.html",
+  "repo_url": "https://git.sr.ht/~ma3ke/molly",
+  "docs_url": "https://docs.rs/molly",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; Python bindings in the repository",
+  "install": "cargo add molly",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-16",
+  "one_liner": "Pure Rust reader and writer for Gromacs xtc trajectories; its author estimates about 2x faster than the Gromacs xdrf C code, without published measurements.",
+  "how_it_is_fast": "Decompresses xtc's packed integer coordinates in Rust with a tuned bit reader, and can stop decoding a frame after the atoms you selected, skipping the rest.",
+  "use_it_when": [
+    "Reading large xtc trajectories where you only need a subset of atoms from the top of each frame",
+    "You want xtc I/O without a C dependency"
+  ],
+  "skip_it_when": [
+    "You need a measured speedup to justify switching",
+    "You need trr, dcd or other formats that chemfiles or MDAnalysis cover"
+  ],
+  "caveats": [
+    "No published numbers, machine or trajectory",
+    "Author: not yet the time for hard promises"
+  ],
+  "tradeoffs": [
+    "xtc only"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/molly/molly-0.7.0.html",
+      "quote": "It looks like molly is around 2× faster than xdrf (the widely-used Gromacs implementation), and around 4× faster than the chemfiles implementation."
+    },
+    {
+      "url": "https://static.crates.io/readmes/molly/molly-0.7.0.html",
+      "quote": "this is not yet the time for hard promises."
+    },
+    {
+      "url": "https://static.crates.io/readmes/molly/molly-0.7.0.html",
+      "quote": "When disk I/O is factored out, buffered reading is around 20% slower than unbuffered reading."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/vmware/node-replication",
+  "name": "node-replication (NUMA-replicated data structures)",
+  "domain": "collections",
+  "category": "concurrent-maps",
+  "baseline": "RwLock<HashMap> (std), dashmap 4, chashmap, flurry and liburcu's lock-free hash table",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's charts show a node-replicated std HashMap far ahead of RwLock<HashMap>, dashmap, chashmap, flurry and urcu on a 4-socket, 192-thread Skylake machine with 67M entries, at 0%, 10% and 80% writes. The evidence is chart-only, and the setup suits replication: every baseline table is filled by one thread, so its memory sits on one NUMA node, while NR keeps a replica per node at four times the memory. In the 80% write panel chashmap stays within reach of NR, and at low thread counts several baselines are ahead. The dashmap version is from 2021, the crate needs nightly, and nothing has been released since 0.1.1 in September 2021.",
+  "evidence_tier": "D",
+  "tier_reason": "Chart-only first-party results; the benchmark harness is in the repository but no numbers are published in text.",
+  "claimed_speedup": "Charts only: on 192 threads over 4 NUMA nodes with 67M 8-byte entries, NR's throughput is shown well above every baseline at 0% and 10% writes; the README says it is often better than, or competitive with, fine-grained locking or lock-free implementations",
+  "workload": "Hash table pre-filled with 67M entries (8-byte keys and values), uniform random keys, 0%, 10% and 80% write ratios, 1 to 192 threads",
+  "metric": "throughput (million elements per second)",
+  "hardware": "4 NUMA nodes, 192 hardware threads (chart files are named skylake4x)",
+  "os": "",
+  "toolchain": "nightly Rust",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+  "repo_url": "https://github.com/vmware/node-replication",
+  "docs_url": "https://docs.rs/node-replication",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86-64 Linux; no_std; nightly compiler",
+  "install": "cargo add node-replication",
+  "maintenance_status": "stale (last release 0.1.1 in September 2021; last commit 2022-11-30)",
+  "stars": null,
+  "last_commit": "2022-11-30",
+  "one_liner": "Turns a sequential data structure into a NUMA-aware concurrent one by replicating it per node behind an operation log; charts show big wins on a 4-socket box.",
+  "how_it_is_fast": "Each NUMA node holds its own replica; writes are batched by a flat-combining thread into a shared log and replayed per replica, so reads stay node-local and never contend on remote cache lines.",
+  "use_it_when": [
+    "Multi-socket servers with a data structure larger than L3 and mixed read/write traffic",
+    "Kernels or runtimes (as in NrOS) that need a sequential structure made concurrent safely"
+  ],
+  "skip_it_when": [
+    "Single-socket machines, where replication buys little",
+    "Memory is tight: footprint multiplies by the number of replicas",
+    "You need stable Rust"
+  ],
+  "caveats": [
+    "Chart-only evidence",
+    "Baselines populated by a single thread, so their memory is on one NUMA node",
+    "dashmap 4.0.2 and other 2021-era baselines"
+  ],
+  "tradeoffs": [
+    "Memory x replicas",
+    "Write latency includes log combining",
+    "Nightly-only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+      "quote": "The library often makes your single-threaded implementation work better than, or\ncompetitive with fine-grained locking or lock free implementations of the same\ndata-structure."
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+      "quote": "The figures show a benchmark using hash tables pre-filled with 67M entires (8\nbyte keys and values) and uses a uniform key distribution for operations."
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+      "quote": "graph, we vary the write ratio (x-axis) with 192 threads. The system has 4 NUMA\nnodes, so it uses 4 replicas"
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+      "quote": "On the\nleft graphs, different write ratios (0%, 10% and 80%) are shown."
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+      "quote": "memory foot-print is multiplied with the amount of NUMA nodes in the system)."
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/README.md",
+      "quote": "The library works with `no_std` and currently requires a nightly rust compiler."
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/node-replication/benches/hashmap/hashmap_comparisons.rs",
+      "quote": "let storage = dashmap::DashMap::with_capacity(INITIAL_CAPACITY);\n        for i in 0..INITIAL_CAPACITY {\n            storage.insert(i as u64, (i + 1) as u64);"
+    },
+    {
+      "url": "https://github.com/vmware/node-replication/blob/57075c3ddaaab1098d3ec0c2b7d01cb3b57e1ac7/node-replication/Cargo.toml",
+      "quote": "dashmap = \"4.0.2\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

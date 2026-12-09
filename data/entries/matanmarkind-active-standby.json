@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/matanmarkind/active_standby",
+  "name": "active_standby (double-buffered reader-writer lock)",
+  "domain": "concurrency-and-runtime",
+  "category": "locks",
+  "baseline": "parking_lot::RwLock (and left-right, the crate with the same design)",
+  "verdict": "confirm",
+  "verdict_reason": "In the 5.0.0 benchmark records (three CI runs, rustc 1.100.1, 16-vCPU ARM), a read guard under a realistic workload costs 49-64 ns with active_standby against 0.99-2.1 µs for parking_lot::RwLock, about 20-40x cheaper. With the writer's hold time counted in, writes are also at least 8x cheaper. The README is upfront about the costs. Every write is applied twice and waits for readers, so an uncontended write is 5.5-7x a plain RwLock's (92-96 ns vs 14 ns), and under nonstop contention the RwLock writer is cheaper. Reads match left-right, the crate with the same design.",
+  "evidence_tier": "A",
+  "tier_reason": "Criterion suite and CI workflow in the repository, raw records with rustc version, runner type and commit; first-party.",
+  "claimed_speedup": "Read guard with work, 14 readers: unsync 49–51 ns and sync 60–64 ns vs parking_lot::RwLock 2–2.1 µs; write guard with work, 14 readers: sync 551–595 ns vs 21–23 µs; solo write guard 92–95 ns vs 14 ns (5.5-7x slower)",
+  "workload": "Take and drop read or write guards with N background readers that hold guards 1-2 µs and think 1-5 µs, and a writer that holds 2-10 µs and thinks 10-100 µs; also solo and nonstop-contention variants",
+  "metric": "Time to take and drop a guard (Criterion iter_custom), range over 3 runs",
+  "hardware": "Blacksmith blacksmith-16vcpu-ubuntu-2404-arm runner (16 vCPU ARM, shared host)",
+  "os": "Ubuntu 24.04",
+  "toolchain": "rustc 1.100.1",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/README.md",
+  "repo_url": "https://github.com/matanmarkind/active_standby",
+  "docs_url": "https://docs.rs/active_standby",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std threads",
+  "install": "cargo add active_standby",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Lock that keeps two copies of the data so readers never wait on the writer; reads under load are 20-40x cheaper than parking_lot::RwLock, at the price of writes applied twice.",
+  "how_it_is_fast": "Readers always read the active copy while the writer updates the standby copy, swaps the two and replays the update, so readers only touch per-thread (sync) or per-handle (unsync) epoch counters instead of a shared lock word.",
+  "use_it_when": [
+    "Read-mostly shared state with many reader threads",
+    "Readers must never block behind a slow writer"
+  ],
+  "skip_it_when": [
+    "Write-heavy or uncontended data, where a plain RwLock or Mutex is cheaper",
+    "Large data where keeping two copies is too costly"
+  ],
+  "caveats": [
+    "Shared CI runners; contention numbers vary by up to about 40% between runs",
+    "First-party"
+  ],
+  "tradeoffs": [
+    "Twice the memory",
+    "Every update runs twice, so it must be deterministic",
+    "Writers wait for readers to leave the standby table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/README.md",
+      "quote": "| N readers | unsync   | sync     | `left-right` | `parking_lot::RwLock` |\n|-----------|----------|----------|--------------|-----------------------|\n| 2         | 50–52 ns | 59–64 ns | 52–57 ns     | 0.99–1.1 µs           |\n| 14        | 49–51 ns | 60–64 ns | 52–55 ns     | 2–2.1 µs              |"
+    },
+    {
+      "url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/README.md",
+      "quote": "| 14        | 1.8–2 µs   | 551–595 ns | 0.58–1.5 µs  | 21–23 µs              |"
+    },
+    {
+      "url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/README.md",
+      "quote": "| `wguard` | 92–95 ns | 92–96 ns | 78–79 ns     | 14 ns                 |"
+    },
+    {
+      "url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/README.md",
+      "quote": "Solo, that makes a write\n5.5-7x a plain `RwLock`'s."
+    },
+    {
+      "url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/README.md",
+      "quote": "so active_standby's writer is\nat least 8x cheaper."
+    },
+    {
+      "url": "https://github.com/matanmarkind/active_standby/blob/d278f40fb01b2e34e3f75dc4e0f82c12f6b0523e/benches/records/bench-5_0_0.txt",
+      "quote": "# blacksmith-16vcpu-ubuntu-2404-arm, rustc 1.100.1 (20ddd0171 2026-11-25)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/mineichen/simple_lines",
+  "name": "simple_lines (bounded, buffer-reusing line iterator)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "std::io::BufReader::lines()",
+  "verdict": "downgrade",
+  "verdict_reason": "On a 34.4 MB, 845k-line XML file the 0.0.1 benchmark has lines_rc() at 49.312 ms against 127.73 ms for BufReader::lines(), about 2.6x. The gain comes from reusing one Rc<String> instead of allocating a String per line, which std's read_line into a reused String also does; that baseline was not measured. The std side is wrapped in a BufReader around a Cursor, an extra buffering layer, and every variant copies the whole 34 MB input inside the timed loop. The same table has linereader faster still (43.480 ms). It is a single 0.0.1 release from January 2021 with no later commits.",
+  "evidence_tier": "C",
+  "tier_reason": "Criterion harness in the repository and the laptop named; no toolchain; first-party, single run.",
+  "claimed_speedup": "34.4 MB file, 845k lines: lines_rc() 49.312 ms vs std BufReader::lines() 127.73 ms (about 2.6x, derived from page data); linereader 43.480 ms",
+  "workload": "Iterate the lines of an in-memory copy of Dickens_Charles_Pickwick_Papers.xml and sum their lengths",
+  "metric": "Time per pass (Criterion)",
+  "hardware": "MacBook Pro 2019, 2.6 GHz 6-core Intel Core i7",
+  "os": "macOS (implied)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+  "repo_url": "https://github.com/mineichen/simple_lines",
+  "docs_url": "https://docs.rs/simple_lines",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add simple_lines",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2021-01-16",
+  "one_liner": "Line iterator over any Read with a maximum line length that reuses its String buffer; 2.6x faster than BufReader::lines() on a 34 MB file, but slower than linereader and never compared with read_line.",
+  "how_it_is_fast": "Hands out an Rc<String> that it reuses when the caller has dropped it, so it avoids one heap allocation per line, and caps line length to bound memory.",
+  "use_it_when": [
+    "Parsing untrusted input where a line without a newline must not exhaust memory"
+  ],
+  "skip_it_when": [
+    "Raw speed: linereader or read_line into a reused String",
+    "You want a maintained crate"
+  ],
+  "caveats": [
+    "std is wrapped in an extra BufReader over a Cursor",
+    "A 34 MB clone sits inside every timed iteration",
+    "0.0.1, unmaintained since 2021"
+  ],
+  "tradeoffs": [
+    "Lines come back as Rc<String>, not String",
+    "Incomplete last lines are returned as errors"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "which is 34.4 MB big and 845k lines long."
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "### Bacbook Pro 2019 2.6 GHz 6-Core Intel Core i7"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "simple_lines::LineIterable::lines_rc()\ntime:   [48.811 ms **49.312** ms 49.827 ms"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "std::BufReader::lines() \ntime:   [125.78 ms **127.73** ms 129.82 ms]"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "linereader::LineReader().next_line() \ntime:   [43.261 ms **43.480 ms** 43.714 ms]"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/benches/read_lines.rs",
+      "quote": "std::io::BufReader::new(Cursor::new(black_box(input.clone())))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

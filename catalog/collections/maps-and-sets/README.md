@@ -46,3 +46,4 @@
 | [**flat-veb**](hegdahl-flat-veb.md) | Allocation-free van Emde Boas tree for bounded integers, said to be about 10x faster than BTreeSet on predecessor queries, I/O included. | D | 🟡 Holds up in part |
 | [**thincollections (ThinMap)**](mohrezaei-thincollections.md) | Open-addressing maps for small keys, claimed 2x to 5x faster than std HashMap in 2018 charts measured against std's pre-hashbrown implementation. | D | 🟡 Holds up in part |
 | [**BWSPI (Bit-Width Sparse Pointer Index)**](ariajsarkar-bwspi.md) | An integer set that routes u64 values to 65 buckets by bit-width; its own benchmark shows inserts ~1.3x faster than HashSet but lookups ~450x slower. | A | ❌ Doesn't hold up |
+| [**index-map (map with generated usize keys)**](lutetium-vanadium-index-map.md) | Slab-style map that hands out usize keys; its 1.3-3.7x lead over HashMap is a slab against a hash table, and slab itself was not compared. | C | ❌ Doesn't hold up |

@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/chengyuhui/wordninja-rs",
+  "name": "wordninja-rs (English word splitting)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "The Python wordninja package (keredson/wordninja)",
+  "verdict": "downgrade",
+  "verdict_reason": "The only measurement is hyperfine running each tool once per process on a single 250-character string: 25.9 ms for the Rust binary against 188.9 ms for 'python t.py', 7.31 times faster. That is almost all process start-up plus building the word-cost dictionary, the Rust binary building its HashMap from an embedded word list and Python importing the module and loading its gzipped list. It says little about splitting throughput in a long-running process. t.py is not published, the run was on Windows with unstated hardware, and the crate has had one release, in December 2020.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output; the Python script is not published and hardware is not stated.",
+  "claimed_speedup": "One string per process: 25.9 ms vs python 188.9 ms, \"7.31 ± 0.32 times faster\"",
+  "workload": "Split one 250-character concatenated sentence (the US Constitution preamble) into words, one process launch per run",
+  "metric": "wall-clock time per process (hyperfine mean)",
+  "hardware": "",
+  "os": "Windows",
+  "toolchain": "",
+  "benchmark_date": "2020-12",
+  "benchmark_url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+  "repo_url": "https://github.com/chengyuhui/wordninja-rs",
+  "docs_url": "https://docs.rs/wordninja",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add wordninja",
+  "maintenance_status": "abandoned (only release 0.1.0 in December 2020; last commit 2021-03-25)",
+  "stars": null,
+  "last_commit": "2021-03-25",
+  "one_liner": "Rust port of Python's wordninja; the 7.3x figure is one-string process start-up, not splitting throughput.",
+  "how_it_is_fast": "Same Zipf-cost dynamic programming as the Python original, compiled, with the word list embedded in the binary.",
+  "use_it_when": [
+    "Splitting concatenated English words from a CLI or Rust program without Python"
+  ],
+  "skip_it_when": [
+    "You need measured throughput or a maintained crate: instant-segment covers the same task"
+  ],
+  "caveats": [
+    "Benchmark is dominated by process start-up and dictionary loading",
+    "Python script t.py not published",
+    "Single input string"
+  ],
+  "tradeoffs": [
+    "English word list only, built into the binary"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+      "quote": "A Rust port of [wordninja](https://github.com/keredson/wordninja) which passes all the tests and is significantly faster."
+    },
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+      "quote": "Benchmark #1: python t.py"
+    },
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+      "quote": "Time (mean ± σ):     188.9 ms ±   4.6 ms"
+    },
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+      "quote": "Time (mean ± σ):      25.9 ms ±   1.0 ms"
+    },
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+      "quote": "7.31 ± 0.32 times faster than 'python t.py'"
+    },
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/README.md",
+      "quote": "E:\\Workspace\\wordninja\\target\\release\\wordninja.exe"
+    },
+    {
+      "url": "https://github.com/chengyuhui/wordninja-rs/blob/2f7e50a184d1aaafc6c21743dcdf7c218f3b8ca2/src/lib.rs",
+      "quote": "LanguageModel::new_model(include_str!(\"../wordninja_words.txt\"));"
+    }
+  ],
+  "checked": "2026-12-09"
+}

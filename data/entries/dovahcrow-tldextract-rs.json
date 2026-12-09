@@ -1,0 +1,103 @@
+{
+  "id": "https://github.com/dovahcrow/tldextract-rs",
+  "name": "tldextract-rs (tldextract crate, registered-domain extraction)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "Python tldextract (john-kurkowski), which the crate ports",
+  "verdict": "downgrade",
+  "verdict_reason": "An independent user cut a 1.24-billion-record reverse-DNS extraction from about a day with Python tldextract to 33 minutes 3 seconds with the crate (his '43x'), but the Python figure is a year-older run on a slightly larger dataset, and the Rust run used four processes. His follow-up showed the crate itself was the bottleneck: on one million records a hand-written ASCII fast path took 1.409 s against 11.062 s for tldextract-rs, cutting the full job to about 3.5 minutes. Rust beats the Python library by a wide margin, but this crate leaves most of the available speed unused.",
+  "evidence_tier": "B",
+  "tier_reason": "Measured and published by a user independent of the crate author (Mark Litwintschik), with CPU, OS, Rust version, build flags and the full program shown; the Python baseline is a recollection of an earlier run, not a same-day measurement.",
+  "claimed_speedup": "Python tldextract 'took a day'; tldextract-rs 33 minutes and 3 seconds on 4 processes, 43x overall; on 1 million records tldextract-rs 11.062 seconds vs 1.409 seconds for a hand-written extractor (about 7.9x, derived from page data) and 14.336 seconds for a Go port",
+  "workload": "Extract the registered domain from each PTR name in Rapid7's July 2021 reverse-DNS dataset (1,242,695,760 JSON lines, 125 GB uncompressed), split into four files processed in parallel",
+  "metric": "Wall-clock time for the whole dataset; seconds for a one-million-record sample",
+  "hardware": "Intel Core i5 4670K (4 cores, 3.4 GHz), 16 GB RAM, SSD",
+  "os": "Ubuntu 20.04 LTS",
+  "toolchain": "rustc 1.54.0 (1.56.1 for the follow-up sample), RUSTFLAGS='-Ctarget-cpu=native', cargo build --release",
+  "benchmark_date": "2021-08-25",
+  "benchmark_url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+  "repo_url": "https://github.com/dovahcrow/tldextract-rs",
+  "docs_url": "https://docs.rs/tldextract",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add tldextract",
+  "maintenance_status": "stale (last commit January 2025; last release 0.6.0 in August 2022)",
+  "stars": null,
+  "last_commit": "2025-01-02",
+  "one_liner": "Rust port of Python's tldextract; an independent user cut a day-long Python job to 33 minutes, though a hand-tuned extractor was about 8x faster again.",
+  "how_it_is_fast": "Native code with the Public Suffix List loaded once into in-memory tables instead of interpreted Python per record; the follow-up shows its URL parsing and Unicode handling, not suffix lookup, set the remaining cost.",
+  "use_it_when": [
+    "You are porting a Python tldextract pipeline and want the same subdomain/domain/suffix split from Rust",
+    "Throughput needs are moderate and a drop-in API matters more than the last 5-10x"
+  ],
+  "skip_it_when": [
+    "You process billions of hostnames: a hand-written ASCII fast path was about 8x faster than the crate in the follow-up",
+    "You need an actively released crate; the last release is from 2022"
+  ],
+  "caveats": [
+    "The Python baseline is the author's 2020 run on a dataset about 30 million records larger, not a side-by-side measurement",
+    "The Rust run used four processes on four cores; whether the Python run was parallel is not stated",
+    "Implementations in the follow-up used different copies of the Public Suffix List"
+  ],
+  "tradeoffs": [
+    "Takes a full URL rather than a bare hostname, so each record is parsed as a URL first",
+    "Optionally fetches and caches the Public Suffix List at runtime"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dovahcrow/tldextract-rs/blob/6d94a20ffd0288cf1c5fb281b1111a321e6bc99a/README.md",
+      "quote": "A rust implementation of tldExtract."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "The extraction process took a day."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "The CPU is still the same, a 4-core, Intel Core i5 4670K clocked at 3.4 GHz."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "It has been upgraded to Ubuntu 20.04 LTS with 16 GB of RAM and 1 TB of SSD capacity."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "I'll use Rustup to install Rust version 1.54.0."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "contains 1,242,695,760 lines and just over 125 GB of uncompressed data. Note, this is an updated dataset containing ~30M fewer records than the one I used in 2019."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "I'll split the JSON file up into four separate files so that I can run four processes, one for each file, at the same time."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "The above finished in 33 minutes and 3 seconds."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-rust.html",
+      "quote": "speeding up the process 43x over what it took to do this last year is fantastic."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-golang.html",
+      "quote": "My Go code originally took 14.336 seconds to process all one million records, my Rust version took 11.062 seconds and Vincent's took 1.409 seconds."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-golang.html",
+      "quote": "Vincent was able to bring the processing time down to around 3.5 minutes"
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-golang.html",
+      "quote": "This was done with Rust's newer stable channel version 1.56.1."
+    },
+    {
+      "url": "https://tech.marksblogg.com/rdns-domain-name-tld-extract-golang.html",
+      "quote": "None of these pieces of code share the same public suffixes database"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/meirbon/rtbvh",
+  "name": "rtbvh (ray-tracing BVH)",
+  "domain": "numerics-and-media",
+  "category": "spatial-indexes",
+  "baseline": "The bvh crate 0.5 (BVH::build and traverse_iterator)",
+  "verdict": "downgrade",
+  "verdict_reason": "On a 6,320-triangle teapot and 100 million primary rays on a Ryzen 9 5950X, rtbvh's binned-SAH BVH traces 4.70 million rays per second single-threaded against 3.31 for bvh 0.5, its MBVH 5.97, and 4-wide packets 19.3. The comparison is uneven: rtbvh's iterator shortens ray.t on every hit and culls farther nodes, while the bvh 0.5 loop traverses with a separate, never-shortened Ray and visits every box the ray passes. The bvh crate has had many releases since 0.5 and rtbvh has been idle since July 2021.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party example benchmark in the repository with the CPU stated; no toolchain or OS.",
+  "claimed_speedup": "Single-threaded rays: binned BVH 4.704701 vs bvh-0.5 3.3089666 million rays/s (1.4x, derived from page data); MBVH 5.970805 (1.8x, derived from page data); packets 19.304125 (5.8x, derived from page data). 32 threads: MBVH 125.44958 vs bvh-0.5 46.43515 million rays/s; construction 3.81 ms (binned) vs 10.832 ms",
+  "workload": "Trace 100 million camera rays (1000x1000 x 100 frames) against a ~6,300-triangle teapot, single-threaded and with 32 rayon threads",
+  "metric": "million rays per second; BVH construction time",
+  "hardware": "AMD Ryzen 9 5950X (16 cores, 32 threads)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021",
+  "benchmark_url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/README.md",
+  "repo_url": "https://github.com/meirbon/rtbvh",
+  "docs_url": "https://docs.rs/rtbvh",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86-64 and other targets supported by glam; C/C++ FFI library included",
+  "install": "cargo add rtbvh",
+  "maintenance_status": "abandoned (last commit and release 0.6.2 in July 2021)",
+  "stars": null,
+  "last_commit": "2021-07-06",
+  "one_liner": "SAH/binned BVH with 4-wide MBVH and ray packets, 1.4x to 5.8x faster than bvh 0.5 on a teapot, partly because bvh 0.5 was run without closest-hit culling.",
+  "how_it_is_fast": "Spatial and binned SAH builders, a 4-wide MBVH whose node tests use SIMD, 4-ray packets, and traversal that culls nodes beyond the current closest hit.",
+  "use_it_when": [
+    "Closest-hit ray traversal on triangle meshes in a CPU renderer"
+  ],
+  "skip_it_when": [
+    "You need a maintained crate: compare against current bvh releases first"
+  ],
+  "caveats": [
+    "bvh 0.5 side traverses with an unshortened ray, so it cannot cull by closest hit",
+    "One 6,320-triangle scene",
+    "bvh 0.5 is several releases old"
+  ],
+  "tradeoffs": [
+    "Unmaintained since 2021",
+    "glam-based API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/README.md",
+      "quote": "In a scene with a teapot of ~6300 triangles, an AMD 16-core 5950x achieves the following performance:"
+    },
+    {
+      "url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/README.md",
+      "quote": "Bvh construction with binned sah type of 6320 primitives took 3.81 ms\nSingle-threaded rays: 100000000 rays in 21255.336 ms, 4.704701 million rays per second"
+    },
+    {
+      "url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/README.md",
+      "quote": "Mbvh construction took 1.156 ms\nSingle-threaded rays: 100000000 rays in 16748.16 ms, 5.970805 million rays per second\n32 threads rays: 100000000 rays in 797.133 ms, 125.44958 million rays per second\nSingle-threaded packets: 100000000 rays in 5180.24 ms, 19.304125 million rays per second"
+    },
+    {
+      "url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/README.md",
+      "quote": "bvh-0.5 of 6320 primitives construction took 10.832 ms\nSingle-threaded rays: 100000000 rays  in 30220.916 ms, 3.3089666 million rays per second\n32 threads rays: 100000000 rays in 2153.541 ms, 46.43515 million rays per second"
+    },
+    {
+      "url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/examples/benchmark.rs",
+      "quote": "let r = bvh::ray::Ray::new(\n                (*ray.origin.as_ref()).into(),\n                (*ray.direction.as_ref()).into(),\n            );\n\n            for triangle in bvh.traverse_iterator(&r, &primitives) {\n                let _result = triangle.intersect(ray);"
+    },
+    {
+      "url": "https://github.com/meirbon/rtbvh/blob/607a2056d7173868d7c5da4abe81fc602297817d/src/builders/spatial_sah.rs",
+      "quote": "if t > ray.t_min && t < ray.t {\n            ray.t = t;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

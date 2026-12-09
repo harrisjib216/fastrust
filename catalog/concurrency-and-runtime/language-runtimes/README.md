@@ -6,7 +6,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**jrsonnet (Jsonnet interpreter)**](certainlach-jrsonnet.md) | Rust Jsonnet interpreter that renders real-world configurations 17-25x faster than go-jsonnet in its author's hyperfine runs and beats it on every listed benchmark. | A | ✅ Holds up |
 | [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
+| [**rsjsonnet (Jsonnet interpreter)**](eduardosm-rsjsonnet.md) | Rust Jsonnet 0.22 interpreter with a go-jsonnet-like command line; a competitor's benchmark shows it 9-18x faster than go-jsonnet on real-world configurations. | B | ✅ Holds up |
 | [**YJIT (CRuby's JIT compiler, written in Rust)**](ruby-ruby-yjit.md) | CRuby's Rust-written JIT: about 92% faster than the interpreter on Shopify's benchmarks and 15% faster on its production storefronts, at a memory cost. | B | ✅ Holds up |
 | [**Bun 1.4 (the Rust port of Bun)**](oven-sh-bun.md) | Bun's JavaScript runtime and toolkit, ported from Zig to Rust in v1.4; 2-5% faster on HTTP and build benchmarks than the last Zig release, and no longer leaks memory across repeated builds. | C | ✅ Holds up |
 | [**iets (Nix client and evaluator re-implemented in Rust)**](numtide-iets.md) | Rust re-implementation of the Nix client: evaluates NixOS configs 2x to 2.7x faster than Nix on one core, up to 6.3x on four. | C | ✅ Holds up |
