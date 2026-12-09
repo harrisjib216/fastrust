@@ -121,6 +121,7 @@
     {"slug": "compile-times", "title": "Compile times", "default": "cargo build with the LLVM backend and default profile settings"},
     {"slug": "runtime-build-settings", "title": "Build settings for faster binaries", "default": "cargo build --release with default profile settings"},
     {"slug": "test-runners-and-caching", "title": "Test runners and build caching", "default": "cargo test, and no shared build cache"},
+    {"slug": "build-systems", "title": "Build systems and monorepo task runners", "default": "Bazel, Make, or npm scripts / Lerna"},
     {"slug": "developer-tools", "title": "Developer tools (coverage, spell checking, Cargo subcommands)", "default": "The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies"},
     {"slug": "cli-tools", "title": "Command-line tools", "default": "GNU coreutils, findutils, grep, sed and awk"},
     {"slug": "static-sites", "title": "Static site generators and docs builders", "default": "Hugo, Jekyll or Docusaurus"},
