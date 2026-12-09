@@ -1,0 +1,54 @@
+{
+  "id": "https://github.com/uktrade/stream-unzip",
+  "name": "stream-unzip (streaming ZIP reader for Python; ZipCrypto decryption in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Python's standard-library zipfile module, whose legacy ZipCrypto decrypter is written in pure Python",
+  "verdict": "downgrade",
+  "verdict_reason": "Since October 2024 stream-unzip decrypts legacy ZipCrypto archives with a small PyO3 extension, and its README says this is approximately 10 times faster than Python's zipfile. That is plausible, since zipfile updates the three ZipCrypto keys byte by byte in Python, but the project publishes no measurement, file size, Python version or machine behind the figure. The Rust part covers only this one legacy cipher; Deflate, Deflate64, AES and BZip2 handling go through other Python dependencies.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional: a single first-party sentence with no published benchmark, data or environment.",
+  "claimed_speedup": "Decrypting ZipCrypto approximately 10 times faster than Python's zipfile module (no measurements published)",
+  "workload": "Decrypting a legacy (ZipCrypto / Zip 2.0) password-protected ZIP member while streaming.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "PyO3 0.29 extension built with maturin",
+  "benchmark_date": "2024-10",
+  "benchmark_url": "https://github.com/uktrade/stream-unzip/blob/eafe657c961f488e6f4728e9a482ea063152f6da/README.md",
+  "repo_url": "https://github.com/uktrade/stream-unzip",
+  "docs_url": "https://stream-unzip.docs.trade.gov.uk/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Python with a Rust (PyO3) extension",
+  "platforms": "CPython 3.8+ wheels on PyPI and conda-forge",
+  "install": "pip install stream-unzip",
+  "maintenance_status": "active (0.0.101; last commit 2026-12-07)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Streaming Python ZIP reader whose Rust ZipCrypto decrypter is said to be ~10x faster than zipfile's, with no numbers published.",
+  "how_it_is_fast": "The ZipCrypto key schedule and per-byte XOR keystream run in a compiled PyO3 function over whole chunks, instead of zipfile's per-byte loop in Python.",
+  "use_it_when": [
+    "Streaming legacy password-protected ZIPs, or ZIPs zipfile cannot read (Deflate64, AES), without loading them into memory"
+  ],
+  "skip_it_when": [
+    "Unencrypted ZIPs, where the Rust code is not involved",
+    "New archives: ZipCrypto is cryptographically broken, so prefer AES encryption"
+  ],
+  "caveats": [
+    "No benchmark published for the 10x",
+    "Only the ZipCrypto decrypter is in Rust"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/uktrade/stream-unzip/blob/eafe657c961f488e6f4728e9a482ea063152f6da/README.md",
+      "quote": "- Legacy-encrypted / password-protected ZIP files. This is also known as ZipCrypto/Zip 2.0. Decrypting ZipCrypto with stream-unzip is approximately 10 times faster than Python's zipfile module."
+    },
+    {
+      "url": "https://github.com/uktrade/stream-unzip/blob/eafe657c961f488e6f4728e9a482ea063152f6da/src/lib.rs",
+      "quote": "// ZipCrypto key initialization vector and constants"
+    }
+  ],
+  "checked": "2026-12-09"
+}

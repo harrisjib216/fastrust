@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/carsonpo/haystackdb",
+  "name": "HaystackDB (binary-quantized, disk-backed vector database)",
+  "domain": "storage",
+  "category": "vector-search",
+  "baseline": "FAISS with a flat (brute-force) in-memory index; index type and FAISS version not stated",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports brute-force queries over 100,000 to 1,000,000 binary-quantized 1024-dimension vectors in 3.44 to 22.65 ms on an M2 MacBook against 29.67 to 293.91 ms for a FAISS flat index, about 9x to 13x (derived from page data). But the FAISS side is unpublished: the repository has no FAISS script, and the README does not say whether FAISS searched the same binary codes (IndexBinaryFlat) or float vectors, which would explain much of the gap. There is no recall or quality comparison, and the project stopped in April 2024 at 0.1.0.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the machine and vector setup are named, but there is no benchmark code for the FAISS side and no stated FAISS index type, version or query count.",
+  "claimed_speedup": "Query time, Haystack vs FAISS flat: 100,000 vectors 3.44ms vs 29.67ms; 500,000 vectors 11.98ms vs 146.50ms; 1,000,000 vectors 22.65ms vs 293.91ms. README summary: ~10x faster despite being stored on disk",
+  "workload": "Brute-force nearest-neighbour search over 100,000, 500,000 and 1,000,000 binary-quantized 1024-dimension vectors.",
+  "metric": "latency per query",
+  "hardware": "MacBook with Apple M2",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2024-04",
+  "benchmark_url": "https://github.com/carsonpo/haystackdb/blob/147f8f28238f4b2720fa3bf9c3aef6a2021c31e0/README.md",
+  "repo_url": "https://github.com/carsonpo/haystackdb",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Server binary (Dockerfile provided)",
+  "install": "Build from source (cargo build --release) or the Dockerfile",
+  "maintenance_status": "stale (0.1.0; last commit 2024-04-30)",
+  "stars": null,
+  "last_commit": "2024-04-30",
+  "one_liner": "Rust vector database that brute-forces binary embeddings from disk; claims ~10x over a FAISS flat index, but the FAISS setup is unpublished.",
+  "how_it_is_fast": "Embeddings are stored as binary codes and compared by Hamming distance with popcount over memory-mapped data, which moves far fewer bytes per vector than float32 distance computations.",
+  "use_it_when": [
+    "Experimenting with binary-quantized embeddings and JSON metadata filters in a small self-hosted service"
+  ],
+  "skip_it_when": [
+    "Production vector search: the project is an unmaintained 0.1.0",
+    "You need recall numbers, approximate indexes or float-precision ranking"
+  ],
+  "caveats": [
+    "No FAISS benchmark code; FAISS index type unstated (binary or float)",
+    "No recall or quality comparison",
+    "Single first-party run on a laptop"
+  ],
+  "tradeoffs": [
+    "Binary quantization loses ranking precision unless reranked (int8 reranking was only on the roadmap)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/carsonpo/haystackdb/blob/147f8f28238f4b2720fa3bf9c3aef6a2021c31e0/README.md",
+      "quote": "> On a MacBook with an M2, 1024 dimension, binary quantized."
+    },
+    {
+      "url": "https://github.com/carsonpo/haystackdb/blob/147f8f28238f4b2720fa3bf9c3aef6a2021c31e0/README.md",
+      "quote": "> FAISS is using a flat index, so brute force, but it's in memory. Haystack is storing the data on disk, and also brute forces."
+    },
+    {
+      "url": "https://github.com/carsonpo/haystackdb/blob/147f8f28238f4b2720fa3bf9c3aef6a2021c31e0/README.md",
+      "quote": "TLDR is Haystack is ~10x faster despite being stored on disk."
+    },
+    {
+      "url": "https://github.com/carsonpo/haystackdb/blob/147f8f28238f4b2720fa3bf9c3aef6a2021c31e0/README.md",
+      "quote": "100,000 Vectors\nHaystack — 3.44ms\nFAISS    — 29.67ms\n\n500,000 Vectors\nHaystack — 11.98ms\nFAISS    - 146.50ms\n\n1,000,000 Vectors\nHaystack — 22.65ms\nFAISS    — 293.91ms"
+    },
+    {
+      "url": "https://github.com/carsonpo/haystackdb/blob/147f8f28238f4b2720fa3bf9c3aef6a2021c31e0/README.md",
+      "quote": "- **Quality benchmarks** (this is in progress)"
+    }
+  ],
+  "checked": "2026-12-09"
+}
