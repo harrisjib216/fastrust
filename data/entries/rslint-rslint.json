@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/rslint/rslint",
+  "name": "RSLint (JavaScript/TypeScript linter)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "ESLint 7 (^7.20.0, with @typescript-eslint 4 installed), started through npm run eslint with --no-eslintrc",
+  "verdict": "reject",
+  "verdict_reason": "The table's 414 ms vs 46.9 s on engine262 and 53 ms vs 399 ms on Oak (about 113x and 7.5x, derived from page data) come from one run each, with ESLint started through npm with --no-eslintrc and no rules or parser on the command line, so the two linters were not doing the same work; ESLint's own figures are also out of line with each other (about 4x the code taking about 118x as long, derived from page data). The project stopped in March 2022 as a work in progress.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; bench.ts and the package.json are public and the CPU is named, but each figure is a single run, no rustc or Node.js version or date is given, and the ESLint invocation doesn't match RSLint's rule set.",
+  "claimed_speedup": "One run per project: engine262 (~42k LOC JavaScript) RSLint 414ms vs eslint 46.9s; Oak (~11k LOC TypeScript) 53ms vs 399ms. About 113x and 7.5x faster (derived from page data)",
+  "workload": "bench.ts times one run of the release rslint binary and one run of `npm run eslint -- --no-eslintrc --ext .js --ext .ts <project>` on each of two git submodules, engine262 (a JavaScript engine written in JavaScript) and the oak HTTP server (TypeScript), using Deno's std bench helper with output discarded.",
+  "metric": "time",
+  "hardware": "AMD Ryzen 7 2700X, 8 cores (the README says 3.9MHz, presumably 3.9 GHz boost)",
+  "os": "",
+  "toolchain": "cargo build --release (rustc version not stated); ESLint ^7.20.0 under Node.js (version not stated)",
+  "benchmark_date": "2021-05",
+  "benchmark_url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/README.md",
+  "repo_url": "https://github.com/rslint/rslint",
+  "docs_url": "https://docs.rs/rslint_core",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (built from source); a VS Code extension via its language server",
+  "install": "cargo install rslint_cli (0.3.1, October 2021)",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2022-03-28",
+  "one_liner": "An unfinished Rust JavaScript/TypeScript linter whose README claims 414 ms vs ESLint's 46.9 s, from single runs in which ESLint ran with its config disabled.",
+  "how_it_is_fast": "A hand-written parser that recovers from syntax errors builds a rowan syntax tree (its own fork, rslint_rowan), and files are linted in parallel on all cores by compiled Rust rules, with no Node.js process or plugins to load.",
+  "use_it_when": [
+    "Studying how an error-recovering JavaScript parser and linter can be built in Rust"
+  ],
+  "skip_it_when": [
+    "You need a maintained linter: the last commit was in March 2022 and the README still calls it work in progress",
+    "You want evidence of a speedup over ESLint: the published runs don't compare like with like"
+  ],
+  "caveats": [
+    "ESLint was run with --no-eslintrc and no --rule, --parser or --plugin flags, so it had no rules enabled and its default parser (espree) for the .ts files, while RSLint ran its own default rules",
+    "ESLint was started through `npm run eslint`, so npm start-up is inside both ESLint timings",
+    "RUN_COUNT is 1: each figure is a single run",
+    "ESLint's two figures are inconsistent with each other: 399 ms for ~11k lines but 46.9 s for ~42k lines, which suggests the engine262 run covered more files or different work than the line count implies",
+    "The README's '3.9MHz' is presumably 3.9 GHz; no date is given, and the table was added in May 2021"
+  ],
+  "tradeoffs": [
+    "Far fewer rules than ESLint, no plugin ecosystem, and no type-aware rules",
+    "Unmaintained since 2022"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/README.md",
+      "quote": "| Project                         | RSLint | eslint |\n|---------------------------------|--------|--------|\n| engine262 (~42k LOC JavaScript) | 414ms  | 46.9s  |\n| Oak (~11k LOC TypeScript)       | 53ms   | 399ms  |"
+    },
+    {
+      "url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/README.md",
+      "quote": "(These benchmarks are run on AMD Ryzen 7 2700x, 8 Cores at 3.9MHz)"
+    },
+    {
+      "url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/benchmarks/bench.ts",
+      "quote": "const RUN_COUNT = 1;"
+    },
+    {
+      "url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/benchmarks/bench.ts",
+      "quote": "cmd: [\n          \"npm\",\n          \"run\",\n          \"eslint\",\n          \"--\",\n          \"--no-eslintrc\",\n          \"--ext\",\n          \".js\",\n          \"--ext\",\n          \".ts\",\n          project,\n        ],"
+    },
+    {
+      "url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/benchmarks/package.json",
+      "quote": "\"eslint\": \"^7.20.0\""
+    },
+    {
+      "url": "https://github.com/rslint/rslint/blob/7bc011e57c76ee114c440521a51907089584b10a/README.md",
+      "quote": "**Speed**. RSLint uses parallelism to utilize multiple threads to speed up linting"
+    }
+  ],
+  "checked": "2026-12-08"
+}
