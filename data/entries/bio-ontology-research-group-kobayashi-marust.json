@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/bio-ontology-research-group/kobayashi-marust",
+  "name": "Kobayashi-MaRust (KM, agent-written OWL 2 DL reasoner)",
+  "domain": "numerics-and-media",
+  "category": "ontology-reasoners",
+  "baseline": "Konclude v0.7.0 and Konclude-dev (C++), each run on one core from the command line; HermiT 1.4.5 (Java) as a second reference",
+  "verdict": "downgrade",
+  "verdict_reason": "On the ORE 2015 inputs both answer correctly, KM v1.9.2 took 1,558 s against 3,161 s for Konclude v0.7.0, the 'about half the time' of the abstract. But KM's routing was developed against that same corpus; on the held-out half, run on the same day and nodes, the gap is smaller (mean 1.70 s vs 2.06 s, median 0.141 s vs 0.169 s, about 1.2x). Every run is pinned to one core, which removes Konclude's parallel mode, about half of KM's Rust is a translation of Konclude, and an earlier release (v1.0.0) was slower than Konclude.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party paper by KM's maintainer. The CPU, limits and benchmark corpus are stated and the harness and records are in the repository, but no rustc version or build flags are given, and the README gives a different total (1,776 s) for the same comparison.",
+  "claimed_speedup": "ORE 2015 pool, inputs both answer correctly: KM v1.9.2 1,558 s vs Konclude v0.7.0 3,161 s (1,648 inputs) and 1,579 s vs Konclude-dev 3,213 s (1,651 inputs); vs HermiT 978 s vs 21,859 s (1,556 inputs). Held-out 585 ontologies (KM v1.7.0, profile-guided build): mean 1.70 s vs 2.06 s, median 0.141 s vs 0.169 s. README for a later release: 1,776 s vs 3,161 s. Release v1.0.0: mean 5.14 s vs 3.28 s for Konclude",
+  "workload": "Classifying the 1,708 valid ontologies of the ORE 2015 classification corpus (and a 585-ontology held-out half) with a 240 s wall-clock and 20 GiB limit per run, timing whole runs.",
+  "metric": "time (total and per-ontology wall-clock)",
+  "hardware": "One core of an Intel Xeon Gold 6248 cluster node",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-12",
+  "benchmark_url": "https://arxiv.org/html/2612.07506v1",
+  "repo_url": "https://github.com/bio-ontology-research-group/kobayashi-marust",
+  "docs_url": null,
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (reasoner) with Lean 4 proofs",
+  "platforms": "Linux and macOS (x86-64 and ARM), Windows; Protégé plugin",
+  "install": "Download the km binary from the GitHub releases, or install the Protégé plugin; not published on crates.io",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Agent-written Rust OWL 2 DL reasoner; half Konclude's single-core total time on the ORE 2015 corpus it was tuned on, about 1.2x faster on the held-out half.",
+  "how_it_is_fast": "A router sends each ontology to one of three procedures (including a Rust translation of Konclude's saturation and tableau reasoning) and a supervisor publishes the first complete answer; the held-out comparison used a profile-guided build.",
+  "use_it_when": [
+    "Classifying OWL 2 DL ontologies from the command line or Protégé on one core, where its answers can be checked by its Lean-proved checkers"
+  ],
+  "skip_it_when": [
+    "You rely on Konclude's multi-core mode, which the benchmark disabled",
+    "You need a reasoner with a long track record: most of KM's roughly 600,000 lines were written by coding agents in six months"
+  ],
+  "caveats": [
+    "First-party benchmark on a single corpus (ORE 2015) that was also used to develop KM's routing",
+    "The held-out half shows a much smaller gap than the headline total",
+    "All runs were pinned to one core, removing Konclude's parallel advantage",
+    "The README and the paper give different KM totals (1,776 s and 1,558 s) for the comparison with Konclude v0.7.0",
+    "Release v1.0.0 was slower than Konclude"
+  ],
+  "tradeoffs": [
+    "Konclude receives an OWL/XML conversion made outside the timed run, while KM reads the original file"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "On the ORE 2015 corpus it classifies all but two of the ontologies that have a reference answer, with no wrong answer, in about half the time of Konclude."
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "On these sets KM v1.9.2 needs about half the time of either version of Konclude and less than a twentieth of the time of HermiT"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "Table 19: Total time on the pool inputs that both reasoners of a pair answer correctly. First Second Inputs First (s) Second (s) KM v1.9.2 Konclude v0.7.0 1,648 1,558 3,161 KM v1.9.2 Konclude-dev 1,651 1,579 3,213 KM v1.9.2 HermiT v1.4.5 1,556 978 21,859"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "Since v1.5.4 the 1,708 ontologies are divided into a design part of 1,123 and a held-out part of 585, called the held-out half below"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "The held-out half is excluded from every routing decision and is run once per release candidate, together with Konclude on the same day and nodes."
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "Reasoner Solved Mean time (s) Median time (s) Median memory (MiB) KM v1.7.0 579 1.70 0.141 31.2 Konclude 578 2.06 0.169 48.5"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "until a run of the released binary gave a mean of 5.14 seconds against 3.28 for Konclude"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "All runs use one core of an Intel Xeon Gold 6248 node."
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "our protocol removes the advantage of the parallel modes of Konclude and KM"
+    },
+    {
+      "url": "https://arxiv.org/html/2612.07506v1",
+      "quote": "About half of the Rust code is the translation of Konclude"
+    },
+    {
+      "url": "https://github.com/bio-ontology-research-group/kobayashi-marust/blob/4810fe7952300f3504c15b8718c5039dbc70d7ca/README.md",
+      "quote": "On the 1,648 that KM and Konclude both solve correctly, KM needs 1,776 s in total and Konclude 3,161 s."
+    }
+  ],
+  "checked": "2026-12-09"
+}
