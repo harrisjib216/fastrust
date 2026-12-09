@@ -1,0 +1,120 @@
+{
+  "id": "https://github.com/symbolica-dev/symbolica",
+  "name": "Symbolica (computer algebra system)",
+  "domain": "numerics-and-media",
+  "category": "computer-algebra",
+  "baseline": "Mathematica and SymPy for general computer algebra (Wolfram Engine 13.2.0 and SymPy 1.14.0 in the evaluation runs); FLINT 3.6.0 for polynomial arithmetic; FORM 5.0.1 for generating numerical code",
+  "verdict": "confirm",
+  "verdict_reason": "On the published 7-variable polynomial GCD, Symbolica took 2 seconds against Mathematica's 89 seconds and SymPy's more than an hour, and its generated evaluation code beat FORM and Mathematica's compiled code. Against the specialist FLINT the picture is mixed: Symbolica won 179 of 291 cases, with GCD and factorization medians near 1.8x, but lost almost every exact division (median 0.34x) and some rational multiplications by over 100x; the page itself says the selection is not an overall ranking.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The FLINT and evaluation comparisons state the CPU, OS, Rust 1.99.0, library versions, pinning and sampling and publish raw timings and code; the headline GCD comparison with Mathematica and SymPy shows code but no hardware or versions.",
+  "claimed_speedup": "7-variable polynomial GCD: Symbolica 2 seconds, Mathematica 89 seconds, SymPy over an hour. Against FLINT 3.6.0 (single thread, Ryzen 9 5900X), Symbolica is faster in 179 of 291 paired cases; median FLINT/Symbolica ratio 1.05× for multiplication, 0.34× for exact division (2 of 33 wins), 1.87× for GCD, 1.78× for factorization, 1.22× for resultants; worst case FLINT 145.92× faster on a dense rational multiplication. Generated evaluation code: F13 polynomial 5.64 µs vs FORM O4 7.87 µs; nested analytic expression 3.63 µs vs FORM O4 61.66 µs and Mathematica 33.92 µs.",
+  "workload": "GCD of two products of seventh powers of 7-variable linear forms sharing a known factor; 291 paired FLINT cases (multiplication, exact division, GCD, factorization, resultants, discriminants on generated inputs and polybench fixtures); evaluation of compiled code for the F13 polynomial and a nested analytic expression",
+  "metric": "time (s, ms per operation, µs per evaluation point)",
+  "hardware": "AMD Ryzen 9 5900X, pinned to one logical CPU (FLINT and evaluation comparisons; not stated for the Mathematica/SymPy GCD)",
+  "os": "Linux x86-64",
+  "toolchain": "Symbolica 3.0.1 (workspace 3bbffc2e) compiled with Rust 1.99.0 and native CPU optimizations; FLINT 3.6.0 through flint3-sys 3.6.1; FORM programs built with GCC 16.2.1 -O3 -march=native",
+  "benchmark_date": "2026-10-20",
+  "benchmark_url": "https://symbolica.io/benchmarks/",
+  "repo_url": "https://github.com/symbolica-dev/symbolica",
+  "docs_url": "https://docs.rs/symbolica",
+  "license": "Symbolica Source-Available License 1.0",
+  "usability": "reference",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; Rust crate and Python package",
+  "install": "cargo add symbolica (or pip install symbolica); see symbolica.io for licensing",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division.",
+  "how_it_is_fast": "Polynomial work runs on a specialized Polynomial representation instead of general expression trees, and for numerical evaluation it optimizes expressions (Horner schemes with common-pair elimination) and compiles them to native code with its SymJIT backend; it can also keep nested expressions that FORM must expand.",
+  "use_it_when": [
+    "You do heavy multivariate polynomial arithmetic, GCDs or factorization from Python or Rust and Mathematica or SymPy is the bottleneck",
+    "You need to turn very large symbolic expressions into fast numerical code"
+  ],
+  "skip_it_when": [
+    "Your workload is dominated by exact division or dense rational multiplication, where FLINT was faster, often by a lot",
+    "You need an open-source licence: Symbolica is source-available with restrictions, including on use for developing competing software"
+  ],
+  "caveats": [
+    "The Mathematica and SymPy GCD figures are a single benchmark with no hardware or versions given next to it",
+    "The evaluation comparison reused Wolfram Engine 13.2.0, FORM and SymPy timings from earlier runs, and the page notes the Wolfram Engine is an older version",
+    "In fixture factorization and GCD cases Symbolica works on rational polynomials and FLINT on integer polynomials",
+    "Three measured samples per FLINT case"
+  ],
+  "tradeoffs": [
+    "Source-available licence instead of open source; commercial use is governed by Ruijl Research's terms",
+    "A smaller ecosystem of mathematical functionality than Mathematica"
+  ],
+  "evidence": [
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "On this standard polynomial GCD benchmark, Symbolica comfortably outpaces both: 2 seconds, compared with 89 seconds and over an hour."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "First, we compare Symbolica with other full computer algebra systems: Mathematica and SymPy."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Symbolica is faster in 179 of 291 paired cases in this suite."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Multiplication 100 62 1.05× Exact division 33 2 0.34× GCD 61 44 1.87× Factorization 53 40 1.78× Resultant 38 27 1.22× Discriminant 6 4 1.05×"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "rational/dense3_d20/b12/qtrue/multiply. Symbolica 217.797 ms; FLINT 1.49256 ms. FLINT 145.92× faster."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Measured on 20 October 2026, on an AMD Ryzen 9 5900X running Linux x86-64. Both libraries use one thread, pinned to the same logical CPU. Each operation gets one untimed warmup and three measured samples"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Symbolica uses the native Rust workspace at 3bbffc2e (package version 3.0.1), compiled with Rust 1.99.0 and native CPU optimizations. FLINT is 3.6.0, linked through flint3-sys 3.6.1."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "The retained FORM 5.0.1 programs were compiled with GCC 16.2.1, -O3 -march=native"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "F13 polynomial Symbolica 18,538 26,965 0 5.64 µs F13 polynomial FORM O4 17,536 27,314 0 7.87 µs"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Nested analytic expression Symbolica 3,220 22,243 24 3.63 µs Nested analytic expression FORM O4 181,610 190,520 24 61.66 µs"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Nested analytic expression Mathematica 92,007 27,622 24 33.92 µs"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "The FORM 5.0.1, Wolfram Engine 13.2.0, and SymPy 1.14.0 measurements are retained from 16 October 2026 without rerunning those engines."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Fixture factorization and GCD, and the 12 rational GCD controls, use rational polynomials in Symbolica and integer polynomials in FLINT"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "this workload selection is not an overall library ranking."
+    },
+    {
+      "url": "https://github.com/symbolica-dev/symbolica/blob/1e9d3b993b6d2a0ad44012b41cad438a5535ced6/License.md",
+      "quote": "Symbolica is source-available software. Use is permitted only as expressly\nstated in this License."
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "The horner_use_cpe option ranks each Horner candidate after common-pair elimination"
+    },
+    {
+      "url": "https://symbolica.io/benchmarks/",
+      "quote": "Symbolica uses scalar real SymJIT at optimization level three."
+    }
+  ],
+  "checked": "2026-12-08"
+}

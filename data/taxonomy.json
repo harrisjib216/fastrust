@@ -103,6 +103,8 @@
     {"slug": "llm-gateways", "title": "LLM gateways and routers", "default": "LiteLLM proxy (Python)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
+    {"slug": "differential-equations", "title": "Differential equations", "default": "SUNDIALS CVODE/IDA through bindings, or SciPy solve_ivp"},
+    {"slug": "computer-algebra", "title": "Computer algebra", "default": "Mathematica or SymPy; FLINT for polynomial arithmetic and FORM for large expressions"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
@@ -146,5 +148,6 @@
     {"slug": "dynamic-dispatch", "title": "Dynamic dispatch", "default": "Box<dyn Trait> / &dyn Trait trait objects"},
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
     {"slug": "ffi-bindings", "title": "FFI binding generators", "default": "UniFFI for Swift/Kotlin/Python, wasm-bindgen for JavaScript"},
+    {"slug": "dynamic-loading", "title": "Dynamic loading", "default": "glibc dlopen/dlsym, usually through libloading"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]
