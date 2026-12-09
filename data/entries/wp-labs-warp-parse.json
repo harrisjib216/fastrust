@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/wp-labs/warp-parse",
+  "name": "WarpParse (log parsing and ETL engine, against Vector and Logstash)",
+  "domain": "storage",
+  "category": "data-infrastructure",
+  "baseline": "Vector 0.49.0 (VRL parse_regex, or built-in parsers) and Logstash 9.2.3, official release binaries with default configuration",
+  "verdict": "confirm",
+  "verdict_reason": "On an 8-vCPU c5a.2xlarge, WarpParse 0.12.0 parsed logs into a black-hole sink at 1.56x-7.67x Vector's events per second (Nginx 810,100 vs 211,250 EPS from file; APT threat logs 129,700 vs 16,901) and well ahead of Logstash, matching the README's 2-6x. Part of the lead is parallelism: on Nginx it used 626% CPU against Vector's 292%. The 10-20x TCP-to-file multipliers are not a parsing result: Vector's file sink stalled near 17,000-18,600 EPS at about 1.3-1.7 cores while Logstash managed 147,058, pointing to a default-sink bottleneck.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the report pins every engine's version, tag and commit, the instance type, CPU, storage and OS, and the scripts live in the public wp-examples repository; results are single runs.",
+  "claimed_speedup": "AWS c5a.2xlarge (AMD EPYC 7R32, 8 vCPU), parse only, EPS: Nginx File -> BlackHole 810,100 vs Vector-VRL 211,250 (3.83x), Logstash 106,382; TCP -> BlackHole 765,800 vs 492,200 (1.56x); APT 3K File -> BlackHole 129,700 vs 16,901 (7.67x); Sysmon JSON 153,000 vs 38,196 (4.01x); mixed 270,000 vs 80,555 (3.35x); Nginx TCP -> File 377,600 vs 18,600 (20.30x). README: 2~6x",
+  "workload": "Parsing (and parse plus transform) of Nginx, AWS ELB, Sysmon JSON, APT threat and mixed logs from a file or TCP into a black-hole or file sink",
+  "metric": "events per second, single run to a fixed event count",
+  "hardware": "AWS EC2 c5a.2xlarge: AMD EPYC 7R32, 8 vCPU, 16 GiB, gp3 EBS",
+  "os": "Ubuntu 24.04 LTS",
+  "toolchain": "Official release builds: WarpParse 0.12.0 (v0.12.0-alpha, 2ba6e55), Vector 0.49.0, Logstash 9.2.3",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+  "repo_url": "https://github.com/wp-labs/warp-parse",
+  "docs_url": "",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS release binaries",
+  "install": "curl -sSf https://get.warpparse.ai/inst-x.sh | bash -s -- wparse",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-29",
+  "one_liner": "Rust log-parsing ETL engine with its own WPL/OML rule languages: 1.6-7.7x Vector's parse throughput on 8 vCPUs, partly by using more cores.",
+  "how_it_is_fast": "Parsing rules are written in its WPL DSL rather than as general regular expressions or VRL scripts, and the engine spreads parsing across all cores; on the Nginx file test it used 626% CPU against Vector's 292%.",
+  "use_it_when": [
+    "High-volume log parsing on a single node where Vector or Logstash is CPU-bound",
+    "Long, complex security logs, where its lead was largest"
+  ],
+  "skip_it_when": [
+    "You rely on Vector's or Logstash's connector ecosystem and VRL or Grok rules",
+    "CPU budget per event matters more than peak throughput"
+  ],
+  "caveats": [
+    "Single runs, default configurations; Vector's file-sink numbers look bottlenecked",
+    "Measured WarpParse 0.12.0; current releases are newer",
+    "Rules had to be rewritten in WPL/OML for the comparison"
+  ],
+  "tradeoffs": [
+    "New rule languages instead of regex, Grok or VRL"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wp-labs/warp-parse/blob/fac7cd9c2c1ebea5e350511f87c1382edbfd0006/README.md",
+      "quote": "EPS (Events Per Second) significantly surpasses Vector across multiple scenarios, with 2~6x performance advantages in core scenarios like fixed rate and large logs"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "*   **WarpParse**: 0.12.0\n*   **Vector**: 0.49.0\n*   **Logstash**: 9.2.3"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "- **Instance Type**: c5a.2xlarge\n- **Operating System**: Ubuntu 24.04 LTS"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "- **CPU**: 8 vCPU\n- **CPU Model**: AMD EPYC 7R32\n- **Memory**: 16 GiB"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "| **WarpParse** | File -> BlackHole | **810,100** | 184.65 | 626% / 639%    | 115 MB / 314 MB | **3.83x** |\n| Vector-VRL    | File -> BlackHole | 211,250     | 48.15  | 292% / 305%    | 148 MB / 153 MB | 1.0x     |\n| Vector-Fixed  | File -> BlackHole | 170,666     | 38.90  | 431% / 451%    | 141 MB / 151 MB | 0.81x    |\n| Logstash | File -> BlackHole | 106,382 | 24.25 | 436% / 461% | 1144 MB / 1175 MB | 0.50x |\n| **WarpParse** | TCP -> BlackHole  | **765,800** | 174.55 | 574% / 628%    | 245 MB / 366 MB | **1.56x** |\n| Vector-VRL    | TCP -> BlackHole  | 492,200     | 112.19 | 501% / 510%    | 155 MB / 159 MB | 1.0x     |"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "| **WarpParse** | TCP -> File       | **377,600** | 86.07  | 645% / 673%    | 221 MB / 444 MB | **20.30x** |\n| Vector-VRL    | TCP -> File       | 18,600      | 4.24   | 133% / 135%    | 122 MB / 126 MB | 1.0x     |\n| Vector-Fixed  | TCP -> File       | 17,300      | 3.94   | 148% / 156%    | 115 MB / 119 MB | 0.93x    |\n| Logstash | TCP -> File | 147,058 | 33.52 | 465% / 476% | 1148 MB / 1186 MB | 7.91x |"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "| **WarpParse** | File -> BlackHole | **153,000** | 143.87 | 700% / 749%    | 217 MB / 338 MB | **4.01x** |\n| Vector  | File -> BlackHole | 38,196      | 35.92  | 482% / 518%    | 167 MB / 175 MB | 1.0x |"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "| **WarpParse** | File -> BlackHole | **129,700** | 438.71 | 535% / 543%    | 273 MB / 295 MB | **7.67x** |\n| Vector    | File -> BlackHole | 16,901      | 57.17  | 692% / 730%    | 175 MB / 180 MB | 1.0x     |"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "| **WarpParse** | File -> BlackHole | **270,000** | 223.25 | 726% / 757%    | 240 MB / 348 MB | **3.35x** |\n| Vector-VRL    | File -> BlackHole | 80,555      | 66.61  | 780% / 796%    | 177 MB / 187 MB | 1.0x     |"
+    },
+    {
+      "url": "https://github.com/wp-labs/wp-examples/blob/052a4dfba8a8a91f52f740cb4dfdabf2ec1a5e9a/benchmark/report/report_linux_en.md",
+      "quote": "    - Default single run."
+    }
+  ],
+  "checked": "2026-12-09"
+}

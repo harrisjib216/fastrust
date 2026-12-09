@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/godalida/koala-diff",
+  "name": "Koala Diff (dataset comparison for Python, against Polars and pandas)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Diffing two tables with Polars or pandas joins in Python (and Spark)",
+  "verdict": "downgrade",
+  "verdict_reason": "The only evidence is a chart image (MacBook Pro M3 Max) showing 2.5 s against 5.2 s for Polars and 120 s for pandas at 10M rows, and 18 s against 55 s for Polars at 100M rows, so about 2-3x over Polars. There is no benchmark script, dataset description or baseline code, the Spark bar is labelled only 'Cluster', and the README's text ratios ('3x', '30x+', '12GB+') are rounded summaries of that picture. The library is a Polars lazy join run with the streaming engine from Rust, so the gap to Python Polars most likely reflects how the baseline was written (eager versus lazy/streaming) rather than Rust.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party chart-only result with the machine named; no harness, data or versions published.",
+  "claimed_speedup": "MacBook Pro M3 Max, 100M rows: Time 1x (Koala) vs 3x (Polars) vs 30x+ (Pandas); RAM 0.4GB (Koala Diff) vs 12GB+ (Polars)",
+  "workload": "Comparing two tables of 10M and 100M rows by key to find changed, added and removed records",
+  "metric": "wall time and memory (chart)",
+  "hardware": "MacBook Pro, Apple M3 Max",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/README.md",
+  "repo_url": "https://github.com/godalida/koala-diff",
+  "docs_url": "https://pypi.org/project/koala-diff/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Polars 0.53 lazy API) with a Python API",
+  "platforms": "CPython 3.10+ wheels from PyPI",
+  "install": "pip install koala-diff",
+  "maintenance_status": "stale (version 0.3.2, last commit on 2026-02-26)",
+  "stars": null,
+  "last_commit": "2026-02-26",
+  "one_liner": "Polars-based data-diff tool for Python claiming 3x Polars and 30x pandas, backed only by a chart image; under the hood it is a Polars streaming join.",
+  "how_it_is_fast": "It is itself Polars: from Rust it lazily scans both files and runs the key join and mismatch statistics with Polars' new streaming engine, so memory stays bounded; the README's XXHash64 claim does not appear in the code, which has no xxhash dependency.",
+  "use_it_when": [
+    "Regression-testing large table outputs on one machine, after checking its speed on your own data"
+  ],
+  "skip_it_when": [
+    "You need a reproducible performance claim before adopting it",
+    "Small tables, where a Polars join is simple and fast enough"
+  ],
+  "caveats": [
+    "Chart-only evidence with no benchmark code",
+    "Spark measured on an unspecified cluster"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/README.md",
+      "quote": "> **\"Process 100M rows on a laptop in seconds, not minutes.\"**"
+    },
+    {
+      "url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/README.md",
+      "quote": "*   **Time:** 🟦🟦 **1x** (Koala) vs 🟦🟦🟦🟦🟦 **3x** (Polars) vs 🟦🟦...🟦 **30x+** (Pandas)\n*   **RAM:** 🟩 **0.4GB** (Koala Diff) vs 🟩🟩🟩🟩🟩🟩🟩🟩 **12GB+** (Polars)"
+    },
+    {
+      "url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/README.md",
+      "quote": "*> Benchmarks run on MacBook Pro M3 Max.*"
+    },
+    {
+      "url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/README.md",
+      "quote": "*   **Edge:** Native Rust `XXHash64` handles massive joins locally without cluster overhead."
+    },
+    {
+      "url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/src/lib.rs",
+      "quote": ".with_new_streaming(true)"
+    },
+    {
+      "url": "https://github.com/godalida/koala-diff/blob/0e1db05542467541c954a94f33cd09bb9e40106e/src/lib.rs",
+      "quote": "LazyFrame::scan_parquet(path.into(), Default::default())"
+    }
+  ],
+  "checked": "2026-12-09"
+}

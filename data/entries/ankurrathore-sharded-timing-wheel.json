@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/AnkurRathore/sharded-timing-wheel",
+  "name": "sharded-timing-wheel (hierarchical timer wheel, against a BinaryHeap timer queue)",
+  "domain": "collections",
+  "category": "priority-queues",
+  "baseline": "std::collections::BinaryHeap<Reverse<u64>> used as a timer queue, with cancellation by cloning, scanning and rebuilding the heap",
+  "verdict": "reject",
+  "verdict_reason": "The 1,700x cancellation figure comes from a heap baseline that, for every single cancel, clones the whole heap into a Vec, scans it, removes the entry and rebuilds the heap, so each cancel costs several O(N) passes; timer heaps in practice cancel lazily (flag the entry and skip it on pop) or keep an index for O(log N) removal. On the one operation measured fairly, inserting 1M random deadlines, the wheel took 57.0 ms against 15.3 ms for BinaryHeap (about 3.7x slower). The crate is not published on crates.io.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmarks in the repository, but no hardware or toolchain is stated and the cancellation baseline is a deliberately naive helper.",
+  "claimed_speedup": "Insert 1,000,000 random deadlines: BinaryHeap 15.3 ms vs wheel 57.0 ms (~3.7x slower). Cancel 10,000: heap 51.6 ms vs wheel 0.029 ms (1,700x FASTER, against a clone-scan-rebuild heap cancel)",
+  "workload": "Inserting 1M timers with random deadlines; cancelling 10,000 timers by handle",
+  "metric": "time per batch (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/AnkurRathore/sharded-timing-wheel/blob/7c3b54ca6e0c40ae6a09d4803fe16038e8ce3180/README.md",
+  "repo_url": "https://github.com/AnkurRathore/sharded-timing-wheel",
+  "docs_url": "",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (edition 2024); not on crates.io",
+  "install": "git dependency: sharded-timing-wheel = { git = \"https://github.com/AnkurRathore/sharded-timing-wheel\" }",
+  "maintenance_status": "stale (version 0.2.0, last commit on 2026-03-06)",
+  "stars": null,
+  "last_commit": "2026-03-06",
+  "one_liner": "Hierarchical timing wheel whose 1,700x cancel win is against a heap that is cloned and rebuilt per cancel; it inserts 3.7x slower than BinaryHeap.",
+  "how_it_is_fast": "Timers live in a slab with an intrusive free list and are hashed into four 64-slot wheels, so cancellation unlinks a node by its slab index in constant time instead of searching a heap.",
+  "use_it_when": [
+    "Studying a Varghese and Lauck hierarchical wheel with a slab-backed layout"
+  ],
+  "skip_it_when": [
+    "Production timers: use tokio's timer wheel or a heap with lazy cancellation",
+    "Insert-heavy workloads, where BinaryHeap measured about 3.7x faster"
+  ],
+  "caveats": [
+    "The heap cancellation baseline clones and rebuilds the heap on every cancel",
+    "Cancellation measured at N = 10,000 only"
+  ],
+  "tradeoffs": [
+    "Insertion is slower than BinaryHeap because of scattered slab writes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AnkurRathore/sharded-timing-wheel/blob/7c3b54ca6e0c40ae6a09d4803fe16038e8ce3180/README.md",
+      "quote": "| **Insert** | 1,000,000 | **15.3 ms** | 57.0 ms | (Slower, see analysis below) |\n| **Cancel** | 10,000 | 51.6 ms | **0.029 ms** | **1,700x FASTER** 🚀 |"
+    },
+    {
+      "url": "https://github.com/AnkurRathore/sharded-timing-wheel/blob/7c3b54ca6e0c40ae6a09d4803fe16038e8ce3180/README.md",
+      "quote": "*Verdict:* Accept slower insertion (~3.7x slower) to gain massive cancellation speed."
+    },
+    {
+      "url": "https://github.com/AnkurRathore/sharded-timing-wheel/blob/7c3b54ca6e0c40ae6a09d4803fe16038e8ce3180/README.md",
+      "quote": "The **Heap** requires an $O(N)$ linear scan to find a task to cancel."
+    },
+    {
+      "url": "https://github.com/AnkurRathore/sharded-timing-wheel/blob/7c3b54ca6e0c40ae6a09d4803fe16038e8ce3180/benches/wheel_benchmark.rs",
+      "quote": "fn heap_cancel(heap: &mut BinaryHeap<Reverse<u64>>, target: u64) {\n    let mut vec = heap.clone().into_vec();\n    if let Some(pos) = vec.iter().position(|x| x.0 == target) {\n        vec.remove(pos);\n    }\n    *heap = BinaryHeap::from(vec);\n}"
+    }
+  ],
+  "checked": "2026-12-09"
+}

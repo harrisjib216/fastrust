@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/tristanmanchester/sifs",
+  "name": "SIFS (local code search for coding agents, against ripgrep, Semble and embedding search)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "ripgrep as agents' usual code search, plus Semble (Python) and CodeRankEmbed embedding search",
+  "verdict": "confirm",
+  "verdict_reason": "On 1,251 annotated search tasks over 63 pinned repositories, SIFS answered warm queries in 2.7 ms after a 167.0 ms cold index, against 8.8 ms per ripgrep query, while ranking far better (NDCG@10 0.8471 vs 0.1257). The report is candid that it does not win everywhere: Semble ranks slightly better (0.8544) and answers warm queries faster (1.3 ms) though it indexes in 439.4 ms, and it warns against comparing the 0.0049 ms cached-repeat figure.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark binary and method are documented and the corpus is pinned, but the 'development machine' is not described.",
+  "claimed_speedup": "63 repositories, 1,251 tasks: SIFS cold index 167.0 ms, warm query 2.7 ms, NDCG@10 0.8471; Semble 439.4 ms, 1.3 ms, 0.8544; CodeRankEmbed Hybrid 57.3 s, 16.9 ms, 0.8617; ripgrep 8.8 ms per query, NDCG@10 0.1257; cached repeat 0.0049 ms",
+  "workload": "Natural-language and symbol code-search queries over 63 pinned open-source repositories in 19 languages",
+  "metric": "cold index time, warm uncached query latency and NDCG@10",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-05-07",
+  "benchmark_url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/docs/benchmark-report.md",
+  "repo_url": "https://github.com/tristanmanchester/sifs",
+  "docs_url": "https://docs.rs/sifs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS and Linux (Homebrew tap or cargo install); CPU-only",
+  "install": "cargo install --locked sifs",
+  "maintenance_status": "active (last commit on 2026-10-08)",
+  "stars": null,
+  "last_commit": "2026-10-08",
+  "one_liner": "Rust BM25-plus-embedding code search for agents: 2.7 ms warm queries after a 167 ms index, with far better ranking than ripgrep and slightly behind Semble.",
+  "how_it_is_fast": "It builds an in-memory sparse BM25 index over code chunks in one pass and optionally fuses a small cached static embedding model, so queries are index lookups rather than full-tree scans or transformer inference.",
+  "use_it_when": [
+    "Giving a coding agent ranked, chunk-level results for natural-language questions about a repository",
+    "Offline or CPU-only environments (BM25 mode needs no model files)"
+  ],
+  "skip_it_when": [
+    "Exact regex matching across a tree, where ripgrep is the right tool",
+    "You already run Semble, which ranked and queried slightly better in the same benchmark"
+  ],
+  "caveats": [
+    "Machine not described",
+    "Quality and speed are the author's own benchmark corpus"
+  ],
+  "tradeoffs": [
+    "Requires building an index first (167 ms cold on the benchmark repositories)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/docs/benchmark-report.md",
+      "quote": "These measurements were collected on May 7, 2026, on the development machine."
+    },
+    {
+      "url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/docs/benchmark-report.md",
+      "quote": "| Method | NDCG@10 | Cold index | Warm uncached query | Cached repeat query |"
+    },
+    {
+      "url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/docs/benchmark-report.md",
+      "quote": "| CodeRankEmbed Hybrid | 0.8617 | 57.3 s | 16.9 ms | n/a |\n| Semble | 0.8544 | 439.4 ms | 1.3 ms | n/a |\n| **SIFS** | **0.8471** | **167.0 ms** | **2.7 ms** | **0.0049 ms** |"
+    },
+    {
+      "url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/docs/benchmark-report.md",
+      "quote": "| ripgrep | 0.1257 | 0.0000 ms | 8.8 ms | n/a |"
+    },
+    {
+      "url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/docs/benchmark-report.md",
+      "quote": "The\nwarm-query figure to compare against other tools is `2.7 ms`, not the\n`0.0049 ms` cached-repeat figure."
+    },
+    {
+      "url": "https://github.com/tristanmanchester/sifs/blob/a978ca3379c93bafb5d0d12469165f5562a04f3a/README.md",
+      "quote": "Benchmarks run across 63 pinned open-source repositories, 19 languages, and 1,251 annotated search tasks."
+    }
+  ],
+  "checked": "2026-12-09"
+}
