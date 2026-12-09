@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/optuna/rustuna",
+  "name": "Rustuna (Optuna in Rust)",
+  "domain": "numerics-and-media",
+  "category": "ml-training",
+  "baseline": "Optuna (Python), whose samplers and study API it reimplements",
+  "verdict": "downgrade",
+  "verdict_reason": "The Optuna team's README shows Rustuna well ahead of Optuna in a wall-clock chart (the image reads 13.7x for TPE at 1,000 trials up to 1031x for NSGA-II at 100,000 trials), but gives no figures in text, no hardware or Optuna version, and no benchmark script; the migration guide notes that with expensive samplers such as GPSampler, suggestion cost dominates and Rustuna gives little benefit.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers only in a README chart image, first-party, without method or hardware.",
+  "claimed_speedup": "README: \"a faster Optuna implementation in Rust\" with a Rustuna-vs-Optuna speed chart (figures only in the image); no runtime dependencies, which \"significantly speeds up imports\"",
+  "workload": "Optimization studies with TPE, MOTPE, CMA-ES and NSGA-II samplers on a synthetic search space, timed end to end (per the chart).",
+  "metric": "time (wall clock per study)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/optuna/rustuna/blob/bf0f8a4d981472dadd0c63c03ce60210c6c2eac4/README.md",
+  "repo_url": "https://github.com/optuna/rustuna",
+  "docs_url": "https://rustuna.readthedocs.io/en/latest/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust, with Python and JavaScript bindings",
+  "platforms": "Python and JavaScript (wheels and packages)",
+  "install": "pip install rustuna",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "The Optuna team's Rust reimplementation of Optuna with Python and JavaScript bindings; faster studies per a README chart, with no figures in text.",
+  "how_it_is_fast": "Sampling, trial bookkeeping and storage run in Rust instead of Python and NumPy, so per-trial overhead stays small even at tens of thousands of trials; no runtime dependencies to import.",
+  "use_it_when": [
+    "Studies with many cheap trials (tens of thousands or more) where Optuna's own overhead dominates",
+    "Optimization from JavaScript"
+  ],
+  "skip_it_when": [
+    "Each trial trains a model, so objective time dominates and the framework overhead stops mattering",
+    "You use advanced samplers such as GPSampler or OptunaHub's AutoSampler, where suggestion cost dominates",
+    "You rely on Optuna's visualization module and integrations"
+  ],
+  "caveats": [
+    "Speed figures exist only in a chart image; no hardware, Optuna version or script",
+    "The chart ratios grow with trial count, so they reflect per-trial overhead rather than objective cost"
+  ],
+  "tradeoffs": [
+    "A subset of Optuna's samplers and ecosystem"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/optuna/rustuna/blob/bf0f8a4d981472dadd0c63c03ce60210c6c2eac4/README.md",
+      "quote": "*Rustuna* is a faster Optuna implementation in Rust, featuring Python and JavaScript bindings."
+    },
+    {
+      "url": "https://github.com/optuna/rustuna/blob/bf0f8a4d981472dadd0c63c03ce60210c6c2eac4/README.md",
+      "quote": "![Rustuna vs Optuna: Speed Comparison](./docs/docs/assets/images/why-rustuna-1.jpg)"
+    },
+    {
+      "url": "https://github.com/optuna/rustuna/blob/bf0f8a4d981472dadd0c63c03ce60210c6c2eac4/docs/docs/migration.md",
+      "quote": "* **Expensive Objective Functions**: If model training dominates the runtime of each trial, the performance difference between Rustuna and Optuna often becomes less important in practice."
+    },
+    {
+      "url": "https://github.com/optuna/rustuna/blob/bf0f8a4d981472dadd0c63c03ce60210c6c2eac4/README.md",
+      "quote": "Unlike Optuna, Rustuna doesn't have runtime dependencies, not even on NumPy. This not only eliminates concerns of version conflicts for users but also significantly speeds up imports."
+    }
+  ],
+  "checked": "2026-12-09"
+}
