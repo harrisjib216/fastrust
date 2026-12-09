@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/makingthematrix/uset",
+  "name": "uset (USet/UMap for small unsigned keys)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashSet<usize> (SipHash) in the same random map-generation routine",
+  "verdict": "downgrade",
+  "verdict_reason": "The README asserts 'a 3.5-4.0x performance boost of USet over a similar code using HashSet', but publishes no results. The criterion benchmark times a whole random city-map generator in which RNG calls, set difference and an nth()-style random pop dominate, not individual set operations. A Vec<bool> indexed directly by the key beating a SipHash HashSet on small dense integer keys is expected; the relevant default for that job is a bitset such as fixedbitset or a plain Vec<bool>, which the benchmark does not include. The crate has had one release, in 2019.",
+  "evidence_tier": "D",
+  "tier_reason": "A single unsupported ratio in the README; the criterion code exists but no output, hardware or toolchain is given.",
+  "claimed_speedup": "README: 3.5-4.0x performance boost of USet over a similar code using HashSet (no results table)",
+  "workload": "Generate a random 1,000-city tree map using set difference and random removal from the set of free cities",
+  "metric": "Time per map generation (criterion, results not published)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019",
+  "benchmark_url": "https://github.com/makingthematrix/uset/blob/2c30b194a8d8b6bd2cda832b03bd52d82e6b42c3/README.md",
+  "repo_url": "https://github.com/makingthematrix/uset",
+  "docs_url": "https://docs.rs/uset",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add uset",
+  "maintenance_status": "abandoned (single release 0.1.0, last commit 2019-09-06)",
+  "stars": null,
+  "last_commit": "2019-09-06",
+  "one_liner": "Vec<bool>-backed set and Vec<Option<T>>-backed map for small integer keys; its '3.5-4x faster than HashSet' has no published results.",
+  "how_it_is_fast": "USet stores membership in a Vec<bool> indexed by key minus an offset and tracks min, max and length, so insert, remove and lookup are direct indexing with no hashing; UMap does the same with Vec<Option<T>>.",
+  "use_it_when": [
+    "Keys are small, dense unsigned integers such as entity ids in a game"
+  ],
+  "skip_it_when": [
+    "Keys are sparse or large: memory grows with the key range",
+    "You want a maintained dense set: fixedbitset or bit-set uses one bit per key instead of a byte"
+  ],
+  "caveats": [
+    "No benchmark output published",
+    "The benchmark times map generation including RNG, not set operations",
+    "No comparison with a bitset or Vec<bool>, the natural baseline for dense integer keys"
+  ],
+  "tradeoffs": [
+    "One byte per possible key (a bool), not per element",
+    "Set algebra scans the whole key range"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/makingthematrix/uset/blob/2c30b194a8d8b6bd2cda832b03bd52d82e6b42c3/README.md",
+      "quote": "but for smaller amounts the benchmarks show a 3.5-4.0x performance boost of `USet` over a similar code using `HashSet`."
+    },
+    {
+      "url": "https://github.com/makingthematrix/uset/blob/2c30b194a8d8b6bd2cda832b03bd52d82e6b42c3/README.md",
+      "quote": "`USet` is built around a vector of booleans."
+    },
+    {
+      "url": "https://github.com/makingthematrix/uset/blob/2c30b194a8d8b6bd2cda832b03bd52d82e6b42c3/benches/criterion_tests.rs",
+      "quote": "b.iter({ || gen_cities_hashset(1000, 75) })"
+    },
+    {
+      "url": "https://github.com/makingthematrix/uset/blob/2c30b194a8d8b6bd2cda832b03bd52d82e6b42c3/benches/criterion_tests.rs",
+      "quote": "let &new_city = free_cities.iter().nth(remove_index).unwrap();"
+    },
+    {
+      "url": "https://github.com/makingthematrix/uset/blob/2c30b194a8d8b6bd2cda832b03bd52d82e6b42c3/benches/criterion_tests.rs",
+      "quote": "let mut free_cities = &all_cities - &used_cities;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/graydon/newel",
+  "name": "newel (vectorized column evaluator)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "Scalar loops in the same bench file that call a #[inline(never)] function per element",
+  "verdict": "reject",
+  "verdict_reason": "The README reports single-thread SIMD speedups such as add_u8 at 346,318 ns against 2,089,541 ns (about 6x) and lt_u8 at 335,296 ns against 2,105,158 ns (about 6.3x), with add_u64 no faster (2,265,895 ns against 2,202,050 ns) (derived from page data). The scalar baseline in benches/perf.rs calls an #[inline(never)] helper for every element, so it cannot be auto-vectorized and pays a call per element; every scalar case lands near 2.1 ms whatever the width. That measures call overhead, not SIMD against the auto-vectorized loop a plain zip would produce. The 40-thread table then compares rayon-parallel newel with the same single-threaded scalar loop. The crate depends on packed_simd 0.3, which no longer builds.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest bench output with the bench code public; the machine is not described beyond RAYON_NUM_THREADS=40, and no compiler version is given.",
+  "claimed_speedup": "Single thread (README): add_u8_newel 346,318 ns/iter = 3027 MB/s, add_u8_scalar 2,089,541 ns/iter = 501 MB/s; lt_u8_newel 335,296 = 3127 MB/s vs lt_u8_scalar 2,105,158 = 498 MB/s; add_u64_newel 2,265,895 = 3702 MB/s vs add_u64_scalar 2,202,050 = 3809 MB/s. 40 threads: add_u8_newel 78,888 ns/iter = 13291 MB/s vs scalar 2,099,180 ns/iter = 499 MB/s. About 6x, 6.3x and 0.97x single-threaded (derived from page data)",
+  "workload": "Element-wise add and less-than over pairs of 1,048,576-element u8/u16/u32/u64 vectors",
+  "metric": "ns/iter and MB/s (libtest bencher)",
+  "hardware": "Not stated (a machine running 40 rayon threads)",
+  "os": "",
+  "toolchain": "Nightly Rust with packed_simd 0.3.3; release profile with lto = true, codegen-units = 1, opt-level 3",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+  "repo_url": "https://github.com/graydon/newel",
+  "docs_url": "https://docs.rs/newel",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Nightly Rust only (packed_simd)",
+  "install": "cargo add newel (needs a nightly toolchain old enough for packed_simd 0.3)",
+  "maintenance_status": "abandoned (last commit 2020-04-26; depends on the defunct packed_simd 0.3)",
+  "stars": null,
+  "last_commit": "2020-04-26",
+  "one_liner": "Bulk SIMD column operations for interpreters; its 6x 'SIMD over scalar' numbers come from a baseline that calls a non-inlined function per element.",
+  "how_it_is_fast": "Each operation on two homogeneous slices is compiled once per type into a packed_simd loop, with dynamic dispatch only at the outer column level, and large columns are split across rayon threads.",
+  "use_it_when": [
+    "Studying the vectorized-interpreter design from Kersten et al. (PVLDB 2018)"
+  ],
+  "skip_it_when": [
+    "You need something that builds on a current toolchain: packed_simd 0.3 does not",
+    "Your loops are plain slice zips that LLVM already auto-vectorizes"
+  ],
+  "caveats": [
+    "The scalar baseline uses #[inline(never)] helpers per element, which blocks auto-vectorization",
+    "add_u64 shows no single-thread gain, consistent with a memory-bound loop",
+    "The 40-thread numbers compare parallel newel with a single-threaded loop",
+    "The README says 16MB columns; the bench vectors hold 0x100000 elements"
+  ],
+  "tradeoffs": [
+    "Dynamic dispatch per column operation",
+    "Needs scratch buffers supplied through EvalCtx"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+      "quote": "Benchmarks operating on pairs of 16MB columns."
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+      "quote": "SIMD speedup over scalar loops:"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+      "quote": "test add_u64_newel  ... bench:   2,265,895 ns/iter (+/- 300,628) = 3702 MB/s\ntest add_u64_scalar ... bench:   2,202,050 ns/iter (+/- 84,681) = 3809 MB/s\ntest add_u8_newel   ... bench:     346,318 ns/iter (+/- 58,334) = 3027 MB/s\ntest add_u8_scalar  ... bench:   2,089,541 ns/iter (+/- 52,697) = 501 MB/s"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+      "quote": "test lt_u8_newel    ... bench:     335,296 ns/iter (+/- 45,917) = 3127 MB/s\ntest lt_u8_scalar   ... bench:   2,105,158 ns/iter (+/- 57,694) = 498 MB/s"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+      "quote": "$ RAYON_NUM_THREADS=40 cargo bench"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/README.md",
+      "quote": "test add_u8_newel   ... bench:      78,888 ns/iter (+/- 19,092) = 13291 MB/s\ntest add_u8_scalar  ... bench:   2,099,180 ns/iter (+/- 70,613) = 499 MB/s"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/benches/perf.rs",
+      "quote": "#[inline(never)]\nfn add_u8(a: &u8, b: &u8, c: &mut u8) {\n    *c = *a + *b;\n}"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/benches/perf.rs",
+      "quote": "for ((av, bv), cv) in a.iter().zip(b.iter()).zip(c.iter_mut()) {\n            add_u8(av, bv, cv)\n        }"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/benches/perf.rs",
+      "quote": "(0..0x100000u32).map(|x| (x as u8) * scale).collect()"
+    },
+    {
+      "url": "https://github.com/graydon/newel/blob/c13158c7b30fc02d4afd661e0104d81ba6efad89/Cargo.toml",
+      "quote": "packed_simd = \"0.3.3\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

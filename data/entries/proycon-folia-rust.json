@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/proycon/folia-rust",
+  "name": "folia (FoLiA linguistic annotation XML library)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "The reference FoLiA libraries: FoLiApy 2.2.1 (Python) and libfolia 2.3 (C++)",
+  "verdict": "downgrade",
+  "verdict_reason": "On a roughly 100 MB FoLiA document folia-rust v0.0.1 parsed into a DOM in 2.6 s against libfolia's 14.7 s (about 5.7x) and FoLiApy's 60.9 s, used 531 MB against 2656 MB, iterated all words in 0.122 s against 0.84 s, and serialised in 1.14s against 5.06s (derived from page data). The README notes that folia-rust does only minimal validation while the other two run full shallow validation including text-consistency checks, so the parse comparison mixes in work the Rust library skips. The library was also far less complete than the others and has been untouched since 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party tables with library versions, CPU and kernel stated; no benchmark scripts, Rust version or repeat counts are published.",
+  "claimed_speedup": "Parse ~100MB document into a DOM: foliapy v2.2.1 60.9 s / 2083 MB, libfolia v2.3 14.7 s / 2656 MB (peak 2681 MB), folia-rust v0.0.1 2.6 s / 531 MB (peak 622 MB); select and iterate all words: 1.46 s, 0.84 s, 0.122 s; serialisation: 77.7 s, 5.06s, 1.14s. About 5.7x, 6.9x and 4.4x faster than libfolia (derived from page data)",
+  "workload": "Parse a ~100 MB FoLiA XML document (bosb002gide03_01.nederlab.folia.xml) into memory, iterate all words, and serialise it without writing to disk",
+  "metric": "CPU time and memory",
+  "hardware": "Intel Core i7-4770K @ 3.50GHz",
+  "os": "Linux 5.3",
+  "toolchain": "",
+  "benchmark_date": "2019",
+  "benchmark_url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+  "repo_url": "https://github.com/proycon/folia-rust",
+  "docs_url": "https://docs.rs/folia",
+  "license": "GPL-3.0+",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add folia",
+  "maintenance_status": "abandoned (last commit 2022-09-13)",
+  "stars": null,
+  "last_commit": "2022-09-13",
+  "one_liner": "Rust FoLiA XML library reporting 4x to 7x faster parsing, querying and serialising than the C++ libfolia, partly because it validates much less.",
+  "how_it_is_fast": "It parses with quick-xml into a flat arena of elements addressed by integer keys instead of a pointer tree of objects, which cuts allocation and memory, and it skips most of the validation the reference libraries perform on load.",
+  "use_it_when": [
+    "Bulk read-only processing of large FoLiA corpora where the input is already known to be valid"
+  ],
+  "skip_it_when": [
+    "You need full FoLiA validation or broad feature coverage; the README points to a FoLiA validator and says it does not yet guarantee valid output",
+    "You need a maintained library"
+  ],
+  "caveats": [
+    "folia-rust does minimal validation while FoLiApy and libfolia do full shallow validation with text-consistency checks",
+    "One document, one run each, no scripts published",
+    "Measured with folia-rust v0.0.1 in 2019"
+  ],
+  "tradeoffs": [
+    "Less validation and fewer FoLiA features than the reference libraries",
+    "GPL-3.0 license"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "we ran some limited benchmarks against the other more mature and more feature complete FoLiA libraries: [FoliaPy](https://github.com/proycon/foliapy), written in Python, and [libfolia](https://github.com/LanguageMachines/libfolia), written in C++."
+    },
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "Tested on a Intel(R) Core(TM) i7-4770K CPU @ 3.50GHz, Linux 5.3"
+    },
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "**Note:** The folia-rust implementation does only a minimal validation whereas the others do a a complete shallow validation\non parsing, including also a text consistency validation."
+    },
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "| foliapy v2.2.1 | 60.9 s | 2083 MB |  - |\n| libfolia v2.3 | 14.7 s | 2656 MB | 2681 MB |\n| folia-rust v0.0.1 | 2.6 s | 531 MB | 622 MB |"
+    },
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "| foliapy v2.2.1 | 1.46 s | - |  - |\n| libfolia v2.3 | 0.84 s | - | - |\n| folia-rust v0.0.1 | 0.122 s | - | - |"
+    },
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "| foliapy v2.2.1 | 77.7 s | - |  - |\n| libfolia v2.3 | 5.06s | - | - |\n| folia-rust v0.0.1 | 1.14s | - | - |"
+    },
+    {
+      "url": "https://github.com/proycon/folia-rust/blob/f7c125a93978c5ea700b97b6dab45b6559913e8d/README.md",
+      "quote": "### Benchmarks on a +-100MB FoLiA document"
+    }
+  ],
+  "checked": "2026-12-09"
+}

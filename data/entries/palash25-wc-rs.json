@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/palash25/wc-rs",
+  "name": "wc-rs",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU wc (coreutils version and locale not stated)",
+  "verdict": "reject",
+  "verdict_reason": "The README's hyperfine runs give GNU wc 24.849 s against wc-rs 9.298 s on two unnamed big files, about 2.7x (derived from page data). wc-rs does less work than wc: it reads the whole file into one String (so invalid UTF-8 aborts the count), splits words on ASCII whitespace only, and its -m 'chars' count is contents.len(), which is bytes. GNU wc in a UTF-8 locale decodes multibyte characters to find word boundaries, which is where its time goes; the locale is not stated. The 'Time test' block compares two builds of wc-rs, not wc. GNU wc has also been sped up since: coreutils 9.5 (2024) made it much faster in single-byte locales and somewhat faster in multi-byte ones.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with 10 runs each; the files, wc version, locale, hardware and toolchain are not given.",
+  "claimed_speedup": "hyperfine, wc big-file-1 big-file-2: GNU wc 24.849 s ± 1.183 s vs wc-rs 9.298 s ± 0.224 s, about 2.7x (derived from page data)",
+  "workload": "Count lines, words and characters of two large text files",
+  "metric": "Wall-clock time (hyperfine mean of 10 runs)",
+  "hardware": "",
+  "os": "Linux (distribution not stated)",
+  "toolchain": "cargo build --release (opt-level 3)",
+  "benchmark_date": "2019-10",
+  "benchmark_url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/README.md",
+  "repo_url": "https://github.com/palash25/wc-rs",
+  "docs_url": "https://docs.rs/crate/wc-rs/latest",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo install wc-rs",
+  "maintenance_status": "abandoned (last commit 2020-01-16)",
+  "stars": null,
+  "last_commit": "2020-01-16",
+  "one_liner": "A first-Rust-project wc clone reported 2.7x faster than GNU wc, but it counts ASCII words and bytes rather than doing wc's locale-aware work.",
+  "how_it_is_fast": "It reads the file into a String and counts with str::lines and split_ascii_whitespace, never decoding characters, while GNU wc in a UTF-8 locale calls the multibyte conversion routines to classify whitespace.",
+  "use_it_when": [
+    "Learning: it is a short, readable example of a Rust CLI"
+  ],
+  "skip_it_when": [
+    "You need correct character counts or Unicode whitespace handling",
+    "Files may be larger than memory or not valid UTF-8",
+    "You have GNU coreutils 9.5 or later, whose wc was made much faster in single-byte locales"
+  ],
+  "caveats": [
+    "Not the same work: ASCII-only word splitting and byte counts reported as characters",
+    "Whole file loaded into memory; invalid UTF-8 aborts the count",
+    "wc's locale and version not stated",
+    "The 'Time test' block compares an installed wc-rs with a release build of wc-rs"
+  ],
+  "tradeoffs": [
+    "Memory use equals file size plus vectors of every line and word slice"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/README.md",
+      "quote": "To my surprise this naive implementation turned out to be faster than the original C implementation of `wc`, take a look at some [numbers](#Stats)."
+    },
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/README.md",
+      "quote": "Time (mean ± σ):     24.849 s ±  1.183 s    [User: 24.538 s, System: 0.309 s]"
+    },
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/README.md",
+      "quote": "Benchmark #1: ./Projects/wc/target/release/wc-rs big-file-1 big-file-2"
+    },
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/README.md",
+      "quote": "Time (mean ± σ):      9.298 s ±  0.224 s    [User: 6.519 s, System: 2.777 s]"
+    },
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/src/main.rs",
+      "quote": "let words: Vec<&str> = contents.split_ascii_whitespace().collect();"
+    },
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/src/main.rs",
+      "quote": "self.total.characters += contents.len();"
+    },
+    {
+      "url": "https://github.com/palash25/wc-rs/blob/2b74703e56b54879c4df470f22427466b633af58/src/main.rs",
+      "quote": "match fd.read_to_string(&mut contents) {"
+    },
+    {
+      "url": "https://github.com/coreutils/coreutils/blob/21901bd6ee481e1ab4233bed192f5cb2eda07426/NEWS",
+      "quote": "wc is now much faster in single-byte locales and somewhat faster in\n  multi-byte locales."
+    }
+  ],
+  "checked": "2026-12-09"
+}

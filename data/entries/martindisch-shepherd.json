@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/martindisch/shepherd",
+  "name": "shepherd (distributed ffmpeg chunk encoder)",
+  "domain": "numerics-and-media",
+  "category": "video",
+  "baseline": "ffmpeg (libx264, CRF 26, veryslow) encoding the whole video on the author's fastest single machine",
+  "verdict": "confirm",
+  "verdict_reason": "The author measured the full video at 9356 s on the desktop alone and 5283 s spread over four machines with about 2.2x the desktop's encoding power, a 1.77x speedup and about 80% efficiency; six machines (3.29x the power) took 3865 s, a 2.42x speedup. The README frames this as more hardware rather than faster code, reports the weaker 1.32x on a short clip, and its per-host chunk counts match the measured power levels. The numbers are what a work-stealing chunk scheduler should deliver.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party write-up with full timings and method; the machines, ffmpeg version and network are not described.",
+  "claimed_speedup": "Full video: desktop alone 9356 s; 4 machines 5283 s = 1.77x speedup (theoretical 2.2x); 6 machines 3865 s = 2.42x speedup; short clip on 4 machines 1.32x",
+  "workload": "H.264 encode (libx264, CRF 26, veryslow preset) of a long video split into chunks across 4 and then 6 LAN machines",
+  "metric": "Wall-clock seconds and speedup over the fastest single machine",
+  "hardware": "Author's desktop plus older desktops and a laptop (models not stated)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+  "repo_url": "https://github.com/martindisch/shepherd",
+  "docs_url": "https://docs.rs/shepherd",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix hosts reachable over SSH with ffmpeg installed",
+  "install": "cargo install shepherd",
+  "maintenance_status": "abandoned (last commit 2022-09-25)",
+  "stars": null,
+  "last_commit": "2022-09-25",
+  "one_liner": "Splits a video into chunks and encodes them on several SSH hosts with ffmpeg; 1.77x faster with four machines and 2.42x with six than the fastest one alone.",
+  "how_it_is_fast": "It cuts the video into fixed-length chunks, copies them to every host over SSH and lets each host pull the next chunk when it finishes one (work stealing), so slow machines never hold up the end. Audio is encoded once locally and the results are concatenated.",
+  "use_it_when": [
+    "Long encodes with slow presets or codecs and several idle machines on a fast LAN"
+  ],
+  "skip_it_when": [
+    "Short clips: splitting and transfer overhead dominated (1.32x on four machines)",
+    "You have one machine: x264 already uses all its cores"
+  ],
+  "caveats": [
+    "Speedup comes from extra machines, not from faster encoding",
+    "Machines, ffmpeg version and network not described; single runs",
+    "Chunk boundaries can change rate control compared with a single-pass encode"
+  ],
+  "tradeoffs": [
+    "Needs SSH access and ffmpeg on every host",
+    "Splitting rewrites the full input to disk first"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "| desktop | 9356          | 1.00  |"
+    },
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "how much of the theoretical, but unreachable 2.2x speedup we can get."
+    },
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "Encoding the video in parallel took 5283 seconds, so 56.5% of the time\nusing my fastest computer, or a 1.77x speedup."
+    },
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "very fast, but had a somewhat disappointing speedup of only 1.32x."
+    },
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "Encoding the video on these 6 machines in parallel took 3865 seconds, so\n41.3% of the time using my fastest computer, or a 2.42x speedup."
+    },
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "| **total** | -            | **3.29** |"
+    },
+    {
+      "url": "https://github.com/martindisch/shepherd/blob/6ec1fa2416ad4770da4775dbdaba0bfa144ec879/README.md",
+      "quote": "By default it encodes in H.264 with a CRF value of 26 and the\n`veryslow` preset."
+    }
+  ],
+  "checked": "2026-12-09"
+}
