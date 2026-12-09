@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/farhnkrnapratma/pelers",
+  "name": "pelers (@farhnkrnapratma/pelers: Rust port of the Pele Mermaid-to-SVG renderer, napi-rs and wasm)",
+  "domain": "tooling",
+  "category": "static-sites",
+  "baseline": "mermaid 12.3.0 rendering in Chrome (the standard Mermaid renderer), and pele 1.13.0, the JavaScript renderer by kepano that pelers ports",
+  "verdict": "downgrade",
+  "verdict_reason": "The \"two orders of magnitude faster than Mermaid\" (264.68x in Chrome over 631 diagrams) is real, but it is not a Rust gain. In the same table the JavaScript Pele it was ported from runs at 0.0985 ms per diagram against pelers-wasm's 0.0951 (1.04x), and the small wasm build is slower than Pele (0.70x). The gain over Mermaid comes from Pele's DOM-free layout design. Rust itself adds 2.2x to 2.4x over Pele only as a native addon on the server, with some diagram types slower in the worst case (0.60x).",
+  "evidence_tier": "C",
+  "tier_reason": "Benchmark runner, corpus and full per-type results are committed with runtime versions (Bun 1.4.5, Node v26.11.1, Chrome 158) and method (median of 5 passes), but no CPU or OS is stated. First-party.",
+  "claimed_speedup": "631-diagram corpus: native addon 2.4× (Bun) and 2.2× (Node) faster than Pele; Chrome wasm 264.68x faster than mermaid 12.3.0 but 1.04x vs Pele (fast build) and 0.70x (small build)",
+  "workload": "Rendering 631 Mermaid sources across 33 diagram types to SVG",
+  "metric": "median render time per source, summed over the corpus",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Bun 1.4.5, Node v26.11.1, Chrome 158.0.8127.36; addon built with profile-guided optimization; pele 1.13.0, mermaid 12.3.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/bench/results.md",
+  "repo_url": "https://github.com/farhnkrnapratma/pelers",
+  "docs_url": "https://www.npmjs.com/package/@farhnkrnapratma/pelers",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Native addon for Node.js and Bun on Linux (x64, arm64, armv7, ppc64le, s390x, riscv64), macOS and Windows; WebAssembly for browsers; Rust crate and CLI",
+  "install": "npm install @farhnkrnapratma/pelers",
+  "maintenance_status": "active (1.0.0-alpha4; last commit 2026-11-23)",
+  "stars": null,
+  "last_commit": "2026-11-23",
+  "one_liner": "A Rust port of the Pele Mermaid renderer: 2.2-2.4x faster than Pele on the server, but the 265x over Mermaid in the browser is Pele's design, since the wasm build ties the JS original.",
+  "how_it_is_fast": "Like Pele, it lays out diagrams with its own text metrics and geometry instead of rendering through a browser DOM as Mermaid does, which accounts for the gap to Mermaid. On the server, native Rust with PGO removes JS allocation and JIT costs for another 2.2-2.4x over Pele.",
+  "use_it_when": [
+    "You render Mermaid diagrams server-side in Node or Bun and Pele's output is acceptable",
+    "You need a Rust library or CLI for Mermaid-like diagrams"
+  ],
+  "skip_it_when": [
+    "You render in the browser: Pele's JS is as fast and smaller",
+    "You need pixel-identical output to Mermaid itself, which Pele does not aim for"
+  ],
+  "caveats": [
+    "No CPU or OS stated",
+    "Alpha API",
+    "Output matches Pele, not Mermaid"
+  ],
+  "tradeoffs": [
+    "Native addon or wasm module instead of a pure-JS package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/README.md",
+      "quote": "- **Fast**: about 2.2 to 2.4 times faster than Pele on the server, and two orders of magnitude faster than Mermaid in the browser"
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/README.md",
+      "quote": "| Bun, native addon          | 2.4×    |            |\n| Node.js, native addon      | 2.2×    |            |\n| Chrome, WebAssembly fast   | 1.0×    | 265×       |\n| Chrome, WebAssembly small  | 0.7×    | 180×       |"
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/bench/results.md",
+      "quote": "Corpus: 631 sources (bench/corpus.json). Official packages: pele 1.13.0, mermaid 12.3.0. Times are medians of 5 passes of at least 25 ms per source."
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/bench/results.md",
+      "quote": "| **all** | 631 | 615/631 | 0.0951 | 0.0985 | 25.1721 | 1.04x | 0.32x | 264.68x | 20.20x |"
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/bench/results.md",
+      "quote": "| **all** | 631 | 615/631 | 0.1405 | 0.0985 | 25.1721 | 0.70x | 0.24x | 179.11x | 15.27x |"
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/bench/results.md",
+      "quote": "| **all** | 631 | 615/631 | 0.0561 | 0.1246 | 2.22x | 0.60x |"
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/bench/results.md",
+      "quote": "## Browser: WebAssembly in Chrome/158.0.8127.36, fast build (pelers)"
+    },
+    {
+      "url": "https://github.com/farhnkrnapratma/pelers/blob/1c11677f58ed270a413c391a229d73b2fe86a786/package.json",
+      "quote": "\"license\": \"MIT OR Apache-2.0\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

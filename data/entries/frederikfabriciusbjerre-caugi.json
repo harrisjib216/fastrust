@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/frederikfabriciusbjerre/caugi",
+  "name": "caugi (causal graph interface for R with a Rust CSR core)",
+  "domain": "tooling",
+  "category": "r-extensions",
+  "baseline": "The R causal-graph packages igraph, bnlearn, dagitty, ggm and pcalg (with Python pgmpy and Java Tetrad as reference points)",
+  "verdict": "confirm",
+  "verdict_reason": "The package's performance vignette (precomputed 2026-06-17) shows the query-side win it designs for: on a dense 10,000-node DAG, a descendants query took roughly a tenth of a millisecond in caugi against several hundred milliseconds for pcalg and bnlearn and about ten seconds for Tetrad, and subgraph() stayed around 1-2 ms where bnlearn took over two seconds. Graph construction is deliberately more expensive and every mutation triggers a rebuild, and the results are given as charts with rounded figures in the text.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; benchmark code and package versions are in the vignette, but results are plotted and the text gives only rounded magnitudes, with no hardware beyond a host name.",
+  "claimed_speedup": "Dense n = 10000 DAG: descendants caugi roughly a tenth of a millisecond vs pcalg and bnlearn several hundred milliseconds vs Tetrad about ten seconds; subgraph caugi and igraph around 1-2 ms vs bnlearn over two seconds; ggm and dagitty one to two orders of magnitude slower by n = 1000",
+  "workload": "Parent, child, descendant, Markov-blanket, d-separation and subgraph queries on random DAGs with 100 to 10,000 nodes and average in-degree 3 or 6",
+  "metric": "query time (bench::mark, charted)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "caugi 1.2.0.9000, igraph 2.2.2, bnlearn 5.1, dagitty 0.3.4, ggm 2.5.2, pcalg 2.7.12, pgmpy 1.1.2, Tetrad 7.6.10",
+  "benchmark_date": "2026-06-17",
+  "benchmark_url": "https://caugi.org/articles/performance.html",
+  "repo_url": "https://github.com/frederikfabriciusbjerre/caugi",
+  "docs_url": "https://caugi.org/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (extendr) with an R interface",
+  "platforms": "R (CRAN)",
+  "install": "install.packages(\"caugi\")",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-20",
+  "one_liner": "A Rust-backed causal graph package for R whose precomputed indexes answer descendant and subgraph queries in milliseconds where bnlearn, pcalg and dagitty take hundreds of milliseconds to seconds.",
+  "how_it_is_fast": "Graphs are stored as an immutable compressed-sparse-row structure in Rust with parent, child and neighbour indexes built up front, so queries are array lookups and traversals in native code; the price is a full lazy rebuild after any change.",
+  "use_it_when": [
+    "Many queries (d-separation, ancestors, Markov blankets) against moderately large causal graphs from R",
+    "Causal discovery or simulation loops that query a fixed graph repeatedly"
+  ],
+  "skip_it_when": [
+    "Workloads that mutate the graph between nearly every query, which pay the rebuild each time",
+    "Tiny graphs, where all packages answer in microseconds"
+  ],
+  "caveats": [
+    "Results are in charts; the text gives rounded magnitudes only",
+    "Measured with a development version (1.2.0.9000) on one unnamed Linux host"
+  ],
+  "tradeoffs": [
+    "Higher memory and construction cost than adjacency-matrix packages"
+  ],
+  "evidence": [
+    {
+      "url": "https://caugi.org/articles/performance.html",
+      "quote": "Benchmarks below are precomputed , with the last run on 2026-06-17T10:37:16+0200 on host terra (Linux). Versions: caugi 1.2.0.9000 igraph 2.2.2 bnlearn 5.1 dagitty 0.3.4 ggm 2.5.2 pcalg 2.7.12 pgmpy 1.1.2 Tetrad 7.6.10."
+    },
+    {
+      "url": "https://caugi.org/articles/performance.html",
+      "quote": "Descendants on the dense n = 10000 n = 10000 fixture is where the design differences blow up: Tetrad takes about ten seconds , while pcalg and bnlearn reach several hundred milliseconds— caugi finishes the same query in roughly a tenth of a millisecond"
+    },
+    {
+      "url": "https://caugi.org/articles/performance.html",
+      "quote": "caugi and igraph are the only packages that stay in the low-single-digit milliseconds at n = 10000 n = 10000 (around 1-2 ms)."
+    },
+    {
+      "url": "https://caugi.org/articles/performance.html",
+      "quote": "pgmpy reaches tens to hundreds of milliseconds, Tetrad several hundred, and bnlearn over two seconds."
+    },
+    {
+      "url": "https://caugi.org/articles/performance.html",
+      "quote": "by n = 1000 n = 1000 they are already one to two orders of magnitude slower than the rest"
+    },
+    {
+      "url": "https://caugi.org/articles/performance.html",
+      "quote": "The caugi graph objects are expensive to build. This is the performance downside of using caugi ."
+    }
+  ],
+  "checked": "2026-12-09"
+}

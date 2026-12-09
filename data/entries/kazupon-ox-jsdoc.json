@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/kazupon/ox-jsdoc",
+  "name": "ox-jsdoc (JSDoc comment parser in Rust with NAPI and wasm bindings and a binary AST)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "comment-parser and @es-joy/jsdoccomment (the JS JSDoc parsers behind eslint-plugin-jsdoc), and upstream eslint-plugin-jsdoc for linting",
+  "verdict": "confirm",
+  "verdict_reason": "The README makes modest claims, and its own data shows where the gain disappears. Parsing a file's 226 comments in one batch takes 300.720 µs against comment-parser's 559.584 µs (1.86x) and jsdoccomment's 2.82x. Swapping the parser inside ESLint changes almost nothing end to end (1.03x on JS, 1.01x on TS), because ESLint and @typescript-eslint dominate. The big ratios (5.19x, and 93.76x for Oxlint's native rules) come from moving the rules onto Oxlint, not from this parser.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark scripts and full Hyperfine results are committed; machine (M1 Max, 64 GB), macOS 15.5, Node v24.15.0, Rust 1.94.1 and the mitata trimming method are stated. First-party.",
+  "claimed_speedup": "Parser only, 226 comments: ox-jsdoc NAPI parseBatch 300.720 us vs comment-parser 559.584 us (1.86x slower) and jsdoccomment 847.494 us (2.82x slower). Linting: eslint-ox-jsdoc-batch 1.03x (JS) and 1.01x (TS) vs upstream ESLint; oxlint-ox-jsdoc-batch 5.19x on TS (7.766 s vs 40.316 s)",
+  "workload": "Parsing the 226 JSDoc comments of TypeScript's checker.ts; linting eslint-plugin-jsdoc's source (86 files) and VS Code's source (5,996 files) with three JSDoc rules",
+  "metric": "mean of trimmed p50s (parser); Hyperfine mean wall time (linting)",
+  "hardware": "Apple M1 Max, 10 cores, 64 GB",
+  "os": "macOS 15.5",
+  "toolchain": "Node.js v24.15.0; Rust 1.94.1; Hyperfine 1.19.0; mitata 1.0.34",
+  "benchmark_date": "2026-05-15",
+  "benchmark_url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+  "repo_url": "https://github.com/kazupon/ox-jsdoc",
+  "docs_url": "https://www.npmjs.com/package/ox-jsdoc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "NAPI binaries and a WebAssembly build",
+  "install": "npm install ox-jsdoc",
+  "maintenance_status": "active (0.1.1; last commit 2026-11-01)",
+  "stars": null,
+  "last_commit": "2026-11-01",
+  "one_liner": "A Rust JSDoc parser that is about 1.9x faster than comment-parser when batched, and makes no real difference inside ESLint.",
+  "how_it_is_fast": "All comments of a file are parsed in one native call into a compact binary AST that JS decodes lazily, avoiding a JS-to-native crossing and parser setup per comment.",
+  "use_it_when": [
+    "You parse JSDoc in bulk from tooling (doc generators, Oxlint JS plugins)"
+  ],
+  "skip_it_when": [
+    "You hope to speed up ESLint with eslint-plugin-jsdoc: the README measures 1.01-1.03x"
+  ],
+  "caveats": [
+    "First-party, one machine",
+    "Per-comment (non-batch) use is slower than batch and close to the JS parsers"
+  ],
+  "tradeoffs": [
+    "A binary AST format instead of plain JS objects"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+      "quote": "In the full-file parser-only benchmark, `ox-jsdoc` NAPI `parseBatch` parses 226 comments in 300.720 us (1.331 us/comment), while `comment-parser` loop is 1.86x slower and `jsdoccomment` loop is 2.82x slower."
+    },
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+      "quote": "| `comment-parser (loop)` | 559.584 us | 2.476 us | 1.86x slower |\n| `jsdoccomment (loop)` | 847.494 us | 3.750 us | 2.82x slower |"
+    },
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+      "quote": "| `eslint-jsdoc-upstream`  | 721.6 ms |     1.00x (baseline) | 40.316 s |     1.00x (baseline) |"
+    },
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+      "quote": "| `eslint-ox-jsdoc-batch`  | 701.3 ms |         1.03x faster | 39.994 s |         1.01x faster |\n| `oxlint-ox-jsdoc-batch`  | 592.6 ms |         1.22x faster |  7.766 s |         5.19x faster |"
+    },
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+      "quote": "| CPU          | Apple M1 Max, 10 cores (8 performance + 2 efficiency) |"
+    },
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/README.md",
+      "quote": "Benchmarks were run on 2026-05-15"
+    },
+    {
+      "url": "https://github.com/kazupon/ox-jsdoc/blob/419c4259f47bb7026354e83eb90f24aeac647387/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

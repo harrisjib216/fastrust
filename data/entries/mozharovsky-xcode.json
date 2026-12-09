@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/mozharovsky/xcode",
+  "name": "@xcodekit/xcode (Xcode .pbxproj parser and serializer in Rust, napi-rs and wasm)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "@bacons/xcode/json (Evan Bacon's TypeScript .pbxproj parser used by Expo tooling)",
+  "verdict": "confirm",
+  "verdict_reason": "The headline \"3-15x faster parsing\" matches the parse table for the wasm build: 2.9x to 15.2x, rising with file size (swift-protobuf, 257 KB: 2.9 ms against 43.9 ms). The native addon is 2.2x to 11.8x. The README also shows where it loses: build() is 1.2x to 2.7x slower than the TypeScript library on files under about 100 KB, because results have to be marshalled back to JS objects. A parse-then-build round trip is 1.3x to 8.0x faster.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark scripts are committed (benches/benchmark*.mjs, a Makefile bench target); hardware (Apple M4 Pro), Node v24 and median of 200 iterations stated; byte-identical output on 13 fixtures. First-party.",
+  "claimed_speedup": "Parse, Apple M4 Pro: swift-protobuf (257 KB) 2.9 ms wasm / 3.7 ms native vs 43.9 ms (15.2x / 11.8x); project (19 KB) 0.3 ms vs 0.8 ms (2.9x). Build: 2.9x faster on 257 KB but 1.9x slower on 48 KB. Round trip 1.7x to 8.0x (wasm)",
+  "workload": "Parsing and serializing five real .pbxproj fixtures from 19 KB to 257 KB",
+  "metric": "median time per call over 200 iterations",
+  "hardware": "Apple M4 Pro",
+  "os": "macOS",
+  "toolchain": "Node.js v24; napi-rs and wasm builds",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+  "repo_url": "https://github.com/mozharovsky/xcode",
+  "docs_url": "https://www.npmjs.com/package/@xcodekit/xcode",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt napi-rs binaries for macOS, Linux (x64 and arm64, glibc) and Windows x64; WebAssembly build",
+  "install": "npm install @xcodekit/xcode",
+  "maintenance_status": "stale (0.6.15; last commit 2026-03-14)",
+  "stars": null,
+  "last_commit": "2026-03-14",
+  "one_liner": "A byte-identical Rust replacement for @bacons/xcode's pbxproj parse/build: 3-15x faster parsing, but slower serializing small projects.",
+  "how_it_is_fast": "The NeXTSTEP plist grammar is parsed in Rust and handed back as a JS object in one pass. parseAndBuild avoids marshalling entirely, which is why it beats the TypeScript library even where build() alone loses.",
+  "use_it_when": [
+    "Expo config plugins or CI scripts parse large .pbxproj files repeatedly"
+  ],
+  "skip_it_when": [
+    "You mostly serialize small projects, where @bacons/xcode's build() is faster",
+    "Milliseconds per run do not matter to you"
+  ],
+  "caveats": [
+    "First-party, one machine",
+    "Absolute times are a few milliseconds either way"
+  ],
+  "tradeoffs": [
+    "A native addon or wasm module instead of pure TypeScript"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "Drop-in replacement for the low-level API of [`@bacons/xcode`](https://github.com/EvanBacon/xcode) — same `parse()` and `build()` interface, **3-15x faster parsing**, byte-identical output."
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "Benchmarked on Apple M4 Pro, Node.js v24. Median of 200 iterations."
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "| swift-protobuf (257 KB)    | 2.9 ms     | 3.7 ms     | 43.9 ms       | **15.2x**    | **11.8x**    |"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "| project (19 KB)            | 0.3 ms     | 0.4 ms     | 0.8 ms        | **2.9x**     | **2.2x**     |"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "| swift-protobuf (257 KB)    | 4.1 ms     | 5.2 ms     | 12.0 ms       | **2.9x**     | **2.3x**     |"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "| watch (48 KB)              | 0.8 ms     | 1.1 ms     | 0.4 ms        | 1.9x slower  | 2.7x slower  |"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "| swift-protobuf (257 KB)    | 7.0 ms     | 9.0 ms     | 55.9 ms       | **8.0x**     | **6.2x**     |"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "| project (19 KB)            | 0.6 ms     | 0.8 ms     | 1.0 ms        | **1.7x**     | **1.3x**     |"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/README.md",
+      "quote": "- 13/13 round-trip fixtures produce **byte-identical** output"
+    },
+    {
+      "url": "https://github.com/mozharovsky/xcode/blob/056cc5c2f4d6b72503379f524a257534c4740463/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

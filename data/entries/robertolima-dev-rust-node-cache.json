@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/robertolima-dev/rust-node-cache",
+  "name": "rust-node-cache (off-heap LRU/TTL cache for Node.js in Rust via napi-rs)",
+  "domain": "storage",
+  "category": "caches",
+  "baseline": "lru-cache 11 (the standard in-process JavaScript LRU cache)",
+  "verdict": "confirm",
+  "verdict_reason": "It does not claim to be faster, and its table shows it is not. lru-cache does 12-13M operations per second on objects against rust-node-cache's 1.6-1.9M, about 7x faster, because every call crosses N-API and values go through JSON. What it does deliver is its stated goal. With 500,000 objects cached, V8 heap growth is 0 MB against 102 MB, and a full GC takes 1 ms against 26 ms. This is a GC-pause tool, not a speed tool.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party figures with hardware (Apple M2) and Node.js 24 stated; rounded numbers, no run counts.",
+  "claimed_speedup": "200,000 entries, Apple M2, Node.js 24: set (5-field object) 1.6 M vs lru-cache 12 M ops/s; get 1.9 M vs 13 M; get (string) 3.9 M vs 13 M. 500,000 objects: V8 heap growth 0 MB vs 102 MB, full GC 1 ms vs 26 ms",
+  "workload": "set/get of 5-field objects and strings with 200,000 entries; memory and GC with 500,000 objects",
+  "metric": "operations per second; heap growth; full GC time",
+  "hardware": "Apple M2",
+  "os": "macOS",
+  "toolchain": "Node.js 24; napi-rs",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+  "repo_url": "https://github.com/robertolima-dev/rust-node-cache",
+  "docs_url": "https://www.npmjs.com/package/rust-node-cache",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt napi-rs binaries; Node.js 18+",
+  "install": "npm install rust-node-cache",
+  "maintenance_status": "active (0.3.0; last commit 2026-10-21)",
+  "stars": null,
+  "last_commit": "2026-10-21",
+  "one_liner": "An off-heap Rust cache for Node that is about 3-8x slower per operation than lru-cache but takes 102 MB off the V8 heap and cuts a full GC from 26 ms to 1 ms.",
+  "how_it_is_fast": "It is not faster per call. Entries live in a Rust LruCache behind a mutex, serialized as JSON, so the V8 garbage collector has nothing to trace, which shortens GC pauses for large caches.",
+  "use_it_when": [
+    "You cache hundreds of thousands of JSON-able entries and GC pauses or heap limits hurt latency"
+  ],
+  "skip_it_when": [
+    "You need raw cache throughput or to store live objects (Dates, class instances): use lru-cache"
+  ],
+  "caveats": [
+    "Rounded first-party numbers",
+    "Values must be JSON-serializable"
+  ],
+  "tradeoffs": [
+    "Every get/set pays N-API crossing and JSON (de)serialization"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+      "quote": "cache is **slower than a pure-JavaScript cache** that just keeps references to\nyour objects."
+    },
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+      "quote": "200,000 entries, Apple M2, Node.js 24 (operations per second, higher is better):"
+    },
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+      "quote": "| `set` (5-field object)            | 1.6 M               | 0.4 M               | 12 M         |\n| `get` (5-field object)            | 1.9 M               | 0.5 M               | 13 M         |"
+    },
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+      "quote": "| `get` (string)                    | 3.9 M               | 3.0 M               | 13 M         |"
+    },
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+      "quote": "| V8 heap growth           | 0 MB            | 102 MB    |\n| Full GC (`global.gc()`)  | 1 ms            | 26 ms     |"
+    },
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/README.md",
+      "quote": "Memory with 500,000 of those objects stored:"
+    },
+    {
+      "url": "https://github.com/robertolima-dev/rust-node-cache/blob/da309d6f9086a217db4ae257c292aa5059a03f8b/package.json",
+      "quote": "\"license\": \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

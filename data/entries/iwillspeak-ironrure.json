@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/iwillspeak/ironrure",
+  "name": "IronRure (Rust regex crate for .NET via rure)",
+  "domain": "tooling",
+  "category": "other-language-bindings",
+  "baseline": "System.Text.RegularExpressions.Regex on .NET 5 (with RegexOptions.Compiled), with IronRe2 as a peer",
+  "verdict": "downgrade",
+  "verdict_reason": "The only published run is from .NET 5.0.6 in 2021: there IronRure found all matches in Alice in Wonderland 3.6-67x faster than compiled .NET Regex (453.5 vs 30,187.8 μs on a bounded-repetition alternation, 188.6 vs 1,037.7 μs on Alice|Adventure), but Unicode mode was slower than .NET on \\b(\\w+)-legged (6,493.3 vs 5,498.0 μs). .NET 7 and later rewrote much of the regex engine (vectorised literal search, a source generator and a non-backtracking mode), and the benchmark project now targets net9.0 without republished numbers, so the size of today's gap is unknown.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but a BenchmarkDotNet project is in the repository and the output states the CPU, OS, .NET SDK and runtime; it is five years old.",
+  "claimed_speedup": "Mean μs, .NET Regex (Compiled) vs IronRure: .{0,3(...)inah) 30,187.8 vs 453.5; ([A-Z(...)zA-Z] 1,568.7 vs 432.5; Alice|Adventure 1,037.7 vs 188.6; [a-zA-Z]+ing 5,811.0 vs 536.6; \\b(\\w+)-legged 5,498.0 vs 379.3 (Unicode 6,493.3); IronRe2 0.02-0.62 of .NET",
+  "workload": "Finding all case-insensitive matches of six patterns in the text of Alice's Adventures in Wonderland",
+  "metric": "mean time (BenchmarkDotNet DefaultJob)",
+  "hardware": "Intel Core i7-10750H @ 2.60 GHz (6 cores)",
+  "os": "Fedora 34",
+  "toolchain": ".NET SDK 5.0.203 (.NET 5.0.6, RyuJIT x64), BenchmarkDotNet 0.13.0; Rust version not stated",
+  "benchmark_date": "2021",
+  "benchmark_url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+  "repo_url": "https://github.com/iwillspeak/IronRure",
+  "docs_url": "https://www.nuget.org/packages/IronRure",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "C# P/Invoke bindings over the Rust regex crate's C API (rure)",
+  "platforms": ".NET Standard on Windows, Linux and macOS (IronRure.Batteries native packages)",
+  "install": "dotnet add package IronRure",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-07",
+  "one_liner": "Rust's regex engine for .NET, 3.6-67x faster than compiled .NET 5 Regex in its 2021 benchmark, a gap not re-measured against the rewritten .NET 7+ engine.",
+  "how_it_is_fast": "Matching runs in the Rust regex crate's finite-automata engines with SIMD literal prefilters, which never backtrack, while .NET 5's Regex was a backtracking engine; results are marshalled back as match offsets.",
+  "use_it_when": [
+    "Many patterns with bounded repetition or alternation over large texts, where backtracking engines degrade",
+    "You need linear-time matching guarantees on untrusted patterns on older .NET"
+  ],
+  "skip_it_when": [
+    "On .NET 7+, before measuring against RegexOptions.NonBacktracking or source-generated regexes",
+    "Patterns needing backreferences or lookaround, which the Rust engine does not support",
+    "Unicode-aware word boundaries, where it was slower than .NET in the published run"
+  ],
+  "caveats": [
+    "Published numbers are from .NET 5.0.6 (2021); .NET's regex engine has changed substantially since",
+    "Six patterns over one English text"
+  ],
+  "tradeoffs": [
+    "Native binaries per platform",
+    "Different regex syntax and feature set from .NET Regex"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "BenchmarkDotNet=v0.13.0, OS=fedora 34\nIntel Core i7-10750H CPU 2.60GHz, 1 CPU, 12 logical and 6 physical cores\n.NET SDK=5.0.203\n  [Host]     : .NET 5.0.6 (5.0.621.26201), X64 RyuJIT"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|          **DotnetRegex** | **.{0,3(...)inah) [35]** | **30,187.8 μs** |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|            RustRegex | .{0,3(...)inah) [35] |    453.5 μs |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|          **DotnetRegex** | **([A-Z(...)zA-Z] [39]** |  **1,568.7 μs** |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|            RustRegex | ([A-Z(...)zA-Z] [39] |    432.5 μs |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|          **DotnetRegex** |      **Alice|Adventure** |  **1,037.7 μs** |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|            RustRegex |      Alice|Adventure |    188.6 μs |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|          **DotnetRegex** |         **[a-zA-Z]+ing** |  **5,811.0 μs** |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|            RustRegex |         [a-zA-Z]+ing |    536.6 μs |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|          **DotnetRegex** |       **\\b(\\w+)-legged** |  **5,498.0 μs** |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|            RustRegex |       \\b(\\w+)-legged |    379.3 μs |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|     RustRegexUnicode |       \\b(\\w+)-legged |  6,493.3 μs |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|             Re2Regex | .{0,3(...)inah) [35] |    625.6 μs |   6.18 μs |   5.78 μs |  0.02 |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/README.md",
+      "quote": "|             Re2Regex | Alice(...)Alice [37] |    569.4 μs |   3.58 μs |   2.99 μs |  0.62 |"
+    },
+    {
+      "url": "https://github.com/iwillspeak/IronRure/blob/9e373509ab60071ec4c46be0de96b27b64f752e8/bench/Alice/Alice.csproj",
+      "quote": "<TargetFrameworks>net9.0</TargetFrameworks>"
+    }
+  ],
+  "checked": "2026-12-09"
+}
