@@ -88,7 +88,8 @@ fn texts_of(body: &str) -> Vec<String> {
     }
     let lower = body.to_ascii_lowercase();
     // Fragments count too: static.crates.io serves READMEs as bare `<h1>`/`<p>` HTML with no `<html>` wrapper.
-    if lower.contains("<html") || lower.contains("</div>") || lower.contains("</p>") {
+    // SVG charts carry their labels as `<text>` nodes, so they are tag-stripped the same way.
+    if lower.contains("<html") || lower.contains("</div>") || lower.contains("</p>") || lower.contains("</svg>") {
         let without_code = remove_blocks(&remove_blocks(body, "script"), "style");
         texts.push(decode_entities(&strip_tags(&without_code, "")));
         texts.push(decode_entities(&strip_tags(&without_code, " ")));
@@ -271,6 +272,13 @@ mod tests {
     fn html_fragments_are_tag_stripped() {
         let body = "<h1>x</h1>\n<p><code>gonzales</code> is the fastest http router.</p>";
         let quote = normalize("gonzales is the fastest http router.");
+        assert!(texts_of(body).iter().any(|text| normalize(text).contains(&quote)));
+    }
+
+    #[test]
+    fn svg_text_nodes_are_tag_stripped() {
+        let body = r#"<svg><g><text x="1">8s</text><text x="2">21s</text></g><text>40s</text></svg>"#;
+        let quote = normalize("8s 21s 40s");
         assert!(texts_of(body).iter().any(|text| normalize(text).contains(&quote)));
     }
 
