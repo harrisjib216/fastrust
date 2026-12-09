@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/pathogenomics-lab/eskaks",
+  "name": "eskaks (dN/dS estimation)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "KaKs_Calculator (C++) NG and LPB models; also PAML yn00 and Biopython's NG86",
+  "verdict": "confirm",
+  "verdict_reason": "On 500 synthetic 3 kb sequences (124,750 pairs), eskaks computed Nei-Gojobori dN/dS in 227 ms on one thread against 195,456 ms for KaKs_Calculator, and matched KaKs_Calculator's Li/LPB values with R² = 1.0. The 2,641x headline divides a 4-thread eskaks run by single-threaded KaKs_Calculator; on one thread the gap is about 860x (derived from page data). The data are synthetic, and the machine is not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. Scripts, synthetic-data generator and raw JSON results are in the repository and the release profile is stated (fat LTO, one codegen unit), but the machine, OS and compiler version are not.",
+  "claimed_speedup": "Pairwise dN/dS, wall time: 500 seq x 3 kb: eskaks Nei 227 ms (1 thread) and 74 ms (4 threads) vs KaKs_Calculator NG 195,456 ms (2,641× at 4 threads); Li 235 ms vs KaKs_Calculator LPB 271,807 ms. 100 seq x 3 kb: 12 ms (1 thread) vs 7,703 ms for KaKs_Calculator NG and 697 ms for PAML yn00.",
+  "workload": "All-pairs synonymous/non-synonymous substitution rates over synthetic codon-aligned sequence sets (20 x 300 bp, 100 x 3 kb, 500 x 3 kb).",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Release profile opt-level 3, fat LTO, codegen-units 1, panic = abort; compiler version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+  "repo_url": "https://github.com/PathoGenOmics-Lab/eskaks",
+  "docs_url": "https://pathogenomics-lab.github.io/eskaks/",
+  "license": "GPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (bioconda)",
+  "install": "conda install -c bioconda eskaks",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Rust dN/dS calculator using precomputed codon lookup tables; about 860x faster than KaKs_Calculator single-threaded on 500 sequences, with matching Li-model values.",
+  "how_it_is_fast": "The Nei-Gojobori and Li (LPB93) substitution models are implemented with precomputed lookup tables, so each codon pair is a table lookup rather than an enumeration of mutational pathways; pairs are spread across worker threads with deterministic output.",
+  "use_it_when": [
+    "You compute pairwise dN/dS for many sequences with the Nei-Gojobori or Li models",
+    "You want pN/pS from VCFs or a JSON pipeline output, which KaKs_Calculator lacks"
+  ],
+  "skip_it_when": [
+    "You need maximum-likelihood or Yang-Nielsen estimates: PAML's methods are different models, and yn00 was already within 58x on the medium set",
+    "You need exact Nei-Gojobori agreement with KaKs_Calculator: dS R² is 0.995 there"
+  ],
+  "caveats": [
+    "The 2,641× and 1,280× headlines use eskaks with 4 threads against single-threaded tools",
+    "Synthetic sequences only; hardware not stated",
+    "First-party; no independent benchmark found"
+  ],
+  "tradeoffs": [
+    "Implements only the classical counting models, not codon-model likelihood methods"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "| Dataset | eskaks Nei (1t) | eskaks Nei (4t) | eskaks Li (1t) | eskaks Li (4t) | KaKs_Calc NG | KaKs_Calc LPB | yn00 | BioPython |"
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "| 100 seq × 3 kb | 12 | 6 | 17 | 10 | 7,703 | 10,860 | 697 | 111,619 |"
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "| 500 seq × 3 kb | 227 | 74 | 235 | 88 | 195,456 | 271,807 | — | — |"
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "All benchmarks were run on a single machine; eskaks timings include both single-threaded (1t) and multi-threaded (4t) runs."
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "The Li model achieves **exact agreement** (R² = 1.0) with KaKs_Calculator LPB."
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "| dS | 184 | 0.001146 | 0.003315 | 0.995155 |"
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/benchmarks/README.md",
+      "quote": "On the large dataset (500 sequences, 124,750 pairs), eskaks finishes in under 100 ms."
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/README.md",
+      "quote": "**2,641× faster** than KaKs_Calculator (R² = 1.0 on the Li model)."
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/README.md",
+      "quote": "Nei-Gojobori (1986) and Li (1993)/LPB93, via precomputed lookup tables"
+    },
+    {
+      "url": "https://pathogenomics-lab.github.io/eskaks/performance/",
+      "quote": "500 seq × 3 kb 74 ms 195,456 ms - - 2,641×"
+    },
+    {
+      "url": "https://github.com/PathoGenOmics-Lab/eskaks/blob/8349f59bc269239431fb6bd0f9b969ce50477b73/Cargo.toml",
+      "quote": "lto            = \"fat\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
