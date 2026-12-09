@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/teimurjan/blazediff",
+  "name": "blazediff (Rust image diff, core-native binary)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "odiff 4.3.8, the native image-diff CLI used by visual regression tools (pixelmatch for the JavaScript and WASM builds)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 5.1-5.9x over odiff is measured only on the three 4K image pairs that differ (e.g. 1185.48 ms vs 233.03 ms). On identical 4K pairs it was 1.5x to 1.6x, on web-page screenshots 2.1x to 3.9x, on the small fixtures 1.1x to 2.2x and once slower (1.15 ms vs 1.06 ms); the page's own average is ~44.8% time saved, about 1.8x.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the harness, fixtures and raw JSON results are in the repository, and the results record the machine, rustc 1.97.1 and the odiff version.",
+  "claimed_speedup": "Mean of 25 runs, image IO included, odiff vs blazediff 7.0.0: 4k/1 1185.48ms vs 233.03ms; 4k/2 1560.92ms vs 299.62ms; 4k/3 1739.76ms vs 294.50ms; 4k/1 (identical) 278.67ms vs 186.78ms; page/1 1003.68ms vs 361.01ms; blazediff/4 24.16ms vs 11.29ms; pixelmatch/6 (identical) 1.06ms vs 1.15ms. The page states 5.1-5.9x faster than odiff on 4K images and ~44.8% improvement on average. Ratios: 5.1x, 5.2x, 5.9x, 1.5x, 2.8x, 2.1x and 0.92x (derived from page data).",
+  "workload": "Comparing PNG image pairs from the repository's fixtures (4K screenshots, web pages, pixelmatch's and blazediff's own test images, identical and differing), including PNG decode, through each tool's native binary",
+  "metric": "time",
+  "hardware": "MacBook Pro, Apple M1 Max, 32 GB",
+  "os": "macOS (Darwin 25.6.0)",
+  "toolchain": "rustc 1.97.1; Node.js v22.14.0 harness",
+  "benchmark_date": "2026-11-12",
+  "benchmark_url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+  "repo_url": "https://github.com/teimurjan/blazediff",
+  "docs_url": "https://docs.rs/blazediff",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux and Windows binaries; also an npm native package, WASM build and Python bindings",
+  "install": "cargo install blazediff (CLI) or cargo add blazediff; npm i @blazediff/core-native",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "SIMD Rust image differ; 5.1x to 5.9x faster than odiff on differing 4K images, but about 1.5x to 2x on identical or small images.",
+  "how_it_is_fast": "It compares images block by block and skips blocks that are identical, then runs the YIQ perceptual delta and anti-aliasing checks with SSE4.1 or NEON SIMD on the rest, so large images with localized changes avoid most per-pixel work; an optional in-house PNG decoder cuts the decode share further.",
+  "use_it_when": [
+    "Visual regression suites diffing large screenshots that actually change, where the 4K results show about 5x over odiff"
+  ],
+  "skip_it_when": [
+    "Most of your comparisons are identical or small images: there the gain over odiff was 1.5x to 2x, and on one fixture it was slower",
+    "You rely on odiff-specific options or output formats"
+  ],
+  "caveats": [
+    "First-party benchmark on one Apple M1 Max; a Linux run exists only as JSON and on the project's website",
+    "PNG decode is included, so part of the gap is the PNG decoder, not the diff",
+    "Measured with blazediff 7.0.0; the crate is now at 8.1.3"
+  ],
+  "tradeoffs": [
+    "The fastest PNG path is opt-in (BLAZEDIFF_PNG_ENABLED=1)",
+    "SIMD paths exist for SSE4.1 and NEON only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "## JavaScript Native Binary (`@blazediff/core-native` vs `odiff`) (image IO included)\n\n_25 runs (5 warmup)_\n\n> **5.1-5.9x faster than odiff** on 4K images (6.8-7.5x with `BLAZEDIFF_PNG_ENABLED=1`).\n> **~44.8%** performance improvement on average."
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>4k/1</td>\n      <td>1185.48ms</td>\n      <td>233.03ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>4k/2</td>\n      <td>1560.92ms</td>\n      <td>299.62ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>4k/3</td>\n      <td>1739.76ms</td>\n      <td>294.50ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>4k/1 (identical)</td>\n      <td>278.67ms</td>\n      <td>186.78ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>page/1</td>\n      <td>1003.68ms</td>\n      <td>361.01ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>blazediff/4</td>\n      <td>24.16ms</td>\n      <td>11.29ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/pixel-by-pixel.md",
+      "quote": "<td>pixelmatch/6 (identical)</td>\n      <td>1.06ms</td>\n      <td>1.15ms</td>"
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/results/darwin-arm64/core-native.json",
+      "quote": "\"cpu\": \"Apple M1 Max\",\n\t\t\"cores\": 10,\n\t\t\"memoryGb\": 32,\n\t\t\"node\": \"v22.14.0\",\n\t\t\"rustc\": \"rustc 1.97.1 (8bab26f4f 2026-07-14)\""
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/results/darwin-arm64/core-native.json",
+      "quote": "\"name\": \"ODiff\",\n\t\t\t\t\t\"version\": \"4.3.8\","
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/results/darwin-arm64/core-native.json",
+      "quote": "\"name\": \"BlazeDiff\",\n\t\t\t\t\t\"version\": \"7.0.0\","
+    },
+    {
+      "url": "https://github.com/teimurjan/blazediff/blob/b43a18405e1db864f1bcf4fa8f4d6f519ecaeb10/benchmarks/results/darwin-arm64/core-native.json",
+      "quote": "\"generatedAt\": \"2026-11-12T11:38:11.686Z\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
