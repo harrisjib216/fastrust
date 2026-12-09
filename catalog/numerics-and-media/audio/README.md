@@ -7,7 +7,9 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**midly (MIDI file parser)**](kovaxis-midly.md) | Zero-copy MIDI file parser that read medium and large files 3x to 4x faster than nom-midi and augmented-midi, and the only one of four that parsed every test file. | C | ✅ Holds up |
+| [**rusty_mp3 (pure-Rust MP3 decoder and encoder)**](remade-with-rust-remade-ffmpeg-rs-rusty-mp3.md) | Pure-Rust MP3 decoder and encoder, bit-exact with FFmpeg's decoder; about 2x FFmpeg's decode speed and 2x LAME's encode speed on one core. | C | ✅ Holds up |
 | [**flacenc (pure-Rust FLAC encoder)**](yotarok-flacenc-rs.md) | Hackable pure-Rust FLAC encoder; it beats flac 1.4.3's speed only with threads or nightly SIMD, at compression between flac -5 and -8. | A | 🟡 Holds up in part |
+| [**opus-pure (pure-Rust Opus codec)**](stephenberry-opus-pure.md) | A pure-Rust Opus encoder and decoder that encodes 1.09-1.76x faster than libopus 1.6.1 but decodes at 0.84-1.02x of its speed, in its own published comparison. | A | 🟡 Holds up in part |
 | [**Claxon (pure-Rust FLAC decoder)**](ruuda-claxon.md) | Pure-Rust FLAC decoder that claims libFLAC-like speed; its 2018 measurement has it 10% slower than libFLAC 1.3.2. | C | 🟡 Holds up in part |
 | [**earshot (voice activity detection)**](pykeio-earshot.md) | Tiny integer neural voice activity detector claimed to be ~15% faster than WebRTC's VAD and over 100x faster than Silero and TEN VAD at near-Silero accuracy; competitor timings unpublished. | C | 🟡 Holds up in part |
 | [**nanomp3 (pure-Rust port of minimp3)**](robbie01-nanomp3.md) | Safe, bit-exact Rust port of minimp3; 6% to 21% faster than minimp3's SIMD build on three streams on one Windows x86-64 machine. | C | 🟡 Holds up in part |

@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/sile/libflate",
+  "name": "libflate (pure-Rust DEFLATE, zlib and gzip)",
+  "domain": "compression",
+  "category": "deflate-and-gzip",
+  "baseline": "flate2 at Compression::default() (in 2017 backed by the C miniz library; today by miniz_oxide), and the inflate crate",
+  "verdict": "reject",
+  "verdict_reason": "Its own informal benchmark does not show it beating the default. Encoding was 17% faster than flate2 but produced 11% larger output (83.3 MB vs 74.7 MB), so it was not doing the same work; decoding was 1.41x slower than flate2 and only beat the inflate crate. Those numbers are from 2017, and flate2's default backend has since moved to miniz_oxide, so nothing newer supports choosing libflate for speed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, an \"informal benchmark\" from 2017 on a public Wikipedia dump with the flate_bench program in the repository; no hardware or toolchain stated.",
+  "claimed_speedup": "enwiki-latest-all-titles-in-ns0 (265M): encode libflate elapsed=8.137013s, size=83259010 vs flate2 elapsed=9.814607s, size=74692153; decode libflate elapsed=1.354556s vs flate2 elapsed=0.960907s vs inflate elapsed=1.926142s. libflate encodes 1.21x faster with 11% larger output and decodes 1.41x slower than flate2 (derived from page data).",
+  "workload": "Compressing and decompressing the 265 MB English Wikipedia all-titles dump as raw DEFLATE, single pass, wall-clock time.",
+  "metric": "time; compressed size",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo run --release; flate2, inflate at \"*\" (2017 versions); rustc not stated",
+  "benchmark_date": "2017-12",
+  "benchmark_url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/README.md",
+  "repo_url": "https://github.com/sile/libflate",
+  "docs_url": "https://docs.rs/libflate",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target; pure Rust",
+  "install": "cargo add libflate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-06",
+  "one_liner": "A pure-Rust DEFLATE/zlib/gzip implementation whose own benchmark has it decoding 1.41x slower than flate2 and encoding faster only by compressing less; not a speed upgrade.",
+  "how_it_is_fast": "It is not positioned as faster: it is an independent pure-Rust encoder and decoder (with a non-blocking decoder variant), whose default encoder trades compression ratio for speed relative to flate2's default level.",
+  "use_it_when": [
+    "You specifically want its non-blocking decoder API or its independent implementation, not speed"
+  ],
+  "skip_it_when": [
+    "You want the fastest DEFLATE in Rust: flate2 (miniz_oxide, or zlib-rs/zlib-ng backends) decoded faster even in libflate's own benchmark"
+  ],
+  "caveats": [
+    "The benchmark is from December 2017; flate2's default backend then was the C miniz library, not today's miniz_oxide, and neither side has been re-measured in the README",
+    "Encoder comparison is at different compression ratios, so the encode times are not like-for-like"
+  ],
+  "tradeoffs": [
+    "Larger compressed output than flate2 at default settings"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/README.md",
+      "quote": "An Informal Benchmark"
+    },
+    {
+      "url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/README.md",
+      "quote": "-rw-rw-r-- 1 foo foo 265M May 18 05:19 enwiki-latest-all-titles-in-ns0"
+    },
+    {
+      "url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/README.md",
+      "quote": "# ENCODE (input_size=277303937)\n- libflate: elapsed=8.137013s, size=83259010\n-   flate2: elapsed=9.814607s, size=74692153"
+    },
+    {
+      "url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/README.md",
+      "quote": "# DECODE (input_size=74217004)\n- libflate: elapsed=1.354556s, size=277303937\n-   flate2: elapsed=0.960907s, size=277303937\n-  inflate: elapsed=1.926142s, size=277303937"
+    },
+    {
+      "url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/flate_bench/src/main.rs",
+      "quote": "flate2::write::DeflateEncoder::new(BenchWriter::new(), flate2::Compression::default()),"
+    }
+  ],
+  "checked": "2026-12-08"
+}

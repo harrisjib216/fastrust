@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**circom-witness-rs (Circom witness generator)**](philsippl-circom-witness-rs.md) | A drop-in Circom witness generator that runs a precompiled circuit graph: about 25x faster than Circom's WASM generator and 10x faster than its C++ one on Semaphore depth 30. | C | ✅ Holds up |
 | [**Reth (Ethereum and OP Stack execution client)**](paradigmxyz-reth.md) | Rust Ethereum client: Base measured 1.4x faster median and 3.3x faster p99 block building than Geth archive nodes on 6x less disk; independent mainnet replays are mixed. | B | 🟡 Holds up in part |
 | [**revm (Rust Ethereum Virtual Machine)**](bluealloy-revm.md) | Rust EVM used by Reth, Foundry and Hardhat; an independent 2022 benchmark had it 2.8x faster than geth's EVM but 1.3x slower than evmone. | B | 🟡 Holds up in part |
 | [**SP1 (RISC-V zkVM prover)**](succinctlabs-sp1.md) | RISC-V zkVM: a third-party CPU run proved large programs 5-9x faster than RISC Zero, but RISC Zero was faster on small ones and gave 6x smaller proofs. | B | 🟡 Holds up in part |

@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/iainmcgin/smooth-utf8",
+  "name": "smoothutf8 (short-string UTF-8 validation)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "core::str::from_utf8 (and the simdutf8 crate)",
+  "verdict": "confirm",
+  "verdict_reason": "The claim is scoped and the numbers match it: on 4 to 32 byte ASCII strings the safe verify took 1.27 to 2.99 ns against 3.39 to 8.23 ns for core::str::from_utf8 on Sapphire Rapids and Graviton4, about 2x to 5x. At 128 bytes simdutf8 overtakes it on Sapphire Rapids, and at 64 KiB the default build only matches std on ASCII (1.0x) while gaining 1.1x to 1.6x on mixed text (derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion medians on named dedicated bare-metal AWS instances with build flags stated and run logs in the repository, but no rustc version.",
+  "claimed_speedup": "ASCII, ns per call, verify (safe) vs core::str vs simdutf8: 4 B Sapphire Rapids 1.49 vs 7.05 vs 7.16; 4 B Graviton4 1.27 vs 3.75 vs 3.81; 8 B Sapphire Rapids 2.23 vs 8.23 vs 7.96; 32 B Sapphire Rapids 2.99 vs 6.91 vs 6.39; 32 B Graviton4 1.88 vs 3.39 vs 3.42; 128 B Sapphire Rapids 6.58 vs 10.60 vs 5.26. 64 KiB throughput vs core::str::from_utf8, default build: ASCII 1.0×, ~10% non-ASCII 1.6×, ~30% 1.3×, 100% 1.1×; with x86-64-v3 1.7× to 2.2×",
+  "workload": "Validate ASCII strings of 4 to 128 bytes (the protobuf string-field case), and 64 KiB inputs with 0% to 100% non-ASCII",
+  "metric": "time per call (Criterion median, 250 samples); throughput ratio",
+  "hardware": "AWS c7i.metal-24xl (Sapphire Rapids) and c8g.metal-24xl (Graviton4, Neoverse-V2), bare metal",
+  "os": "",
+  "toolchain": "Default build, no target-cpu override (x86-64-v3 rows use -C target-cpu=x86-64-v3)",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/README.md",
+  "repo_url": "https://github.com/iainmcgin/smooth-utf8",
+  "docs_url": "https://docs.rs/smoothutf8",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, no_std; SWAR on all targets, AVX2 or NEON prefix scans when enabled",
+  "install": "cargo add smoothutf8",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-27",
+  "one_liner": "Formally verified UTF-8 validator tuned for short strings; 2x-5x faster than core::str::from_utf8 below 32 bytes, equal on long ASCII.",
+  "how_it_is_fast": "Short inputs are covered with overlapping in-bounds word loads instead of a byte loop or a stack copy, followed by a shift-based DFA for non-ASCII. Callers that guarantee 8 readable bytes after a field (SlackBuf) get a single masked load, which suits protobuf decoders validating many small string fields.",
+  "use_it_when": [
+    "You validate many short strings, such as protobuf or other wire-format string fields",
+    "You want a validator with a machine-checked proof (Verus) for the scalar path"
+  ],
+  "skip_it_when": [
+    "Your strings are long and ASCII; std is as fast in the default build, and simdutf8 is faster",
+    "You cannot enable x86-64-v3 or the simdutf8 feature but need large-input speed"
+  ],
+  "caveats": [
+    "The short-size table predates the 0.2.2 tail rewrite for some verify rows, which the benchmark notes supersede with an A/B",
+    "Absolute sub-2 ns timings do not transfer between machines; the docs advise trusting ratios within one run"
+  ],
+  "tradeoffs": [
+    "The fastest slack path needs readable padding after each field"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/README.md",
+      "quote": "On short ASCII inputs (≤32 bytes — the protobuf-field-value regime) even the fully safe `verify` is 2–5× faster than `core::str::from_utf8` and `simdutf8`"
+    },
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/README.md",
+      "quote": "| **4 B** Sapphire Rapids | 1.49 | 1.40 | 1.33 | 7.05 | 7.16 |\n| **4 B** Graviton4 | 1.27 | 0.94 | 1.05 | 3.75 | 3.81 |\n| **8 B** Sapphire Rapids | 2.23 | 1.37 | 1.31 | 8.23 | 7.96 |\n| **8 B** Graviton4 | 1.71 | 1.13 | 1.14 | 5.29 | 5.49 |\n| **32 B** Sapphire Rapids | 2.99 | 2.42 | 2.76 | 6.91 | 6.39 |\n| **32 B** Graviton4 | 1.88 | 1.50 | 1.79 | 3.39 | 3.42 |\n| **128 B** Sapphire Rapids | 6.58 | 5.91 | 5.94 | 10.60 | 5.26 |"
+    },
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/README.md",
+      "quote": "Default build (no `target-cpu` override, no `simdutf8` feature on the smoothutf8 columns), 250-sample criterion medians, dedicated bare-metal."
+    },
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/README.md",
+      "quote": "| build | ASCII | ~10% non-ASCII | ~30% non-ASCII | 100% non-ASCII | dependencies |"
+    },
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/README.md",
+      "quote": "| default | 1.0× | 1.6× | 1.3× | 1.1× | none |\n| `RUSTFLAGS=\"-C target-cpu=x86-64-v3\"` | 1.7× | 2.2× | 1.8× | 1.6× | none |"
+    },
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/doc/BENCHMARKS.md",
+      "quote": "## Sapphire Rapids (`c7i.metal-24xl`, default x86-64 build)"
+    },
+    {
+      "url": "https://github.com/iainmcgin/smooth-utf8/blob/91d1acd09fa14fc82c305c73f4580e35e0bacc48/doc/BENCHMARKS.md",
+      "quote": "## Graviton4 (`c8g.metal-24xl`, Neoverse-V2, default aarch64 build)"
+    }
+  ],
+  "checked": "2026-12-08"
+}

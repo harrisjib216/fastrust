@@ -9,9 +9,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**std::sync::Mutex and RwLock (futex-based, Rust 1.62)**](locks/std-sync-mutex.md) | Since Rust 1.62 std's Mutex, RwLock and Condvar on Linux are futex-based; the Mutex ran 2-4x faster than the pthread one it replaced in lock-bench. | B | ✅ Holds up |
+| [**atomic-time (AtomicDuration, AtomicInstant, AtomicSystemTime)**](locks/al8n-atomic-time.md) | Atomic Duration, Instant and SystemTime on 128-bit atomics; loads 2x to 4x faster than std's RwLock alone and hundreds of times faster beside other readers. | C | ✅ Holds up |
 | [**spin (spin::Mutex)**](locks/codeberg-org-zesterer-spin.md) | Spin-based Mutex, RwLock and Once for no_std; with std available it trails std's futex Mutex under contention and ties or wins only when idle. | B | 🟡 Holds up in part |
 | [**hazarc (wait-free AtomicArc with hazard-pointer-style slots)**](locks/wyfo-hazarc.md) | Wait-free atomically swappable Arc that loaded 2.5x and stored 8.2x faster than arc-swap on an Apple M3, but loaded slightly slower than arc-swap on a Ryzen 5800X. | C | 🟡 Holds up in part |
 | [**arc-swap (ArcSwap)**](locks/vorner-arc-swap.md) | Atomic Arc swap with wait-free reads for read-mostly shared state; its edge over RwLock<Arc<T>> is stated in words, never measured in public. | D | 🟡 Holds up in part |
+| [**orx-concurrent-vec (ConcurrentVec)**](locks/orxfun-orx-concurrent-vec.md) | Lock-free growable vector with per-element concurrent access; four times the operations of Arc<Mutex<Vec<T>>> with 2 readers in its README chart. | D | 🟡 Holds up in part |
 | [**parking_lot (Mutex and RwLock)**](locks/amanieu-parking-lot.md) | Compact adaptive Mutex and RwLock whose old '5x faster than std' claim predates std's futex locks; today std wins under heavy contention. | B | ❌ Doesn't hold up |
 
 ## [Channels](channels/README.md)
@@ -20,10 +22,12 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**splaycast (stream broadcast for many subscribers)**](channels/momentohq-splaycast.md) | A Stream broadcast built for huge subscriber counts: 12.27 ms vs 43.6 ms for tokio::sync::broadcast at 16,384 subscribers, from Momento, with tokio still better below ~128. | C | ✅ Holds up |
 | [**std::sync::mpsc (crossbeam-channel implementation, Rust 1.67)**](channels/std-sync-mpsc.md) | Since Rust 1.67 std::sync::mpsc wraps a copy of crossbeam-channel, closing most of the gap that made crossbeam the default recommendation. | D | ✅ Holds up |
 | [**crossfire (lock-free async and blocking channels)**](channels/frostyplanet-crossfire-rs.md) | Lock-free channels for async and blocking code; 5-15x Tokio mpsc's throughput in its author's runs, ahead of crossbeam on bounded but not unbounded channels. | A | 🟡 Holds up in part |
 | [**tachyonix (async bounded MPSC channel)**](channels/asynchronics-tachyonix.md) | Async bounded MPSC channel that moved 1.6-2.4x as many messages as tokio::sync::mpsc in its author's 2022 benchmark; behind futures::mpsc only at capacity 1. | A | 🟡 Holds up in part |
 | [**thingbuf (async MPSC channel)**](channels/hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
+| [**cynosure (RingBuf SPSC queue)**](channels/git-zk2u-com-zk2u-cynosure.md) | Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max. | C | 🟡 Holds up in part |
 | [**disruptor (LMAX Disruptor port)**](channels/nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
@@ -41,12 +45,21 @@
 | [**St3 (bounded work-stealing queues)**](concurrent-queues/asynchronics-st3.md) | Fixed-capacity lock-free work-stealing queues (FIFO and a novel LIFO) that match or beat crossbeam-deque in the author's 2022 benchmarks, mostly in LIFO mode and on larger batches. | C | 🟡 Holds up in part |
 | [**lockfree (queue, stack, map and channels)**](concurrent-queues/gitlab-com-bzim-lockfree.md) | Early lock-free queue, stack, map and channels for Rust whose own benchmarks show the queue and stack losing to a Mutex<VecDeque>; unmaintained and flagged unsound. | B | ❌ Doesn't hold up |
 
+## [Memory reclamation for lock-free structures](memory-reclamation/README.md)
+
+**The default:** crossbeam-epoch.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**kovan (wait-free memory reclamation)**](memory-reclamation/vertexclique-kovan.md) | Wait-free safe memory reclamation for lock-free structures; pins 4.9x faster than crossbeam-epoch, but whole-structure workloads gain 1.07x to 1.5x. | C | 🟡 Holds up in part |
+
 ## [Thread pools](thread-pools/README.md)
 
 **The default:** The threadpool crate.
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**affinitypool (sharded blocking-task pool)**](thread-pools/surrealdb-affinitypool.md) | SurrealDB's pool for blocking work from async code; up to 6.9x tokio's spawn_blocking with several producers, but rayon wins single-task round trips. | C | 🟡 Holds up in part |
 | [**rusty_pool**](thread-pools/robinfriedli-rusty-pool.md) | Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design. | C | 🟡 Holds up in part |
 
 ## [Inter-process communication and messaging middleware](ipc-and-middleware/README.md)
@@ -56,6 +69,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**shared_memory + raw_sync (hand-rolled shared-memory ping-pong)**](ipc-and-middleware/elast0ny-shared-memory-rs.md) | Named shared-memory segments plus spin events in them; a hand-rolled ping-pong on these beat pipes and sockets by 28-65x for small messages in two independent tests, 2.7x at 1 MB. | B | ✅ Holds up |
+| [**ipmpsc (shared-memory inter-process channel)**](ipc-and-middleware/dicej-ipmpsc.md) | A shared-memory, multi-producer single-consumer IPC channel that moved 4K video frames between processes 11.6x faster than ipc-channel in its author's 2020 benchmark. | C | ✅ Holds up |
 | [**iceoryx2 (zero-copy shared-memory IPC)**](ipc-and-middleware/eclipse-iceoryx-iceoryx2.md) | Zero-copy shared-memory pub-sub, request-response and events between processes; 10-17x a Unix socket's round-trip speed for small and mid-size messages in an independent test, less for large ones. | B | 🟡 Holds up in part |
 | [**Zenoh (pub/sub/query protocol and router)**](ipc-and-middleware/eclipse-zenoh-zenoh.md) | Pub/sub and query protocol with peer, client and router modes; well ahead of MQTT and Kafka, ahead of DDS on throughput and lossy links, behind DDS on latency over wired Ethernet. | B | 🟡 Holds up in part |
 | [**dora-rs (dataflow robotics framework)**](ipc-and-middleware/dora-rs-dora.md) | Dataflow framework for robotics with Arrow messages and shared memory; much faster than ROS 2 for multi-megabyte messages in its own benchmark, slower than ROS 2 at 4-40 KB. | C | 🟡 Holds up in part |
@@ -142,6 +156,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**poolshark (thread-local and global object pools)**](object-pools/estokes-poolshark.md) | Object pools that hand back cleared Vec, String and HashMap allocations; the thread-local pool was up to 6.7x faster than allocating fresh in its report. | C | ✅ Holds up |
 | [**sharded-slab (lock-free concurrent slab and pool)**](object-pools/hawkw-sharded-slab.md) | Lock-free sharded slab and object pool; beats a locked Slab under contention in charts only, and lost to plain allocation and Mutex<Vec<T>> when objects cross threads in a competitor's runs. | B | 🟡 Holds up in part |
 | [**lockfree-object-pool (LinearObjectPool)**](object-pools/evaillant-lockfree-object-pool.md) | Lock-free object pool of 32-slot pages; beats plain allocation and Mutex<Vec<T>> on creation and one-at-a-time hand-off, but was 9x slower than plain allocation with thousands of objects out. | C | 🟡 Holds up in part |
 | [**object-pool**](object-pools/cjp10-object-pool.md) | Object pool on a parking_lot Mutex<Vec<T>>; a 25 ns pull-and-return beats allocating a buffer by 1.7-3x below 16 MiB, but was 1.38x slower with many buffers out in a third-party run. | C | 🟡 Holds up in part |
@@ -178,6 +193,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](language-runtimes/longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
 | [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
 
 ## [Async combinators](async-utilities/README.md)
@@ -208,6 +224,7 @@
 | [**talc (no_std and WebAssembly allocator)**](allocators/sfbdragon-talc.md) | no_std and WebAssembly allocator; 2.4x the allocation throughput of Rust's default wasm allocator, dlmalloc, in its own benchmark, at about a quarter of the code size. | C | ✅ Holds up |
 | [**bump-scope (bump arena with scopes)**](allocators/bluurryy-bump-scope.md) | Bump arena with scopes and checkpoints; matches bumpalo or saves a few instructions per allocation, up to 3.4x fewer when the layout isn't known at compile time. | A | 🟡 Holds up in part |
 | [**rpmalloc (rpmalloc-rs global allocator)**](allocators/embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |
+| [**rusty_alloc (pure-Rust mimalloc remake)**](allocators/remade-with-rust-rusty-alloc.md) | Pure-Rust remake of mimalloc v2.4.5; 0.81x glibc malloc's instructions on lua and perl, and 1.4x to 3.9x faster than esp-alloc on an ESP32-S3. | A | 🟡 Holds up in part |
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
 | [**blink-alloc (bump arena allocator)**](allocators/zakarumych-blink-alloc.md) | Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce. | C | 🟡 Holds up in part |
 | [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |

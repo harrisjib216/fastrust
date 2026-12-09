@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/ten0/serde_avro_fast",
+  "name": "serde_avro_fast",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "apache-avro (the Apache Avro project's Rust crate), deserializing with from_avro_datum into its Value type and then from_value into a struct with owned Strings; the 2023 numbers used apache-avro from the Avro git repository",
+  "verdict": "downgrade",
+  "verdict_reason": "The author's Criterion run shows 19.388 ns against 387.04 ns on a one-field record and 166.92 ns against 1.8652 µs on a nested record (20x and 11x), and the bench code is public. The numbers date from March 2023 against apache-avro's development head of that time, with no hardware stated, and part of the gap is the design difference itself: serde_avro_fast borrows &str from the input while apache-avro builds a Value tree and allocates Strings.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmark with public code, but no hardware, OS or rustc version, and not rerun since the README was written in 2023.",
+  "claimed_speedup": "Deserialize one Avro datum: small record apache_avro 387.04 ns vs serde_avro_fast 19.388 ns (x20 improvement); big record 1.8652 µs vs 166.92 ns (x11 improvement); the README sums this up as >10x more performant",
+  "workload": "Decode a single Avro datum into a struct: a one-string-field record (small) and a user record with four strings, an int and a nested five-string address record (big)",
+  "metric": "time per datum (Criterion median)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-03",
+  "benchmark_url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/README.md",
+  "repo_url": "https://github.com/Ten0/serde_avro_fast",
+  "docs_url": "https://docs.rs/serde_avro_fast",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add serde_avro_fast",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-16",
+  "one_liner": "Serde-native Avro (de)serializer that skips apache-avro's Value step; 11x to 20x faster decoding in its author's 2023 benchmark.",
+  "how_it_is_fast": "Deserialization goes straight from Avro bytes into the target type through serde, with no intermediate Value tree, and strings and bytes can borrow from the input slice. The schema is pre-computed into a self-referential graph so it can be walked without lookups during (de)serialization.",
+  "use_it_when": [
+    "You decode Avro into known Rust structs, especially with borrowed &str fields",
+    "You read Avro object container files at volume"
+  ],
+  "skip_it_when": [
+    "You rely on apache-avro's Value API or reader-schema resolution, which serde_avro_fast removes",
+    "You need an Apache-project crate"
+  ],
+  "caveats": [
+    "Numbers are from the README written in March 2023 and were not rerun; apache-avro has had several releases since (the bench now pins 0.17)",
+    "The fast side deserializes into &str fields borrowed from the input while the apache-avro side allocates String fields",
+    "No hardware or toolchain is given"
+  ],
+  "tradeoffs": [
+    "No reader-schema concept; schema evolution relies on serde type hints and the writer schema",
+    "No dynamic Value type"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/README.md",
+      "quote": "It is consequently >10x more performant (cf benchmarks):"
+    },
+    {
+      "url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/README.md",
+      "quote": "apache_avro/small       time:   [386.57 ns 387.04 ns 387.52 ns]\nserde_avro_fast/small   time:   [19.367 ns 19.388 ns 19.413 ns] <- x20 improvement\n\napache_avro/big         time:   [1.8618 µs 1.8652 µs 1.8701 µs]\nserde_avro_fast/big     time:   [165.87 ns 166.92 ns 168.09 ns] <- x11 improvement"
+    },
+    {
+      "url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/README.md",
+      "quote": "`Value` is removed. Deserialization is a one-step process, which is fully serde-integrated, and leverages its zero-copy features. The output struct can now borrow from the source slice."
+    },
+    {
+      "url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/benches/single.rs",
+      "quote": "let value = apache_avro::from_avro_datum(&schema, &mut &*datum, None).unwrap();\n\t\t\t\tapache_avro::from_value::<SmallStructApache>(&value).unwrap()"
+    },
+    {
+      "url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/benches/single.rs",
+      "quote": "struct SmallStruct<'a> {\n\tfield: &'a str,\n}"
+    },
+    {
+      "url": "https://github.com/Ten0/serde_avro_fast/blob/94e91b146ebb7e3f2c86bddf018987a5a4f92aa0/serde_avro_fast/Cargo.toml",
+      "quote": "apache-avro = { version = \"0.17\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

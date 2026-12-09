@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/txjmb/jsonata-core",
+  "name": "jsonata-core (JSONata engine)",
+  "domain": "data-formats",
+  "category": "json-querying",
+  "baseline": "jsonata-js 2.3.2, the JavaScript reference implementation, on Node.js v20.20.2, compiling each expression once and evaluating it in a loop",
+  "verdict": "confirm",
+  "verdict_reason": "Evaluated as a Rust library with expressions compiled once, jsonata-core was faster than the reference implementation on every row published, from 3.5x on a 10,000-element sum (2.524 against 8.850) to about 35x for a top-rated-products query (1.058 against 37.180). The README's headline \"~6x faster on average\" is for the Python binding, which pays conversion costs; numbers are from a single Mac Mini with no rustc version (derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; public harness and versions of every implementation, minimum of 5 trials on dedicated hardware, but the machine is only described as an Apple Silicon Mac Mini and no rustc version or build flags are given.",
+  "claimed_speedup": "Time per benchmark row, jsonata-core (pure Rust) vs jsonata-js: simple path 0.716 vs 16.860; array sum (10000 elements) 2.524 vs 8.850; array filtering 2.059 vs 50.840; filter by category (100 products) 2.173 vs 51.430; complex transformation 8.637 vs 84.320; top rated products 1.058 vs 37.180. Python binding jsonatapy vs JS by category: 3.3x to 11.9x faster",
+  "workload": "JSONata expressions over small documents and 100-product e-commerce data: paths, array aggregates and filters, object construction, string functions, higher-order functions; compile once, evaluate in a timed loop",
+  "metric": "time per benchmark loop (minimum of 5 trials)",
+  "hardware": "Dedicated Mac Mini (Apple Silicon)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2026-12-08",
+  "benchmark_url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+  "repo_url": "https://github.com/txjmb/jsonata-core",
+  "docs_url": "https://docs.rs/jsonata-core",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; Python wheels (jsonatapy), a C library and WebAssembly",
+  "install": "cargo add jsonata-core",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust JSONata engine passing all 2013 reference tests; 3.5x-35x faster than jsonata-js on compiled expressions in its own benchmarks.",
+  "how_it_is_fast": "Expressions are compiled once to bytecode and evaluated over a pre-parsed value tree, without the JavaScript reference's tree-walking interpreter, promise-based evaluation and dynamic object allocation per step.",
+  "use_it_when": [
+    "You run JSONata transformations from Rust, Python or C at volume",
+    "Expressions are reused across many inputs, so compiling once pays off"
+  ],
+  "skip_it_when": [
+    "You call from Python with large dicts on every evaluation; conversion can dominate unless data is pre-converted",
+    "You need jsonata-js's async functions"
+  ],
+  "caveats": [
+    "First-party; the README's ~6x average refers to the Python binding, not the Rust engine",
+    "Row units are not stated in the tables, only that columns share them",
+    "No rustc version or Node flags given"
+  ],
+  "tradeoffs": [
+    "No async evaluation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| **jsonata-js** | JavaScript | 2.3.2 | Reference implementation (Node.js v20.20.2) |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "**These numbers come from a dedicated, self-hosted Mac Mini (Apple Silicon), not a shared cloud CI runner**"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Simple Path | tiny | 3.497 | 4.634 | 0.716 | 16.860 | 1834.412 | 60.489 | **4.8x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Array Sum (10000 elements) | 10000 elements | 5.911 | 10.123 | 2.524 | 8.850 | 353.260 | 70.352 | **1.5x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Array Filtering (predicate) | 100 objects | 5.339 | 17.645 | 2.059 | 50.840 | 6758.392 | 107.343 | **9.5x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Filter by category | 100 products | 7.624 | 43.235 | 2.173 | 51.430 | 7468.418 | 314.993 | **6.7x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Complex transformation | 100 products | 15.242 | 24.649 | 8.637 | 84.320 | 9354.848 | 135.734 | **5.5x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Top rated products | 100 products | 1.619 | 9.447 | 1.058 | 37.180 | 4533.070 | 66.944 | **23.0x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Deep Nesting | **3.3x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "| Higher-Order Functions | **11.9x faster** |"
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/docs/performance.md",
+      "quote": "Benchmarks run on 2026-12-08."
+    },
+    {
+      "url": "https://github.com/txjmb/jsonata-core/blob/de7d472cc251f50237756768d617fe9cab83768d/README.md",
+      "quote": "- **~6x faster on average** than the JavaScript reference implementation (V8), across all\n  benchmark categories"
+    }
+  ],
+  "checked": "2026-12-08"
+}

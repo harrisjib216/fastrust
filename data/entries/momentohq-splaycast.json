@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/momentohq/splaycast",
+  "name": "splaycast (stream broadcast for many subscribers)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "tokio::sync::broadcast",
+  "verdict": "confirm",
+  "verdict_reason": "Written after Momento saw tokio broadcast channels with 10,000-200,000 subscribers produce polls and delivery delays of hundreds of milliseconds. In its own benchmark splaycast pulls ahead from about 128 subscribers and is 3.6x faster at 16,384 (12.27 ms vs 43.6 ms); the README is explicit that tokio's broadcast remains the better choice for few subscribers and that the absolute numbers come from a laptop.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark (in benches/) run on an M1 laptop, with one data point quoted in text and the rest in charts; no toolchain stated.",
+  "claimed_speedup": "At 16384 subscribers (queue depth 4): splaycast 12.27ms vs tokio::sync::broadcast 43.6ms, 3.6x (derived from page data). Inflection at about 128 subscribers; no meaningful difference at or below 256, increasingly pronounced from 512.",
+  "workload": "Broadcasting messages through a queue of depth 4 to N subscribers (up to 16,384) across varying thread counts, with a benchmark core generic over both channels.",
+  "metric": "time",
+  "hardware": "64 GB Apple M1 laptop",
+  "os": "macOS",
+  "toolchain": "criterion 0.5, tokio 1.33; rustc not stated",
+  "benchmark_date": "2023-11",
+  "benchmark_url": "https://github.com/momentohq/splaycast/blob/93580a6c69b96be1776e9023655f9dc87a0edd78/README.md",
+  "repo_url": "https://github.com/momentohq/splaycast",
+  "docs_url": "https://docs.rs/splaycast",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with an async runtime (Stream-based)",
+  "install": "cargo add splaycast",
+  "maintenance_status": "stale (last commit 2024-10-22)",
+  "stars": null,
+  "last_commit": "2024-10-22",
+  "one_liner": "A Stream broadcast built for huge subscriber counts: 12.27 ms vs 43.6 ms for tokio::sync::broadcast at 16,384 subscribers, from Momento, with tokio still better below ~128.",
+  "how_it_is_fast": "A single Engine future consumes the upstream and does all publishing inside its own poll, with no lock shared with receivers. The current buffer is published to receivers through an ArcSwap; each receiver reads item by item to the end of that buffer before registering its waker on a crossbeam queue, and the Engine wakes every parked receiver in one pass when a new item arrives.",
+  "use_it_when": [
+    "You fan one stream out to thousands of async subscribers and see slow polls or delivery latency on tokio::sync::broadcast"
+  ],
+  "skip_it_when": [
+    "You have tens or a few hundred subscribers: tokio::sync::broadcast was as good or better there",
+    "Senders and receivers are few and short-lived, where a general-purpose channel is simpler"
+  ],
+  "caveats": [
+    "Only the 16,384-subscriber figure is given in text; the curves are charts",
+    "Measured on a laptop, and the README itself says to be skeptical of absolute measurements"
+  ],
+  "tradeoffs": [
+    "More application-specific than tokio's broadcast: an Engine future must be spawned to drive delivery, and it is built around Streams"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/momentohq/splaycast/blob/93580a6c69b96be1776e9023655f9dc87a0edd78/README.md",
+      "quote": "This tool was developed to solve a problem with high contention observed on a `tokio::sync::broadcast` with 10,000 - 200,000 subscribers."
+    },
+    {
+      "url": "https://github.com/momentohq/splaycast/blob/93580a6c69b96be1776e9023655f9dc87a0edd78/README.md",
+      "quote": "There is an inflection point at about 128 subscribers where splaycast begins to pull away, and by 16384 subscribers the difference is 12.27ms versus on Splaycast versus 43.6ms on `tokio::sync::broadcast`. These tests were done on a 64gb M1 laptop, so while relative differences are relevant, you should be skeptical of absolute measurements."
+    },
+    {
+      "url": "https://github.com/momentohq/splaycast/blob/93580a6c69b96be1776e9023655f9dc87a0edd78/README.md",
+      "quote": "At very low subscriber counts, `tokio::sync::broadcast` is still the better choice."
+    },
+    {
+      "url": "https://github.com/momentohq/splaycast/blob/93580a6c69b96be1776e9023655f9dc87a0edd78/README.md",
+      "quote": "see that at or below 256 subscribers it doesn't make much of a difference which Stream splitter you use. But at 512 and greater subscriber counts, the difference is increasingly pronounced."
+    },
+    {
+      "url": "https://github.com/momentohq/splaycast/blob/93580a6c69b96be1776e9023655f9dc87a0edd78/README.md",
+      "quote": "With queue depth=4, \"input size\" along X is 4 times subscriber count."
+    }
+  ],
+  "checked": "2026-12-08"
+}

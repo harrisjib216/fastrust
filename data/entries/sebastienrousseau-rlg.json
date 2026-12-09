@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/sebastienrousseau/rlg",
+  "name": "rlg (near-lock-free structured logging)",
+  "domain": "server-and-networking",
+  "category": "logging-and-tracing",
+  "baseline": "tracing::info! through a tracing_subscriber::fmt subscriber writing to std::io::sink",
+  "verdict": "reject",
+  "verdict_reason": "rlg pitches a lock-free ring-buffer hot path, but its own published benchmark shows the calling-thread cost of fire() matching tracing::info!: 598 ns against 591 ns for one record, 6.86 ms against 6.97 ms for 10,000 records, and 649 ns against 587 ns in the latency run, even though tracing formats the event on the calling thread and rlg does not. Only the three-attribute case is ahead, at 0.85 of tracing's time, and the project's own write-up says the remaining benefit is that callers never wait on sink I/O, which the benchmark does not exercise.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion suite in the repository, run on GitHub-hosted ubuntu-latest runners with confidence intervals and links to the runs, but no rustc version beyond \"stable\" and shared, variable CI hardware.",
+  "claimed_speedup": "Calling-thread time per record, rlg fire() vs tracing::info!: simple emission 598 ns vs 591 ns (ratio 1.01); three attributes 947 ns vs 1,117 ns (0.85); burst of 10,000 records 6.86 ms vs 6.97 ms (0.98); latency distribution 649 ns vs 587 ns (1.11). Before the 0.0.13 hot-path fix rlg took 848 ns against tracing's 353 ns (2.40).",
+  "workload": "competitive_bench: emitting one record with a string message, one with three key-value attributes, a burst of 10,000 records, and repeated single records sampled for latency; rlg only enqueues while tracing formats and writes to a discarding sink",
+  "metric": "time per emission on the calling thread",
+  "hardware": "GitHub-hosted ubuntu-latest runner",
+  "os": "Ubuntu (GitHub Actions ubuntu-latest)",
+  "toolchain": "stable Rust, release profile",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+  "repo_url": "https://github.com/sebastienrousseau/rlg",
+  "docs_url": "https://docs.rs/rlg",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows; native os_log (through syslog) and journald sinks",
+  "install": "cargo add rlg",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does.",
+  "how_it_is_fast": "fire() captures the call site and pushes a built event into a crossbeam ArrayQueue; a background flusher thread formats it and does the sink's syscalls, so the calling thread never waits on I/O. Timestamps are written digit by digit into a fixed buffer rather than through format!.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want lower per-call overhead than tracing: the published runs show parity",
+    "You cannot lose records: on overflow the ring buffer evicts the oldest event"
+  ],
+  "caveats": [
+    "The tracing baseline formats synchronously; tracing with a non-blocking writer (tracing-appender), the like-for-like comparison, was not measured",
+    "GitHub-hosted runners vary: tracing itself measured 353 ns in one run and 591 ns in the other",
+    "Numbers are for 0.0.13; the crate is now at 0.0.23 and the README still cites them"
+  ],
+  "tradeoffs": [
+    "Records can be dropped when the 65,536-slot buffer fills",
+    "A dedicated flusher thread per process"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "Two runs on GitHub-hosted `ubuntu-latest`, stable Rust, release profile,\nbefore and after the hot-path fix below."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "| Simple Emission | 598 ns (582–615) | 591 ns (589–593) | 2.7 ns | 1.01 |\n| Structured Emission, 3 attributes | 947 ns (923–969) | 1,117 ns (1,115–1,120) | 3.0 ns | 0.85 |\n| Burst of 10,000 records | 6.86 ms (6.57–7.20) | 6.97 ms (6.95–7.00) | 0.03 ms | 0.98 |\n| Latency Distribution | 649 ns (639–659) | 587 ns (585–590) | 2.7 ns | 1.11 |"
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "| Simple Emission | 848 ns (833–864) | 353 ns (351–355) | 1.7 ns | 2.40 |"
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "- **`tracing::info!`** runs through a `tracing_subscriber::fmt`\n  subscriber that formats the event on the calling thread and writes it\n  to `std::io::sink`."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "**Reading these honestly.** After the fix, `fire()` costs about what\n`tracing::info!` costs on the calling thread, and less with attributes,\nwhile `tracing` formats the event there and rlg does not. rlg's\nadvantage remains that the caller never waits on a sink's I/O, which\nthis suite's discarding writer does not exercise."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "Runners differ in speed between runs: `tracing`, whose code did not\nchange, measured 353 ns in one and 591 ns in the other."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/docs/BENCHMARKS.md",
+      "quote": "### 0.0.13 (release branch)"
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/crates/rlg/README.md",
+      "quote": "**65k-slot ring buffer.** `crossbeam_queue::ArrayQueue<LogEvent>`"
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/rlg/blob/5423a7f4f0e64c429af357112633be9569ac300a/crates/rlg/README.md",
+      "quote": "overflow\n  evicts the oldest event"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -32,6 +32,7 @@
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
 | [**json-deserializer (borrowing JSON parser)**](json/jorgecarleitao-json-deserializer.md) | Safe JSON parser into a borrowing Value; 2.3x faster than serde_json's owned Value on string arrays, 1.2x to 1.6x on other shapes, in 2022. | C | 🟡 Holds up in part |
 | [**jsonbb (binary JSON value representation)**](json/risingwavelabs-jsonbb.md) | RisingWave's flat binary JSON value: parses 2.3x faster than serde_json's Value and copies subtrees 23x faster, but serializes and compares no faster, in 2023 benchmarks. | C | 🟡 Holds up in part |
+| [**justjson**](json/khonsulabs-justjson.md) | Borrowing JSON Value parser without serde; 1.1x-1.4x faster than serde_json::Value on one small document in 2023. | C | 🟡 Holds up in part |
 | [**json-rust (json crate, DOM parser)**](json/maciejhirsz-json-rust.md) | Untyped JSON DOM crate that beat serde_json's Value in a 2021 run but not serde_json struct parsing; unmaintained since 2020. | A | ❌ Doesn't hold up |
 
 ## [Binary serialization](binary-serialization/README.md)
@@ -50,6 +51,7 @@
 | [**serde-brief (self-describing binary format for serde)**](binary-serialization/flixcoder-serde-brief.md) | Self-describing binary serde format that serialized 2.6x-5.6x and deserialized 1.3x-2.8x faster than serde_json, with smaller output, in the 2026-08 run. | A | ✅ Holds up |
 | [**wincode (bincode-compatible serializer)**](binary-serialization/anza-xyz-wincode.md) | Drop-in for bincode 1's wire format that serializes 3x-33x and deserializes 1.1x-26x faster than bincode 1.3.3 through serde. | A | ✅ Holds up |
 | [**zerompk (serde-free MessagePack)**](binary-serialization/nuskey8-zerompk.md) | MessagePack with its own derives instead of serde; 3.6x-17.5x faster serialize and 1.2x-3.6x faster deserialize than rmp-serde, same bytes. | A | ✅ Holds up |
+| [**simdnbt (Minecraft NBT decoder)**](binary-serialization/azalea-rs-simdnbt.md) | A tape-based NBT decoder borrowed from simdjson's design that reads Minecraft NBT 5x (owned) to 27x (borrowed, lazily validated) faster than fastnbt. | C | ✅ Holds up |
 | [**alkahest (schema-based serialization with zero-copy reads)**](binary-serialization/zakarumych-alkahest.md) | Schema-based binary format that serialized 2.6x-26x faster than bincode 1.3 in the 2024 run, with zero-copy reads that only sometimes beat flatbuffers; benchmarked only as the 2021 0.1.5 release. | A | 🟡 Holds up in part |
 | [**bincode 2 (Encode/Decode rewrite with varint config)**](binary-serialization/bincode-org-bincode-bincode-2.md) | bincode's 2.x rewrite: serializes 1.6x-5.4x faster than bincode 1.3.3, but deserializes string-heavy data no faster, changes the wire format and is unmaintained. | A | 🟡 Holds up in part |
 | [**capnp (Cap'n Proto for Rust)**](binary-serialization/capnproto-capnproto-rust.md) | Cap'n Proto runtime that reads messages in place: 13.7x faster than bincode's full deserialize for selected log fields, but no faster to build and 1.4x-2.3x larger. | A | 🟡 Holds up in part |
@@ -61,6 +63,7 @@
 | [**serde_cbor (CBOR through serde, archived)**](binary-serialization/pyfisch-cbor.md) | Archived serde CBOR crate that still beat serde_json in 2026: 1.9x-2.4x faster serialize, 1.35x-2.9x faster deserialize, 1.3x-2x smaller output, but unmaintained since 2021. | A | 🟡 Holds up in part |
 | [**speedy (binary serialization)**](binary-serialization/koute-speedy.md) | Fast custom-derive binary serializer, 3x-34x faster than bincode 1.3 to serialize, but unmaintained and dropped from the main benchmark. | A | 🟡 Holds up in part |
 | [**Müsli (binary serialization)**](binary-serialization/udoprog-musli.md) | Serde-like binary serialization framework whose packed mode beats bincode 1 by 1.4x-21x; its default storage and wire formats are slower than bincode. | C | 🟡 Holds up in part |
+| [**serde_avro_fast**](binary-serialization/ten0-serde-avro-fast.md) | Serde-native Avro (de)serializer that skips apache-avro's Value step; 11x to 20x faster decoding in its author's 2023 benchmark. | C | 🟡 Holds up in part |
 | [**borsh (Binary Object Representation Serializer for Hashing)**](binary-serialization/near-borsh-rs.md) | Canonical binary format from NEAR for hashing and consensus; benchmarks at the same speed as bincode 1.3, not faster. | A | ❌ Doesn't hold up |
 | [**ciborium (CBOR through serde)**](binary-serialization/enarx-ciborium.md) | The most-used serde CBOR crate, but not faster than serde_json: it deserialized 1.12x-1.60x slower on all four benchmark datasets, with 1.3x-2x smaller output. | A | ❌ Doesn't hold up |
 | [**DLHN (schemaless binary format, serde implementation)**](binary-serialization/otake84-dlhn.md) | Compact schemaless binary format claiming to be "blazing fast"; it was slower than bincode 1.3 on every dataset of the benchmark it cites, though 1.4x-1.6x smaller. | A | ❌ Doesn't hold up |
@@ -85,6 +88,7 @@
 | [**uuid 1.23.5+ (branchless hex parsing and formatting)**](base64-and-encoding/uuid-rs-uuid-hex-parsing.md) | uuid 1.23.5 replaced table-driven hex parsing with branchless auto-vectorized code: about half the instructions to parse a UUID string, no API change. | C | ✅ Holds up |
 | [**varint-simd (SIMD LEB128 varints)**](base64-and-encoding/as-com-varint-simd.md) | SSSE3/AVX2 varint (LEB128) encoder and decoder measured 2x to 4x faster than prost's varint decoding, on x86_64 built with target-cpu only. | A | 🟡 Holds up in part |
 | [**base64-simd**](base64-and-encoding/nugine-simd-base64-simd.md) | SIMD base64 encoder/decoder; 6x-8.5x faster than the base64 crate in 2023, a gap base64 0.23's own SIMD engine has mostly closed. | C | 🟡 Holds up in part |
+| [**bs58 (Base58 codec)**](base64-and-encoding/nullus157-bs58-rs.md) | The most-used Rust Base58 codec: about 2.4x faster than the base58 crate at decoding and 10-40x faster than rust-base58, by its 2016 README; newer crates now beat it. | C | 🟡 Holds up in part |
 
 ## [QR code generation](qr-codes/README.md)
 
@@ -110,6 +114,7 @@
 | [**lexical-core (number parsing and formatting)**](numbers-to-and-from-text/alexhuszagh-rust-lexical.md) | Configurable number parsing and formatting; 2.8x faster than std at printing floats, but no longer the fastest and only 1.1x-1.5x ahead at parsing. | A | 🟡 Holds up in part |
 | [**teju (Tejú Jaguá float-to-string)**](numbers-to-and-from-text/andrepd-teju-jagua-rs.md) | Rust port of Cassio Neri's Tejú Jaguá float printer: 3.2x-3.4x faster than std's float Display and 1.4x faster than ryu, but behind zmij. | A | 🟡 Holds up in part |
 | [**ufmt (μfmt, small core::fmt alternative)**](numbers-to-and-from-text/japaric-ufmt.md) | Panic-free, dyn-free replacement for core::fmt's write! and Debug; about 5.9x less flash for integer formatting, with speed gains mostly on constant arguments. | B | 🟡 Holds up in part |
+| [**atoi_radix10 (SWAR base-10 integer parsing)**](numbers-to-and-from-text/gilescope-atoi-radix10.md) | A 2021 SWAR integer parser that claims about a third faster than std for u16-u64 and many times faster for u128, with no published measurements. | D | 🟡 Holds up in part |
 | [**itoa (integer-to-string)**](numbers-to-and-from-text/dtolnay-itoa.md) | Integer-to-decimal formatting without core::fmt::Formatter; std 1.98's NumBuffer::format_into now offers the same path built in. | D | 🟡 Holds up in part |
 | [**itoap (SSE2 integer-to-string)**](numbers-to-and-from-text/kogia-sima-itoap.md) | SSE2 integer formatter that writes straight into a Vec, String or raw pointer; chart-only claims of beating itoa and std, from an unmaintained crate. | D | 🟡 Holds up in part |
 | [**fast-float (Eisel-Lemire float parsing)**](numbers-to-and-from-text/aldanor-fast-float-rust.md) | Port of Lemire's fast_float that beat std's float parsing 2-8x on Rust 1.49; std absorbed the algorithm in 1.55 and the gap is now 1.0x-1.3x. | A | ❌ Doesn't hold up |
@@ -123,12 +128,14 @@
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](parsers-and-csv/yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
 | [**ada-url (Rust bindings to the Ada C++ URL parser)**](parsers-and-csv/ada-url-rust.md) | Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate. | C | ✅ Holds up |
 | [**bitter (bit reader)**](parsers-and-csv/nickbabcock-bitter.md) | Bit reader 2x to 19x faster than bitstream-io and bitreader on small reads; only bitbuffer keeps up, and it wins at 57 to 63 bits. | C | ✅ Holds up |
+| [**rlibphonenumber (libphonenumber port)**](parsers-and-csv/vloldik-rlibphonenumber.md) | A Rust port of Google's libphonenumber that parses numbers about 4.5x faster than the C++ library with RE2 and 3x faster than the phonenumber crate, by its own benchmarks. | C | ✅ Holds up |
 | [**roxmltree (read-only XML tree)**](parsers-and-csv/razrfalcon-roxmltree.md) | Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree. | C | ✅ Holds up |
 | [**simd-csv (SIMD CSV reader)**](parsers-and-csv/medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](parsers-and-csv/tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
 | [**winnow (parser combinators)**](parsers-and-csv/winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
+| [**xmloxide (pure-Rust libxml2 reimplementation)**](parsers-and-csv/jonwiggins-xmloxide.md) | Memory-safe Rust rewrite of libxml2; parses at roughly libxml2's speed (3-13% slower on most documents) and serializes 1.5x-2.4x faster. | C | 🟡 Holds up in part |
 
 ## [Dates and times](dates-and-times/README.md)
 
@@ -147,6 +154,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**noyalib (YAML 1.2 with serde)**](yaml-and-toml/sebastienrousseau-noyalib.md) | Pure-Rust YAML 1.2 library with serde and a lossless CST; parses 1.5x-2.8x faster than serde_yaml_ng and 2.5x-3.3x faster than serde-saphyr in its own runs. | A | ✅ Holds up |
 | [**toml 0.9: new toml_parser-based parser**](yaml-and-toml/toml-rs-toml.md) | toml 0.9 rewrote the default TOML crate's parser; its maintainer measured a large Cargo.toml parsing 1.7x faster than the toml_edit path toml 0.8 used. | C | ✅ Holds up |
 | [**serde-saphyr (serde YAML deserializer)**](yaml-and-toml/bourumir-wyngs-serde-saphyr.md) | Pure-Rust serde YAML deserializer, 1.4x-1.5x faster than the deprecated serde_yaml on one generated document in its author's benchmark. | A | 🟡 Holds up in part |
 
@@ -177,6 +185,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**jsonata-core (JSONata engine)**](json-querying/txjmb-jsonata-core.md) | Rust JSONata engine passing all 2013 reference tests; 3.5x-35x faster than jsonata-js on compiled expressions in its own benchmarks. | C | ✅ Holds up |
 | [**jaq (jq clone in Rust)**](json-querying/01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
 | [**rsonpath (rq, SIMD streaming JSONPath engine)**](json-querying/rsonquery-rsonpath.md) | Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup. | D | 🟡 Holds up in part |
 

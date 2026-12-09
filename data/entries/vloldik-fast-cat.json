@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/vloldik/fast-cat",
+  "name": "fast-cat (concat_str! macro)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "std's format!, String + &str, and [&str]::concat()",
+  "verdict": "downgrade",
+  "verdict_reason": "In its one criterion case (six short strings) concat_str! takes 47.8 ns against 256.1 ns for format! and 222.7 ns for +. But std's [&str]::concat(), which also allocates once, takes 69.6 ns, and a hand-written String::with_capacity takes 54.2 ns, which the README itself rates the same. The 5x is over format!, not over std's single-allocation path, and no hardware or toolchain is given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion bench in the repository; one input, no hardware, OS or rustc version.",
+  "claimed_speedup": "Concatenating 6 string parts (&str and String): concat_str! 47.8 ns; manual_with_capacity 54.2 ns ('Same'); [T]::concat() 69.6 ns (~1.5x slower); addition (+) 222.7 ns (~4.7x slower); format! 256.1 ns (~5.4x slower).",
+  "workload": "Joining six short &str/String parts (about 90 bytes total) into a new String",
+  "metric": "latency (ns per concatenation)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-06",
+  "benchmark_url": "https://github.com/vloldik/fast-cat/blob/9572ffdc28ff73311a0cc2b06452193051af33c4/Readme.md",
+  "repo_url": "https://github.com/vloldik/fast-cat",
+  "docs_url": "https://docs.rs/fast-cat",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add fast-cat",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-06-28",
+  "one_liner": "A macro that concatenates strings with one pre-sized allocation: 5x faster than format! in its bench, but only 1.5x faster than std's [&str]::concat().",
+  "how_it_is_fast": "The macro sums the lengths of all parts, allocates a String with exactly that capacity once and pushes each part, avoiding format!'s formatting machinery and the reallocations of repeated +.",
+  "use_it_when": [
+    "Hot paths that build strings from several &str/String parts with format! or +"
+  ],
+  "skip_it_when": [
+    "You can write [a, b, c].concat() or String::with_capacity yourself: std gets most of the gain without a dependency",
+    "Parts that are not strings (numbers, Display types), which it does not format"
+  ],
+  "caveats": [
+    "One six-part, roughly 90-byte case; no hardware or toolchain",
+    "The '+' bench starts from to_string() and reallocates as it grows; the README's own with_capacity row matches the macro"
+  ],
+  "tradeoffs": [
+    "Only string-like arguments"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vloldik/fast-cat/blob/9572ffdc28ff73311a0cc2b06452193051af33c4/Readme.md",
+      "quote": "The test scenario involved concatenating 6 string parts of mixed types (`&str` and `String`)."
+    },
+    {
+      "url": "https://github.com/vloldik/fast-cat/blob/9572ffdc28ff73311a0cc2b06452193051af33c4/Readme.md",
+      "quote": "| ✅ **`concat_str!` (Ours)** | **47.8 ns** | **1.0x** |\n| `manual_with_capacity` | 54.2 ns | Same |\n| `[T]::concat()` | 69.6 ns | ~1.5x slower |\n| `addition (+)` | 222.7 ns | ~4.7x slower |\n| `format!` | 256.1 ns | ~5.4x slower |"
+    },
+    {
+      "url": "https://github.com/vloldik/fast-cat/blob/9572ffdc28ff73311a0cc2b06452193051af33c4/Readme.md",
+      "quote": "*Results were obtained on a specific machine and may vary. The relative performance is the key takeaway.*"
+    },
+    {
+      "url": "https://github.com/vloldik/fast-cat/blob/9572ffdc28ff73311a0cc2b06452193051af33c4/benches/concat_benchmark.rs",
+      "quote": "black_box([s1, &s2, s3, s4, &s5, s6].concat());"
+    }
+  ],
+  "checked": "2026-12-08"
+}

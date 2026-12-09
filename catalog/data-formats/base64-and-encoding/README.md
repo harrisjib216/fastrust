@@ -18,3 +18,4 @@
 | [**uuid 1.23.5+ (branchless hex parsing and formatting)**](uuid-rs-uuid-hex-parsing.md) | uuid 1.23.5 replaced table-driven hex parsing with branchless auto-vectorized code: about half the instructions to parse a UUID string, no API change. | C | ✅ Holds up |
 | [**varint-simd (SIMD LEB128 varints)**](as-com-varint-simd.md) | SSSE3/AVX2 varint (LEB128) encoder and decoder measured 2x to 4x faster than prost's varint decoding, on x86_64 built with target-cpu only. | A | 🟡 Holds up in part |
 | [**base64-simd**](nugine-simd-base64-simd.md) | SIMD base64 encoder/decoder; 6x-8.5x faster than the base64 crate in 2023, a gap base64 0.23's own SIMD engine has mostly closed. | C | 🟡 Holds up in part |
+| [**bs58 (Base58 codec)**](nullus157-bs58-rs.md) | The most-used Rust Base58 codec: about 2.4x faster than the base58 crate at decoding and 10-40x faster than rust-base58, by its 2016 README; newer crates now beat it. | C | 🟡 Holds up in part |

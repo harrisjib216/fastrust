@@ -47,6 +47,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**circom-witness-rs (Circom witness generator)**](blockchain/philsippl-circom-witness-rs.md) | A drop-in Circom witness generator that runs a precompiled circuit graph: about 25x faster than Circom's WASM generator and 10x faster than its C++ one on Semaphore depth 30. | C | ✅ Holds up |
 | [**Reth (Ethereum and OP Stack execution client)**](blockchain/paradigmxyz-reth.md) | Rust Ethereum client: Base measured 1.4x faster median and 3.3x faster p99 block building than Geth archive nodes on 6x less disk; independent mainnet replays are mixed. | B | 🟡 Holds up in part |
 | [**revm (Rust Ethereum Virtual Machine)**](blockchain/bluealloy-revm.md) | Rust EVM used by Reth, Foundry and Hardhat; an independent 2022 benchmark had it 2.8x faster than geth's EVM but 1.3x slower than evmone. | B | 🟡 Holds up in part |
 | [**SP1 (RISC-V zkVM prover)**](blockchain/succinctlabs-sp1.md) | RISC-V zkVM: a third-party CPU run proved large programs 5-9x faster than RISC Zero, but RISC Zero was faster on small ones and gave 6x smaller proofs. | B | 🟡 Holds up in part |
@@ -66,6 +67,7 @@
 | [**t1ha (Fast Positive Hash, Rust port)**](checksums-and-fast-hashes/flier-rust-t1ha.md) | Rust port of the t1ha hash: 106.59 GB/s against 6.27 GB/s for std's SipHash in an independent run, but only with target-cpu=native enabling its AES path. | B | 🟡 Holds up in part |
 | [**crc-fast (SIMD CRC-16/32/64 for all catalogued variants)**](checksums-and-fast-hashes/awesomized-crc-fast-rust.md) | SIMD CRC for every CRC-16/32/64 variant, reaching ~111 GiB/s on AVX-512 servers; the '>220X' headline compares against crc's slowest default. | C | 🟡 Holds up in part |
 | [**crc32fast (SIMD CRC-32/IEEE)**](checksums-and-fast-hashes/srijs-rust-crc32fast.md) | CRC-32/IEEE with runtime-selected PCLMULQDQ or ARMv8 CRC instructions; 7.3 GB/s in its own table, far ahead of table-driven CRC. | C | 🟡 Holds up in part |
+| [**crc64fast (SIMD CRC-64/XZ)**](checksums-and-fast-hashes/tikv-crc64fast.md) | TiKV's SIMD CRC-64/XZ, about 56x the crc crate's default table in a 2019 measurement, closer to 10x against crc's slice-by-16 mode. | C | 🟡 Holds up in part |
 | [**crc64fast-nvme (SIMD CRC-64/NVME)**](checksums-and-fast-hashes/awesomized-crc64fast-nvme.md) | SIMD CRC-64/NVME (the AWS S3 checksum) forked from TiKV's crc64fast, with an inherited table showing about 56x over the crc crate; now deprecated in favour of crc-fast-rust. | C | 🟡 Holds up in part |
 | [**fastmurmur3 (MurmurHash3 x64 128-bit)**](checksums-and-fast-hashes/kurtbuilds-fastmurmur3.md) | MurmurHash3 x64-128 in Rust; 8.4x faster than the murmur3 crate on one 43-byte constant, but its "fastest hash" claim is untested beyond that input. | C | 🟡 Holds up in part |
 | [**highway (HighwayHash)**](checksums-and-fast-hashes/nickbabcock-highway-rs.md) | Keyed HighwayHash with AVX2, SSE4.1 and NEON: 19.5 GB/s on 64 KiB, 3.1x std's SipHash, but 3.9x slower than SipHash on 1-byte inputs. | C | 🟡 Holds up in part |

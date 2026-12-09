@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/karpeleslab/psl2",
+  "name": "psl2 (Public Suffix List lookups)",
+  "domain": "server-and-networking",
+  "category": "protocol-parsing",
+  "baseline": "The psl crate (the Public Suffix List compiled to generated match code): psl::suffix_str and psl::domain_str",
+  "verdict": "reject",
+  "verdict_reason": "psl2's speed pitch is cheaper builds, and it publishes no compile-time measurement. Its only head-to-head numbers, in compare-psl, show the default psl crate 2.8-6x faster per lookup (about 3.7-16 ns against 23-50 ns), which the README acknowledges. At runtime it is slower than the default, not faster.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion comparison in the repository (compare-psl), reported as indicative medians from one unnamed x86-64 dev machine with no rustc version or date.",
+  "claimed_speedup": "Median per-lookup time on one x86-64 dev machine, psl2::lookup vs psl: tld (com) ~23 ns vs ~3.7 ns (psl ~6× faster); www.example.co.uk ~44 ns vs ~16 ns (~2.8×); a.b.c.d.e.f.example.co.uk ~50 ns vs ~16 ns (~3.1×). Without the default fast-lookup index psl2 is roughly 2× slower again. The compile-time saving (avoiding ~100k lines of generated match code) is described but not measured.",
+  "workload": "Allocation-free suffix and registrable-domain lookups of pre-lowercased ASCII hostnames of three depths",
+  "metric": "latency (ns per lookup)",
+  "hardware": "One unnamed x86-64 dev machine",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/compare-psl/README.md",
+  "repo_url": "https://github.com/KarpelesLab/psl2",
+  "docs_url": "https://docs.rs/psl2",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; no_std and no_alloc core",
+  "install": "cargo add psl2",
+  "maintenance_status": "active (republished automatically when the upstream list changes)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "A Public Suffix List crate using a data trie instead of generated code; its own benchmark shows lookups 3-6x slower than the psl crate, traded for unmeasured build-time savings.",
+  "how_it_is_fast": "The list is normalized at publish time and embedded as a flattened reversed-label trie via include_bytes!, decoded into native node and edge arrays at compile time; an optional per-edge prefix index (fast-lookup, about 42 KB) roughly halves lookup time. There is no build script or generated match code to compile.",
+  "use_it_when": [
+    "Compile time of the psl crate's generated code hurts and 20-50 ns per lookup is fast enough",
+    "You want Unicode hostnames normalized for you (built-in IDNA)"
+  ],
+  "skip_it_when": [
+    "Per-lookup latency matters: the psl crate is 3-6x faster",
+    "Binary size matters and you keep fast-lookup on (about 42 KB of rodata)"
+  ],
+  "caveats": [
+    "The build-time advantage, its main selling point, has no published measurement",
+    "Lookup numbers are labelled indicative, from one unnamed machine"
+  ],
+  "tradeoffs": [
+    "Slower lookups than psl in exchange for cheaper compiles",
+    "Bundles the IDNA/ICU dependency tree by default (MSRV 1.88)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/compare-psl/README.md",
+      "quote": "Absolute numbers vary by machine; ratios are the point. On one x86-64 dev\nmachine, median per-lookup times (psl2 with the default `fast-lookup` index):"
+    },
+    {
+      "url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/compare-psl/README.md",
+      "quote": "| tld (`com`) | ~23 ns | ~3.7 ns | ~6× |\n| typical (`www.example.co.uk`) | ~44 ns | ~16 ns | ~2.8× |\n| deep (`a.b.c.d.e.f.example.co.uk`) | ~50 ns | ~16 ns | ~3.1× |"
+    },
+    {
+      "url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/compare-psl/README.md",
+      "quote": "**`psl` is still faster per lookup** — roughly 3–6× — because its list is\ncompiled straight to branch/jump-table code with no memory indirection,\nwhereas `psl2` walks a binary trie."
+    },
+    {
+      "url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/compare-psl/README.md",
+      "quote": "Without `fast-lookup`\n(`default-features = false`), `psl2` is roughly 2× slower again"
+    },
+    {
+      "url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/README.md",
+      "quote": "`psl2` does *not* aim to beat `psl` on\n  raw latency (`psl` compiles the list straight to branch code), trading some\n  speed for far cheaper compiles, built-in IDNA, and a clean API."
+    },
+    {
+      "url": "https://github.com/KarpelesLab/psl2/blob/fc7571c83be666841b31e4894b6a2c6f62995e18/README.md",
+      "quote": "costs almost nothing in compile time — a few hundred lines of code plus an\n  opaque data blob, versus the ~100k lines of generated `match` code the"
+    }
+  ],
+  "checked": "2026-12-08"
+}

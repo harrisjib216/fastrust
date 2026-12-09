@@ -63,6 +63,7 @@
 | [**ticklog (deferred binary logging)**](logging-and-tracing/tensorbinge-ticklog.md) | Deferred binary logger for hot paths; 39-50x lower per-call latency than env_logger in its own benchmark, by moving formatting to a background thread. | A | 🟡 Holds up in part |
 | [**ftlog (asynchronous log backend)**](logging-and-tracing/nonconvextech-ftlog.md) | Asynchronous log-crate backend that hands records to a logger thread; its 'few times faster' than env_logger times only the hand-off, and is 1.15-1.43x against a buffered env_logger on EPYC. | B | 🟡 Holds up in part |
 | [**slog (structured logging, with the slog-async drain)**](logging-and-tracing/slog-rs-slog.md) | Structured logging built from composable drains; 1.4-1.9x faster per call than tracing's fmt subscriber on a Xeon, but slower than env_logger. | B | 🟡 Holds up in part |
+| [**rlg (near-lock-free structured logging)**](logging-and-tracing/sebastienrousseau-rlg.md) | Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does. | C | ❌ Doesn't hold up |
 
 ## [WebSockets](websockets/README.md)
 
@@ -92,9 +93,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**mail-parser (RFC 5322 and MIME e-mail parser)**](protocol-parsing/stalwartlabs-mail-parser.md) | Stalwart's zero-copy MIME parser: about 3x mailparse's throughput in its September 2026 benchmark, and 9x to 31x the C libraries GMime, VMime, libEtPan! and Dovecot. | A | ✅ Holds up |
+| [**sse-core (Server-Sent Events parser)**](protocol-parsing/pizzasbear-sse-rs.md) | Resumable state-machine parser for Server-Sent Events; 4x to 246x eventsource-stream's throughput and far less sensitive to fragmented reads. | C | ✅ Holds up |
 | [**verilith-dns (Verus-verified DNS message parser and serializer)**](protocol-parsing/crates-io-crates-verilith-dns.md) | A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto. | C | 🟡 Holds up in part |
 | [**verilith-hpack (Verus-verified HPACK encoder and decoder)**](protocol-parsing/crates-io-crates-verilith-hpack.md) | A formally verified HPACK codec whose encoder is about 3x faster than h2's on warm connections in its own benchmark, but which hyper and reqwest users cannot plug in. | C | 🟡 Holds up in part |
 | [**verilith-http (Verus-verified HTTP/1.1 parser)**](protocol-parsing/crates-io-crates-verilith-http.md) | A formally verified HTTP/1.1 head parser whose own table has it 1.3x to 1.8x faster than httparse through its native API, but not through the httparse-compatible API hyper would use. | C | 🟡 Holds up in part |
+| [**psl2 (Public Suffix List lookups)**](protocol-parsing/karpeleslab-psl2.md) | A Public Suffix List crate using a data trie instead of generated code; its own benchmark shows lookups 3-6x slower than the psl crate, traded for unmeasured build-time savings. | C | ❌ Doesn't hold up |
 | [**thhp (Totemo-Hayai HTTP/1 parser)**](protocol-parsing/kei10in-thhp.md) | A 2018 HTTP/1 head parser whose README shows it level with httparse in a default build and ahead only when SSE4.2 is forced at compile time. | C | ❌ Doesn't hold up |
 
 ## [Packet parsing, capture and eBPF](packet-processing/README.md)
@@ -133,6 +136,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Kanidm (identity management server)**](identity-and-auth/kanidm-kanidm.md) | Identity management server (read-only LDAP, OAuth2/OIDC, RADIUS, Unix logins) whose README claims 3x faster searches and 5x faster writes than FreeIPA, from an unpublished 2023 test. | D | 🟡 Holds up in part |
+
+## [Authorization policy engines](policy-engines/README.md)
+
+**The default:** Open Policy Agent (OPA, Go) for Rego; the Cedar Rust engine for Cedar policies.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Regorus (Rego policy engine)**](policy-engines/microsoft-regorus.md) | Microsoft's embeddable Rego interpreter; about 10x faster than the OPA CLI on a one-shot policy evaluation, and 1.35x-2.15x Cedar on Cedar's own benchmarks via its bytecode VM. | C | 🟡 Holds up in part |
 
 ## [GraphQL servers, parsers and federation routers](graphql/README.md)
 

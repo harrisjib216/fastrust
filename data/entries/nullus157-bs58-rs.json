@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/nullus157/bs58-rs",
+  "name": "bs58 (Base58 codec)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "The base58 crate (0.1) and rust-base58 (0.0.4)",
+  "verdict": "downgrade",
+  "verdict_reason": "The claim holds against the two crates it names: about 2.4x faster decoding than base58 with encoding about 3% slower, and 10x to 40x faster than rust-base58, from the bench suite in the repository. But the numbers date from 2016 and are given only as rounded ratios, and bs58 is no longer the fast option: five8 and base58-turbo, which have their own entries, measure bs58 several times slower than themselves.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party ratios in prose from 2016, with no hardware, toolchain or raw timings; the criterion benches against both crates are in the repository.",
+  "claimed_speedup": "Against base58: \"about 2.4x as fast when decoding 32 bytes\", encoding \"about 3% slower when encoding 32 bytes\". Against rust-base58: \"over ten times as fast when decoding 32 bytes, almost 40 times as fast when encoding 32 bytes\".",
+  "workload": "Encoding and decoding a 32-byte value (the README figures; the bench suite also covers other sizes).",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2016-11",
+  "benchmark_url": "https://github.com/Nullus157/bs58-rs/blob/e4a65a9ec641f26b61fb20518b51e83efd6352a0/README.md",
+  "repo_url": "https://github.com/Nullus157/bs58-rs",
+  "docs_url": "https://docs.rs/bs58",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target; no_std with optional alloc; Bitcoin, Monero, Ripple, Flickr and custom alphabets; optional Base58Check",
+  "install": "cargo add bs58",
+  "maintenance_status": "stale (0.5.1 in March 2024 is the last release and commit)",
+  "stars": null,
+  "last_commit": "2024-03-19",
+  "one_liner": "The most-used Rust Base58 codec: about 2.4x faster than the base58 crate at decoding and 10-40x faster than rust-base58, by its 2016 README; newer crates now beat it.",
+  "how_it_is_fast": "A straightforward big-number base conversion over a byte buffer (repeated multiply-and-carry by 58 or 256) with a precomputed decode table, writing into caller-provided buffers, rather than going through a general bignum type as rust-base58 did.",
+  "use_it_when": [
+    "You need a maintained, general-purpose Base58 or Base58Check codec with configurable alphabets and no_std support"
+  ],
+  "skip_it_when": [
+    "Base58 throughput matters, for example encoding or decoding many 32- and 64-byte keys: five8 and base58-turbo measure several times faster"
+  ],
+  "caveats": [
+    "The ratios come from 2016 against crates (base58 0.1, rust-base58 0.0.4) that are themselves long unmaintained",
+    "No raw numbers, hardware or toolchain are published"
+  ],
+  "tradeoffs": [
+    "The conversion is quadratic in input length, as Base58 inherently is without fixed-size specialisation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Nullus157/bs58-rs/blob/e4a65a9ec641f26b61fb20518b51e83efd6352a0/README.md",
+      "quote": "Compared to [`base58`][] this is significantly faster at decoding (about 2.4x as fast when decoding 32 bytes), almost the same speed for encoding (about 3% slower when encoding 32 bytes), doesn't have the 128 byte limitation and supports a configurable alphabet."
+    },
+    {
+      "url": "https://github.com/Nullus157/bs58-rs/blob/e4a65a9ec641f26b61fb20518b51e83efd6352a0/README.md",
+      "quote": "Compared to [`rust-base58`][] this is massively faster (over ten times as fast when decoding 32 bytes, almost 40 times as fast when encoding 32 bytes), has no external dependencies and supports a configurable alphabet."
+    },
+    {
+      "url": "https://github.com/Nullus157/bs58-rs/blob/e4a65a9ec641f26b61fb20518b51e83efd6352a0/Cargo.toml",
+      "quote": "base58 = \"0.1.0\"\nrust-base58 = \"0.0.4\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
