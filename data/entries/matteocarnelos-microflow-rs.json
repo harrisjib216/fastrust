@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/matteocarnelos/microflow-rs",
+  "name": "MicroFlow (TinyML inference engine for microcontrollers)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "TensorFlow Lite for Microcontrollers (TFLM, C++ interpreter), with CMSIS-NN kernels on the nRF52840",
+  "verdict": "downgrade",
+  "verdict_reason": "The MicroFlow paper's headline is memory, not speed. On inference time it was 10x faster than TFLM only on a tiny sine-predictor model, where TFLM's interpreter overhead dominates; on a speech-command model it was 9% faster on ESP32 and 15% on nRF52840, and on the MobileNet person detector TFLM was about 6% faster thanks to vendor-optimized CMSIS-NN kernels. It used less flash and RAM than TFLM on every model, still saving more than 15% on the person detector, and it fits MCUs TFLM cannot.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (MicroFlow's authors); the boards are named and code is public, but timings are in figures and summarized as ratios in the text, with no toolchain versions.",
+  "claimed_speedup": "Inference time vs TFLM: sine predictor ten times faster on both MCUs; speech command recognizer 9% better on ESP32 and 15% better on nRF52840; person detector TFLM faster by close to 6%. Memory: more than 15% saved on the person detector",
+  "workload": "Run three quantized models (sine predictor, speech command recognizer, MobileNet person detector) for 100 inference cycles on ESP32 and nRF52840 boards, timed with on-chip timers (median with 95% interval); flash and RAM of the compiled binaries on several MCUs.",
+  "metric": "time per inference; flash and RAM",
+  "hardware": "ESP32 and nRF52840 microcontrollers (memory also on ATmega328, LM3S6965 and others)",
+  "os": "Bare metal (no_std)",
+  "toolchain": "",
+  "benchmark_date": "2024-09",
+  "benchmark_url": "https://arxiv.org/html/2409.19432v3",
+  "repo_url": "https://github.com/matteocarnelos/microflow-rs",
+  "docs_url": "https://docs.rs/microflow",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (compile-time code generation from TFLite models, no_std runtime)",
+  "platforms": "Bare-metal MCUs: Xtensa ESP32, Arm Cortex-M (nRF52840, LM3S6965), AVR ATmega328",
+  "install": "cargo add microflow",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-10",
+  "one_liner": "Rust compile-time TinyML engine; 10x faster than TFLM only on a tiny model, 9-15% on a speech model, about 6% slower on MobileNet, but consistently smaller in flash and RAM.",
+  "how_it_is_fast": "A procedural macro compiles the TFLite model at build time into Rust code with weights in flash, storing only the operator versions the model uses and planning memory statically; this removes TFLM's interpreter and dynamic allocation, which matters most when the model is small.",
+  "use_it_when": [
+    "Very small models on tight MCUs, where interpreter overhead dominates",
+    "You need to fit a model into an 8-bit or very low-memory MCU that TFLM does not support"
+  ],
+  "skip_it_when": [
+    "Convolution-heavy models on Arm Cortex-M, where TFLM's CMSIS-NN kernels made it slightly faster",
+    "You need operators MicroFlow does not implement yet"
+  ],
+  "caveats": [
+    "First-party benchmark from the MicroFlow authors (a master's thesis project)",
+    "Timings are read from figures; the text gives only ratios",
+    "2024 measurements against the then-current TFLM"
+  ],
+  "tradeoffs": [
+    "Model is fixed at compile time; changing it needs a rebuild",
+    "No vendor-optimized kernels such as CMSIS-NN"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2409.19432v3",
+      "quote": "For the sine predictor, the plot shows that MicroFlow was ten times faster than TFLM on both the MCUs."
+    },
+    {
+      "url": "https://arxiv.org/html/2409.19432v3",
+      "quote": "Indeed, for the speech command recognizer, Fig. 11 shows less differences between the two inference engines, although MicroFlow’s performance is still 9 % 9\\% better on the ESP32 and 15 % 15\\% better on the nRF52840 compared to TFLM."
+    },
+    {
+      "url": "https://arxiv.org/html/2409.19432v3",
+      "quote": "Finally, the outcome for the person detector experiment, also illustrated in Fig. 11 , shows that TFLM performed slightly better than MicroFlow, although the gap is relatively small, close to 6 % 6\\% ."
+    },
+    {
+      "url": "https://arxiv.org/html/2409.19432v3",
+      "quote": "Indeed, even on the more complex person detector, MicroFlow still saved more than 15 % 15\\% of memory compared to TFLM."
+    },
+    {
+      "url": "https://arxiv.org/html/2409.19432v3",
+      "quote": "The firmware used consists of a minimal program that cyclically performed inference on a given model for 100 iterations, using the MCU’s timers to measure the execution time of each cycle."
+    },
+    {
+      "url": "https://github.com/matteocarnelos/microflow-rs/blob/89ad16ddab98913126909965151127d744a92572/README.md",
+      "quote": "MicroFlow is a robust and efficient TinyML inference engine designed for deploying machine learning models on embedded systems."
+    }
+  ],
+  "checked": "2026-12-09"
+}

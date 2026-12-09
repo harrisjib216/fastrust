@@ -121,6 +121,8 @@
     {"slug": "optimization-solvers", "title": "Numerical optimization and LP/MILP solvers", "default": "argmin for nonlinear optimization; HiGHS (via the highs crate) for LP/MILP"},
     {"slug": "computer-algebra", "title": "Computer algebra", "default": "Mathematica or SymPy; FLINT for polynomial arithmetic and FORM for large expressions"},
     {"slug": "soft-float", "title": "Software floating point", "default": "Berkeley SoftFloat 3e (C)"},
+    {"slug": "quantum-simulation", "title": "Quantum circuit simulation", "default": "Stim (C++) for stabilizer/QEC sampling, Qiskit Aer for state vectors"},
+    {"slug": "computational-chemistry", "title": "Computational chemistry and cheminformatics", "default": "RDKit (C++/Python) or the reference implementation of each method"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
