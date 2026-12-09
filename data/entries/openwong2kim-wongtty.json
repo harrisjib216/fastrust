@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/openwong2kim/wongtty",
+  "name": "wongtty (Rust terminal engine for wasm and N-API, with an xterm.js-compatible Terminal API)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "xterm.js 6.1 (@xterm/xterm with @xterm/addon-webgl in the browser, @xterm/headless in Node), the standard web terminal emulator",
+  "verdict": "confirm",
+  "verdict_reason": "The README states its numbers carefully, including where xterm.js wins. Its main claim is memory: with 17 panes of 10,000 lines, the renderer process grows +119 MB against +413 MB. On speed, the wasm engine parses 2.7x to 8x faster than xterm.js headless in Node (log lines 318 vs 96 MiB/s, scrolling region 337 vs 41). With 20 browser panes running flat out the margin narrows to 1.1x to 4.2x (Hangul 103 vs 93 MiB/s), and at an agent's pace both draw 60 fps. xterm.js stays 5-26x faster at whole-buffer text and at searching for a common match.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark scripts are in the repository with reproduce commands; hardware (Apple M4), macOS 15.6, rustc 1.99.1, Node 22, LTO, dates and run counts (median of 3 runs of 5 passes) are stated. First-party.",
+  "claimed_speedup": "Node, 120x40, 10,000 lines scrollback, MiB/s (wasm / N-API vs xterm.js headless): log lines 318 / 499 vs 96; truecolor 548 / 743 vs 142; Hangul/CJK/emoji 252 / 319 vs 101; scrolling region 337 / 503 vs 41. Chrome, 20 panes flat out: log lines 148 vs 90, scrolling region 168 vs 40, Hangul 103 vs 93. Memory, 17 panes x 10,000 lines: renderer +119 MB vs +413 MB, JS heap 3 MB vs 41 MB. xterm.js is faster at whole-buffer text (5–26×).",
+  "workload": "Feeding 8 MiB of generated terminal output (log lines, truecolor cells, CJK, cursor jumps, scrolling regions) to 120x40 terminals with 10,000 lines of scrollback; many-pane browser pages",
+  "metric": "parse throughput (MiB/s); process memory growth (MB)",
+  "hardware": "Apple M4 (4 performance + 6 efficiency cores, 16 GB)",
+  "os": "macOS 15.6",
+  "toolchain": "rustc 1.99.1, release with LTO; Node 22; system Chrome on the GPU; xterm.js 6.1 betas",
+  "benchmark_date": "2026-11-03",
+  "benchmark_url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+  "repo_url": "https://github.com/openwong2kim/wongtty",
+  "docs_url": "https://www.npmjs.com/package/wongtty",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "WebAssembly (browser, Electron, Node); N-API binding; Rust crate",
+  "install": "npm install wongtty",
+  "maintenance_status": "active (0.0.x, labelled experimental; last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "An Alacritty-based terminal engine in wasm with the xterm.js API: about 3.5x less renderer memory for many panes and 2.7-8x faster parsing than xterm.js headless, but slower whole-buffer text reads.",
+  "how_it_is_fast": "Parsing runs in alacritty_terminal compiled to WebAssembly, so the hot loop is not JS. Scrollback is stored compressed as UTF-8 plus attribute runs (about 100 bytes per 120-column line, against 1,440 in xterm.js). The renderer redraws only damaged rows, and all panes share one WebGL2 context and glyph atlas.",
+  "use_it_when": [
+    "You show many terminals at once (agent dashboards, multiplexers) and memory is the constraint",
+    "You want one engine shared by a native daemon and the browser"
+  ],
+  "skip_it_when": [
+    "You need xterm.js's full addon ecosystem or exact behaviour beyond the listed parity",
+    "You read whole buffers as text often, where xterm.js is 5-26x faster"
+  ],
+  "caveats": [
+    "First-party, on one Apple M4",
+    "Version 0.0.x, labelled experimental",
+    "Generated output; the README notes the fill compresses better than real agent output"
+  ],
+  "tradeoffs": [
+    "Two wasm modules to download (about 430 KiB gzipped together)",
+    "Compressed history costs 3-50% parse throughput once scrollback is full"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "with 17\npanes of 10,000 lines of scrollback, the browser's renderer process grows by\nless than a third of what it grows by with xterm.js"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "| Renderer process | +119 MB | +413 MB |\n| GPU process | +11 MB | +38 MB |\n| JS heap | 3 MB | 41 MB |"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "| Log lines, some colour | 499 | 318 | 96 |\n| Truecolor fg and bg in every cell | 743 | 548 | 142 |\n| Hangul, CJK and emoji | 319 | 252 | 101 |"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "| Scrolling region (DECSTBM) | 503 | 337 | 41 |"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "| Log lines | 148 | 90 | 24 |"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "| Hangul, CJK and emoji | 103 | 93 | 26 |"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "| Scrolling region | 168 | 40 | 27 |"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "xterm.js is\nfaster at whole-buffer text a line at a time (5–26×) and at searching for a\ncommon match."
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "**Setup.** Apple M4 (4 performance and 6 efficiency cores, 16 GB), macOS 15.6,\nrustc 1.99.1, 2026-11-03."
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/README.md",
+      "quote": "Node 22 on an Apple M4,\n120×40 with 10,000 lines of scrollback, 8 MiB of generated output per row fed\nin 64 KiB chunks, the median of 3 runs, each the median of 5 passes"
+    },
+    {
+      "url": "https://github.com/openwong2kim/wongtty/blob/d29a4795a9d41abdf4105cd352eb36dc01162eaf/Cargo.toml",
+      "quote": "license = \"Apache-2.0\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
