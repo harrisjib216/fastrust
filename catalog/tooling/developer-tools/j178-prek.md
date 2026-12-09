@@ -53,11 +53,12 @@ A native binary starts faster than Python and does less work per hook. For hooks
 - The 24.29x stacks three prek-only features on top of the fast path; the like-for-like run of the same Python hooks was 1.27x
 - One machine (macOS on Apple silicon); git diff cost, and so the gap, varies with repository size
 - Measured with prek 0.5.5; the repository is at 0.6.x
+- An independent run by Hugo van Kemenade (2025) across 84 real repositories found prek 2.16x faster than pre-commit on run --all-files and 4.50x on install-hooks
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>12 quotes from the sources, checked 2026-12-09</summary>
 
 > prek saves 234 ms in absolute time, while the relative gap narrows from 3.40x to 1.78x.
 >
@@ -98,5 +99,13 @@ A native binary starts faster than Python and does less work per hook. For hooks
 > In the versions measured here, `pre-commit` captures one diff before running the hooks and another after every hook that executes. Thirteen executed hooks can therefore require 14 diffs.
 >
 > — [github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/…](https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md)
+
+> run --all-files 17m13s 7m59s 2.16 install-hooks 10m48s 2m24s 4.50 hyperfine 39.841s 5.539s 7.19
+>
+> — [hugovk.dev/blog/2025/ready-prek-go/](https://hugovk.dev/blog/2025/ready-prek-go/)
+
+> I then ran each tool with run --all-files in serial on the 126 repos I have cloned right now, 84 of which have a .pre-commit-config.yaml file.
+>
+> — [hugovk.dev/blog/2025/ready-prek-go/](https://hugovk.dev/blog/2025/ready-prek-go/)
 
 </details>

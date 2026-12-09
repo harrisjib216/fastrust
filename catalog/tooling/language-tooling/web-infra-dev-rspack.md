@@ -52,11 +52,12 @@ Rspack reimplements webpack's module graph, resolver, chunking and code generati
 - Runs on shared GitHub Actions macOS runners, which the README says vary; three runs per tool by default
 - The baseline is already fast for webpack: SWC replaces Babel and Terser, so the gap measures bundler core, not transpilers
 - The homepage figures (1.36s vs 21.40s dev, 3.35s vs 28.10s build) are not tied to a dated run on the page
+- Independent migrations report far smaller gains than the 10x guide claim: Yelp (May 2026, Babel kept) saw about 25% faster server-side rendering builds from the migration alone, and a 2024 personal project measured 19.1 s to 8.1 s (57.7% less) with type checking left on
 
 ## Evidence
 
 <details>
-<summary>29 quotes from the sources, checked 2026-12-08</summary>
+<summary>32 quotes from the sources, checked 2026-12-09</summary>
 
 > making Rspack more than 10 times faster than webpack.
 >
@@ -173,5 +174,17 @@ Rspack reimplements webpack's module graph, resolver, chunking and code generati
 >     minimizer: [       new MinimizerPlugin({ minify: MinimizerPlugin.swcMinify }),
 >
 > — [github.com/rstackjs/build-tools-performance/blob/950164f9274da08ce2…](https://github.com/rstackjs/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/shared/webpack.config.mjs)
+
+> This migration alone sped up our full server-side rendering builds by approximately 25%!
+>
+> — [engineeringblog.yelp.com/2026/05/optimizing-our-build-times-by-migr…](https://engineeringblog.yelp.com/2026/05/optimizing-our-build-times-by-migrating-from-webpack-to-rspack.html)
+
+> For example, our transpilation setup still uses Babel.
+>
+> — [engineeringblog.yelp.com/2026/05/optimizing-our-build-times-by-migr…](https://engineeringblog.yelp.com/2026/05/optimizing-our-build-times-by-migrating-from-webpack-to-rspack.html)
+
+> Home laptop 19.1s 8.1s (-57.7%) 3.04s (-84.16%) Work desktop 13.24s 5.57s (-57.94%) 2.44s (-81.61%)
+>
+> — [birtles.blog/2024/08/14/lessons-learned-switching-to-rspack/](https://birtles.blog/2024/08/14/lessons-learned-switching-to-rspack/)
 
 </details>
