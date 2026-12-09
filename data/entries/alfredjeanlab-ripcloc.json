@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/alfredjeanlab/ripcloc",
+  "name": "ripcloc (line-of-code counter)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "cloc 2.10 (Perl), the classic line counter; tokei 15.0.0 and scc 4.1.0, the usual faster counters",
+  "verdict": "confirm",
+  "verdict_reason": "On the Linux kernel tree ripcloc took 230 ms against 676 ms for scc, 942 ms for tokei and 123 s for cloc; when every tool counts the same files it is still 2.4x faster than scc and 4.3x faster than tokei, and it uses the least memory. \"More than 150x faster than cloc\" holds on whole repositories (133-537x), but only 41x on a single file.",
+  "evidence_tier": "A",
+  "tier_reason": "Public benchmark suite with pinned corpora and raw CSV, run on stated hardware (AMD EPYC-Milan, 15 pinned vCPUs, Ubuntu 26.04) with tool versions recorded.",
+  "claimed_speedup": "linux tree 230ms vs scc 676ms (2.9x), tokei 942ms (4.1x), cloc 123s (537x); rust tree 107ms vs 189ms, 360ms, 20.5s; same files counted: C in linux 178ms vs scc 434ms (2.4x), tokei 769ms (4.3x); single file 2.9ms vs cloc 118ms (41x)",
+  "workload": "Count lines of whole pinned repositories (linux, rust, react, rails) with each tool's defaults, then an equal-work run where every tool counts the same files.",
+  "metric": "wall time (mean of 10 warm-cache runs, one for cloc); peak memory",
+  "hardware": "AMD EPYC-Milan, 15 of 16 dedicated vCPUs, 61 GB",
+  "os": "Ubuntu 26.04, Linux 7.0",
+  "toolchain": "ripcloc 1.0.0 release build",
+  "benchmark_date": "2026-11-20",
+  "benchmark_url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+  "repo_url": "https://github.com/alfredjeanlab/ripcloc",
+  "docs_url": "https://crates.io/crates/ripcloc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS",
+  "install": "cargo install ripcloc (or brew install alfredjeanlab/tap/ripcloc)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Line-of-code counter 2-4x faster than scc and tokei and over 100x faster than cloc on whole repositories, with less memory.",
+  "how_it_is_fast": "Parallel directory walk and per-file counting in compiled Rust with a small working set, against cloc's single-threaded Perl regex passes.",
+  "use_it_when": [
+    "Counting large monorepos often, e.g. in CI or agent loops",
+    "You want source/test attribution per project"
+  ],
+  "skip_it_when": [
+    "You need scc's complexity estimates or cloc's exact language rules"
+  ],
+  "caveats": [
+    "First-party benchmark",
+    "Tools disagree about which files are code; default-settings rows count different files"
+  ],
+  "tradeoffs": [
+    "Text output may change between releases; scripts should use JSON output"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "It is typically nearly three times faster than similar tools, uses less memory, and is more than 150x faster than `cloc`."
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "| linux | **230ms** | 676ms (2.9x) | 942ms (4.1x) | 123s (537x) |"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "| rust | **107ms** | 189ms (1.8x) | 360ms (3.4x) | 20.5s (192x) |"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "| single file | **2.9ms** | 19ms (6.7x) | 7.5ms (2.6x) | 118ms (41x) |"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "| C and headers in linux | 65,049 | **178ms** | 434ms (2.4x) | 769ms (4.3x) |"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "| linux, 90,000 files | **63 MiB** | 363 MiB | 272 MiB |"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/README.md",
+      "quote": "Times are the means of ten runs on a warm cache (one for cloc), and memory the median of three, pinned to 15 of 16 dedicated AMD EPYC vCPUs running Ubuntu 26.04."
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/bench/runs/2026-11-20-ubuntu2604-fuzz-aeb7c76/summary",
+      "quote": "cpu: AMD EPYC-Milan Processor, cpus 1-15 of 16"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/bench/runs/2026-11-20-ubuntu2604-fuzz-aeb7c76/summary",
+      "quote": "tokei: tokei 15.0.0 compiled with serialization support: json"
+    },
+    {
+      "url": "https://github.com/alfredjeanlab/ripcloc/blob/727c1382d3f1eca66148cc39943558a380882599/bench/runs/2026-11-20-ubuntu2604-fuzz-aeb7c76/summary",
+      "quote": "cloc: 2.10"
+    }
+  ],
+  "checked": "2026-12-09"
+}
