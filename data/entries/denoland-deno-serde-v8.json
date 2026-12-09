@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/denoland/deno#serde_v8",
+  "name": "serde_v8 (Rust to V8 value serialization in Deno)",
+  "domain": "tooling",
+  "category": "ffi-bindings",
+  "baseline": "Deno 1.8.3's op layer, which passed op arguments and results as JSON, flatbuffers or custom binary payloads in ArrayBuffers",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline ~65x (-98%) is the baseline overhead of trivial op calls in a microbenchmark, measured as Deno 1.8.3 vs 1.9.0, a release that rebuilt the whole op layer around serde_v8; common Deno functions gained up to ~3x. It is a 2021 result, and Deno's current op2 macro marks serde_v8 arguments as legacy and possibly slow, recommending its FromV8 conversions instead.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party release notes; per-op figures appear only in a PNG chart, the text gives rounded \"up to\" ratios, and no hardware, build or benchmark code is cited on the page.",
+  "claimed_speedup": "Baseline op overhead improved by up to ~65x (-98%), and many common Deno functions became up to ~3x faster, from Deno 1.8.3 to 1.9.0. Chart readings in ns per call, 1.8.3 vs 1.9.0: async about 4,400 vs 380, nop about 660 vs 45, bin about 1,030 vs 55, json about 3,800 vs 55 (read from the PNG chart, derived from page data)",
+  "workload": "Deno's op_baseline microbenchmarks (async, nop, bin and json op calls from JavaScript into Rust) and a set of common Deno API calls, timed per call",
+  "metric": "ns per op call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Deno 1.9.0 vs 1.8.3 release builds",
+  "benchmark_date": "2021-04-13",
+  "benchmark_url": "https://deno.com/blog/v1.9",
+  "repo_url": "https://github.com/denoland/deno",
+  "docs_url": "https://docs.rs/serde_v8",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Wherever rusty_v8 builds (Linux, macOS, Windows on x86_64 and aarch64)",
+  "install": "cargo add serde_v8",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Serde bridge that converts Rust values straight to and from V8 values; Deno 1.9 credited it with up to ~65x lower op-call overhead than its old JSON/ArrayBuffer payloads.",
+  "how_it_is_fast": "It implements serde's Serializer and Deserializer directly over V8 handles, so a Rust struct becomes a JavaScript object (and back) in one pass, instead of being encoded into a JSON or binary payload, copied through an ArrayBuffer, and decoded on the other side.",
+  "use_it_when": [
+    "You embed V8 through rusty_v8 or deno_core and need to pass structured serde types between Rust and JavaScript",
+    "You are replacing a JSON.stringify / serde_json round trip across the Rust-JS boundary"
+  ],
+  "skip_it_when": [
+    "You write deno_core ops today: op2 recommends its FromV8 traits and macros over #[serde] arguments, and primitives and buffers can use V8 fast calls",
+    "You only pass numbers, strings or byte buffers, which have direct conversions"
+  ],
+  "caveats": [
+    "The ratio compares two Deno releases, not serde_v8 against a JSON encoder in isolation; the op dispatch rewrite contributed too",
+    "Microbenchmarks of near-empty ops, where the encoding overhead is everything; real workloads gained up to ~3x",
+    "April 2021 numbers; Deno's op layer has since been rebuilt again (op2 with V8 fast calls)",
+    "No hardware or methodology on the page; per-op values are read from a chart"
+  ],
+  "tradeoffs": [
+    "Ties you to V8 and rusty_v8's large build",
+    "Converting big nested objects still walks every field; zero-copy buffers need dedicated types"
+  ],
+  "evidence": [
+    {
+      "url": "https://deno.com/blog/v1.9",
+      "quote": "improved baseline binding (AKA ops or opcalls) overhead by up to ~65x or -98%"
+    },
+    {
+      "url": "https://deno.com/blog/v1.9",
+      "quote": "payloads used various encodings, ranging from JSON, flatbuffers to custom binary"
+    },
+    {
+      "url": "https://deno.com/blog/v1.9",
+      "quote": "Baseline op overhead is an important benchmark, it measures the minimum cost of a given class of opcalls (in nanoseconds per call):"
+    },
+    {
+      "url": "https://deno.com/blog/v1.9",
+      "quote": "As you can see that many common functions in Deno are now up to ~3x faster."
+    },
+    {
+      "url": "https://github.com/denoland/deno/blob/2dd4b99cebf52880ce1a8549fb4bdb2b5850335f/libs/serde_v8/README.md",
+      "quote": "It's a core component of deno's\nop-layer and is used to encode/decode all non-buffer values."
+    },
+    {
+      "url": "https://github.com/denoland/deno/blob/2dd4b99cebf52880ce1a8549fb4bdb2b5850335f/libs/ops/op2/README.md",
+      "quote": "Legacy & not recommended, use `FromV8` trait and macros instead."
+    }
+  ],
+  "checked": "2026-12-08"
+}
