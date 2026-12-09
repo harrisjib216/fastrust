@@ -83,9 +83,11 @@
 |---|---|:-:|---|
 | [**shared_memory + raw_sync (hand-rolled shared-memory ping-pong)**](ipc-and-middleware/elast0ny-shared-memory-rs.md) | Named shared-memory segments plus spin events in them; a hand-rolled ping-pong on these beat pipes and sockets by 28-65x for small messages in two independent tests, 2.7x at 1 MB. | B | ✅ Holds up |
 | [**ipmpsc (shared-memory inter-process channel)**](ipc-and-middleware/dicej-ipmpsc.md) | A shared-memory, multi-producer single-consumer IPC channel that moved 4K video frames between processes 11.6x faster than ipc-channel in its author's 2020 benchmark. | C | ✅ Holds up |
+| [**Cerulion (robotics runtime and rmw_cerulion)**](ipc-and-middleware/cerulion-inc-cerulion.md) | A Rust robotics runtime with loaned shared-memory messages and a ROS 2 rmw; it measures 4 µs round trips against stock ROS 2's 311 µs at 64 B and 11 ms at 1 MiB, but stays behind raw iceoryx2. | A | 🟡 Holds up in part |
 | [**iceoryx2 (zero-copy shared-memory IPC)**](ipc-and-middleware/eclipse-iceoryx-iceoryx2.md) | Zero-copy shared-memory pub-sub, request-response and events between processes; 10-17x a Unix socket's round-trip speed for small and mid-size messages in an independent test, less for large ones. | B | 🟡 Holds up in part |
 | [**Zenoh (pub/sub/query protocol and router)**](ipc-and-middleware/eclipse-zenoh-zenoh.md) | Pub/sub and query protocol with peer, client and router modes; well ahead of MQTT and Kafka, ahead of DDS on throughput and lossy links, behind DDS on latency over wired Ethernet. | B | 🟡 Holds up in part |
 | [**dora-rs (dataflow robotics framework)**](ipc-and-middleware/dora-rs-dora.md) | Dataflow framework for robotics with Arrow messages and shared memory; much faster than ROS 2 for multi-megabyte messages in its own benchmark, slower than ROS 2 at 4-40 KB. | C | 🟡 Holds up in part |
+| [**HORUS (robotics middleware)**](ipc-and-middleware/softmata-horus.md) | Robotics middleware that swaps DDS for shared-memory rings: 171 ns cross-process and 3.9x faster than iceoryx2 on small round trips, but its 30x over ROS 2 is cited, not measured. | C | 🟡 Holds up in part |
 | [**OMQ.rs (pure-Rust ZeroMQ)**](ipc-and-middleware/paddor-omq-rs.md) | Wire-compatible pure-Rust ZeroMQ; its write-up shows 1.9x libzmq on 128 B TCP PUSH/PULL but only 1.03x at 8 B, and the repository now publishes charts only. | D | 🟡 Holds up in part |
 
 ## [Embedded and no_std](embedded/README.md)
@@ -107,11 +109,13 @@
 | [**Kiri (container runtime with a Docker Engine API)**](virtualization-and-containers/libracoder-kiri.md) | A Docker-API-compatible container engine whose own benchmarks start a container 3.7x faster than Docker Engine on Linux and 80x faster than Docker Desktop on a Mac. | C | ✅ Holds up |
 | [**microsandbox (local libkrun microVM sandboxes)**](virtualization-and-containers/superradcompany-microsandbox.md) | Rust microVM sandbox runner on libkrun: a 320 ms cold start vs 463 ms for docker run in the vendor's bare-metal harness; the speed is libkrun's. | A | 🟡 Holds up in part |
 | [**Monty (Pydantic's sandboxed Python interpreter in Rust)**](virtualization-and-containers/pydantic-monty.md) | Pydantic's Rust Python-subset sandbox: 0.8 ms to a new pooled sandbox vs 195 ms for a Docker container start, but slower than plain exec() and not full Python. | A | 🟡 Holds up in part |
+| [**boxr (daemonless OCI container engine)**](virtualization-and-containers/kchaitanya863-boxr.md) | Rust OCI container engine with a Podman-compatible CLI; starts a trivial container in 134 ms vs Podman's 217 ms in one outside test. | B | 🟡 Holds up in part |
 | [**Cloud Hypervisor (Rust VMM)**](virtualization-and-containers/cloud-hypervisor-cloud-hypervisor.md) | Rust VMM on KVM or MSHV with about a tenth of QEMU's per-VM memory overhead in a 2020 measurement; no current HTML benchmark shows it faster than QEMU. | B | 🟡 Holds up in part |
 | [**Firecracker (microVM monitor)**](virtualization-and-containers/firecracker-microvm-firecracker.md) | AWS's Rust microVM monitor: about 3MB of VMM overhead vs QEMU's 131MB and a faster boot, but an independent study found slower teardown erasing most of the gain. | B | 🟡 Holds up in part |
 | [**Hyperlight (micro-VM sandboxes for function execution)**](virtualization-and-containers/hyperlight-dev-hyperlight.md) | Microsoft's embeddable micro-VM manager: 1-2 ms per VM for no-OS guests first-party; independently, a warm Python start 5.9x faster than docker run but slower than plain python3. | B | 🟡 Holds up in part |
 | [**youki (OCI container runtime)**](virtualization-and-containers/youki-dev-youki.md) | Rust OCI runtime that halves runc's create-to-delete time in its own README, but only edged runc by about 6% through containerd in an independent test. | B | 🟡 Holds up in part |
 | [**runwasi (containerd shims for Wasm workloads)**](virtualization-and-containers/containerd-runwasi.md) | containerd shims that run Wasm modules in-process; ran 1,000 hello-world tasks at 3.9x the rate of runc containers running wasmtime, in one first-party run. | C | 🟡 Holds up in part |
+| [**Clone (KVM VMM with copy-on-write VM fork)**](virtualization-and-containers/unixshells-clone.md) | A 25K-line Rust KVM VMM that forks warm template VMs in under 20 ms with shared copy-on-write memory; its speed comparisons cite other VMMs' docs, and Firecracker's snapshot restore is as fast. | D | 🟡 Holds up in part |
 
 ## [Serverless functions](serverless/README.md)
 
@@ -120,6 +124,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Rust runtime for AWS Lambda (lambda_runtime, cold start)**](serverless/awslabs-aws-lambda-rust-runtime.md) | Rust on Lambda's provided.al2023 runtime spent about 21 ms in the cold-start init phase in an independent daily benchmark, against 79 ms for Python 3.13 and 146 ms for Node.js 22. | B | ✅ Holds up |
+| [**lambroute (Python Lambda API router with a Rust core)**](serverless/happy-chandru-raju-lambroute.md) | FastAPI-style router for Python Lambda functions; cold-starts in 28.5 ms vs 58.9 ms for Powertools and 177 ms for FastAPI + Mangum, mostly from importing less. | C | ✅ Holds up |
 
 ## [Operating-system kernels and drivers](kernels-and-drivers/README.md)
 
@@ -263,3 +268,4 @@
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
 | [**blink-alloc (bump arena allocator)**](allocators/zakarumych-blink-alloc.md) | Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce. | C | 🟡 Holds up in part |
 | [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |
+| [**elfmalloc (allocators-rs)**](allocators/ezrosent-allocators-rs.md) | A 2017 pure-Rust multi-threaded malloc charted against jemalloc and ptmalloc2 under WSL; chart-only results, and it no longer builds on any current compiler. | D | ❌ Doesn't hold up |

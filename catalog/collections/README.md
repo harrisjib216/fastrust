@@ -55,6 +55,8 @@
 | [**sparse_set_container**](maps-and-sets/gameraccoon-sparse-set.md) | Sparse-set container with stable generational keys; 5x faster lookups than a HashMap<i32, _> in its README, but not faster than slotmap. | C | 🟡 Holds up in part |
 | [**stackmap**](maps-and-sets/deanchalk-stackmap.md) | Fixed-capacity, stack-only map using linear search; reported several times faster than HashMap for 8 small keys, with no benchmark code to check. | C | 🟡 Holds up in part |
 | [**sweep-bptree (in-memory B+ tree with a last-leaf cache)**](maps-and-sets/shuoli84-sweep-bptree.md) | B+ tree map with 64-entry leaves; iterates ~4x faster than BTreeMap and does in-order lookups 4x faster, but random gets and removes run 1.44-1.46x slower. | C | 🟡 Holds up in part |
+| [**beach_map (BeachMap slot map)**](maps-and-sets/leudz-beach-map.md) | A slot map that keeps values in a dense vector; its author reported 8x faster iteration but 3x slower insertion than slotmap's SlotMap in 2019. | D | 🟡 Holds up in part |
+| [**thincollections (ThinMap)**](maps-and-sets/mohrezaei-thincollections.md) | Open-addressing maps for small keys, claimed 2x to 5x faster than std HashMap in 2018 charts measured against std's pre-hashbrown implementation. | D | 🟡 Holds up in part |
 
 ## [Graph data structures and algorithms](graphs/README.md)
 

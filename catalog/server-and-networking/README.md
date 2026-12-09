@@ -69,6 +69,7 @@
 | [**ticklog (deferred binary logging)**](logging-and-tracing/tensorbinge-ticklog.md) | Deferred binary logger for hot paths; 39-50x lower per-call latency than env_logger in its own benchmark, by moving formatting to a background thread. | A | 🟡 Holds up in part |
 | [**ftlog (asynchronous log backend)**](logging-and-tracing/nonconvextech-ftlog.md) | Asynchronous log-crate backend that hands records to a logger thread; its 'few times faster' than env_logger times only the hand-off, and is 1.15-1.43x against a buffered env_logger on EPYC. | B | 🟡 Holds up in part |
 | [**slog (structured logging, with the slog-async drain)**](logging-and-tracing/slog-rs-slog.md) | Structured logging built from composable drains; 1.4-1.9x faster per call than tracing's fmt subscriber on a Xeon, but slower than env_logger. | B | 🟡 Holds up in part |
+| [**fastlogging-rs (multi-language logging core)**](logging-and-tracing/brmmm3-fastlogging-rs.md) | Rust logging core with Python, Java, Go and C bindings; about 8-12x faster than Python logging to files per its README, not the 147-207x of its launch post. | C | 🟡 Holds up in part |
 | [**log_nonblock**](logging-and-tracing/ovr-log-nonblock.md) | log facade backend that hands records to a writer thread, so the caller returns 12x sooner than with simple_logger, though total output time is only about 1.5x better. | D | 🟡 Holds up in part |
 | [**rlg (near-lock-free structured logging)**](logging-and-tracing/sebastienrousseau-rlg.md) | Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does. | C | ❌ Doesn't hold up |
 
@@ -90,6 +91,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**krabka (Kafka-compatible broker, formerly Crabka)**](message-brokers/krabka-io-krabka-broker.md) | Kafka-wire-compatible broker with its own KRaft quorum; its authors measure 131% of Apache Kafka 4.3.1's median max-rate throughput on one VM, with most of the gain on 100-byte messages. | C | 🟡 Holds up in part |
+| [**RocketMQ-Rust (broker and gRPC proxy)**](message-brokers/mxsm-rocketmq-rust.md) | Rust reimplementation of Apache RocketMQ; matched or beat the Java broker in 23 of 26 cloud workloads, mostly by 1.0-1.7x, slower on replicated async sends. | C | 🟡 Holds up in part |
 | [**RustKafka (Kafka-compatible broker)**](message-brokers/yuhuotech-rustkafka.md) | Very new Kafka-protocol broker in safe Rust; its author's single-VM run puts it 2% to 48% ahead of Kafka 4.4.0 on producer throughput and 4x on a cold read. | C | 🟡 Holds up in part |
 | [**rumqttd (MQTT broker)**](message-brokers/bytebeamio-rumqtt-rumqttd.md) | Embeddable MQTT broker in Rust; its only published comparison is from 2017, for an earlier codebase, and shows it level with Mosquitto. | C | ❌ Doesn't hold up |
 
@@ -104,6 +106,7 @@
 | [**verilith-dns (Verus-verified DNS message parser and serializer)**](protocol-parsing/crates-io-crates-verilith-dns.md) | A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto. | C | 🟡 Holds up in part |
 | [**verilith-hpack (Verus-verified HPACK encoder and decoder)**](protocol-parsing/crates-io-crates-verilith-hpack.md) | A formally verified HPACK codec whose encoder is about 3x faster than h2's on warm connections in its own benchmark, but which hyper and reqwest users cannot plug in. | C | 🟡 Holds up in part |
 | [**verilith-http (Verus-verified HTTP/1.1 parser)**](protocol-parsing/crates-io-crates-verilith-http.md) | A formally verified HTTP/1.1 head parser whose own table has it 1.3x to 1.8x faster than httparse through its native API, but not through the httparse-compatible API hyper would use. | C | 🟡 Holds up in part |
+| [**xtce-rs (XTCE spacecraft telemetry decoder)**](protocol-parsing/rustspacelab-xtce-rs.md) | Rust XTCE loader and CCSDS packet decoder; 10-100x faster than the Python space_packet_parser depending on which of its published tables you read. | C | 🟡 Holds up in part |
 | [**psl2 (Public Suffix List lookups)**](protocol-parsing/karpeleslab-psl2.md) | A Public Suffix List crate using a data trie instead of generated code; its own benchmark shows lookups 3-6x slower than the psl crate, traded for unmeasured build-time savings. | C | ❌ Doesn't hold up |
 | [**thhp (Totemo-Hayai HTTP/1 parser)**](protocol-parsing/kei10in-thhp.md) | A 2018 HTTP/1 head parser whose README shows it level with httparse in a default build and ahead only when SSE4.2 is forced at compile time. | C | ❌ Doesn't hold up |
 
@@ -135,8 +138,10 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**rDNS (rdns-server, caching DNS resolver and authoritative server)**](network-daemons/zerosandonesllc-rdns.md) | Rust DNS server whose own benchmark puts it level with multi-threaded Unbound on cached queries, not faster, with Unbound ahead on latency. | C | ✅ Holds up |
+| [**Rustyfin (Jellyfin-compatible media server)**](network-daemons/mensonones-rustyfin.md) | Rust media server speaking the Jellyfin API; starts in 0.6 s vs 6.0 s and idles at 11 MiB vs 391 MiB against Jellyfin 12.4 in the same container. | C | ✅ Holds up |
 | [**rsntp (multi-threaded NTP server front end)**](network-daemons/mlichvar-rsntp.md) | Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets. | D | ✅ Holds up |
 | [**RustyBGP (multi-threaded BGP daemon)**](network-daemons/osrg-rustybgp.md) | Multi-threaded Rust BGP daemon that converged full tables from 100 neighbors over 5x faster than BIRD or FRRouting in an independent 2021 test, but lost in that tester's smaller or earlier runs. | B | 🟡 Holds up in part |
+| [**Numa (recursive DNS resolver)**](network-daemons/razvandimescu-numa.md) | A single-binary DNS resolver with ad blocking, local names, DoH/DoT and recursive DNSSEC; on its author's cold benchmark it beats Unbound's p99 (538 vs 748 ms) but loses the median by about 4%. | C | 🟡 Holds up in part |
 
 ## [Identity and directory servers](identity-and-auth/README.md)
 
@@ -194,6 +199,7 @@
 | [**hypertext (type-checked maud!/rsx! HTML macros)**](templates/vidhanio-hypertext.md) | Compile-time type-checked HTML macros (maud! and rsx! syntax); 16x-37x faster than Tera in the askama suite, mid-pack among compiled engines. | B | ✅ Holds up |
 | [**maud (html! macro templates)**](templates/lambda-fairy-maud.md) | HTML templates written as a Rust macro DSL; renders 13.5x-31x faster than Tera in an independent suite, though mid-pack among compiled engines. | B | ✅ Holds up |
 | [**sailfish (compiled EJS-style templates)**](templates/rust-sailfish-sailfish.md) | Compiled EJS-style template engine; renders 36x (big table) to 51x (small page) faster than Tera in an independent 17-engine suite, fastest or second fastest of them all. | B | ✅ Holds up |
+| [**Proa (compiled SSR components)**](templates/proa-labs-proa.md) | A Rust web framework whose components compile to straight-line HTML writers; its maker's suite has it 13x to 58x ahead of MiniJinja and 47x to 91x ahead of React, but 1.1x to 4x ahead of Askama. | A | 🟡 Holds up in part |
 | [**askama (compiled Jinja templates)**](templates/askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |
 | [**markup.rs (define! macro templates)**](templates/utkarshkukreti-markup-rs.md) | Haml-style templates compiled by a Rust macro, with no unsafe code; 16x-33x faster than Tera, but no longer the second-fastest engine its README claims. | B | 🟡 Holds up in part |
 | [**MiniJinja (runtime Jinja2 engine)**](templates/mitsuhiko-minijinja.md) | Runtime Jinja2 engine with few dependencies; renders small pages 1.45x-1.8x faster than Tera and parses templates 15x faster, but is level with Tera on large loops. | B | 🟡 Holds up in part |

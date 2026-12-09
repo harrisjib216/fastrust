@@ -39,6 +39,8 @@
 | [**hifijson (high-fidelity JSON lexer and parser)**](json/01mf02-hifijson.md) | Dependency-free JSON parser that keeps numbers and strings exactly as written; vs serde_json (arbitrary_precision) it was 1.2x to 1.8x faster on three synthetic inputs, 1.1x to 1.4x slower on three. | C | 🟡 Holds up in part |
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
 | [**json-deserializer (borrowing JSON parser)**](json/jorgecarleitao-json-deserializer.md) | Safe JSON parser into a borrowing Value; 2.3x faster than serde_json's owned Value on string arrays, 1.2x to 1.6x on other shapes, in 2022. | C | 🟡 Holds up in part |
+| [**json-threat-protection (JSON limit validator)**](json/add-sp-json-threat-protection-rs.md) | Checks a JSON payload against depth, length, size and duplicate-key limits without parsing it into a value; its README measures it 1.46x to 2.14x faster than serde_json::Value plus a tree walk. | C | 🟡 Holds up in part |
+| [**json_in_type**](json/lovasoa-json-in-type.md) | A JSON encoder that puts an object's shape in its type; about 1.24x faster than serde_json for derived structs in 2019, far faster only against serde_json's json! macro. | C | 🟡 Holds up in part |
 | [**jsonbb (binary JSON value representation)**](json/risingwavelabs-jsonbb.md) | RisingWave's flat binary JSON value: parses 2.3x faster than serde_json's Value and copies subtrees 23x faster, but serializes and compares no faster, in 2023 benchmarks. | C | 🟡 Holds up in part |
 | [**justjson**](json/khonsulabs-justjson.md) | Borrowing JSON Value parser without serde; 1.1x-1.4x faster than serde_json::Value on one small document in 2023. | C | 🟡 Holds up in part |
 | [**scan_json and RJiter (streaming JSON transformation)**](json/olpa-streaming-json.md) | Streaming JSON parser (RJiter) and callback transformer (scan_json); 2.5x less CPU than a serde_json converter and 14x less than boto3, but similar wall time on an I/O-bound run. | C | 🟡 Holds up in part |
@@ -121,6 +123,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**modular-bitfield (#[bitfield] macro)**](bitfields/modular-bitfield-modular-bitfield.md) | Attribute macro that generates bitfield structs and accessors; its benchmarks show the generated getters and setters running at the same speed as hand-written shift-and-mask code. | C | ✅ Holds up |
+
+## [Scientific data formats (HDF5, NetCDF)](scientific-data/README.md)
+
+**The default:** The HDF5 C library (libhdf5) through hdf5-rust, h5py or netCDF4.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**hidefix (concurrent HDF5/NetCDF4 reader)**](scientific-data/gauteh-hidefix.md) | A thread-safe HDF5/NetCDF4 reader that indexes chunks once; about 1.7x native HDF5 sequentially and about 26x with 8 concurrent reader threads. | C | ✅ Holds up |
 
 ## [Numbers to and from text](numbers-to-and-from-text/README.md)
 
@@ -223,6 +233,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**jql (JSON query tool)**](json-querying/yamafaktory-jql.md) | A JSON query tool in Rust with a smaller selector language than jq's; its CI benchmark picks fields out of a 61 MB file 8.7x faster than jq, with no difference on tiny inputs. | C | ✅ Holds up |
 | [**jsonata-core (JSONata engine)**](json-querying/txjmb-jsonata-core.md) | Rust JSONata engine passing all 2013 reference tests; 3.5x-35x faster than jsonata-js on compiled expressions in its own benchmarks. | C | ✅ Holds up |
 | [**jaq (jq clone in Rust)**](json-querying/01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
 | [**jsongrep (jg, DFA-based JSON path search)**](json-querying/micahkepe-jsongrep.md) | grep-like JSON path search compiled to a DFA; about 1.8x faster than the jaq library on simple paths over a 190 MB file and 21x on recursive search, but it is a search tool, not a jq replacement. | A | 🟡 Holds up in part |
