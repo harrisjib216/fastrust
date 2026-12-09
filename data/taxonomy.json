@@ -5,6 +5,7 @@
     {"slug": "binary-serialization", "title": "Binary serialization", "default": "bincode through serde, or serde_json as the wire or disk format"},
     {"slug": "base64-and-encoding", "title": "Base64, hex and encoding", "default": "The base64 and hex crates"},
     {"slug": "qr-codes", "title": "QR code generation", "default": "The qrcode crate"},
+    {"slug": "bitfields", "title": "Bitfield structs", "default": "Hand-written shift-and-mask accessors over a byte array (or the bitfield crate's macros)"},
     {"slug": "numbers-to-and-from-text", "title": "Numbers to and from text", "default": "std's Display/format! and str::parse"},
     {"slug": "parsers-and-csv", "title": "Parsers and CSV", "default": "The csv crate, nom, and hand-written str::split parsing"},
     {"slug": "dates-and-times", "title": "Dates and times", "default": "chrono (marked unmaintained by RustSec in September 2026, which recommends jiff or time)"},

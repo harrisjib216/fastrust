@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/stebalien/str_stack",
+  "name": "str_stack (many small strings in one buffer)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Vec<String> built with to_string() for each item",
+  "verdict": "downgrade",
+  "verdict_reason": "Building 1000 small strings was about 2.5x faster than allocating a String for each, but the README's own figures show the cost moves to reading: indexing ran at 0.73x and iteration at 0.35x the speed of a Vec<String>. It is a win only for write-once, read-few workloads, and the figures are from 2015.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the libtest benchmark code is in the repository, but the README gives only rounded ratios, with no hardware, rustc version or date beyond the 2015 commit that added them.",
+  "claimed_speedup": "1000 strings vs Vec<String>: allocation ~2.5x speedup (~42ns per string); indexing 0.73x speedup, i.e. slower (~1.7ns per index); iteration 0.35x speedup, much slower (~1ns per iteration).",
+  "workload": "libtest benches: write the integers 0..1000 as strings into a StrStack (write!) versus collect (0..1000).map(|i| i.to_string()) into a Vec<String>; then index every string and iterate over all of them",
+  "metric": "time per string (ns) and speedup ratio",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly rustc of 2015 with #![feature(test)] (version not stated)",
+  "benchmark_date": "2015-08",
+  "benchmark_url": "https://github.com/stebalien/str_stack/blob/654a78239fcea5f580c80187df489ad4d949d72f/README.md",
+  "repo_url": "https://github.com/Stebalien/str_stack",
+  "docs_url": "https://docs.rs/str_stack",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std",
+  "install": "cargo add str_stack",
+  "maintenance_status": "active (0.1.1 released May 2026 with an undefined-behaviour fix; otherwise dormant since 2016)",
+  "stars": null,
+  "last_commit": "2026-05-10",
+  "one_liner": "Appends many small strings into one shared buffer; building 1000 of them was ~2.5x faster than a Vec<String>, but indexing was 0.73x and iterating 0.35x as fast.",
+  "how_it_is_fast": "All strings are written into one growing String with a side Vec of end offsets, so there is one amortised allocation instead of one heap allocation per string, and write! formats straight into the shared buffer. Reads pay for it: each access computes a slice from two offsets instead of following a pointer to a ready-made String.",
+  "use_it_when": [
+    "A parser or tokenizer builds many short strings that are read once or twice and then dropped together",
+    "Allocation count matters more than lookup speed"
+  ],
+  "skip_it_when": [
+    "Strings are read many times after building: indexing and iteration were slower than Vec<String>",
+    "You need to remove or modify individual strings; only pop and truncate from the end are supported"
+  ],
+  "caveats": [
+    "Figures are from August 2015 and only rounded ratios are published",
+    "Versions before 0.1.1 (May 2026) had undefined behaviour with Default-constructed stacks, per the commit history",
+    "Allocator improvements since 2015 shrink the cost of the many-String baseline"
+  ],
+  "tradeoffs": [
+    "Slower random access and iteration than Vec<String>",
+    "Strings are write-once and freed together"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stebalien/str_stack/blob/654a78239fcea5f580c80187df489ad4d949d72f/README.md",
+      "quote": "* Allocation: ~2.5x speedup (for 1000 strings) (~42ns per string)\n* Indexing: 0.73x speedup (slower) (~1.7ns per index)\n* Iterate: 0.35x speedup (much slower) (~1ns per iteration)"
+    },
+    {
+      "url": "https://github.com/stebalien/str_stack/blob/654a78239fcea5f580c80187df489ad4d949d72f/README.md",
+      "quote": "This is primarily useful when you want to allocate\na bunch of small strings, use them, and then destroy them all together."
+    },
+    {
+      "url": "https://github.com/stebalien/str_stack/blob/654a78239fcea5f580c80187df489ad4d949d72f/benches/main.rs",
+      "quote": "let stack: Vec<_> = (0..1000).map(|i| test::black_box(i).to_string()).collect();"
+    },
+    {
+      "url": "https://github.com/stebalien/str_stack/blob/654a78239fcea5f580c80187df489ad4d949d72f/benches/main.rs",
+      "quote": "write!(stack, \"{}\", test::black_box(i));"
+    }
+  ],
+  "checked": "2026-12-08"
+}
