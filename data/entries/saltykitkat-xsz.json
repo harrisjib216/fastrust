@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/SaltyKitkat/xsz",
+  "name": "xsz (multi-threaded Btrfs compression analysis, compsize rewrite)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "compsize (C), the standard Btrfs compression-ratio reporter",
+  "verdict": "confirm",
+  "verdict_reason": "With the cache cleared before each run, xsz reported identical totals and took 1:14.13 single-threaded and 0:20.42 with -j4 against 1:50.07 for compsize on a 5.66-million-file SATA SSD volume (1.5x and 5.4x), and 1:07.54 / 0:57.72 against 2:49.78 on an HDD with 393,486 files (2.5x and 2.9x) (ratios derived from page data). Even one thread is faster because it issues far fewer open/close syscalls; extra threads help on SSDs and little on HDDs.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; raw `time` output for both tools on the same volumes with cache cleared, but single runs, unstated CPU, kernel and compsize version, and private filesystems.",
+  "claimed_speedup": "SATA SSD (5663444 files): xsz -j1 1:14.13 elapsed, xsz -j4 0:20.42, compsize 1:50.07; system time 37.46 / 37.88 / 72.98 s; max RSS 31420 / 35820 / 80132 KB. HDD (393486 files): xsz -j1 1:07.54, xsz -j4 0:57.72, compsize 2:49.78.",
+  "workload": "Reporting compression types and ratios for a whole Btrfs mount: an SSD volume with snapshots and media (827G on disk, 1.3T referenced) and an HDD with many small files (29G), cold cache",
+  "metric": "elapsed wall time (time), single run",
+  "hardware": "SATA SSD and HDD (CPU not stated)",
+  "os": "Linux (Btrfs)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+  "repo_url": "https://github.com/SaltyKitkat/xsz",
+  "docs_url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+  "license": "GPL-2.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux with Btrfs",
+  "install": "nix run github:SaltyKitkat/xsz, or cargo build --release",
+  "maintenance_status": "active (0.5.3; last commit 2026-09-18)",
+  "stars": null,
+  "last_commit": "2026-09-18",
+  "one_liner": "compsize-compatible Btrfs compression reporter; on cold cache 1.5x faster single-threaded and 5.4x with 4 threads than compsize on an SSD volume, 2.5x-2.9x on an HDD.",
+  "how_it_is_fast": "Fewer open and close syscalls per file, the per-file extent ioctls (where most time goes) and the directory walk spread over worker threads, plus an optional -t mode that scans the Btrfs tree directly instead of opening files.",
+  "use_it_when": [
+    "You run compsize on large Btrfs volumes or snapshots and wait minutes for it"
+  ],
+  "skip_it_when": [
+    "You need byte-identical output to compsize: xsz rounds instead of truncating and treats symlinks and inline dedup differently"
+  ],
+  "caveats": [
+    "Single runs with no CPU or compsize version stated",
+    "Private volumes; the gain depends on disk type and cache state (the README notes multithreading barely helps on HDD)",
+    "Less widely tested than compsize, per its own FAQ"
+  ],
+  "tradeoffs": [
+    "Uses more CPU at once (209% with -j4)",
+    "Btrfs-only, needs root like compsize"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "On a SATA SSD device, with some snapshots for backing up, and some large media files.\n\nCache is cleared before each run."
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "$ sudo time ./xsz -j1 /mnt/1\nProcessed 5663444 files, 1097233 regular extents (3859780 refs), 3459956 inline."
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "4.27user 37.46system 1:14.13elapsed 56%CPU (0avgtext+0avgdata 31420maxresident)k"
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "4.89user 37.88system 0:20.42elapsed 209%CPU (0avgtext+0avgdata 35820maxresident)k"
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "3.72user 72.98system 1:50.07elapsed 69%CPU (0avgtext+0avgdata 80132maxresident)k"
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "$ sudo time ./xsz -j1 /mnt/guest\nProcessed 393486 files, 215207 regular extents (215207 refs), 178308 inline."
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "0.37user 3.47system 1:07.54elapsed 5%CPU"
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "0.40user 3.97system 0:57.72elapsed 7%CPU"
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "0.42user 9.45system 2:49.78elapsed 5%CPU"
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "A: TL;DR: Because we use multi-threading, and do less syscalls."
+    },
+    {
+      "url": "https://github.com/SaltyKitkat/xsz/blob/33928368b156efab1ee954ac165ddf04484df4a3/README.md",
+      "quote": "And, `xsz` is not widely used and tested like `compsize`."
+    }
+  ],
+  "checked": "2026-12-09"
+}

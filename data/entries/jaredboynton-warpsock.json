@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/jaredboynton/warpsock",
+  "name": "Warpsock (Rust HTTP/1.1, HTTP/2, HTTP/3 and WebSocket client with Chrome/Firefox wire fingerprints; @postman-cs/warpsock on npm)",
+  "domain": "server-and-networking",
+  "category": "http-clients",
+  "baseline": "reqwest 0.12 (and fastwebsockets 0.10 / tokio-tungstenite 0.24 for WebSockets; tokio-quiche, h3-quinn and reqwest HTTP/3 for H3)",
+  "verdict": "confirm",
+  "verdict_reason": "On a quiet AWS Graviton4 host with rustc 1.96.0, Warpsock beat reqwest 0.12 on loopback request- and response-body streaming over H1 and H2 in all four workloads, with paired Wilcoxon p near zero: TTFB 0.041 vs 0.115 ms and 0.070 vs 0.093 ms for responses, throughput 11%-18% higher for responses and 15%-133% for small paced uploads. The gains are tens of microseconds per request on localhost, and the README reports WebSocket echo throughput as parity with fastwebsockets and tokio-tungstenite.",
+  "evidence_tier": "A",
+  "tier_reason": "Raw JSON artifacts with rustc 1.96.0, crate versions and commit, stated host (Graviton4, 48 vCPU), build profile and reproduce commands; first-party.",
+  "claimed_speedup": "Streaming re-baseline (Warpsock / reqwest medians): H1 request-body TTFB 0.085 / 0.098 ms, throughput 479.2 / 419.5 MB/s (+15.48%); H2 request-body 0.127 / 0.293 ms, 323.8 / 139.8 MB/s (+132.81%); H1 response-body 0.041 / 0.115 ms (+63.64% TTFB), 5308.7 / 4784.5 MB/s (+10.96%); H2 response-body 0.070 / 0.093 ms, 2545.8 / 2129.4 MB/s (+17.83%). WebSocket echo: −6.3% to +0.4% vs fastwebsockets (parity).",
+  "workload": "Localhost H1/H2 fixtures streaming paced request bodies (5 x 1024 B, 2 ms pacing, 8 requests) and response bodies; 3 repeats of 100 paired interleaved samples after 5 warmups; plus 1 KiB WebSocket echoes.",
+  "metric": "median time to first byte (ms) and streaming throughput (MB/s)",
+  "hardware": "AWS c8g-class Graviton4 (aarch64), 48 vCPU",
+  "os": "Linux",
+  "toolchain": "rustc 1.96.0; bench profile thin LTO, codegen-units = 1; BoringSSL",
+  "benchmark_date": "2026-06-03",
+  "benchmark_url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/docs/benchmarks/2026-06-03-streaming/README.md",
+  "repo_url": "https://github.com/jaredboynton/warpsock",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (custom HTTP/2 implementation, BoringSSL), with Node and Python bindings",
+  "platforms": "Rust crate; Node.js and Python bindings",
+  "install": "cargo add warpsock; npm install @postman-cs/warpsock",
+  "maintenance_status": "active (4.3.2; last commit 2026-10-26)",
+  "stars": null,
+  "last_commit": "2026-10-26",
+  "one_liner": "A browser-fingerprinting Rust HTTP client that streams 11-18% faster than reqwest with lower first-byte latency on loopback, and matches tokio-tungstenite on WebSocket echo.",
+  "how_it_is_fast": "Its own HTTP/2 implementation (no hyper or h2) has lower fixed per-request cost, which shows most on small, paced request bodies and on time to first byte.",
+  "use_it_when": [
+    "You need browser-accurate TLS/HTTP fingerprints and want streaming at least as fast as reqwest",
+    "Per-request overhead on many small streamed requests matters"
+  ],
+  "skip_it_when": [
+    "You need a general-purpose client and do not need fingerprinting: the gains are microseconds on localhost",
+    "You expect faster WebSocket throughput: loopback echo is parity"
+  ],
+  "caveats": [
+    "Loopback fixtures; real-network results will vary",
+    "Live LLM endpoint comparisons use only 10-50 samples"
+  ],
+  "tradeoffs": [
+    "Depends on a prebuilt BoringSSL",
+    "Custom protocol stack instead of hyper/h2"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/docs/benchmarks/2026-06-03-streaming/README.md",
+      "quote": "- Host: AWS `c8g`-class Graviton4 (aarch64), 48 vCPU, load average 0.18-0.71 during the run"
+    },
+    {
+      "url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/docs/benchmarks/2026-06-03-streaming/README.md",
+      "quote": "| H1 request-body | 0.085 ms | 0.098 ms | 479.2 MB/s | 419.5 MB/s |\n| H2 request-body | 0.127 ms | 0.293 ms | 323.8 MB/s | 139.8 MB/s |\n| H1 response-body | 0.041 ms | 0.115 ms | 5308.7 MB/s | 4784.5 MB/s |\n| H2 response-body | 0.070 ms | 0.093 ms | 2545.8 MB/s | 2129.4 MB/s |"
+    },
+    {
+      "url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/docs/benchmarks/2026-06-03-streaming/README.md",
+      "quote": "| Request-body | H1 | +13.40% (9.54%) | +15.48% (10.55%) | ~0 | -11.52% (improved) | pass |\n| Request-body | H2 | +57.05% (56.81%) | +132.81% (131.55%) | ~0 | -91.44% (improved) | pass |\n| Response-body | H1 | +63.64% (63.51%) | +10.96% (10.62%) | ~0 | -11.25% (improved) | pass |\n| Response-body | H2 | +24.25% (23.58%) | +17.83% (17.57%) | ~0 | -17.75% (improved) | pass |"
+    },
+    {
+      "url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/docs/benchmarks/2026-06-03-streaming/h1-resp-rep1.json",
+      "quote": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+    },
+    {
+      "url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/README.md",
+      "quote": "Warpsock ranges −6.3% to +0.4% against fastwebsockets and −3.6% to +3.3% against tokio-tungstenite, so loopback message-rate is parity."
+    },
+    {
+      "url": "https://github.com/jaredboynton/warpsock/blob/2fc33fa78d18f1ee9fa9af1dba060960b26654ab/docs/benchmarks/2026-06-03-streaming/README.md",
+      "quote": "- Bench profile: thin LTO + `codegen-units = 1`"
+    }
+  ],
+  "checked": "2026-12-09"
+}

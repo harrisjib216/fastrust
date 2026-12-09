@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/vorpalblade/filkoll",
+  "name": "filkoll (pacman file-owner lookup and command-not-found handler)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "pkgfile, Arch Linux's tool for finding which package provides a file (an unreleased build with improvements, as used by the author)",
+  "verdict": "confirm",
+  "verdict_reason": "A single hyperfine run looking up the binary 'uv' took 5.2 ms with filkoll and 239.0 ms with pkgfile, 46.32 ± 15.48 times faster; pkgfile spent 1310.1 ms of user CPU against 3.3 ms, so the gap reflects the different lookup strategy, not noise.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the exact hyperfine command and output are shown, but one query only, with no hardware, OS details or toolchain stated.",
+  "claimed_speedup": "hyperfine --warmup 5 -N, 'binary uv' lookup: filkoll 5.2 ms ± 1.6 ms vs pkgfile -b 239.0 ms ± 25.6 ms (user CPU 3.3 ms vs 1310.1 ms): '46.32 ± 15.48 times faster'.",
+  "workload": "Looking up which Arch package provides the command 'uv' (exact and fuzzy match), as a command-not-found handler does",
+  "metric": "wall time (ms, hyperfine mean)",
+  "hardware": "",
+  "os": "Arch Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+  "repo_url": "https://github.com/VorpalBlade/filkoll",
+  "docs_url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+  "license": "GPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Arch Linux only",
+  "install": "AUR package filkoll (the only supported install), then enable filkoll-update.timer",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-01",
+  "one_liner": "Command-not-found and file-owner lookup for Arch Linux that answers from a prebuilt memory-mapped index; about 46x faster than pkgfile on one lookup (5.2 ms vs 239 ms).",
+  "how_it_is_fast": "A timer job turns pacman's .files databases into an rkyv archive of binaries and their packages with interned strings; a lookup memory-maps that file and reads the archived records in place (zero-copy). pkgfile scans its per-repository file lists on each query, in parallel: 1310.1 ms of user CPU for 239.0 ms of wall time in this run.",
+  "use_it_when": [
+    "You want an Arch command-not-found handler that does not add a noticeable pause when you mistype a command",
+    "You look up which package owns a binary often, with fuzzy matching"
+  ],
+  "skip_it_when": [
+    "You are not on Arch Linux, or need pkgfile's general file and regex searches",
+    "You cannot run the nightly index update job"
+  ],
+  "caveats": [
+    "One lookup (uv) on one unstated machine; the spread is wide (± 15.48 on the ratio)",
+    "The pkgfile build was an unreleased version, so a packaged pkgfile may differ",
+    "No hardware, kernel or rustc version given; date of the measurement not stated"
+  ],
+  "tradeoffs": [
+    "The index must be rebuilt (filkoll-update.timer) after repository syncs, so results can lag the package databases",
+    "Narrower than pkgfile: built for binary lookups rather than arbitrary file searches"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+      "quote": "filkoll is much faster than pkgfile (and this is using an unreleased version\nof pkgfile that has some improvements)."
+    },
+    {
+      "url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+      "quote": "hyperfine --warmup 5 -N \"filkoll/target/release/filkoll binary uv\" \"pkgfile/build/pkgfile -b uv\""
+    },
+    {
+      "url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+      "quote": "Time (mean ± σ):       5.2 ms ±   1.6 ms    [User: 3.3 ms, System: 1.5 ms]"
+    },
+    {
+      "url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+      "quote": "Time (mean ± σ):     239.0 ms ±  25.6 ms    [User: 1310.1 ms, System: 54.7 ms]"
+    },
+    {
+      "url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/README.md",
+      "quote": "46.32 ± 15.48 times faster than pkgfile/build/pkgfile -b uv"
+    },
+    {
+      "url": "https://github.com/VorpalBlade/filkoll/blob/19eb18110e077c75aa00dd69bb8c52d51af6dabe/crates/filkoll/src/lookup.rs",
+      "quote": "use memmap2::Mmap;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

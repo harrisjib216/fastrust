@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/rextio/rextio",
+  "name": "Rextio (compile typed Python functions to Rust/PyO3 with Python fallback, PyPI: rextio)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The untouched Python source of each benchmark case, run in a fresh CPython 3.11.9 process",
+  "verdict": "confirm",
+  "verdict_reason": "The README's six figures match the canonical cohort in the separate rextio-benchmark repository. That run is three chronological runs on an Apple M4 Pro, each lane in a fresh process, every output checked, the native route verified before timing, and max deviation at most 3.88%. The same report keeps the losses: NumPy non-fused phase 0.248×, NumPy dot (BLAS) 0.587×, F64 direct-sink boundary 0.305×, TensorFlow small batch 0.494×. PyTorch and TensorFlow headlines are parity (1.017×, 1.040×). The big wins come from pure-Python baselines. 'Core hybrid' (57.729×) is a nested integer loop. 'pandas Series.map' (66.143×) chains three Series.map calls with plain Python functions, where idiomatic vectorised pandas arithmetic would avoid the per-element Python calls. Numba and Cython, the usual compilers for such loops, are not compared. Only CPython 3.11 is supported.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with a separate auditable harness, hashed raw evidence, stated hardware, Python version and commit.",
+  "claimed_speedup": "Core hybrid 57.729×; NumPy mixed fusion 2.523×; NetworkX Dijkstra 3.679×; pandas Series.map 66.143×; PyTorch CPU 1.017×; TensorFlow CPU 1.040×; retained losses 0.248× to 0.587×",
+  "workload": "Six predeclared CPU workloads: integer loop, NumPy elementwise fusion, NetworkX Dijkstra, pandas Series.map chain, PyTorch/TensorFlow CPU",
+  "metric": "three-run median source/native speedup",
+  "hardware": "Apple M4 Pro (Mac16,11)",
+  "os": "macOS",
+  "toolchain": "CPython 3.11.9",
+  "benchmark_date": "2026-07-26",
+  "benchmark_url": "https://github.com/rextio/rextio-benchmark/blob/d564edac3d057daef8123d4da115cff317fe075c/README.md",
+  "repo_url": "https://github.com/rextio/rextio",
+  "docs_url": "https://pypi.org/project/rextio/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (generated PyO3 from typed Python)",
+  "platforms": "CPython 3.11 only, with a Rust toolchain",
+  "install": "pip install rextio",
+  "maintenance_status": "active (0.1.8; last commit 2026-08-03)",
+  "stars": null,
+  "last_commit": "2026-08-03",
+  "one_liner": "A typed-Python-to-Rust compiler with a rigorous benchmark harness: 58-66x on pure-Python loops, about parity on PyTorch/TensorFlow, and published losses.",
+  "how_it_is_fast": "Lowers accepted typed functions to Rust via PyO3 and generates import-compatible wrappers, keeping a Python fallback.",
+  "use_it_when": [
+    "You have typed Python hot loops on CPython 3.11 and want a native build with a checked fallback"
+  ],
+  "skip_it_when": [
+    "Your code is already vectorised NumPy/pandas or framework calls (gains near 1x or below)",
+    "You need Python 3.12+"
+  ],
+  "caveats": [
+    "Big wins are against pure-Python loops and Series.map with Python functions",
+    "Numba/Cython not compared",
+    "CPython 3.11 only"
+  ],
+  "tradeoffs": [
+    "Supported subset only; build step and Rust toolchain required"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "Three-run medians on **Mac16,11 / Apple M4 Pro**, **2026-07-26**, CPython **3.11.9**:"
+    },
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "| Core hybrid | 57.729× |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "| NumPy mixed fusion | 2.523× |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "| NetworkX Dijkstra | 3.679× |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "| pandas `Series.map` | 66.143× |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "| PyTorch CPU deep MLP | 1.017× |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio/blob/694845d7673b3bd5248ba509b91d214b44a193b0/README.md",
+      "quote": "| TensorFlow CPU eager chain | 1.040× |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio-benchmark/blob/d564edac3d057daef8123d4da115cff317fe075c/README.md",
+      "quote": "NumPy non-fused phase 1 **0.248×**, NumPy `dot` BLAS negative control **0.587×**, NumPy F64 direct-sink boundary **0.305×**, and TensorFlow small-batch pre/post **0.494×**"
+    },
+    {
+      "url": "https://github.com/rextio/rextio-benchmark/blob/d564edac3d057daef8123d4da115cff317fe075c/README.md",
+      "quote": "| NumPy mixed fusion | 2.523× | 3.88% |"
+    },
+    {
+      "url": "https://github.com/rextio/rextio-benchmark/blob/d564edac3d057daef8123d4da115cff317fe075c/cases/pandas/src/pandas_case/workload.py",
+      "quote": "scaled = series.map(scale)\n    shifted = scaled.map(shift)\n    return shifted.map(predicate)"
+    },
+    {
+      "url": "https://github.com/rextio/rextio-benchmark/blob/d564edac3d057daef8123d4da115cff317fe075c/README.md",
+      "quote": "CPython **3.11 only**"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/john-tanner-dev/drf-rust",
+  "name": "drf-rust (RustModelSerializer for Django REST Framework)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Django REST Framework's ModelSerializer on a 3-level nested serializer over PostgreSQL",
+  "verdict": "downgrade",
+  "verdict_reason": "The '37×' compares two different query strategies as much as two languages. drf-rust rewrites the queryset into one SQL statement with LEFT JOINs for nested FK/O2O serializers plus batched prefetch queries, executed by sqlx in Rust; its own code describes the Python path it replaces as N+1 queries. The README does not say whether the DRF baseline used select_related/prefetch_related, and DRF's time grows about 21x from 100 to 400 rows (0.042s to 0.888s) for 4x the rows, which suggests per-row queries rather than serialization cost. No benchmark script, schema, hardware or versions are published, and the gain falls to 19.1x at 38,400 rows and 2.2x at 100 rows.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table on an unpublished 'production PostgreSQL database' with no code, schema, hardware or library versions.",
+  "claimed_speedup": "3-level nested serializer: 4,800 rows 10.356s vs 0.278s (37.3x); 38,400 rows 79.135s vs 4.145s (19.1x); 100 rows 0.042s vs 0.019s (2.2x)",
+  "workload": "Serializing querysets of 100 to 38,400 rows through a 3-level nested ModelSerializer",
+  "metric": "wall time per serialization (not stated how measured)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/README.md",
+  "repo_url": "https://github.com/john-tanner-dev/drf-rust",
+  "docs_url": "https://pypi.org/project/drf-rust/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, sqlx) plus Python",
+  "platforms": "CPython wheels; PostgreSQL, MySQL and SQLite",
+  "install": "pip install drf-rust",
+  "maintenance_status": "stale (0.1.1; last commit 2026-04-01)",
+  "stars": null,
+  "last_commit": "2026-04-01",
+  "one_liner": "Replaces DRF ModelSerializer reads with generated JOIN/prefetch SQL run from Rust; the 37x headline likely reflects avoiding N+1 queries more than Rust.",
+  "how_it_is_fast": "Flattens nested FK/O2O serializers into one JOINed SELECT and batches reverse relations into prefetch queries, then executes and converts rows in Rust (sqlx) instead of instantiating Django models.",
+  "use_it_when": [
+    "Read-heavy DRF list endpoints with nested serializers that you cannot fix with select_related/prefetch_related"
+  ],
+  "skip_it_when": [
+    "You have already optimized querysets with select_related/prefetch_related: the published comparison does not show that case",
+    "You rely on custom field logic, model properties or signals that bypass a direct SQL read"
+  ],
+  "caveats": [
+    "Baseline query optimization not stated; DRF timings look like N+1 queries",
+    "No published benchmark code or environment"
+  ],
+  "tradeoffs": [
+    "Bypasses the Django ORM for reads, opening a separate sqlx connection pool"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/README.md",
+      "quote": "Tested on a production PostgreSQL database with a **3-level nested serializer**."
+    },
+    {
+      "url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/README.md",
+      "quote": "|    100 |  0.042s |   0.019s |  **2.2x** |\n|    400 |  0.888s |   0.035s | **25.4x** |"
+    },
+    {
+      "url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/README.md",
+      "quote": "|  4,800 | 10.356s |   0.278s | **37.3x** |"
+    },
+    {
+      "url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/README.md",
+      "quote": "| 38,400 | 79.135s |   4.145s | **19.1x** |"
+    },
+    {
+      "url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/drf_rust/field_classifier.py",
+      "quote": "Instead of falling back to Python (N+1 queries), child fields are flattened\n    into the parent's main SQL query with prefixed aliases"
+    },
+    {
+      "url": "https://github.com/john-tanner-dev/drf-rust/blob/8120607a908915d3791c101b8f91a5729a6bafbc/drf_rust/sql_generator.py",
+      "quote": "  2. Prefetch SQL templates: One per prefetch_field, with {ids} placeholder"
+    }
+  ],
+  "checked": "2026-12-09"
+}

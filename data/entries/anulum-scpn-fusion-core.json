@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/anulum/scpn-fusion-core",
+  "name": "SCPN Fusion Core (tokamak plasma simulation toolkit with optional Rust kernels)",
+  "domain": "numerics-and-media",
+  "category": "scientific-simulation",
+  "baseline": "The project's own NumPy implementation of the same kernel (the automatic fallback)",
+  "verdict": "confirm",
+  "verdict_reason": "The one Rust-vs-NumPy speedup the project states is narrow and backed by a committed report: the full runaway-electron kinetic solver on an (8, 16, 32) grid gives the same output (max relative L2 error 5.357e-14) in a 0.005990588 s median vs 0.012564712 s for NumPy, 2.097x. Runs are warm and interleaved, with a median of 11. The host was shared and loaded (load averages up to 14.6 on 12 logical CPUs), and the project says the timing applies to this host and problem only. Other Rust/Python tables are labelled as regression evidence, not speedups: some include process startup or compare Criterion with Python timers. The project has withdrawn its earlier 'at-least-1000x speedup' and sub-2 us controller claims.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The script and report are committed and the problem is stated, but the shared host is unnamed beyond x86_64 Linux with 12 logical CPUs, it was heavily loaded, and the rustc version is not recorded.",
+  "claimed_speedup": "Runaway kinetic solver, (8, 16, 32) grid: Rust 0.005990588 s vs NumPy 0.012564712 s median, 2.097x, max relative L2 error 5.357e-14",
+  "workload": "Full three-axis (radius, pitch, momentum) finite-volume runaway-electron kinetic solve, 3 requested outputs, 4 SSPRK3 steps, called from Python",
+  "metric": "median wall time over 11 interleaved repeats after warm-up, with output parity checked",
+  "hardware": "Shared x86_64 Linux host, 12 logical CPUs, load averages 7.6 / 14.6 / 14.6 (CPU model not recorded)",
+  "os": "Linux",
+  "toolchain": "Python 3.12.3, NumPy 2.5.4, Rust PyO3 extension (rustc version not recorded)",
+  "benchmark_date": "2026-11-15",
+  "benchmark_url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.md",
+  "repo_url": "https://github.com/anulum/scpn-fusion-core",
+  "docs_url": "https://pypi.org/project/scpn-fusion/",
+  "license": "AGPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Python with optional Rust (PyO3) kernels; Go, Julia and Lean reference implementations",
+  "platforms": "CPython; Rust extension built with maturin (pip install \"scpn-fusion[rust]\")",
+  "install": "pip install \"scpn-fusion[rust]\"",
+  "maintenance_status": "active (4.1.0; last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "A research tokamak-simulation toolkit whose Rust kernels are opt-in; its one stated Rust speedup is 2.1x over its own NumPy kernel on a small runaway-electron case.",
+  "how_it_is_fast": "The runaway-electron finite-volume tendencies are evaluated in compiled Rust over the full 3-D state instead of as many NumPy array passes.",
+  "use_it_when": [
+    "You already use scpn-fusion and run the runaway kinetic solver repeatedly"
+  ],
+  "skip_it_when": [
+    "You want a general physics speedup: the project itself declines to claim one beyond this case",
+    "AGPL licensing is a problem"
+  ],
+  "caveats": [
+    "Single small grid (8x16x32) on a loaded shared host",
+    "Hall-MHD and Grad-Shafranov polyglot tables compare different harnesses or include process startup; the project labels them regression evidence",
+    "Earlier 1000x and sub-2 us controller claims were withdrawn"
+  ],
+  "tradeoffs": [
+    "The Rust backend for this solver is fail-closed (no silent NumPy fallback)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.md",
+      "quote": "- NumPy median: `0.012564712 s`\n- Rust median: `0.005990588 s`\n- Rust speedup on this host/problem: `2.097x`\n- Maximum component relative L2 error: `5.357e-14`"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.md",
+      "quote": "- Grid: `[8, 16, 32]` in radius-pitch-momentum order"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.md",
+      "quote": "- Host load averages: `[7.560546875, 14.55517578125, 14.5869140625]`"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.md",
+      "quote": "The timing is host-conditioned: Local shared host; no concurrent workload was declared. Timings are evidence for this host and problem only."
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/README.md",
+      "quote": "Current sub-2 us latency, at-least-1000x speedup and zero-disruption guarantees\nare withdrawn: the historical evidence cannot support them."
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.json",
+      "quote": "\"logical_cpu_count\": 12"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/benchmark_runaway_kinetic_rust.py",
+      "quote": "    for _ in range(repeats):\n        for backend in (\"numpy\", \"rust\"):"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/docs/BENCHMARKS.md",
+      "quote": "python validation/benchmark_runaway_kinetic_rust.py --repeats 11"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.json",
+      "quote": "\"generated_at_utc\": \"2026-11-15T19:43:57.172541+00:00\""
+    },
+    {
+      "url": "https://github.com/anulum/scpn-fusion-core/blob/7c0703e87ccfd2a3e3e23a0ecf1679fbaacff47d/validation/reports/runaway_kinetic_rust_benchmark.json",
+      "quote": "\"numpy_version\": \"2.5.4\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/xangelix/edirstat",
+  "name": "eDirStat (parallel disk usage analyzer with treemap GUI)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "QDirStat 2.0.01's qdirstat-cache-writer, the single-threaded Perl headless scanner shipped with QDirStat; WinDirStat 2.6.2 and WizTree 4.31 claimed without published numbers",
+  "verdict": "downgrade",
+  "verdict_reason": "The published runs back a 6.0x to 9.6x lead over qdirstat-cache-writer on four directories, but that baseline is QDirStat's Perl background cache writer rather than the C++ scanner in the QDirStat application, and it writes a cache file (to /dev/null) while eDirStat only traverses; the 'up to 2.8x' and 'up to 2.5x' claims against WinDirStat and WizTree come with no numbers, only a pending video.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison harness (crates/edirstat/benches/compare.rs), CPU, kernel, drives and per-run times are published, but there are 5 warm-cache runs per directory and no rustc version.",
+  "claimed_speedup": "Median of 5 warm runs, eDirStat vs qdirstat-cache-writer: dense git tree on NVMe 865.67ms vs 6.91s ('7.99x'); game library on SATA SSD 471.00ms vs 4.54s ('9.64x'); large files on HDD 5.48ms vs 33.06ms ('6.03x'); tiny files on HDD 537.08ms vs 3.54s ('6.60x'). Headline: 'Up to 9.6x speedup' vs QDirStat, 'Up to 2.8x speedup' vs WinDirStat and 'Up to 2.5x speedup' vs WizTree (no data for the last two).",
+  "workload": "End-to-end traversal of four real directory trees (a dense git checkout on NVMe btrfs, a Steam library on SATA SSD, and two btrfs HDDs), each tool launched as a subprocess after 2 warm-up runs",
+  "metric": "wall time (median of 5 runs)",
+  "hardware": "AMD Ryzen 9 9950X3D (32 threads); Samsung 990 Pro NVMe, Samsung 870 QVO SATA SSD, Seagate Exos X18 and Toshiba MG09 HDDs",
+  "os": "Linux 6.18.34-1-cachyos-lts",
+  "toolchain": "cargo bench --bench compare, release profile (lto = thin, codegen-units = 1); rustc version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+  "repo_url": "https://github.com/Xangelix/edirstat",
+  "docs_url": "https://docs.rs/edirstat",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, Windows and macOS (NTFS MFT scanning on Windows and Linux)",
+  "install": "cargo install edirstat, the AUR package, or paid prebuilt binaries on itch.io",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "WinDirStat-style disk usage analyzer with a parallel work-stealing walker; 6x to 9.6x faster than QDirStat's Perl cache writer on warm caches, no data for its WinDirStat claim.",
+  "how_it_is_fast": "Directory traversal is spread over all CPU threads with a crossbeam-deque work-stealing scheduler (modelled on ripgrep's walker), results go into a compact arena, and the UI is decoupled from the scanner; on NTFS it can read the Master File Table directly.",
+  "use_it_when": [
+    "You scan large, deeply nested trees on fast SSDs where a single-threaded walker leaves cores idle",
+    "You want a treemap GUI with duplicate detection and saved snapshots"
+  ],
+  "skip_it_when": [
+    "You only need a quick total, where du, dua or dust already run in parallel",
+    "Your disk is a single spinning drive and the scan is cold, which the benchmark did not measure"
+  ],
+  "caveats": [
+    "Compared against QDirStat's Perl cache writer, not the QDirStat GUI's C++ scanner",
+    "Warm page cache after 2 warm-up runs; cold-cache scans were not measured",
+    "No numbers published for the WinDirStat and WizTree claims"
+  ],
+  "tradeoffs": [
+    "Uses every CPU thread during a scan",
+    "Official prebuilt binaries are paid; source builds are free under MIT"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "To evaluate traversal performance, `edirstat` includes a custom comparison benchmark target comparing it against `qdirstat-cache-writer` (the official headless command-line crawler shipped with `QDirStat` for background scanning)."
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "Across a diverse suite of storage devices and directory layouts, **eDirStat** consistently exceeds the performance of `QDirStat` in duplicate, delivering up to a **9.6x speedup** (ranging from 6.0x to 9.6x) in scan time!"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "AMD Ryzen 9 9950X3D (32)\n\nLinux 6.18.34-1-cachyos-lts"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "Median: 865.67ms\n  Mean  : 864.78ms\nQDirStat (Perl writer):\n  Min   : 6.70s\n  Max   : 7.31s\n  Median: 6.91s\n  Mean  : 6.98s\nSpeedup (QDirStat / eDirStat): 7.99x"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "Median: 471.00ms\n  Mean  : 468.93ms\nQDirStat (Perl writer):\n  Min   : 4.24s\n  Max   : 8.45s\n  Median: 4.54s\n  Mean  : 5.32s\nSpeedup (QDirStat / eDirStat): 9.64x"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "Median: 5.48ms\n  Mean  : 5.85ms\nQDirStat (Perl writer):\n  Min   : 32.67ms\n  Max   : 33.49ms\n  Median: 33.06ms\n  Mean  : 33.14ms\nSpeedup (QDirStat / eDirStat): 6.03x"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "Median: 537.08ms\n  Mean  : 553.22ms\nQDirStat (Perl writer):\n  Min   : 3.50s\n  Max   : 4.24s\n  Median: 3.54s\n  Mean  : 3.77s\nSpeedup (QDirStat / eDirStat): 6.60x"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "[**Up to 9.6x speedup** vs `QDirStat`](#vs-qdirstat-v2001)"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "### Vs `WinDirStat` (v2.6.2)\n\nA dense Windows primary drive.\n\n`NVMe PCIe Gen3 [ntfs]`\n\n**Up to 2.8x speedup**\n\nvideo coming soon!"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "**Up to 2.5x speedup**"
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/README.md",
+      "quote": "Performing 2 warm-up runs...\nPerforming 5 sample runs..."
+    },
+    {
+      "url": "https://github.com/Xangelix/edirstat/blob/63f4439ffe61d3c30e57fc86b30b6d7ba103d3f3/crates/edirstat/benches/compare.rs",
+      "quote": "Command::new(\"qdirstat-cache-writer\")"
+    }
+  ],
+  "checked": "2026-12-09"
+}

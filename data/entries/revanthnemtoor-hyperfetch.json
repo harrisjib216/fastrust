@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/revanthnemtoor/hyperfetch",
+  "name": "hyperfetch (system information fetcher)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "fastfetch (the C fetcher) and neofetch (the Bash script), each with its default configuration",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's hyperfine run has hyperfetch at 1.8 ms against 8.3 ms for fastfetch (4.6x) and 569 ms for neofetch (315x), but each tool ran its own default configuration, so they printed different modules, and hyperfetch serves GPU and display details from a JSON cache that stays valid for 24 hours; after 100 warmup runs the timed runs never detect that hardware.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the command, CPU and OS are given, but not the tool versions, the configurations or the toolchain, and only mean times are shown.",
+  "claimed_speedup": "hyperfine -N --warmup 100: hyperfetch 1.8 ms, fastfetch 8.3 ms, neofetch 569 ms mean; '4.6× faster than fastfetch', '315× faster than neofetch'.",
+  "workload": "Running each fetcher once to print system information to the terminal, default configuration of each tool",
+  "metric": "wall time (ms, hyperfine mean)",
+  "hardware": "Intel Core i5-12500H",
+  "os": "CachyOS (Arch Linux)",
+  "toolchain": "cargo build --release (opt-level 3, lto = fat, codegen-units = 1); rustc version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+  "repo_url": "https://github.com/revanthnemtoor/hyperfetch",
+  "docs_url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux",
+  "install": "AUR package hyperfetch, a release binary, or cargo build --release from the repository",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-03-16",
+  "one_liner": "Rust system-information fetcher that caches slow hardware probes; 1.8 ms vs 8.3 ms for fastfetch in the author's hyperfine run, with configurations and cached data not matched.",
+  "how_it_is_fast": "Most modules read /proc, /sys and package-database directories directly (counting entries in /var/lib/pacman/local rather than calling the package manager), modules are collected in parallel with rayon, and expensive GPU and display detection is stored in ~/.cache/fetch/hardware.json and reused for 24 hours.",
+  "use_it_when": [
+    "You print a fetch on every new shell and want it to add as little latency as possible",
+    "Cached hardware details that refresh once a day are acceptable"
+  ],
+  "skip_it_when": [
+    "You rely on fastfetch's breadth of modules, logos and platforms",
+    "You need always-fresh GPU or display information"
+  ],
+  "caveats": [
+    "Default configurations of the three tools were compared, so the work done per run differs",
+    "GPU and display data come from a 24-hour cache that the 100 warmup runs fill; first-run cost is not reported",
+    "Tool versions, run counts and variance are not given"
+  ],
+  "tradeoffs": [
+    "Stale hardware information for up to a day after a change",
+    "Linux only and far fewer modules and options than fastfetch"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+      "quote": "hyperfine -N --warmup 100 \"hyperfetch\" \"fastfetch\" \"neofetch\""
+    },
+    {
+      "url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+      "quote": "| **hyperfetch** | **1.8 ms** |\n| fastfetch      | 8.3 ms     |\n| neofetch       | 569 ms     |"
+    },
+    {
+      "url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+      "quote": "- **4.6× faster than fastfetch**\n- **315× faster than neofetch**"
+    },
+    {
+      "url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+      "quote": "- **CPU**: Intel Core i5-12500H  \n- **OS**: CachyOS (Arch Linux)"
+    },
+    {
+      "url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/README.md",
+      "quote": "🧠 **Hardware Caching** – Efficiently benchmarks hardware once and caches expensive values."
+    },
+    {
+      "url": "https://github.com/revanthnemtoor/hyperfetch/blob/55c40b7e6068ca64e6b4023f7471981d05251a61/src/core/cache.rs",
+      "quote": "/// Automatically invalidates and returns a fresh cache if the data is older than 24 hours."
+    }
+  ],
+  "checked": "2026-12-09"
+}

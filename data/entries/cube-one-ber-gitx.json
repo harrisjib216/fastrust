@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/cube-one-ber/gitx",
+  "name": "GitX (Git replacement with lazy workspaces and a zero-clone server)",
+  "domain": "tooling",
+  "category": "version-control",
+  "baseline": "git: git worktree add, and git clone followed by git grep or git diff",
+  "verdict": "reject",
+  "verdict_reason": "The '344x' and '25.9x' rows time a full git clone over HTTP plus git grep or diff against a query to GitX's already-running server with a warm in-memory trigram index, and the '260x+' row compares git worktree add writing 8,000 files with a lazy workspace that writes none; none compares the same work, and the README says the numbers come from a debug build on a 250-file synthetic repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness (crates/gitx-sim/src/bench.rs) is public, but there is no hardware, OS detail or git version, and the build was a debug build.",
+  "claimed_speedup": "250-file repo, debug build: git worktree add 757 ms (8,000 files written) vs LazyWorkspace 2.91 ms ('260x+ faster'); git clone + git grep 465.4 ms vs warm TrigramIndex 1.35 ms ('344x faster'); git clone + git diff 468.0 ms vs server /diff 18.0 ms ('25.9x faster').",
+  "workload": "A synthetic 250-file monorepo with two commits served by GitX's local server: 32 parallel workspaces, and finding a string or a diff either by cloning with git or by querying the server",
+  "metric": "wall time (ms)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "debug build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/README.md",
+  "repo_url": "https://github.com/cube-one-ber/gitx",
+  "docs_url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/README.md",
+  "license": "LicenseRef-Glassbox-1.0",
+  "usability": "reference",
+  "language": "Rust",
+  "platforms": "Linux; a TypeScript/WASM SDK",
+  "install": "cargo build -p gitx-cli from a clone",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Rust version-control system with lazy workspaces and a server that answers grep and diff without a clone; its 25x to 344x wins over git compare a warm server query with a full clone.",
+  "how_it_is_fast": "It avoids work rather than doing the same work faster: workspaces are lazy or in-memory views instead of checked-out files, and grep and diff run on the server against a cached trigram index so the client never clones.",
+  "use_it_when": [
+    "You are exploring alternative VCS designs for agents that need many cheap workspaces"
+  ],
+  "skip_it_when": [
+    "You want a faster git for the same operations; the benchmark does not measure that",
+    "You need an open-source licence; GitX uses its own Glassbox License"
+  ],
+  "caveats": [
+    "Baselines include git clone over HTTP; GitX's side is a query to a warm, already-running server",
+    "git worktree add writes 8,000 files while the lazy workspace writes none",
+    "Debug build, 250 synthetic files, no hardware or git version stated"
+  ],
+  "tradeoffs": [
+    "Requires running GitX's server and adopting its storage model, with a bridge back to Git",
+    "A 0.1.0 project under a custom licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/README.md",
+      "quote": "Measured on Linux (250-file repo, debug build):"
+    },
+    {
+      "url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/README.md",
+      "quote": "| **32x Parallel Workspaces** | `git worktree add`: 757 ms (8,000 files written) | `LazyWorkspace`: **2.91 ms** (0 files written) / `MemVfs`: **<0.01 ms** | **260x+ faster** |"
+    },
+    {
+      "url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/README.md",
+      "quote": "| **Zero-Clone Server `/grep`** | `git clone` + `git grep`: 465.4 ms | Warm `TrigramIndex`: **1.35 ms** (zero clone) | **344x faster** |\n| **Zero-Clone Server `/diff`** | `git clone` + `git diff`: 468.0 ms | Server `/diff`: **18.0 ms** (zero clone) | **25.9x faster** |"
+    },
+    {
+      "url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/crates/gitx-sim/src/bench.rs",
+      "quote": "// 3A. Baseline Git: full `git clone http://...` + `git grep` + `git diff HEAD~1 HEAD`"
+    },
+    {
+      "url": "https://github.com/cube-one-ber/gitx/blob/f12dacb51a777af618de7aab7b88e1b19aaf0f67/LICENSE",
+      "quote": "The Glassbox License — Version 1.0"
+    }
+  ],
+  "checked": "2026-12-09"
+}

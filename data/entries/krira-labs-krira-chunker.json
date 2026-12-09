@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/krira-labs/krira-chunker",
+  "name": "Krira Chunker (Rust streaming text chunker for RAG, PyPI: krira-augment)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "LangChain text splitters (claimed, not measured)",
+  "verdict": "reject",
+  "verdict_reason": "The '40x faster than LangChain' rests on a table in PROBLEMS_SOLVED.md that gives LangChain as '~1-3 MB/s', LlamaIndex '~2-4 MB/s' and Unstructured '~2-8 MB/s'. These are approximate figures with no harness, dataset or hardware, set against Krira's own 47-51 MB/s run. The only measured result is Krira alone: 42,448,765 chunks of a CSV in 113.79 seconds (47.51 MB/s), on unstated hardware, with rayon parallelism. No script runs LangChain on the same input. For scale, another project's published harness (konan, Apple M3 Pro) measured langchain-text-splitters' recursive splitter at 25 MB/s on prose, so the ~1-3 MB/s baseline is doubtful.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the baseline numbers are estimates, and only Krira's own run is shown.",
+  "claimed_speedup": "Krira 47.51 MB/s (42,448,765 chunks in 113.79 seconds) vs LangChain '~1-3 MB/s' (not measured); '40x'",
+  "workload": "Chunk a large CSV file into JSONL chunks",
+  "metric": "MB/s",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/krira-labs/krira-chunker/blob/429b73141d0fe9a8484ea68ab994e630c06d3dca/README.md#performance-benchmark",
+  "repo_url": "https://github.com/krira-labs/krira-chunker",
+  "docs_url": "https://pypi.org/project/krira-augment/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, rayon)",
+  "platforms": "CPython wheels",
+  "install": "pip install krira-augment",
+  "maintenance_status": "stale (2.1.13; last commit 2026-02-28)",
+  "stars": null,
+  "last_commit": "2026-02-28",
+  "one_liner": "A Rust streaming chunker for RAG whose '40x faster than LangChain' compares its own run with an unmeasured LangChain estimate.",
+  "how_it_is_fast": "Streams the input file through rayon workers and a bounded channel to a JSONL writer, without holding the file in memory.",
+  "use_it_when": [
+    "You need constant-memory chunking of very large files"
+  ],
+  "skip_it_when": [
+    "You need a measured comparison with LangChain or chonkie (see konan or chonkie's own benchmarks)"
+  ],
+  "caveats": [
+    "Baseline speeds are estimates",
+    "Hardware not stated",
+    "Multi-threaded"
+  ],
+  "tradeoffs": [
+    "Streaming output to JSONL rather than in-memory lists"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/krira-labs/krira-chunker/blob/429b73141d0fe9a8484ea68ab994e630c06d3dca/PROBLEMS_SOLVED.md",
+      "quote": "| **Processing Speed** | ~1-3 MB/s | ~2-4 MB/s | ~2-8 MB/s | **47-51 MB/s** |\n| **Relative Speed** | 1x | 1.5x | 3x | **40x** |"
+    },
+    {
+      "url": "https://github.com/krira-labs/krira-chunker/blob/429b73141d0fe9a8484ea68ab994e630c06d3dca/README.md",
+      "quote": "Process gigabytes of text in seconds. **40x faster than LangChain** with **O(1) memory usage**."
+    },
+    {
+      "url": "https://github.com/krira-labs/krira-chunker/blob/429b73141d0fe9a8484ea68ab994e630c06d3dca/README.md",
+      "quote": "Processing **42.4 million chunks** in **113.79 seconds** (47.51 MB/s)."
+    },
+    {
+      "url": "https://github.com/krira-labs/krira-chunker/blob/429b73141d0fe9a8484ea68ab994e630c06d3dca/README.md",
+      "quote": "📊 Chunks Created:  42,448,765"
+    },
+    {
+      "url": "https://github.com/4thel00z/konan/blob/e56fbd8b478eb910e9f312f4a2a58fb258850afc/README.md",
+      "quote": "| recursive | langchain-text-splitters | 25 MB/s | 1468 |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

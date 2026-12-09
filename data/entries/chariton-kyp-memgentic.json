@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/chariton-kyp/memgentic",
+  "name": "memgentic-native (Rust text processing, parsers and graph for the Memgentic memory layer)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Memgentic's pure-Python fallbacks (regex credential scrubbing, JSONL/protobuf parsing) and NetworkX for the knowledge graph",
+  "verdict": "reject",
+  "verdict_reason": "The speedups are unmeasured ranges, and the project's two READMEs disagree. The main README says '5-50x' (credential scrubbing 20-50x, knowledge graph 10-50x vs NetworkX); the native package's README gives 5–15× for the same text processing, 3–8× for parsing and 2–4× for graphs. The repository's benchmarks directory evaluates memory retrieval quality, not native vs Python speed, and no script, hardware or results back either table.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party ranges with no benchmark code, hardware or results; the two first-party sources contradict each other.",
+  "claimed_speedup": "Main README: '5-50x' (credential scrubbing 20-50x, knowledge graph 10-50x); native README: textproc 5–15×, parsers 3–8×, graph 2–4×",
+  "workload": "Credential scrubbing, noise detection, transcript parsing and knowledge-graph traversal for an AI memory store",
+  "metric": "not stated",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/memgentic-native/README.md",
+  "repo_url": "https://github.com/chariton-kyp/memgentic",
+  "docs_url": "https://pypi.org/project/memgentic-native/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3, petgraph)",
+  "platforms": "Wheels for Linux x86_64/aarch64, macOS, Windows (CPython 3.12-3.13)",
+  "install": "pip install 'memgentic[native]'",
+  "maintenance_status": "stale (memgentic-native 1.4.0; last commit 2026-07-04)",
+  "stars": null,
+  "last_commit": "2026-07-04",
+  "one_liner": "An optional Rust add-on for Memgentic whose 5-50x speedup claims have no measurements and disagree with its own package README.",
+  "how_it_is_fast": "Moves regex-heavy scrubbing, transcript parsing and graph traversal (petgraph instead of NetworkX) into a PyO3 module, auto-detected with pure-Python fallbacks.",
+  "use_it_when": [
+    "You already run Memgentic and want the optional native module installed"
+  ],
+  "skip_it_when": [
+    "You are relying on the advertised speedups: none are measured"
+  ],
+  "caveats": [
+    "No benchmark exists for the native module; the two published ranges conflict"
+  ],
+  "tradeoffs": [
+    "Wheels only for CPython 3.12 and 3.13"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/README.md",
+      "quote": "- **Rust native acceleration** — optional PyO3 module makes hot paths 5-50x faster (auto-detected, pure Python fallback)"
+    },
+    {
+      "url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/README.md",
+      "quote": "| Credential scrubbing | 20-50x faster |"
+    },
+    {
+      "url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/README.md",
+      "quote": "| Knowledge graph (petgraph vs NetworkX) | 10-50x faster |"
+    },
+    {
+      "url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/memgentic-native/README.md",
+      "quote": "| **`textproc`** | credential scrubbing, noise detection, content classification | 5–15× |"
+    },
+    {
+      "url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/memgentic-native/README.md",
+      "quote": "| **`parsers`** | JSONL / Protocol Buffers / Markdown stream parsing | 3–8× |"
+    },
+    {
+      "url": "https://github.com/chariton-kyp/memgentic/blob/c018c373b85f821e7f9313285d64378ad948324f/memgentic-native/README.md",
+      "quote": "| **`graph`** | knowledge-graph traversal via `petgraph` | 2–4× on large graphs |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

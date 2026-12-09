@@ -1,0 +1,86 @@
+{
+  "id": "https://gitlab.com/glitchtip/django-vcache",
+  "name": "django-vcache (Django cache backend for Valkey/Redis with a Rust I/O driver)",
+  "domain": "storage",
+  "category": "caches",
+  "baseline": "Django's built-in RedisCache backend (redis-py with hiredis)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README gives three different multiples for the same comparison: '13x faster' in the feature list, '17x faster' in its own table (1,921 vs 111 requests/s, granian, 300 connections, 30 s, 2 ms RTT), and docs/benchmarks.md reports 3,100 vs 464 requests/s with 4 workers, 45 s and ~1 ms RTT, about 6.7x (derived from page data), with 990 errors for RedisCache. The gap is about async use: Django's RedisCache runs async methods through sync_to_async thread hops, so the concurrent async path is 8.6 vs 1,496 µs/op, while synchronous calls are ~1,190 vs ~1,455 µs/op, only about 1.2x (derived from page data). The design advantage (one multiplexed connection, native async, plateauing memory) is real and reproducible with the committed Docker harness, but 13x-17x applies only to async ASGI apps under heavy concurrency, and the headline number depends on the run.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; public Docker harness with tc netem latency and 2-CPU container limits, Python 3.14 and versions stated, but the CPU is not named and the README and docs disagree on the multiple.",
+  "claimed_speedup": "README: '13x faster' and 1,921 vs 111 requests/s ('17x faster'); docs: 3,100 vs 464 requests/s; async 8.6 vs 1,496 µs/op, sync ~1,190 vs ~1,455 µs/op",
+  "workload": "Django ASGI app on granian + uvloop where each request does 6 cache operations (get, get_many, set, compressed set, incr, compressed get) against Valkey with simulated network latency; plus per-operation microbenchmarks",
+  "metric": "requests/s and latency under load; wall and CPU µs per cache operation",
+  "hardware": "Docker containers limited to 2 CPUs (compose.bench.yml); CPU not stated",
+  "os": "Linux (Docker)",
+  "toolchain": "Python 3.14, uvloop, granian; django-vcache 3.0.0 for docs/benchmarks.md",
+  "benchmark_date": "",
+  "benchmark_url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+  "repo_url": "https://gitlab.com/glitchtip/django-vcache",
+  "docs_url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, tokio) with a Python Django backend",
+  "platforms": "CPython wheels (Python 3.14 ready)",
+  "install": "pip install django-vcache",
+  "maintenance_status": "active (3.3.0; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "An async-native Django cache backend for Valkey that is 7x-17x faster than Django's RedisCache in async ASGI apps under heavy concurrency, but only about 1.2x faster for synchronous calls.",
+  "how_it_is_fast": "All operations multiplex over one TCP connection from a Rust driver, and completions reach Python through a per-event-loop pipe so the Rust side never takes the GIL; Django's RedisCache instead hops to a thread per async call and opens thousands of connections.",
+  "use_it_when": [
+    "Async Django (ASGI) apps that hit the cache many times per request under high concurrency",
+    "You want to avoid pickle deserialization and connection-pool growth"
+  ],
+  "skip_it_when": [
+    "Synchronous WSGI Django, where the measured gain is about 1.2x",
+    "You need pickle-compatible cached values shared with other Django backends"
+  ],
+  "caveats": [
+    "README and docs give different multiples (13x, 17x, about 6.7x) for runs with different settings",
+    "CPU not named; container CPU limits apply"
+  ],
+  "tradeoffs": [
+    "msgpack serialization instead of pickle limits which Python objects can be cached",
+    "Opinionated defaults (single multiplexed connection, automatic zstd compression)"
+  ],
+  "evidence": [
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/README.md",
+      "quote": "13x faster than Django's built-in RedisCache under concurrent ASGI load."
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/README.md",
+      "quote": "Measured on Python 3.14 with granian ASGI server, 300 concurrent connections, 30 seconds, 2ms network RTT."
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/README.md",
+      "quote": "| **Requests/sec** | 1,921 | 111 | **17x faster** |"
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+      "quote": "granian + uvloop, 4 workers, 300 concurrent connections, 45s sustained."
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+      "quote": "| **Requests/sec** | **3,100** | 1,643 | 464 |"
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+      "quote": "| **Concurrent async wall µs/op** | **8.6** | 1,496 |\n| **Sync wall µs/op** | **~1,190** | ~1,455 |"
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+      "quote": "| **Errors** | 0 | 0 | 990 |"
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+      "quote": "Django's built-in backend runs its async methods through `sync_to_async`\nthread hops, which collapses under async concurrency."
+    },
+    {
+      "url": "https://gitlab.com/glitchtip/django-vcache/-/raw/f7d56d72d01ee6037d4b5bac4737083bbfb2615b/docs/benchmarks.md",
+      "quote": "Measured with django-vcache 3.0.0 on Python 3.14 + uvloop, inside Docker,\nwith ~1ms simulated one-way network latency to Valkey via `tc netem`"
+    }
+  ],
+  "checked": "2026-12-09"
+}

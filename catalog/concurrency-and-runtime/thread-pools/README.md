@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Pyroxide (Rust task engine for Python, isolated processes and WASM, PyPI: pyro3)**](emivvvvv-pyroxide.md) | A Rust task engine for Python that roughly matches the standard executors, beating them only on some batches and on warm WASM calls. | A | ✅ Holds up |
 | [**affinitypool (sharded blocking-task pool)**](surrealdb-affinitypool.md) | SurrealDB's pool for blocking work from async code; up to 6.9x tokio's spawn_blocking with several producers, but rayon wins single-task round trips. | C | 🟡 Holds up in part |
 | [**lagoon (thread pool)**](zesterer-lagoon.md) | Thread pool with scoped and awaitable jobs that ran 100,000 trivial jobs 3.6x sooner than the threadpool crate, in a benchmark where its one apparent rival did not wait for its jobs. | C | 🟡 Holds up in part |
 | [**rusty_pool**](robinfriedli-rusty-pool.md) | Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design. | C | 🟡 Holds up in part |

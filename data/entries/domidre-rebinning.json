@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/domidre/rebinning",
+  "name": "rebinning (area-conserving 2D rebinning and image downscaling in Rust, PyPI: rebinning)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "OpenCV cv2.resize with INTER_AREA (u8)",
+  "verdict": "confirm",
+  "verdict_reason": "benchmarks/bench_image.py downsamples random 3-channel u8 images to 112×112. Each call is timed best of 9 × 50 after 10 warm-up calls. rebin_image u8 takes 0.32, 0.66 and 1.92 ms against cv2.INTER_AREA's 0.74, 2.32 and 8.49 ms at 480×640, 1024×1024 and 2000×2000, about 2.3x to 4.4x (derived from page data). The Rust code uses no threads. The script never calls cv2.setNumThreads, so OpenCV runs with its default thread pool even though the README calls the times single-threaded; if anything that favours OpenCV. The README says the two libraries differ in boundary arithmetic (fixed-point in OpenCV), and the benchmark does not compare outputs. No OpenCV, NumPy or Python versions are given and no raw output is committed. The input is random noise, and the timings are minimums.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; public script and stated CPU (Ryzen 9 7945HX), but no library versions or raw output.",
+  "claimed_speedup": "rebin_image u8 0.32 / 0.66 / 1.92 ms vs cv2.INTER_AREA 0.74 / 2.32 / 8.49 ms (480×640, 1024×1024, 2000×2000 to 112×112)",
+  "workload": "Downscale random 3-channel u8 images to 112×112",
+  "metric": "ms per call (best of 9 × 50)",
+  "hardware": "AMD Ryzen 9 7945HX",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/benchmarks/bench_image.py",
+  "repo_url": "https://github.com/domidre/rebinning",
+  "docs_url": "https://pypi.org/project/rebinning/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels",
+  "install": "pip install rebinning",
+  "maintenance_status": "stale (0.1.0; last commit 2026-05-19)",
+  "stars": null,
+  "last_commit": "2026-05-19",
+  "one_liner": "A single-threaded Rust area-rebinning library that downscales images about 2-4x faster than OpenCV's INTER_AREA in its own benchmark.",
+  "how_it_is_fast": "Precomputes 1D area-overlap weight matrices per axis and applies them separably, instead of a general per-pixel resampling loop.",
+  "use_it_when": [
+    "You need area-conserving downscaling or rebinning of transformed grids with the same result on every platform"
+  ],
+  "skip_it_when": [
+    "You already depend on OpenCV and need upscaling or other interpolation modes"
+  ],
+  "caveats": [
+    "OpenCV threads not pinned",
+    "Outputs not compared",
+    "No library versions"
+  ],
+  "tradeoffs": [
+    "Upscaling falls back to nearest-neighbour"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/README.md",
+      "quote": "Single-threaded wall times for downscaling to 112×112, measured by [`benchmarks/bench_image.py`](benchmarks/bench_image.py) (best of 9 × 50 timed calls after warm-up, AMD Ryzen 9 7945HX):"
+    },
+    {
+      "url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/README.md",
+      "quote": "| 480×640      |          0.32 ms |           0.27 ms |             0.74 ms |"
+    },
+    {
+      "url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/README.md",
+      "quote": "| 1024×1024    |          0.66 ms |           0.54 ms |             2.32 ms |"
+    },
+    {
+      "url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/README.md",
+      "quote": "| 2000×2000    |          1.92 ms |           3.05 ms |             8.49 ms |"
+    },
+    {
+      "url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/README.md",
+      "quote": "| Boundary handling              | partial overlap → fractional weight        | same, in fixed-point                          |"
+    },
+    {
+      "url": "https://github.com/domidre/rebinning/blob/9a288681c48e6b07900be9073ecabb5d33ce8343/benchmarks/bench_image.py",
+      "quote": "img, (OUT_W, OUT_H), interpolation=cv2.INTER_AREA"
+    }
+  ],
+  "checked": "2026-12-09"
+}

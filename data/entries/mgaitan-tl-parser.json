@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/mgaitan/tl-parser",
+  "name": "tl-parser (Python binding of the astral-tl Rust HTML parser, PyPI: tl-parser)",
+  "domain": "data-formats",
+  "category": "html-and-markdown",
+  "baseline": "lxml.html, BeautifulSoup (lxml and html.parser) and PyQuery",
+  "verdict": "confirm",
+  "verdict_reason": "The committed benches/results.json is hyperfine output: fresh processes, a no-op baseline subtracted, batches calibrated to about 0.2 s. From it, median parse time per document is 5.83 vs 28.19 µs for lxml.html on the small document, 167.52 vs 1073.93 µs on the medium and 830.54 vs 5298.35 µs on the large, 4.8x-6.4x (derived from page data). That supports 'around 5x faster than the next-fastest parser'. The Python binding parses with track_ids() and track_classes(), so ID and class lookups are hash lookups into indexes built during parse, set against tree walks in the other libraries. The large-document ID lookup is 0.64 vs 985.37 µs (derived from page data); that indexing cost is already inside tl's parse time. Lookups are not uniformly faster: large-document title_text takes 48.00 µs in tl vs 10.71 µs in BeautifulSoup (lxml), and CSS queries on medium and large documents are only 6.6x-8.7x ahead of lxml (derived from page data). The processor is recorded as unknown ('desconocido'); the platform is Linux x86_64 with Python 3.14.4 and a 0.7.12b1 build.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; public harness and committed raw hyperfine JSON with versions, but the CPU is not recorded.",
+  "claimed_speedup": "parse 'around 5x faster than the next-fastest parser' (lxml); class, ID and CSS lookups 'often up to 100x faster' (results.json; per-operation ratios derived from page data)",
+  "workload": "Parse generated HTML documents (639 B, 26.7 KB, 135 KB) and run title, class, ID and CSS lookups",
+  "metric": "median µs per operation, startup-adjusted",
+  "hardware": "Linux x86_64 (processor not recorded)",
+  "os": "Linux",
+  "toolchain": "Python 3.14.4, hyperfine 1.20.0; lxml 6.1.1, beautifulsoup4 4.15.0, pyquery 2.1.0",
+  "benchmark_date": "2026-07-31",
+  "benchmark_url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/benches/results.json",
+  "repo_url": "https://github.com/mgaitan/tl-parser",
+  "docs_url": "https://pypi.org/project/tl-parser/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3; astral-tl)",
+  "platforms": "CPython 3.12-3.14 wheels",
+  "install": "pip install tl-parser",
+  "maintenance_status": "active (0.7.12; last commit 2026-07-31)",
+  "stars": null,
+  "last_commit": "2026-07-31",
+  "one_liner": "A Rust HTML parser for Python that parses about 5x faster than lxml and answers ID/class lookups from indexes built during parsing.",
+  "how_it_is_fast": "Parses into a zero-copy virtual DOM in Rust and builds ID and class indexes during the parse, so lookups skip tree walks.",
+  "use_it_when": [
+    "You parse lots of HTML and pull elements by ID, class or simple CSS selectors"
+  ],
+  "skip_it_when": [
+    "You need BeautifulSoup's tree-editing API or a spec-exact HTML5 tree (not measured here)"
+  ],
+  "caveats": [
+    "CPU not recorded",
+    "Lookup speedups rely on indexes built during parse",
+    "title_text on large documents is slower than BeautifulSoup (lxml)"
+  ],
+  "tradeoffs": [
+    "Smaller API than BeautifulSoup or lxml"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/README.md",
+      "quote": "In our benchmarks, `tl-parser` parses HTML around 5x faster than the\nnext-fastest parser and is often up to 100x faster for class, ID, and CSS\nlookups."
+    },
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/benches/results.json",
+      "quote": "\"processor\": \"desconocido\""
+    },
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/benches/results.json",
+      "quote": "\"tl-parser\": \"0.7.12b1\""
+    },
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/benches/results.json",
+      "quote": "\"python\": \"3.14.4 (main, Apr 14 2026, 14:26:14) [Clang 22.1.3 ]\""
+    },
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/benches/results.json",
+      "quote": "\"generated_at\": \"2026-07-31T14:15:10.642753+00:00\""
+    },
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/src/python.rs",
+      "quote": "ParserOptions::default().track_ids().track_classes(),"
+    },
+    {
+      "url": "https://github.com/mgaitan/tl-parser/blob/36caf6034cfee140f2a8169fae40b2bc86856d1b/benches/README.md",
+      "quote": "The chart subtracts that baseline before normalizing each batch to time\nper operation, so Python startup and imports do not dominate small documents."
+    }
+  ],
+  "checked": "2026-12-09"
+}

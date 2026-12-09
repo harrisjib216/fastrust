@@ -1,0 +1,106 @@
+{
+  "id": "https://github.com/richapiai/pycanonic",
+  "name": "pycanonic (JSON-spec response mapper compiled to Rust, for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "orjson.loads plus hand-written Python glue (calling the same Rust transforms), and interpreted mapping libraries (glom, jq.py, jmespath, jsonata-python, json-e, jsonnet, pydantic)",
+  "verdict": "confirm",
+  "verdict_reason": "The tables hold up and the README states its own exceptions. The 3.2x over glue code is mostly the parse: on bytes, orjson.loads alone takes 20.73 µs of the 28.60 µs reference, while on an already-parsed dict pycanonic is only 0.88x the hand-written time, and msgspec Structs plus hand-written glue beat it (43.53 µs vs 61.53 µs). Against interpreted mapping libraries it is 17-184x faster (jsonnet far more, as it reparses its program every call), but only 7-8x against jmespath and jsonbender and 2.9x against pydantic. The intro's '17 to 142 times faster than six of the eight' predates the current 10-library table.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with a public harness that checks identical output before timing, interleaved 21-round medians, three runs on a named server with load average, library versions and commits, and the full output committed.",
+  "claimed_speedup": "5.9 KB body, 18 fields: map(bytes) 8.94 µs vs orjson.loads + hand-written 28.60 µs (0.31x) and TypeScript canonic 23.07 µs; parsed dict 6.46 µs vs 7.31 µs (0.88x). 501-field payload: 61.53 µs vs jsonata-python 7848.93 µs (127.6x), glom 6439.02 µs (104.6x), jmespath 484.24 µs (7.9x), pydantic 175.85 µs (2.9x); msgspec + hand-written 43.53 µs (0.7x, faster)",
+  "workload": "Mapping provider JSON responses (5.9 KB, 18 fields; 501-field nested payload) to a canonical schema, from bytes or a parsed dict",
+  "metric": "median per-op time over 21 interleaved 4 ms batches, median of three sessions",
+  "hardware": "Hetzner AMD EPYC-Genoa, 4 vCPUs, 7.6 GB",
+  "os": "Ubuntu 24.04.5 (Linux 6.8.0)",
+  "toolchain": "Python 3.14.7, Node 26.10.0, release build, pycanonic 1f9d115",
+  "benchmark_date": "2026-10-24",
+  "benchmark_url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/bench/README.md",
+  "repo_url": "https://github.com/richapiai/pycanonic",
+  "docs_url": "https://pypi.org/project/pycanonic/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, abi3)",
+  "platforms": "abi3 wheels for manylinux x86_64/aarch64, musllinux x86_64, macOS universal2, Windows x86_64",
+  "install": "pip install pycanonic",
+  "maintenance_status": "active (last commit 2026-11-05)",
+  "stars": null,
+  "last_commit": "2026-11-05",
+  "one_liner": "Compiles declarative JSON mapping specs into Rust plans; from raw bytes it is about 3x faster than orjson plus hand-written glue and 17-184x faster than interpreted mappers.",
+  "how_it_is_fast": "Specs compile once to a plan; map/map_json parse the body and pull only the spec's fields in Rust (with the GIL released for JSON out), so most of the win is skipping a full orjson parse into Python objects.",
+  "use_it_when": [
+    "You receive raw JSON bytes from many providers and map them to one schema",
+    "You use glom, jq.py, jsonata-python or json-e for per-request mapping"
+  ],
+  "skip_it_when": [
+    "Your data is already a Python dict: hand-written glue is nearly as fast (0.88x)",
+    "msgspec Structs with hand-written glue fit your case: they were faster (0.7x) on the 501-field payload"
+  ],
+  "caveats": [
+    "The intro's '17 to 142 times faster than six of the eight' libraries does not match the current 10-library table",
+    "Some rows come from a second environment against its own pycanonic run"
+  ],
+  "tradeoffs": [
+    "Mapping logic is limited to the spec language and its built-in transforms",
+    "Calls that return a view object cost ~100 ns of Python overhead before Rust runs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| map, bytes in | 8.94 µs | `orjson.loads` + hand-written, 28.60 µs | 0.31x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| map, parsed in | 6.46 µs | hand-written, 7.31 µs | 0.88x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "The TypeScript canonic needs 23.07 µs for `JSON.parse` plus `map` on the same server, and `orjson.loads` of the same body alone takes 20.73 µs."
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| pycanonic `map` | 61.53 µs | 1.0x | 55.23 µs | 1.0x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| jsonata-python 0.7.1 | 7848.93 µs | 127.6x | 7751.55 µs | 140.4x |\n| glom 25.12.0 | 6439.02 µs | 104.6x | 6330.87 µs | 114.6x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| jmespath 1.1.0, without transforms | 484.24 µs | 7.9x | 451.42 µs | 8.2x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| pydantic 2.14.1 | 175.85 µs | 2.9x | 129.23 µs | 2.3x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| msgspec 0.22.0 Structs + hand-written py, reference | 43.53 µs | 0.7x | 37.90 µs | 0.7x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "| json-e 4.8.4 | 11300.08 µs | 183.7x | 11171.51 µs | 202.3x |"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "It is 17 to 142 times faster than six of the eight interpreted mapping libraries we measured."
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/bench/README.md",
+      "quote": "On the Hetzner box (AMD EPYC-Genoa, 4 vCPUs, Ubuntu 24.04.5, Python 3.14.7, Node 26.10.0, release build), three runs of `--vs-ts` on 2026-10-24."
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/bench/README.md",
+      "quote": "AMD EPYC-Genoa, 4 vCPUs, 7.6 GB, Ubuntu 24.04.5 (`Linux 6.8.0-139-generic x86_64`), Python 3.14.7, Node 26.10.0, pycanonic 1f9d115, canonic 936d6fd, 2026-10-24."
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "On the 5.9 KB benchmark body with 18 spec fields, `artifact.map(bytes)` takes 8.94 µs"
+    },
+    {
+      "url": "https://github.com/richapiai/pycanonic/blob/7fc4d2c1d557adb71c0b51725a59947bff614215/README.md",
+      "quote": "`bench/interpreters.py` maps a 501-field nested payload with the same mapping in every library."
+    }
+  ],
+  "checked": "2026-12-09"
+}

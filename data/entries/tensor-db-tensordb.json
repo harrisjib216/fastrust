@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/tensor-db/tensordb",
+  "name": "TensorDB (bitemporal embedded database with SQL in Rust, with Python and Node.js bindings)",
+  "domain": "storage",
+  "category": "embedded-databases",
+  "baseline": "SQLite (WAL mode, synchronous=NORMAL) through rusqlite, plus sled and redb",
+  "verdict": "downgrade",
+  "verdict_reason": "The '4.2x faster reads' and '11.6x faster writes than SQLite' bullets are the point-read (273 vs 1,145 ns) and point-write (3.6 vs 41.9 µs) rows; the same table has SQLite ahead on 100-row batch writes (344 vs 1,063 µs, about 3.1x), 1k prefix scans (137 vs 249 µs, 1.8x) and an 80/20 read-write mix (9.5 vs 34 µs, 3.6x), and sled about 31x faster on that mix (derived from page data). Point writes are acknowledged before fsync through a 1 ms group-commit WAL, so durability is per batch interval rather than per write. No hardware is stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion 0.5 benchmarks in the repository with the SQLite pragmas visible, but no hardware, OS or rustc version.",
+  "claimed_speedup": "README (TensorDB / SQLite / sled / redb): point read 273 ns / 1,145 ns / 278 ns / 570 ns; point write 3.6 µs / 41.9 µs / 4.3 µs / 1,392 µs; batch write (100) 1,063 µs / 344 µs / 588 µs / 4,904 µs; prefix scan (1k) 249 / 137 / 165 / 63 µs; mixed 80r/20w 34 / 9.5 / 1.1 / 277 µs. Claimed 4.2x faster reads and 11.6x faster writes than SQLite.",
+  "workload": "Criterion microbenchmarks of single-key reads and writes, 100-row batch writes, 1k-key prefix scans and an 80% read / 20% write mix on each engine.",
+  "metric": "time per operation (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Criterion 0.5, release build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tensor-db/tensordb/blob/bfe9cff7ab11b2f859738fd089354f25fea9c6e8/README.md",
+  "repo_url": "https://github.com/tensor-db/tensordb",
+  "docs_url": null,
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust library; Python and Node.js bindings",
+  "install": "npm install tensordb (or build the Rust crate from source)",
+  "maintenance_status": "stale (0.3.0; last commit 2026-03-07)",
+  "stars": null,
+  "last_commit": "2026-03-07",
+  "one_liner": "A bitemporal embedded database that beats SQLite on single-key reads and writes but is 1.8-3.6x slower on batch writes, prefix scans and mixed workloads in its own table.",
+  "how_it_is_fast": "Point reads go straight to a shard without a channel round-trip, and point writes take a lock-free fast path whose WAL frames are batched into one fdatasync per 1 ms interval.",
+  "use_it_when": [
+    "You need built-in system-time and valid-time history (time travel) in an embedded store",
+    "Your workload is dominated by single-key reads and writes"
+  ],
+  "skip_it_when": [
+    "You write in batches, scan ranges or run mixed read-write loads: SQLite and sled were faster",
+    "You need per-write durability or a commercial-use license"
+  ],
+  "caveats": [
+    "Headline ratios pick the two rows where it wins",
+    "Group-commit acknowledges writes up to one batch interval before they are fsynced",
+    "No hardware stated; last commit March 2026"
+  ],
+  "tradeoffs": [
+    "PolyForm Noncommercial license",
+    "Immutable-fact storage grows with history"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tensor-db/tensordb/blob/bfe9cff7ab11b2f859738fd089354f25fea9c6e8/README.md",
+      "quote": "| Point Read | **273 ns** | 1,145 ns | 278 ns | 570 ns |\n| Point Write | **3.6 µs** | 41.9 µs | 4.3 µs | 1,392 µs |\n| Batch Write (100) | 1,063 µs | 344 µs | 588 µs | 4,904 µs |\n| Prefix Scan (1k) | 249 µs | 137 µs | 165 µs | 63 µs |\n| Mixed 80r/20w | 34 µs | 9.5 µs | 1.1 µs | 277 µs |"
+    },
+    {
+      "url": "https://github.com/tensor-db/tensordb/blob/bfe9cff7ab11b2f859738fd089354f25fea9c6e8/README.md",
+      "quote": "- **4.2x faster reads** than SQLite, on par with sled\n- **11.6x faster writes** than SQLite via lock-free fast write path"
+    },
+    {
+      "url": "https://github.com/tensor-db/tensordb/blob/bfe9cff7ab11b2f859738fd089354f25fea9c6e8/perf.md",
+      "quote": "Durability is guaranteed within one batch interval, not per-write."
+    },
+    {
+      "url": "https://github.com/tensor-db/tensordb/blob/bfe9cff7ab11b2f859738fd089354f25fea9c6e8/benches/multi_engine.rs",
+      "quote": "PRAGMA synchronous=NORMAL;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

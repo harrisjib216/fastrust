@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/mathieuouillon/oxihipo",
+  "name": "oxihipo (Rust reader for CLAS12 HIPO files, with Python bindings)",
+  "domain": "numerics-and-media",
+  "category": "detector-readout",
+  "baseline": "The experiment's own HIPO readers: the C++ hipo4 library and the Java jnp-hipo4 reader",
+  "verdict": "confirm",
+  "verdict_reason": "An unusually honest cross-implementation table with a checksum gate. Event by event on one thread, Rust wins only when no bank is read (6.0 ms vs C++ 16.3, Java 6.7); warm Java wins one- and two-column reads (10.1 and 9.7 ms vs Rust 13.0 and 15.8), and C++ beats Rust 1.7x on all 8 columns (19.9 vs 33.0 ms). Java's advantage disappears on a cold pass (40.0 ms vs Rust 17.2 for two columns), which is what short batch jobs pay. Rust's columnar API reads all 8 columns in 16.9 ms on one thread (vs C++ 19.9, warm Java 16.4) and 7.1 ms on all cores. The committed results file matches the README.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with a public cross-language harness, a checksum validity gate, warm (best of 10) and cold numbers, committed raw results and build instructions for each reader; the hardware is given only as Apple Silicon (M4 Pro for the Python run) and the harness is not run in CI.",
+  "claimed_speedup": "200k events, LZ4, warm ms: iterate only 6.0 vs C++ 16.3 / Java 6.7; two columns 15.8 vs 17.3 / 9.7 (Java faster); all 8 columns 33.0 vs 19.9 / 16.4 (slower); cold two columns 17.2 vs 18.3 / 40.0; columnar all 8 columns 16.9 (1 thread), 7.1 (all cores)",
+  "workload": "Reading REC::Particle bank columns from a 200k-event LZ4-compressed CLAS12 HIPO file",
+  "metric": "ms per pass over 200k events: warm = best of 10 in-process passes, cold = first pass in a fresh process",
+  "hardware": "Apple Silicon (Apple M4 Pro for the Python vs Rust run)",
+  "os": "macOS",
+  "toolchain": "C++ hipo4 and Java jnp-hipo4 4.3-SNAPSHOT readers built per the harness README",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/benches/cross-impl/README.md",
+  "repo_url": "https://github.com/mathieuouillon/oxihipo",
+  "docs_url": "https://pypi.org/project/oxihipo/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings, NumPy/Awkward/Arrow outputs)",
+  "platforms": "Wheels for Linux, macOS, Windows (CPython 3.10+)",
+  "install": "pip install oxihipo",
+  "maintenance_status": "active (0.9.0; last commit 2026-07-31)",
+  "stars": null,
+  "last_commit": "2026-07-31",
+  "one_liner": "A Rust HIPO reader that matches the C++ and Java readers per event, avoids Java's cold-start cost, and pulls ahead with its columnar API on many cores.",
+  "how_it_is_fast": "Columnar reads decode whole columns per record in Rust behind a released GIL and hand them to NumPy without copying, optionally across all cores.",
+  "use_it_when": [
+    "You analyse CLAS12 HIPO data from Python and want NumPy/Awkward arrays at near-native speed",
+    "Short or per-file batch jobs where the JVM's cold start dominates"
+  ],
+  "skip_it_when": [
+    "You loop event by event over many columns: C++ and warm Java are faster there"
+  ],
+  "caveats": [
+    "Per-event API is 1.7x slower than C++ when reading all columns",
+    "Hardware only described as Apple Silicon; not run in CI"
+  ],
+  "tradeoffs": [
+    "Columnar API rather than event loops for best speed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/README.md",
+      "quote": "| iterate only, no bank | **6.0** | 16.3 | 6.7 |\n| one column (`pid`) | 13.0 | 16.9 | **10.1** |\n| two columns (`pid,px`) | 15.8 | 17.3 | **9.7** |\n| all 8 columns | 33.0 | **19.9** | 16.4 |\n| *cold, two columns* | **17.2** | 18.3 | 40.0 |"
+    },
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/README.md",
+      "quote": "| Rust, all 8 columns | 16.9 | **7.1** |\n| Python, all 8 columns | 14.8 | 7.3 |"
+    },
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/README.md",
+      "quote": "Same file, same work, each using its own documented fast path; every implementation prints a checksum and the run is only valid if they all agree. 200k events, LZ4, Apple Silicon."
+    },
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/README.md",
+      "quote": "CLAS12 file (598,738 events, 4.7 M particles; Apple M4 Pro, all cores, warm cache):"
+    },
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/benches/cross-impl/README.md",
+      "quote": "Apple Silicon, macOS, LZ4 unless stated. `warm` = best of 10 in-process passes; `cold` = the first pass in a fresh process. Serial (`threads=1`) unless stated."
+    },
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/benches/cross-impl/results.tsv",
+      "quote": "perevent\trust\twide\t0.03523\t0.03302\t200000\t2170341596.656\nperevent\tcpp\twide\t0.02074\t0.01993\t200000\t2170341596.656"
+    },
+    {
+      "url": "https://github.com/mathieuouillon/oxihipo/blob/fb074ee809c4c4c22d95a8587e4b249ff1c96664/benches/cross-impl/README.md",
+      "quote": "JAR=/path/to/jnp-hipo4-4.3-SNAPSHOT-all.jar"
+    }
+  ],
+  "checked": "2026-12-09"
+}

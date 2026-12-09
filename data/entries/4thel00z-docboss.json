@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/4thel00z/docboss",
+  "name": "docboss (Rust DOCX/DOC reader, renderer and writer for Python)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "docx2txt 0.9, python-docx 1.2.0, docx2python, mammoth and pandoc for DOCX; antiword and catdoc (C) for DOC",
+  "verdict": "confirm",
+  "verdict_reason": "The benchmark README publishes per-engine versions, method and word recall against LibreOffice's text export, and it lists where other engines win. On 80 DOCX files from public test suites, docboss extracts text at 3,304 files/s vs docx2txt 757 and python-docx 725, about 4.4x (derived from page data), with higher recall. On DOC it reaches 3,130 files/s vs catdoc 161 and antiword 158. That table is effectively single-threaded: docboss parses document parts on separate threads only when the main part exceeds 256 KB. The large-document result (85 ms vs docx2txt 808 ms) can use those threads. catdoc wins the large DOC case (54 ms vs 105 ms) and uses less memory on DOC. The parallel table compares docboss's thread pool with each engine's best process or thread pool. The measured build is docboss 0.1.0.",
+  "evidence_tier": "A",
+  "tier_reason": "Public harness and corpus-fetch script, per-engine versions, machine (Apple M3 Pro, 12 cores, macOS 26.4, Python 3.12.10) and session date; first-party.",
+  "claimed_speedup": "80 DOCX: 3,304 files/s vs docx2txt 757, python-docx 725, mammoth 117, pandoc 7.4; 80 DOC: 3,130 vs catdoc 161, antiword 158; parallel 13,839 files/s vs docx2txt in processes 1,262; large DOC: catdoc 54 ms vs docboss 105 ms (slower)",
+  "workload": "Text extraction from 80 real-world DOCX and 80 DOC files from the LibreOffice, Apache POI and python-docx test suites, plus one 1,188-page document",
+  "metric": "files per second, best of 3 per file after a warm-up pass; word recall vs LibreOffice",
+  "hardware": "Apple M3 Pro, 12 cores",
+  "os": "macOS 26.4",
+  "toolchain": "Python 3.12.10; docboss 0.1.0, python-docx 1.2.0, docx2python 3.7.1, mammoth 1.13.0, docx2txt 0.9, pandoc 3.9, antiword 0.37, catdoc 0.95",
+  "benchmark_date": "2026-09-30",
+  "benchmark_url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/benchmarks/README.md",
+  "repo_url": "https://github.com/4thel00z/docboss",
+  "docs_url": "https://pypi.org/project/docboss/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels; also a CLI",
+  "install": "pip install docboss",
+  "maintenance_status": "active (0.3.0; last commit 2026-11-20)",
+  "stars": null,
+  "last_commit": "2026-11-20",
+  "one_liner": "A Rust Word-document engine for Python that extracts DOCX text about 4x faster than docx2txt and DOC text about 19x faster than antiword, with higher recall.",
+  "how_it_is_fast": "Its own ZIP reader and zero-copy pull XML tokenizer feed a document model in Rust; only the requested output crosses into Python.",
+  "use_it_when": [
+    "You extract text, Markdown or HTML from many Word files for search or RAG",
+    "You need to read damaged or legacy .doc files"
+  ],
+  "skip_it_when": [
+    "You stream very large legacy DOC files with minimal memory (catdoc is faster and smaller there)"
+  ],
+  "caveats": [
+    "Benchmarked build was 0.1.0",
+    "Corpus is test-suite files, many small"
+  ],
+  "tradeoffs": [
+    "Higher memory than antiword/catdoc on DOC"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/README.md",
+      "quote": "| **docboss** | **3,304** | **0.992** | **3,324** | **3,355** |\n| docx2txt | 757 | 0.974 | | |\n| python-docx | 725 | 0.848 | | |\n| docx2python | 127 | 0.974 | | |\n| mammoth | 117 | 0.956 | 109 | 111 |\n| pandoc | 7.4 | 0.894 | 7.6 | 7.5 |"
+    },
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/README.md",
+      "quote": "Over 80 DOC files: docboss 3,130 files/s (recall 0.985), catdoc 161 (0.888), antiword 158 (0.948)."
+    },
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/README.md",
+      "quote": "**catdoc wins the DOC version, 54 ms against docboss's 105 ms**"
+    },
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/benchmarks/README.md",
+      "quote": "| **docboss** | **13,839** | `extract_texts`, 5.1× | **5,685** | `extract_texts`, 2.5× |\n| docx2txt | 1,262 | processes, 1.6× | | |"
+    },
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/benchmarks/README.md",
+      "quote": "Versions: docboss 0.1.0 (release build of master), python-docx 1.2.0,\ndocx2python 3.7.1, mammoth 1.13.0, docx2txt 0.9, pypandoc_binary 1.17 (pandoc\n3.9), antiword 0.37, catdoc 0.95, LibreOffice 26.8.0.3. Machine: Apple M3 Pro,\n12 cores, macOS 26.4, Python 3.12.10."
+    },
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/crates/docboss-docx/src/lib.rs",
+      "quote": "            parallel_threshold: 256 << 10,"
+    },
+    {
+      "url": "https://github.com/4thel00z/docboss/blob/2bf47d5a96286e412424f4b2eb7d2eff41855418/README.md",
+      "quote": "docboss extracts the DOCX in 85 ms against docx2txt's 808 ms"
+    }
+  ],
+  "checked": "2026-12-09"
+}

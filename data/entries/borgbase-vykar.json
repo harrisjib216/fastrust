@@ -1,0 +1,131 @@
+{
+  "id": "https://github.com/borgbase/vykar",
+  "name": "Vykar (encrypted, deduplicated backup tool)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "restic (Go) and BorgBackup, the standard encrypted deduplicating backup tools; Kopia and rustic also measured",
+  "verdict": "downgrade",
+  "verdict_reason": "The published summary does back the headline: a full backup of the 49 GiB, 367,337-file corpus took 58.438 s against 142.28 s for restic (2.4x), 84.15 s for Kopia (1.4x), 271.59 s for Borg (4.6x) and 315.42 s for rustic, and restore took 74.8 s against 135.32 s for restic (1.8x) (ratios derived from page data). But while the README says every benchmark was run 5x and averaged, the data file shows run_count 5 only for Vykar and run_count 1 for every other tool, filled in from earlier runs by the report's backfill option, and the README itself warns not to use Vykar for production backups yet.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (BorgBase); the benchmark scripts and raw summary are public and the machine is stated, but competitor figures are single backfilled runs, tool versions and compression settings are not listed in the summary, and the corpus is private.",
+  "claimed_speedup": "Full backup, duration_s: Vykar 58.438, Kopia 84.15, restic 142.28, Borg 271.59, rustic 315.42. Restore: Vykar 74.76599999999999, rustic 86.43, Kopia 105.89, restic 135.32, Borg 226.03. README: 1.4x faster than the next-fastest tool (2.4x faster than Restic). Peak RSS on backup 176749.6 KB vs 337236.0 KB for restic.",
+  "workload": "Initial full backup and full restore of a 49 GiB / 367k-file mixed corpus (small and large files of varying compressibility) to a local repository, with compression settings chosen to give comparable repository sizes (about 19.7-19.8 GB for every tool)",
+  "metric": "wall time (s), CPU time, peak RSS",
+  "hardware": "Intel i7-6700 CPU @ 3.40GHz, 2x Samsung PM981 NVMe",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/README.md",
+  "repo_url": "https://github.com/borgbase/vykar",
+  "docs_url": "https://vykar.borgbase.com/",
+  "license": "GPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows (release binaries, Docker image)",
+  "install": "curl -fsSL https://vykar.borgbase.com/install.sh | sh, or a release binary",
+  "maintenance_status": "active (0.30.0-rc.5; last commit 2026-12-09; README says not yet for production backups)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust backup tool with its own repository format; backed up 49 GiB 2.4x faster than restic and 1.4x faster than Kopia in its vendor's benchmark, where rivals were measured only once.",
+  "how_it_is_fast": "Content-defined chunking with LZ4 or Zstandard, client-side AES-256-GCM or ChaCha20-Poly1305 and a new on-disk format designed for throughput; the backup used about 3 CPU cores (175.666 CPU seconds) where restic used 685.17.",
+  "use_it_when": [
+    "You are evaluating a new backup tool alongside an existing one and care about backup window, CPU and memory on large mixed corpora"
+  ],
+  "skip_it_when": [
+    "You need production backups today (the README says not yet)",
+    "You need to read or write existing restic or Borg repositories; Vykar's format is incompatible"
+  ],
+  "caveats": [
+    "Competitor numbers are single runs (run_count 1) backfilled from earlier benchmark runs, while Vykar's are averages of 5; the README's 'run 5x' statement does not match the data file",
+    "Tool versions and per-tool compression settings are not stated in the summary",
+    "One machine and one private corpus, run by the vendor",
+    "Release candidate software"
+  ],
+  "tradeoffs": [
+    "A new repository format with a smaller track record than restic or Borg",
+    "GPL-3.0-only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/README.md",
+      "quote": "On a 49 GiB / 367k-file corpus, Vykar backs up 1.4x faster than the next-fastest tool (2.4x faster than Restic) and uses the least CPU and the least memory of all tools tested — for both backup and restore."
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/README.md",
+      "quote": "All benchmarks were run 5x on the same idle Intel i7-6700 CPU @ 3.40GHz machine with 2x Samsung PM981 NVMe drives, with results averaged across all runs. Compression settings were chosen to keep resulting repository sizes comparable."
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/README.md",
+      "quote": "**⚠️ Don't use for production backups yet, but do test it along other backup tools.**"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"dataset_files\": 367337,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"vykar_backup\",\n      \"tool\": \"vykar\",\n      \"phase\": \"backup\",\n      \"duration_s\": 58.438,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"cpu_s\": 175.666,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"maxrss_kb\": 176749.6,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"vykar_restore\",\n      \"tool\": \"vykar\",\n      \"phase\": \"restore\",\n      \"duration_s\": 74.76599999999999,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"restic_backup\",\n      \"tool\": \"restic\",\n      \"phase\": \"backup\",\n      \"duration_s\": 142.28,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"cpu_s\": 685.1700000000001,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"maxrss_kb\": 337236.0,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"restic_restore\",\n      \"tool\": \"restic\",\n      \"phase\": \"restore\",\n      \"duration_s\": 135.32,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"rustic_backup\",\n      \"tool\": \"rustic\",\n      \"phase\": \"backup\",\n      \"duration_s\": 315.42,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"rustic_restore\",\n      \"tool\": \"rustic\",\n      \"phase\": \"restore\",\n      \"duration_s\": 86.43,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"borg_backup\",\n      \"tool\": \"borg\",\n      \"phase\": \"backup\",\n      \"duration_s\": 271.59,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"borg_restore\",\n      \"tool\": \"borg\",\n      \"phase\": \"restore\",\n      \"duration_s\": 226.03,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"kopia_backup\",\n      \"tool\": \"kopia\",\n      \"phase\": \"backup\",\n      \"duration_s\": 84.15,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"op\": \"kopia_restore\",\n      \"tool\": \"kopia\",\n      \"phase\": \"restore\",\n      \"duration_s\": 105.89,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"run_count\": 1,"
+    },
+    {
+      "url": "https://github.com/borgbase/vykar/blob/967b07d8fbdb32a3dc4e52f824caed5a3cbe218b/docs/public/images/summary.json",
+      "quote": "\"backfill_mode\": \"nonselected\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

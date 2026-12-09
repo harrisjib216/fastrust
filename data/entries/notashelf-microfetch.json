@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/NotAShelf/microfetch",
+  "name": "Microfetch (minimal no_std system-info fetch tool)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "fastfetch (named as the tool it replaces), plus pfetch, neofetch, nitch and macchina",
+  "verdict": "downgrade",
+  "verdict_reason": "The hyperfine table puts Microfetch at 604.4 µs mean against 140836.6 µs for fastfetch (233.00x), 406309.9 µs for neofetch (672.20x) and 13603.7 µs for macchina (22.51x). Sub-millisecond startup for a static no_std binary that reads a handful of /proc and /etc files is plausible, but the ratios compare very different amounts of work: Microfetch prints a fixed, short list (hostname, kernel, shell, desktop, memory, root storage, colours) and is customised by patching the source, while fastfetch's default run probes far more hardware and software. The run was on an unnamed 'Desktop system' under 'medium system load', and the README warns the numbers 'will not be always kept up to date'. The speed is real; the 200x+ multiples are not a like-for-like measure of fetch-tool efficiency.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine table; machine not described, run under medium load, undated and possibly stale.",
+  "claimed_speedup": "604.4 µs mean vs 140836.6 µs for fastfetch (233.00x), 406309.9 µs for neofetch (672.20x), 13603.7 µs for macchina (22.51x)",
+  "workload": "One invocation of each fetch tool with its default output",
+  "metric": "mean wall time per invocation (hyperfine)",
+  "hardware": "author's desktop (unspecified), under medium system load",
+  "os": "Linux (NixOS)",
+  "toolchain": "hyperfine",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md#benchmarks",
+  "repo_url": "https://github.com/NotAShelf/microfetch",
+  "docs_url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust (no_std, with an assembly crate)",
+  "platforms": "Linux",
+  "install": "nix profile add nixpkgs#microfetch, or cargo build from source",
+  "maintenance_status": "active (1.2.3; last commit 2026-11-07)",
+  "stars": null,
+  "last_commit": "2026-11-07",
+  "one_liner": "A tiny no_std Linux fetch tool that prints a fixed set of system info in about 0.6 ms, versus about 141 ms for fastfetch doing much more.",
+  "how_it_is_fast": "A ~24 kB static no_std binary with no libc that reads only a few kernel and config files and prints a fixed layout, so almost all of its time is process startup.",
+  "use_it_when": [
+    "You run a fetch tool on every shell start and only need hostname, kernel, shell, desktop, memory and root-disk usage"
+  ],
+  "skip_it_when": [
+    "You want GPU, CPU model, package counts or configurable output: fastfetch reports far more",
+    "You are not on Linux"
+  ],
+  "caveats": [
+    "Unnamed machine under medium system load; the README says the table is not always kept up to date",
+    "Tools do different amounts of work, so the multiples overstate the per-feature difference",
+    "Customisation means patching the source"
+  ],
+  "tradeoffs": [
+    "Fixed output and scope in exchange for startup speed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+      "quote": "| `microfetch` |      604.4 ± 64.2 |    516.0 |   1184.6 |           1.00 |             Yes |\n| `fastfetch`  | 140836.6 ± 1258.6 | 139204.7 | 143299.4 | 233.00 ± 24.82 |              No |"
+    },
+    {
+      "url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+      "quote": "| `neofetch`   | 406309.9 ± 1810.0 | 402757.3 | 409526.3 | 672.20 ± 71.40 |              No |"
+    },
+    {
+      "url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+      "quote": "| `macchina`   |   13603.7 ± 339.7 |  12642.9 |  14701.4 |   22.51 ± 2.45 |              No |"
+    },
+    {
+      "url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+      "quote": "Below are the actual benchmarks with Hyperfine measured on my Desktop system.\nThe benchmarks were performed under medium system load, and may not be the same\non your system. Please _also_ note that those benchmarks will not be always kept\nup to date"
+    },
+    {
+      "url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+      "quote": "Aims to replace [fastfetch] on my personal\nsystem, but [probably not yours](#customizing)."
+    },
+    {
+      "url": "https://github.com/NotAShelf/microfetch/blob/b06c987bf6ea9606f203a6304cb4764eca56984a/docs/README.md",
+      "quote": "- No dependencies (not even libc!)\n- Tiny binary (~24kb)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/krflol/crabwalk",
+  "name": "Crabwalk (compile a typed Python subset to Rust, PyPI: crabwalk-lang)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Explicit Python loops and a NumPy implementation in the showcase scripts",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 7.8x is a Rust/Rayon sum on 20 threads against a single-threaded explicit Python loop. The showcase output reads 'Rust/Rayon 0.075s (20 threads) | Python 0.590s | 7.8x', and the guide says the baseline is not NumPy. The 3.4x-5.5x over NumPy comes from a single-threaded logistic-regression kernel: 5,000 gradient-descent epochs over 400 samples. The NumPy version makes several array calls per epoch on 400-element arrays, so per-call overhead dominates. That shows the cost of tiny-array NumPy, not a faster numeric kernel. Each script times one run, after compilation, and gives no hardware. The four-run range is stated in prose without raw output. Numba and Cython, the usual tools for compiling Python loops, are not compared. The authors label these figures 'local kernel measurements—not universal speed claims'.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; runnable scripts and stated CPython 3.11 / Rust 1.97, but no hardware and single timed runs.",
+  "claimed_speedup": "Rayon sum 0.075s (20 threads) vs Python loop 0.590s (7.8x); logistic regression Rust 21.0ms vs NumPy 115.9ms vs Python 343.9ms (5.5x / 16.4x), 3.4–5.5x vs NumPy and 8.7–17.6x vs Python over four runs",
+  "workload": "Sum of 5,000,000 integers; 1-D logistic regression, 5,000 epochs over 400 samples",
+  "metric": "ms per warm call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "CPython 3.11, Rust 1.97",
+  "benchmark_date": "2026-08-22",
+  "benchmark_url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+  "repo_url": "https://github.com/krflol/crabwalk",
+  "docs_url": "https://pypi.org/project/crabwalk-lang/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (generated from a typed Python subset)",
+  "platforms": "CPython 3.11-3.14 with a local Rust toolchain",
+  "install": "pip install crabwalk-lang",
+  "maintenance_status": "stale (1.1.2.dev0; last commit 2026-09-01)",
+  "stars": null,
+  "last_commit": "2026-09-01",
+  "one_liner": "A Python-to-Rust function compiler whose showcase wins are a 20-thread sum against a Python loop and NumPy on 400-element arrays.",
+  "how_it_is_fast": "Compiles annotated Python functions to Rust, checked by rustc and called natively, with optional crates such as rayon.",
+  "use_it_when": [
+    "You want to write a hot loop in Python syntax with real Rust types and crates"
+  ],
+  "skip_it_when": [
+    "Your code is already vectorised NumPy on large arrays",
+    "You need a compared alternative to Numba or Cython"
+  ],
+  "caveats": [
+    "7.8x is 20 threads vs one",
+    "NumPy baseline uses 400-element arrays",
+    "Single timed runs, no hardware"
+  ],
+  "tradeoffs": [
+    "Needs a Rust toolchain and a cold compile on first use"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+      "quote": "Rust/Rayon 0.075s (20 threads) | Python 0.590s | 7.8x"
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+      "quote": "The baseline is an explicit Python loop, not NumPy or another native library."
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+      "quote": "accuracy=91.5% | Rust 21.0ms | NumPy 115.9ms | Python 343.9ms\nspeedup: 5.5x vs NumPy, 16.4x vs Python"
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+      "quote": "Across four local runs, measured speedup ranged from 3.4–5.5x over the vectorized\nNumPy implementation and 8.7–17.6x over equivalent scalar Python loops."
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+      "quote": "The typed kernel performs 5,000 gradient-descent epochs over 400 samples"
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/README.md",
+      "quote": "were verified against the local checkout on 2026-08-22 with CPython 3.11 and Rust\n1.97."
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/README.md",
+      "quote": "These are local kernel\nmeasurements—not universal speed claims"
+    },
+    {
+      "url": "https://github.com/krflol/crabwalk/blob/4e86721acac22e61a8ef4a2dd88a93be2083f2c9/examples/showcase/ml_mre.py",
+      "quote": "features = np.linspace(-3.0, 3.0, 400)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

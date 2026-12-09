@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/idkosilov/ZeroQ",
+  "name": "zeroq (Rust shared-memory MPMC queue for Python, PyPI: zeroq)",
+  "domain": "concurrency-and-runtime",
+  "category": "ipc-and-middleware",
+  "baseline": "multiprocessing.Queue",
+  "verdict": "downgrade",
+  "verdict_reason": "The 'up to 90×' comes only from a chart (benchmark_plot.png) generated on a GitHub Actions runner with Python 3.11. The benchmark, tests/benchmarks/test_put_get.py, calls queue.put(item) and then queue.get() in the same process, 1000 iterations per payload size. No second process ever receives data, so the figure measures one process's put/get round trip: zeroq's preallocated shared-memory slot (fixed element_size, capacity 8) against multiprocessing.Queue's pickling, feeder thread and pipe. It does not measure the cross-process transfer the README advertises. The chart labels show about 39.1µs vs 409.9ns at 2 B, narrowing to 101.5ms vs 27.0ms at 32 MiB. No raw numbers are committed and the runner hardware is unknown. zeroq also accepts only bytes of a fixed maximum size, while multiprocessing.Queue takes any picklable object.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party chart only; shared CI runner; the harness measures a same-process round trip.",
+  "claimed_speedup": "'Up to 90×' vs multiprocessing.Queue for put+get (chart only; same-process round trip)",
+  "workload": "put then get of one bytes payload (2 B to 32 MiB) in the same process, 1000 iterations",
+  "metric": "time per put+get",
+  "hardware": "GitHub Actions runner (Ubuntu latest)",
+  "os": "Ubuntu",
+  "toolchain": "Python 3.11",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/idkosilov/ZeroQ/blob/5d52f34fcaf1e6e044e36859bf183f6b4b272243/README.md#benchmarks",
+  "repo_url": "https://github.com/idkosilov/ZeroQ",
+  "docs_url": "https://pypi.org/project/zeroq/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, shared memory, atomics)",
+  "platforms": "CPython wheels",
+  "install": "pip install zeroq",
+  "maintenance_status": "stale (0.1.0; last commit 2025-11-28)",
+  "stars": null,
+  "last_commit": "2025-11-28",
+  "one_liner": "A Rust shared-memory bytes queue whose 'up to 90x faster than multiprocessing.Queue' is a same-process put/get chart.",
+  "how_it_is_fast": "Copies fixed-size byte payloads into a preallocated shared-memory ring with atomic synchronisation, without pickling or a feeder thread.",
+  "use_it_when": [
+    "You pass fixed-size byte buffers between local processes at high rates"
+  ],
+  "skip_it_when": [
+    "You pass arbitrary Python objects",
+    "You need a measured cross-process latency figure"
+  ],
+  "caveats": [
+    "Benchmark never crosses a process boundary",
+    "Chart only, CI runner",
+    "Fixed element size"
+  ],
+  "tradeoffs": [
+    "Bytes only, fixed element size and capacity"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/idkosilov/ZeroQ/blob/5d52f34fcaf1e6e044e36859bf183f6b4b272243/README.md",
+      "quote": "- **Speed:** Up to 90× faster data transfer compared to `multiprocessing.Queue`."
+    },
+    {
+      "url": "https://github.com/idkosilov/ZeroQ/blob/5d52f34fcaf1e6e044e36859bf183f6b4b272243/README.md",
+      "quote": "Tests were conducted \non a **GitHub Actions runner (Ubuntu latest)** with Python 3.11. Each test measures \nthe time for a complete `put`+`get` operation cycle (1000 iterations)."
+    },
+    {
+      "url": "https://github.com/idkosilov/ZeroQ/blob/5d52f34fcaf1e6e044e36859bf183f6b4b272243/tests/benchmarks/test_put_get.py",
+      "quote": "queue.put(item)\n    queue.get()"
+    },
+    {
+      "url": "https://github.com/idkosilov/ZeroQ/blob/5d52f34fcaf1e6e044e36859bf183f6b4b272243/tests/benchmarks/test_put_get.py",
+      "quote": "capacity=8,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

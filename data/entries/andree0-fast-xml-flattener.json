@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/andree0/fast-xml-flattener",
+  "name": "fast-xml-flattener (Rust XML-to-flat-dict/JSON/CSV/Parquet for Python)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "xmltodict and lxml.etree, each followed by a Python flatten function",
+  "verdict": "downgrade",
+  "verdict_reason": "The tables put fast-xml-flattener against xmltodict and lxml, each followed by a hand-written Python flattening walk in benches/benchmark.py (median of 7 after 2 warm-ups). Against xmltodict the flat-dict gap is 63 vs 11 ms, 997 vs 225 ms and 4 952 vs 1 089 ms: about 5.7x, 4.4x and 4.5x (derived from page data). Against lxml it is about 2.45x at 0.5 MB but only about 1.8x at 5.4 MB and 1.9x at 27 MB (derived from page data). That contradicts the README's '2–2.5× faster than `lxml`' and its statement that 'the gap widens with document size'; the gap narrows. The baselines pay for a Python recursion that the Rust path does in one native walk, so the comparison is fair for this task. The input is synthetic XML of uniform records, and no raw results are committed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; public script and stated hardware, but no committed raw output.",
+  "claimed_speedup": "flat dict 11 / 225 / 1 089 ms vs lxml 27 / 407 / 2 108 ms and xmltodict 63 / 997 / 4 952 ms (0.5, 5.4, 27 MB); flat JSON 13 / 164 / 884 ms vs xmltodict 93 / 1 147 / 5 374 ms; claimed '4–7× faster than `xmltodict`, 2–2.5× faster than `lxml`'",
+  "workload": "Flatten synthetic nested-record XML (0.5, 5.4 and 27 MB) to a flat dict or JSON string",
+  "metric": "ms, median of 7 runs",
+  "hardware": "Dell Vostro, Intel i7-1260P, 64 GB RAM",
+  "os": "Linux",
+  "toolchain": "CPython 3.13",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/benches/benchmark.py",
+  "repo_url": "https://github.com/andree0/fast-xml-flattener",
+  "docs_url": "https://pypi.org/project/fast-xml-flattener/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, quick-xml)",
+  "platforms": "CPython wheels",
+  "install": "pip install fast-xml-flattener",
+  "maintenance_status": "stale (0.2.0; last commit 2026-05-28)",
+  "stars": null,
+  "last_commit": "2026-05-28",
+  "one_liner": "A Rust XML flattener about 4.5-7x faster than xmltodict, but only 1.8-2.5x faster than lxml, with a gap that narrows as files grow.",
+  "how_it_is_fast": "Streams XML with a zero-copy parser and builds flat output in one native walk, without a DOM or Python recursion.",
+  "use_it_when": [
+    "You flatten record-shaped XML into dicts, JSON, CSV or Parquet from Python"
+  ],
+  "skip_it_when": [
+    "You need the XML tree itself (lxml)"
+  ],
+  "caveats": [
+    "Synthetic uniform XML",
+    "lxml gap narrower than claimed at larger sizes",
+    "No raw results"
+  ],
+  "tradeoffs": [
+    "Fixed flattening scheme (dotted keys, [i] for repeated tags)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/README.md",
+      "quote": "| **fast-xml-flattener** | **11 ms** | **225 ms** | **1 089 ms** |\n| `lxml` + manual flatten | 27 ms | 407 ms | 2 108 ms |\n| `xmltodict` + manual flatten | 63 ms | 997 ms | 4 952 ms |"
+    },
+    {
+      "url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/README.md",
+      "quote": "| **fast-xml-flattener** | **13 ms** | **164 ms** | **884 ms** |\n| `xmltodict` + `json.dumps` | 93 ms | 1 147 ms | 5 374 ms |"
+    },
+    {
+      "url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/README.md",
+      "quote": "### XML → flat dict (median of 7 runs, CPython 3.13)"
+    },
+    {
+      "url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/README.md",
+      "quote": "| Library | 0.5 MB | 5.4 MB | 27 MB |"
+    },
+    {
+      "url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/README.md",
+      "quote": "*Dell Vostro i7-1260P, 64 GB RAM, Linux, CPython 3.13."
+    },
+    {
+      "url": "https://github.com/andree0/fast-xml-flattener/blob/0939d7f31c242f095c87bf2456f6a9e658f7a588/README.md",
+      "quote": "**4–7× faster than `xmltodict`, 2–2.5× faster than `lxml`** across all tested sizes. The gap widens with document size"
+    }
+  ],
+  "checked": "2026-12-09"
+}

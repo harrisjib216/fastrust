@@ -160,6 +160,7 @@
     {"slug": "forward-error-correction", "title": "Forward error correction (Viterbi and Reed-Solomon)", "default": "Phil Karn's libfec (C) for Viterbi and CCSDS Reed-Solomon decoding"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
+    {"slug": "3d-rendering", "title": "3D rendering", "default": "Blender (Cycles or EEVEE) run headless with blender -b"},
     {"slug": "texture-compression", "title": "GPU texture compression (BCn/ASTC)", "default": "Microsoft DirectXTex (texconv) for BCn, ARM astcenc for ASTC"},
     {"slug": "computer-vision", "title": "Computer vision and OCR", "default": "OpenCV, Pillow or Tesseract"},
     {"slug": "plotting", "title": "Plotting and charts", "default": "plotters (matplotlib in Python)"},

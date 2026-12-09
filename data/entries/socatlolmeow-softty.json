@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/socatlolmeow/softty",
+  "name": "softty (minimal software-rendered Wayland terminal)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "foot, the lightweight native Wayland terminal",
+  "verdict": "downgrade",
+  "verdict_reason": "softty -e true started in 13.1 ms against 79.0 ms for foot true (6.0x) and used 9.3 MiB against 31.6 MiB, but that is startup-and-exit of a 0.1.0 terminal with about 2,700 lines of code and a minimal feature set against a full-featured one; no throughput, latency or rendering numbers are given, and the machine, compositor and foot configuration are not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; tool output with run counts, means and spreads, but no hardware, versions or harness command.",
+  "claimed_speedup": "foot true: Wall Time 79.0 ± 7.0 ms, Memory 31.6 MiB; softty -e true: 13.1 ± 1.1 ms (6.0x faster), 9.3 MiB (3.4x less).",
+  "workload": "Launching the terminal to run true and exit",
+  "metric": "wall time (ms) and peak memory (MiB), 40 and 183 runs",
+  "hardware": "",
+  "os": "Linux (Wayland)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/socatlolmeow/softty/blob/4873e6e964e19139da5260e1451dc9c23dafeb12/README.md",
+  "repo_url": "https://github.com/socatlolmeow/softty",
+  "docs_url": "https://github.com/socatlolmeow/softty/blob/4873e6e964e19139da5260e1451dc9c23dafeb12/README.md",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, Wayland only",
+  "install": "yay -S softty-git, or cargo build --release",
+  "maintenance_status": "active (0.1.0; last commit 2026-10-14)",
+  "stars": null,
+  "last_commit": "2026-10-14",
+  "one_liner": "Tiny CPU-rendered Wayland terminal that starts and exits in 13 ms against 79 ms for foot, measured on startup only.",
+  "how_it_is_fast": "Software rendering into shared-memory buffers with ab_glyph, no GPU/OpenGL context and few dependencies, so there is little to initialize at startup.",
+  "use_it_when": [
+    "You spawn many short-lived terminal windows (scratchpads, launchers) on Wayland and want minimal startup and memory"
+  ],
+  "skip_it_when": [
+    "You need a mature terminal's features (scrollback search, sixel, ligatures, server mode); foot's server mode also removes most of its startup cost"
+  ],
+  "caveats": [
+    "Startup only; no output throughput or input latency measured",
+    "Hardware, compositor and foot configuration not stated",
+    "Version 0.1.0"
+  ],
+  "tradeoffs": [
+    "Wayland only, minimal feature set"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/socatlolmeow/softty/blob/4873e6e964e19139da5260e1451dc9c23dafeb12/README.md",
+      "quote": "Startup time and memory usage, compared against [foot](https://codeberg.org/dnkl/foot):"
+    },
+    {
+      "url": "https://github.com/socatlolmeow/softty/blob/4873e6e964e19139da5260e1451dc9c23dafeb12/README.md",
+      "quote": "Benchmark 1: foot true (40 runs)\n                   mean ±     σ    min …   max\n  Wall Time [ms]   79.0 ±   7.0   74.3 … 108.6\n  Memory [MiB]     31.6 ±   0.1   31.4 …  31.8"
+    },
+    {
+      "url": "https://github.com/socatlolmeow/softty/blob/4873e6e964e19139da5260e1451dc9c23dafeb12/README.md",
+      "quote": "Benchmark 2: softty -e true (183 runs)\n                   mean ±     σ    min …   max\n  Wall Time [ms]   13.1 ±   1.1   11.9 …  17.1   -83.4%  (6.0x faster)\n  Memory [MiB]      9.3 ±   0.1    9.0 …   9.4   -70.7%  (3.4x less)"
+    },
+    {
+      "url": "https://github.com/socatlolmeow/softty/blob/4873e6e964e19139da5260e1451dc9c23dafeb12/README.md",
+      "quote": "- Software rendering with shared-memory buffers, no GPU or OpenGL required"
+    }
+  ],
+  "checked": "2026-12-09"
+}

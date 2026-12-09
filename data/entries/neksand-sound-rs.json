@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/Neksand/sound_rs",
+  "name": "sound_rs (Rust audio decode, playback and metadata for Python)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "soundfile 0.14 (libsndfile), sounddevice (PortAudio), miniaudio, librosa and pydub",
+  "verdict": "downgrade",
+  "verdict_reason": "Several headline ratios are import time. bench/run.py starts the clock before the import in each fresh child process. Metadata '1.2 ms vs 31.7 ms (26×)' therefore mostly compares import cost: soundfile's cold import alone is 31.8 ms in the same table. Decode times include the import on both sides, so decode WAV 130 vs 157 ms is about even once soundfile's ~30 ms import is subtracted. The 27× time-to-first-sound compares streaming playback with soundfile reading the whole 10-minute file before sd.play. The newer 2026-11-12 report shows sound_rs slower than miniaudio on WAV (120 vs 113 ms) and slower than soundfile on MP3 (311 vs 266 ms), with FLAC (260 vs 458 ms soundfile) and AAC as clear wins. The batch row (177 vs 299 ms) runs load_many across rayon threads against a sequential soundfile loop. Cold import (0.99 ms vs 28.3 ms) is a real advantage for short-lived processes.",
+  "evidence_tier": "A",
+  "tier_reason": "Public harness with committed raw JSON, stated hardware (Apple M5 Pro, 24 GB), OS, Python 3.14.7, competitor versions, release flags and repetition counts; first-party.",
+  "claimed_speedup": "Historical: import 1.1 ms vs 31.8 ms (29×), metadata 1.2 ms vs 31.7 ms (26×), decode WAV 130 vs 157 ms (1.2×), FLAC 265 vs 455 ms (1.7×), MP3 241 vs 268 ms (1.1×), first sound 11 vs 302 ms (27×). 2026-11-12: WAV 120 vs 113 ms miniaudio, MP3 311 vs 266 ms soundfile, FLAC 260 vs 278 ms pydub",
+  "workload": "Import, read metadata, decode and start playback of generated 3 s and 10 min stereo 44.1 kHz files, one child process per measurement",
+  "metric": "median wall time per process (including imports), peak RSS",
+  "hardware": "Apple M5 Pro, 24 GB",
+  "os": "macOS 26.6.2",
+  "toolchain": "Python 3.14.7; release build (lto = \"fat\", opt-level = 3); soundfile 0.14 (libsndfile 1.2.2), miniaudio 1.73, librosa 0.11, pydub 0.25.1",
+  "benchmark_date": "2026-11-12",
+  "benchmark_url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/REPORT-2026-11-12.md",
+  "repo_url": "https://github.com/Neksand/sound_rs",
+  "docs_url": "https://pypi.org/project/sound_rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, symphonia decoders, cpal output, rayon)",
+  "platforms": "CPython wheels",
+  "install": "pip install sound_rs",
+  "maintenance_status": "active (0.8.0; last commit 2026-11-22)",
+  "stars": null,
+  "last_commit": "2026-11-22",
+  "one_liner": "A Rust audio I/O package for Python with near-instant import and streaming playback; once import time is excluded, decode speed is mixed against libsndfile and miniaudio.",
+  "how_it_is_fast": "A small native module with no NumPy import on the hot path, header-only metadata probing and streaming playback that starts before the file is fully decoded.",
+  "use_it_when": [
+    "Short-lived scripts or CLIs where a 30 ms soundfile/NumPy import dominates",
+    "You need AAC/M4A decode without ffmpeg",
+    "You want playback to start immediately on long files"
+  ],
+  "skip_it_when": [
+    "You decode MP3 or WAV in a long-running process (soundfile or miniaudio are as fast or faster)"
+  ],
+  "caveats": [
+    "Timings include imports in a fresh process",
+    "Batch decode is multi-threaded vs a sequential soundfile loop",
+    "First-sound comparison is streaming vs full read",
+    "README scoreboard is historical (0.3.0)"
+  ],
+  "tradeoffs": [
+    "Fewer formats than ffmpeg-backed pydub"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/README.md",
+      "quote": "| import | 1.1 ms | 31.8 ms (soundfile) | 29× |\n| metadata (60 s file) | 1.2 ms | 31.7 ms (soundfile) | 26× |\n| decode WAV | 130 ms | 157 ms | 1.2× |\n| decode FLAC | 265 ms | 455 ms | 1.7× |\n| decode MP3 | 241 ms | 268 ms | 1.1× |"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/README.md",
+      "quote": "| time to first sound (10 min) | 11 ms | 302 ms | 27× |"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/REPORT-2026-11-12.md",
+      "quote": "| decode 10 min WAV | 120 ms | **113 ms** (miniaudio) | soundfile 148 ms, pydub 116 ms |\n| decode 10 min FLAC | **260 ms** | 278 ms (pydub) | soundfile 458 ms, librosa 608 ms |"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/REPORT-2026-11-12.md",
+      "quote": "| decode 10 min MP3 | 311 ms | **266 ms** (soundfile) | miniaudio 296 ms, pydub 598 ms |"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/REPORT-2026-11-12.md",
+      "quote": "| import, cold | **0.99 ms** | 28.3 ms (soundfile) | sounddevice 57.2 ms, miniaudio 36.8 ms |"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/REPORT-2026-11-12.md",
+      "quote": "Hardware: Apple M5 Pro, 24 GB, macOS 26.6.2."
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/REPORT-2026-11-12.md",
+      "quote": "arm, Darwin 25.6.0, Python 3.14.7, reps=10, 2026-11-12T17:49:10"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/src/lib.rs",
+      "quote": "                    .par_iter()\n                    .map(|p| audio::decode_with_options(p, options))"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/run.py",
+      "quote": "    start_wall = time.perf_counter()\n    start_cpu = os.times()\n    result = {}\n\n    if kind == \"import\":\n        __import__(target)\n    elif kind == \"metadata\":\n        import sound_rs"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/bench/run.py",
+      "quote": "        data, rate = soundfile.read(target, dtype=\"float32\")\n        sd.play(data, rate)"
+    },
+    {
+      "url": "https://github.com/Neksand/sound_rs/blob/f58eb1f671d547cacbd35504d54acffc1f229932/README.md",
+      "quote": "**Historical 0.3.0 measurements:** Apple M5 Pro, macOS 26.6.2, Python 3.14.7, release\nbuild (`lto = \"fat\"`, `opt-level = 3`)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

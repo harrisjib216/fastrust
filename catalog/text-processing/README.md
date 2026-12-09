@@ -172,6 +172,7 @@
 |---|---|:-:|---|
 | [**BMP (Block-Max Pruning for learned sparse retrieval)**](full-text-search/pisa-engine-bmp.md) | Block-max pruning query engine for learned sparse retrieval (SPLADE, uniCOIL); 1.9-58.5x faster than PISA's MaxScore/BMW and other exact methods in the SIGIR 2024 paper. | A | ✅ Holds up |
 | [**infino (BM25 search over Parquet)**](full-text-search/infino-ai-infino.md) | Rust search library storing BM25 and vector indexes inside Parquet files; 1.9x to 2.4x faster than Lucene 10.6 on top-k in its own run of the search-benchmark-game. | A | ✅ Holds up |
+| [**rank-bm25-rs (bit-identical Rust replacement for rank_bm25, PyPI: rank-bm25-rs)**](full-text-search/syntaxspirits-rank-bm25-rs.md) | A drop-in Rust rank_bm25 with bit-identical scores, 635-952x faster per query through an inverted index and 4-6x faster indexing. | A | ✅ Holds up |
 | [**rapidbm25 (Rust drop-in replacement for rank_bm25)**](full-text-search/maverick0351a-rapidbm25.md) | A Rust implementation of rank_bm25's BM25Okapi, BM25L and BM25Plus classes with identical scores, scoring queries over a 16,000-chunk corpus about 1,470x faster than rank_bm25. | A | ✅ Holds up |
 | [**LiteSearch (WebAssembly full-text search, against MiniSearch)**](full-text-search/otabekoff-litesearch.md) | Rust/WebAssembly port of MiniSearch with the same API and index format; 1.5x-5.5x faster on MiniSearch's own benchmarks, with a 3.3x-3.7x smaller index and a bigger bundle. | C | ✅ Holds up |
 | [**SeekStorm (lexical search library and server)**](full-text-search/seekstorm-seekstorm.md) | Rust lexical and vector search engine that shards each index per core; 7-9x lower latency than single-threaded Lucene and tantivy in its own benchmark, much less per core. | A | 🟡 Holds up in part |
@@ -179,6 +180,7 @@
 | [**ParadeDB pg_search (BM25 full-text search extension for PostgreSQL)**](full-text-search/paradedb-paradedb.md) | Tantivy-based BM25 index inside Postgres; Neon measured 1.4x to 1,100x (median ~17x) faster queries than tuned GIN full-text search on 10M rows. | C | 🟡 Holds up in part |
 | [**RISE (Rust inverted index library)**](full-text-search/angelosav-rise-rs.md) | Rust inverted-index library (PEF, BIC, block-max WAND/MaxScore); up to 2x faster than PISA on block-max MaxScore, but the C++ ds2i stays 10-20% faster on ranked OR, WAND and MaxScore. | C | 🟡 Holds up in part |
 | [**simdphrase (AVX-512 phrase search, against Meilisearch)**](full-text-search/gab-menezes-simdphrase.md) | AVX-512 phrase-search index answering many phrase queries in microseconds; its '1600x faster than Meilisearch' discounts Meilisearch's time and compares different result sets. | C | 🟡 Holds up in part |
+| [**PySubstringSearch (suffix-array substring search for Python, in Rust)**](full-text-search/intsights-pysubstringsearch.md) | A suffix-array substring index for Python whose 95-4100x over ripgrep compares indexed lookups with full scans, without the index build cost. | D | 🟡 Holds up in part |
 | [**tantivy (full-text search library)**](full-text-search/quickwit-oss-tantivy.md) | Lucene-style full-text search library in Rust; its README claims 2x faster than Lucene, but the current runs of its own benchmark have Lucene 10 ahead on top-k. | A | ❌ Doesn't hold up |
 
 ## [Language detection, tokenization, spelling and hyphenation](nlp-text/README.md)
@@ -188,8 +190,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chunkr (text chunking for RAG, against LangChain text splitters)**](nlp-text/d1pankarmedhi-chunkr.md) | Rust text chunker with Python bindings: 3x LangChain's recursive splitter and 13x Rust text-splitter on one core, but slower on BPE token chunks. | A | ✅ Holds up |
+| [**fasttext-new (pure-Rust drop-in replacement for the fasttext Python package)**](nlp-text/dat-cool-repo-fasttext-new.md) | A maintained, pure-Rust replacement for the archived fasttext package with bit-identical predictions, 1.2x faster on one thread and up to ~4x with batch threads. | A | ✅ Holds up |
+| [**konan (Rust text chunkers for RAG with a Python API)**](nlp-text/4thel00z-konan.md) | Rust RAG chunkers for Python, about 13x faster than langchain-text-splitters for recursive splitting on one thread and about 3x for token chunking per core. | A | ✅ Holds up |
 | [**langdetect-rs (bit-identical Rust port of Python's langdetect)**](nlp-text/syntaxspirits-langdetect-rs.md) | A Rust port of langdetect that reproduces its random walk bit for bit, about 40-52x faster per text and around 300x with the multi-core batch API. | A | ✅ Holds up |
 | [**py3langid_rs (language identification, Rust port of py3langid)**](nlp-text/med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
+| [**uccharan (Rust text-to-phoneme front end replacing espeak-ng's, PyPI: uccharan)**](nlp-text/cb-sigma-uccharan.md) | A Rust replacement for espeak-ng's text-to-phoneme step, about 5x faster on English with phoneme error rates near 1%. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](nlp-text/daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](nlp-text/quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
 | [**@node-rs/jieba (Chinese word segmentation for Node.js, against nodejieba)**](nlp-text/napi-rs-node-rs-jieba.md) | Node.js binding of jieba-rs that cut and tagged Chinese text about 2x faster than the C++ nodejieba binding in a September 2026 run. | C | ✅ Holds up |
@@ -224,6 +229,7 @@
 | [**nauti (parallel Rust profanity filter for Node.js, against bad-words-plus)**](nlp-text/adamsoutar-nauti.md) | A 2020 Neon profanity filter whose 407x over bad-words-plus is one parallel-vs-serial leaderboard anecdote with no code. | D | 🟡 Holds up in part |
 | [**pii-veil (PII and secrets redaction for LLM prompts)**](nlp-text/glastor-core-pii-veil.md) | Rust PII and secrets redactor for LLM prompts; 166 µs per 1 KB prompt measured, but its 212x lead over Presidio rests on an estimated 35 ms. | D | 🟡 Holds up in part |
 | [**Whatlang (trigram language detection)**](nlp-text/greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |
+| [**Krira Chunker (Rust streaming text chunker for RAG, PyPI: krira-augment)**](nlp-text/krira-labs-krira-chunker.md) | A Rust streaming chunker for RAG whose '40x faster than LangChain' compares its own run with an unmeasured LangChain estimate. | D | ❌ Doesn't hold up |
 
 ## [Syntax highlighting](syntax-highlighting/README.md)
 

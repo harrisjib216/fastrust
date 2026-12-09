@@ -99,6 +99,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Pyroxide (Rust task engine for Python, isolated processes and WASM, PyPI: pyro3)**](thread-pools/emivvvvv-pyroxide.md) | A Rust task engine for Python that roughly matches the standard executors, beating them only on some batches and on warm WASM calls. | A | ✅ Holds up |
 | [**affinitypool (sharded blocking-task pool)**](thread-pools/surrealdb-affinitypool.md) | SurrealDB's pool for blocking work from async code; up to 6.9x tokio's spawn_blocking with several producers, but rayon wins single-task round trips. | C | 🟡 Holds up in part |
 | [**lagoon (thread pool)**](thread-pools/zesterer-lagoon.md) | Thread pool with scoped and awaitable jobs that ran 100,000 trivial jobs 3.6x sooner than the threadpool crate, in a benchmark where its one apparent rival did not wait for its jobs. | C | 🟡 Holds up in part |
 | [**rusty_pool**](thread-pools/robinfriedli-rusty-pool.md) | Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design. | C | 🟡 Holds up in part |
@@ -156,6 +157,7 @@
 | [**HORUS (robotics middleware)**](ipc-and-middleware/softmata-horus.md) | Robotics middleware that swaps DDS for shared-memory rings: 171 ns cross-process and 3.9x faster than iceoryx2 on small round trips, but its 30x over ROS 2 is cited, not measured. | C | 🟡 Holds up in part |
 | [**Kaos (Disruptor-style ring buffers, shared-memory IPC and reliable UDP, against Aeron)**](ipc-and-middleware/bugthesystem-kaos.md) | Preview Rust take on Disruptor and Aeron; its UDP numbers against Aeron contradict each other between READMEs, and only driver mode is consistently ahead. | C | 🟡 Holds up in part |
 | [**OMQ.rs (pure-Rust ZeroMQ)**](ipc-and-middleware/paddor-omq-rs.md) | Wire-compatible pure-Rust ZeroMQ; its write-up shows 1.9x libzmq on 128 B TCP PUSH/PULL but only 1.03x at 8 B, and the repository now publishes charts only. | D | 🟡 Holds up in part |
+| [**zeroq (Rust shared-memory MPMC queue for Python, PyPI: zeroq)**](ipc-and-middleware/idkosilov-zeroq.md) | A Rust shared-memory bytes queue whose 'up to 90x faster than multiprocessing.Queue' is a same-process put/get chart. | D | 🟡 Holds up in part |
 
 ## [Embedded and no_std](embedded/README.md)
 
@@ -177,6 +179,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Kiri (container runtime with a Docker Engine API)**](virtualization-and-containers/libracoder-kiri.md) | A Docker-API-compatible container engine whose own benchmarks start a container 3.7x faster than Docker Engine on Linux and 80x faster than Docker Desktop on a Mac. | C | ✅ Holds up |
+| [**kern (daemonless rootless container runtime and AI-agent sandbox in Rust; kern-sandbox and kern-pi on npm, kern-sandbox on PyPI)**](virtualization-and-containers/getkern-kern.md) | A daemonless rootless container runtime that starts a box in about 3.6-4 ms, 80x faster than docker run but 3.6x faster than rootless runc and level with bubblewrap. | A | 🟡 Holds up in part |
 | [**microsandbox (local libkrun microVM sandboxes)**](virtualization-and-containers/superradcompany-microsandbox.md) | Rust microVM sandbox runner on libkrun: a 320 ms cold start vs 463 ms for docker run in the vendor's bare-metal harness; the speed is libkrun's. | A | 🟡 Holds up in part |
 | [**Monty (Pydantic's sandboxed Python interpreter in Rust)**](virtualization-and-containers/pydantic-monty.md) | Pydantic's Rust Python-subset sandbox: 0.8 ms to a new pooled sandbox vs 195 ms for a Docker container start, but slower than plain exec() and not full Python. | A | 🟡 Holds up in part |
 | [**boxr (daemonless OCI container engine)**](virtualization-and-containers/kchaitanya863-boxr.md) | Rust OCI container engine with a Podman-compatible CLI; starts a trivial container in 134 ms vs Podman's 217 ms in one outside test. | B | 🟡 Holds up in part |
@@ -226,6 +229,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**mtp-rs (pure-Rust MTP/PTP)**](usb-and-devices/vdavid-mtp-rs.md) | Async pure-Rust MTP library: up to 1.8x faster than libmtp on 1 GB transfers, about even on small files, after an early 4x claim. | A | 🟡 Holds up in part |
+| [**mcumgr-client (Rust client for the MCUmgr/SMP firmware-update protocol)**](usb-and-devices/vouch-opensource-mcumgr-client.md) | A Rust replacement for the Go mcumgr CLI that the authors say flashes firmware 5x faster by default and over 10x with larger bootloader buffers, without a published baseline time. | D | 🟡 Holds up in part |
 
 ## [Async runtimes](async-runtimes/README.md)
 
@@ -334,6 +338,7 @@
 | [**fasteval (algebraic expression evaluator)**](embedded-scripting/likebike-fasteval.md) | Expression evaluator 3x to 13x faster than meval and caldyn to parse and evaluate in 2019 tests; unmaintained since 2020, and evalexpr was never compared. | C | ✅ Holds up |
 | [**Luau through mlua (luau and luau-jit features)**](embedded-scripting/luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | D | ✅ Holds up |
 | [**crunch_eval (compiled arithmetic expression evaluator)**](embedded-scripting/redempt-crunch-eval.md) | Expression compiler for numeric formulas with variables, about 7x faster than evalexpr 8.1 at evaluating a small formula with a function call. | C | 🟡 Holds up in part |
+| [**luars (pure-Rust Lua 5.5 runtime)**](embedded-scripting/cppcxy-lua-rs.md) | AI-assisted pure-Rust Lua 5.5 runtime and embedding toolkit; faster than C Lua 5.5 on Apple M4, but slower on 9 of 14 scripts on Windows and 20-40% slower on Linux by the authors' account. | C | 🟡 Holds up in part |
 | [**Tsuki (Lua 5.4 ported to Rust, with a Cranelift JIT)**](embedded-scripting/ultimaweapon-tsuki.md) | Pure-Rust port of Lua 5.4: the interpreter is 22-40% slower than C Lua on Linux and macOS; a beta JIT is 38-63% faster on one small benchmark. | C | 🟡 Holds up in part |
 | [**ulua (Luau reimplemented in Rust, against official C++ Luau through mlua)**](embedded-scripting/webc-site-ulua.md) | Pure-Rust port of Luau (compiler, VM, type checker and JIT) that ran about as fast as C++ Luau through mlua in its author's benchmarks, useful for avoiding a C++ build rather than for speed. | C | 🟡 Holds up in part |
 | [**mexe (arithmetic expression evaluator)**](embedded-scripting/yds12-mexe.md) | Tiny LL(1) evaluator for + - * / expressions, said to be 4-10x faster than meval and about 2x faster than fasteval, with no published figures. | D | 🟡 Holds up in part |
@@ -359,10 +364,13 @@
 | [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
 | [**Raven (Uxn virtual machine, against the uxnemu reference)**](language-runtimes/mkeeter-raven.md) | Uxn VM in safe Rust that beats the C reference emulator by 12-23%, with assembly backends 1.6-1.8x faster on AArch64. | C | ✅ Holds up |
 | [**loxcraft (Lox bytecode VM)**](language-runtimes/ajeetdsouza-loxcraft.md) | Lox bytecode compiler and garbage-collected VM in Rust, with an LSP and a WebAssembly playground; roughly on par with the C reference VM clox on half its benchmarks, slower on the object-heavy ones. | A | 🟡 Holds up in part |
+| [**MatLivre (MATLAB-language runtime and live script editor)**](language-runtimes/campuslivre-matlivre.md) | Clean-room Rust implementation of MATLAB with a live script editor; 5.5x faster than MATLAB R2023b and 83x faster than Octave by geomean on a 12-case suite that favours its loops. | C | 🟡 Holds up in part |
+| [**Perry (TypeScript-to-native ahead-of-time compiler)**](language-runtimes/perryts-perry.md) | Rust-built TypeScript AOT compiler (SWC + LLVM) producing small native binaries; highlights show 3x-4x over Node, but its own full suite wins only 2 of 9 rows against Node and Bun. | C | 🟡 Holds up in part |
 | [**pyre (Python in Rust with a PyPy-style tracing JIT)**](language-runtimes/youknowone-pyre.md) | An experimental Python 3.15t in Rust with a PyPy-style meta-tracing JIT; 1.24x to 28.5x faster than CPython on ten synthetic loops, but most of Python is not implemented yet. | C | 🟡 Holds up in part |
 | [**WinterJS (Service Workers JavaScript server)**](language-runtimes/wasmerio-winterjs.md) | A Rust HTTP server running WinterCG Service Workers on SpiderMonkey; 150k req/s native vs workerd's 40k on hello-world, but 12.5k as WASIX and now deprecated. | C | 🟡 Holds up in part |
 | [**HVM1 (Higher-order Virtual Machine, interaction-net runtime)**](language-runtimes/higherorderco-hvm1.md) | Interaction-net runtime for functional programs: beats GHC only with 8 threads or on λ-encoded code; usually 3x slower on one core. | D | 🟡 Holds up in part |
 | [**lulz (LOLCODE on LuaJIT, against lci and CPython)**](language-runtimes/monlih-lulz.md) | LOLCODE 1.3 implementation that transpiles to Lua and runs on LuaJIT: 220x faster than lci on recursive Fibonacci. | D | 🟡 Holds up in part |
+| [**Viper (matthart1983; Python interpreter written in Rust)**](language-runtimes/matthart1983-viper.md) | From-scratch Python bytecode interpreter in Rust claiming 9/10 wins over CPython 3.12 on tiny microbenchmarks, four of them within 8% and recursive calls 0.60x. | D | 🟡 Holds up in part |
 | [**Edge Python (Python 3.13 subset compiler/VM in Rust, now the interpreter crate)**](language-runtimes/dylan-sutton-chavez-edge-python.md) | A small Rust Python VM whose 10,000x fib(45) win over CPython comes from caching function results; its loop benchmark ties CPython. | C | ❌ Doesn't hold up |
 | [**pipa (ES2023 JavaScript runtime)**](language-runtimes/restsend-pipa.md) | A from-scratch Rust JavaScript VM whose README claims to outperform QuickJS while its own V8-suite table shows it 2.4% slower overall. | C | ❌ Doesn't hold up |
 | [**rphp (PHP runtime in Rust)**](language-runtimes/jolicode-rphp.md) | An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode. | C | ❌ Doesn't hold up |

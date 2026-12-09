@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/sgavrl/wfmoxide",
+  "name": "WfmOxide (Rust oscilloscope .wfm parser for Python, PyPI: wfm-oxide)",
+  "domain": "data-formats",
+  "category": "scientific-data",
+  "baseline": "RigolWFM (Python) and an unnamed reference Python parser for Tektronix",
+  "verdict": "downgrade",
+  "verdict_reason": "The table reports 4.8x-7.0x end-to-end speedups over a 'Reference Python Parser' on an Intel Core i5-6300U with 2 cores. Only the Rigol DS1000Z row has a committed script: tests/benchmark_wfm.py loads test_data/DS1074Z-C.wfm with RigolWFM and with WfmOxide under pytest-benchmark. The DS1000E, DS2000 and Tektronix rows have no published harness, and the Tektronix baseline is not named. The Rust parser decodes channels in parallel with rayon (into_par_iter over up to 4 channels), while RigolWFM decodes them in turn on one thread. The README itself says larger machines 'will observe proportionally higher parallel scaling', so part of the gain is thread count rather than per-channel decoding speed. No raw benchmark output or library versions are given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; one runnable benchmark with test data for one row and a stated CPU, other rows unscripted.",
+  "claimed_speedup": "Rigol DS1000Z 375.2 ms vs 53.5 ms (7.0x); DS1000E 13.1 vs 2.7 ms (4.8x); DS2000 153.7 vs 22.6 ms (6.8x); Tektronix 136.7 vs 24.1 ms (5.6x)",
+  "workload": "Parse oscilloscope .wfm files and return scaled voltage arrays for all channels",
+  "metric": "ms end-to-end per file",
+  "hardware": "Intel Core i5-6300U, 2 physical cores",
+  "os": "Arch Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/tests/benchmark_wfm.py",
+  "repo_url": "https://github.com/sgavrl/wfmoxide",
+  "docs_url": "https://pypi.org/project/wfm-oxide/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, rayon)",
+  "platforms": "CPython wheels",
+  "install": "pip install wfm-oxide",
+  "maintenance_status": "stale (0.4.1; last commit 2026-05-16)",
+  "stars": null,
+  "last_commit": "2026-05-16",
+  "one_liner": "A Rust oscilloscope waveform parser 5-7x faster than Python parsers, partly by decoding channels in parallel; only the Rigol 1000Z row is scripted.",
+  "how_it_is_fast": "Parses the binary .wfm layout in Rust, scales samples to volts natively and decodes channels in parallel with rayon.",
+  "use_it_when": [
+    "You load many Rigol or Tektronix .wfm captures into NumPy"
+  ],
+  "skip_it_when": [
+    "You need formats or metadata outside its per-family support matrix"
+  ],
+  "caveats": [
+    "Parallel channels vs sequential baseline",
+    "Three of four rows unscripted",
+    "Tektronix baseline unnamed"
+  ],
+  "tradeoffs": [
+    "Per-family support; some families lack time-axis metadata"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/README.md",
+      "quote": "| **Rigol DS1000Z** | 12.0 MB | 3.0 M | 375.2 ms | 53.5 ms | **7.0x** |"
+    },
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/README.md",
+      "quote": "| **Rigol DS1000E** | 1.0 MB | 1.0 M | 13.1 ms | 2.7 ms | **4.8x** |"
+    },
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/README.md",
+      "quote": "| **Rigol DS2000** | 14.0 MB | 7.0 M | 153.7 ms | 22.6 ms | **6.8x** |"
+    },
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/README.md",
+      "quote": "| **Tektronix (WFM)** | 6.0 MB | 6.0 M | 136.7 ms | 24.1 ms | **5.6x** |"
+    },
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/README.md",
+      "quote": "(Intel Core i5-6300U, 2 Physical Cores, Arch Linux). Deployments utilizing modern multi-core workstations will observe proportionally higher parallel scaling."
+    },
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/tests/benchmark_wfm.py",
+      "quote": "w = rigol.Wfm.from_file(path, '1000Z')"
+    },
+    {
+      "url": "https://github.com/sgavrl/wfmoxide/blob/e511f9798abd5d1a873f405bfe4b674c43b21cee/crates/wfm_oxide/src/parser.rs",
+      "quote": "let results: Vec<_> = (0..4).into_par_iter().map(|ch_idx| {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

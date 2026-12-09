@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/oberbichler/saturnix-filter",
+  "name": "saturnix-filter (Rust film-look photo filters for Pillow images, aimed at Raspberry Pi)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "An unpublished 'Original Python' implementation of the same filters",
+  "verdict": "reject",
+  "verdict_reason": "The ~47x to ~134x figures compare against 'Original Python' code that is not in the repository, so the baseline cannot be inspected. There is also no benchmark script. The README says the Rust side spreads rows across all cores with rayon (4 on the Pi Zero 2 W); the baseline's threading and whether it used NumPy or per-pixel loops are not stated. The two largest ratios come from baseline rows that take about twice as long (32.083 s vs about 16.7 s), while the Rust times stay the same (0.240-0.249 s). The ~130x figures therefore come from a slower baseline, not a faster Rust path. The Rust path also uses 10-bit fixed-point math, so its output is not the same arithmetic as the baseline.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table only; the baseline code and harness are not published.",
+  "claimed_speedup": "16 MP on a Raspberry Pi Zero 2 W: S-Gold 16.729 s vs 0.241 s (~69.4x), S-Vivid 16.711 s vs 0.354 s (~47.2x), S-Saturnix 32.083 s vs 0.240 s (~133.7x), S-MonoX 31.841 s vs 0.249 s (~127.9x)",
+  "workload": "Apply a film-look filter to a 4656 x 3496 (16 MP) camera image in memory, warm, excluding file I/O",
+  "metric": "wall time per image",
+  "hardware": "Raspberry Pi Zero 2 W (ARM Cortex-A53 quad-core @ 1.0 GHz)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/oberbichler/saturnix-filter/blob/f83015c68f61c5531db865b5e014587907774e40/README.md",
+  "repo_url": "https://github.com/oberbichler/saturnix-filter",
+  "docs_url": "https://pypi.org/project/saturnix-filter/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, rayon; also a WebAssembly build)",
+  "platforms": "CPython wheels including Raspberry Pi (aarch64)",
+  "install": "pip install saturnix-filter",
+  "maintenance_status": "stale (0.3.1; last commit 2026-08-17)",
+  "stars": null,
+  "last_commit": "2026-08-17",
+  "one_liner": "Rust film-look filters for Pillow images on a Raspberry Pi; the 47-134x speedups are against unpublished Python code and use all four cores.",
+  "how_it_is_fast": "Works on Pillow's pixel buffer in place with 10-bit fixed-point integer math, splitting rows across cores with rayon.",
+  "use_it_when": [
+    "You want these particular film-look filters on a Pi camera pipeline"
+  ],
+  "skip_it_when": [
+    "You need evidence against NumPy, Pillow ImageOps/LUTs or OpenCV (not measured)"
+  ],
+  "caveats": [
+    "Baseline code not published",
+    "Multi-core Rust vs a baseline of unknown threading",
+    "Fixed-point output may differ slightly from float math"
+  ],
+  "tradeoffs": [
+    "10-bit fixed-point precision"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/oberbichler/saturnix-filter/blob/f83015c68f61c5531db865b5e014587907774e40/README.md",
+      "quote": "| S-Gold       | 16.729 s        | 0.241 s               | **~69.4x**  | –                       |\n| S-Vivid      | 16.711 s        | 0.354 s               | **~47.2x**  | mix                     |\n| S-Natural    | 16.702 s        | 0.240 s               | **~69.6x**  | –                       |\n| S-Saturnix   | 32.083 s        | 0.240 s               | **~133.7x** | –                       |\n| S-MonoX      | 31.841 s        | 0.249 s               | **~127.9x** | mono                    |"
+    },
+    {
+      "url": "https://github.com/oberbichler/saturnix-filter/blob/f83015c68f61c5531db865b5e014587907774e40/README.md",
+      "quote": "Hardware: Raspberry Pi Zero 2 W (ARM Cortex-A53 quad-core @ 1.0 GHz)"
+    },
+    {
+      "url": "https://github.com/oberbichler/saturnix-filter/blob/f83015c68f61c5531db865b5e014587907774e40/README.md",
+      "quote": "Parallel Execution: Distributes row-by-row pixel computations across all available CPU cores using `rayon`."
+    },
+    {
+      "url": "https://github.com/oberbichler/saturnix-filter/blob/f83015c68f61c5531db865b5e014587907774e40/README.md",
+      "quote": "All numbers are pure in-memory processing times at full 16 MP camera resolution (4656 x 3496 pixels), measured with a warm-up pass and excluding file I/O."
+    },
+    {
+      "url": "https://github.com/oberbichler/saturnix-filter/blob/f83015c68f61c5531db865b5e014587907774e40/README.md",
+      "quote": "delivers a ~47x to ~134x speedup over traditional pure-Python image processing"
+    }
+  ],
+  "checked": "2026-12-09"
+}

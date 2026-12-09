@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/LVivona/safelz4",
+  "name": "safelz4 (Python bindings for the lz4_flex Rust crate)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "python-lz4 (the lz4 package on PyPI, wrapping the C liblz4), lz4.frame",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline is that in chunked reader/writer use safelz4 'consistently' beats lz4 by more than 2x 'in both compression and decompression'. The compression half is a benchmark artifact: in bench_ctx_*_compression.py the chunk generator is created once and handed to pyperf's bench_func, so it is exhausted after the first call and every later timed call opens and closes an empty frame file. That is why the writer times are flat at about 23 us (lz4) and 9 us (safelz4) whether the input is 725 bytes or 9.99 MB (dickens.txt); 9.16 us cannot compress 10 MB. The streaming-read result (2.03x geometric mean, e.g. 4.11 ms vs 8.67 ms on dickens.txt) does decompress the whole file on every call, but with 1024-byte reads it mostly measures per-read() call overhead. In the README's own whole-buffer runs safelz4 is 1.01x slower at frame compression and 1.26x slower at frame decompression (1.88x slower on dickens.txt).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pyperf scripts and sample files are public and the machine is stated (Apple M4 Max, 36GB), but Python and library versions are not, and the writer benchmark is broken.",
+  "claimed_speedup": "Streamed writer 'compression' 2.51x faster (artifact: empty generator after first call); streamed reader 2.03x faster at 1024-byte reads; whole-buffer frame.compress 1.01x slower and frame.decompress 1.26x slower than lz4",
+  "workload": "LZ4 frame compression and decompression of 8 sample files (725 B to 9.99 MB) via lz4.frame and safelz4, whole-buffer and through file objects with 1024-byte chunks",
+  "metric": "pyperf mean time per call",
+  "hardware": "Apple M4 Max, 36GB unified memory",
+  "os": "macOS",
+  "toolchain": "pyperf; lz4_flex =0.12",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md#bechmarks",
+  "repo_url": "https://github.com/LVivona/safelz4",
+  "docs_url": "https://pypi.org/project/safelz4/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, lz4_flex)",
+  "platforms": "CPython and PyPy 3.8+ wheels",
+  "install": "pip install safelz4",
+  "maintenance_status": "stale (0.2.1; last commit 2026-03-02)",
+  "stars": null,
+  "last_commit": "2026-03-02",
+  "one_liner": "Pure-Rust LZ4 for Python whose '2x faster streaming' claim is half benchmark artifact; on whole buffers it is level with or slower than python-lz4.",
+  "how_it_is_fast": "Wraps lz4_flex, a safe pure-Rust LZ4, behind a Python file-object API; the measured streaming-read gain comes from lower per-call overhead in its reader, not faster LZ4 decoding.",
+  "use_it_when": [
+    "You want an LZ4 frame implementation without C code (memory-safe Rust) and can accept parity or a small slowdown"
+  ],
+  "skip_it_when": [
+    "You decompress whole buffers for speed: python-lz4 was 1.26x faster in the README's own runs",
+    "You need lz4 features beyond the frame and block formats lz4_flex provides"
+  ],
+  "caveats": [
+    "Streamed compression benchmark reuses an exhausted generator, so it times empty writes",
+    "Streamed read win is at 1024-byte read() calls; larger reads not measured",
+    "Python and lz4 package versions not stated"
+  ],
+  "tradeoffs": [
+    "Memory-safe pure-Rust codec in exchange for slower whole-buffer decompression than C liblz4"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "In reader/writer scenarios (chunked input, 1024 bytes), `safelz4` significantly outperforms `lz4`, consistently achieving more than 2x speed improvement in both compression and decompression."
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| ctx_compression_writer_compression_1k.txt       | 22.5 us       | 8.84 us: 2.54x faster |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| ctx_compression_writer_dickens.txt              |  23.9 us   | 9.16 us: 2.61x faster  |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| **Geometric mean**                              | **(ref)**     | **2.51x faster**      |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| ctx_decompression_writer_dickens.txt              | 8.67 ms    | 4.11 ms: 2.11x faster  |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| **Geometric mean**                                | **(ref)**      | **2.03x faster**      |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| **Geometric mean**                   | **(ref)** | **1.01x slower**     |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| decompress_dickens.txt              | 2.13 ms | 4.00 ms: 1.88x slower |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "| **Geometric mean**                  | **(ref)**  |  **1.26x slower**  |"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/README.md",
+      "quote": "**NOTE**: All benchmarks were performed using python package `pypref`, on a system equipped with an Apple M4 Max processor and 36GB of unified memory."
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/benches/bench_ctx_safelz4_compression.py",
+      "quote": "with open(filename, \"rb\") as f:\n        output = chunk_compression(f)\n        temp_file = tempfile.NamedTemporaryFile()\n        py_runner.bench_func(f\"ctx_compression_writer_{name}\", compressor_func, temp_file, output)"
+    },
+    {
+      "url": "https://github.com/LVivona/safelz4/blob/09eb147e2757e3adcdddd8cb6f21647fa5fa3629/benches/bench_ctx_safelz4_decompression.py",
+      "quote": "while _ := output.read(chunk_size):"
+    }
+  ],
+  "checked": "2026-12-09"
+}

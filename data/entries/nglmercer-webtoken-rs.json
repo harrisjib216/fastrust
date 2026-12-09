@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/nglmercer/webtoken-rs",
+  "name": "webtoken-rs (Argon2id password hashing, PASETO v4 tokens and OPAQUE in Rust via NAPI, for Bun and Node)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "Bun's built-in bcrypt (cost 10) for passwords and hand-written JWT signing with Node crypto HMAC for tokens",
+  "verdict": "reject",
+  "verdict_reason": "The '~4.3x Faster' password row compares Argon2id verification with bcrypt verification, two different algorithms at unrelated cost settings, so the ratio says nothing about the Rust implementation; it is also inconsistent with the same table's Argon2id hashing time (55.47 ms per hash but 17.84 ms per verify, though verification recomputes the same hash). The token table shows the Rust PASETO path slower than manual JWT with Node crypto (18.58 vs 13.63 µs, about 1.36x slower, derived from page data), while the text beneath it says the Rust implementation is 'significantly faster at JWT creation'.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party README table with hardware (Ryzen 7 3750H) and Bun 1.3.12, but no benchmark script in the repository and comparisons across different algorithms.",
+  "claimed_speedup": "README (Ryzen 7 3750H, Bun 1.3.12): Argon2id default hash ~55.47 ms/iter vs Bun bcrypt cost 10 ~87.88 ms/iter; Argon2id verify ~17.84 ms/iter ('~4.3x Faster') vs bcrypt verify ~77.47 ms/iter; PASETO v4.local creation ~18.58 µs/iter vs Node crypto manual-HMAC JWT ~13.63 µs/iter.",
+  "workload": "Hash and verify one password; create one token.",
+  "metric": "average time per iteration",
+  "hardware": "AMD Ryzen 7 3750H",
+  "os": "",
+  "toolchain": "Bun 1.3.12",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/nglmercer/webtoken-rs/blob/cec165db4bc2fd22ef85d8bbd16b2b2d6f01e98f/README.md",
+  "repo_url": "https://github.com/nglmercer/webtoken-rs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (argon2, PASETO, OPAQUE crates) with napi-rs bindings",
+  "platforms": "Bun and Node.js",
+  "install": "npm install webtoken-rs",
+  "maintenance_status": "stale (1.0.2; last commit 2026-05-11)",
+  "stars": null,
+  "last_commit": "2026-05-11",
+  "one_liner": "A Rust auth-primitives addon whose '4.3x faster' figure compares Argon2id with bcrypt, and whose token creation is slower than plain Node crypto in its own table.",
+  "how_it_is_fast": "No like-for-like speedup is shown: password hashing time is set by each algorithm's cost parameters, and token creation pays an N-API crossing that Node's native HMAC does not.",
+  "use_it_when": [
+    "You want Argon2id, PASETO v4 or OPAQUE in Bun or Node from one native package"
+  ],
+  "skip_it_when": [
+    "You are choosing it for speed: no same-algorithm comparison is published",
+    "Plain HMAC JWTs suffice: Node crypto was faster in the README's table"
+  ],
+  "caveats": [
+    "Argon2id vs bcrypt is a cost-parameter comparison, not an implementation comparison",
+    "Hash and verify timings for the same Argon2id parameters disagree by 3x"
+  ],
+  "tradeoffs": [
+    "Native addon with per-platform builds"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nglmercer/webtoken-rs/blob/cec165db4bc2fd22ef85d8bbd16b2b2d6f01e98f/README.md",
+      "quote": "Measured on **AMD Ryzen 7 3750H** with **Bun 1.3.12**."
+    },
+    {
+      "url": "https://github.com/nglmercer/webtoken-rs/blob/cec165db4bc2fd22ef85d8bbd16b2b2d6f01e98f/README.md",
+      "quote": "| **Rust (NAPI)** | **Argon2id (Default)** | **~55.47 ms/iter** (🚀 **Faster**) |\n| **Rust (NAPI)** | **Argon2id (High Mem)** | **~50.96 ms/iter** |\n| Bun (Native) | Bcrypt (Cost 10) | ~87.88 ms/iter |"
+    },
+    {
+      "url": "https://github.com/nglmercer/webtoken-rs/blob/cec165db4bc2fd22ef85d8bbd16b2b2d6f01e98f/README.md",
+      "quote": "| **Rust (NAPI)** | **Argon2id** | **~17.84 ms/iter** (🚀 **~4.3x Faster**) |\n| Bun (Native) | Bcrypt | ~77.47 ms/iter |"
+    },
+    {
+      "url": "https://github.com/nglmercer/webtoken-rs/blob/cec165db4bc2fd22ef85d8bbd16b2b2d6f01e98f/README.md",
+      "quote": "| **Rust (NAPI)** | **PASETO V4.Local** | **~18.58 µs/iter** |\n| Node Crypto | JWT (Manual HMAC) | ~13.63 µs/iter |"
+    },
+    {
+      "url": "https://github.com/nglmercer/webtoken-rs/blob/cec165db4bc2fd22ef85d8bbd16b2b2d6f01e98f/README.md",
+      "quote": "Our Rust implementation is significantly faster at JWT creation because it performs JSON serialization, Base64Url encoding, and HMAC signing in a single high-performance native pass."
+    }
+  ],
+  "checked": "2026-12-09"
+}

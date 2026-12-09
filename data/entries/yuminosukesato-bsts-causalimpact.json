@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/yuminosukesato/bsts-causalimpact",
+  "name": "bsts-causalimpact (CausalImpact for Python with a Rust Gibbs sampler)",
+  "domain": "numerics-and-media",
+  "category": "statistical-models",
+  "baseline": "R's CausalImpact package on bsts (C++ sampler under R), called via Rscript with timing inside R",
+  "verdict": "confirm",
+  "verdict_reason": "The harness is fair on start-up costs: the R side is timed with proc.time() inside the script after library() and data loading, so Rscript start-up is excluded. With no covariates the Rust sampler is 26-31x faster than R CausalImpact for 1,000 iterations (5000 points: 0.330s vs 10.264s); with five covariates (spike-and-slab) it is 11x. The README matches the committed results file. The machine is given only as 'see CI environment', the runs are medians of three, and the TensorFlow Probability column was not measured (N/A). Statistical agreement with R is claimed but not part of this timing table.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with a public harness and a committed results file, but no hardware, R/bsts versions or date.",
+  "claimed_speedup": "1,000 MCMC iterations: T=5000 0.330s vs 10.264s (31x); T=1000 0.069s vs 2.108s (31x); T=1000 with 5 covariates 0.197s vs 2.171s (11x); T=100 0.008s vs 0.213s (26x)",
+  "workload": "CausalImpact analysis (local-level BSTS, optional regression covariates) on synthetic series of 100-5000 points",
+  "metric": "median of 3 runs of the full CausalImpact call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/benchmarks/results.md",
+  "repo_url": "https://github.com/yuminosukesato/bsts-causalimpact",
+  "docs_url": "https://pypi.org/project/bsts-causalimpact/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3) sampler with a Python API",
+  "platforms": "CPython wheels",
+  "install": "pip install bsts-causalimpact",
+  "maintenance_status": "stale (1.8.0; last commit 2026-03-26)",
+  "stars": null,
+  "last_commit": "2026-03-26",
+  "one_liner": "A Python CausalImpact whose Rust Gibbs sampler runs the R bsts model 11-31x faster than R's CausalImpact.",
+  "how_it_is_fast": "The Kalman filter, simulation smoother and Gibbs updates run in compiled Rust in one call, without R's per-iteration interpreter and object overhead.",
+  "use_it_when": [
+    "You run many CausalImpact analyses (placebo tests, many markets) and want R-compatible results in Python"
+  ],
+  "skip_it_when": [
+    "You need R bsts features beyond local level + regression (seasonality and other state components may differ)"
+  ],
+  "caveats": [
+    "Machine not stated ('see CI environment')",
+    "The Python side runs niter plus niter/2 warm-up draws; R's niter includes burn-in"
+  ],
+  "tradeoffs": [
+    "Reimplementation: results match R statistically, not draw for draw"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/benchmarks/results.md",
+      "quote": "| 5000 | 0 | 1000 | 0.330s | 10.264s | N/A | 31.1x | - |"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/benchmarks/results.md",
+      "quote": "| 1000 | 5 | 1000 | 0.197s | 2.171s | N/A | 11.0x | - |"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/benchmarks/results.md",
+      "quote": "Median of 3 runs. Machine: see CI environment."
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/README.md",
+      "quote": "| 1000 | 0 | 1000 | 0.069s | 2.108s | 31x |"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/README.md",
+      "quote": "| 100 | 0 | 1000 | 0.008s | 0.213s | 26x |"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/README.md",
+      "quote": "| 5000 | 0 | 1000 | 0.330s | 10.264s | 31x |"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/README.md",
+      "quote": "| 1000 | 5 | 1000 | 0.197s | 2.171s | 11x |"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/benchmarks/benchmark.py",
+      "quote": "t1 <- proc.time()\nci <- CausalImpact(df, c(1, {pre[1] + 1}), c({post[0] + 1}, {post[1] + 1}),\n                   model.args=list(niter={niter}))\nt2 <- proc.time()"
+    },
+    {
+      "url": "https://github.com/yuminosukesato/bsts-causalimpact/blob/d82b9f34e375ab5f7526eaefab52af8a652430b7/benchmarks/benchmark.py",
+      "quote": "model_args={\"niter\": niter, \"nwarmup\": niter // 2, \"seed\": 42},"
+    }
+  ],
+  "checked": "2026-12-09"
+}

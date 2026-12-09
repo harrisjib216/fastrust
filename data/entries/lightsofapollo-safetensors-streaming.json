@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/lightsofapollo/safetensors-streaming",
+  "name": "safetensors-streaming (Rust monkey-patch for safetensors loading)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "The stock safetensors package (safe_open / load_file) through transformers, diffusers, sentence-transformers and vLLM",
+  "verdict": "reject",
+  "verdict_reason": "The 1.21x to 8.4x table comes from scripts that load the model twice in one process, always the stock safetensors load first and the patched load second, each timed once. In benches/compare_transformers.py, both calls are AutoModelForCausalLM.from_pretrained(..., device_map=\"cpu\"). The first call therefore also pays for first-time model-class setup in transformers and for reading the weights into the OS page cache, and the second, patched call reuses both. The order is never swapped and caches are not dropped, so the measured gap cannot be put down to the Rust reader. The README describes stock safetensors as 'a C extension', but the safetensors Python package is itself a Rust (PyO3) extension. The two committed result files in benches/results contain only whitespace. The README credits an RTX 4090, while the transformers script loads to CPU.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party single runs in a fixed order; committed result files are empty.",
+  "claimed_speedup": "transformers Phi-3-mini 2.0s vs 0.2s (8.4x), Qwen2.5-7B 7.1x, Qwen2.5-14B 3.9x; diffusers FLUX.2 Klein 29.3s vs 7.6s (3.86x); vLLM 13.2s vs 11.0s (1.21x); baseline always loaded first",
+  "workload": "Load a model from local Hugging Face cache, stock then patched, in one process",
+  "metric": "seconds to load",
+  "hardware": "RTX 4090 (as stated; transformers script loads to CPU)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-03-05",
+  "benchmark_url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/benches/compare_transformers.py",
+  "repo_url": "https://github.com/lightsofapollo/safetensors-streaming",
+  "docs_url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, mmap, HTTP range/S3 fetch)",
+  "platforms": "Linux x86_64 (built from source)",
+  "install": "git clone, then maturin develop --release",
+  "maintenance_status": "stale (0.1.1, experimental; last commit 2026-03-06)",
+  "stars": null,
+  "last_commit": "2026-03-06",
+  "one_liner": "A Rust safetensors monkey-patch whose up-to-8.4x load speedups come from timing the stock load first and the patched load second in one process.",
+  "how_it_is_fast": "Parses the header in Rust and reads all tensors in bulk from a memory map, instead of one get_tensor call per tensor.",
+  "use_it_when": [
+    "You want to experiment with streaming safetensors weights over HTTP range requests or S3"
+  ],
+  "skip_it_when": [
+    "You want a measured local load speedup (the benchmark order is confounded)"
+  ],
+  "caveats": [
+    "Baseline always runs first in the same process",
+    "Single runs, no cache dropping",
+    "Result files empty"
+  ],
+  "tradeoffs": [
+    "Monkey-patches safetensors globally; experimental API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "Each test loads the model twice — once with the stock `safetensors` library, once with `safetensors-streaming` patched in."
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "| transformers | Phi-3-mini-4k | 3.8B | 2.0s | 0.2s | **8.4x** |"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "| transformers | Qwen2.5-7B | 7.6B | 2.2s | 0.3s | **7.1x** |"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "| transformers | Qwen2.5-14B | 14.8B | 2.8s | 0.7s | **3.9x** |"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "| diffusers | FLUX.2 Klein 4B | 8.0B | 29.3s | 7.6s | **3.86x** |"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "| vLLM | Qwen2.5-7B | 7.6B | 13.2s | 11.0s | **1.21x** |"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "The standard `safetensors` Python library reads weights through a C extension with Python-level iteration."
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/README.md",
+      "quote": "All benchmarks run on an RTX 4090"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/benches/compare_transformers.py",
+      "quote": "Phase 2: Baseline load from cache (standard safetensors)\nPhase 3: Patched load from cache (our safe_open)"
+    },
+    {
+      "url": "https://github.com/lightsofapollo/safetensors-streaming/blob/5cc6f2e8b2c0c9985db9b14c836ff6a2fc75c249/benches/compare_transformers.py",
+      "quote": "device_map=\"cpu\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

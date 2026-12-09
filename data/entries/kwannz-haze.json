@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/kwannz/haze",
+  "name": "Haze-Library (Rust technical-analysis indicators for Python, PyPI: haze-library)",
+  "domain": "numerics-and-media",
+  "category": "technical-analysis",
+  "baseline": "pandas-ta and TA-Lib (README table only)",
+  "verdict": "reject",
+  "verdict_reason": "The README's benchmark table (10,000 data points) lists pandas-ta, TA-Lib and Haze times. Its speedup column is against TA-Lib: RSI 6.3x (8.2 ms vs 1.3 ms), Bollinger 4.8x, MACD 6.0x, ADX 5.6x. SuperTrend's 7.9x is against pandas-ta because TA-Lib has none. Nothing in the repository produces these numbers. The only benchmarks are Rust criterion files (rust/benches/hotspots.rs, kahan_benchmark.rs, numerical_precision.rs) that time Haze's own functions, and no script times pandas-ta or TA-Lib. There is no hardware, Python version or run count. Because the TA-Lib baseline is a C library, the claim that Rust bindings beat it by 5-6x needs a harness, and none is published.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with no script, hardware or raw output; the baseline columns cannot be traced to any code.",
+  "claimed_speedup": "RSI (14) 1.3 ms vs TA-Lib 8.2 ms / pandas-ta 12.5 ms (6.3x); Bollinger 4.8x; MACD 6.0x; ADX 5.6x; SuperTrend 7.9x vs pandas-ta (unmeasured in repo)",
+  "workload": "Compute indicators over 10,000 price points",
+  "metric": "ms per indicator",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+  "repo_url": "https://github.com/kwannz/haze",
+  "docs_url": "https://pypi.org/project/haze-library/",
+  "license": "Proprietary",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels",
+  "install": "pip install haze-library",
+  "maintenance_status": "stale (1.1.3; last commit 2025-12-30)",
+  "stars": null,
+  "last_commit": "2025-12-30",
+  "one_liner": "A proprietary-licensed Rust indicator library whose 5-8x-over-TA-Lib table has no benchmark code behind it.",
+  "how_it_is_fast": "Indicators are computed in Rust over NumPy arrays, with Kahan summation for stability.",
+  "use_it_when": [
+    "You want pandas-ta-compatible indicators and accept a proprietary licence"
+  ],
+  "skip_it_when": [
+    "You need a measured speedup over TA-Lib",
+    "You need an open-source licence"
+  ],
+  "caveats": [
+    "No harness for the baseline columns",
+    "Hardware and versions not stated",
+    "Proprietary licence"
+  ],
+  "tradeoffs": [
+    "Proprietary licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "测试环境：10,000 个数据点"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "| 指标 | pandas-ta | TA-Lib | Haze-Library | 加速比 |"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "| RSI (14) | 12.5 ms | 8.2 ms | **1.3 ms** | 6.3x |"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "| Bollinger (20) | 15.8 ms | 10.1 ms | **2.1 ms** | 4.8x |"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "| MACD (12/26/9) | 18.3 ms | 11.4 ms | **1.9 ms** | 6.0x |"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "| SuperTrend (10) | 22.1 ms | - | **2.8 ms** | 7.9x |"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/README.md",
+      "quote": "| ADX (14) | 19.5 ms | 12.3 ms | **2.2 ms** | 5.6x |"
+    },
+    {
+      "url": "https://github.com/kwannz/haze/blob/56287755f22fabd9243d5549dfa3f3257b90076b/LICENSE",
+      "quote": "PROPRIETARY LICENSE - ALL RIGHTS RESERVED"
+    }
+  ],
+  "checked": "2026-12-09"
+}

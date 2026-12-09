@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/andrewrabert/kwinctrl",
+  "name": "kwinctrl (run-or-raise for KDE Plasma)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "ww-run-raise (ww), the shell-script run-or-raise tool for KDE Plasma that kwinctrl rewrites",
+  "verdict": "confirm",
+  "verdict_reason": "In the README's hyperfine run, toggle-raising a Ghostty window took 10.8 ms with kwinctrl against 21.4 ms with ww, '1.99 ± 0.33 times faster', with far less user CPU (1.1 ms vs 8.3 ms); the absolute saving is about 10 ms per keypress.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark.sh is in the repository and the hyperfine output is shown, but 10 runs on an unstated machine, with no KDE, ww or toolchain versions.",
+  "claimed_speedup": "hyperfine, 10 runs, toggle-raise a com.mitchellh.ghostty window: kwinctrl 10.8 ms ± 1.6 ms vs ww 21.4 ms ± 1.6 ms, '1.99 ± 0.33 times faster than ww'.",
+  "workload": "Toggling (raising or minimizing) an already running Ghostty terminal window through KWin from a command, as bound to a hotkey",
+  "metric": "wall time per invocation (ms, hyperfine mean)",
+  "hardware": "",
+  "os": "Linux with KDE Plasma (version not stated)",
+  "toolchain": "cargo build --release (lto = true, codegen-units = 1); rustc version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+  "repo_url": "https://github.com/andrewrabert/kwinctrl",
+  "docs_url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, KDE Plasma 5.x and 6.x on X11 or Wayland",
+  "install": "cargo install --path . from a clone",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Rust rewrite of KDE's ww-run-raise that focuses, minimizes or launches a window through KWin's D-Bus scripting API; 10.8 ms vs 21.4 ms per toggle, about 2x faster.",
+  "how_it_is_fast": "One compiled process talks to KWin's D-Bus scripting interface directly through zbus; ww is a shell script, so each invocation pays for the shell and the external commands it runs (8.3 ms of user CPU against 1.1 ms).",
+  "use_it_when": [
+    "You bind run-or-raise to hotkeys on KDE Plasma and want the switch to feel instant"
+  ],
+  "skip_it_when": [
+    "You are not on KDE Plasma, or a 10 ms difference per keypress does not matter to you"
+  ],
+  "caveats": [
+    "One window class, 10 runs, unstated hardware and Plasma version",
+    "The saving is about 10 ms per invocation"
+  ],
+  "tradeoffs": [
+    "Must be compiled with a Rust toolchain; ww is a script that runs as is"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+      "quote": "Toggle-raise a `com.mitchellh.ghostty` window, 10 runs each, via `./benchmark.sh`:"
+    },
+    {
+      "url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+      "quote": "Benchmark 1: kwinctrl\n  Time (mean ± σ):      10.8 ms ±   1.6 ms    [User: 1.1 ms, System: 5.3 ms]"
+    },
+    {
+      "url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+      "quote": "Benchmark 2: ww\n  Time (mean ± σ):      21.4 ms ±   1.6 ms    [User: 8.3 ms, System: 10.6 ms]"
+    },
+    {
+      "url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+      "quote": "1.99 ± 0.33 times faster than ww"
+    },
+    {
+      "url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/README.md",
+      "quote": "A Rust rewrite of [ww-run-raise](https://github.com/academo/ww-run-raise), compatible with KDE 5.x and 6.x."
+    },
+    {
+      "url": "https://github.com/andrewrabert/kwinctrl/blob/884b48807b9595ee09b185af3133560b6a1e8bfe/src/kwin.rs",
+      "quote": "//! KWin's D-Bus scripting interface."
+    }
+  ],
+  "checked": "2026-12-09"
+}

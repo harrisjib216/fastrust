@@ -23,6 +23,7 @@
 | [**ohkami**](web-frameworks/ohkami-rs-ohkami.md) | Runtime-agnostic Rust web framework with its own HTTP/1 stack that beats default axum 1.2-1.3x on trivial routing but trailed it on TechEmpower's database tests. | A | 🟡 Holds up in part |
 | [**xitca-web (HTTP library and web framework)**](web-frameworks/hfqr-xitca-web.md) | Rust web framework with its own HTTP stack; ahead of axum on pipelined plaintext in TechEmpower, level on JSON and fortunes. | A | 🟡 Holds up in part |
 | [**Encore.ts (TypeScript backend framework on a Rust/Tokio/Hyper runtime)**](web-frameworks/encoredev-encore.md) | TypeScript backend framework whose Rust runtime handles HTTP and validation: 9x Express's req/s in its own hello-world benchmark, about 2x Fastify's. | C | 🟡 Holds up in part |
+| [**fasterapi (FastAPI drop-in with a Rust Hyper/Tokio host and router, PyPI: fasterapi-rs)**](web-frameworks/seyamalam-fasterapi.md) | A FastAPI-compatible framework with a Rust HTTP host and router; about 1.35x the RPS of FastAPI+uvicorn in one loopback run, with a worse p99. | C | 🟡 Holds up in part |
 | [**Laravel Rust (Laravel for Rust web framework)**](web-frameworks/laravel-rust-framework.md) | Laravel's full-stack Rust framework; 18x Laravel PHP's throughput in its vendor benchmark, but only about 9% ahead of Rocket on the same test. | C | 🟡 Holds up in part |
 | [**wayfind (HTTP path router)**](web-frameworks/swornsystems-wayfind.md) | Radix-tree HTTP path router with inline and multi-segment wildcards; its own benchmarks show it beating matchit by about 1.3x, matchit's show the reverse. | C | 🟡 Holds up in part |
 | [**zap (minihttp-based web framework)**](web-frameworks/oltdaniel-zap.md) | Tiny 2017 web framework on tokio-minihttp that served 2.96x Iron's hello-world requests per second; abandoned along with its tokio-proto base. | C | 🟡 Holds up in part |
@@ -42,6 +43,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Warpsock (Rust HTTP/1.1, HTTP/2, HTTP/3 and WebSocket client with Chrome/Firefox wire fingerprints; @postman-cs/warpsock on npm)**](http-clients/jaredboynton-warpsock.md) | A browser-fingerprinting Rust HTTP client that streams 11-18% faster than reqwest with lower first-byte latency on loopback, and matches tokio-tungstenite on WebSocket echo. | A | ✅ Holds up |
 | [**httpxr (httpx-compatible HTTP client with a Rust transport)**](http-clients/bmsuisse-httpxr.md) | A port of httpx's API onto a Rust networking, TLS and compression stack, two to three times faster than httpx for sequential requests and much faster under concurrency. | C | ✅ Holds up |
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
 | [**http_tls (Rust BoringSSL browser-impersonating HTTP client for Python)**](http-clients/real-coder-xd-http-tls.md) | Browser-impersonating Rust HTTP client; its 1.2-2.4x over curl_cffi comes from a handful of live-internet requests, and its 21x parse figure is against BeautifulSoup's pure-Python parser. | C | 🟡 Holds up in part |
@@ -73,6 +75,7 @@
 | [**drpc (async RPC framework on Tokio)**](protobuf-and-rpc/darkrpc-drpc.md) | Small Tokio RPC framework with a tag-length-value frame and pluggable serde codecs, measured at twice tarpc's sequential call rate in a benchmark that gives tarpc JSON and drpc bincode. | C | 🟡 Holds up in part |
 | [**gin-tonic (protobuf with native Rust field types)**](protobuf-and-rpc/codeberg-org-cemoktra-gin-tonic.md) | Protobuf code generator and tonic codec that maps fields straight to your own Rust types; 2.1x faster encode and 1.1x faster decode than prost once prost's type conversions are counted. | C | 🟡 Holds up in part |
 | [**quick-protobuf (borrowing protobuf decoder)**](protobuf-and-rpc/tafia-quick-protobuf.md) | Protobuf crate whose generated types borrow strings and bytes from the input; 2018 numbers show faster reads than prost, slower writes. | C | 🟡 Holds up in part |
+| [**thriftrs2 (Rust Apache Thrift toolkit for Python)**](protobuf-and-rpc/cherrylemon-thriftrs2.md) | A Rust Thrift codec and RPC stack for Python; its big wins over thriftpy2 come from pure-Python JSON and a TCP_NODELAY difference, and framed binary RPC is about 1.4-1.7x faster. | C | 🟡 Holds up in part |
 | [**norpc (in-process microservices over async channels)**](protobuf-and-rpc/akiradeveloper-norpc.md) | Trait-based in-process service framework over async channels; its README measures a no-op request at 9.0 us vs tarpc's 15.5 us (1.7x), billed as about 2x. | D | 🟡 Holds up in part |
 | [**grpcio (gRPC-rs, Rust bindings to gRPC's C core)**](protobuf-and-rpc/tikv-grpc-rs.md) | Rust bindings to gRPC's C core; led tonic by up to 1.5x in 2021, but tonic 0.7 matched or beat it in grpc_bench's last wiki run (2022). | A | ❌ Doesn't hold up |
 | [**Helix RPC (multi-protocol RPC framework with Go, Rust and Python runtimes, against FastAPI)**](protobuf-and-rpc/helixrpc-helix-rpc.md) | Multi-protocol RPC framework whose 16.8x-over-FastAPI claim benchmarks its Go runtime against one Uvicorn worker; the Rust crate is never measured. | C | ❌ Doesn't hold up |
@@ -195,6 +198,7 @@
 | [**Gnirehtet relay server (Rust rewrite of the Java reverse-tethering relay)**](vpns-and-tunnels/genymobile-gnirehtet.md) | Genymobile's reverse-tethering relay rewritten from Java to Rust: same throughput with 4x less CPU time and under 3 MB of memory instead of 86 MB. | C | ✅ Holds up |
 | [**Phantun (UDP over fake-TCP obfuscator)**](vpns-and-tunnels/dndx-phantun.md) | Rust UDP-over-fake-TCP obfuscator that delivered 1.7-3.1x udp2raw's throughput in its author's 2022 AWS test, using more cores to do it. | C | ✅ Holds up |
 | [**Rusty Penguin (TCP/UDP tunnel over WebSocket)**](vpns-and-tunnels/myzhang1029-penguin-rs.md) | Rust rewrite of the chisel WebSocket tunnel that pushed 29.2 Gbit/s over loopback against chisel's 6.07 (15.4 vs 5.00 with TLS) in the author's iperf3 test. | C | ✅ Holds up |
+| [**slipstream-rust (QUIC-over-DNS tunnel, Rust rewrite)**](vpns-and-tunnels/mygod-slipstream-rust.md) | Rust rewrite of the slipstream QUIC-over-DNS tunnel; on loopback it moved 10 MiB upstream 1.6x faster than the C original and 5x faster than dnstt, before being deprecated. | C | ✅ Holds up |
 | [**tun-rs (TUN/TAP interfaces)**](vpns-and-tunnels/tun-rs-tun-rs.md) | Cross-platform TUN/TAP library with Linux GSO/GRO offload; 1.04x to 1.51x faster than a matched Go forwarder; the 2.3x pits its dual-threaded mode against single-threaded Go. | A | 🟡 Holds up in part |
 | [**rathole (NAT-traversal reverse tunnel)**](vpns-and-tunnels/rathole-org-rathole.md) | Rust frp alternative for exposing services behind NAT; its 2021 loopback test beat frp 0.38 4.4x on TCP, a 2025 third-party run 1.8x, both CPU-bound. | B | 🟡 Holds up in part |
 | [**BoringTun (Cloudflare's userspace WireGuard)**](vpns-and-tunnels/cloudflare-boringtun.md) | Cloudflare's Rust userspace WireGuard; it never published speed numbers, and the one independent iperf3 test put it at half of wireguard-go's throughput. | B | ❌ Doesn't hold up |
@@ -205,6 +209,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Prns (personal-rns: a Rust reimplementation of the Reticulum network stack, no_std core, with TypeScript and other SDKs)**](network-daemons/kenakafrosty-prns.md) | A Rust reimplementation of Reticulum that moves a median 9.6x (1.0-110x) the throughput of stock Python RNS 1.5.4 across 30 published loopback comparisons. | A | ✅ Holds up |
 | [**rDNS (rdns-server, caching DNS resolver and authoritative server)**](network-daemons/zerosandonesllc-rdns.md) | Rust DNS server whose own benchmark puts it level with multi-threaded Unbound on cached queries, not faster, with Unbound ahead on latency. | C | ✅ Holds up |
 | [**Rustyfin (Jellyfin-compatible media server)**](network-daemons/mensonones-rustyfin.md) | Rust media server speaking the Jellyfin API; starts in 0.6 s vs 6.0 s and idles at 11 MiB vs 391 MiB against Jellyfin 12.4 in the same container. | C | ✅ Holds up |
 | [**rsntp (multi-threaded NTP server front end)**](network-daemons/mlichvar-rsntp.md) | Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets. | D | ✅ Holds up |
@@ -245,6 +250,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**litep2p (libp2p-compatible networking library, Polkadot's network backend)**](peer-to-peer/paritytech-litep2p.md) | A libp2p-compatible P2P stack that runs Polkadot's networking on about half the CPU of rust-libp2p and warp-syncs a node about a third faster. | C | ✅ Holds up |
+| [**TorrentNG (self-hosted BitTorrent manager with its own Rust engine)**](peer-to-peer/snapetech-org-torrentng.md) | Self-hosted torrent manager with a native Rust engine; its own seeding test shows it using 2x-3.7x the CPU per GiB of qBittorrent, Transmission and rTorrent. | C | ❌ Doesn't hold up |
 
 ## [BitTorrent trackers](bittorrent-trackers/README.md)
 

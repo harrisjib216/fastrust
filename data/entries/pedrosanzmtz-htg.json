@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/pedrosanzmtz/htg",
+  "name": "htg (Rust SRTM elevation library and service with Python bindings, PyPI: srtm-rs)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "srtm.py (pure Python) and srtm4 (Python + C++ subprocess)",
+  "verdict": "downgrade",
+  "verdict_reason": "The executive summary leads with '241,000x faster than srtm4', which the same document explains as srtm4 launching a C++ subprocess for every query (99,630 μs per query). The comparison it calls fair, against srtm.py, is 0.41 μs vs 1.43 μs per query (3.5x). That figure comes from 1,000 lookups of a single point (Mount Fuji) after a warm-up, on unspecified Apple Silicon, dated 2025-12-23, so it covers only the cached warm path. The '7GB → <100MB' memory claim refers to an unpublished Python/Flask service. The Rust-level numbers (about 150 ns warm, 2.2 µs/pt cold batches) compare htg versions with each other, not with a default.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; scripts are committed but the hardware is only 'macOS (Apple Silicon)' and the fair comparison uses one repeated point.",
+  "claimed_speedup": "Warm single-point query: 0.41 μs vs srtm.py 1.43 μs (3.5x); vs srtm4 99,630 μs (241,017x, one subprocess per query)",
+  "workload": "1,000 elevation queries at one location from local .hgt files, from Python",
+  "metric": "mean time per query after one warm-up query",
+  "hardware": "Apple Silicon Mac (model not stated)",
+  "os": "macOS",
+  "toolchain": "Python 3.12.12",
+  "benchmark_date": "2025-12-23",
+  "benchmark_url": "https://github.com/pedrosanzmtz/htg/blob/5decd6be2837fb9f9d9152c62bd94455a05aa855/BENCHMARKS.md",
+  "repo_url": "https://github.com/pedrosanzmtz/htg",
+  "docs_url": "https://pypi.org/project/srtm-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3), plus an HTTP service and CLI",
+  "platforms": "CPython 3.12+ wheels",
+  "install": "pip install srtm-rs",
+  "maintenance_status": "active (0.7.0; last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "A Rust SRTM elevation reader with Python bindings; 3.5x faster than pure-Python srtm.py on repeated warm lookups, with the 241,000x figure coming from srtm4's subprocess-per-query design.",
+  "how_it_is_fast": "Tiles are memory-mapped or decoded from compressed packs into a lock-free cache, so a warm lookup is a few array reads.",
+  "use_it_when": [
+    "You serve many elevation lookups from local SRTM tiles",
+    "You want compressed region packs (~12x smaller than .hgt)"
+  ],
+  "skip_it_when": [
+    "You need evidence for cold or scattered queries against srtm.py (not measured)"
+  ],
+  "caveats": [
+    "Fair comparison repeats one point 1,000 times",
+    "srtm4 comparison reflects its subprocess architecture",
+    "Hardware not specified"
+  ],
+  "tradeoffs": [
+    "Separate pack format for compression"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pedrosanzmtz/htg/blob/5decd6be2837fb9f9d9152c62bd94455a05aa855/BENCHMARKS.md",
+      "quote": "| **htg-python** | Rust + PyO3 | **0.41 μs** | **2,419,110 q/s** | 1.0x (baseline) |\n| **srtm.py** | Pure Python | 1.43 μs | 697,654 q/s | **3.5x slower** |\n| **srtm4** | Python + C++ (subprocess) | 99,630 μs | 10 q/s | **241,017x slower** |"
+    },
+    {
+      "url": "https://github.com/pedrosanzmtz/htg/blob/5decd6be2837fb9f9d9152c62bd94455a05aa855/BENCHMARKS.md",
+      "quote": "- srtm4 shells out to C++ subprocess for EVERY query"
+    },
+    {
+      "url": "https://github.com/pedrosanzmtz/htg/blob/5decd6be2837fb9f9d9152c62bd94455a05aa855/BENCHMARKS.md",
+      "quote": "- **Platform:** macOS (Apple Silicon)\n- **Python:** 3.12.12\n- **Test:** 1,000 queries on LOCAL .hgt files (no download)\n- **Location:** Mount Fuji (35.3606°N, 138.7274°E)\n- **Test Date:** 2025-12-23"
+    },
+    {
+      "url": "https://github.com/pedrosanzmtz/htg/blob/5decd6be2837fb9f9d9152c62bd94455a05aa855/BENCHMARKS.md",
+      "quote": "- **70x lower memory**: 7GB → <100MB with 100 cached tiles"
+    },
+    {
+      "url": "https://github.com/pedrosanzmtz/htg/blob/5decd6be2837fb9f9d9152c62bd94455a05aa855/benchmarks/benchmark_all_libraries.py",
+      "quote": "        for _ in range(n_queries):\n            _ = elevation_data.get_elevation(35.3606, 138.7274)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

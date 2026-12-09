@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/tesela-engine/tesela",
+  "name": "Tesela (Rust CPU inference engine for ONNX models and document OCR, PyPI: tesela)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "ONNX Runtime 1.31 and OpenVINO 2026.4 per model; LegereOCR's Python pipeline on ONNX Runtime/OpenVINO and PaddleOCR for full pages",
+  "verdict": "confirm",
+  "verdict_reason": "The per-model table is a geometric mean of Tesela time divided by rival time over 18 public ONNX models, so below 1 means Tesela is faster. It shows a modest edge over ONNX Runtime: 0.978 on 1 thread (9/18 models) and 0.871 on 8 threads (15/18) with both in f32. It shows a clear loss to OpenVINO: 1.096 and 1.220 in f32, 1.188 and 1.303 in bf16. The 0.619 against ONNX Runtime compares Tesela in bf16 with ORT in f32, a precision mismatch. The headline full-page figure, 0.294 s against 0.739 s for LegereOCR on ONNX Runtime, sets the all-native Tesela binary against LegereOCR's Python pipeline. It therefore includes pipeline and Python overhead, not just the engine, and the pages come from a partly private corpus. Rounds are interleaved with pinned CPU affinity, but the README says the machine was not idle and no result files are committed (evidencia/ is git-ignored). The authors spell out these limits themselves, including that LegereOCR's own run gives Tesela more memory, not less.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; per-model scripts and pinned public models with stated hardware, but no committed results, a non-idle machine and a private page corpus for the headline.",
+  "claimed_speedup": "per model (Tesela/rival, <1 faster): ORT f32 0.978 (1 thread), 0.871 (8 threads); OpenVINO f32 1.096 / 1.220 (slower); full page 0.294 vs 0.739 s/page (LegereOCR + ONNX Runtime) and 0.650 (OpenVINO)",
+  "workload": "Inference on 18 public ONNX models; full OCR page (detection, recognition, orientation, unwarping)",
+  "metric": "geometric-mean time ratio; median seconds per page",
+  "hardware": "AMD Ryzen 9 9900X (Zen 5), 96 GB",
+  "os": "Windows",
+  "toolchain": "Rust 1.89+; ONNX Runtime 1.31, OpenVINO 2026.4",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md#results",
+  "repo_url": "https://github.com/tesela-engine/tesela",
+  "docs_url": "https://pypi.org/project/tesela/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (AVX-512/AVX2 kernels; PyO3 extension)",
+  "platforms": "Windows x64 and Linux x64 wheels; CPU only",
+  "install": "pip install tesela",
+  "maintenance_status": "active (0.0.2; last commit 2026-12-02)",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "A Rust CPU ONNX/OCR engine that edges ONNX Runtime on 8 threads, loses to OpenVINO, and wins whole OCR pages through a native pipeline.",
+  "how_it_is_fast": "Compiles ONNX graphs into a plan with fused convolution, MatMul, attention and elementwise kernels on AVX-512/AVX2, and runs the full OCR page natively.",
+  "use_it_when": [
+    "You need CPU document OCR without Python, ONNX Runtime or Paddle at run time"
+  ],
+  "skip_it_when": [
+    "You run general ONNX models and can use OpenVINO, which was faster on most models"
+  ],
+  "caveats": [
+    "Machine not idle",
+    "bf16 vs f32 rows mix precisions",
+    "Full-page pages partly private; results not committed"
+  ],
+  "tradeoffs": [
+    "Early 0.0.2 release; CLI must be built from source; partial INT8 support"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "Measured on a Ryzen 9 9900X (Zen 5), 96 GB, Windows, against ONNX Runtime 1.31 and OpenVINO 2026.4, all classes in the same run."
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "machine was not idle, so timings are indicative"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "| ONNX Runtime, both f32 | 0.978 | 9/18 | 0.871 | 15/18 |"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "| ONNX Runtime f32, Tesela bf16 | 0.619 | 18/18 | 0.596 | 17/18 |"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "| OpenVINO, both f32 | 1.096 | 4/17 | 1.220 | 4/17 |"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "| OpenVINO, both bf16 | 1.188 | 4/17 | 1.303 | 3/17 |"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "| Latency, s/page | 0.294 | 0.344 | 0.650 | 0.739 | 0.799 |"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "The 0.294 s above is the `tesela` binary alone"
+    },
+    {
+      "url": "https://github.com/tesela-engine/tesela/blob/fae42e98ea9341faf2b76c9e07a9010d9ef3c5b5/README.md",
+      "quote": "so there Tesela uses more memory, not less"
+    }
+  ],
+  "checked": "2026-12-09"
+}
