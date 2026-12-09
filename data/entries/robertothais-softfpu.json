@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/robertothais/softfpu",
+  "name": "softfpu (software IEEE and x87 80-bit floating point, against Berkeley SoftFloat 3e)",
+  "domain": "numerics-and-media",
+  "category": "soft-float",
+  "baseline": "Berkeley SoftFloat 3e (C, 8086-SSE specialization, -O2 -flto), the reference software floating-point library used by emulators",
+  "verdict": "confirm",
+  "verdict_reason": "On five CPUs softfpu had higher throughput than Berkeley SoftFloat in 39 of 40 native comparisons and tied the last (f64 multiply on an M3 Max): 1.02x-2.09x for f64 operations and 1.10x-2.98x for 80-bit ones, with matching checksums. Under V8 in wasm32 it was 1.11x-2.37x faster on all 24 comparisons. Gains are real but mostly below 2x outside 80-bit multiply.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with a detailed method (operand distribution, best-of passes, core pinning, compilers and flags for both sides, five named machines), but only softfpu's side of the harness is in the repository and each native timing is the mean of two runs.",
+  "claimed_speedup": "Throughput relative to Berkeley SoftFloat 3e, native: f64 add 1.31×-1.61×; f64 multiply 1.02×-2.09×; f64 divide 1.22×-1.59×; 80-bit multiply 1.57×-2.98× (Zen 4 3.2 vs 8.1 ns/op; M3 Max 2.0 vs 5.9 ns/op); 80-bit divide 1.10×-2.23×. WebAssembly under V8: 80-bit multiply 1.11×-2.37×, 80-bit divide 1.27×-1.95×",
+  "workload": "Add, multiply, divide and square root on 2^20 (native) or 2^18 (wasm32) random operand pairs within 30 binades of 1, round to nearest with x86 NaN rules, for 64-bit and 80-bit extended precision",
+  "metric": "ns per operation (best of 7 passes natively, best of 9 in wasm32) and throughput ratio",
+  "hardware": "AMD EPYC Genoa cloud VM (Zen 4), Intel Core i5-6200U (Skylake), Intel N100 (Gracemont), Raspberry Pi 5 (Cortex-A76), Apple M3 Max; pinned to one core except on the M3 Max",
+  "os": "Linux and macOS",
+  "toolchain": "softfpu with fat LTO and one codegen unit for the default target (baseline x86-64); Berkeley with GCC 14.2 (Linux) or Apple clang 17; wasm32: Rust 1.100 and Zig 0.17, V8 15.6",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+  "repo_url": "https://github.com/robertothais/softfpu",
+  "docs_url": "https://docs.rs/softfpu",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target including no_std and wasm32 (uses only core; no allocation)",
+  "install": "cargo add softfpu",
+  "maintenance_status": "active (0.3.0; last commit 2026-12-07)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Safe-Rust, no_std soft-float library for 32-, 64- and 80-bit arithmetic and x87 transcendentals that beat Berkeley SoftFloat 3e in 39 of 40 native comparisons, mostly by 1.2x-2x.",
+  "how_it_is_fast": "Every format is decoded into one representation (sign, exponent, 64-bit normalized significand), and kernels return an intermediate rounded to odd at two extra bits, so one rounding step serves every precision and range response. Common cases (normal operand pairs for add and multiply) run inline with rare cases moved to cold paths, and division, square root and reciprocals use the dedicated algorithms documented in its doc folder.",
+  "use_it_when": [
+    "Emulators or virtual machines that must reproduce x87 80-bit or IEEE results bit for bit, including flags",
+    "Deterministic floating point on targets without an FPU, or in wasm32"
+  ],
+  "skip_it_when": [
+    "You can use the hardware FPU: native f64 operations are far faster than any soft float",
+    "You need formats softfpu does not cover; it implements 32-, 64- and 80-bit encodings only"
+  ],
+  "caveats": [
+    "The Berkeley timing harness is not in the repository",
+    "Native timings are the mean of two runs (five on the M3 Max, whose runs varied by up to 9%)",
+    "Young crate (0.3.0)"
+  ],
+  "tradeoffs": [
+    "A different API from SoftFloat's C functions; not a drop-in for code that links SoftFloat",
+    "The convenient math module rounds to nearest; other rounding modes, tininess rules and precision control go through the lower-level x86 API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "Across five processors, softfpu had higher throughput in 39 of 40 comparisons\nand effectively tied Berkeley on the remaining one."
+    },
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "| f64 add            | 1.35× |   1.31× |     1.31× |      1.45× |        1.61× |\n| f64 multiply       | 2.01× |   2.09× |     1.95× |      1.79× |        1.02× |\n| f64 divide         | 1.59× |   1.22× |     1.45× |      1.41× |        1.47× |\n| f64 square root    | 1.43× |   1.59× |     1.42× |      1.36× |        1.60× |\n| 80-bit add         | 1.45× |   1.30× |     1.35× |      1.22× |        1.73× |\n| 80-bit multiply    | 2.54× |   1.57× |     2.41× |      1.69× |        2.98× |\n| 80-bit divide      | 1.61× |   1.36× |     1.37× |      1.10× |        2.23× |"
+    },
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "| 80-bit multiply    |   3.2 / 8.1 |  9.3 / 14.6 |  5.4 / 12.9 |  8.3 / 14.0 |    2.0 / 5.9 |"
+    },
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "For 80-bit division, throughput ranged from 1.27× Berkeley's on Gracemont to\n1.95× on the Apple M3 Max. For 80-bit multiplication, the range was wider, from\n1.11× on Zen 4 to 2.37× on the M3 Max."
+    },
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "The machines are an AMD EPYC Genoa cloud VM (Zen 4), an Intel Core i5-6200U\n  (Skylake), an Intel N100 (Gracemont), a Raspberry Pi 5 (Cortex-A76) and an\n  Apple M3 Max."
+    },
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "Native Berkeley builds use its `8086-SSE` specialization with `-O2 -flto`, compiled\n  by GCC 14.2 on Linux and Apple clang 17 on macOS."
+    },
+    {
+      "url": "https://github.com/robertothais/softfpu/blob/ad4975304554a005e373601792739bed129bb78a/doc/performance.md",
+      "quote": "A native\n  timing is the mean of two runs, or of five on the Apple M3 Max, whose runs\n  varied by up to 9%."
+    }
+  ],
+  "checked": "2026-12-09"
+}

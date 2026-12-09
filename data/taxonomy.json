@@ -120,6 +120,7 @@
     {"slug": "interpolation-and-splines", "title": "Interpolation and spline curves", "default": "The splines and bspline crates"},
     {"slug": "optimization-solvers", "title": "Numerical optimization and LP/MILP solvers", "default": "argmin for nonlinear optimization; HiGHS (via the highs crate) for LP/MILP"},
     {"slug": "computer-algebra", "title": "Computer algebra", "default": "Mathematica or SymPy; FLINT for polynomial arithmetic and FORM for large expressions"},
+    {"slug": "soft-float", "title": "Software floating point", "default": "Berkeley SoftFloat 3e (C)"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
