@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/romacs-org/romacs",
+  "name": "Romacs (Emacs in Rust)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "GNU Emacs 32.0.50 (45b0f769) with byte-compiled .elc and native compilation; notmuch 0.40 and smtpmail for mail",
+  "verdict": "downgrade",
+  "verdict_reason": "The 180x headline is one syntax-ppss test (594 µs vs 108 ms); most interactive and batch operations are 1.2x to 35x faster and none of the tested GUI operations freeze past a frame, but some are slower (C-f in plain text 0.15x, batch startup 0.69x, undo of plain flush-lines 0.11x), and pure Elisp runs about as fast as GNU's .elc bytecode and roughly 3x slower than native compilation.",
+  "evidence_tier": "A",
+  "tier_reason": "The harness and commands are published, with the CPU, the pinned GNU Emacs build, the median-of-3 rule, instruction counts and losses reported; the Rust toolchain and release profile are pinned in the repository. First-party.",
+  "claimed_speedup": "Ryzen 9 5950X, median of 3, Romacs vs GNU Emacs: syntax-ppss on xdisp.c 594 µs vs 108 ms (181×); opening a 15 MB C header 12.9 ms vs 1.90 s (147×); typing a key in xdisp.c 1.04 ms vs 15.4 ms (15×); keep-lines on 23.4 MB 423 ms vs 5.22 s (12×). Slower: C-f in plain text 523 µs vs 80.7 µs (0.15×), startup -Q --batch 90.6 vs 62.1 ms (0.69×), undo flush-lines on 23.4 MB plain 312 vs 34.1 ms (0.11×); elisp-benchmarks geometric mean 1.96 s vs 1.81 s for GNU .elc",
+  "workload": "Interactive GUI operations under headless labwc (UI-freeze time and total wall time), large-file and bulk editing, syntax and font-lock, mail indexing and search, and GNU ELPA elisp-benchmarks 1.16, with pinned inputs and tree-sitter grammar.",
+  "metric": "time (wall clock, UI freeze), CPU instructions",
+  "hardware": "AMD Ryzen 9 5950X; also a ThinkPad X220 (Core i5-2520M)",
+  "os": "Linux x86_64 (headless labwc Wayland compositor for GUI tests)",
+  "toolchain": "Rust 1.96.1 (rust-toolchain.toml); release profile with LTO and codegen-units = 1",
+  "benchmark_date": "2026-12-06",
+  "benchmark_url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+  "repo_url": "https://github.com/romacs-org/romacs",
+  "docs_url": null,
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust (with Emacs Lisp)",
+  "platforms": "x86_64 Linux with glibc 2.39+, Wayland or X11 with a Vulkan driver",
+  "install": "curl -fsSL https://thanosapollo.org/romacs/install.sh | bash, or cargo build --release from the repository",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Emacs-compatible editor rewritten in Rust with a multi-threaded core; 1.2-180x faster than GNU Emacs on editing operations, slower on pure Elisp.",
+  "how_it_is_fast": "Editing primitives, syntax scanning and display run in Rust with tree-sitter-backed syntax state, and heavy Lisp work moves to worker threads so the UI loop keeps under a frame; Elisp itself runs on a bytecode VM without a JIT.",
+  "use_it_when": [
+    "Large files, big tree-sitter buffers or bulk edits that freeze GNU Emacs",
+    "Mail and search workflows where blocking SMTP or indexing stalls the UI"
+  ],
+  "skip_it_when": [
+    "Your workload is CPU-heavy pure Elisp: GNU native compilation is about 3x faster",
+    "You need full GNU Emacs package compatibility on platforms other than x86_64 Linux"
+  ],
+  "caveats": [
+    "First-party benchmarks, three runs per figure",
+    "The 180x figure is the best single test; it is not typical",
+    "Several sub-millisecond keys are slower in wall time, which the author attributes to headless Wayland frame submission"
+  ],
+  "tradeoffs": [
+    "Higher peak memory on large files (215 vs 153 MiB at 100 MB)",
+    "A young reimplementation of a huge API surface; packages may hit missing functions"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "Every figure is the median of 3 runs on a\nquiet host"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "## AMD Ryzen 9 5950X (x86_64 Linux)"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| `syntax-ppss` `xdisp.c` (`c-ts-mode`, 10 edits) | **594 µs** | 108 ms | **181×** | `0.004×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| Open 15 MB C header (`c-ts-mode`) — total wall | **12.9 ms** | 1.90 s | **147×** | `0.14×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| Type a key in `xdisp.c` (`c-ts-mode`, GUI) | **1.04 ms** | 15.4 ms | **15×** | `0.29×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| `keep-lines` 23.4 MB plain | **423 ms** | 5.22 s | **12×** | `0.07×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| Key `C-f` in plain text¹ | 523 µs | **80.7 µs** | 0.15× | `0.17×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| `startup -Q --batch` (process to exit) | 90.6 ms | **62.1 ms** | 0.69× | `0.87×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| `undo flush-lines` 23.4 MB plain (no markers) | 312 ms | **34.1 ms** | 0.11× | `7.99×` |"
+    },
+    {
+      "url": "https://github.com/romacs-org/romacs/blob/54196e41612647cecafc649d542969bf5eb39494/doc/benchmarks.md",
+      "quote": "| **Geometric mean (20 members)** | 1.96 s | **1.81 s** | — | 1.08× (**0.92×** instr) | — |"
+    },
+    {
+      "url": "https://thanosapollo.org/posts/romacs-intro/",
+      "quote": "On tight pure-Elisp\nloops, GNU’s native-comp is still ~3x faster than Romacs"
+    }
+  ],
+  "checked": "2026-12-09"
+}

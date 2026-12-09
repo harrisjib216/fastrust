@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/chroma-core/chroma",
+  "name": "Chroma 1.0 (Rust core)",
+  "domain": "storage",
+  "category": "vector-search",
+  "baseline": "Chroma before 1.0, the same chromadb package with its earlier Python core, run locally with default settings",
+  "verdict": "downgrade",
+  "verdict_reason": "Chroma reports local writes and queries 3-5x faster after moving its core to Rust, on 1M 1536-dimensional embeddings on an M2 MacBook, but the per-operation figures are only in a chart and no benchmark code, versions or run counts are given.",
+  "evidence_tier": "D",
+  "tier_reason": "Vendor announcement with the dataset and laptop stated; the measurements themselves are in an image, with no published method or code.",
+  "claimed_speedup": "\"4× faster for common write and query workflows\": 3-5x faster writes and 3-5x faster queries on 1M OpenAI 1536 dimensional embeddings with default local settings on a 12 core M2 MacBook",
+  "workload": "Local (embedded) Chroma ingesting and querying 1M OpenAI 1536-dimensional embeddings with default settings.",
+  "metric": "throughput (writes and queries)",
+  "hardware": "12-core Apple M2 MacBook",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2025-03",
+  "benchmark_url": "https://www.trychroma.com/project/1.0.0",
+  "repo_url": "https://github.com/chroma-core/chroma",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (core), with Python and JavaScript clients",
+  "platforms": "macOS, Linux, Windows (Python and JavaScript packages)",
+  "install": "pip install chromadb",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "Open-source embedding database whose 1.0 release moved the core from Python to Rust; the vendor reports 3-5x faster local writes and queries.",
+  "how_it_is_fast": "The storage, indexing and query paths run in a Rust core shared with distributed Chroma, and requests from many Python threads run in parallel instead of serializing on the GIL.",
+  "use_it_when": [
+    "You already use local Chroma from Python: 1.0 is API-compatible and needs only an upgrade",
+    "Multi-threaded ingestion or query sweeps from Python"
+  ],
+  "skip_it_when": [
+    "You need verified numbers for your workload: measure against faiss, hnswlib or pgvector yourself"
+  ],
+  "caveats": [
+    "Vendor claim with figures only in a chart image and no published benchmark",
+    "Single laptop, default settings, one dataset"
+  ],
+  "tradeoffs": [
+    "Minor behaviour changes from earlier versions, listed in the migration guide"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.trychroma.com/project/1.0.0",
+      "quote": "local Chroma is 4× faster for common write and query workflows, thanks to a new core written in Rust."
+    },
+    {
+      "url": "https://www.trychroma.com/project/1.0.0",
+      "quote": "Write speed - 3-5x faster writes."
+    },
+    {
+      "url": "https://www.trychroma.com/project/1.0.0",
+      "quote": "Query speed - 3-5x faster queries."
+    },
+    {
+      "url": "https://www.trychroma.com/project/1.0.0",
+      "quote": "Dataset of 1M OpenAI 1536 dimensional embeddings. Using default local Chroma settings on a 12 core M2 Macbook."
+    }
+  ],
+  "checked": "2026-12-09"
+}

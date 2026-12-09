@@ -124,6 +124,7 @@
 | [**TriviumDB (embedded vector, graph and document store)**](vector-search/astrmira-triviumdb.md) | Embedded Rust vector/graph/document store; 6.67x pgvector's QPS on plain vector search and far lower latency under tight RAM caps, but slower on selective filters and hybrid queries. | C | 🟡 Holds up in part |
 | [**turbovec (TurboQuant vector index)**](vector-search/ryancodrai-turbovec.md) | In-process 2- and 4-bit quantized vector index (Google's TurboQuant); 3.8x-5.1x faster search than FAISS FastScan at 100K vectors, with no training step. | C | 🟡 Holds up in part |
 | [**USearch (HNSW-style vector index, Rust bindings to a C++ core)**](vector-search/unum-cloud-usearch.md) | Embeddable HNSW-style vector index with Rust bindings; its crate README claims 10x faster than FAISS, but the authors' 2026 reruns show 1.9-4.4x faster builds and level to 3.7x faster search. | C | 🟡 Holds up in part |
+| [**Chroma 1.0 (Rust core)**](vector-search/chroma-core-chroma.md) | Open-source embedding database whose 1.0 release moved the core from Python to Rust; the vendor reports 3-5x faster local writes and queries. | D | 🟡 Holds up in part |
 | [**imesde (in-memory streaming vector search, against Qdrant)**](vector-search/imesde-imesde.md) | RAM-only, sharded brute-force vector search with ONNX embedding; its 8.8x over 'Qdrant' was measured against qdrant-client's Python local mode, not the Rust server. | C | ❌ Doesn't hold up |
 | [**vectX, formerly DistX (Qdrant-compatible vector database)**](vector-search/antonellof-vectx.md) | Qdrant-API-compatible in-memory vector store; announced as 6.3x faster than Qdrant, but its own performance page shows identical numbers and Redis faster. | C | ❌ Doesn't hold up |
 
@@ -193,6 +194,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**kafka-crab-js (Kafka client for Node.js on Rust and librdkafka, against KafkaJS)**](datastore-clients/flash-tecnologia-crab-js.md) | Kafka client for Node.js built on Rust, napi-rs and librdkafka that consumed small messages 1.98x faster than KafkaJS in batch mode and 1.40x faster one message at a time, with less JS heap. | A | ✅ Holds up |
+| [**rumongo (napi-rs MongoDB read driver for Node.js)**](datastore-clients/piyushbhangale-rumongo.md) | MongoDB read driver for Node in Rust: 1.6-3.7x faster find than the official driver and about 2x faster than Mongoose .lean(), on localhost. | A | ✅ Holds up |
 | [**clickhouse-arrow (native-protocol ClickHouse client with Arrow)**](datastore-clients/georgeleepatterson-clickhouse-arrow.md) | ClickHouse client over the native protocol with Arrow RecordBatch I/O; 1.1x to 1.45x faster than the official HTTP client in its own benchmark. | A | 🟡 Holds up in part |
 | [**redust (async Redis client and RESP parser)**](datastore-clients/appellation-redust.md) | A small async Redis client whose README shows parity with redis-rs on single commands and about 1.3x on 1000-command pipelines; its RESP parser is several times faster in isolation. | A | 🟡 Holds up in part |
 | [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](datastore-clients/gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
@@ -212,6 +214,7 @@
 | [**fliplru (two-generation LRU cache with a sizing signal)**](caches/ddalton-fliplru.md) | Two-generation LRU: 2.2x faster puts and 1.2x faster gets than the lru crate, but a lower hit ratio at equal memory. | A | ✅ Holds up |
 | [**MemoCache (fixed-size memoization cache, against HashMap and BTreeMap)**](caches/codeberg-org-krisvanrens-memo-cache-rs.md) | Fixed-size no_std memoization cache: lookups beat SipHash HashMap up to about 16-32 entries, then its linear scan loses. | C | ✅ Holds up |
 | [**quick_cache (S3-FIFO concurrent cache)**](caches/arthurprs-quick-cache.md) | Sharded S3-FIFO cache: up to 5.5x the hit ratio of Mutex<LRU> at similar per-op cost, about 4x faster than Mini Moka. | C | ✅ Holds up |
+| [**rust-node-cache (off-heap LRU/TTL cache for Node.js in Rust via napi-rs)**](caches/robertolima-dev-rust-node-cache.md) | An off-heap Rust cache for Node that is about 3-8x slower per operation than lru-cache but takes 102 MB off the V8 heap and cuts a full GC from 26 ms to 1 ms. | C | ✅ Holds up |
 | [**cachebox (in-memory caches, Python package)**](caches/awolverp-cachebox.md) | Rust-backed LRU/LFU/TTL caches and memoizing decorators for Python; 1.4-10.5x faster per operation than cachetools in its benchmark, short of the claimed 10-50x. | A | 🟡 Holds up in part |
 | [**schnellru (LRU map on one hash table)**](caches/koute-schnellru.md) | LRU map built into one hashbrown table; 1.06x-1.43x faster than the lru crate in a third-party run, short of the README's 'up to 2x'. | A | 🟡 Holds up in part |
 | [**moka (TinyLFU concurrent cache, with Mini Moka)**](caches/moka-rs-moka.md) | Caffeine-style cache with TTL and listeners; 4.5x the hit ratio of Mutex<LRU> on a search trace, but 7.3x the per-op cost. | B | 🟡 Holds up in part |
@@ -268,5 +271,6 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**croit ceph-rust (FlashStore OSD, librustyrados, librustyrbd)**](object-storage/croit-ceph-rust.md) | Clean-room Rust rewrite of the Ceph OSD and RADOS/RBD clients that drops into Ceph clusters; about 1.5x BlueStore throughput on NVMe in vendor tests. | C | 🟡 Holds up in part |
 | [**Garage (geo-distributed S3-compatible object store)**](object-storage/git-deuxfleurs-fr-deuxfleurs-garage.md) | A lightweight geo-distributed S3 server; its 2022 self-study beat MinIO on tiny-object inserts and cross-site latency but trailed it on throughput. | C | 🟡 Holds up in part |
 | [**RustFS (S3-compatible object storage in Rust)**](object-storage/rustfs-rustfs.md) | Apache-licensed S3-compatible object store in Rust; one migration report shows ~2x MinIO's PUT throughput but 2.7-3.2x slower small-object reads. | C | 🟡 Holds up in part |

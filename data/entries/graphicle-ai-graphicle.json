@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/graphicle-ai/graphicle",
+  "name": "Graphicle (Rust port of Graphify)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Graphify 0.9.108 (Python, the graphifyy wheel from PyPI), the code-graph tool for coding agents whose engine Graphicle ports",
+  "verdict": "confirm",
+  "verdict_reason": "On Kubernetes, building the same 437,234-node graph takes 199.7 s against 1,991.1 s (about 10x), and incremental updates are about 6x faster; an earlier 13-repository survey found 3.0 to 22.7 times less time in all 39 measurements. Peak memory is not lower.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with programs, versions, machine, repository commits and commands described; the Kubernetes comparison is one run of each operation and was not registered beforehand.",
+  "claimed_speedup": "Kubernetes code-only graph, one run each, Graphicle vs Graphify: first build 199.7 s vs 1,991.1 s; median update after a commit 269.5 s vs 1,673.8 s; second update with nothing changed 20.7 s vs 527.7 s. Earlier survey of 13 repositories against Graphify 0.9.91: 3.0 to 22.7 times less time in all 39 measurements",
+  "workload": "Extracting a code-only graph of Kubernetes v1.37.1 into a fresh output folder, then updating it after each of the preceding commits; both programs limited to a 1 GiB graph, Graphify with 4 workers.",
+  "metric": "time (wall clock)",
+  "hardware": "Serverless Linux machine with 4 vCPUs (Intel Xeon) and 15 GB (Kubernetes run); one node with two Xeon Platinum 8480C, 3 CPUs used (13-repository survey)",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "2026-11-13",
+  "benchmark_url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+  "repo_url": "https://github.com/graphicle-ai/graphicle",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux, Windows (preview)",
+  "install": "brew install graphicle-ai/tap/graphicle",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust port of the Graphify code-graph tool for coding agents, plus memory; builds and updates the Kubernetes graph about 6-10x faster.",
+  "how_it_is_fast": "Parsing and graph building run on threads in one native process instead of Python worker processes, and an update with nothing changed skips the rebuild (21 s against 8 min 48 s on Kubernetes).",
+  "use_it_when": [
+    "Keeping a code graph of a large repository current after every commit for a coding agent",
+    "You already use Graphify and want the same graph faster (it has a migration guide)"
+  ],
+  "skip_it_when": [
+    "Memory is the constraint: Graphicle peaked at 3.0-7.3 GB against Graphify largest process at 2.8-6.9 GB in the Kubernetes run",
+    "You need Graphify-identical community grouping (22,325 vs 22,474 communities on the same graph)"
+  ],
+  "caveats": [
+    "First-party; one run per operation on Kubernetes, not registered before it was measured",
+    "Graphify updates after commits 5 to 10 were not measured because the run hit its 4-hour limit",
+    "The 13-repository survey used a pre-release build whose graphs differed slightly from Graphify 0.9.91"
+  ],
+  "tradeoffs": [
+    "A separate port that has to follow Graphify releases",
+    "Higher peak memory in one process"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "| First build (extract, code only) | 199.7 s | 1,991.1 s |"
+    },
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "| Second update, nothing changed | 20.7 s | 527.7 s |"
+    },
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "Over the four commits both programs ran, the median\nupdate took 269.5 s for Graphicle and 1,673.8 s for Graphify."
+    },
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "**Machine.** One serverless Linux machine with 4 vCPUs (Intel Xeon, x86-64) and\n15 GB of memory"
+    },
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "repositories are the 13 registered for the survey above"
+    },
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "- **Less time in all 39 measurements**, 3.0 to 22.7 times less"
+    },
+    {
+      "url": "https://github.com/graphicle-ai/graphicle/blob/98523a9b49b43fb13ef6362dde6d8e6175a4a0a8/docs/benchmarks.md",
+      "quote": "the largest Graphify process peaked at 2.8 GB in\nthe first build and 6.7 to 6.9 GB in the updates after commits, against\nGraphicle's 3.0 GB and 7.2 to 7.3 GB."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/PiyushBhangale/rumongo",
+  "name": "rumongo (napi-rs MongoDB read driver for Node.js)",
+  "domain": "storage",
+  "category": "datastore-clients",
+  "baseline": "Official MongoDB Node.js driver and Mongoose (.lean() and hydrated)",
+  "verdict": "confirm",
+  "verdict_reason": "The final suite tables show eager find calls 1.64-3.65x faster than the official driver and 1.68-2.69x faster than Mongoose .lean(), on 30k docs with 45 fields, reported as mean ± sd. The README itself says the 15-20x headline from its log shows up only under lazy or worker-offload patterns. Every run is against a localhost MongoDB, which the README notes is an upper bound for CPU-bound wins. It handles reads only; writes, hooks, populate and validation stay with the official driver.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark suite (bench/suite.js) and a full progressive log committed; MongoDB, Node version and core count stated, CPU model not. First-party.",
+  "claimed_speedup": "find vs official driver 1.64×-3.65× (649 vs 178 ms on few fields, 2032 vs 1031 ms full); vs Mongoose .lean() 1.68×-2.69×; 5.0× vs hydrated Mongoose; event-loop jitter 149.2ms vs 13.8ms; lazy few-field read 7.3×",
+  "workload": "Reading 30k MongoDB documents with 45 fields at several projection widths; lazy few-field reads of wide documents",
+  "metric": "mean ± sd wall time per find (ms); event-loop jitter",
+  "hardware": "12 cores (CPU not named); localhost MongoDB 8.0",
+  "os": "",
+  "toolchain": "Node v20.4; napi-rs",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+  "repo_url": "https://github.com/PiyushBhangale/rumongo",
+  "docs_url": "",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js native addon (napi-rs)",
+  "install": "npm install rumongo",
+  "maintenance_status": "active (last commit 2026-06-16)",
+  "stars": null,
+  "last_commit": "2026-06-16",
+  "one_liner": "MongoDB read driver for Node in Rust: 1.6-3.7x faster find than the official driver and about 2x faster than Mongoose .lean(), on localhost.",
+  "how_it_is_fast": "BSON decoding runs in Rust on several threads, off the JS thread, with pipelined batch fetching. An optional lazy mode decodes only the fields you touch.",
+  "use_it_when": [
+    "Read-heavy Node services spend their time decoding large MongoDB result sets or see event-loop stalls from it"
+  ],
+  "skip_it_when": [
+    "You need writes, hooks, virtuals, populate or validation through the same API",
+    "Your queries are network-bound rather than decode-bound"
+  ],
+  "caveats": [
+    "Localhost-only measurements",
+    "15-20x figures need lazy or worker-offload patterns",
+    "Read path only"
+  ],
+  "tradeoffs": [
+    "A second driver alongside the official one for writes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "| few | 4 | 649 ± 95 | 178 ± 17 | **3.65×** |"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "| medium | 15 | 687 ± 49 | 418 ± 54 | 1.64× |"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "| full | 45 | 2032 ± 135 | 1031 ± 59 | 1.97× |"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "| few | 4 | 477 ± 53 | 177 ± 18 | 2.69× |\n| small | 9 | 559 ± 35 | 284 ± 31 | 1.97× |\n| medium | 15 | 680 ± 68 | 405 ± 35 | 1.68× |"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "official `149.2ms` ·\nrumongo `13.8ms` (~10× lower)."
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "rumongo lazy **7.3× vs the official driver**"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "warmup + 6 iters, mean ± sd. Local MongoDB 8.0, Node v20.4, 12 cores."
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "shows up only under lazy/narrow-read or worker-offload patterns, not eager"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/README.md",
+      "quote": "Read path only. Writes / hooks / virtuals / populate / validation are **not**\n> covered"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/BENCHMARKS.md",
+      "quote": "**5.0× vs hydrated Mongoose**"
+    },
+    {
+      "url": "https://github.com/PiyushBhangale/rumongo/blob/7debae6da1bd85ab679c4b3af6cc915585a90408/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

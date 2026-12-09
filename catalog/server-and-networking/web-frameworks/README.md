@@ -6,8 +6,10 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Campfire in Rust (port of ONCE Campfire)**](basecamp-once-campfire-rust.md) | Rust port of Basecamp's ONCE Campfire chat app on the same SQLite data and cookies; 9-26x the Rails app's page throughput and a 10x faster cold start. | A | ✅ Holds up |
 | [**ferrings (io_uring HTTP and TCP transport for Node.js, in Rust through napi-rs)**](avifenesh-ferrings.md) | io_uring transport for Node.js in Rust: 2.0-2.5x the throughput of Node's http and net on loopback, with about half the syscalls per connection. | A | ✅ Holds up |
 | [**Oxidize (Rust routes inside a Symfony app)**](dziulatex-oxidize.md) | An experimental bridge for moving Symfony routes to Rust, inside the PHP request or in an axum server in front of php-fpm: 6-21x on CPU- and memory-heavy endpoints, nothing on trivial ones. | A | ✅ Holds up |
+| [**rxpress (Express 5-compatible Node.js server with an HTTP/TLS engine in Rust via N-API)**](denerfernandes-rxpress.md) | Express 5's API on a Rust HTTP engine: 37-87% less CPU per request and about a third to a half less peak memory than Express 5 on minimal handlers, by its own careful benchmarks. | A | ✅ Holds up |
 | [**matchit (radix-tree URL router)**](ibraheemdev-matchit.md) | Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark. | C | ✅ Holds up |
 | [**PostHog feature-flags service (Rust rewrite of the Django flag endpoints)**](posthog-posthog-feature-flags.md) | PostHog's feature-flag endpoints moved from Django to Rust: p99 latency 10.6x lower for evaluation and p50 10x lower for local-evaluation polling, on far fewer pods. | C | ✅ Holds up |
 | [**simoom (embeddable HTTP/1.1, HTTP/2 and HTTP/3 server without external crates)**](cameleering-simoom.md) | Dependency-free embeddable HTTP server that beat hyper on start-up, per-connection memory and CPU per request in a same-droplet campaign, with its losses published. | C | ✅ Holds up |

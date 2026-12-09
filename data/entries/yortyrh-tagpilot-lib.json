@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/yortyrh/tagpilot-lib",
+  "name": "@yortyrh/tagpilot-lib (audio tag and cover-art reader/writer for Node.js on the lofty crate via napi-rs)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "music-metadata 11.8 (the standard pure-JavaScript audio metadata parser), parseFile with default options",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 12.3x (383 vs 31 ops/s) comes from a committed tinybench script, but its own latency figures do not match: 383 and 31 ops/s are about 2.6 and 32 ms per run, not the stated 28 and 338 ms (derived from page data). The README also gives no hardware or Node version, and each ops/s figure covers one pass over 130 files. The two calls also return different things: music-metadata's parseFile builds its full format and native-tag model, while readTags returns a fixed tag set. A sizeable gain is plausible; the exact figure is not established.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party summary with a chart image; benchmark script committed but the audio corpus is read from a benchmark-files directory outside the repo, and no hardware, Node version or raw output is published.",
+  "claimed_speedup": "Reading tags from 130 MP3/FLAC/OGG/OPUS/AIFF files: 383 ops/s vs music-metadata 31 ops/s (12.3x); README latency 28ms vs 338ms, which does not match the throughput",
+  "workload": "Reading metadata from a set of 130 audio files (MP3, FLAC, OGG, OPUS, AIFF), one pass per operation",
+  "metric": "tinybench throughput (ops/s) and mean latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "napi-rs addon on lofty 0.22.4; music-metadata ^11.8.3; tinybench; Node.js version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/README.md",
+  "repo_url": "https://github.com/yortyrh/tagpilot-lib",
+  "docs_url": "https://www.npmjs.com/package/@yortyrh/tagpilot-lib",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt napi-rs binaries for Windows, macOS, Linux (glibc and musl, x64/arm64/armv7), Android and FreeBSD, plus a WASI build",
+  "install": "npm install @yortyrh/tagpilot-lib",
+  "maintenance_status": "active (1.0.27; last commit 2026-11-12)",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "Audio tag reading and writing for Node.js on Rust's lofty crate; claims 12.3x over music-metadata, with no environment stated and latency figures that do not match its throughput.",
+  "how_it_is_fast": "Tags are parsed natively by lofty, so the JavaScript side receives finished objects instead of running a byte-level parser in JS. It also reads a fixed tag set rather than building music-metadata's full format and native-tag model.",
+  "use_it_when": [
+    "You scan large music libraries from Node and only need common tags and cover art",
+    "You also need to write tags, which music-metadata does not do"
+  ],
+  "skip_it_when": [
+    "You need music-metadata's detailed format information or browser streaming support"
+  ],
+  "caveats": [
+    "Latency and throughput figures in the README disagree by about 10x",
+    "No hardware or Node version",
+    "The calls return different amounts of information"
+  ],
+  "tradeoffs": [
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/README.md",
+      "quote": "- **12.3x faster** than music-metadata for reading audio metadata\n- **383 ops/s** vs 31 ops/s throughput\n- **28ms** vs 338ms average latency\n- Tested on 130 audio files across multiple formats (MP3, FLAC, OGG, OPUS, AIFF)"
+    },
+    {
+      "url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/benchmark/bench.ts",
+      "quote": "const BENCHMARK_FILES_DIR = path.join(process.cwd(), '..', 'benchmark-files')"
+    },
+    {
+      "url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/benchmark/bench.ts",
+      "quote": "bench.add('music-metadata: parseFile', async () => {\n    for (const filePath of testFiles) {"
+    },
+    {
+      "url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/benchmark/package.json",
+      "quote": "\"music-metadata\": \"^11.8.3\""
+    },
+    {
+      "url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/Cargo.toml",
+      "quote": "lofty       = \"0.22.4\""
+    },
+    {
+      "url": "https://github.com/yortyrh/tagpilot-lib/blob/dab2a19094fe73ed7382bf09c8d468b3b6160f6c/package.json",
+      "quote": "\"license\": \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

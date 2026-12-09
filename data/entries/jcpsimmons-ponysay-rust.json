@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/jcpsimmons/ponysay-rust",
+  "name": "ponysay-rust",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "ponysay 3.0.3 (Python), as installed by Homebrew (3.0.3_7 on Python 3.14.7)",
+  "verdict": "confirm",
+  "verdict_reason": "Whole-process timings with alternating runs show the native binary at 2.8 ms against about 61-65 ms for the Python original, about 22x, on every workload. The gain is almost entirely interpreter startup and module loading, which is what a shell-greeting tool pays on every call.",
+  "evidence_tier": "A",
+  "tier_reason": "The benchmark script, raw samples, flags, rustc version, OS and baseline version are published in the repository.",
+  "claimed_speedup": "Median of 30 alternating runs after two warmups, macOS ARM64, Python vs Rust: shell greeting 60.61 ms vs 2.77 ms (21.9x), multiline stdin 61.51 ms vs 2.78 ms (22.1x), wrapped paragraph 64.86 ms vs 2.86 ms (22.7x)",
+  "workload": "Complete ponysay processes (startup, pony lookup, balloon rendering) on three inputs: a short greeting, multiline stdin and a wrapped paragraph; warm cache.",
+  "metric": "time (process wall clock, median)",
+  "hardware": "macOS ARM64 machine (model not stated)",
+  "os": "macOS (Darwin 25.5.0)",
+  "toolchain": "rustc 1.93.1, cargo build --release --locked",
+  "benchmark_date": "2026-09-26",
+  "benchmark_url": "https://github.com/jcpsimmons/ponysay-rust/blob/23c42a2cd79fe569a0c847dd3bfc6c95d6b8b439/README.md",
+  "repo_url": "https://github.com/jcpsimmons/ponysay-rust",
+  "docs_url": null,
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS and Linux terminals",
+  "install": "Clone the repository and run ./install-rust.sh (builds with the committed lockfile into ~/.local/bin)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-26",
+  "one_liner": "Native Rust rewrite of ponysay (cowsay with ponies) with the artwork compiled in; about 22x faster per invocation than the Python original.",
+  "how_it_is_fast": "No Python interpreter start or module import: one executable with the ponies, quotes and balloon styles compiled in renders the output directly.",
+  "use_it_when": [
+    "ponysay runs in a shell startup file or prompt, where 60 ms per call is noticeable",
+    "You want ponysay without Python or Homebrew"
+  ],
+  "skip_it_when": [
+    "You rely on Python extension hooks, PNG conversion, KMS palette programming, spelling correction or the metadata restriction language, which the native CLI does not implement"
+  ],
+  "caveats": [
+    "Measured by the port author on one Mac",
+    "The timing is dominated by Python startup; it does not compare rendering code",
+    "Wrapping uses native Unicode rules and is not byte-identical to every historical Python edge case"
+  ],
+  "tradeoffs": [
+    "Some features of the Python original are missing",
+    "An independent fork rather than the upstream project"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jcpsimmons/ponysay-rust/blob/23c42a2cd79fe569a0c847dd3bfc6c95d6b8b439/README.md",
+      "quote": "Measured on macOS ARM64, 30 alternating runs per workload after two warmups.\nThese are warm-cache process medians, including startup and rendering."
+    },
+    {
+      "url": "https://github.com/jcpsimmons/ponysay-rust/blob/23c42a2cd79fe569a0c847dd3bfc6c95d6b8b439/README.md",
+      "quote": "| shell greeting | 60.61 ms | 2.77 ms | 21.9x |\n| multiline stdin | 61.51 ms | 2.78 ms | 22.1x |\n| wrapped paragraph | 64.86 ms | 2.86 ms | 22.7x |"
+    },
+    {
+      "url": "https://github.com/jcpsimmons/ponysay-rust/blob/23c42a2cd79fe569a0c847dd3bfc6c95d6b8b439/rust/benchmarks/startup.json",
+      "quote": "\"os\": \"Darwin 25.5.0\",\n  \"machine\": \"arm64\",\n  \"runs\": 30,\n  \"warmups\": 2,\n  \"rustc\": \"rustc 1.93.1 (01f6ddf75 2026-02-11)\",\n  \"baseline_version\": \"Homebrew ponysay 3.0.3_7 / Python 3.14.7\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

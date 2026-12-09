@@ -6,7 +6,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fixreg / fereg (high-dimensional fixed-effects regression for R, Python and Stata on one Rust core)**](leoliu0-fereg.md) | A Rust fixed-effects regression engine with fixest-compatible R syntax that ran 5x faster than fixest on plain OLS and 16-100x faster on Poisson and hard fixed-effect graphs at 10M rows. | A | ✅ Holds up |
 | [**changeforest (random-forest multiple change point detection)**](mlondschien-changeforest.md) | Rust random-forest change point detector for Python and R; 2.6 s where R's ecp takes 5356 s on a 13,611-observation data set, and the most accurate method in its study. | C | ✅ Holds up |
+| [**dml-rs (double/debiased machine learning in Rust, for Python and R)**](asadgudzevic94-dml-rs.md) | A Rust reimplementation of DoubleML that returns the same estimates 1.7-11x faster, and runs 15-93x faster than causal-inference R packages written in plain R. | C | ✅ Holds up |
 | [**infomeasure-rs (information-theoretic measures and estimators)**](codeberg-org-cbueth-infomeasure-rs.md) | Rust port of the infomeasure entropy/MI/transfer-entropy estimators; single-threaded it averages 9.3x faster than the Python reference and 3.7-34.5x faster than JIDT per measure. | C | ✅ Holds up |
 | [**PALB (exact least-absolute-deviations line fitting, Rust with Python API)**](sv-97-piecewise-affine-lower-bounding.md) | Exact L1 line fitting in Rust: half the real-data problems within 1.8x of the best time, where CPLEX needs 15.89x and R's L1pack 66.35x, with identical objectives. | C | ✅ Holds up |
 | [**pelt (Pruned Exact Linear Time changepoint detection, Rust with Python bindings)**](cemsbv-pelt.md) | Rust PELT changepoint detector, callable from Python, that runs 240-4174x faster than ruptures on the author's synthetic signals. | C | ✅ Holds up |

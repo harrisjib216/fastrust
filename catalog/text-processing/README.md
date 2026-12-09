@@ -55,6 +55,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@rust-js-replacements/string-width (Rust drop-in for sindresorhus/string-width via napi-rs and wasm)**](utf8-and-unicode/teddydarkvador-rust-js-replacements-string-width.md) | A verified-identical Rust string-width that is 4-8x faster on CJK, emoji and mixed text on Node 24, and no faster on short coloured ASCII. | A | ✅ Holds up |
 | [**simd-utf16-len (UTF-16 length of a UTF-8 string)**](utf8-and-unicode/symind-simd-utf16-len.md) | Counts the UTF-16 length of a UTF-8 string without encoding it; 15.8x to 24.0x faster than encode_utf16().count() on non-ASCII text in its CI runs. | A | ✅ Holds up |
 | [**simdutf (Rust bindings to the simdutf C++ library)**](utf8-and-unicode/nugine-simdutf-rs.md) | Rust bindings to the simdutf C++ library: 10x to 15x faster UTF-8 validation than std on non-Latin text and 4.5x to 21x faster UTF-8 to UTF-16 than an encode_utf16 loop. | A | ✅ Holds up |
 | [**simdutf8 (SIMD UTF-8 validation)**](utf8-and-unicode/rusticstuff-simdutf8.md) | SIMD drop-in for std::str::from_utf8: up to 23x faster on valid non-ASCII text and up to 4x on ASCII for inputs of 64 bytes or more. | A | ✅ Holds up |
@@ -89,6 +90,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**lingui-swc (native Lingui macro transformer and message extractor in Rust via napi-rs)**](locales-and-i18n/timofei-iatsenko-lingui-rust-tools.md) | A native Lingui macro transformer that processes 1,000 files 29x faster than Babel and 2.7x faster than Lingui's SWC wasm plugin, by doing only the macro step. | C | ✅ Holds up |
 | [**text-transliterate (Unicode to ASCII transliteration)**](locales-and-i18n/davidbm-text-transliterate-rust.md) | Locale-aware Unicode-to-ASCII transliterator with 1.4-2.5x the throughput of the next fastest crate on Latin, Cyrillic, Han and kana text, but up to 6x slower on Thai. | A | 🟡 Holds up in part |
 | [**feruca**](locales-and-i18n/theodore-s-beers-feruca.md) | Unicode Collation Algorithm in pure Rust, around 1.5x to 2x faster than the ICU4X collator by its author, with far fewer tailorings. | C | 🟡 Holds up in part |
 | [**unic-langid (Unicode language identifier parsing)**](locales-and-i18n/zbraniecki-unic-locale.md) | Rust parser for Unicode language identifiers; its README's ~50x over ICU4C's Locale comes from one cold C++ timing against a Criterion mean in a 2019 gist. | C | 🟡 Holds up in part |
@@ -100,6 +102,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fast-ignore-rs (Rust/napi-rs reimplementation of the fast-ignore gitignore matcher)**](glob-and-path-matching/drunktrader-fast-ignore-rs.md) | fast-ignore's gitignore matcher in Rust: up to 4.5x faster with many patterns or long paths, but slower than the JavaScript original on small rule sets unless you batch. | A | ✅ Holds up |
+| [**Globlin (Rust napi-rs drop-in replacement for the glob v13 npm package)**](glob-and-path-matching/capsoftware-globlin.md) | A glob v13 drop-in in Rust that is 2-3x faster than glob but no faster than the pure-JS fast-glob on recursive patterns. | C | ✅ Holds up |
 | [**rs-minimatch (regex-free Rust glob matcher with minimatch's API, via napi-rs)**](glob-and-path-matching/dilukangelosl-rs-minimatch.md) | A Rust glob matcher with minimatch's API and no regex compilation: 2.6x faster matching and 3.4x faster compiling than minimatch, on one directional run. | C | ✅ Holds up |
 | [**zlob (SIMD glob and file walker, Zig with Rust bindings)**](glob-and-path-matching/dmtrkovalenko-zlob.md) | Zig glob and file-walking library with a Rust crate; 2.0x to 3.4x faster than the glob crate on a Linux kernel tree and 3.3x faster than walkdir for a plain walk. | C | ✅ Holds up |
 | [**glob-match**](glob-and-path-matching/devongovett-glob-match.md) | Allocation-free glob matcher that interprets the pattern in place; beats globset only when globset recompiles each pattern, and is 2-4x slower than a compiled globset matcher. | B | 🟡 Holds up in part |
@@ -107,6 +110,7 @@
 | [**fast-glob (glob matching without a compile step)**](glob-and-path-matching/oxc-project-fast-glob.md) | Glob matcher with no compile step, from the oxc project; hundreds of times faster than compiling a globset per call, but not faster than a globset matcher compiled once. | C | 🟡 Holds up in part |
 | [**wildflower (wildcard * and ? matching)**](glob-and-path-matching/cassaundra-wildflower.md) | Small no_std wildcard matcher (* and ?) that matched in 7 to 104 ns against 416 to 494 ns for 2023 wildmatch and 832 to 2,222 ns for glob in its own benchmark. | C | 🟡 Holds up in part |
 | [**wildmatch (? and * wildcard matching)**](glob-and-path-matching/becheran-wildmatch.md) | A dependency-free ? and * wildcard matcher, 2.5-4.6x faster than glob at matching a string; its 20-50x lead over regex comes from benchmarking regex with its perf features off. | C | 🟡 Holds up in part |
+| [**Picomatch Mortis (Rust port of picomatch)**](glob-and-path-matching/lubuseb-picomatch-mortis.md) | Rust port of picomatch's glob matcher that passes all 1,977 upstream tests but matches about 18x slower than picomatch on Node. | A | ❌ Doesn't hold up |
 
 ## [String similarity and fuzzy matching](string-similarity/README.md)
 
@@ -117,6 +121,7 @@
 | [**frizbee (SIMD fuzzy matcher with typo tolerance)**](string-similarity/saghen-frizbee.md) | SIMD Smith-Waterman fuzzy matcher, about 4x faster than nucleo on Chromium paths and 17x to 46x on Arabic and Korean text in its author's benchmarks, with optional typo tolerance. | A | ✅ Holds up |
 | [**rapid-fuzzy (Rust fuzzy search on the nucleo matcher plus string metrics for Node.js and WebAssembly, against fuse.js, fuzzysort and uFuzzy)**](string-similarity/derodero24-rapid-fuzzy.md) | Fuzzy search and string metrics for JavaScript from a Rust core: about 180x fuse.js and 1.6x fuzzysort on 10,000 items, but slower than fuzzysort on small lists. | A | ✅ Holds up |
 | [**nucleo (fzf-style fuzzy matcher)**](string-similarity/helix-editor-nucleo.md) | fzf-scoring fuzzy matcher from the Helix editor, measured 3x to 9x faster than skim's fuzzy-matcher in its own and an independent benchmark. | B | ✅ Holds up |
+| [**fuzzrank-wasm (fuzzy command-palette search, Rust fuzzrank crate compiled to 47 KB of WebAssembly)**](string-similarity/ashiemugwa1997-portfolio-fuzzrank-wasm.md) | A 47 KB WebAssembly fuzzy matcher for command palettes that its own script times at 94x faster than Fuse.js over 16,000 paths. | C | ✅ Holds up |
 | [**eddie (edit distance and Jaro metrics)**](string-similarity/thaumant-eddie.md) | Edit-distance crate that beat strsim 0.9 by 1.2x to 12x in 2019; strsim has since rewritten its slowest metric and eddie has not been touched since 2020. | C | 🟡 Holds up in part |
 | [**hamming_rs (AVX2 bitwise Hamming distance and popcount)**](string-similarity/jewave-hamming-rs.md) | Bitwise Hamming distance and popcount over byte slices with an AVX2 Harley-Seal path, about 3x faster than the hamming crate on large buffers. | C | 🟡 Holds up in part |
 | [**jaro_winkler**](string-similarity/joshuaclayton-jaro-winkler.md) | Byte-based Jaro-Winkler that measured 2.3x to 5.7x faster than strsim 0.10 in 2022; it returns different scores from strsim 0.11 and the table predates both crates' rewrites. | C | 🟡 Holds up in part |
@@ -227,4 +232,5 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@rust-js-replacements/wrap-ansi (Rust drop-in for chalk/wrap-ansi via napi-rs and wasm)**](text-wrapping/teddydarkvador-rust-js-replacements-wrap-ansi.md) | A same-output Rust wrap-ansi that is 1.6-3.8x faster on ASCII and coloured CLI text and 7-16x on emoji and CJK. | A | ✅ Holds up |
 | [**bwrap (allocation-free greedy text wrapping)**](text-wrapping/micl2e2-bwrap.md) | A no_std greedy text wrapper whose README chart beats textwrap by a wide margin on multi-megabyte single paragraphs, against textwrap's slower optimal-fit default. | D | 🟡 Holds up in part |

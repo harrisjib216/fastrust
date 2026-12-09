@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@xcodekit/xcode (Xcode .pbxproj parser and serializer in Rust, napi-rs and wasm)**](mozharovsky-xcode.md) | A byte-identical Rust replacement for @bacons/xcode's pbxproj parse/build: 3-15x faster parsing, but slower serializing small projects. | A | ✅ Holds up |
 | [**astral-ini (Astral's INI parser for Python packaging, used by uv)**](astral-sh-astral-ini.md) | Astral's INI parser for Python packaging files: about 8x faster than the configparser crate. | A | ✅ Holds up |
 | [**astral-mail-headers (Astral's METADATA/PKG-INFO/WHEEL header parser, used by uv)**](astral-sh-astral-mail-headers.md) | Astral's parser for Python package metadata headers: 3x to 20x faster than mailparse. | A | ✅ Holds up |
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |

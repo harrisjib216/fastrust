@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/schochastics/urlparser",
+  "name": "urlparser (WHATWG URL parsing for R via the url crate)",
+  "domain": "tooling",
+  "category": "r-extensions",
+  "baseline": "adaR, the R binding of the C++ ada URL parser",
+  "verdict": "confirm",
+  "verdict_reason": "In the README's single bench::mark run on the ada top100 dataset (about 100,000 URLs), rs_url_parse took 123 ms against 293 ms for adaR::ada_url_parse, about 2.4x faster (derived from page data), and allocated 8.28MB vs 29.6MB. Since ada itself is generally the faster parser outside R, the gap most likely comes from how each package builds its R data frame rather than from Rust parsing.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, one bench::mark run in the README with the code shown; no hardware, R version or date, and check = FALSE so the outputs were not compared.",
+  "claimed_speedup": "Median: adaR::ada_url_parse 293ms vs urlparser::rs_url_parse 123ms (about 2.4x, derived from page data); memory 29.6MB vs 8.28MB",
+  "workload": "Parsing the ada url-various-datasets top100 list (about 100,000 URLs) into a data frame of components",
+  "metric": "median time and memory allocated (bench::mark)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "urlparser 0.1.1 (extendr, url 2.5.4), rustc >= 1.84",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/schochastics/urlparser/blob/2c183447c48c05f7996e17aa3ed46a04e889b06d/README.md",
+  "repo_url": "https://github.com/schochastics/urlparser",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (extendr, url crate) with R wrappers",
+  "platforms": "R from GitHub or r-universe (needs Cargo and rustc >= 1.84)",
+  "install": "pak::pak(\"schochastics/urlparser\")",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-02-02",
+  "one_liner": "A small R wrapper around Rust's url crate that parsed 100,000 URLs 2.4x faster than adaR in one README benchmark.",
+  "how_it_is_fast": "Each URL is parsed by the url crate in a single pass over the vector and only the main components are returned, with less intermediate R allocation than adaR.",
+  "use_it_when": [
+    "Splitting large vectors of URLs into scheme, host, path, query and fragment columns in R"
+  ],
+  "skip_it_when": [
+    "You need adaR's extra helpers (component setters, punycode, public-suffix handling)",
+    "Production code that needs a CRAN release: urlparser is GitHub-only"
+  ],
+  "caveats": [
+    "A single run on an unstated machine",
+    "The benchmark sets check = FALSE, so the two outputs were not checked for equality",
+    "Measures the R wrappers; ada is usually faster than the url crate as a bare parser"
+  ],
+  "tradeoffs": [
+    "Not on CRAN; installs from source with a Rust toolchain"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/schochastics/urlparser/blob/2c183447c48c05f7996e17aa3ed46a04e889b06d/README.md",
+      "quote": "This short benchmakr shows that this package outperforms [adaR](https://github.com/gesistsa/adaR), a highly optimized parser written in C++."
+    },
+    {
+      "url": "https://github.com/schochastics/urlparser/blob/2c183447c48c05f7996e17aa3ed46a04e889b06d/README.md",
+      "quote": "#> 1 adaR::ada_url_parse(top100)        279ms    293ms      3.41    29.6MB     5.11\n#> 2 urlparser::rs_url_parse(top100)    123ms    123ms      8.09    8.28MB     0"
+    },
+    {
+      "url": "https://github.com/schochastics/urlparser/blob/2c183447c48c05f7996e17aa3ed46a04e889b06d/README.md",
+      "quote": "\"https://raw.githubusercontent.com/ada-url/url-various-datasets/main/top100/top100.txt\""
+    },
+    {
+      "url": "https://github.com/schochastics/urlparser/blob/2c183447c48c05f7996e17aa3ed46a04e889b06d/DESCRIPTION",
+      "quote": "SystemRequirements: Cargo (Rust's package manager), rustc >= 1.84"
+    }
+  ],
+  "checked": "2026-12-09"
+}

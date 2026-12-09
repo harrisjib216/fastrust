@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/popcorn245/StencilRS",
+  "name": "stencilrs (@popcorn245/stencilrs: Stencil v5 component compiler in Rust via napi-rs)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Stencil v5 (@stencil/core's TypeScript-based compiler, which already bundles with Rolldown and Lightning CSS)",
+  "verdict": "confirm",
+  "verdict_reason": "The README separates its numbers cleanly. Per-file compile of 222 files is 108 ms against 2.4 s (22x), but a whole production vite build is only 1.0 s against 3.0 s (2.9x) on the reference machine, because Stencil v5 already uses Rolldown and Lightning CSS for the rest. Output parity is checked on 222 fixtures and 5,386 stylesheets. It also reports where a rerun did not reproduce its lead: on a 4-vCPU container, SSR throughput tied with Stencil 5 (28.2 against 28.0 req/s). The 18.5x and 31x Ionic build figures come from the later container run, whose ratios the README asks readers to compare rather than its absolute times.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark data files, a dated rerun document and parity suites are committed; hardware (i9-10850K, 64 GB, Windows 11), medians of 10 runs and Node versions stated. First-party.",
+  "claimed_speedup": "i9-10850K, 2026-11-21: per-file compile 222 files 108 ms vs 2.4 s (22×), production vite build 1.0 s vs 3.0 s (2.9×), fresh-process build 4.8×; later 4-vCPU container rerun: warm build 8.4×, Ionic 18.5× cold and 31× warm. SSR: 24.9 vs 33.7 ms per render",
+  "workload": "Compiling a UI kit and Ionic's core with Stencil v5 semantics; production vite builds, dev-server start and SSR renders",
+  "metric": "median wall time of 10 runs; SSR ms per render and req/s",
+  "hardware": "Intel i9-10850K, 10 cores, 64 GB (reference); 4 vCPU cloud container (rerun)",
+  "os": "Windows 11",
+  "toolchain": "Node 22-26; napi-rs; Stencil v5 baseline",
+  "benchmark_date": "2026-11-21",
+  "benchmark_url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+  "repo_url": "https://github.com/popcorn245/StencilRS",
+  "docs_url": "https://popcorn245.github.io/StencilRS/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt binaries for Linux x64/arm64 (glibc and musl), macOS and Windows",
+  "install": "npm install @popcorn245/stencilrs",
+  "maintenance_status": "active (last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A Rust compiler for Stencil v5 components: 22x faster per file, about 3x (up to 8x warm) on whole builds, with output checked against Stencil's.",
+  "how_it_is_fast": "The TypeScript-to-component transform and scoped-CSS rewriting that Stencil v5 does in its JS compiler run in native Rust per file. Bundling stays with Rolldown and Lightning CSS, which is why whole builds gain far less than per-file compiles.",
+  "use_it_when": [
+    "Stencil v5 build or dev-server start times slow your component library work"
+  ],
+  "skip_it_when": [
+    "You are on Stencil 4 or rely on compiler behaviour outside the parity suite"
+  ],
+  "caveats": [
+    "First-party",
+    "The cloud-container rerun did not reproduce the SSR throughput lead",
+    "Whole-build gains are much smaller than per-file gains"
+  ],
+  "tradeoffs": [
+    "A third-party compiler that must track Stencil releases"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "Stencil v5**: about **22× faster per file** and **2.9× faster** for a production Vite build. From a\nfresh process, with module load counted, a build is about **4.8× faster**"
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "put the production build at **8.4×**\n(warm) and the fresh-process build at **6.2×**; on Ionic, stencilrs builds **18.5×** (cold) and **31×** (warm) faster than Stencil 5."
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "| Per-file compile, 222 files, source maps on ([chart](site/public/img/chart-uikit-transpile.png)) | **108 ms** vs 2.4 s (22×) |\n| Production `vite build` of the library ([chart](site/public/img/chart-uikit-vite-build.png)) | **1.0 s** vs 3.0 s (2.9×) |"
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "Windows 11 desktop, i9-10850K, 64 GB)"
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "| ms per render | 338 | 33.7 | **24.9** |"
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "at 4 connections, single process, Stencil 5 and stencilrs\ntied on dsd (28.2 and 28.0 req/s)"
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/README.md",
+      "quote": "Those figures are from 2026-11-21."
+    },
+    {
+      "url": "https://github.com/popcorn245/StencilRS/blob/c088a323294a0075a30844ca267972fe410b7edf/package.json",
+      "quote": "\"license\": \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

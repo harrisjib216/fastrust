@@ -17,6 +17,7 @@
 | [**WolfXL (openpyxl-compatible Excel library with a Rust backend)**](documents/synthgl-wolfxl-oss.md) | An openpyxl-compatible XLSX reader, writer and in-place editor with a Rust engine, about 8-11x faster than openpyxl on large sheets but not on every workload. | A | ✅ Holds up |
 | [**pdf-inspector (Firecrawl PDF classification and Markdown extraction)**](documents/firecrawl-pdf-inspector.md) | Rust PDF classifier and text-to-Markdown extractor that converts native-text PDFs about 18x faster than MarkItDown or PyMuPDF4LLM in an independent re-run, with better table scores. | B | ✅ Holds up |
 | [**Typst (typesetting system and compiler)**](documents/typst-typst.md) | Markup-based typesetting system with incremental compilation; independent users measured 27x faster than XeLaTeX on a small Pandoc document and 18 minutes cut to 1 on a 2000-page report. | B | ✅ Holds up |
+| [**@krllc/calamine-wasm (Rust calamine xlsx reader compiled to WebAssembly, with a streaming worker client)**](documents/krtools-calamine-js.md) | calamine in wasm for reading big xlsx files from JS: about 2.5x faster and 5x less memory than SheetJS on one 96 MB workbook. | C | ✅ Holds up |
 | [**@kuramajs/excel (calamine-based Excel reader/writer in WebAssembly, against SheetJS and exceljs)**](documents/kuramajs-excel.md) | Rust (calamine) Excel reader and streaming xlsx writer in WebAssembly; read a 1M-row xlsx 3.6x faster than SheetJS with a tenth of the memory and wrote 1M rows 8x faster. | C | ✅ Holds up |
 | [**BetterOffice (Rust-native DOCX, XLSX and PPTX engines)**](documents/openooxml-betteroffice.md) | Rust OOXML engines that render DOCX 2.3x and PPTX 7.3x faster than headless LibreOffice per file, startup included, on a 5,700-file corpus. | C | ✅ Holds up |
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](documents/tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
@@ -29,6 +30,7 @@
 | [**rustpy-xlsxwriter (Excel and CSV writing, Python package)**](documents/rahmadafandi-rustpy-xlsxwriter.md) | Python bindings over rust_xlsxwriter; writes large .xlsx files 7-9x faster than XlsxWriter and record CSV 4.8x faster than the csv module in its own benchmark. | C | ✅ Holds up |
 | [**rustypyxl (Rust XLSX library with an openpyxl-compatible Python API)**](documents/freeeve-rustypyxl.md) | A Rust XLSX reader and writer with an openpyxl-style API that streams large sheets out about 27x faster than openpyxl and reads them at python-calamine speed. | C | ✅ Holds up |
 | [**turboxlsx (data-only .xlsx reader/writer in Rust for Python)**](documents/greyraphael-turboxlsx.md) | Data-only .xlsx writer and reader in Rust for Python; 31-50x faster than xlsxwriter on writes and about 26x faster than openpyxl read_only on reads in its own benchmark. | C | ✅ Holds up |
+| [**typst-node (in-memory Typst compiler for Node.js via napi-rs, for PDF/SVG/PNG generation)**](documents/pbtkhoa-typst-node.md) | Typst compiled in-process from Node: invoice PDFs in 12-60 ms, 12-17x faster than a warm Puppeteer page, if you can write your templates in Typst. | C | ✅ Holds up |
 | [**BulkParse (document to Markdown/JSON conversion)**](documents/bulkgrid-bulkparse.md) | Rust document-to-Markdown converter; converted 200 PDFs in 0.44 s against PyMuPDF4LLM's 15.7 s and Docling's 64.5 s, on a corpus that shaped its own development. | A | 🟡 Holds up in part |
 | [**Extractous (document text extraction)**](documents/yobix-ai-extractous.md) | Text and metadata extraction through a Rust core and a GraalVM-compiled Apache Tika; about 18x faster than Python unstructured on ten PDFs, 1.7x to 4.3x faster than PyPDF2. | A | 🟡 Holds up in part |
 | [**Olga (PDF/DOCX/XLSX/HTML to Markdown and JSON extraction)**](documents/hugues-dtankouo-olga.md) | One Rust engine that turns PDF, DOCX, XLSX and HTML into Markdown/JSON; its own reproducible audit shows it level with PyMuPDF and calamine, not the headline 15-40x. | A | 🟡 Holds up in part |
@@ -178,6 +180,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fastqrjs (napi-rs and wasm QR code generator built on the fast_qr crate)**](qr-codes/sebbebroman-fastqrjs.md) | QR codes for Node and browsers from Rust (fast_qr): 2.3x faster SVG and 6-31x faster PNG than the qrcode npm package. | A | ✅ Holds up |
 | [**fast_qr (QR code generator)**](qr-codes/erwanvivien-fast-qr.md) | QR code generator that built codes 6.51x to 7.85x faster than the qrcode crate in its own 2022 criterion run. | C | ✅ Holds up |
 
 ## [Bitfield structs](bitfields/README.md)
@@ -234,6 +237,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@xcodekit/xcode (Xcode .pbxproj parser and serializer in Rust, napi-rs and wasm)**](parsers-and-csv/mozharovsky-xcode.md) | A byte-identical Rust replacement for @bacons/xcode's pbxproj parse/build: 3-15x faster parsing, but slower serializing small projects. | A | ✅ Holds up |
 | [**astral-ini (Astral's INI parser for Python packaging, used by uv)**](parsers-and-csv/astral-sh-astral-ini.md) | Astral's INI parser for Python packaging files: about 8x faster than the configparser crate. | A | ✅ Holds up |
 | [**astral-mail-headers (Astral's METADATA/PKG-INFO/WHEEL header parser, used by uv)**](parsers-and-csv/astral-sh-astral-mail-headers.md) | Astral's parser for Python package metadata headers: 3x to 20x faster than mailparse. | A | ✅ Holds up |
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](parsers-and-csv/yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
@@ -329,6 +333,7 @@
 | [**sparkdown (CommonMark renderer in Rust, WebAssembly build against markdown-it and marked)**](html-and-markdown/momiji-rs-sparkdown.md) | Zero-dependency CommonMark renderer in Rust whose SIMD WebAssembly build rendered the 198 KB CommonMark spec 5.0x faster than markdown-it and 5.7x faster than marked in Node. | C | ✅ Holds up |
 | [**html5ever (Servo's HTML5 parser)**](html-and-markdown/servo-html5ever.md) | Servo's spec-compliant HTML5 parser: the README's C-like speed held against Gumbo (1.36x faster) but not MyHTML (6.2x slower) in the only C comparison, from 2016. | B | 🟡 Holds up in part |
 | [**lol_html (streaming HTML rewriter)**](html-and-markdown/cloudflare-lol-html.md) | Cloudflare's spec-following streaming HTML rewriter; a 2022 third-party run had it 4x-7.9x faster than html5ever's tokenizer with nothing to rewrite. | B | 🟡 Holds up in part |
+| [**cheerox (@dvaji/cheerox: Cheerio 0.22.0 API on html5ever/scraper via napi-rs)**](html-and-markdown/dvaji-cheerox.md) | A Rust engine behind Cheerio 0.22.0's API: 2-2.8x faster parsing and 1.2-1.4x faster queries than that 2016 release; current Cheerio 1.x was not compared. | C | 🟡 Holds up in part |
 | [**DOMOxide (HTML sanitizer in Rust/WebAssembly, against DOMPurify on jsdom)**](html-and-markdown/ppmpreetham-domoxide.md) | Rust/html5ever HTML sanitizer in WebAssembly with a DOMPurify-compatible API; ~21-150x faster than DOMPurify, but only against DOMPurify running on jsdom in Node. | C | 🟡 Holds up in part |
 | [**html-to-markdown-rs (Kreuzberg/Xberg HTML to Markdown converter)**](html-and-markdown/xberg-io-html-to-markdown.md) | Rust rewrite of a markdownify-derived Python converter; much faster than its Python v1 and than Turndown, but several times slower than mdream in mdream's benchmark. | C | 🟡 Holds up in part |
 | [**markdown-it-pyrs (Markdown parsing, Python package)**](html-and-markdown/chrisjsewell-markdown-it-pyrs.md) | A Python interface to markdown-it.rs; about 20x faster than markdown-it-py on the CommonMark spec, but beta, with wheels only up to CPython 3.12. | C | 🟡 Holds up in part |
@@ -348,6 +353,7 @@
 |---|---|:-:|---|
 | [**valgebra (runtime type and schema validation for Python, compiled in Rust)**](schema-validation/ppigazzini-valgebra.md) | A membership-only runtime validator that compiles a schema to a Rust tree: 4-11x faster than strict pydantic and hundreds to thousands of times faster than jsonschema. | A | ✅ Holds up |
 | [**jsonschema (JSON Schema validator, compiled Validator)**](schema-validation/stranger6667-jsonschema.md) | The most used Rust JSON Schema validator; its own suite validates 4.3x-114x faster than boon and 112x-1,843x faster than valico, with outliers above 450x from targeted optimizations. | C | ✅ Holds up |
+| [**ajv-napi (Ajv-compatible JSON Schema validator on the Rust jsonschema crate via napi-rs)**](schema-validation/gauravsaini-ajv-napi.md) | Ajv's API on Rust's jsonschema crate: more spec-compliant, but 61% slower than Ajv on small payloads and only ~10% faster on large Buffer batches. | C | 🟡 Holds up in part |
 | [**@node-rs/jsonschema (napi-rs binding of the Rust jsonschema crate, against ajv)**](schema-validation/ahungrynoob-jsonschema.md) | A napi-rs wrapper of Rust's jsonschema crate that its own README shows to be about 14x slower than ajv. | C | ❌ Doesn't hold up |
 
 ## [JSON querying (jq filters and JSONPath)](json-querying/README.md)

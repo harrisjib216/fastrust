@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/croit/ceph-rust",
+  "name": "croit ceph-rust (FlashStore OSD, librustyrados, librustyrbd)",
+  "domain": "storage",
+  "category": "object-storage",
+  "baseline": "Stock Ceph 21.2.0 (C++): ceph-osd with BlueStore, and the stock librados/librbd clients, on the same cluster",
+  "verdict": "downgrade",
+  "verdict_reason": "On croit's 30-OSD EPYC cluster the Rust OSD averages +50% (replicated) and +54% (erasure-coded) throughput over BlueStore with lower p99 and CPU per operation, and the Rust clients match or beat librados/librbd in all 18 cells. But it is a preview, each test ran once per engine, OMAP results range down to 0.70x, and the benchmark tooling is not in the published snapshot.",
+  "evidence_tier": "C",
+  "tier_reason": "Vendor measurements with the cluster hardware, Ceph version, fio/RADOS method and per-test results described, but single runs and no published benchmark tooling (\"test labs and benchmark tooling\" are excluded from the source snapshot).",
+  "claimed_speedup": "OSD vs BlueStore, 30 NVMe OSDs: throughput +50% on average (up to +123%) on the replicated pool and +54% (up to +187%) erasure-coded; p99 latency −52% and −57%; 64K random reads on par at 0.99x. OMAP: 22% faster on average on 30 OSDs and 23% on one, lowest tests 0.70x. Clients vs stock librados/librbd: faster or equal in all 18 cells, 4 MiB RBD writes 2.1x (17.9 vs 8.5 GB/s), 4 MiB reads up to 1.95x, 4K random read (QD32) 1.56x",
+  "workload": "fio with the rados engine on stock librados against a replicated (size 3) and a 2+2 erasure-coded pool, 10 tests each at 48 clients × QD16 (64K, 4K and mixed), plus queue-depth-1, 4 MiB object, OMAP key/value and RBD client tests; one run per test per engine.",
+  "metric": "throughput, p99 latency, OSD CPU per operation",
+  "hardware": "Five AMD EPYC 9455P servers with 30 NVMe OSDs, 6 dedicated cores per OSD, 2 × 200 Gbit/s, kernel TCP (no RDMA)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-10",
+  "benchmark_url": "https://www.croit.io/blog/rebuilding-ceph-in-rust-flashstore-osd",
+  "repo_url": "https://github.com/croit/ceph-rust",
+  "docs_url": null,
+  "license": "LGPL-3.0-only (OSD and tools); MPL-2.0 OR LGPL-2.1-only OR LGPL-3.0-only (client libraries)",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux 5.14+ with io_uring; NVMe with power-loss protection and 4 KiB sectors; Ceph v21.2.0 (Umbrella) clusters",
+  "install": ".deb/.rpm packages from the GitHub releases, or cargo build --release -p croit-flashstore-osd",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Clean-room Rust rewrite of the Ceph OSD and RADOS/RBD clients that drops into Ceph clusters; about 1.5x BlueStore throughput on NVMe in vendor tests.",
+  "how_it_is_fast": "FlashStore is built for NVMe: thread-per-core, lock-free hot paths and zero-copy data paths, direct I/O instead of RocksDB metadata in the kernel page cache, and kernel TCP over io_uring with optional RDMA. The classic OSD spends the most CPU per operation on small I/O, which is where the gains are largest.",
+  "use_it_when": [
+    "Ceph clusters on NVMe with power-loss protection where small-I/O throughput or OSD CPU is the limit",
+    "Testing a gradual swap: the OSD runs beside classic OSDs in the same pools and placement groups"
+  ],
+  "skip_it_when": [
+    "Production data before general availability (planned for Q1 2027): it is a public preview",
+    "Clusters on HDDs or drives without power-loss protection, which it does not support",
+    "OMAP-heavy workloads where some tests ran at 0.70x of BlueStore"
+  ],
+  "caveats": [
+    "Vendor benchmark; each test ran once per engine",
+    "Preview figures, which croit says will change as the OSD is optimized",
+    "The benchmark tooling and test labs are not part of the published source snapshot",
+    "The source repository is a read-only snapshot with no issue tracker; ceph-mon and ceph-mgr stay classic Ceph"
+  ],
+  "tradeoffs": [
+    "Needs whole NVMe namespaces with power-loss protection, no partitions or filesystems",
+    "A separate implementation of the Ceph wire protocol, which must keep pace with Ceph releases"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/croit/ceph-rust/blob/77f3aec62ac16022ab5d08ff2fa5939838d902db/README.md",
+      "quote": "Faster than or equal to stock librados/librbd in all 18 measured client\nbenchmark cells: 4 MiB RBD writes 2.1x (17.9 vs 8.5 GB/s), 4 MiB reads up to\n1.95x, 4K random read (QD32, one object) 1.56x. The FlashStore OMAP engine\nmeasures +23 % (single OSD) and +22 % (30-OSD cluster) geometric mean over\nBlueStore on the same 5-host EPYC cluster."
+    },
+    {
+      "url": "https://www.croit.io/blog/rebuilding-ceph-in-rust-flashstore-osd",
+      "quote": "Cluster: 30 NVMe OSDs on five AMD EPYC 9455P servers, 6 dedicated cores per OSD, 2 × 200 Gbit/s, kernel TCP, no RDMA. Baseline: stock Ceph 21.2.0 with BlueStore."
+    },
+    {
+      "url": "https://www.croit.io/blog/rebuilding-ceph-in-rust-flashstore-osd",
+      "quote": "Throughput +50%, up to +123% +54%, up to +187% p99 latency −52%, up to −94% −57%"
+    },
+    {
+      "url": "https://www.croit.io/blog/rebuilding-ceph-in-rust-flashstore-osd",
+      "quote": "The exception, 64K random reads on the replicated pool, is on par at 0.99x"
+    },
+    {
+      "url": "https://www.croit.io/blog/rebuilding-ceph-in-rust-flashstore-osd",
+      "quote": "On 30 OSDs croit FlashStore OSD was 22% faster on average, with 19 of 26 tests at or above BlueStore, and 23% faster on a single OSD. Scans were 39% faster. The lowest tests reached 0.70x."
+    },
+    {
+      "url": "https://www.croit.io/blog/rebuilding-ceph-in-rust-flashstore-osd",
+      "quote": "Runs: each test ran once per engine."
+    },
+    {
+      "url": "https://github.com/croit/ceph-rust/blob/77f3aec62ac16022ab5d08ff2fa5939838d902db/README.md",
+      "quote": "Not included: the rest of the design documents (specs, perf, ops), test labs\nand benchmark tooling"
+    }
+  ],
+  "checked": "2026-12-09"
+}

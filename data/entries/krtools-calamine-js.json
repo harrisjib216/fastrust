@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/krtools/calamine-js",
+  "name": "@krllc/calamine-wasm (Rust calamine xlsx reader compiled to WebAssembly, with a streaming worker client)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "SheetJS xlsx 0.20.3 (read + sheet_to_json), the standard JavaScript spreadsheet reader",
+  "verdict": "confirm",
+  "verdict_reason": "One measurement, but a meaningful one. On a 96 MB xlsx with 1.02M rows and a huge shared-strings table, the streamed wasm reader takes 6.9-8.0 s against SheetJS's 18.3 s, about 2.3-2.7x (derived from page data). Peak RSS is 539-586 MB against 2,980 MB, about 5x less. The memory saving is the bigger win: calamine streams cells instead of building the whole sheet as JS objects. No hardware is stated, and the comparison harness lives in a separate repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single workload in the package README; no hardware or Node version; the comparative harness (\"excelperf\") is a separate repository not linked to a commit.",
+  "claimed_speedup": "96 MB xlsx, 1.02M rows: worker client 8.0 s / 586 MB and same-thread readSheetStream 6.9 s / 539 MB vs SheetJS read + sheet_to_json 18.3 s / 2,980 MB",
+  "workload": "Reading a 96 MB xlsx (1.02M rows, one mostly-unique text column) to JSON rows in a fresh process",
+  "metric": "wall time and peak RSS",
+  "hardware": "",
+  "os": "",
+  "toolchain": "calamine compiled to wasm; SheetJS xlsx 0.20.3; Node version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/krtools/calamine-js/blob/e493a50e4027481095031378321ce9b05d206675/packages/calamine-wasm/README.md",
+  "repo_url": "https://github.com/krtools/calamine-js",
+  "docs_url": "https://www.npmjs.com/package/@krllc/calamine-wasm",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "WebAssembly for Node.js and browsers (worker-first client); optional NAPI addon for the current platform only",
+  "install": "npm install @krllc/calamine-wasm",
+  "maintenance_status": "active (0.2.0; last commit 2026-07-15)",
+  "stars": null,
+  "last_commit": "2026-07-15",
+  "one_liner": "calamine in wasm for reading big xlsx files from JS: about 2.5x faster and 5x less memory than SheetJS on one 96 MB workbook.",
+  "how_it_is_fast": "calamine's Rust cell reader decodes the zip and XML without materializing the sheet, and rows reach JS in streamed batches from a worker. SheetJS builds the whole workbook as JS objects and then converts it again with sheet_to_json.",
+  "use_it_when": [
+    "You read large xlsx exports in Node or the browser and SheetJS runs out of memory"
+  ],
+  "skip_it_when": [
+    "You need to write or edit spreadsheets: it is a reader",
+    "Your files are small, where SheetJS's simplicity wins"
+  ],
+  "caveats": [
+    "One workload, no hardware stated",
+    "Benchmark harness in a separate repository",
+    "The whole file must still be in memory (xlsx central directory is at the end)"
+  ],
+  "tradeoffs": [
+    "Async worker-based API",
+    "Native addon has no prebuild matrix yet"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/krtools/calamine-js/blob/e493a50e4027481095031378321ce9b05d206675/packages/calamine-wasm/README.md",
+      "quote": "Measured on a 96 MB xlsx (1.02M rows, one mostly-unique text column, i.e.\na huge sharedStrings table), fresh process, vs SheetJS `xlsx` 0.20.3:"
+    },
+    {
+      "url": "https://github.com/krtools/calamine-js/blob/e493a50e4027481095031378321ce9b05d206675/packages/calamine-wasm/README.md",
+      "quote": "| client (worker + streamed batches) | 8.0 s | 586 MB |\n| raw `readSheetStream`, same thread | 6.9 s | 539 MB |\n| SheetJS read + sheet_to_json | 18.3 s | 2,980 MB |"
+    },
+    {
+      "url": "https://github.com/krtools/calamine-js/blob/e493a50e4027481095031378321ce9b05d206675/README.md",
+      "quote": "The comparative benchmark harness (vs SheetJS, 1 MB–100 MB corpora) lives in a\nseparate repo (`excelperf`)"
+    },
+    {
+      "url": "https://github.com/krtools/calamine-js/blob/e493a50e4027481095031378321ce9b05d206675/packages/calamine-wasm/package.json",
+      "quote": "\"license\": \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
