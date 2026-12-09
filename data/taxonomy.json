@@ -89,7 +89,8 @@
     {"slug": "caches", "title": "In-memory caches", "default": "A HashMap with hand-written eviction, or the lru crate"},
     {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"},
     {"slug": "erasure-coding", "title": "Erasure coding (Reed-Solomon)", "default": "reed-solomon-erasure"},
-    {"slug": "network-file-sharing", "title": "Network file sharing clients (SMB, NFS)", "default": "The OS built-in SMB client (kernel mount), or the smb crate"}]},
+    {"slug": "network-file-sharing", "title": "Network file sharing clients (SMB, NFS)", "default": "The OS built-in SMB client (kernel mount), or the smb crate"},
+    {"slug": "object-storage", "title": "S3-compatible object storage", "default": "MinIO"}]},
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},
