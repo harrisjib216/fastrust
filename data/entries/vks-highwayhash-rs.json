@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/vks/highwayhash-rs",
+  "name": "highwayhash (bindings to Google's C++ HighwayHash)",
+  "domain": "crypto-and-hashing",
+  "category": "checksums-and-fast-hashes",
+  "baseline": "SipHash (the SUPERCOP reference implementation; std's DefaultHasher uses SipHash-1-3)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README repeats Google's own figures, a SipHash 'about 2 times faster' than the reference and highwayhash64 'about 5 times faster' than that, with no measurement, machine or data from this crate. The bindings wrap a 2017 snapshot of the C++ library, need nightly Rust, make and a C++ compiler, and were last touched in 2017; the catalog's highway-rs entry covers a maintained pure-Rust HighwayHash with current measurements.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional claims restated from the upstream project, with no benchmark, data or hardware in the crate.",
+  "claimed_speedup": "README: siphash 'about 2 times faster than the reference implementation'; highwayhash64 'about 5 times faster than siphash' (upstream claims, not measured by the crate)",
+  "workload": "Not stated",
+  "metric": "Hashing speed (not specified)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/vks/highwayhash-rs/blob/b0c85eb0553db0dd0f6374a3c624238724dc6088/README.md",
+  "repo_url": "https://github.com/vks/highwayhash-rs",
+  "docs_url": "https://docs.rs/highwayhash",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust bindings to C++",
+  "platforms": "Unix (tested on Linux only); needs nightly Rust, make and a C++ compiler",
+  "install": "cargo add highwayhash",
+  "maintenance_status": "abandoned (last commit September 2017)",
+  "stars": null,
+  "last_commit": "2017-09-24",
+  "one_liner": "Early-stage nightly-only bindings to Google's C++ SipHash, SipHash-1-3 and HighwayHash; the speed claims are upstream's, unmeasured here.",
+  "how_it_is_fast": "HighwayHash mixes four 64-bit lanes per round with AVX2 (or SSE4.1) multiplies and permutations, processing 32 bytes per update instead of SipHash's 8.",
+  "use_it_when": [
+    "Reproducing results against the 2017 C++ HighwayHash on Linux"
+  ],
+  "skip_it_when": [
+    "New code: the highway crate is a maintained pure-Rust HighwayHash",
+    "Stable Rust or non-Unix targets",
+    "Builds without a C++ toolchain"
+  ],
+  "caveats": [
+    "No numbers from the crate itself",
+    "Cargo.toml says Apache-2.0 while the README says Apache-2.0 or MIT",
+    "Bindings described as early-state by the author"
+  ],
+  "tradeoffs": [
+    "C++ build dependency through make",
+    "Needs -C target-cpu flags to use the AVX2 or SSE4.1 paths"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vks/highwayhash-rs/blob/b0c85eb0553db0dd0f6374a3c624238724dc6088/README.md",
+      "quote": "Rust Bindings to AVX2-optimized SIP-like hash functions. This crate offers bindings to three hash functions implemented in C++"
+    },
+    {
+      "url": "https://github.com/vks/highwayhash-rs/blob/b0c85eb0553db0dd0f6374a3c624238724dc6088/README.md",
+      "quote": "`siphash`: A portable implementation of the SIP hash function, that is about 2 times faster than the [reference"
+    },
+    {
+      "url": "https://github.com/vks/highwayhash-rs/blob/b0c85eb0553db0dd0f6374a3c624238724dc6088/README.md",
+      "quote": "`highwayhash64`: A new hash that mixes the inputs using AVX2 instructions. It is about 5 times faster than `siphash`."
+    },
+    {
+      "url": "https://github.com/vks/highwayhash-rs/blob/b0c85eb0553db0dd0f6374a3c624238724dc6088/README.md",
+      "quote": "The bindings are in an early state. They currently should work on Unix, but are only tested on Linux."
+    },
+    {
+      "url": "https://github.com/vks/highwayhash-rs/blob/b0c85eb0553db0dd0f6374a3c624238724dc6088/README.md",
+      "quote": "A nightly Rust compiler is required."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/mcginty/shoop",
+  "name": "shoop (scp-like file transfer over UDT)",
+  "domain": "server-and-networking",
+  "category": "reliable-udp",
+  "baseline": "scp (OpenSSH, over TCP)",
+  "verdict": "downgrade",
+  "verdict_reason": "A single README timing shows a 125 MB download from a host in Germany taking 1:18.53 with shoop against 2:15.39 with scp, about 1.7x faster, and the author reports about 2x from Vietnam. Nothing else is measured, the README calls it pre-alpha and not for security-sensitive material, and the project was last touched in 2019.",
+  "evidence_tier": "D",
+  "tier_reason": "One first-party wall-clock run over the internet, with no repetitions, network conditions or versions.",
+  "claimed_speedup": "One 125mb file from a host in Germany: shoop 1:18.53 total vs scp 2:15.39 total. That is about 1.7x faster (derived from page data); the author says it typically speeds up his downloads from Vietnam by about 2x.",
+  "workload": "Downloading a 125 MB file from a remote host in Germany with scp and with shoop (SSH for authentication and key exchange, then UDT over UDP)",
+  "metric": "wall-clock time for one download",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2016-07",
+  "benchmark_url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+  "repo_url": "https://github.com/mcginty/shoop",
+  "docs_url": "",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS and Linux (no Windows)",
+  "install": "cargo install shoop (on both client and server)",
+  "maintenance_status": "abandoned (last commit 2019-06-07)",
+  "stars": null,
+  "last_commit": "2019-06-07",
+  "one_liner": "scp-style transfer tool that bootstraps over SSH and moves data over UDT; one README run is about 1.7x faster than scp.",
+  "how_it_is_fast": "SSH is used only to start the remote side and exchange keys; the data then moves over UDT, a reliable UDP-based protocol whose congestion control copes better than TCP with lossy, bursty, high-latency links.",
+  "use_it_when": [
+    "Bulk downloads over a lossy long-distance link where scp stalls, and the data is not sensitive"
+  ],
+  "skip_it_when": [
+    "Security matters: the README says not to use it for security-sensitive material",
+    "Clean, low-latency links, where TCP is unlikely to be the bottleneck"
+  ],
+  "caveats": [
+    "One timed run; no repetitions or network details",
+    "Pre-alpha protocol: client and server must run the same revision"
+  ],
+  "tradeoffs": [
+    "Needs shoop installed on the server and a UDP port range opened in the firewall"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "time scp host-in-germany:~/125mb.file ."
+    },
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "1.65s user 2.20s system 2% cpu 2:15.39 total"
+    },
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "time shoop host-in-germany:~/125mb.file"
+    },
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "2.39s user 4.53s system 8% cpu 1:18.53 total"
+    },
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "From Vietnam, for example, it typically speeds up my downloads by about 2x, if not more for larger files."
+    },
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "It uses SSH to bootstrap authentication and encryption, then uses UDT (a reliable protocol from the 2000s) instead of TCP (a reliable protocol from the 1970s)."
+    },
+    {
+      "url": "https://github.com/mcginty/shoop/blob/b263bb1ee3e27122ce94cc1fe450cda313afeb2e/README.md",
+      "quote": "**DO NOT USE THIS FOR SECURITY SENSITIVE MATERIAL.**"
+    }
+  ],
+  "checked": "2026-12-09"
+}

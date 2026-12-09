@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/alfanick/xxcalc-rs",
+  "name": "xxcalc (polynomial calculator, against bc)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "bc, the Unix calculator (GNU Octave also named)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README claims xxcalc is 'at least 2.5 times faster than bc' under a Benchmarks heading that says 'Coming soon'; no benchmark was ever published, and xxcalc evaluates with floating point while bc does arbitrary-precision arithmetic, so the two do different work.",
+  "evidence_tier": "D",
+  "tier_reason": "An unsupported first-party sentence; built-in cargo benchmarks exist but no results or comparison runs are published.",
+  "claimed_speedup": "At least 2.5 times faster than bc and 'incomparable quicker' than GNU Octave (no measurements published).",
+  "workload": "Evaluating arithmetic and polynomial expressions at a command-line prompt",
+  "metric": "evaluation time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2016-12",
+  "benchmark_url": "https://github.com/alfanick/xxcalc-rs/blob/3cc7df7dc2348a75252b37878076c291adad4ba5/README.md",
+  "repo_url": "https://github.com/alfanick/xxcalc-rs",
+  "docs_url": "https://docs.rs/xxcalc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets",
+  "install": "cargo install xxcalc",
+  "maintenance_status": "abandoned (last commit 2016-12-22)",
+  "stars": null,
+  "last_commit": "2016-12-22",
+  "one_liner": "Floating-point polynomial calculator whose README calls it at least 2.5x faster than bc, with the benchmarks still 'coming soon'.",
+  "how_it_is_fast": "A hand-written tokenizer and shunting-yard conversion to reverse Polish notation evaluated with f64 arithmetic, instead of bc's arbitrary-precision interpreter.",
+  "use_it_when": [
+    "You want an embeddable expression and polynomial evaluator in a Rust program"
+  ],
+  "skip_it_when": [
+    "You need bc's arbitrary precision or scripting language"
+  ],
+  "caveats": [
+    "No benchmark behind the 2.5x claim",
+    "Floating-point vs arbitrary-precision arithmetic is not a like-for-like comparison"
+  ],
+  "tradeoffs": [
+    "Built-in operations are addition, subtraction, multiplication, division and exponentiation, with simple polynomial equations, far less than bc's language"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alfanick/xxcalc-rs/blob/3cc7df7dc2348a75252b37878076c291adad4ba5/README.md",
+      "quote": "Coming soon. It is at least 2.5 times faster than `bc` and incomparable quicker than"
+    },
+    {
+      "url": "https://github.com/alfanick/xxcalc-rs/blob/3cc7df7dc2348a75252b37878076c291adad4ba5/README.md",
+      "quote": "`xxcalc` can be used to replace common `bc` Unix-utility."
+    },
+    {
+      "url": "https://github.com/alfanick/xxcalc-rs/blob/3cc7df7dc2348a75252b37878076c291adad4ba5/README.md",
+      "quote": "Internally it uses hand-made tokenizer and\na Dijskatra's shunting-yard algorithm to convert infix form into Reverse Polish Notation,\nwhich is later evaluated."
+    }
+  ],
+  "checked": "2026-12-09"
+}

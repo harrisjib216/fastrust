@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/postmates/hopper",
+  "name": "hopper (disk-backed unbounded mpsc channel)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "std::sync::mpsc",
+  "verdict": "reject",
+  "verdict_reason": "As a speed choice it loses to the default: the README says its own benchmarks run from 30% slower than std's mpsc up to 70x worse, depending on configuration and disk speed. Its purpose is bounded memory with disk overflow, not throughput, and the repository is archived in favour of a fork.",
+  "evidence_tier": "D",
+  "tier_reason": "A first-party range with no figures; a std comparison benchmark ships in benches/, but no results, hardware or toolchain are published.",
+  "claimed_speedup": "Slower than the default: from 30% slower than std::sync::mpsc up to 70x worse, depending on configuration options and disk IO speed (no figures or setup published).",
+  "workload": "Sending values through the channel and receiving them, compared with std::sync::mpsc (benches/stdlib_comparison.rs)",
+  "metric": "relative throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018-02",
+  "benchmark_url": "https://github.com/postmates/hopper/blob/05833ce5b514a7897e65ca8b134228e570cbc300/README.md",
+  "repo_url": "https://github.com/postmates/hopper",
+  "docs_url": "https://docs.rs/hopper",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with a writable directory for the overflow files",
+  "install": "cargo add hopper",
+  "maintenance_status": "abandoned (archived; the README points to the blt/hopper fork; last commit 2021-10-27)",
+  "stars": null,
+  "last_commit": "2021-10-27",
+  "one_liner": "Unbounded mpsc channel that pages overflow to disk to keep memory bounded; by its own account 30% to 70x slower than std's mpsc.",
+  "how_it_is_fast": "It does not aim to be faster: values go to an in-memory buffer and, once that is full, are serialized to append-only queue files on disk, trading throughput for bounded memory.",
+  "use_it_when": [
+    "Producers can outrun the consumer, inputs must not be dropped, and memory has to stay bounded"
+  ],
+  "skip_it_when": [
+    "Throughput matters: std's mpsc is faster by the README's own account",
+    "You need the queue to survive restarts: hopper does not preserve writes across restarts"
+  ],
+  "caveats": [
+    "The 30% to 70x range comes with no figures, hardware or setup",
+    "The repository is archived and the README points to a fork"
+  ],
+  "tradeoffs": [
+    "Only one exclusive Sender and one exclusive Receiver touch the disk files at a time, which limits concurrency",
+    "Without max_disk_files the overflow can fill the disk"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/postmates/hopper/blob/05833ce5b514a7897e65ca8b134228e570cbc300/README.md",
+      "quote": "Hopper ships with benchmarks. We've seen performance only 30% slower than\nstdlib's mpsc all the way up to 70x worse, depending on configuration options,\ndisk IO speeds and the like."
+    },
+    {
+      "url": "https://github.com/postmates/hopper/blob/05833ce5b514a7897e65ca8b134228e570cbc300/README.md",
+      "quote": "_hopper_ will not be maintained in this repository going forward."
+    },
+    {
+      "url": "https://github.com/postmates/hopper/blob/05833ce5b514a7897e65ca8b134228e570cbc300/README.md",
+      "quote": "Hopper maintains an in-memory buffer of inputs\nwith disk overflow when the in-memory buffer is full. While hopper does page to\ndisk it will not preserve writes across restarts, much in the same way as stdlib\nmpsc."
+    }
+  ],
+  "checked": "2026-12-09"
+}

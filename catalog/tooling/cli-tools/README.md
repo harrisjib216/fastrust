@@ -35,6 +35,7 @@
 | [**fclones (duplicate file finder)**](pkolaczk-fclones.md) | Parallel duplicate file finder that rules out files by size and by hashes of their first and last blocks before hashing them whole; 9x to 10x faster than fdupes and jdupes on an SSD in its README. | C | ✅ Holds up |
 | [**fd (find replacement)**](sharkdp-fd.md) | Parallel, gitignore-aware find replacement; one README run found the same 546 files 13x faster than find -iname and 23x faster than find -iregex. | C | ✅ Holds up |
 | [**fdf (file finder, against fd)**](alexcu2718-fdf.md) | POSIX file finder that lists directory trees about 2x faster than fd from a warm cache; on cold disks it ties. | C | ✅ Holds up |
+| [**ffcnt (file counting on HDDs)**](the8472-ffcnt.md) | A find/du replacement for spinning disks that walks directories in on-disk order; 3-4x faster than find \| wc -l on cold HDDs in the author's runs. | C | ✅ Holds up |
 | [**fls (libc-less ls)**](saethlin-fls.md) | A #![no_std], libc-free ls for Linux that beats GNU ls by 1.3x on recursive listings and by 2x to 5x on small directories. | C | ✅ Holds up |
 | [**fuc (cpz and rmz, parallel cp and rm)**](supercilex-fuc.md) | Parallel replacements for cp and rm that copy and delete large file trees 2x to 4.8x faster than coreutils on Linux. | C | ✅ Holds up |
 | [**hck (cut(1) clone with regex delimiters)**](sstadick-hck.md) | cut replacement with regex delimiters and column reordering; 4.6x to 6.3x faster than GNU cut 8.30 on a 7-million-line CSV, level with tsv-select. | C | ✅ Holds up |
@@ -110,7 +111,9 @@
 | [**sortuniq**](fauxfaux-sortuniq.md) | Hash-based replacement for sort \| uniq -c that counted 200 million words 6x faster with 21x less memory, unsorted. | D | 🟡 Holds up in part |
 | [**tac (SIMD rewrite of GNU tac)**](neosmart-tac.md) | A Rust rewrite of GNU tac with SIMD newline search over memory-mapped files, claimed 2.55x to 3x faster than GNU tac with no published timings. | D | 🟡 Holds up in part |
 | [**thefuck-rs**](dianyo-thefuck-rs.md) | Rust port of thefuck with 19 rules; starts 56x faster but corrects only about 2x faster. | D | 🟡 Holds up in part |
+| [**xxcalc (polynomial calculator, against bc)**](alfanick-xxcalc-rs.md) | Floating-point polynomial calculator whose README calls it at least 2.5x faster than bc, with the benchmarks still 'coming soon'. | D | 🟡 Holds up in part |
 | [**awk (POSIX awk with GNU extensions in Rust)**](hakuxyz-awk.md) | A Rust awk billed as fast that its own benchmarks show 3x to 8x slower than gawk on record processing. | C | ❌ Doesn't hold up |
+| [**fcat (fastcat, cat with splice)**](mre-fcat.md) | A 2018 Rust cat built on Linux splice(2) that piped a cached file 3.1x faster than GNU cat at the time; GNU cat gained zero-copy I/O in coreutils 9.11 and fcat is now deprecated. | C | ❌ Doesn't hold up |
 | [**frm / fast_delete (parallel file deletion, against rm -rf)**](himasnhu-at-frm.md) | 'Faster' rm -rf alternative whose only published evidence is 0.276 s vs 0.285 s from single runs on 1,687 files. | C | ❌ Doesn't hold up |
 | [**rmx (rm replacement)**](demfabris-rmx.md) | GNU-rm-compatible remover with trash and shred options whose "4x faster than rm" benchmark mostly times process launches against already-deleted paths. | C | ❌ Doesn't hold up |
 | [**ruget (parallel-range downloader)**](ksk001100-ruget.md) | wget-like downloader that fetches byte ranges in parallel; its single internet timing against single-connection wget says little about the tool. | C | ❌ Doesn't hold up |

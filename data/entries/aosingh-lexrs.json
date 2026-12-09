@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/aosingh/lexrs",
+  "name": "lexrs / pylexrs (Trie and DAWG in Rust, successor to lexpy)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "lexpy (the same author's pure-Python Trie and DAWG)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README promises 10-100x faster insertion and search, but the author's own genome benchmark shows that range only for the Rust library called directly. Through the Python binding (pylexrs) the gains over lexpy are 4.0x for Trie build, 1.7x for DAWG build, 1.6x for read classification and 2.2x for the full pipeline (derived from page data), with the largest, about 27x, on fuzzy error-correction search; the benchmark page itself puts the PyO3 boundary cost at 6-11x per call.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark scripts in the repository and the Python version stated, but the machine is only 'Apple Silicon Mac' and no rustc version is given.",
+  "claimed_speedup": "README: '10–100× faster insertion and search'. Genome benchmark, lexpy vs pylexrs vs lexrs (direct Rust): Trie build 9.07 s / 2.29 s / 471.9 ms; DAWG build 11.91 s / 7.18 s / 2.10 s; Read classification 305.8 ms / 193.0 ms / 124.3 ms; Error correct d=1 1.45 s / 53.7 ms / 38.6 ms; Full pipeline 28.18 s / 12.96 s / 4.51 s",
+  "workload": "k-mer indexing (k=31, about 208,000 unique k-mers from 5,000 simulated 150 bp reads) and queries: prefix lookup, membership, Levenshtein-distance search, wildcard search, full enumeration",
+  "metric": "Wall-clock time per scenario",
+  "hardware": "Apple Silicon Mac",
+  "os": "macOS",
+  "toolchain": "Python 3.12",
+  "benchmark_date": "2026-06-13",
+  "benchmark_url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+  "repo_url": "https://github.com/aosingh/lexrs",
+  "docs_url": "https://aosingh.github.io/lexrs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings)",
+  "platforms": "CPython wheels (pylexrs); Rust crate",
+  "install": "pip install pylexrs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-21",
+  "one_liner": "Rust Trie/DAWG with a lexpy-compatible Python API; its own benchmark shows 1.6-4x over lexpy from Python for builds and lookups, not the 10-100x the README promises.",
+  "how_it_is_fast": "Nodes live in compact Rust structures instead of a Python dict per node, and traversals such as the Levenshtein search run their DP inner loop natively; batch_* methods cross the PyO3 boundary once per list and use rayon.",
+  "use_it_when": [
+    "Fuzzy (edit-distance) search over a large lexicon from Python, the case with the largest gain",
+    "Rust programs that want a Trie or DAWG with wildcard and edit-distance search"
+  ],
+  "skip_it_when": [
+    "Many tiny calls from Python without the batch APIs: the boundary cost can make pylexrs slower than lexpy",
+    "DAWG-heavy builds, where the gain is under 2x from Python"
+  ],
+  "caveats": [
+    "The 10-100x headline matches the direct Rust numbers, not the Python package",
+    "The page's note says the table reflects the sequential API while its analysis cites batch-API numbers",
+    "Machine only described as an Apple Silicon Mac"
+  ],
+  "tradeoffs": [
+    "Binary wheel dependency",
+    "Per-call PyO3 overhead the author measures at 6-11x"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/README.md",
+      "quote": "It exposes the same API while delivering 10–100× faster insertion and search by moving the core data structures to Rust."
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "Trie build                9.07 s      2.29 s      471.9 ms        19.2x          4.9x"
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "DAWG build               11.91 s      7.18 s        2.10 s         5.7x          3.4x"
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "Read classification     305.8 ms    193.0 ms      124.3 ms         2.5x          1.6x"
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "Error correct  d=1        1.45 s     53.7 ms       38.6 ms        37.6x          1.4x"
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "Full pipeline            28.18 s     12.96 s        4.51 s         6.2x          2.9x"
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "| Platform | Apple Silicon Mac, Python 3.12 |"
+    },
+    {
+      "url": "https://github.com/aosingh/lexrs/blob/1fc61f2678c90fc2e13f8e7997c881ec126b9413/BENCHMARK.md",
+      "quote": "**The PyO3 tax is 6–11x per call.**"
+    }
+  ],
+  "checked": "2026-12-09"
+}

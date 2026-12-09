@@ -24,6 +24,7 @@
 | [**orx-concurrent-vec (ConcurrentVec)**](locks/orxfun-orx-concurrent-vec.md) | Lock-free growable vector with per-element concurrent access; four times the operations of Arc<Mutex<Vec<T>>> with 2 readers in its README chart. | D | 🟡 Holds up in part |
 | [**parking_lot (Mutex and RwLock)**](locks/amanieu-parking-lot.md) | Compact adaptive Mutex and RwLock whose old '5x faster than std' claim predates std's futex locks; today std wins under heavy contention. | B | ❌ Doesn't hold up |
 | [**fast-async-mutex (spinning async Mutex/RwLock)**](locks/mnwa-fast-async-mutex.md) | Atomic-flag async mutex that busy-wakes waiting tasks instead of queueing them; its 1.2-1.5x wins come from an uncontended, spawn-dominated benchmark. | C | ❌ Doesn't hold up |
+| [**libmcs (MCS lock Mutex)**](locks/topecongiro-libmcs.md) | A std::sync::Mutex-compatible MCS queue lock; its one benchmark (1.23x over the 2017 std Mutex) uses a timer that drops whole seconds. | C | ❌ Doesn't hold up |
 
 ## [Channels](channels/README.md)
 
@@ -38,12 +39,14 @@
 | [**nbchan (non-blocking oneshot channel, against std::sync::mpsc)**](channels/sile-nbchan.md) | Lock-free non-blocking oneshot and mpsc channels whose oneshot ran 1.5x to 2.8x faster than std::sync::mpsc for single messages in 2017. | A | 🟡 Holds up in part |
 | [**tachyonix (async bounded MPSC channel)**](channels/asynchronics-tachyonix.md) | Async bounded MPSC channel that moved 1.6-2.4x as many messages as tokio::sync::mpsc in its author's 2022 benchmark; behind futures::mpsc only at capacity 1. | A | 🟡 Holds up in part |
 | [**thingbuf (async MPSC channel)**](channels/hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
+| [**bounded-spsc-queue**](channels/polyfractal-bounded-spsc-queue.md) | A bounded single-producer single-consumer ring buffer; its 2016 README reports 20x to 300x over std's sync_channel while describing the gain as small. | C | 🟡 Holds up in part |
 | [**catty (oneshot channel)**](channels/restioson-catty.md) | Minimal oneshot channel that creates and sends about twice as fast as futures::oneshot in an uncontended single-thread microbenchmark. | C | 🟡 Holds up in part |
 | [**cupchan (overwriting triple-buffer channel)**](channels/zyansheep-cupchan.md) | Wait-free single-slot channel that hands the latest value from one thread to another by swapping three buffers; faster than crossbeam only when skipping intermediate values is acceptable. | C | 🟡 Holds up in part |
 | [**cynosure (RingBuf SPSC queue)**](channels/git-zk2u-com-zk2u-cynosure.md) | Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max. | C | 🟡 Holds up in part |
 | [**disruptor (LMAX Disruptor port)**](channels/nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
 | [**disrustor (LMAX Disruptor port)**](channels/sklose-disrustor.md) | Rust port of the LMAX Disruptor ring buffer; only about 1.1x std mpsc per message, and the 27x headline needs batched publishing that mpsc doesn't offer. | C | 🟡 Holds up in part |
 | [**fibre (oneshot channels)**](channels/excsn-fibre.md) | Suite of sync/async SPSC, MPSC, SPMC, MPMC and oneshot channels; only its single-sender oneshot is shown beating tokio's, by about 1.3x. | C | 🟡 Holds up in part |
+| [**MultiQueue (broadcast/MPMC bounded queue)**](channels/schets-multiqueue.md) | An LMAX Disruptor-style bounded broadcast and MPMC queue with futures support; its 2017 README claims 5-6x std channel throughput for SPSC with busy-waiting. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**tokio-mpmc (async MPMC channel)**](channels/crates-io-crates-tokio-mpmc.md) | Async MPMC channel on crossbeam's ArrayQueue and tokio::sync::Notify, billed as 21x faster than tokio's mpsc on a single-threaded benchmark. | C | 🟡 Holds up in part |
 | [**whisk (lockless async channels)**](channels/ardaku-whisk.md) | Small zero-dependency no_std async channel that roughly matches flume: a quarter less time per round trip on one thread, 9% more across two. | C | 🟡 Holds up in part |
@@ -54,6 +57,7 @@
 | [**kanal**](channels/fereidani-kanal.md) | MPMC channel with sync and async APIs that leads most of its own 2025 charts against std mpsc and crossbeam, though not bounded SPSC. | D | 🟡 Holds up in part |
 | [**omango (bounded SPSC/MPMC queues)**](channels/tqtrungse-omango.md) | Lock-free bounded and unbounded SPSC/MPMC queues plus WaitGroup and single-flight helpers; chart-only claims of beating std's sync_channel and crossbeam-channel. | D | 🟡 Holds up in part |
 | [**postage (async channels: broadcast, dispatch, mpsc, watch)**](channels/austinjones-postage-rs.md) | A feature-rich, executor-agnostic async channel library whose own benchmarks show it no faster than tokio's channels and twice as slow as async-std's on a round trip. | C | ❌ Doesn't hold up |
+| [**hopper (disk-backed unbounded mpsc channel)**](channels/postmates-hopper.md) | Unbounded mpsc channel that pages overflow to disk to keep memory bounded; by its own account 30% to 70x slower than std's mpsc. | D | ❌ Doesn't hold up |
 
 ## [Concurrent and work-stealing queues](concurrent-queues/README.md)
 

@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/jedisct1/rust-qptrie",
+  "name": "qptrie (QP-trie map)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashMap and BTreeMap as of rustc 1.15.0-dev (December 2016)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's December 2016 run has qptrie lookups level with HashMap and about 2.2x faster than BTreeMap, with inserts about 10% slower than HashMap. That HashMap predates std's switch to the hashbrown SwissTable in Rust 1.36, and the run has not been repeated, so 'roughly as fast as HashMap' is unverified for any current toolchain.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the rustc version is stated and the benchmark source is linked as a gist, but there is no hardware and only one 2016 run.",
+  "claimed_speedup": "About 500,000 4-byte keys in random order: get takes qptrie 51,843,861 ns/iter, HashMap 52,239,122 and BTreeMap 112,349,209; insert takes qptrie 67,449,566, HashMap 60,889,965 and BTreeMap 115,952,204. qptrie lookups are about 2.2x faster than BTreeMap and level with HashMap; inserts are 1.7x faster than BTreeMap and about 10% slower than HashMap (derived from page data).",
+  "workload": "Insert and look up about 500,000 4-byte keys in random order",
+  "metric": "time per benchmark iteration (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "rustc 1.15.0-dev (d9aae6362 2016-12-08), cargo bench",
+  "benchmark_date": "2016-12",
+  "benchmark_url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+  "repo_url": "https://github.com/jedisct1/rust-qptrie",
+  "docs_url": "https://docs.rs/qptrie",
+  "license": "ISC",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets",
+  "install": "cargo add qptrie",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Compact qp-trie map with prefix iteration; its 2016 run matched the pre-SwissTable HashMap on lookups and beat BTreeMap about 2x.",
+  "how_it_is_fast": "A qp-trie branches on 4-bit nibbles of the key and stores each node's children in a popcount-indexed sparse array, so a lookup walks a few compact nodes without hashing and compares the full key only at the leaf.",
+  "use_it_when": [
+    "You need prefix queries over byte-string keys with memory close to a hash map's"
+  ],
+  "skip_it_when": [
+    "You only need point lookups: today's std HashMap (hashbrown since Rust 1.36) has not been compared"
+  ],
+  "caveats": [
+    "One 2016 run with no hardware stated",
+    "std's HashMap was replaced by hashbrown in Rust 1.36 (2019), and BTreeMap has also changed since"
+  ],
+  "tradeoffs": [
+    "Inserts were slower than HashMap in the same run"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "~500,000 4-bytes keys accessed in random order"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "using `rustc 1.15.0-dev (d9aae6362 2016-12-08)`:"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "test test::bench_btreemap_get    ... bench: 112,349,209 ns/iter (+/- 9,450,753)"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "test test::bench_btreemap_insert ... bench: 115,952,204 ns/iter (+/- 7,066,195)"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "test test::bench_hashmap_get     ... bench:  52,239,122 ns/iter (+/- 2,225,861)"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "test test::bench_hashmap_insert  ... bench:  60,889,965 ns/iter (+/- 27,314,557)"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "test test::bench_qptrie_get      ... bench:  51,843,861 ns/iter (+/- 18,878,702)"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "test test::bench_qptrie_insert   ... bench:  67,449,566 ns/iter (+/- 16,887,173)"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-qptrie/blob/45f95699269cf0609ef16e42e2ddcb4e61fc3786/README.md",
+      "quote": "qp-tries are more than twice as fast as Rust's `BTreeMap`, and roughly as\nfast as Rust's excellent `HashMap` implementation while being more\ncompact and allowing range queries."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/jmg049/spectrograms",
+  "name": "spectrograms (FFT-based spectrograms in Rust with Python bindings)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The author's own 'straightforward' NumPy and SciPy reference implementations of each spectrogram (not librosa or torchaudio)",
+  "verdict": "downgrade",
+  "verdict_reason": "Average speedups are 1.4-1.6x over NumPy for plain power, magnitude and dB spectrograms and 3-6x for mel, log-frequency and ERB. The larger figures come from precomputing filterbanks once and applying them as sparse matrices, while the NumPy references rebuild dense filterbanks on every call; the page itself says the NumPy code can be optimized to match. Standard deviations are 60-190% of the means, and the comparison leaves out librosa, the usual Python choice for mel spectrograms.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark notebook in the repository; no hardware, Python or rustc versions stated.",
+  "claimed_speedup": "Average speedup vs NumPy / SciPy: db 1.363 / 1.755; erb 6.178 / 6.181 (0.601 ms vs 3.713 ms); loghz 3.068 / 2.996; magnitude 1.419 / 2.287; mel 3.506 / 3.406 (0.180 ms vs 0.630 ms); power 1.630 / 2.603",
+  "workload": "Power, magnitude, dB, mel, log-frequency and ERB spectrograms of 1-second test signals (sines, noise, chirp, impulse); 10 warm-up and 100 timed iterations",
+  "metric": "Mean time per call (ms)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-01-28",
+  "benchmark_url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+  "repo_url": "https://github.com/jmg049/spectrograms",
+  "docs_url": "https://docs.rs/spectrograms",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings; realfft or FFTW backends)",
+  "platforms": "CPython wheels; Rust crate",
+  "install": "pip install spectrograms",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Rust spectrogram library for Python; 1.4-1.6x faster than plain NumPy for linear spectrograms and 3-6x for mel/ERB, against the author's naive NumPy references.",
+  "how_it_is_fast": "A plan computes FFT plans and Mel/ERB/log-frequency filterbanks once and applies them as sparse matrices into preallocated buffers, all in Rust; the NumPy references recompute dense filterbanks and allocate on every call.",
+  "use_it_when": [
+    "Computing many mel or ERB spectrograms with fixed parameters in Python",
+    "Rust audio code that wants spectrograms with planned FFTs"
+  ],
+  "skip_it_when": [
+    "You already cache filterbanks in NumPy or use librosa/torchaudio pipelines that do",
+    "Single linear-frequency spectrograms, where the gain is under 2x"
+  ],
+  "caveats": [
+    "Baselines are self-written naive NumPy/SciPy, not librosa",
+    "High variance: standard deviations are a large fraction of the means",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "Binary wheel dependency",
+    "Parameter conventions may differ from librosa's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "**spectrograms** (Rust implementation with Python bindings) against **straightforward NumPy reference implementations** and **SciPy implementations** for common audio spectrogram operations."
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "While the likes of the NumPy implementations *can* be optimized to match spectrograms' performance"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "|db       |0.257    |0.165   |0.350     |0.251    |0.451     |0.366    |1.363               |1.755               |"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "|erb      |0.601    |0.437   |3.713     |2.703    |3.714     |2.723    |6.178               |6.181               |"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "|loghz    |0.178    |0.149   |0.547     |0.998    |0.534     |0.965    |3.068               |2.996               |"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "|magnitude|0.140    |0.089   |0.198     |0.133    |0.319     |0.277    |1.419               |2.287               |"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "|mel      |0.180    |0.139   |0.630     |0.851    |0.612     |0.801    |3.506               |3.406               |"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "|power    |0.126    |0.082   |0.205     |0.141    |0.327     |0.288    |1.630               |2.603               |"
+    },
+    {
+      "url": "https://github.com/jmg049/spectrograms/blob/9fc4453af5e7234d247c4b94e90e42ed3038de38/PYTHON_BENCHMARK.md",
+      "quote": "- Runtime filterbank computation\n- Dense matrix operations\n- Per-call memory allocation"
+    }
+  ],
+  "checked": "2026-12-09"
+}
