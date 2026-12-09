@@ -149,6 +149,7 @@
     {"slug": "statistical-models", "title": "Statistical models (mixed-effects and regression)", "default": "R lme4/stats or Python statsmodels"},
     {"slug": "technical-analysis", "title": "Technical analysis indicators", "default": "ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python"},
     {"slug": "chess", "title": "Chess move generation", "default": "Stockfish's move generator (C++), or the chess crate in Rust"},
+    {"slug": "game-logic", "title": "Game rules, scoring and difficulty calculation", "default": "The game's own reference implementation (for osu!: osu!lazer's C# difficulty and performance calculators)"},
     {"slug": "forward-error-correction", "title": "Forward error correction (Viterbi and Reed-Solomon)", "default": "Phil Karn's libfec (C) for Viterbi and CCSDS Reed-Solomon decoding"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
