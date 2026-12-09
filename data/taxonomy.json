@@ -131,6 +131,7 @@
     {"slug": "quantum-compilation", "title": "Quantum circuit compilers and transpilers", "default": "Qiskit's Python transpiler passes (before the Rust port) or tket"},
     {"slug": "computational-chemistry", "title": "Computational chemistry and cheminformatics", "default": "RDKit (C++/Python) or the reference implementation of each method"},
     {"slug": "scientific-simulation", "title": "Domain scientific simulators (ecology, neuroscience, particle transport)", "default": "The field's reference simulator (e.g. necsim, Brian2, NEST, or the published C/C++/Fortran code)"},
+    {"slug": "detector-readout", "title": "Detector readout and raw-data verification", "default": "The experiment's own decoders (for ALICE ITS: rawdata-parser and the Python decode.py)"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
