@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
+| [**sofka (Kubernetes terminal UI)**](nklmilojevic-sofka.md) | Rust Kubernetes terminal UI modelled on k9s; 5-11x faster on filtering and resource switches with under half the memory, but startup only about 1.4x faster. | A | ✅ Holds up |
 | [**tpchgen-rs / tpchgen-cli (TPC-H data generator)**](datafusion-contrib-tpcgen-rs.md) | Byte-compatible Rust port of TPC-H dbgen that runs on all cores; SF=100 took 1:34 vs 17:00 for dbgen and 1:14 vs 17:48 for DuckDB's Parquet export. | A | ✅ Holds up |
 | [**zerobrew (Homebrew client)**](zerobrewhq-zerobrew.md) | A Rust client for Homebrew's bottles; installed 100 formulae 7.8x faster than brew from a cold cache and 25x faster warm on an M3 Pro. | A | ✅ Holds up |
 | [**fnm (Fast Node Manager)**](schniz-fnm.md) | Rust Node.js version manager; independent runs put its shell start-up and version switching 26x-51x faster than nvm's, though it installed Node.js slower. | B | ✅ Holds up |
@@ -28,6 +29,7 @@
 | [**Orogene (node_modules package manager)**](orogene-orogene.md) | Rust npm replacement whose own 2023 tables had warm installs 70x faster than npm, but Bun beat it cold; no release since 2023 and the source is now closed. | C | 🟡 Holds up in part |
 | [**rs-semver (node-semver drop-in backed by Rust through NAPI-RS)**](dilukangelosl-rs-semver.md) | node-semver API on a Rust engine through NAPI-RS: 2-12x faster for satisfies, sort and maxSatisfying, but 2x slower than the JavaScript package at parsing. | C | 🟡 Holds up in part |
 | [**rv (Ruby version and gem manager)**](spinel-coop-rv.md) | Rust Ruby manager that installs a prebuilt Ruby in 2.5 s against 90-160 s for ruby-build compiling from source; the gap is precompilation, not Rust, and nothing compares it with Bundler. | C | 🟡 Holds up in part |
+| [**tokenusage (tu)**](crates-io-crates-tokenusage.md) | Rust CLI that totals Claude Code and Codex token usage from local logs; about 23x faster than ccusage cold, with a 214x headline that depends on its own cache. | C | 🟡 Holds up in part |
 | [**typos (source-code spell checker)**](crate-ci-typos.md) | Source-code spell checker in Rust; its own 2021 shootout ran about 5x-6x faster than codespell on the Linux and ripgrep trees, 2.8x-3.5x on one thread. | C | 🟡 Holds up in part |
 | [**uv (Python package installer and project manager)**](astral-sh-uv.md) | Rust replacement for pip, pip-tools and virtualenv; 80-115x faster with a warm cache but 8-10x without one in Astral's own launch benchmark. | C | 🟡 Holds up in part |
 | [**yek (repository-to-LLM-context serializer)**](bodo-run-yek.md) | Serializes a repository into LLM-ready text in parallel; one run on Next.js took 5.19 s vs 22.24 min for Repomix, under different default work. | C | 🟡 Holds up in part |
