@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/eugenehp/bids-rs",
+  "name": "bids-rs (Rust BIDS neuroimaging dataset indexing and EEG reading with Python bindings, against PyBIDS and MNE-Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "PyBIDS (BIDSLayout over SQLAlchemy and SQLite) for dataset indexing and queries; MNE-Python 1.13 for EDF, BDF and BrainVision reads",
+  "verdict": "downgrade",
+  "verdict_reason": "The in-process PyBIDS comparison is careful (results checked equal on 19 bids-examples datasets), but its honest floor is indexing at a 4.9x median; the 40,000-90,000x query figures come from answering get_subjects and similar calls out of a cached in-memory snapshot where PyBIDS runs SQL each call. The older summary script behind the EEG and 'overall' figures fills in Rust query times from hard-coded 'golden' ratios instead of measuring them, and its 13-19x selective EEG read compares MNE loading the whole file with preload=True against Rust reading only two channels. Only ratios and charts are published, on an unspecified Apple M-series machine.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, ratios and charts only (no absolute times), 'Apple M-series' as the only hardware detail; part of the summary is computed from hard-coded ratios rather than measured.",
+  "claimed_speedup": "PyBIDS, median over 19 datasets: indexing a dataset 4.9×, get() to BIDSFile objects 6.9×, entity parsing 10×, file queries 23–59×, get_metadata 84×, filtered queries 3,950×, entity queries 40,000–90,000×. Summary: layout indexing in-process 2.1–9.5×, via CLI 1.0–3.3×; EEG data reading vs MNE-Python 2.0–4.2×; EEG selective read 13.3–18.8×; NIfTI header parsing 7.3–12.6×",
+  "workload": "Indexing and querying the 19 bids-examples datasets through a PyBIDS-compatible shim in the same Python harness; reading synthetic EDF/BDF/BrainVision files of 32-128 channels; NIfTI header parsing and Butterworth filter design",
+  "metric": "best of 3 runs per operation, median speedup across datasets; best of 3 for EEG reads",
+  "hardware": "Apple M-series (model not stated)",
+  "os": "macOS (implied)",
+  "toolchain": "MNE-Python 1.13; PyBIDS version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+  "repo_url": "https://github.com/eugenehp/bids-rs",
+  "docs_url": "https://docs.rs/bids",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust workspace with PyO3 Python bindings (pybids-rs)",
+  "platforms": "Rust crates; Python bindings built from source with maturin",
+  "install": "cargo add bids; for Python, maturin develop --release in crates/pybids-rs",
+  "maintenance_status": "active (0.0.6; last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust BIDS toolkit with a PyBIDS-compatible shim that indexes datasets about 5x faster; its 40,000x query and 19x EEG figures come from caching and a preload-everything MNE baseline.",
+  "how_it_is_fast": "The layout walks the tree once into a Rust in-memory index (persisted as JSON) with cached compiled regexes for entity parsing, so repeated queries are lookups in that snapshot instead of SQLAlchemy queries building Python objects; EEG readers decode channel-major straight into arrays and can read only the requested channels or window.",
+  "use_it_when": [
+    "You index many BIDS datasets from Python and PyBIDS layout construction is the bottleneck",
+    "You issue many entity or file queries against one layout in a loop"
+  ],
+  "skip_it_when": [
+    "You read EEG with MNE and can already use preload=False with picks or crop, which avoids reading unneeded channels",
+    "You need PyBIDS's full API surface and a pip-installable wheel"
+  ],
+  "caveats": [
+    "Query speedups compare cached snapshot lookups with per-call SQL; indexing (4.9x median) is the like-for-like floor, as the README itself says",
+    "tests/run_benchmarks.py derives Rust query times from hard-coded ratios ('golden_speedups') rather than timing them",
+    "EEG reads time a separate Rust binary against MNE through Python, and the selective-read baseline preloads the whole file",
+    "No absolute times, CPU model or PyBIDS version published"
+  ],
+  "tradeoffs": [
+    "GPL-3.0-or-later, unlike PyBIDS's MIT licence",
+    "Early (0.0.x) and Python bindings must be built from source"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+      "quote": "| Entity queries (`get_subjects`, `get_tasks`, …) | **40,000–90,000×** |\n| Filtered file queries (`get(subject=…)`) | **3,950×** |\n| Metadata access (`get_metadata`) | **84×** |\n| File queries (`get(suffix=…)`, `get(return_type=\"filename\")`) | **23–59×** |\n| Entity parsing (`parse_file_entities`) | **10×** |\n| `get()` → `BIDSFile` objects | **6.9×** |\n| Indexing a dataset (`BIDSLayout(…)`) | **4.9×** |"
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+      "quote": "Query speedups are large because `bids-rs` answers them from an in-memory\nsnapshot of the index rather than through SQL and Python objects; indexing is the honest floor"
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+      "quote": "| Layout indexing (in-process) | 5× | 2.1–9.5× |\n| Layout indexing (CLI, incl. startup) | 1–3× | 1.0–3.3× |"
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+      "quote": "| EEG data reading | 2–4× | 2.0–4.2× |\n| EEG selective read | 13–19× | 13.3–18.8× |\n| NIfTI header parsing | 7–13× | 7.3–12.6× |"
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+      "quote": "> Benchmarks run on Apple M-series. Results vary by hardware."
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/README.md",
+      "quote": "than MNE-Python 1.13 for full reads"
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/tests/run_benchmarks.py",
+      "quote": "            # Use golden data ratios for pure query speed (from in-process benchmarks)."
+    },
+    {
+      "url": "https://github.com/eugenehp/bids-rs/blob/45306ad7fa0a34bd213ecd741380de3cb6b8f34b/tests/run_benchmarks.py",
+      "quote": "    def mne_sel():\n        raw = mne.io.read_raw_edf(edf_path, preload=True, verbose=False)\n        raw.get_data(picks=[\"EEG1\", \"EEG32\"])"
+    }
+  ],
+  "checked": "2026-12-09"
+}
