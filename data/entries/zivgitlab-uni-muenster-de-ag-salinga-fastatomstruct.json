@@ -1,0 +1,62 @@
+{
+  "id": "https://zivgitlab.uni-muenster.de/ag-salinga/fastatomstruct",
+  "name": "fastatomstruct (structural analysis of atomic simulations)",
+  "domain": "numerics-and-media",
+  "category": "computational-chemistry",
+  "baseline": "MDAnalysis (Python) radial distribution function; also pymatgen and ASE built-ins",
+  "verdict": "downgrade",
+  "verdict_reason": "The JOSS paper's only head-to-head is a radial distribution function on a 108,000-atom copper crystal: fastatomstruct is about 20x faster than MDAnalysis using 36 cores. The paper attributes the speedup mainly to parallelising the distance calculations and notes it falls short of an ideal 36x. MDAnalysis's RDF is serial, so per core fastatomstruct is roughly on par with, or slower than, MDAnalysis on this task (36 cores for 20x). The claim is real for users with many cores, but it is a parallel-versus-serial comparison rather than a faster algorithm.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party paper statement and figure; CPUs named, but no software versions, MDAnalysis settings or thread counts for the baseline, and no published benchmark script for the comparison.",
+  "claimed_speedup": "RDF of a 108,000-atom copper crystal: approximately 20 times faster than MDAnalysis on 36 cores (two Xeon Gold 6140), short of the ideal 36x; coordination numbers for half a million atoms in approximately 0.3 seconds on 96 cores",
+  "workload": "Radial distribution function of a 108,000-atom copper crystal, fastatomstruct (parallel) vs MDAnalysis; separately, coordination numbers and scaling tests on a 96-core EPYC.",
+  "metric": "time",
+  "hardware": "Two Intel Xeon Gold 6140 (36 cores) for the MDAnalysis comparison; AMD EPYC Genoa 9654 (96 cores) for scaling",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-06",
+  "benchmark_url": "https://zivgitlab.uni-muenster.de/ag-salinga/fastatomstruct/-/raw/5782080317d2746548aa9f7752abca3edec3a87c/paper.md",
+  "repo_url": "https://zivgitlab.uni-muenster.de/ag-salinga/fastatomstruct",
+  "docs_url": null,
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust core with Python bindings (PyO3), optional MPI",
+  "platforms": "Linux, macOS (Python wheels)",
+  "install": "pip install fastatomstruct",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust atomic-structure analysis library for Python; about 20x faster than MDAnalysis for an RDF, but using 36 cores against MDAnalysis's single-threaded code.",
+  "how_it_is_fast": "Rayon thread parallelism (plus optional MPI across trajectory images) over distance calculations, with spatial-hashing cell lists that make neighbour finding O(N) instead of all-pairs.",
+  "use_it_when": [
+    "You analyse large ASE-readable trajectories (RDFs, coordination numbers, bond-order correlations, scattering functions) on many-core machines"
+  ],
+  "skip_it_when": [
+    "Single-core or small-system analysis, where the 20x does not apply",
+    "You need MDAnalysis's broader topology and selection features"
+  ],
+  "caveats": [
+    "Speedup is from 36-core parallelism versus a serial baseline",
+    "Single comparison (RDF) against one library; no versions stated",
+    "First-party benchmark"
+  ],
+  "tradeoffs": [
+    "GPL-3.0 licence",
+    "Narrower feature set than MDAnalysis"
+  ],
+  "evidence": [
+    {
+      "url": "https://zivgitlab.uni-muenster.de/ag-salinga/fastatomstruct/-/raw/5782080317d2746548aa9f7752abca3edec3a87c/paper.md",
+      "quote": "The calculations yield equivalent results, but `fastatomstruct` is approximately $20$ times faster due to its parallelized implementation."
+    },
+    {
+      "url": "https://zivgitlab.uni-muenster.de/ag-salinga/fastatomstruct/-/raw/5782080317d2746548aa9f7752abca3edec3a87c/paper.md",
+      "quote": "The RDF was calculated for a copper crystal with $108,000$ atoms. Calculations were performed on two Intel Xeon Gold 6140 processors with a total of $36$ cores and threads. The speedup is mainly due to the parallelization of distance calculations. Note that we do not observe an ideal $36\\times$ speedup"
+    },
+    {
+      "url": "https://zivgitlab.uni-muenster.de/ag-salinga/fastatomstruct/-/raw/5782080317d2746548aa9f7752abca3edec3a87c/paper.md",
+      "quote": "computing the coordination numbers of a bulk structure containing half a million atoms can be completed in approximately $0.3$ seconds on $96$ cores"
+    }
+  ],
+  "checked": "2026-12-09"
+}

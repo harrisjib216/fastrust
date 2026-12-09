@@ -1,0 +1,56 @@
+{
+  "id": "https://github.com/hcdenbakker/sepia",
+  "name": "Sepia (taxonomic read classifier)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Kraken 2 (C++), whose compact hash table Sepia reimplements",
+  "verdict": "reject",
+  "verdict_reason": "Sepia is a Rust reimplementation of the Kraken 2 classification algorithm. Its own JOSS paper reports Kraken 2 as between 30% and 15% faster on Illumina HiSeq and MiSeq paired-end data, and similar speed on an Oxford Nanopore dataset, with no significant difference in sensitivity or specificity. So it is not faster than the default. Its advantages are features: a batch mode that loads a large index once for many samples, a perfect-hash index option and k-mer ratio output.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party statement in the published JOSS paper, with no timing table, hardware or versions; the direction (Kraken 2 faster) is against the authors' own tool.",
+  "claimed_speedup": "None: Kraken 2 was between 30% and 15% faster on Illumina short-read datasets (HiSeq 125bp and MiSeq 300bp paired-end) and similar on an Oxford Nanopore dataset",
+  "workload": "Taxonomic classification of simulated and real read sets against the same type of compact hash table index: Illumina HiSeq 125 bp and MiSeq 300 bp paired-end, and an Oxford Nanopore run (SRR15372305).",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-12",
+  "benchmark_url": "https://github.com/openjournals/joss-papers/blob/f939728bd6c6bb71a1c6a80c2fc06b4e357f5832/joss.03839/10.21105.joss.03839.jats",
+  "repo_url": "https://github.com/hcdenbakker/sepia",
+  "docs_url": null,
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (build from source)",
+  "install": "cargo build --release in a clone of the repository",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-12-12",
+  "one_liner": "Rust Kraken 2-style read classifier; its JOSS paper reports Kraken 2 15-30% faster on Illumina reads and equal on Nanopore, so no speed gain over the default.",
+  "how_it_is_fast": "Same compact hash table and minimizer scheme as Kraken 2 (murmurHash3, 70% load factor) with LCA inference on taxa encoded as ordered u32 values; the batch mode saves time by loading a large index into RAM only once for many samples.",
+  "use_it_when": [
+    "You classify many samples in one run against a very large index, where loading the index once matters more than per-read speed",
+    "You need mixed taxonomies (e.g. GTDB plus NCBI viral) or average k-mer ratios per taxon"
+  ],
+  "skip_it_when": [
+    "Single-sample Illumina classification, where Kraken 2 was 15-30% faster"
+  ],
+  "caveats": [
+    "Statement only; no published timings, hardware or versions",
+    "2021 paper"
+  ],
+  "tradeoffs": [
+    "Smaller community than Kraken 2; index format is not Kraken 2 compatible"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f939728bd6c6bb71a1c6a80c2fc06b4e357f5832/joss.03839/10.21105.joss.03839.jats",
+      "quote": "we found Sepia to be very similar in performance to Kraken 2; We found not significant differences in sensitivity and specificity of read classifications, however, we found Kraken 2 to be between 30% and 15% faster for Illumina short read datasets (HiSeq 125bp paired-end and MiSeq 300bp paired-end, respectively), however Sepia and Kraken 2 classified reads at a similar speed for an Oxford Nanopore dataset"
+    },
+    {
+      "url": "https://github.com/openjournals/joss-papers/blob/f939728bd6c6bb71a1c6a80c2fc06b4e357f5832/joss.03839/10.21105.joss.03839.jats",
+      "quote": "the time needed to load a large index into RAM (e.g., 47,894 accessions for reference sequences of GTDB rs202 requires a minimum of 98 Gb of RAM) can take longer than the actual classification process."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,57 @@
+{
+  "id": "https://github.com/lskatz/fasten",
+  "name": "Fasten (streaming FASTQ toolkit)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "seqtk (C), seqkit, seqfu, FASTX-Toolkit, jellyfish and BBNorm, per subcommand",
+  "verdict": "reject",
+  "verdict_reason": "Fasten's JOSS paper makes no speed claim beyond 'competitive speeds' and says it 'does not consistently hold the fastest position'. Its only benchmark is a chart of hyperfine runs on tiny inputs, all well under a second. In that chart seqtk is clearly faster for quality trimming, FASTQ-to-FASTA conversion, deinterleaving, head and subsampling, and seqkit grep and seqfu grep beat fasten_regex. Fasten wins against BBNorm (normalization), seqkit sample and seqkit sort, and roughly ties jellyfish on k-mer counting. A Rust rewrite of these streaming FASTQ operations is not faster than the C default, seqtk.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party chart only (no numbers in the text); hyperfine with 100 runs, but the inputs are tiny test files (times of 0.004 to 0.1 s for most tools) and no hardware or versions are given.",
+  "claimed_speedup": "No speedup claimed. The paper says Fasten 'does not consistently hold the fastest position'; the benchmark figure (chart only) shows seqtk faster on trimming, conversion, interleaving, head and subsampling, and Fasten faster than BBNorm and seqkit sample",
+  "workload": "Hyperfine timings (100 runs, 2 warmups) of nine FASTQ operations on the project's small test data: trim, FASTQ to FASTA, interleave/deinterleave, k-mer counting, depth normalization, regex search, subsampling, sorting and straightening.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-02",
+  "benchmark_url": "https://github.com/lskatz/fasten/blob/2906b12b6d949765243935658ceab8afd249c1f2/paper/paper.md",
+  "repo_url": "https://github.com/lskatz/fasten",
+  "docs_url": "https://lskatz.github.io/fasten/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (cargo, conda or Docker)",
+  "install": "cargo install fasten",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-12",
+  "one_liner": "Rust FASTQ toolkit for interleaved reads; its own JOSS benchmark chart shows seqtk faster on most core operations, and the paper claims only 'competitive speeds'.",
+  "how_it_is_fast": "It isn't specially fast: each executable streams reads from stdin to stdout and does one job, with no SIMD or parallel I/O; the value is consistent interleaved paired-end handling in Unix pipes.",
+  "use_it_when": [
+    "You want interleaved paired-end FASTQ handled consistently through Unix pipes"
+  ],
+  "skip_it_when": [
+    "You want the fastest trimming, conversion, subsampling or head: seqtk was faster in Fasten's own chart",
+    "Regex search over reads: seqkit grep and seqfu grep were faster"
+  ],
+  "caveats": [
+    "Chart-only evidence on tiny inputs where process start-up dominates",
+    "No hardware or tool versions are stated",
+    "2024 paper; the code has changed since"
+  ],
+  "tradeoffs": [
+    "Many small executables rather than one multi-command binary"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lskatz/fasten/blob/2906b12b6d949765243935658ceab8afd249c1f2/paper/paper.md",
+      "quote": "We benchmarked Fasten on several categories. It exhibits strengths as shown in Figure 1 but it does not consistently hold the fastest position in all cases. Its major strengths include its competitive speeds,"
+    },
+    {
+      "url": "https://github.com/lskatz/fasten/blob/2906b12b6d949765243935658ceab8afd249c1f2/paper/paper.md",
+      "quote": "Analogous subcommands from widely used tools were timed and compared against Fasten using the Hyperfine framework [@Peter_hyperfine_2023]. Hyperfine options were kept as default, except using 100 replicates and 2 burn-ins."
+    }
+  ],
+  "checked": "2026-12-09"
+}
