@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**active_standby (double-buffered reader-writer lock)**](matanmarkind-active-standby.md) | Lock that keeps two copies of the data so readers never wait on the writer; reads under load are 20-40x cheaper than parking_lot::RwLock, at the price of writes applied twice. | A | ✅ Holds up |
 | [**std::sync::Mutex and RwLock (futex-based, Rust 1.62)**](std-sync-mutex.md) | Since Rust 1.62 std's Mutex, RwLock and Condvar on Linux are futex-based; the Mutex ran 2-4x faster than the pthread one it replaced in lock-bench. | B | ✅ Holds up |
 | [**atomic-time (AtomicDuration, AtomicInstant, AtomicSystemTime)**](al8n-atomic-time.md) | Atomic Duration, Instant and SystemTime on 128-bit atomics; loads 2x to 4x faster than std's RwLock alone and hundreds of times faster beside other readers. | C | ✅ Holds up |
 | [**spin (spin::Mutex)**](codeberg-org-zesterer-spin.md) | Spin-based Mutex, RwLock and Once for no_std; with std available it trails std's futex Mutex under contention and ties or wins only when idle. | B | 🟡 Holds up in part |
@@ -16,3 +17,4 @@
 | [**arc-swap (ArcSwap)**](vorner-arc-swap.md) | Atomic Arc swap with wait-free reads for read-mostly shared state; its edge over RwLock<Arc<T>> is stated in words, never measured in public. | D | 🟡 Holds up in part |
 | [**orx-concurrent-vec (ConcurrentVec)**](orxfun-orx-concurrent-vec.md) | Lock-free growable vector with per-element concurrent access; four times the operations of Arc<Mutex<Vec<T>>> with 2 readers in its README chart. | D | 🟡 Holds up in part |
 | [**parking_lot (Mutex and RwLock)**](amanieu-parking-lot.md) | Compact adaptive Mutex and RwLock whose old '5x faster than std' claim predates std's futex locks; today std wins under heavy contention. | B | ❌ Doesn't hold up |
+| [**fast-async-mutex (spinning async Mutex/RwLock)**](mnwa-fast-async-mutex.md) | Atomic-flag async mutex that busy-wakes waiting tasks instead of queueing them; its 1.2-1.5x wins come from an uncontended, spawn-dominated benchmark. | C | ❌ Doesn't hold up |
