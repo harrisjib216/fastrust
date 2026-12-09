@@ -76,6 +76,14 @@
 | [**affinitypool (sharded blocking-task pool)**](thread-pools/surrealdb-affinitypool.md) | SurrealDB's pool for blocking work from async code; up to 6.9x tokio's spawn_blocking with several producers, but rayon wins single-task round trips. | C | 🟡 Holds up in part |
 | [**rusty_pool**](thread-pools/robinfriedli-rusty-pool.md) | Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design. | C | 🟡 Holds up in part |
 
+## [HPC task runtimes and workflow managers](hpc-task-runtimes/README.md)
+
+**The default:** Dask (dask/distributed, with Dask-JobQueue), or Slurm/PBS job arrays.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**HyperQueue (task runtime for HPC clusters)**](hpc-task-runtimes/it4innovations-hyperqueue.md) | Rust task runtime for HPC clusters; in its author's thesis, 13-50x lower makespan than Dask on 100 000 empty tasks and 5.5x on 76.8 ms tasks, but about even for long tasks. | A | ✅ Holds up |
+
 ## [Inter-process communication and messaging middleware](ipc-and-middleware/README.md)
 
 **The default:** Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics.

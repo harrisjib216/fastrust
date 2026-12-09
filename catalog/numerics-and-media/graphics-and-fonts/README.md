@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Skia Canvas (Canvas API for Node.js, against node-canvas)**](samizdatco-skia-canvas.md) | Rust/Skia implementation of the browser Canvas API for Node.js that ran 1.3x-9.3x faster than Cairo-based node-canvas one operation at a time, and up to 39.5x with its multi-threaded async rendering. | A | ✅ Holds up |
+| [**glyphux (multi-channel signed distance fields, against msdfgen)**](azazel-labs-glyphux.md) | Pure-Rust MSDF/MTSDF/SDF generator that was 3.7x-3.9x faster than msdfgen 1.13 single-threaded on two fonts, with TrueType output bit-identical to msdfgen's. | C | ✅ Holds up |
 | [**Vello CPU (sparse-strips 2D renderer)**](linebender-vello-vello-cpu.md) | Linebender's CPU 2D renderer; about 3-5x faster than Cairo and 3-8x faster than tiny-skia single-threaded in the Blend2D benchmark, more with threads. | C | ✅ Holds up |
 | [**tiny-skia (CPU 2D rasterizer)**](linebender-tiny-skia.md) | Pure-Rust port of a Skia subset; beats Cairo on gradients, filtered patterns and hairlines but loses on rectangles and blending, and is level with Cairo overall. | A | 🟡 Holds up in part |
 | [**ab_glyph (font loading, layout and rasterization)**](alexheretic-ab-glyph.md) | Rewrite of rusttype by its maintainer; 1.56x faster layout with .ttf fonts and 8.85x with .otf in a 2020 benchmark, with rasterization shared with rusttype. | C | 🟡 Holds up in part |

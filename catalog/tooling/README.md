@@ -85,6 +85,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**codespell-rs (spell checker for code, against Python codespell)**](developer-tools/navidghoreyshi-codespell-rs.md) | Rust port of codespell with byte-identical findings; 7x-9x faster on real source trees and 9x-20x faster to start than the Python tool. | A | ✅ Holds up |
 | [**Dynoxide (DynamoDB emulator on SQLite)**](developer-tools/nubo-db-dynoxide.md) | A DynamoDB emulator in Rust on SQLite that starts in milliseconds instead of seconds and runs test suites several times faster than the JVM-based DynamoDB Local. | A | ✅ Holds up |
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](developer-tools/pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
 | [**sofka (Kubernetes terminal UI)**](developer-tools/nklmilojevic-sofka.md) | Rust Kubernetes terminal UI modelled on k9s; 5-11x faster on filtering and resource switches with under half the memory, but startup only about 1.4x faster. | A | ✅ Holds up |
@@ -294,27 +295,39 @@
 |---|---|:-:|---|
 | [**css-inline (CSS inliner for HTML email, Python package)**](python-extensions/stranger6667-css-inline.md) | Rust-backed CSS inliner for HTML email; 16x-38x faster than premailer on emails and 993x on a large page, in its own reproducible benchmark. | A | ✅ Holds up |
 | [**django-rust-templates (Django template engine in Rust)**](python-extensions/masonlyons-rust-django-template-engine.md) | Rust reimplementation of Django's template language, byte-identical to stock Django; 15x faster rendering in the author's benchmark, about 3.5x on a full page. | A | ✅ Holds up |
+| [**ePyXID (XID generator, Python package)**](python-extensions/shpaker-epyxid.md) | Python bindings to the Rust xid crate; generates sortable 12-byte IDs 11x faster than uuid.uuid4 and 9x faster than python-ulid in an ID-library benchmark. | A | ✅ Holds up |
 | [**EuclidRust (FITS image statistics and cutouts for Python)**](python-extensions/maxikweeger-euclidrust.md) | Rust FITS reader for Python that computes image statistics 3.6-10x faster and cuts out stamps 12-15x faster than astropy on Euclid survey tiles, with identical results. | A | ✅ Holds up |
 | [**Granian (Python HTTP server for ASGI, WSGI and RSGI apps)**](python-extensions/emmett-framework-granian.md) | Rust HTTP server for Python web apps; 2.5x Uvicorn and 13.7x Gunicorn on small responses in its own benchmark, 1.2x-1.4x Uvicorn in TechEmpower. | A | ✅ Holds up |
+| [**pygrpc-native (gRPC server for Python with a Rust HTTP/2 core)**](python-extensions/lmcache-pygrpc-native.md) | Drop-in gRPC server for Python doing HTTP/2 in Rust outside the GIL; 1.45x grpcio's calls/s from one client and 5.1x from 32, but slower at 1 MiB payloads. | A | ✅ Holds up |
 | [**rsloop (asyncio event loop)**](python-extensions/rustedbytes-rsloop.md) | asyncio event loop in Rust on io_uring; by its own benchmarks 1.3x-3x stock asyncio and level with uvloop overall, behind it on TLS. | A | ✅ Holds up |
+| [**rustworkx (graph library for Python, formerly retworkx)**](python-extensions/qiskit-rustworkx.md) | Rust graph library for Python (Qiskit's graph engine); 11-110x faster than NetworkX on shortest paths and 2.6x on graph construction in its 2021 benchmarks. | A | ✅ Holds up |
+| [**serpyco-rs (dataclass serialization and validation, Python package)**](python-extensions/ermakov-oleg-serpyco-rs.md) | Rust-backed dataclass (de)serializer with validation; loads about 53x faster than marshmallow and 3x faster than pydantic or mashumaro in its own benchmark, with dump gains much smaller. | A | ✅ Holds up |
+| [**toml-rs (TOML 1.0/1.1 parser and writer, Python package)**](python-extensions/lava-sh-toml-rs.md) | TOML 1.0/1.1 for Python in Rust; parses 19.7x faster than stdlib tomllib on Linux (10.8x on macOS) and ahead of rtoml, though rtoml writes about 2x faster. | A | ✅ Holds up |
 | [**uuid-utils (UUID generation and parsing, Python package)**](python-extensions/aminalaee-uuid-utils.md) | A Rust-backed replacement for Python's uuid module; 15-19x faster UUID4/UUID7 generation and 3.8-5.5x faster parsing than CPython 3.14's stdlib in its own benchmark. | A | ✅ Holds up |
 | [**orjson (JSON for Python)**](python-extensions/ijl-orjson.md) | Rust-implemented JSON library for Python; about 11-14x faster than the standard json module at serializing and 2-6x at parsing in its own tables, 6.8x and 2.0x in an independent run. | B | ✅ Holds up |
 | [**rtoml (TOML for Python)**](python-extensions/samuelcolvin-rtoml.md) | Rust-backed TOML library for Python; independently about 4x faster than the standard library's tomllib at loading, and the fastest dumper measured. | B | ✅ Holds up |
 | [**fast-query-parsers (query string and form parsing, Python package)**](python-extensions/litestar-org-fast-query-parsers.md) | Rust query-string and form parsers used by Litestar; 3.1-5.5x faster than urllib.parse.parse_qsl and 2.4-5.3x faster form decoding in its own pyperf runs. | C | ✅ Holds up |
+| [**httpr (HTTP client for Python on reqwest)**](python-extensions/thomasht86-httpr.md) | requests/httpx-style HTTP client on Rust's reqwest; 1.6-2.4x faster than requests sync and 15x faster than httpx async in its weekly benchmark, about level with pycurl. | C | ✅ Holds up |
 | [**jsonschema-rs (JSON Schema validator, Python package)**](python-extensions/stranger6667-jsonschema-python.md) | Python bindings to the Rust jsonschema crate; hundreds of times faster than the pure-Python jsonschema on real API documents in its own benchmark. | C | ✅ Holds up |
 | [**mappy-rs (multithreaded minimap2 for Python)**](python-extensions/adoni5-mappy-rs.md) | PyO3 binding to minimap2 through minimap2-rs with a multithreaded batch mapping API; 2.84x faster than mappy with 5 threads on a 4-core laptop, and no faster on one thread. | C | ✅ Holds up |
 | [**MaskOps (PII masking plugin for Polars)**](python-extensions/fcarvajalbrown-maskops.md) | A Rust Polars plugin that masks structured PII (IBANs, cards, national IDs, emails) with check-digit validation, about 2x to over 100x faster than looping Python's re over the rows. | C | ✅ Holds up |
 | [**nh3 (HTML sanitizer for Python, ammonia bindings)**](python-extensions/messense-nh3.md) | Python bindings to the Rust ammonia HTML sanitizer; about 20x faster than bleach on one page in its README. | C | ✅ Holds up |
 | [**peoxide (PE file parser for Python, pefile-compatible)**](python-extensions/ibnaleem-peoxide.md) | Read-only PE parser for Python in Rust with pefile's attribute names; parses Windows DLLs 40x faster than pefile doing the same work (121x against pefile's default full parse). | C | ✅ Holds up |
 | [**python-dateutil-rs (PyO3 port of python-dateutil)**](python-extensions/wakita181009-dateutil-rs.md) | A PyO3 port of python-dateutil, installed under the same dateutil import name, that runs parsing, recurrence rules and relativedelta arithmetic one to two orders of magnitude faster per call. | C | ✅ Holds up |
+| [**PyXIRR (XIRR, XNPV and other financial functions, Python package)**](python-extensions/anexen-pyxirr.md) | Rust implementations of XIRR, XNPV and numpy-financial-style functions; XIRR runs 45-66x faster than a SciPy Newton solver and 163-178x faster than pure Python. | C | ✅ Holds up |
 | [**rapidvalidators**](python-extensions/vivekkalyanarangan30-rapidvalidators.md) | Drop-in Rust (PyO3) replacement for Python's validators package, 19-47x faster on the 10 validators benchmarked. | C | ✅ Holds up |
 | [**SeqPacker**](python-extensions/alphakhaw-seqpacker.md) | A Rust bin-packing library for LLM sequence packing with Python bindings, ~400x-1,900x faster than pure-Python packers and 1.2x-1.5x faster than C++ LightBinPack. | C | ✅ Holds up |
+| [**whenever (typed, DST-safe datetimes for Python)**](python-extensions/ariebovenberg-whenever.md) | Typed, DST-safe datetimes for Python with a Rust core; 5.1x faster than stdlib datetime on a mixed workload and 90x faster than Arrow, with some single operations tied. | C | ✅ Holds up |
+| [**zxcvbn-rs-py (password strength estimation, Python package)**](python-extensions/fief-dev-zxcvbn-rs-py.md) | Python bindings to zxcvbn-rs; scores passwords 6.4-16.5x faster than the pure-Python zxcvbn in its committed benchmark data, more than the ~5x the README claims. | C | ✅ Holds up |
+| [**yaml-rs (YAML parser and writer, Python package)**](python-extensions/lava-sh-yaml-rs.md) | Rust YAML for Python; loads 88x faster than pure-Python PyYAML and 7x faster than its libyaml CLoader, but not the fastest: yamlrocks and ryaml beat it in its own benchmark. | A | 🟡 Holds up in part |
 | [**ormsgpack (MessagePack for Python)**](python-extensions/ormsgpack-ormsgpack.md) | orjson-derived MessagePack library for Python; independently 2.5x faster than msgpack at packing but about even at unpacking. | B | 🟡 Holds up in part |
 | [**pydantic-core (Pydantic V2's validation and serialization core)**](python-extensions/pydantic-pydantic-core.md) | The Rust core behind Pydantic V2; an independent benchmark has it about 6x faster than Pydantic V1, not the 17x its README states. | B | 🟡 Holds up in part |
 | [**RLoop (asyncio event loop)**](python-extensions/gi0baro-rloop.md) | asyncio event loop in Rust on mio; independently 1.5x-2.9x stock asyncio on loop and echo microbenchmarks but 1.1x-1.2x in real HTTP servers, where uvloop was faster. | B | 🟡 Holds up in part |
 | [**Robyn (Python web framework with a Rust runtime)**](python-extensions/sparckles-robyn.md) | Python web framework on a Rust HTTP runtime; 3.5x FastAPI in the TechEmpower round it cites, 1.3x on plaintext and slightly slower on JSON in the next one. | B | 🟡 Holds up in part |
+| [**sqloxide (SQL parsing for Python via sqlparser-rs)**](python-extensions/wseaton-sqloxide.md) | sqlparser-rs for Python; 2.5-5.5x faster than pure-Python sqlglot and 22-95x faster than sqlparse today, but level with sqlglot[c], not the 12x its 2022 README table shows. | B | 🟡 Holds up in part |
 | [**arrayops (Rust kernels for Python array.array)**](python-extensions/eddiethedean-arrayops.md) | Rust/PyO3 kernels for Python's array.array; 34-169x faster than list built-ins on sum and scale, slower than lists on map/filter and 16-62x slower than NumPy. | C | 🟡 Holds up in part |
 | [**fast-ebook (EPUB library for Python)**](python-extensions/arc53-fast-ebook.md) | An EPUB reader, writer and Markdown converter for Python with an ebooklib-compatible API; its own numbers put reads about 2x and writes 3.6x to 6.2x ahead of ebooklib, without published scripts. | C | 🟡 Holds up in part |
+| [**fast-paseto (PASETO tokens, Python package)**](python-extensions/codingcogs-oss-fast-paseto.md) | Rust PASETO for Python; v4.local tokens 4.4-5.3x faster than pyseto but 2.1-3.1x vs libsodium-based libraries, and signing is no faster. | C | 🟡 Holds up in part |
 | [**fastuuid (UUID generation and parsing, Python package)**](python-extensions/fastuuid-fastuuid.md) | Rust bindings mirroring Python's uuid.UUID; about 15x faster uuid4 than CPython 3.7's stdlib, but parsing is barely faster and int construction slower. | C | 🟡 Holds up in part |
 | [**InterpN (N-dimensional interpolation, Rust with Python bindings)**](python-extensions/jlogan03-interpn.md) | Allocation-free N-dimensional grid interpolation; vs SciPy it is 20x to 234x faster per single point and 6x to 15x in batches for linear, but cubic falls level in 5 and 6 dimensions. | C | 🟡 Holds up in part |
 | [**obstore (Python object storage client)**](python-extensions/developmentseed-obstore.md) | Python S3/GCS/Azure client built on Rust's object_store; 1.5x-2.9x the throughput of aioboto3 for many small concurrent async reads, about even for large ones. | C | 🟡 Holds up in part |
@@ -334,7 +347,63 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Inkmark (pulldown-cmark Markdown renderer for Ruby)**](ruby-extensions/yaroslav-inkmark.md) | A CommonMark/GFM Markdown gem for Ruby on pulldown-cmark; matches or beats redcarpet (up to 1.29x) and is 3-9x faster than commonmarker and markly in its own feature-parity benchmark. | A | ✅ Holds up |
+| [**nosj (json-gem-compatible JSON parser and generator for Ruby)**](ruby-extensions/yaroslav-nosj-ruby.md) | A SIMD JSON parser/generator for Ruby that mirrors the json gem's API; 1.0-1.8x faster than the bundled json gem, more against Oj/Yajl, and up to 14x on Rails encoding. | A | ✅ Holds up |
+| [**ziperu (rubyzip-compatible zip library for Ruby on the zip crate)**](ruby-extensions/caplanmaor-ziperu.md) | A drop-in rubyzip replacement with a Rust core; 2.5-7.8x faster than rubyzip 3.7 on Linux for reading, inflating, deflating and appending, and up to 16.8x on Windows. | A | ✅ Holds up |
+| [**OSV (CSV reader for Ruby on the csv crate)**](ruby-extensions/njaremko-osv.md) | A read-only CSV parser for Ruby on BurntSushi's csv crate; about 8-9x faster than Ruby's CSV for array rows and about 4.7x for hash rows on a 1M-record file. | C | ✅ Holds up |
+| [**oxcel (Excel reader and writer for Ruby on calamine and rust_xlsxwriter)**](ruby-extensions/ken3ypa-oxcel.md) | A Rust-backed Excel gem for Ruby replacing caxlsx and roo; 15.8x faster writes and 35.9x faster streaming reads on 100,000 rows with about a sixth of the memory. | C | ✅ Holds up |
+| [**Selma (lol_html HTML sanitizer and rewriter for Ruby)**](ruby-extensions/gjtorikian-selma.md) | An HTML sanitizer and CSS-selector rewriter for Ruby on Cloudflare's streaming lol_html; 8-28x faster than the sanitize gem and 3.8-6.9x faster than Nokogiri rewrites. | C | ✅ Holds up |
+| [**Commonmarker (comrak Markdown renderer for Ruby)**](ruby-extensions/gjtorikian-commonmarker.md) | Ruby's most-downloaded Markdown gem, wrapping Rust's comrak; 5-38x faster than pure-Ruby kramdown, but slower than the C gems redcarpet and markly in an independent run. | B | 🟡 Holds up in part |
+| [**blake3-rb (Digest::Blake3 for Ruby on the blake3 crate)**](ruby-extensions/shopify-blake3-ruby.md) | Shopify's Digest-compatible BLAKE3 for Ruby; hashes about 9x faster than Digest::SHA1/MD5 and 26x faster than Digest::SHA256, but that compares different algorithms. | C | 🟡 Holds up in part |
 | [**FasterPath (Rust Pathname methods for Ruby)**](ruby-extensions/danielpclark-faster-path.md) | A Ruby gem reimplementing hot Pathname and File path methods in Rust; single methods run about 1.4x to 22x faster than CRuby's, but app-level gains depend on how much you still use Pathname. | C | 🟡 Holds up in part |
+| [**Troml (TOML parsing for Ruby on the toml crate)**](ruby-extensions/pawandubey-troml.md) | An alpha Ruby TOML parser on the toml crate whose '30 thousand times faster' claim comes from a benchmark-ips block that ignores its iteration count. | C | ❌ Doesn't hold up |
+
+## [Rust-powered R packages](r-extensions/README.md)
+
+**The default:** base R or the usual CRAN package for the job (data.table, stringi, sf, jsonlite, readr).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**jiebaRS (Chinese word segmentation for R)**](r-extensions/yousa-mirage-jiebars.md) | jiebaR replacement on the jieba-rs crate: 8x to 11x faster segmentation of whole texts and up to 25x on batched sentences, but slower than jiebaR when tagging many short strings one call at a time. | A | ✅ Holds up |
+| [**b64 (base64 for R)**](r-extensions/extendr-b64.md) | Vectorized base64 encoder/decoder for R on the Rust base64 crate; its README times file encoding at 2.8x and file decoding at 13x base64enc. | C | ✅ Holds up |
+| [**datasusr (DATASUS .dbc reader for R)**](r-extensions/strategicprojects-datasusr.md) | Rust reader for Brazil's DATASUS .dbc health files; about 1.4x to 2.4x faster than healthbR and microdatasus on five real files, at similar peak memory. | C | ✅ Holds up |
+| [**fastgeojson (JSON and GeoJSON writer for R)**](r-extensions/firstzeroenergy-fastgeojson.md) | Parallel Rust JSON/GeoJSON writer for R that its own benchmarks put 6x to 27x ahead of jsonlite and geojsonsf and 1.25x to 3.2x ahead of yyjsonr. | C | ✅ Holds up |
+| [**h3o (H3 geospatial indexing for R)**](r-extensions/extendr-h3o.md) | R bindings to the pure-Rust h3o implementation of Uber's H3; README benchmarks run 4.8x to 34x faster than h3jsr's V8-hosted h3-js. | C | ✅ Holds up |
+| [**rsgeo (Rust geo for R)**](r-extensions/josiahparry-rsgeo.md) | R interface to the Rust geo crate; README benchmarks beat sf by 6x to 25x on area, centroids and distances, but polygon union is slower and the package left CRAN in 2024. | C | 🟡 Holds up in part |
+| [**timeless (general-purpose date parser for R)**](r-extensions/schochastics-timeless.md) | Rust-backed 'parse any date format' for R; 28x faster than anytime on a ~93-string sample, but anytime failed on a fifth of it and the package is off CRAN. | C | 🟡 Holds up in part |
+
+## [Rust-powered Lua modules](lua-extensions/README.md)
+
+**The default:** lua-cjson and other C modules, or the pure-Lua library for the job (e.g. dkjson).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**qjson (lazy JSON decoder for LuaJIT/OpenResty)**](lua-extensions/api7-lua-qjson.md) | Lazy, SIMD-indexed JSON decoder for OpenResty from the APISIX team; 13x to 36x lua-cjson's throughput when a gateway reads a few fields of large request bodies. | A | ✅ Holds up |
+| [**rsjson (serde_json for Lua)**](lua-extensions/skitsanos-rsjson.md) | serde_json-backed JSON module for Lua via mlua; 5x faster than pure-Lua dkjson but, by its own numbers, about 2.6x to 2.9x slower than lua-cjson. | C | ❌ Doesn't hold up |
+
+## [Rust-powered Elixir/Erlang packages (Rustler NIFs)](elixir-extensions/README.md)
+
+**The default:** the pure-Elixir/Erlang Hex package, OTP module, or C NIF for the job.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**MDEx (Markdown for Elixir on comrak)**](elixir-extensions/leandrocp-mdex.md) | CommonMark/GFM for Elixir on the comrak crate via a Rustler NIF; about 100x to 140x faster than Earmark on Markdown → HTML, though the archived cmark NIF is a little faster. | A | ✅ Holds up |
+| [**Qrusty (QR code generation NIF for Elixir)**](elixir-extensions/nbw-qrusty.md) | A QR code NIF for Elixir; 7-27x faster than EQRCode for PNG, about 42x for SVG and about 12x faster than QRCode in its 2022 benchmark. | A | ✅ Holds up |
+| [**Spreadsheet (calamine spreadsheet reader NIF for Elixir)**](elixir-extensions/fltoss-spreadsheet.md) | A calamine-backed spreadsheet reader NIF for Elixir (.xlsx, .xls, .xlsb, .ods); 10-19x faster than the pure-Elixir xlsx_reader and xlsx_parser in its own benchmark. | A | ✅ Holds up |
+| [**RustyCSV (NimbleCSV-compatible CSV NIF for Elixir)**](elixir-extensions/jeffhuen-rustycsv.md) | A NimbleCSV-compatible CSV NIF for Elixir; 3.5-18.6x faster on synthetic files, but only 13-28% faster on the real-world TSV in its own report. | A | 🟡 Holds up in part |
+| [**ExPBKDF2 (RustCrypto PBKDF2 NIF for Elixir)**](elixir-extensions/ayrat555-ex-pbkdf2.md) | A RustCrypto PBKDF2 NIF for Elixir; about 5-6x faster per hash than pbkdf2_elixir in 2021 Benchee output, but with unpublished parameters and no comparison with OTP's own :crypto.pbkdf2_hmac. | C | 🟡 Holds up in part |
+| [**Jsonrs (serde_json JSON NIF for Elixir)**](elixir-extensions/benhaney-jsonrs.md) | A serde_json NIF for Elixir with a Jason-like API; a 2019 chart shows about 10x faster encoding of one 8 MB file than Jason, and nothing newer or for decoding. | D | 🟡 Holds up in part |
+| [**YamlRustler (yaml-rust2 YAML parsing NIF for Elixir)**](elixir-extensions/joerichsen-yaml-rustler.md) | A yaml-rust2 YAML parser NIF for Elixir; its only benchmark is a statistical tie with fast_yaml (1.06x, ±126% deviation) and the default yaml_elixir is never measured. | C | ❌ Doesn't hold up |
+
+## [Rust-powered editor plugins (Neovim, Vim, Emacs)](editor-plugins/README.md)
+
+**The default:** the Lua/Vimscript/Elisp implementation or the editor's built-in (nvim-cmp, fzf/ripgrep pickers, Emacs's JSON parser).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**blink.cmp (Neovim completion with a Rust fuzzy matcher)**](editor-plugins/saghen-blink-cmp.md) | Neovim completion engine with a SIMD Rust fuzzy matcher; claims 0.5-4ms per keystroke against nvim-cmp's 60ms debounce, but publishes no measurements. | D | 🟡 Holds up in part |
+| [**emacs-lsp-booster (LSP wrapper for lsp-mode and eglot)**](editor-plugins/blahgeek-emacs-lsp-booster.md) | Rust wrapper that turns LSP JSON into Elisp bytecode so Emacs reads it faster; its ~4x parsing figure lives in a CI log and predates Emacs 30's new JSON parser. | D | 🟡 Holds up in part |
+| [**fff / fff.nvim (resident file and content search)**](editor-plugins/dmtrkovalenko-fff.md) | Rust file-search core behind fff.nvim and an MCP server; claims 10x over fzf and 20-50x over ripgrep by keeping the index warm, but publishes no search benchmark and its agent test is mixed. | D | 🟡 Holds up in part |
 
 ## [FFI binding generators](ffi-bindings/README.md)
 
@@ -369,9 +438,13 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Biome formatter (Prettier-compatible code formatter)**](language-tooling/biomejs-biome-formatter.md) | Prettier-compatible formatter in Rust; an independent December 2026 run had it 30x-33x faster than Prettier on whole repositories and about 9x on single files. | A | ✅ Holds up |
+| [**javafmt (Java formatter, against google-java-format)**](language-tooling/balx-javafmt.md) | Rust port of google-java-format 2.0.0 with byte-identical output that skips JVM start-up: 49.8x faster on one file, 4.4x on all of guava in one run. | A | ✅ Holds up |
 | [**JJPWRGEM (jjp JSON formatter and LSP)**](language-tooling/20jasper-jjpwrgem.md) | A Rust JSON formatter, checker and LSP whose CLI pretty-prints standard JSON files 70-121x faster than Prettier and about 6x faster than jq. | A | ✅ Holds up |
+| [**ktrs (Kotlin formatter and linter, against ktfmt and ktlint)**](language-tooling/hexay-ktrs.md) | Native drop-in ktfmt and ktlint binaries with matching output; 16x-24x faster formatting and 31x-37x faster linting than the JVM tools on real projects, 4x-25x against a warmed JVM. | A | ✅ Holds up |
+| [**oxradon (Python code metrics, against radon)**](language-tooling/jsquared-labs-oxradon.md) | Rust reimplementation of radon with the same output and configuration; on one core 10x-16x faster for complexity and Halstead metrics and 40x-180x for raw and MI, more with all cores. | A | ✅ Holds up |
 | [**Pyrefly (Python type checker and language server)**](language-tooling/pyrefly-org-pyrefly.md) | Meta's Rust Python type checker; 13x faster than mypy and 25x faster than Pyright by its own geometric mean, and 15x-87x on PyTorch in Astral's and Microsoft's runs. | A | ✅ Holds up |
 | [**skif (dependency and dead-code linter for JavaScript/TypeScript monorepos)**](language-tooling/polylint-skif.md) | Rust linter that covers knip, sherif and syncpack in one binary; a full run is 4-8x faster than knip on large public monorepos, with mixed results against the already-native sherif. | A | ✅ Holds up |
+| [**svgtrim (SVG optimizer, against svgo)**](language-tooling/balx-svgtrim.md) | Rust port of svgo's default preset with byte-identical output; 5.5x-12x faster than svgo on large SVGs and about 4.7x faster per icon once Node start-up is taken out. | A | ✅ Holds up |
 | [**tsrs (TypeScript compiler ported to Rust)**](language-tooling/oxc-project-tsrs.md) | Rust port of the TypeScript 7 compiler; it type-checks 1.8x to 4.2x faster than TypeScript 7.1 beta by default (up to 6.6x with --fast) with about half the memory. | A | ✅ Holds up |
 | [**ty (Python type checker and language server)**](language-tooling/astral-sh-ty.md) | Rust Python type checker and language server from Astral; 8.6x-569x faster than cold mypy and 19x-148x faster than Pyright in Astral's run, about 15x-58x in Microsoft's independent one. | A | ✅ Holds up |
 | [**oxc_minifier (JavaScript minifier)**](language-tooling/oxc-project-oxc-minifier.md) | Oxc's JavaScript minifier; an independent benchmark ran it 3.4x-4.7x faster than swc's minifier on 12 real bundles with output within about 1.7% of swc's size. | B | ✅ Holds up |
@@ -404,6 +477,7 @@
 | [**oxc_transformer (TypeScript/JSX transform and lowering)**](language-tooling/oxc-project-oxc-transformer.md) | Oxc's TypeScript/JSX transformer and syntax lowering; its May 2025 Rust benchmark ran parse-transform-print 3.4x-4.2x faster than swc on one thread. | C | 🟡 Holds up in part |
 | [**OXVG (SVG optimiser)**](language-tooling/noahbald-oxvg.md) | Rust SVG optimiser modelled on SVGO's defaults; 30-53x faster per file than SVGO in the author's single run, partly from processing files in parallel. | C | 🟡 Holds up in part |
 | [**Rolldown (JavaScript bundler)**](language-tooling/rolldown-rolldown.md) | Rust bundler with Rollup's API, built on Oxc; its homepage claims about 25x over Rollup, but its own CI no longer measures Rollup and shows it only 1.1x-1.3x faster than esbuild. | C | 🟡 Holds up in part |
+| [**rrubocop (Ruby linter, against RuboCop)**](language-tooling/adrianov-rrubocop.md) | Rust reimplementation of RuboCop with the same CLI, configuration and offenses; 6x-22x faster in wall time than single-process RuboCop on Rails codebases, about 2x-3x in CPU time. | C | 🟡 Holds up in part |
 | [**rumdl (Markdown linter and formatter)**](language-tooling/rvben-rumdl.md) | Markdown linter in Rust implementing markdownlint's 53 rules; its own directional run on the Rust Book was 10x-12.5x faster than markdownlint-cli2 and markdownlint-cli. | C | 🟡 Holds up in part |
 | [**Tailwind CSS v4 engine (Oxide scanner in Rust, with Lightning CSS)**](language-tooling/tailwindlabs-tailwindcss-oxide.md) | Tailwind CSS v4's rewritten engine, with its source scanner (Oxide) in Rust and Lightning CSS for transforms; 3.78x faster full builds than v3.4 in Tailwind's own table, not the 5x of the headline. | C | 🟡 Holds up in part |
 | [**tex-fmt (LaTeX formatter)**](language-tooling/wgunderwood-tex-fmt.md) | LaTeX formatter in Rust; its README times it at 0.055 s against latexindent's 106 s on its own 94k-line test suite, from a one-run latexindent measurement in 2024. | C | 🟡 Holds up in part |
