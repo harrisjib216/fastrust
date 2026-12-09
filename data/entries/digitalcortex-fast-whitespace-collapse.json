@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/digitalcortex/fast_whitespace_collapse",
+  "name": "fast_whitespace_collapse (collapse runs of spaces/tabs)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "A regex replace_all, the collapse crate, and a hand-written byte loop",
+  "verdict": "downgrade",
+  "verdict_reason": "The 29x win is over a regex (\\s\\s+) that does a different job (it also folds newlines), and the 3.2x win is over the small collapse crate. Against the plain byte loop in the same bench file, the SIMD crate is 388.73 ns vs 428.00 ns, about 10% faster (derived from page data), on one ~1 KB string. 'High-performance' holds only relative to regex; a ten-line loop gets most of it.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion bench with all alternatives in benches/collapse.rs and the CPU named; a single short input, no toolchain stated.",
+  "claimed_speedup": "Apple M1 Pro, one ~1 KB text: fast_whitespace_collapse 388.73 ns vs iterative bytes 428.00 ns vs iterative chars 629.60 ns vs collapse crate 1.2624 µs vs regex 11.289 µs",
+  "workload": "Collapsing runs of spaces and tabs in one fixed multi-line paragraph of about 1 KB",
+  "metric": "time per call (Criterion)",
+  "hardware": "Apple M1 Pro",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2025-02",
+  "benchmark_url": "https://github.com/digitalcortex/fast_whitespace_collapse/blob/5bb37bf25154f25fce873573be3563d85d887b8b/README.md",
+  "repo_url": "https://github.com/digitalcortex/fast_whitespace_collapse",
+  "docs_url": "https://docs.rs/fast_whitespace_collapse",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; SIMD via the wide crate on SSE2/AVX2/NEON",
+  "install": "cargo add fast_whitespace_collapse",
+  "maintenance_status": "stale (single release, last commit 2025-02-21)",
+  "stars": null,
+  "last_commit": "2025-02-21",
+  "one_liner": "SIMD whitespace collapser that is 29x faster than a regex but only about 10% faster than a plain byte loop.",
+  "how_it_is_fast": "Scans 16 bytes at a time with wide::u8x16 to find runs with no spaces or tabs and copies them in bulk, falling back to a scalar loop around whitespace.",
+  "use_it_when": [
+    "You currently collapse whitespace with a regex in a hot path"
+  ],
+  "skip_it_when": [
+    "A simple byte loop is acceptable: it is within about 10% on the published bench",
+    "You also need newlines collapsed (only spaces and tabs are)"
+  ],
+  "caveats": [
+    "One ~1 KB input on one machine",
+    "Regex baseline uses \\s\\s+, which also matches newlines, so it is not equivalent"
+  ],
+  "tradeoffs": [
+    "Adds the wide dependency for a small gain over scalar code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/digitalcortex/fast_whitespace_collapse/blob/5bb37bf25154f25fce873573be3563d85d887b8b/README.md",
+      "quote": "| Regex approach | 11.289 µs |\n| [collapse](https://crates.io/crates/collapse) crate | 1.2624 µs |\n| Iterative approach | 629.60 ns |\n| Iterative bytes | 428.00 ns |\n| [fast_whitespace_collapse](https://crates.io/crates/fast_whitespace_collapse) crate | **388.73 ns** |"
+    },
+    {
+      "url": "https://github.com/digitalcortex/fast_whitespace_collapse/blob/5bb37bf25154f25fce873573be3563d85d887b8b/README.md",
+      "quote": "📌 **Benchmark executed on Apple M1 Pro (NEON SIMD enabled).**"
+    },
+    {
+      "url": "https://github.com/digitalcortex/fast_whitespace_collapse/blob/5bb37bf25154f25fce873573be3563d85d887b8b/benches/collapse.rs",
+      "quote": "fn iterative_bytes(s: &str) -> String {\n    let bytes = s.as_bytes();"
+    },
+    {
+      "url": "https://github.com/digitalcortex/fast_whitespace_collapse/blob/5bb37bf25154f25fce873573be3563d85d887b8b/benches/collapse.rs",
+      "quote": "Regex::new(r\"\\s\\s+\").unwrap()"
+    }
+  ],
+  "checked": "2026-12-09"
+}

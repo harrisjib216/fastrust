@@ -88,6 +88,8 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**HyperQueue (task runtime for HPC clusters)**](hpc-task-runtimes/it4innovations-hyperqueue.md) | Rust task runtime for HPC clusters; in its author's thesis, 13-50x lower makespan than Dask on 100 000 empty tasks and 5.5x on 76.8 ms tasks, but about even for long tasks. | A | ✅ Holds up |
+| [**RSDS (Rust reimplementation of the Dask distributed server and scheduler)**](hpc-task-runtimes/it4innovations-rsds.md) | Rust drop-in for Dask's central server: 1.28x geomean speedup on one node and 1.66x on seven in 2020, but it is no longer developed and needs a patched Dask. | A | 🟡 Holds up in part |
+| [**DRust (ownership-based distributed shared memory for Rust programs)**](hpc-task-runtimes/uclasystem-drust.md) | Research distributed shared memory that runs Rust programs across servers; 2.0x GAM and 9.5x Grappa on average in its OSDI 2024 paper, on InfiniBand only. | C | 🟡 Holds up in part |
 
 ## [Inter-process communication and messaging middleware](ipc-and-middleware/README.md)
 
@@ -129,8 +131,10 @@
 | [**Firecracker (microVM monitor)**](virtualization-and-containers/firecracker-microvm-firecracker.md) | AWS's Rust microVM monitor: about 3MB of VMM overhead vs QEMU's 131MB and a faster boot, but an independent study found slower teardown erasing most of the gain. | B | 🟡 Holds up in part |
 | [**Hyperlight (micro-VM sandboxes for function execution)**](virtualization-and-containers/hyperlight-dev-hyperlight.md) | Microsoft's embeddable micro-VM manager: 1-2 ms per VM for no-OS guests first-party; independently, a warm Python start 5.9x faster than docker run but slower than plain python3. | B | 🟡 Holds up in part |
 | [**youki (OCI container runtime)**](virtualization-and-containers/youki-dev-youki.md) | Rust OCI runtime that halves runc's create-to-delete time in its own README, but only edged runc by about 6% through containerd in an independent test. | B | 🟡 Holds up in part |
+| [**Quark (secure container runtime with its own guest kernel and VMM)**](virtualization-and-containers/quarkcontainer-quark.md) | Rust secure container runtime (own guest kernel and VMM); 2.4-4.1x Kata's Redis throughput in its paper, but only with its RDMA networking against Kata over TCP. | C | 🟡 Holds up in part |
 | [**runwasi (containerd shims for Wasm workloads)**](virtualization-and-containers/containerd-runwasi.md) | containerd shims that run Wasm modules in-process; ran 1,000 hello-world tasks at 3.9x the rate of runc containers running wasmtime, in one first-party run. | C | 🟡 Holds up in part |
 | [**Clone (KVM VMM with copy-on-write VM fork)**](virtualization-and-containers/unixshells-clone.md) | A 25K-line Rust KVM VMM that forks warm template VMs in under 20 ms with shared copy-on-write memory; its speed comparisons cite other VMMs' docs, and Firecracker's snapshot restore is as fast. | D | 🟡 Holds up in part |
+| [**Mystic Turbo Registry (Docker registry and containerd adapter for AI cold starts)**](virtualization-and-containers/mystic-ai-turbo-registry.md) | Closed Rust registry plus containerd adapter claiming 8-11x faster cold starts for 5-20 GB AI images; the promised open-source release never appeared. | C | ❌ Doesn't hold up |
 
 ## [Serverless functions](serverless/README.md)
 
@@ -151,6 +155,7 @@
 | [**rnull (Rust null block driver for Linux)**](kernels-and-drivers/rust-for-linux-com-null-block-driver.md) | Rust rewrite of Linux's null_blk test block device. It is not faster: fio runs put it level with the C driver, within noise. | C | ✅ Holds up |
 | [**rnvme (Rust PCI NVMe driver for Linux)**](kernels-and-drivers/rust-for-linux-com-nvme-driver.md) | Out-of-tree Rust NVMe driver for Linux, built to prove Rust's fitness for fast drivers. Not faster: level with C, up to 6% slower on tiny I/O. | D | ✅ Holds up |
 | [**Asterinas (Linux ABI-compatible framekernel OS in Rust)**](kernels-and-drivers/asterinas-asterinas.md) | Linux-compatible OS kernel in Rust with a small unsafe core. It is not faster than Linux overall: level on microbenchmarks, mixed on applications, one vCPU only. | A | 🟡 Holds up in part |
+| [**Rex (safe Rust kernel extensions in place of eBPF)**](kernels-and-drivers/rex-rs-rex.md) | Kernel extensions in safe Rust instead of verifier-checked eBPF; in its paper performance is on par with eBPF (1.98M vs 1.92M RPS), not a speedup. | C | 🟡 Holds up in part |
 | [**RUFS (Rust UFS host controller driver for Linux)**](kernels-and-drivers/samsungds-rufs.md) | A Rust UFS host driver that bypasses the SCSI midlayer; its RFC shows parity on writes and a noisy, low-confidence +17.6% to +47.4% on random reads. | C | 🟡 Holds up in part |
 | [**Rust Binder (Android Binder IPC driver in Linux)**](kernels-and-drivers/rust-for-linux-com-android-binder-driver.md) | Rust rewrite of Android's Binder IPC driver, now the only Binder in mainline Linux. It is not faster: published microbenchmarks have it level with C Binder. | C | 🟡 Holds up in part |
 | [**Rust XArray (rxarray, a Rust reimplementation of the kernel's XArray)**](kernels-and-drivers/git-kernel-org-pub-scm-linux-kernel-git-da-gomez-linux-git.md) | A Rust rewrite of the kernel XArray whose sequential pointer stores ran about 1.6x faster than the C XArray via bindings, with most XArray features missing. | C | 🟡 Holds up in part |
@@ -272,6 +277,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fast-ordered-buffer (ordered stream buffering, against futures' buffered)**](async-utilities/josiahbull-fast-ordered-buffer.md) | Order-preserving alternative to futures' buffered that avoids head-of-line stalls, 1.3-1.55x faster wall time on uneven futures at the cost of unbounded buffering. | C | ✅ Holds up |
 | [**futures-buffered (FuturesUnorderedBounded and friends)**](async-utilities/conradludgate-futures-buffered.md) | Fixed-capacity FuturesUnordered with one allocation instead of one per future; 4 vs 1,024,004 allocator calls, but only 1.07x faster on its timer test. | C | 🟡 Holds up in part |
 
 ## [Clocks and timers](clocks-and-timers/README.md)

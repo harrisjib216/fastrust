@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/noahares/raxtax",
+  "name": "raxtax (k-mer-based taxonomic classifier for DNA barcodes)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "SINTAX in vsearch 2.28.1 (C++), the common fast barcode classifier, run with the same 48 threads on the same node; RDP 2.14 (two threads only), IDTAXA (DECIPHER 3.2.0) and BayesANT 1.0 also timed",
+  "verdict": "downgrade",
+  "verdict_reason": "In Bioinformatics, raxtax 1.2.2 and SINTAX both ran with 48 threads on a dual Xeon Platinum 8260 and were equally accurate. On the large BOLD COX1 database raxtax was 2.7x faster per cross-validation fold (13 vs 35 min in Table 2) and 5.62x faster on the BOLD snapshot test. Its advantage grows with dataset size, from 1.3x to 2.9x as total sequences go from 100,000 to 1,000,000. The abstract's '2.7–100 times' stretches the claim: the high end is against RDP, which can use only two threads, and IDTAXA, which hit the 48 h limit. Table 2 also shows SINTAX faster on the Greengenes 16S set (94 s vs 237 s), and SINTAX used about 2.6x less memory on BOLD (3.78 vs 9.93 GiB). The speedup is real on large COX1 references, but it is not a general one.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but tool versions, hardware, thread counts and the cross-validation protocol are stated, and the paper scripts are in a public repository.",
+  "claimed_speedup": "Same 48 threads, BOLD COX1: 2.7 times faster than SINTAX per cross-validation fold, 5.62 times faster on the BOLD snapshot; speedup over SINTAX rises from 1.3 to 2.9 between 100 000 and 1 000 000 total sequences. Abstract: 2.7–100 times faster than competing tools on the largest database (the high end is against two-thread RDP)",
+  "workload": "Taxonomic assignment of barcode sequences in 10-fold cross-validation on UNITE ITS, Greengenes 16S and BOLD COX1 references, plus classifying the sequences added between two BOLD snapshots taken 11 months apart; 48 h limit.",
+  "metric": "time (wall time per cross-validation fold) and peak memory",
+  "hardware": "2x Intel Xeon Platinum 8260 @ 2.40 GHz (48 physical cores); 48 threads per tool, RDP 2 threads",
+  "os": "",
+  "toolchain": "raxtax 1.2.2, vsearch 2.28.1 (SINTAX), RDP 2.14, DECIPHER 3.2.0 (IDTAXA), BayesANT 1.0",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+  "repo_url": "https://github.com/noahares/raxtax",
+  "docs_url": "https://github.com/noahares/raxtax",
+  "license": "AGPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (Bioconda, cargo, Galaxy toolshed)",
+  "install": "conda install bioconda::raxtax (or cargo install raxtax)",
+  "maintenance_status": "active (1.6.0; last commit 2026-05-12)",
+  "stars": null,
+  "last_commit": "2026-05-12",
+  "one_liner": "Rust barcode classifier, 2.7x faster than 48-thread SINTAX on BOLD COX1 at equal accuracy, but slower than SINTAX on Greengenes and heavier on memory.",
+  "how_it_is_fast": "It matches a random subset of each query's k-mers against a k-mer-to-sequence index, caches best-match probabilities per lineage, parallelizes with rayon, and can save the parsed reference database as a bincode file for reuse.",
+  "use_it_when": [
+    "Classifying many queries against large barcode references such as BOLD COX1",
+    "You want calibrated uncertainty scores alongside the assignment"
+  ],
+  "skip_it_when": [
+    "Smaller 16S references like Greengenes, where SINTAX was faster",
+    "Memory is tight: SINTAX needs less and scales better in memory"
+  ],
+  "caveats": [
+    "First-party benchmark",
+    "The 100x end of the headline is against RDP limited to two threads and IDTAXA timing out"
+  ],
+  "tradeoffs": [
+    "About 2.6x the memory of SINTAX on BOLD (derived from page data)"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "on three widely-used empirical reference databases and show that it is 2.7–100 times faster than competing state-of-the-art tools on the largest database while being equally accurate."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "is 2.7 times faster than SINTAX for the comparatively large BOLD database and exhibits growing speedups as we simultaneously increase the number of query"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "is 5.62 times faster than SINTAX."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "Going from 100 000 to 1 000 000 total sequences the speedup over SINTAX increases from 1.3 to 2.9."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "The experiments were conducted on a 2-socket machine with 2x Intel(R) Xeon Platinum 8260 CPUs @ 2.40 GHz with 48 physical cores (96 threads) in total. Each tool was executed with 48 threads (except RDP, which can only use two threads) to avoid hyper-threading, unless stated otherwise."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "(v1.2.2) against four other taxonomic assignment tools: SINTAX (vsearch v2.28.1), RDP (v2.14–0), IDTAXA (DECIPHER v3.2.0), and BayesANT (v1.0)."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "SINTAX exhibits lower memory requirements and better scaling when we increase the total number of sequences."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12677947/fullTextXML",
+      "quote": "We argue that the increased memory requirements compared to SINTAX are an acceptable tradeoff for the reduced run-times."
+    },
+    {
+      "url": "https://github.com/noahares/raxtax/blob/ebd4298da6dc356b9225a90f50e4f49bee756578/README.md",
+      "quote": "`raxtax` is a fast and efficient k-mer-based non-Bayesian taxonomic classifier for barcoding DNA sequences."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/stringertheory/count-lines",
+  "name": "count-lines (lc, line counter, against wc -l)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "wc -l (GNU coreutils and the macOS BSD wc), and rg -c ''",
+  "verdict": "confirm",
+  "verdict_reason": "Counting a 51 GB, 1-billion-line file from a cold cache on an M1 Max, lc --exact took 7.7 s against 22.5 s for GNU wc -l, 53.3 s for macOS wc -l and 40.0 s for rg -c ''. The exact path is a single-threaded 64 KiB read loop with the bytecount crate's SIMD newline count, so the gain is from larger reads and vectorised counting, not threads. The 21x '--estimate' figure (0.36 s) is a different, approximate answer from sampling 160 MB of the file; it is off by up to several percent on unevenly distributed lines, which the README documents.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; one machine and one file, but the exact code path, the Criterion bench that generates the 1-billion-line fixture and the accuracy tables are public; no tool versions or rustc version are stated.",
+  "claimed_speedup": "51 GB, 1 billion lines, cold, Apple M1 Max: lc --exact 7.7 s vs GNU wc -l 22.5 s (2.9x slower) vs macOS wc -l 53.3 s (6.9x slower) vs rg -c '' 40.0 s; lc --estimate 0.36 s",
+  "workload": "Counting newlines in one 51 GB generated text file with 1 billion lines of 1-99 random letters, nothing cached",
+  "metric": "wall time",
+  "hardware": "Apple M1 Max, fast SSD",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/stringertheory/count-lines/blob/6325e5631143e947902768633278eb072f1bb264/README.md",
+  "repo_url": "https://github.com/stringertheory/count-lines",
+  "docs_url": "https://docs.rs/count-lines",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust supports",
+  "install": "cargo install count-lines",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-04",
+  "one_liner": "wc -l replacement that counts a 51 GB file 2.9x faster than GNU wc exactly, or estimates the count in a third of a second.",
+  "how_it_is_fast": "The exact count reads 64 KiB blocks and counts newlines with bytecount's SIMD routines; the estimate reads 2,500 random 64 KB chunks and scales the line density to the file size.",
+  "use_it_when": [
+    "Counting lines of very large files, especially on macOS where BSD wc is slow",
+    "A quick approximate count of a multi-GB file is enough"
+  ],
+  "skip_it_when": [
+    "You need wc's other counts (words, bytes, characters)",
+    "Estimates on files with very uneven line lengths, or on hard disks and network storage where random reads are slow"
+  ],
+  "caveats": [
+    "One machine and one generated file",
+    "Files over 2 GB are estimated by default unless --exact is passed"
+  ],
+  "tradeoffs": [
+    "Estimates are approximate (typical error 0.02% to 5.4% depending on line distribution)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stringertheory/count-lines/blob/6325e5631143e947902768633278eb072f1bb264/README.md",
+      "quote": "Time to count a 51GB file with 1 billion lines on an Apple M1 Max, starting with\nnothing in memory:"
+    },
+    {
+      "url": "https://github.com/stringertheory/count-lines/blob/6325e5631143e947902768633278eb072f1bb264/README.md",
+      "quote": "| `wc -l` (macOS) | 53.3 s | 6.9x slower |\n| `rg -c ''` | 40.0 s | 5.2x slower |\n| `wc -l` (GNU) | 22.5 s | 2.9x slower |\n| `lc --exact` | 7.7 s | |\n| `lc --estimate` | 0.36 s | 21x faster |"
+    },
+    {
+      "url": "https://github.com/stringertheory/count-lines/blob/6325e5631143e947902768633278eb072f1bb264/README.md",
+      "quote": "| Lines of about 1MB each | 5.4% | 15% |"
+    },
+    {
+      "url": "https://github.com/stringertheory/count-lines/blob/6325e5631143e947902768633278eb072f1bb264/src/lib.rs",
+      "quote": "count += bytecount::count(&buffer[..bytes_read], b'\\n') as u64;"
+    },
+    {
+      "url": "https://github.com/stringertheory/count-lines/blob/6325e5631143e947902768633278eb072f1bb264/src/lib.rs",
+      "quote": "const CHUNK_SIZE: usize = 1 << 16; // 64KB"
+    }
+  ],
+  "checked": "2026-12-09"
+}

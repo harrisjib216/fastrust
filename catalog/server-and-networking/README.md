@@ -24,6 +24,7 @@
 | [**Salvo**](web-frameworks/salvo-rs-salvo.md) | Feature-rich Rust web framework on hyper whose README claims top-tier speed, but it trails axum in three public benchmarks, from 13% to 4.6x behind. | A | ❌ Doesn't hold up |
 | [**viz**](web-frameworks/crates-io-crates-viz.md) | Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker. | A | ❌ Doesn't hold up |
 | [**warp**](web-frameworks/seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |
+| [**Axeon (Express-style web framework, against axum)**](web-frameworks/axeon-rs-axeon.md) | Express-style Rust web framework that beats Express 4-5x but runs 6-10% below axum and actix-web on the same benchmark. | C | ❌ Doesn't hold up |
 | [**routerify (router and middleware for hyper)**](web-frameworks/routerify-routerify.md) | A hyper 0.14 router that matched bare hyper in its own 2021 hello-world benchmark; no axum comparison, and the project stopped before hyper 1.0. | C | ❌ Doesn't hold up |
 
 ## [HTTP clients](http-clients/README.md)
@@ -123,6 +124,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**dpdk-stdlib-udp (DPDK kernel-bypass drop-in for std::net::UdpSocket)**](packet-processing/gspivey-dpdk-stdlib-rust.md) | std::net-compatible UdpSocket over DPDK kernel bypass: about 2x the kernel socket's receive rate at 700K PPS on an AWS c5n with near-zero drops at 350K. | C | ✅ Holds up |
+| [**RBFRT (Rust Barefoot Runtime control-plane library for Intel Tofino)**](packet-processing/uni-tue-kn-rbfrt.md) | Rust control-plane library for Intel Tofino P4 switches; 21-52% faster single-entry table inserts than the SDE's Python library, much more with its batch API. | C | ✅ Holds up |
 | [**packet_parser (Ethernet-to-application packet parser)**](packet-processing/akmot9-packet-parser.md) | Zero-copy parser from Ethernet up to the application layer; far faster than etherparse's PacketHeaders, but pnet_packet's views still decode layers 2-4 in about half the time. | A | 🟡 Holds up in part |
 | [**Sniffnet (PCAP import)**](packet-processing/gyulyvgc-sniffnet.md) | A Rust network-monitoring GUI that imported a 1.6 GB PCAP in about 25 s against Wireshark's 55 s in one run on an old MacBook Air. | C | 🟡 Holds up in part |
 | [**Aya (pure-Rust eBPF library)**](packet-processing/aya-rs-aya.md) | Pure-Rust eBPF library with no libbpf or C toolchain; an independent study found it at parity with libbpf at best, not faster. | B | ❌ Doesn't hold up |
@@ -165,6 +167,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**datalogic-rs (JSONLogic rule engine)**](policy-engines/goplasmatic-datalogic-rs.md) | A JSONLogic engine that compiles rules to opcodes and runs them in an arena; 28x faster than jsonlogic-rs and 84x faster than json-logic-js in its benchmark. | A | ✅ Holds up |
+| [**Cedar (authorization policy language and Rust evaluation engine)**](policy-engines/cedar-policy-cedar.md) | Rust authorization engine for the Cedar policy language; 29-35x faster median decisions than OpenFGA and 43-81x faster than OPA's Rego in its 2024 paper, with flat scaling. | C | ✅ Holds up |
 | [**Regorus (Rego policy engine)**](policy-engines/microsoft-regorus.md) | Microsoft's embeddable Rego interpreter; about 10x faster than the OPA CLI on a one-shot policy evaluation, and 1.35x-2.15x Cedar on Cedar's own benchmarks via its bytecode VM. | C | 🟡 Holds up in part |
 
 ## [Peer-to-peer networking](peer-to-peer/README.md)

@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/mystic-ai/turbo-registry",
+  "name": "Mystic Turbo Registry (Docker registry and containerd adapter for AI cold starts)",
+  "domain": "concurrency-and-runtime",
+  "category": "virtualization-and-containers",
+  "baseline": "Standard Docker/containerd image pulls from Kubernetes and cloud-provider registries",
+  "verdict": "reject",
+  "verdict_reason": "Mystic's docs report cold starts of 10.23 s, 14.75 s and 23.72 s against 82.21 s, 147.00 s and 270.47 s with standard Docker and containerd for 5, 10 and 20 GB images (x8.0 to x11.4), measured as Mystic API round trips on GCP. But the Rust registry and containerd adapter were only ever a feature of Mystic's paid plans: the promised open-source release ('likely Q4 2024') never came, and the public mystic-ai/turbo-registry repository holds only a README and a benchmark harness, last changed in August 2024. Nobody outside the platform can run or check it, and the speed also depends on flattening images into a single layer and keeping extra RAM in use.",
+  "evidence_tier": "C",
+  "tier_reason": "Vendor numbers with machine types stated, one run per size, no published code for the system being measured.",
+  "claimed_speedup": "Cold start, 5GB image: 82.21s vs 10.23s (x8.0); 10GB: 147.00s vs 14.75s (x10.0); 20GB: 270.47s vs 23.72s (x11.4); between x8-x12 faster than standard registries",
+  "workload": "Cold start of a minimal Mystic pipeline container padded to 5, 10 and 20 GB, timed as a round trip through the Mystic API, pulled onto a2-highgpu-4g machines from a registry on c3d-standard-30 in europe-west4.",
+  "metric": "time (cold start round trip)",
+  "hardware": "GCP c3d-standard-30 registry, a2-highgpu-4g pullers (4x A100 40GB), tier 1 networking",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-07",
+  "benchmark_url": "https://docs.mystic.ai/docs/turbo-registry",
+  "repo_url": "https://github.com/mystic-ai/turbo-registry",
+  "docs_url": "https://docs.mystic.ai/docs/turbo-registry",
+  "license": null,
+  "usability": "reference",
+  "language": "Rust (closed source)",
+  "platforms": "Mystic AI cloud and BYOC plans only",
+  "install": "Not installable: enable turbo_registry in a Mystic pipeline.yaml on a Starter, Pro or BYOC plan",
+  "maintenance_status": "unknown (public repository last changed 2024-08-22; the registry itself was never published)",
+  "stars": null,
+  "last_commit": "2024-08-22",
+  "one_liner": "Closed Rust registry plus containerd adapter claiming 8-11x faster cold starts for 5-20 GB AI images; the promised open-source release never appeared.",
+  "how_it_is_fast": "Images are flattened into a single compressed layer and pulled with high-bandwidth parallel downloads through a modified containerd adapter (a 'V3' registry API), instead of containerd's standard layer-by-layer pull and unpack.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You are not a Mystic AI customer: there is nothing to install",
+    "You need standard multi-layer images: every code change re-uploads the whole flattened image"
+  ],
+  "caveats": [
+    "Open-source release promised for Q4 2024 but the public repository only holds a benchmark harness",
+    "Cold start measured as a full API round trip on Mystic's own platform",
+    "One run per image size; no comparison with lazy-pulling snapshotters (stargz, SOCI) or registry mirrors"
+  ],
+  "tradeoffs": [
+    "Single-layer images lose layer sharing and caching",
+    "Extra RAM held on pulling machines after start-up"
+  ],
+  "evidence": [
+    {
+      "url": "https://hn.algolia.com/api/v1/items/41068102",
+      "quote": "Today, we're launching our Turbo Registry, a new type of Docker registry built in Rust."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "Turbo Registry is between x8-x12 faster than standard Kubernetes and cloud provider docker registries."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "The below benchmarks were carried out on GCP in europe-west4 on a c3d-standard-30 for the registry with tier 1 networking. The pulling machines used were a2-highgpu-4g , these machines have 4x A100 40GB GPUs."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "5GB 82.21s 10.23s x8.0 10GB 147.00s 14.75s x10.0 20GB 270.47s 23.72s x11.4"
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "These tests were conducted by performing a run via the Mystic API, and the round trip time used as the cold start."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "Images are compressed into a single layer. This means if there's any change to your code the whole thing has to be re-uploaded."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "Additional RAM usage on machines that pull from TR."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "To use the Turbo Registry, you must have a Starter, Pro, or BYOC plan."
+    },
+    {
+      "url": "https://docs.mystic.ai/docs/turbo-registry",
+      "quote": "We're going to be open sourcing all of this work likely Q4 2024."
+    },
+    {
+      "url": "https://github.com/mystic-ai/turbo-registry/blob/4444552dfdc93413fe7b1d8167273e966ec38e12/README.md",
+      "quote": "# turbo-hub\nA faster way to manage Docker images"
+    }
+  ],
+  "checked": "2026-12-09"
+}

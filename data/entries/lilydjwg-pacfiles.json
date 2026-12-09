@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/lilydjwg/pacfiles",
+  "name": "pacfiles (pacman -F file search via plocate indexes)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "pacman -F / pacman -Fl (Arch Linux's file database search)",
+  "verdict": "confirm",
+  "verdict_reason": "Searching all sync repositories for 'vim' took 0.378 s against 4.423 s for pacman -F, and listing a package's files 0.039 s against 1.260 s, with 14 MiB of memory against 2935 and 821 MiB (11.7x and 32x, derived from page data). The search runs at 1383% CPU and uses more user time than pacman (5.09 s vs 3.24 s), so its wall-time win there spends many cores. Most of the work is done by plocate, which pacfiles calls on trigram indexes it builds during -Fy; that rebuild time is not measured.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single time reports with output shown; the machine is not named and the database build cost is not included.",
+  "claimed_speedup": "pacman -F vim: 4.423s, 2935 MiB vs pacfiles 0.378s, 14 MiB (CPU 1383%); pacman -Fl vim 1.260s, 821 MiB vs 0.039s, 14 MiB",
+  "workload": "Finding which packages own a file named vim across Arch, archlinuxcn and chaotic-aur repositories, and listing the files of one package",
+  "metric": "wall time, CPU and memory (shell time report)",
+  "hardware": "",
+  "os": "Arch Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/README.md",
+  "repo_url": "https://github.com/lilydjwg/pacfiles",
+  "docs_url": "https://docs.rs/crate/pacfiles",
+  "license": "GPL-2.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Arch Linux (needs pacman, libarchive and plocate)",
+  "install": "cargo install pacfiles",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "pacman -F replacement that answers file-ownership queries 12-32x faster using prebuilt plocate indexes.",
+  "how_it_is_fast": "On -Fy it unpacks pacman's .files databases once and builds a plocate trigram index per repository; queries then run plocate against those indexes instead of decompressing and scanning every package file list as pacman -F does.",
+  "use_it_when": [
+    "Frequent 'which package owns this file' lookups on Arch Linux"
+  ],
+  "skip_it_when": [
+    "You need pacman -F options outside its subset",
+    "Systems without plocate"
+  ],
+  "caveats": [
+    "Search uses about 14 cores of CPU on the shown run",
+    "Index rebuild after each -Fy is not timed",
+    "Speed comes largely from plocate (C++), with pacfiles as the driver"
+  ],
+  "tradeoffs": [
+    "Extra disk space for the plocate indexes and a separate refresh step"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/README.md",
+      "quote": "pacfiles is a `pacman -F` alternative that runs blazingly fast. It achieves this by using [plocate](https://plocate.sesse.net/) databases."
+    },
+    {
+      "url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/README.md",
+      "quote": "== TIME REPORT FOR pacman -F vim ==\n   User: 3.24s  System: 1.17s  Total: 4.423s\n   CPU:  99%    Mem:    2935 MiB"
+    },
+    {
+      "url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/README.md",
+      "quote": "== TIME REPORT FOR pacfiles -F vim ==\n   User: 5.09s  System: 0.13s  Total: 0.378s\n   CPU:  1383%  Mem:    14 MiB"
+    },
+    {
+      "url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/README.md",
+      "quote": "   User: 0.94s  System: 0.31s  Total: 1.260s\n   CPU:  99%    Mem:    821 MiB"
+    },
+    {
+      "url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/README.md",
+      "quote": "   User: 0.02s  System: 0.02s  Total: 0.039s\n   CPU:  99%    Mem:    14 MiB"
+    },
+    {
+      "url": "https://github.com/lilydjwg/pacfiles/blob/9e5ecfda880345156a4fdbddee5567f8c11fbf4e/src/files.rs",
+      "quote": "let mut cmd = Command::new(\"plocate\");"
+    }
+  ],
+  "checked": "2026-12-09"
+}

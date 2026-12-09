@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/cdown/jpgfromraw",
+  "name": "jpgfromraw (embedded JPEG extraction from RAW files, against exiftool)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "exiftool -b -JpgFromRaw (Perl), the usual way to pull preview JPEGs out of RAW files",
+  "verdict": "confirm",
+  "verdict_reason": "Extracting the embedded JPEGs from about 4,000 Sony ARW files on an SD card, each run after dropping the page cache, jpgfromraw took 0:29.72 against 7:52.87 for exiftool (about 15.9x, derived from page data) for the same 11.5 GiB of output. The file-system input counts show why: 22,956,551 blocks read against 316,175,244, so exiftool reads most of every RAW file while jpgfromraw reads little beyond the preview. jpgfromraw also processes several files at once, which accounts for some of the gain.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single run of each command with /usr/bin/time -v output and the exact command lines; the SD card, reader and CPU are not named and versions of both tools are not given.",
+  "claimed_speedup": "About 4000 ARW files, cold cache: jpgfromraw 0:29.72 vs exiftool 7:52.87 wall; File system inputs 22956551 vs 316175244; ~386MiB/s vs ~24MiB/s",
+  "workload": "Extracting the largest embedded JPEG from every RAW (ARW) file in a camera SD card directory of about 4,000 files (11.5 GiB of JPEG output), caches dropped before each run",
+  "metric": "wall time and blocks read (/usr/bin/time -v)",
+  "hardware": "SD card reader (model not stated)",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+  "repo_url": "https://github.com/cdown/jpgfromraw",
+  "docs_url": "https://docs.rs/jpgfromraw",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install jpgfromraw",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-10",
+  "one_liner": "Pulls embedded preview JPEGs out of RAW photos about 15x faster than exiftool by reading only the bytes it needs.",
+  "how_it_is_fast": "Parses the TIFF/IFD structure to find the largest embedded JPEG and reads only that region, using madvise hints so the kernel does not read ahead through the rest of the RAW file; files are processed concurrently on Tokio tasks.",
+  "use_it_when": [
+    "Culling or previewing large batches of RAW photos straight from a memory card",
+    "You only need the camera's embedded JPEG, not a RAW conversion"
+  ],
+  "skip_it_when": [
+    "You need exiftool's metadata handling or its broad camera format coverage"
+  ],
+  "caveats": [
+    "One run per tool on one card; hardware unnamed",
+    "Part of the gain is concurrency against a single exiftool process"
+  ],
+  "tradeoffs": [
+    "Only extracts embedded previews; supports fewer formats than exiftool"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+      "quote": "In a directory with 4000 files, jpgfromraw\nextracts JPEGs about 15 times faster than exiftool:"
+    },
+    {
+      "url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 0:29.72\n        File system inputs: 22956551"
+    },
+    {
+      "url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 7:52.87\n        File system inputs: 316175244"
+    },
+    {
+      "url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+      "quote": "% sudo sh -c 'sync; echo 3 > /proc/sys/vm/drop_caches'"
+    },
+    {
+      "url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+      "quote": "jpgfromraw does ~386MiB/s, and exiftool does ~24MiB/s."
+    },
+    {
+      "url": "https://github.com/cdown/jpgfromraw/blob/ca9862d06fe33bb8b5f78801668708185749f46d/README.md",
+      "quote": "Other than that, jpgfromraw also processes multiple files concurrently"
+    }
+  ],
+  "checked": "2026-12-09"
+}

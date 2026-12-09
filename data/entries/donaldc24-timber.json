@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/donaldc24/timber",
+  "name": "Timberjack (log analysis CLI, against jq and grep)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "jq select(...) filters for JSON logs; grep and ripgrep for text patterns",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '70-90x faster than jq' rests on 0.967 s vs 69.529 s for 1M JSON lines, but the two commands do different work: jq parses every record and pretty-prints each match, while timber stores and prints at most 10,000 matching lines (MAX_UNIQUE_LINES) plus a count. With roughly 15% of lines at ERROR, jq writes on the order of 150k objects, so the ratio overstates the speed of equivalent filtering. Its own table also shows pattern matching slower than grep on large files (0.405 s vs 0.128 s on 1M lines), and the feature list's figures (70-90x, 57%) exceed the table's 72x and 58%.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script (benchmark/run_benchmarks.sh) and log generator are public, but no hardware, jq version or run counts are stated in the README.",
+  "claimed_speedup": "JSON vs jq: 10K lines 0.074s vs 0.814s (11x), 100K 0.156s vs 7.149s (46x), 1M 0.967s vs 69.529s (72x); pattern matching 1M lines 0.405s vs grep 0.128s",
+  "workload": "Filtering generated JSON log files of 10k-1M lines by level=ERROR, and counting regex matches in plaintext logs",
+  "metric": "wall time (Python subprocess timing)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-03",
+  "benchmark_url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/README.md",
+  "repo_url": "https://github.com/donaldc24/timber",
+  "docs_url": "https://docs.rs/timberjack",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install timberjack",
+  "maintenance_status": "stale (last commit 2025-03-31; 0.1.0-beta)",
+  "stars": null,
+  "last_commit": "2025-03-31",
+  "one_liner": "Log-analysis CLI whose '70-90x faster than jq' compares jq printing every match against timber printing at most 10,000; slower than grep on large files.",
+  "how_it_is_fast": "Memory-maps files, pre-filters lines with memchr/SIMD substring search before JSON parsing, and splits large files across rayon threads with --parallel.",
+  "use_it_when": [
+    "Quick summaries of log levels, error types and time trends from JSON or text logs"
+  ],
+  "skip_it_when": [
+    "You need every matching JSON record: output is capped at 10,000 lines",
+    "Plain pattern counting, where grep was faster in its own table"
+  ],
+  "caveats": [
+    "jq and timber produce different output volumes in the JSON benchmark",
+    "No hardware or tool versions stated",
+    "Beta release, no commits since March 2025"
+  ],
+  "tradeoffs": [
+    "Fixed analysis features rather than a general query language like jq"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/README.md",
+      "quote": "- **Fast JSON Processing**: 70-90x faster than jq for large JSON logs"
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/README.md",
+      "quote": "| 10K lines | 0.074s | 0.814s | **11x faster** |\n| 100K lines | 0.156s | 7.149s | **46x faster** |\n| 1M lines | 0.967s | 69.529s | **72x faster** |"
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/README.md",
+      "quote": "| 1M lines | 0.405s | 0.128s | 0.140s |"
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/benchmark/run_benchmarks.sh",
+      "quote": "benchmark \"json\" \"jq-simple\" \"jq \\\"select(.level==\\\\\\\"ERROR\\\\\\\")\\\" $json_file > /dev/null\" \"$json_file\""
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/benchmark/run_benchmarks.sh",
+      "quote": "benchmark \"json\" \"timber-json-level\" \"$TIMBER_PATH --format json -f level=ERROR $json_file\" \"$json_file\""
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/src/analyzer.rs",
+      "quote": "const MAX_UNIQUE_LINES: usize = 10000; // Maximum unique lines to store"
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/src/analyzer.rs",
+      "quote": "if result.matched_lines.len() < MAX_UNIQUE_LINES {\n                    result.matched_lines.push(matched_line.clone());"
+    },
+    {
+      "url": "https://github.com/donaldc24/timber/blob/01e84d473a56952fae68994d5b30bf7e919677fe/benchmark/create_json_logs.py",
+      "quote": "level = \"ERROR\" if random.random() < 0.15 else random.choice(levels)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

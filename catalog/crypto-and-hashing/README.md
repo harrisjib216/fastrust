@@ -78,6 +78,7 @@
 | [**bulletproofs (Ristretto range proofs; zkcrypto fork of dalek-cryptography/bulletproofs)**](blockchain/zkcrypto-bulletproofs.md) | Pure-Rust Bulletproofs over Ristretto255 whose 2018 benchmark verified 64-bit range proofs about 2x faster than libsecp256k1's implementation and 4.6x faster than Monero's. | C | 🟡 Holds up in part |
 | [**Foundry (forge build and test)**](blockchain/foundry-rs-foundry.md) | Rust Solidity toolkit on revm: faster than Hardhat 2 by several times, but Hardhat 3 runs on revm too and forge's lead is now 1-3x in legacy builds and about 1.1x on large via-IR ones. | C | 🟡 Holds up in part |
 | [**Slang Solidity compiler (slang-solx LLVM backend, formerly Matter Labs' solx)**](blockchain/nomicfoundation-solx.md) | Rust and LLVM Solidity compiler from Hardhat's maker: 8.7x faster than solc's legacy pipeline in its own tests (40x vs via-IR), but alpha and not for deployments. | C | 🟡 Holds up in part |
+| [**SonicDB S6 / Carmen (Rust Verkle-trie state database for the Sonic blockchain)**](blockchain/0xsoniclabs-carmen.md) | Sonic's Rust Verkle-trie state database; 3.2x faster block replay than an authors-extended Geth Verkle (2.85x elsewhere in the paper), BSL-licensed. | C | 🟡 Holds up in part |
 | [**revmc (EVM bytecode to native code compiler for revm)**](blockchain/paradigmxyz-revmc.md) | Ahead-of-time and JIT compiler from EVM bytecode to native code for revm: 1.85x-19x faster than the interpreter in microbenchmarks, 1-10% on real L1 sync. | D | 🟡 Holds up in part |
 
 ## [Checksums and fast hashes](checksums-and-fast-hashes/README.md)
@@ -107,6 +108,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**rip_shuffle (in-place sequential and parallel shuffling)**](random-numbers/manpen-rip-shuffle.md) | In-place shuffles; sequential 1.5-4x faster than rand's shuffle on large slices, parallel up to 142x Fisher-Yates on 64 cores in its 2023 paper. | A | ✅ Holds up |
 | [**fastrand (wyrand PRNG)**](random-numbers/smol-rs-fastrand.md) | Small wyrand-based RNG: 0.51 ns per u64 against 4.11 ns for rand's StdRng and 1.13 ns for SmallRng on an M1 Max. | B | ✅ Holds up |
 | [**rand SmallRng (Xoshiro256++ on 64-bit)**](random-numbers/rust-random-rand-smallrng.md) | rand's non-cryptographic SmallRng: about 2.7x to 3.6x faster than the ChaCha12 generator behind StdRng and rand::rng(). | B | ✅ Holds up |
 | [**rand_pcg (Pcg32, Pcg64, Pcg64Mcg)**](random-numbers/rust-random-rngs-rand-pcg.md) | Portable PCG generators for rand: about 2x-2.5x faster than the default ChaCha12 StdRng, but slower than rand's own SmallRng. | B | ✅ Holds up |
@@ -117,4 +119,5 @@
 | [**fast-uuid-v7 (UUID v7 generation)**](random-numbers/marcomq-fast-uuid-v7.md) | UUID v7 from a thread-local SmallRng: 180x faster than uuid's default OS-RNG now_v7, 8x with uuid's fast-rng, and without its ordering guarantee. | C | 🟡 Holds up in part |
 | [**frand (non-cryptographic PRNG)**](random-numbers/engusmaze-frand.md) | Tiny non-cryptographic PRNG (a 64-bit counter plus a multiply-xorshift mix); its 6x-7x claim is against ThreadRng, while vs SmallRng it is 1.5x-3.4x faster. | C | 🟡 Holds up in part |
 | [**polya-gamma (Polya-Gamma random variate sampler)**](random-numbers/danlyng-polya-gamma.md) | A Rust Polya-Gamma sampler that beats R's BayesLogit in all 16 measured settings, from 1.13x at b = 1 to 69x at b = 5, with an optional Rayon path for bulk draws. | C | 🟡 Holds up in part |
+| [**zipf-fixed (precomputed Zipf sampling, against rand_distr::Zipf)**](random-numbers/crates-io-crates-zipf-fixed.md) | Table-based Zipf sampler about 5.9x faster per sample than rand_distr::Zipf for small N, not the 10x its README states. | C | 🟡 Holds up in part |
 | [**zipf (Zipf-distributed random numbers)**](random-numbers/jonhoo-rust-zipf.md) | Deprecated bounded Zipf sampler (rejection-inversion); its 2018 bench beat a NumPy RandomKit binding, but its author now recommends rand_distr::Zipf. | C | ❌ Doesn't hold up |
