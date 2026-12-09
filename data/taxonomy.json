@@ -109,6 +109,7 @@
     {"slug": "developer-tools", "title": "Developer tools (coverage, spell checking, Cargo subcommands)", "default": "The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies"},
     {"slug": "cli-tools", "title": "Command-line tools", "default": "GNU coreutils, findutils, grep, sed and awk"},
     {"slug": "version-control", "title": "Version control", "default": "git (C) and libgit2 (through git2)"},
+    {"slug": "terminals-and-editors", "title": "Terminals, editors and shells", "default": "The platform's default terminal (xterm or GNOME Terminal, Terminal.app, conhost or Windows Terminal), tmux, VS Code or Vim, bash or zsh with a native prompt, and fzf"},
     {"slug": "lightweight-dependencies", "title": "Lightweight dependencies for faster builds", "default": "syn (with quote and proc-macro2) for proc macros, clap for command-line parsing"},
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
