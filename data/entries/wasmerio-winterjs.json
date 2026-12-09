@@ -1,0 +1,137 @@
+{
+  "id": "https://github.com/wasmerio/winterjs",
+  "name": "WinterJS (Service Workers JavaScript server)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "Cloudflare workerd v1.20231030.0 (V8) running the same Service Worker script, and a plain Node.js http server; Bun.serve, wrangler 3.15.0 and WinterJS under Wasmer (WASIX) are also in the table",
+  "verdict": "downgrade",
+  "verdict_reason": "In the repository's February 2024 wrk run on an M3 Max laptop, native WinterJS served 150,175 req/s against workerd's 39,523 and Node's 74,615, about 3.8x and 2x (derived from page data), and beat Bun's 117,418. But it is one 10-second run of a handler that returns 'hello', WinterJS spreads requests over up to 16 JavaScript worker threads by default while the Node baseline is a single process, its own run logged 29 timeouts and a 1.52 s maximum latency, and the WASIX build that Wasmer Edge actually deploys managed 12,520 req/s, below both workerd and Node. The project has since been deprecated in favour of Edge.js.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: the scripts, commands and wrk invocation are in the repository and the laptop and workerd/wrangler versions are stated, but each system gets a single 10-second run, Node and Bun versions are not given, and the runtimes are not configured for comparable parallelism.",
+  "claimed_speedup": "wrk -t12 -c400 -d10s, Requests/sec: WinterJS native 150175.14; Bun 117418.44; Node 74615.22; workerd 39522.93; WinterJS on Wasmer (WASIX) 12519.78; wrangler 1930.96. README headline: 'up to 100,000 reqs/s in a single laptop'. Native WinterJS about 3.8x workerd and 2.0x Node, the WASIX build about 0.32x workerd (derived from page data)",
+  "workload": "simple.js, a Service Worker fetch handler that responds 'hello' to every request (Node and Bun run equivalent hello-world servers), loaded with wrk -t12 -c400 -d10s against localhost; one run per system.",
+  "metric": "throughput (requests per second)",
+  "hardware": "MacBook Pro M3 Max, 64 GB RAM",
+  "os": "macOS",
+  "toolchain": "cargo run --release on the pinned Rust 1.76 toolchain (rust-toolchain file); SpiderMonkey built from source through mozjs",
+  "benchmark_date": "2024-02-28",
+  "benchmark_url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+  "repo_url": "https://github.com/wasmerio/winterjs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (embedding the C++ SpiderMonkey engine)",
+  "platforms": "Native builds on Linux and macOS; wasm32-wasix under Wasmer and Wasmer Edge",
+  "install": "wasmer run wasmer/winterjs, or build from source after setting up a SpiderMonkey build",
+  "maintenance_status": "abandoned (deprecated in favour of Edge.js; last commit 2026-03)",
+  "stars": null,
+  "last_commit": "2026-03-17",
+  "one_liner": "A Rust HTTP server running WinterCG Service Workers on SpiderMonkey; 150k req/s native vs workerd's 40k on hello-world, but 12.5k as WASIX and now deprecated.",
+  "how_it_is_fast": "The HTTP side is hyper on Tokio, and requests are dispatched to a pool of SpiderMonkey contexts on separate worker threads (16 by default), so a CPU-trivial handler scales across cores where a single Node process or a single workerd isolate uses one. There is no Node compatibility layer in the request path, only the WinterCG Service Worker APIs.",
+  "use_it_when": [
+    "Existing deployments of WinterCG-style fetch handlers on Wasmer that have not yet moved to Edge.js"
+  ],
+  "skip_it_when": [
+    "New projects: the README marks WinterJS deprecated in favour of Edge.js",
+    "You deploy to Wasmer Edge, which runs the WASIX build that measured 12,520 req/s, slower than workerd and Node in the same table",
+    "Your handlers do real work or need Node APIs; the benchmark only returns a constant string"
+  ],
+  "caveats": [
+    "Single 10-second wrk runs on a laptop, client and server on the same machine; every run reports 155 connect errors, and WinterJS's own run 29 timeouts and a 1.52 s maximum latency",
+    "WinterJS uses up to 16 JavaScript threads by default, while node-simple.js is one single-threaded Node process; neither Node cluster mode nor multiple workerd processes were tried",
+    "Node and Bun ran different but equivalent scripts because they lack the Service Worker API",
+    "The README headline says 'up to 100,000 reqs/s' while the benchmark table shows 150,175",
+    "Measured in February 2024 against workerd from October 2023; none of the runtimes have been re-measured since"
+  ],
+  "tradeoffs": [
+    "Builds SpiderMonkey from source, which makes building WinterJS itself slow and involved",
+    "Only the WinterCG/Service Worker API surface, not Node's module system or built-ins"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "This benchmarks are done in a MacBook Pro M3 Max laptop with 64 GB of RAM, on Feb 28th, 2024."
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "$ wrk -t12 -c400 -d10s http://127.0.0.1:8080"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Using latest release binary: https://github.com/cloudflare/workerd/releases/tag/v1.20231030.0"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Socket errors: connect 155, read 110, write 0, timeout 0\nRequests/sec:  39522.93"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "$ cargo run --release -- ./simple.js"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Latency    11.70ms   89.98ms   1.52s    98.29%"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Socket errors: connect 155, read 108, write 0, timeout 29\nRequests/sec: 150175.14"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Socket errors: connect 155, read 57, write 0, timeout 0\nRequests/sec: 117418.44"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Socket errors: connect 155, read 306, write 0, timeout 0\nRequests/sec:  74615.22"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "$ wasmer run wasmer/winterjs --mapdir=/app:. --net -- /app/simple.js"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Socket errors: connect 155, read 271, write 0, timeout 0\nRequests/sec:  12519.78"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "$ npx wrangler@3.15.0 dev ./simple.js"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "Socket errors: connect 155, read 259, write 1, timeout 0\nRequests/sec:   1930.96"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/README.md",
+      "quote": "> Note: Node does run another equivalent script to `simple.js` (`node-simple.js`), since Node does not support WinterCG natively."
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/simple.js",
+      "quote": "req.respondWith(new Response('hello'));"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/benchmark/node-simple.js",
+      "quote": "const server = http.createServer((req, res) => {"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/src/main.rs",
+      "quote": "/// Maximum amount of Javascript worker threads to spawn.\n    #[clap(long, default_value = \"16\", env = \"WINTERJS_MAX_JS_THREADS\")]"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/README.md",
+      "quote": "This project is now deprecated in favor of the [Edge.js JS runtime](https://edgejs.org/)"
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/README.md",
+      "quote": "**WinterJS is able to handle up to 100,000 reqs/s in a single laptop** (see [Benchmark](./benchmark))."
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/README.md",
+      "quote": "WinterJS needs to build SpiderMonkey from source as part of its own build process."
+    },
+    {
+      "url": "https://github.com/wasmerio/winterjs/blob/fece1bb64f9d0fd8e50ea9ff7171491fd55c397e/rust-toolchain",
+      "quote": "1.76"
+    }
+  ],
+  "checked": "2026-12-09"
+}

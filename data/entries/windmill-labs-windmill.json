@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/windmill-labs/windmill",
+  "name": "Windmill",
+  "domain": "concurrency-and-runtime",
+  "category": "workflow-engines",
+  "baseline": "Apache Airflow 2.7.3 (also Prefect 2.14.4, Temporal 2.34.0, Kestra 0.22.3 and Hatchet 0.62.0), each from its recommended docker-compose setup",
+  "verdict": "downgrade",
+  "verdict_reason": "Against Airflow the gap is large: in Windmill's own 2025 run, a 10-task fibo(33) flow took Airflow 54.668 s and Windmill 8.347 s, and a 40-task lightweight flow 116.221 s against 4.383 s (about 6.5x and 26x, derived from page data), more than the 'up to 10x' launched in November 2023. But the README's claim that Windmill is 'the most performant solution for both benchmarks' does not hold on the same results page: Temporal (7.247 s) beat it on long tasks and Hatchet (1.222 s) beat even dedicated-worker Windmill (2.092 s) on lightweight ones. Each engine ran one flow on one m4.large with default compose files, and the numbers are vendor-run.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: engine versions, task code, instance type and per-phase breakdowns are published and the benchmark scripts are in the repository, but there is one run per scenario with no variance, and the competitors were configured by the vendor.",
+  "claimed_speedup": "Launch post: 'up to 10x faster' than Airflow. 10 long-running tasks (Python): Airflow 54.668 s, Kestra 15.786 s, Prefect 15.489 s, Windmill 8.347 s (dedicated 7.701 s), Hatchet 7.793 s, Temporal 7.247 s. 40 lightweight tasks: Airflow 116.221 s, Kestra 6.044 s, Prefect 4.872 s, Windmill 4.383 s (dedicated 2.092 s), Temporal 2.967 s, Hatchet 1.222 s. About 6.5x and 26x Airflow (derived from page data)",
+  "workload": "One flow of 10 sequential long-running tasks (recursive fibo(33)) and one flow of 40 lightweight tasks (about 10 ms each), Python on every engine that supports it, single worker, on AWS m4.large instances using each orchestrator's recommended docker-compose.yml.",
+  "metric": "total flow duration (seconds), split into assignment, execution and transition time",
+  "hardware": "AWS m4.large",
+  "os": "",
+  "toolchain": "windmill 1.483.1, airflow 2.7.3, prefect 2.14.4, temporal 2.34.0, kestra 0.22.3, hatchet 0.62.0 (docker-compose)",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.windmill.dev/docs/misc/benchmarks/competitors/results/python",
+  "repo_url": "https://github.com/windmill-labs/windmill",
+  "docs_url": "https://www.windmill.dev/docs",
+  "license": "AGPL-3.0 (backend and frontend), Apache-2.0 (clients and OpenFlow spec), proprietary enterprise features",
+  "usability": "platform",
+  "language": "Rust (backend and workers), Svelte frontend",
+  "platforms": "Self-hosted with Docker Compose, Kubernetes/Helm or binaries on Linux; Windows workers; Windmill cloud",
+  "install": "docker compose up with the repository's docker-compose.yml, or the Helm chart",
+  "maintenance_status": "active (commits through 2026-12)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust workflow engine and script platform; vendor run shows 8.3 s vs Airflow's 54.7 s on 10 heavy tasks and 4.4 s vs 116 s on 40 light ones, but Temporal and Hatchet edge it.",
+  "how_it_is_fast": "Stateless Rust API servers and workers pull jobs straight from a Postgres queue, so starting the next step of a flow is a queue pickup rather than a scheduler loop, and transition time between tasks was about 1% of the long-task run. Python runs without per-task containers, with dependencies installed once into a shared cache, and dedicated workers keep a warm process per script to remove interpreter start-up for tiny tasks.",
+  "use_it_when": [
+    "You are replacing Airflow or Prefect for many short, code-defined jobs where scheduling overhead dominates",
+    "You want scripts, flows and internal UIs on one self-hosted platform"
+  ],
+  "skip_it_when": [
+    "You need the lowest per-task orchestration latency: Hatchet and Temporal matched or beat Windmill in its own benchmark",
+    "AGPL or the proprietary enterprise split is a problem for your deployment"
+  ],
+  "caveats": [
+    "Vendor-run comparison with a single run per engine and scenario, on small m4.large instances",
+    "The README still says Windmill was the most performant on both benchmarks, which its own current results page contradicts",
+    "Airflow 2.7.3 dates from 2023; newer Airflow releases were not measured and the page notes results may differ with newer releases",
+    "The fastest lightweight-task figure needs dedicated workers, an enterprise feature"
+  ],
+  "tradeoffs": [
+    "A full platform (UI, app builder, Postgres dependency) rather than a library you embed",
+    "Some features are proprietary; the open-source build is AGPL"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.windmill.dev/blog/launch-week-1/fastest-workflow-engine",
+      "quote": "Nov 22, 2023"
+    },
+    {
+      "url": "https://www.windmill.dev/blog/launch-week-1/fastest-workflow-engine",
+      "quote": "We've benchmarked Windmill to be the fastest self-hostable generic workflow engine among Airflow, Prefect and even Temporal. For Airflow, there is quite a margin, up to 10x faster!"
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors/results/python",
+      "quote": "airflow kestra prefect hatchet temporal windmill windmill dedicated total duration (in seconds) 54.668 15.786 15.489 7.793 7.247 8.347 7.701"
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors/results/python",
+      "quote": "airflow kestra prefect hatchet temporal windmill windmill dedicated total duration (in seconds) 116.221 6.044 4.872 1.222 2.967 4.383 2.092"
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors/results/python",
+      "quote": "Hatchet delivered the fastest performance, completing the flow in just 1.222 seconds, followed by Windmill in dedicated mode at 2.092 seconds, and Temporal at 2.967 seconds."
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors/results/python",
+      "quote": "in lightweight scenarios, where each task executes in around 10ms, orchestration overhead becomes the dominant factor."
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors/results/python",
+      "quote": "Windmill's transition time-the delay between finishing one task and initiating the next-was remarkably low at 1.04%"
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors",
+      "quote": "This study was last run in 2025. The exact engine versions used (e.g. Windmill 1.483.1, Airflow 2.7.3, Prefect 2.14.4, Temporal 2.34.0, Kestra 0.22.3, Hatchet 0.62.0) are listed on each engine's dedicated page; results may differ with newer releases."
+    },
+    {
+      "url": "https://www.windmill.dev/docs/misc/benchmarks/competitors",
+      "quote": "each orchestrator was deployed using its recommended docker-compose.yml setup, running on AWS m4.large instances ."
+    },
+    {
+      "url": "https://github.com/windmill-labs/windmill/blob/ee2581293a07d4f933681b771025b3e5e5b9d917/README.md",
+      "quote": "Windmill is the most performant solution for both\nbenchmarks: one flow composed of 40 lightweight tasks & one flow composed of 10\nlong-running tasks."
+    },
+    {
+      "url": "https://github.com/windmill-labs/windmill/blob/ee2581293a07d4f933681b771025b3e5e5b9d917/README.md",
+      "quote": "**Backend**: Rust - stateless API servers and workers pulling jobs from a Postgres queue"
+    },
+    {
+      "url": "https://github.com/windmill-labs/windmill/blob/ee2581293a07d4f933681b771025b3e5e5b9d917/LICENSE",
+      "quote": "The files under backend/ are AGPLv3 Licensed, except any snippets of code under\nthe compile flag \"enterprise\"."
+    },
+    {
+      "url": "https://www.windmill.dev/blog/launch-week-1/fastest-workflow-engine",
+      "quote": "we developed an efficient distributed cache system that dynamically pip install once a specific pair (package, version) and creates a dynamic virtual env on the fly to execute the code."
+    },
+    {
+      "url": "https://www.windmill.dev/docs/core_concepts/dedicated_workers",
+      "quote": "Dedicated workers / High throughput are a Cloud plans & Self-Hosted Enterprise feature."
+    }
+  ],
+  "checked": "2026-12-09"
+}

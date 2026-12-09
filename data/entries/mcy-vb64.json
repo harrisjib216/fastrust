@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/mcy/vb64",
+  "name": "vb64",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "The base64 crate (0.21.5, its default scalar engine)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README claims decoding 2x to 2.5x and encoding around 1.2x to 1.5x faster than base64, but only on a Zen 2 machine built with AVX2, -Ctarget-cpu=native and -Zbuild-std on nightly; the same README says that with only SSSE3 decoding is merely even with base64 and encoding is much worse. The numbers are read off a chart of short messages (0 to a few hundred bytes), the crate needs nightly std::simd, and it has had no commits since November 2023.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: the criterion benchmark and compile flags are in the repository and the CPU family is named, but results are only a chart plus summary ratios, with no exact CPU model, compiler date or raw data.",
+  "claimed_speedup": "Zen 2 with AVX2: decoding 2x to 2.5x faster than base64, encoding around 1.2x to 1.5x faster; with only SSSE3, decoding even and encoding much worse. Blog: 'performance is 2x that of the baseline pretty much everywhere' for decoding",
+  "workload": "Criterion benchmark decoding and encoding messages of every length from 0 to a few hundred bytes, against base64 0.21.5 from crates.io.",
+  "metric": "time per encode/decode call (lower is better)",
+  "hardware": "AMD Zen 2 (exact model not stated), AVX2",
+  "os": "",
+  "toolchain": "Rust nightly (std::simd), -Ctarget-cpu=native, -Zbuild-std",
+  "benchmark_date": "2023-11",
+  "benchmark_url": "https://mcyoung.xyz/2023/11/27/simd-base64/",
+  "repo_url": "https://github.com/mcy/vb64",
+  "docs_url": "https://docs.rs/vb64",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Nightly Rust only; SIMD gains measured on x86-64 with AVX2",
+  "install": "cargo add vb64 (requires a nightly toolchain)",
+  "maintenance_status": "stale (single 0.1.2 release, no commits since 2023-11)",
+  "stars": null,
+  "last_commit": "2023-11-26",
+  "one_liner": "Portable-SIMD base64 codec; 2x to 2.5x faster decoding than base64 on Zen 2 with AVX2, even with SSSE3 only; nightly-only and unmaintained.",
+  "how_it_is_fast": "Written against std::simd: it decodes a whole vector of ASCII at once, mapping characters to sextets with a perfect hash ((byte >> 4) minus a fix-up for '/') and a shuffle-based lookup instead of per-byte tables or range compares, checks validity across the vector, and loads the tail with one vector-sized load rather than a scalar loop, so short messages avoid branches.",
+  "use_it_when": [
+    "You already build on nightly with AVX2 targets and base64 decoding of short strings shows up in profiles"
+  ],
+  "skip_it_when": [
+    "You need stable Rust: vb64 requires nightly std::simd",
+    "Your targets lack AVX2; with only SSSE3 the author reports no decoding gain and slower encoding",
+    "You want a maintained SIMD codec; base64-simd covers the same ground on stable"
+  ],
+  "caveats": [
+    "Compared against base64 0.21.5's scalar engine as of November 2023; base64 has had releases since and was not re-measured",
+    "Results are given as a chart and rounded ratios for one Zen 2 machine",
+    "The author notes base64 decoding is rarely the bottleneck unless parsing base64 blobs embedded in JSON"
+  ],
+  "tradeoffs": [
+    "Best results need -Ctarget-cpu=native and -Zbuild-std, which makes binaries non-portable and builds slower"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mcy/vb64/blob/4054dd22b07c9443b97942d2bb6ed30a6b5c67e8/README.md",
+      "quote": "On a Zen 2 machine and compiling with AVX2 support, decoding is between\n2x to 2.5x faster than `base64`, while encoding is around 1.2x to 1.5x\nfaster; with only SSSE3, decoding performance is even with `base64` and\nencoding is much worse."
+    },
+    {
+      "url": "https://github.com/mcy/vb64/blob/4054dd22b07c9443b97942d2bb6ed30a6b5c67e8/README.md",
+      "quote": "To get maximum performance, compile with `-Ctarget-cpu=native` and\n`-Zbuild-std`, which will ensure ideal instruction selection."
+    },
+    {
+      "url": "https://github.com/mcy/vb64/blob/4054dd22b07c9443b97942d2bb6ed30a6b5c67e8/README.md",
+      "quote": "Also this crate uses `std::simd` so it requires nightly."
+    },
+    {
+      "url": "https://github.com/mcy/vb64/blob/4054dd22b07c9443b97942d2bb6ed30a6b5c67e8/README.md",
+      "quote": "unless you're parsing base64 blobs\nembedded in JSON"
+    },
+    {
+      "url": "https://github.com/mcy/vb64/blob/4054dd22b07c9443b97942d2bb6ed30a6b5c67e8/Cargo.toml",
+      "quote": "base64 = \"0.21.5\""
+    },
+    {
+      "url": "https://github.com/mcy/vb64/blob/4054dd22b07c9443b97942d2bb6ed30a6b5c67e8/rust-toolchain.toml",
+      "quote": "channel = \"nightly\""
+    },
+    {
+      "url": "https://mcyoung.xyz/2023/11/27/simd-base64/",
+      "quote": "I wrote a benchmark that decodes messages of every length from 0 to something like 200 or 500 bytes, and compared it against the baseline base64 implementation on crates.io."
+    },
+    {
+      "url": "https://mcyoung.xyz/2023/11/27/simd-base64/",
+      "quote": "The variance is super tight, and our performance is 2x that of the baseline pretty much everywhere."
+    },
+    {
+      "url": "https://mcyoung.xyz/2023/11/27/simd-base64/",
+      "quote": "the Zen 2 in the machine I'm writing this with"
+    },
+    {
+      "url": "https://mcyoung.xyz/2023/11/27/simd-base64/",
+      "quote": "if we subtract one if byte == b'/' , we have a perfect hash for the ranges."
+    },
+    {
+      "url": "https://mcyoung.xyz/2023/11/27/simd-base64/",
+      "quote": "splitting into two parts lets us call Simd::from_slice() , which performs a single, vector-sized load."
+    }
+  ],
+  "checked": "2026-12-09"
+}
