@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/hanabi1224/ruannoy",
+  "name": "RuAnnoy (Annoy index reader for the JVM over JNI)",
+  "domain": "tooling",
+  "category": "other-language-bindings",
+  "baseline": "spotify/annoy-java, the pure-Java Annoy index reader (com.spotify:annoy)",
+  "verdict": "confirm",
+  "verdict_reason": "In the sample run the JNI binding averages 0.811 ms per angular query against 4.803 ms for spotify's annoy-java and 0.803 vs 4.878 ms for euclidean, about 5.9x and 6.1x (derived from page data), inside the README's ~5-10x. In the same sample the original C++ Annoy through Python is faster than the Rust port (0.356 ms angular).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the multi-language harness and index builder are in the repository, but the published output is a sample with no hardware, date or query parameters.",
+  "claimed_speedup": "Sample run, average query time: angular 0.811 ms (RuAnnoy over JNI) vs 4.803 ms (com.spotify:annoy), euclidean 0.803 vs 4.878 ms; about 5.9x and 6.1x (derived from page data). README: ~5-10x. Same sample: Python annoy (C++) 0.356 ms angular",
+  "workload": "Nearest-neighbour queries against a randomly generated Annoy index (bench/builder.py), run from each language binding and from the reference libraries.",
+  "metric": "time per query",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust annoy-rs crate loaded over JNI (prebuilt with AVX); spotify annoy-java on the JVM",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+  "repo_url": "https://github.com/hanabi1224/RuAnnoy",
+  "docs_url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (JNI binding for Java/Kotlin; also .NET, Dart and WebAssembly bindings)",
+  "platforms": "JVM on x86_64 with AVX (prebuilt native libraries); index serving only",
+  "install": "implementation 'com.github.hanabi1224:RuAnnoy:<tag>' from jitpack.io",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-08-19",
+  "one_liner": "A Rust port of Annoy's index reader with a JNI binding; about 6x faster per query than spotify's pure-Java annoy-java in the author's sample.",
+  "how_it_is_fast": "Queries run in Rust over the memory-mapped index (memmap2), with distance loops compiled for SIMD (the prebuilt libraries require AVX), and the JVM pays one JNI call per query instead of walking the trees and computing distances in Java.",
+  "use_it_when": [
+    "A JVM or Kotlin service serving nearest-neighbour lookups from Annoy indexes built elsewhere",
+    "You are on spotify's annoy-java today and want a drop-in reader"
+  ],
+  "skip_it_when": [
+    "You need to build indexes: only serving is supported",
+    "CPUs without AVX, which the prebuilt libraries require"
+  ],
+  "caveats": [
+    "A single sample output with no hardware, date or query count",
+    "The original C++ Annoy (through Python) is about 2.3x faster than this port in the same sample (derived from page data)"
+  ],
+  "tradeoffs": [
+    "Ships per-platform native libraries through jitpack",
+    "Annoy itself is a dated ANN method compared with HNSW-based libraries"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/README.md",
+      "quote": "It uses JNI bindings to rust crate and is ~5-10x faster than [pure java implementation](https://github.com/spotify/annoy-java) in [benchmark scenario](https://github.com/hanabi1224/RuAnnoy/tree/master/bench)"
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/README.md",
+      "quote": "Note that the prebuilt dynamically linked libraries are built with simd support, avx cpu feature is required."
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+      "quote": "## Results (sample)"
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+      "quote": "[Python]annoy angular Total time elapsed: 0.356s angular Avg time elapsed: 0.356ms"
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+      "quote": "[Java]com.github.hanabi1224:RuAnnoy [angular] Total time elapsed: 0.811s287s [angular] Avg time elapsed: 0.811ms875ms"
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+      "quote": "[Java]com.spotify:annoy [angular] Total time elapsed: 4.803s [angular] Avg time elapsed: 4.803ms"
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+      "quote": "[Java]com.github.hanabi1224:RuAnnoy [euclidean] Total time elapsed: 0.803s [euclidean] Avg time elapsed: 0.803ms"
+    },
+    {
+      "url": "https://github.com/hanabi1224/RuAnnoy/blob/136cf4e65d88ae6d8d4f81b0501d08a0121d1b59/bench/README.md",
+      "quote": "[Java]com.spotify:annoy [euclidean] Total time elapsed: 4.878s [euclidean] Avg time elapsed: 4.878ms"
+    }
+  ],
+  "checked": "2026-12-09"
+}

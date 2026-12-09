@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/extphprs/grpc-php-rs",
+  "name": "grpc-php-rs (drop-in ext-grpc replacement on tonic)",
+  "domain": "tooling",
+  "category": "php-extensions",
+  "baseline": "ext-grpc 1.83.0, the official C-core gRPC extension from PECL",
+  "verdict": "confirm",
+  "verdict_reason": "Under one harness running unchanged on both extensions, small unary RPCs take 71.8 µs against 151.8 µs (ratio 0.47, about 2.1x faster) and cold channel setup 366.5 µs against 925.1 µs; the gap closes at 100 KB payloads (0.79) and with 50 concurrent async calls (0.99), and the maintainer reports large transfers over a slower virtual network 20-30% slower. The main pitch is thread safety and no BoringSSL conflict; the speed claim is stated with its limits.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness (./test.sh bench) is in the repository and versions are stated, but the machine is only 'Docker Desktop, Apple Silicon' and unary ratios move between 0.45 and 0.70 across runs.",
+  "claimed_speedup": "Median latency, grpc-php-rs vs ext-grpc 1.83.0, PHP 8.5, loopback (ratio < 1 means faster): cold channel + first unary 366.5 vs 925.1 µs (0.40); unary 1 KB 71.8 vs 151.8 µs (0.47); unary 100 KB 182.1 vs 230.5 µs (0.79); server stream of 1000 messages 2540.4 vs 5516.5 µs (0.46); 50 concurrent async unary 255.7 vs 257.9 ms (0.99); CPU per RPC ~31 vs ~104 µs; unary ratios range 0.45–0.70 across runs",
+  "workload": "A matrix of gRPC client calls (cold channel, unary 0 B-100 KB, server streams of 10-1000 messages, 50 concurrent async unary calls) from PHP CLI against a local test server in the same container; medians of 30-50 runs per scenario, each result checked.",
+  "metric": "latency (median per call)",
+  "hardware": "Apple Silicon Mac (model not stated), Docker Desktop",
+  "os": "Linux (php:8.5-cli containers)",
+  "toolchain": "PHP 8.5 CLI; ext-grpc 1.83.0 (PECL); grpc-php-rs main (tonic, h2, rustls) through ext-php-rs",
+  "benchmark_date": "2026-08-20",
+  "benchmark_url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+  "repo_url": "https://github.com/extphprs/grpc-php-rs",
+  "docs_url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PHP extension through ext-php-rs, on tonic and rustls)",
+  "platforms": "PHP 8.2-8.6 on Linux glibc and musl (x86_64, ARM64; NTS and ZTS), macOS ARM64 and Windows x86_64 (NTS)",
+  "install": "pie install bsn4/grpc, or copy /usr/local from the ghcr.io/extphprs/grpc-php-rs image into a php image",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-25",
+  "one_liner": "A tonic-based drop-in for PHP's ext-grpc that roughly halves small-RPC latency on loopback and works under threaded SAPIs.",
+  "how_it_is_fast": "Each PHP thread owns a current-thread tokio runtime that it drives itself while waiting for a call, so a unary RPC needs no hand-off between PHP, worker and I/O threads; the maintainer's profiles put it at about 31 µs of CPU per RPC against about 104 µs for ext-grpc's C-core. TLS is rustls, so there is no bundled BoringSSL to clash with PHP's OpenSSL.",
+  "use_it_when": [
+    "PHP services calling gRPC APIs (Google Cloud client libraries through gax, internal services) with many small RPCs",
+    "Threaded SAPIs such as FrankenPHP or Swoole, where ext-grpc crashes"
+  ],
+  "skip_it_when": [
+    "Large messages over real networks, where the maintainer measured 20-30% slower transfers",
+    "You depend on ext-grpc behaviour the drop-in does not cover yet; check the compatibility notes"
+  ],
+  "caveats": [
+    "First-party numbers from Docker on an Apple Silicon laptop; unary ratios vary from 0.45 to 0.70 across runs",
+    "On loopback only; WAN round trips dwarf the per-call savings",
+    "Nothing progresses while PHP is outside a gRPC call in the default runtime model"
+  ],
+  "tradeoffs": [
+    "h2 writes smaller frames than C-core, which costs throughput on large transfers over higher-latency links",
+    "A newer, smaller project than Google's official extension"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/README.md",
+      "quote": "A Rust-based gRPC extension for PHP — **drop-in replacement** for the official `ext-grpc`."
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/README.md",
+      "quote": "**ZTS/TSRM crashes** — segfaults under FrankenPHP, Swoole, and other threaded SAPIs"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "Measured 2026-08-20 · grpc-php-rs `main` vs ext-grpc 1.83.0 (pecl) · PHP 8.5 ·"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "| cold: channel construct + first unary | 366.5 µs | 925.1 µs | **0.40** |"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "| unary payload 1 KB | 71.8 µs | 151.8 µs | **0.47** |"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "| unary payload 100 KB | 182.1 µs | 230.5 µs | **0.79** |"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "| server stream, 1000 messages | 2540.4 µs | 5516.5 µs | **0.46** |"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "| 50 concurrent async unary (250 ms server delay) | 255.7 ms | 257.9 ms | **0.99** |"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "the same build the unary ratios have ranged roughly 0.45–0.70 and the cold"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "instead run 20–30% slower while still using less CPU"
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "Per RPC we now spend ~31 µs CPU to ext-grpc's ~104 µs."
+    },
+    {
+      "url": "https://github.com/extphprs/grpc-php-rs/blob/0f519d20122f35c1ff17ab6eeb37d0be070009fc/BENCHMARK.md",
+      "quote": "Numbers are from the maintainer's machine (Docker Desktop, Apple Silicon) and"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/tienisto/rhttp",
+  "name": "rhttp (Dart/Flutter HTTP client on reqwest)",
+  "domain": "tooling",
+  "category": "dart-packages",
+  "baseline": "package:http 1.2.2 (on dart:io HttpClient), and dio 5.5.0+1",
+  "verdict": "confirm",
+  "verdict_reason": "In the author's run against a local Node.js server, 10,000 1 KB downloads took 1010 ms with rhttp against 2174 ms with package:http and 2758 ms with dio, and 100 10 MB downloads 2394 ms against 12527 and 13091 ms: about 2.2x and 5.2x faster than package:http (derived from page data). The README undersells the small-file case as 'a bit faster'. The numbers are from rhttp 0.3.0 in 2024 and have not been rerun.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark app and server are in the repository and package versions are stated, but the device, Flutter version and run count are not.",
+  "claimed_speedup": "Total time, Flutter release build against a local Node.js server: 1 KB x 10000: rhttp 1010 ms, http 2174 ms, dio 2758 ms; 10 MB x 100: rhttp 2394 ms, http 12527 ms, dio 13091 ms. About 2.2x (small) and 5.2x (large) faster than package:http (derived from page data)",
+  "workload": "Sequential GET requests from a Flutter release build to a local Node.js server: 10,000 1 KB responses and 100 10 MB responses.",
+  "metric": "time (total)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "rhttp 0.3.0 (flutter_rust_bridge over reqwest), http 1.2.2, dio 5.5.0+1; Flutter version not stated",
+  "benchmark_date": "2024",
+  "benchmark_url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/benchmark/README.md",
+  "repo_url": "https://codeberg.org/Tienisto/rhttp",
+  "docs_url": "https://pub.dev/packages/rhttp",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (reqwest, called from Dart through flutter_rust_bridge)",
+  "platforms": "Flutter on Android, iOS, macOS, Windows and Linux; no web",
+  "install": "flutter pub add rhttp (RhttpCompatibleClient plugs into package:http code)",
+  "maintenance_status": "active (developed on Codeberg; the GitHub repository is an archived mirror)",
+  "stars": null,
+  "last_commit": "2026-09-20",
+  "one_liner": "A Flutter HTTP client on Rust's reqwest; about 2x faster than package:http for many small downloads and 5x for large ones in the author's 2024 run.",
+  "how_it_is_fast": "dart:io's HttpClient parses HTTP and delivers the body as a Dart stream of chunks; rhttp does connection handling, TLS and body reading in reqwest on a Rust runtime and passes complete buffers to Dart over FFI, which pays off most on large bodies. It also brings HTTP/2 and HTTP/3, which dart:io lacks by default.",
+  "use_it_when": [
+    "Flutter apps that download large files or make many requests and want HTTP/2 or HTTP/3",
+    "Desktop and mobile targets that need one client with certificate pinning, proxies and custom DNS"
+  ],
+  "skip_it_when": [
+    "Flutter web, which is not supported",
+    "App size matters more than throughput: it adds about 2 MB per architecture"
+  ],
+  "caveats": [
+    "Numbers are from rhttp 0.3.0 (2024) with no device or Flutter version stated",
+    "Local loopback server; real networks shrink the gap for small requests"
+  ],
+  "tradeoffs": [
+    "Native libraries in the app bundle (2 MB on arm64, 6 MB for all architectures)",
+    "A different API from dart:io, with compatibility adapters for http and dio"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/rhttp/README.md",
+      "quote": "This package is a Dart wrapper around the [reqwest](https://crates.io/crates/reqwest) crate, which is a fast and reliable HTTP client for Rust."
+    },
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/rhttp/README.md",
+      "quote": "**ARCHIVE NOTICE:** This repository has been archived. Follow development on [Codeberg](https://codeberg.org/Tienisto/rhttp)."
+    },
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/rhttp/README.md",
+      "quote": "rhttp is much faster at downloading large files and a bit faster at downloading small files compared to the default HTTP client in Dart."
+    },
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/rhttp/README.md",
+      "quote": "Referred packages: [dio](https://pub.dev/packages/dio) (5.5.0+1), [http](https://pub.dev/packages/http) (1.2.2), [rhttp](https://pub.dev/packages/rhttp) (0.3.0)"
+    },
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/rhttp/README.md",
+      "quote": "The APK size will increase by 2 MB on arm64 and 6 MB if compiled for all architectures (x64, arm32, arm64)."
+    },
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/benchmark/README.md",
+      "quote": "## 1 KB x 10000 - rhttp: 1010 ms - http: 2174 ms - dio: 2758 ms"
+    },
+    {
+      "url": "https://github.com/Tienisto/rhttp/blob/89621bfbcc67e8d370920fb73467bfbce3ff4ff1/benchmark/README.md",
+      "quote": "## 10 MB x 100 - rhttp: 2394 ms - http: 12527 ms - dio: 13091 ms"
+    }
+  ],
+  "checked": "2026-12-09"
+}

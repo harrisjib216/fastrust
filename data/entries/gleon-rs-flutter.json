@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/gleon-rs/flutter",
+  "name": "gleon (Rust golden-file comparator for Flutter tests)",
+  "domain": "tooling",
+  "category": "dart-packages",
+  "baseline": "Flutter's matchesGoldenFile with the default LocalFileComparator",
+  "verdict": "confirm",
+  "verdict_reason": "Per widget golden, from captured frame to verdict, gleon is 12-21x faster on passing goldens (9.43 vs 0.44 ms at 400x300, 90.3 vs 7.70 ms at 1170x2532) and 18-22x on failing ones; comparing ready-made PNG bytes it is 4.7-8.6x, 5.9x geometric mean. Most of the gap is Flutter encoding a PNG for every comparison, which gleon skips; turning on its text detection brings the 21x case to about 9x.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark test is in the repository, measured with bench_press, with the machine and Flutter and gleon versions stated and unresolvable ratios flagged.",
+  "claimed_speedup": "Mean latency per widget golden, Apple M3 Max, Flutter 3.50.0, Flutter comparator vs gleon (exact): passing 400x300 9.43 vs 0.44 ms (21x), 1170x2532 90.3 vs 7.70 ms (12x); failing 400x300 43.7 vs 1.97 ms (22x), 390x844 77.7 vs 4.33 ms (18x). PNG-bytes comparison: identical bytes 175 vs 37 µs (4.7x), re-encoded 400x300 2.87 vs 0.52 ms (5.5x); 5.9x geometric mean over resolved cases. With text finding (0.6 ms) the 21x case drops to about 9x",
+  "workload": "Golden-file checks in flutter test at 400x300, 390x844 and 1170x2532: passing and failing (small change, failure files written) widget goldens, and comparisons of PNG bytes (identical and re-encoded).",
+  "metric": "latency (mean per comparison)",
+  "hardware": "Apple M3 Max",
+  "os": "macOS",
+  "toolchain": "Flutter 3.50.0, gleon 0.6.2, bench_press",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+  "repo_url": "https://github.com/gleon-rs/flutter",
+  "docs_url": "https://pub.dev/packages/gleon",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (comparison engine over Dart FFI, prebuilt)",
+  "platforms": "flutter test on macOS arm64, Linux x64/arm64 (glibc of Ubuntu 26.04+) and Windows x64; not web",
+  "install": "Add gleon as a dev dependency and use its matcher in place of matchesGoldenFile; no Rust toolchain needed",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "A drop-in matchesGoldenFile with a Rust comparison engine; 12-22x faster per widget golden than Flutter's comparator, mostly by not encoding PNGs for passing tests.",
+  "how_it_is_fast": "Flutter's comparator encodes the captured frame as a PNG, decodes both images and compares them pixel by pixel in Dart, and on failure renders two diff images and encodes four PNGs. gleon reads the frame's raw pixels, decodes the golden in Rust, compares equal rows with memcmp, and encodes a PNG only to keep a failure.",
+  "use_it_when": [
+    "Flutter suites with hundreds of golden tests where comparison time adds up",
+    "You also want pixel or SSIM tolerances and ignore regions"
+  ],
+  "skip_it_when": [
+    "Web-platform golden tests (dart:ffi does not compile there)",
+    "Linux with older glibc or musl, or macOS x64",
+    "A custom goldenFileComparator that is not a LocalFileComparator"
+  ],
+  "caveats": [
+    "First-party, one machine; failing 400x300 ratios are ratios of means because samples varied too much",
+    "Text detection adds 0.6-1.9 ms per golden, which roughly halves the best ratios"
+  ],
+  "tradeoffs": [
+    "Prebuilt native code in the test toolchain",
+    "Pre-1.0: the API can change"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "A drop-in replacement for Flutter's `matchesGoldenFile`, with a comparison engine in Rust (the"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "- **5–20x faster** than Flutter's own comparator ([Performance](#performance))."
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "Exact, no workspace; Apple M3 Max, Flutter 3.50.0, gleon 0.6.2, mean latency with"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "| Passing | 400x300 | 9.43 ms | 0.44 ms | 21x |"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "| | 1170x2532 | 90.3 ms | 7.70 ms | 12x |"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "| Failing (small change, failure files written) | 400x300 | 43.7 ms | 1.97 ms | 22x |"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "| | 390x844 | 77.7 ms | 4.33 ms | 18x |"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "| Passing, identical bytes | 400x300 | 175 µs | 37 µs | 4.7x | 37 µs |"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "| Passing, re-encoded (same pixels) | 400x300 | 2.87 ms | 0.52 ms | 5.5x | 0.51 ms |"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "Across the resolved cases gleon is 5.9x faster (geometric mean), and `ssim` costs at most 3% more"
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "Encoding the PNG is most of Flutter's cost."
+    },
+    {
+      "url": "https://github.com/gleon-rs/flutter/blob/1899cde44618aa94c8fe12872c23bb55fddb819c/README.md",
+      "quote": "0.6 ms of text on top of the 0.44 ms of the passing 400x300 golden would bring its 21x to about 9x."
+    }
+  ],
+  "checked": "2026-12-09"
+}

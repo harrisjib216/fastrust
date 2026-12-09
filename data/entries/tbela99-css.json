@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/tbela99/css",
+  "name": "tbela99/css (CSS parser and minifier extension for PHP)",
+  "domain": "tooling",
+  "category": "php-extensions",
+  "baseline": "matthiasmullie/minify, the usual Composer CSS minifier; also wikimedia/minify, sabberworm/php-css-parser and scssphp",
+  "verdict": "downgrade",
+  "verdict_reason": "It is far faster than PHP's CSS parsers (20x sabberworm/php-css-parser, 49x scssphp), but not than PHP's minifiers: in its default mode it takes 145.97 ms against 146.94 ms for matthiasmullie/minify, fastMode is about 2.5x faster than that (derived from page data), and wikimedia/minify is faster still at 24.95 ms. Its edge over the minifiers is output size (2,276,663 against about 2.65-2.69 MB), not speed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark is in the repository with per-library settings and a warmup rule, but no hardware or PHP version is given.",
+  "claimed_speedup": "Total time to minify the @tbela99/css-parser benchmark files: tbela99/css 145.97 ms (default) and 58.91 ms (fastMode) vs matthiasmullie/minify 146.94 ms, wikimedia/minify 24.95 ms, sabberworm/php-css-parser 2931.82 ms, scssphp 7109.52 ms. Time ratios against the default mode: ×1.01, ×0.17, ×20.08, ×48.70. Output 2,276,663 bytes (default) vs 2,690,691 (matthiasmullie) and 2,688,605 (wikimedia)",
+  "workload": "Minify a set of real-world stylesheets with each library at default settings; each file and library warmed once, then timed for at least 300 ms and 5 iterations, mean time summed over files.",
+  "metric": "time (total minification time) and output size",
+  "hardware": "",
+  "os": "",
+  "toolchain": "tbela99/css 2.4.0 extension; PHP version not stated",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+  "repo_url": "https://github.com/tbela99/css",
+  "docs_url": "https://tbela99.github.io/css/docs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PHP extension, port of the @tbela99/css-parser JavaScript library)",
+  "platforms": "Supported PHP versions on Linux x86_64/arm64 (glibc, NTS and ZTS) and other prebuilt targets via PIE",
+  "install": "pie install tbela99/css",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "A Rust CSS parser, validator and minifier for PHP; 20-49x faster than PHP's CSS parsers but no faster than its regex minifiers, against which it wins on output size.",
+  "how_it_is_fast": "It tokenises and parses CSS into a typed tree in native code and prints it, where sabberworm/php-css-parser and scssphp build their trees in PHP objects. The regex minifiers skip the tree entirely, which is why they match or beat it on time while producing larger output.",
+  "use_it_when": [
+    "You parse, validate or transform CSS in PHP (sabberworm/php-css-parser-style work), where the gain is 20x or more",
+    "You want smaller minified output (nesting, shorthand and colour optimisations) at about the cost of matthiasmullie/minify"
+  ],
+  "skip_it_when": [
+    "You only need fast minification: wikimedia/minify is faster and is pure PHP",
+    "You can't install PHP extensions on your hosting"
+  ],
+  "caveats": [
+    "No hardware or PHP version given for the benchmark",
+    "The libraries do different amounts of work; the extension also removes license comments that some minifiers keep"
+  ],
+  "tradeoffs": [
+    "A native extension instead of a Composer package; version 2 has a new API (the 0.x line was pure PHP)",
+    "fastMode trades much of the size reduction for speed (2,616,419 bytes)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/README.md",
+      "quote": "CSS parser, validator, minifier and renderer for PHP: a native extension written in Rust, the port of"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/README.md",
+      "quote": "* **Extremely fast** - the parser is among the fastest parsers available. large files are parsed in ms."
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "| [wikimedia/minify - 2.12.0](https://github.com/wikimedia/minify) | 2,688,605 bytes | -20.1% | ×1.18 | 24.95 ms | ×0.17 |"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "| [tbela99/css (fast) - 2.4.0](https://github.com/tbela99/css) | 2,616,419 bytes | -22.2% | ×1.15 | 58.91 ms | ×0.40 |"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "| [tbela99/css - 2.4.0](https://github.com/tbela99/css) | 2,276,663 bytes | -32.3% | ×1.00 | 145.97 ms | ×1.00 |"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "| [matthiasmullie/minify - 1.3.76](https://github.com/matthiasmullie/minify) | 2,690,691 bytes | -20.0% | ×1.18 | 146.94 ms | ×1.01 |"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "| [sabberworm/php-css-parser - 9.5.0](https://github.com/MyIntervals/PHP-CSS-Parser) | 2,664,390 bytes | -20.8% | ×1.17 | 2931.82 ms | ×20.08 |"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "| [scssphp/scssphp - 2.1.0](https://github.com/scssphp/scssphp) | 2,730,000 bytes | -18.8% | ×1.20 | 7109.52 ms | ×48.70 |"
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "every (file x library) benchmark runs once to warm up (autoloading, caches), then for at least 300 ms and 5 iterations."
+    },
+    {
+      "url": "https://github.com/tbela99/css/blob/0c50b4a6aea625d680368589ab432ee447d8330b/files/performance.md",
+      "quote": "Every library runs with its default settings: some keep the license comments (`/*! ... */`), the extension removes them."
+    }
+  ],
+  "checked": "2026-12-09"
+}
