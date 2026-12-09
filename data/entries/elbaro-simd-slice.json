@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/elbaro/simd-slice",
+  "name": "simd-slice (std::simd reductions and math on slices)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "A naive scalar reduce-sum loop left to LLVM's auto-vectorizer, and rayon",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's one benchmark shows a 1M-element i32 sum taking 52.3 µs with simd-slice against 251.1 µs naive and 108.7 µs with rayon. The naive loop's code, compiler flags and hardware are not published, and a release-mode iter().sum() over i32 normally auto-vectorizes, so the 4.8x likely reflects a loop LLVM did not vectorize rather than a general gain. The crate needs nightly (std::simd) and has one 0.1.0 release.",
+  "evidence_tier": "D",
+  "tier_reason": "A single result block in the README with no benchmark code, hardware, flags or toolchain version.",
+  "claimed_speedup": "reduce-sum on a Vec<i32> with 1000000 items: naive 251.136µs, rayon 108.663µs, simd-slice 52.341µs, rayon chunks(4096) + std::simd 61.943µs.",
+  "workload": "Summing a Vec<i32> of 1,000,000 elements",
+  "metric": "time per call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (std::simd)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/elbaro/simd-slice/blob/a5c40d8e9d73802fc4bfee1e0db84154be6c4707/README.md",
+  "repo_url": "https://github.com/elbaro/simd-slice",
+  "docs_url": "https://docs.rs/simd-slice",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Nightly Rust only (portable_simd)",
+  "install": "cargo add simd-slice (nightly toolchain)",
+  "maintenance_status": "stale (last commit 2025-04-28)",
+  "stars": null,
+  "last_commit": "2025-04-28",
+  "one_liner": "Extension trait adding std::simd reductions and elementwise math to slices; its 4.8x over a naive sum comes from an unpublished baseline loop.",
+  "how_it_is_fast": "Splits the slice into aligned std::simd vector lanes with scalar head and tail handling, so reductions such as sum, min and max run as explicit SIMD instead of relying on the auto-vectorizer.",
+  "use_it_when": [
+    "Nightly-only code where a reduction demonstrably fails to auto-vectorize (floating-point sums, min/max with NaN handling)"
+  ],
+  "skip_it_when": [
+    "Stable Rust",
+    "Integer sums, which LLVM already vectorizes in release builds; check the assembly first"
+  ],
+  "caveats": [
+    "No benchmark code in the repository; the naive loop and build flags are unknown",
+    "No hardware stated",
+    "Requires nightly std::simd"
+  ],
+  "tradeoffs": [
+    "Nightly-only API that can break as portable_simd changes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/elbaro/simd-slice/blob/a5c40d8e9d73802fc4bfee1e0db84154be6c4707/README.md",
+      "quote": "Relying on auto-vectorization by compiler might fail for various reasons."
+    },
+    {
+      "url": "https://github.com/elbaro/simd-slice/blob/a5c40d8e9d73802fc4bfee1e0db84154be6c4707/README.md",
+      "quote": "reduce-sum on a `Vec<i32>` with 1000000 items"
+    },
+    {
+      "url": "https://github.com/elbaro/simd-slice/blob/a5c40d8e9d73802fc4bfee1e0db84154be6c4707/README.md",
+      "quote": "naive:   251.136µs (R²=1.000, 4039 iterations in 62 samples)\nrayon:   108.663µs (R²=0.997, 9542 iterations in 71 samples)\nsimd :    52.341µs (R²=0.998, 20470 iterations in 79 samples)"
+    },
+    {
+      "url": "https://github.com/elbaro/simd-slice/blob/a5c40d8e9d73802fc4bfee1e0db84154be6c4707/README.md",
+      "quote": "both2:    61.943µs (R²=0.992, 16915 iterations in 77 samples)"
+    },
+    {
+      "url": "https://github.com/elbaro/simd-slice/blob/a5c40d8e9d73802fc4bfee1e0db84154be6c4707/README.md",
+      "quote": "- both2 = rayon chunks(4096) + std::simd"
+    }
+  ],
+  "checked": "2026-12-09"
+}

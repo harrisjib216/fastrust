@@ -44,6 +44,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Clarabel (interior-point conic optimization solver)**](optimization-solvers/oxfordcontrol-clarabel-rs.md) | Rust interior-point conic solver (CVXPY's LP/SOCP default); in its paper fastest on QP sets, 15x ahead of ECOS and 33x of MOSEK on Maros-Meszaros, but behind Gurobi/MOSEK on some LP and cone sets. | A | ✅ Holds up |
+| [**ddo (decision-diagram optimization framework)**](optimization-solvers/xgillard-ddo.md) | Rust decision-diagram branch-and-bound framework; independently measured at about 2x faster than DD-suite's C++ builder, whose Python twin is another 5-6x slower. | B | ✅ Holds up |
 | [**Basin (numerical optimization)**](optimization-solvers/jolars-basin.md) | Pure-Rust optimization library modelled on argmin; 1.3-5x faster on scalar solves and 3.5x on dense BFGS in its author's benchmarks, level on L-BFGS. | C | ✅ Holds up |
 | [**cvxgenrust (CVXPY-to-Rust custom solver generator using Clarabel)**](optimization-solvers/dxogrp-cvxgenrust.md) | Generates Rust solver crates from parameterized CVXPY problems; median 2.7x (Python) to 6.3x (Rust) faster than direct CVXPY solves, on par with CVXPYgen's C code. | C | ✅ Holds up |
 | [**microlp (LP/MILP solver)**](optimization-solvers/specy-microlp.md) | Pure-Rust LP/MILP solver (a fork of minilp) that beats HiGHS on small LPs and some MILPs in its own suite, but loses on harder MILPs and to SCIP. | C | 🟡 Holds up in part |
@@ -57,7 +58,16 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**STLSat (Signal Temporal Logic satisfiability checker)**](sat-and-smt-solvers/zamponimarco-stlsat.md) | Sound Rust tableau (plus SMT and FOL engines) for STL satisfiability; 100x faster than the Python STLTree on small requirement sets but times out on the largest ones STLTree solves. | C | 🟡 Holds up in part |
 | [**Sundance (proof-producing SMT solver for program verification)**](sat-and-smt-solvers/yaspar-org-sundance-smt.md) | Small Rust SMT solver that always emits proofs; beats proof-producing Z3 and cvc5 at 1 s budgets on Verus queries, but default Z3 solves 99.8% to its 90%. | C | 🟡 Holds up in part |
+
+## [OWL and description-logic reasoners](ontology-reasoners/README.md)
+
+**The default:** Konclude (C++) from the command line, or HermiT (Java) through the OWL API.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Kobayashi-MaRust (KM, agent-written OWL 2 DL reasoner)**](ontology-reasoners/bio-ontology-research-group-kobayashi-marust.md) | Agent-written Rust OWL 2 DL reasoner; half Konclude's single-core total time on the ORE 2015 corpus it was tuned on, about 1.2x faster on the held-out half. | C | 🟡 Holds up in part |
 
 ## [Computer algebra](computer-algebra/README.md)
 
@@ -69,6 +79,7 @@
 | [**latred (parallel LLL lattice basis reduction)**](computer-algebra/etairi-latred.md) | Multithreaded LLL reduction in Rust: seconds where fplll takes hours, and 3x to 40x faster than BLASter. | C | ✅ Holds up |
 | [**Symbolica (computer algebra system)**](computer-algebra/symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | C | ✅ Holds up |
 | [**rssn-advanced (JIT evaluation)**](computer-algebra/apich-organization-rssn-advanced.md) | Symbolic expression engine with a Cranelift JIT; evaluates expressions 1.5-43x faster than NumPy by fusing them into one loop, unmeasured against numexpr or Numba. | C | 🟡 Holds up in part |
+| [**wigners (Wigner 3j / Clebsch-Gordan coefficients)**](computer-algebra/luthaf-wigners.md) | Pure-Rust Wigner 3j and Clebsch-Gordan coefficients, 30x to 40x faster than wigner-symbols and far faster than SymPy for small j, but behind a C++ library at small j and behind wigxjpf at large j. | C | 🟡 Holds up in part |
 
 ## [Software floating point](soft-float/README.md)
 
@@ -116,6 +127,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**SEUIF97 (IAPWS-IF97 water and steam properties)**](scientific-simulation/thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
+| [**lambert-bate**](scientific-simulation/jack-dinsmore-lambert-bate.md) | Universal-variables Lambert's-problem solver in Rust, 36 ms vs 2,700 ms for 10,000 solves against the pure-Python lamberthub 0.1. | C | 🟡 Holds up in part |
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](scientific-simulation/juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
 | [**ramu_rs (Rust re-implementation of the Ramulator DRAM simulator)**](scientific-simulation/shenjiangqiu-ramu-rs.md) | Early Rust port of the Ramulator DRAM simulator that its author timed at 13 s against Ramulator's 156 s on one DDR4 read trace. | C | 🟡 Holds up in part |
 | [**Posidonius (N-body code with tidal effects)**](scientific-simulation/marblestation-posidonius.md) | Rust N-body code for tidal evolution of planetary systems; its 2017 paper reports it six times faster than the Fortran Mercury-T it reimplements, with no published timings. | D | 🟡 Holds up in part |
@@ -142,6 +154,7 @@
 | [**argminmax (SIMD argmin and argmax)**](simd/jvdd-argminmax.md) | SIMD argmin/argmax for slices, ndarray and arrow; 3x to 20x over a scalar loop for 32-bit and smaller types, little or nothing for 64-bit types on older CPUs and ARM. | C | 🟡 Holds up in part |
 | [**NumKong, formerly SimSIMD (SIMD distance kernels)**](simd/ashvardanian-numkong.md) | SIMD distance kernels in C with Rust bindings; up to 118x faster than GCC's f16 loops, but 1.15-2.1x faster than GCC's auto-vectorized f32 loops, and never measured against Rust. | C | 🟡 Holds up in part |
 | [**std::simd (portable SIMD, nightly only)**](simd/std-simd-portable-simd.md) | Portable SIMD vector types in std; can beat auto-vectorized loops, but still nightly-only and with little published Rust benchmark data. | C | 🟡 Holds up in part |
+| [**simd-slice (std::simd reductions and math on slices)**](simd/elbaro-simd-slice.md) | Extension trait adding std::simd reductions and elementwise math to slices; its 4.8x over a naive sum comes from an unpublished baseline loop. | D | 🟡 Holds up in part |
 | [**arrow-rs `simd` feature (hand-written packed_simd arithmetic kernels)**](simd/apache-arrow-rs-simd-feature.md) | Arrow's hand-written packed_simd kernels lost to auto-vectorized scalar loops (1.5-2.1x slower) and were removed; the default won. | A | ❌ Doesn't hold up |
 | [**faster (SIMD iterators)**](simd/adamniederer-faster.md) | A 2018 nightly-only SIMD iterator library that showed up to about 8x over scalar loops in its own microbenchmarks but no longer builds on current Rust. | C | ❌ Doesn't hold up |
 | [**polynomial-simd (portable-SIMD polynomial evaluation)**](simd/tiagocavalcante-polynomial-simd.md) | Nightly std::simd polynomial evaluator whose "~2x faster than a simple loop" comes from a single timing that the optimizer can reduce to one call. | D | ❌ Doesn't hold up |
@@ -154,6 +167,7 @@
 |---|---|:-:|---|
 | [**strength_reduce (division by a runtime-constant divisor via multiply and shift)**](math-functions/ejmahler-strength-reduce.md) | Runtime-constant integer division by multiply and shift; independently 5.5x faster than hardware u64 division on a 2017 Intel, 2.2x when divisors vary. | B | ✅ Holds up |
 | [**fast-srgb8 (linear f32 to and from 8-bit sRGB)**](math-functions/thomcc-fast-srgb8.md) | Table-driven linear-float/sRGB-u8 conversion that skips powf; 6.7x to about 50x faster than the naive formula in its own benchmarks, and spec-exact. | C | ✅ Holds up |
+| [**fastdiv (division by a runtime-constant divisor)**](math-functions/kitegi-fastdiv.md) | Precomputes a multiplier for a divisor known only at run time so u32/u64 division and remainder run about 3x faster than the hardware divide on an i5-11400. | C | ✅ Holds up |
 | [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](math-functions/jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
 | [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](math-functions/huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
 | [**fast-powi**](math-functions/mikem8891-fast-powi.md) | Integer powers through hard-coded shortest multiplication chains for i8/u8 exponents, about 10x faster than f64::powi with runtime exponents in the author's run. | C | 🟡 Holds up in part |
@@ -253,6 +267,7 @@
 | [**burn-flex (Burn's CPU backend)**](deep-learning-frameworks/tracel-ai-burn-burn-flex.md) | Burn's from-scratch CPU backend that replaced burn-ndarray; 2-4x faster on convolutions and large matmul in the team's own run, level on f32 elementwise ops. | C | 🟡 Holds up in part |
 | [**data-core (Rust/Arrow data loader for LeRobot imitation learning)**](deep-learning-frameworks/pair-data-platform-data-core-rs.md) | Rust/Arrow data loader for LeRobot datasets; 3.94x torchcodec in isolation, but its own paper shows no measurable change in end-to-end training time. | C | 🟡 Holds up in part |
 | [**nabla (GPU tensor and training library, against PyTorch)**](deep-learning-frameworks/fumishiki-nabla.md) | Rust GPU tensor library whose 8-12x over PyTorch is Python dispatch overhead on a toy MLP; PyTorch with CUDA Graphs ties it at batch 1. | C | 🟡 Holds up in part |
+| [**RLX (Rust tensor compiler and runtime)**](deep-learning-frameworks/mit-rlx-rlx.md) | Rust ML compiler and runtime with one IR for many backends; on one small encoder on an M4 Pro its Metal path beats eager PyTorch-MPS (16.6 ms vs 26.7 ms at batch 32). | C | 🟡 Holds up in part |
 
 ## [Classical machine learning (clustering, trees, regression)](classical-ml/README.md)
 
@@ -278,6 +293,7 @@
 | [**infomeasure-rs (information-theoretic measures and estimators)**](statistical-models/codeberg-org-cbueth-infomeasure-rs.md) | Rust port of the infomeasure entropy/MI/transfer-entropy estimators; single-threaded it averages 9.3x faster than the Python reference and 3.7-34.5x faster than JIDT per measure. | C | ✅ Holds up |
 | [**PALB (exact least-absolute-deviations line fitting, Rust with Python API)**](statistical-models/sv-97-piecewise-affine-lower-bounding.md) | Exact L1 line fitting in Rust: half the real-data problems within 1.8x of the best time, where CPLEX needs 15.89x and R's L1pack 66.35x, with identical objectives. | C | ✅ Holds up |
 | [**lme-rs (mixed-effects models in Rust, against R lme4 and Julia MixedModels.jl)**](statistical-models/x4g4p3x-lme-rs.md) | Rust mixed-effects models with lme4-style formulas; beats lme4 on small textbook fits but trails Julia's MixedModels.jl on larger crossed and nested designs. | C | 🟡 Holds up in part |
+| [**smoothbp (R package with a Rust MCMC sampler for smoothed piecewise regression)**](statistical-models/abindoff-smoothbp.md) | R package with a Rust Metropolis-within-Gibbs/HMC sampler for smoothed change-point models; 28 s vs brms's 90 s on one fit, but that includes Stan compilation and per-parameter efficiency is mixed. | C | 🟡 Holds up in part |
 | [**Farseer (Prophet-style forecasting with a Rust core, against Prophet)**](statistical-models/ryanbieber-farseer.md) | Prophet look-alike with a Rust core that runs Prophet's own Stan model through the same CmdStan L-BFGS; its 5-10x speedup has no benchmark behind it. | D | ❌ Doesn't hold up |
 
 ## [Technical analysis indicators](technical-analysis/README.md)
@@ -313,6 +329,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**cuda-oxide (Rust-to-PTX compiler backend)**](gpu-compute/nvlabs-cuda-oxide.md) | NVIDIA's rustc backend for writing CUDA kernels in Rust; an independent study puts it at parity to 41% slower than hand-written CUDA C++, never faster. | B | 🟡 Holds up in part |
 | [**CubeCL (GPU kernels in Rust: matmul and GEMV)**](gpu-compute/tracel-ai-cubecl.md) | Write GPU kernels once in Rust and JIT them for CUDA, ROCm, Metal, Vulkan, WebGPU and CPU; its matmul and GEMV match cuBLAS and LibTorch on CUDA rather than beat them. | C | 🟡 Holds up in part |
 | [**krnl (Vulkan compute kernels written in Rust)**](gpu-compute/charles-r-earp-krnl.md) | Rust GPGPU kernels on Vulkan; runs saxpy at CUDA's speed on its author's GPU but is not faster than CUDA, except at allocation thanks to a suballocator. | C | 🟡 Holds up in part |
 | [**std::offload (GPU offload built into rustc through LLVM Offload)**](gpu-compute/rustc-offload.md) | Experimental rustc support for offloading ordinary Rust functions to NVIDIA and AMD GPUs; near hand-written CUDA/HIP on most RAJAPerf kernels, up to 46% slower on small ones. | C | 🟡 Holds up in part |
@@ -351,6 +368,7 @@
 | [**mtpng (multithreaded PNG encoder)**](images/bvibber-mtpng.md) | Parallel PNG encoder; in 2018 it beat libpng 1.5x on one x86 thread and much more with many, but lost single-threaded on 32-bit ARM and was never compared with the png crate. | C | 🟡 Holds up in part |
 | [**picture (image buffers, views and processing)**](images/vxpm-picture.md) | Image buffer and view crate that matched image 0.24 on three of five benchmarks and ran about 2x faster on pixel diffing and Lanczos upsampling. | C | 🟡 Holds up in part |
 | [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | C | 🟡 Holds up in part |
+| [**ril (Rust Imaging Library)**](images/jay3332-ril.md) | High-level Rust imaging crate with animation and text support; 902 vs 940 ms against image-rs on a GIF benchmark, 1.53 vs 2.43 ms rendering text. | C | 🟡 Holds up in part |
 | [**zenjpeg (JPEG decoder and jpegli-style encoder)**](images/imazen-zenjpeg.md) | Pure-Rust JPEG codec descended from jpegli; decodes within 6% of libjpeg-turbo on baseline files and 1.35x faster on progressive ones. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
 | [**jxl-rs (JPEG XL decoder in Chrome and Firefox)**](images/libjxl-jxl-rs.md) | The pure-Rust JPEG XL decoder shipping in Chrome and Firefox; claims parity with C++ libjxl, and the one third-party run on a 100 MP lossless image is consistent with that. | D | 🟡 Holds up in part |
@@ -369,6 +387,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**realtime_ndt_scan_matcher (TIER IV's Rust port of Autoware's NDT scan matcher)**](computer-vision/tier4-realtime-core.md) | ROS-free, no_std-capable Rust port of Autoware's NDT lidar scan matcher; 0.08x-0.77x the C++ kernel's worst-case align time and a 5x lower median on real on-map frames. | A | ✅ Holds up |
 | [**EventCV (event-camera processing library)**](computer-vision/eventlab-team-eventcv.md) | Rust-backed Python library for event cameras; builds frame representations 2.8-3.7x faster than Tonic or evlib and decodes files 1.1-3.2x faster than the best reader per format. | C | ✅ Holds up |
 | [**visloc-rs (structure from motion and visual SLAM in Rust)**](computer-vision/rsasaki0109-visloc-rs.md) | A pure-Rust structure-from-motion and SLAM stack whose COLMAP-port mapper maps the ETH3D DSLR scenes about 7x faster than COLMAP 4.2 on the same matches, at the same accuracy. | C | ✅ Holds up |
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](computer-vision/kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
@@ -460,6 +479,7 @@
 | [**fast_hilbert (2D Hilbert curve mapping)**](spatial-indexes/becheran-fast-hilbert.md) | 2D Hilbert-curve encode/decode with a 512-byte lookup table that is about 3x faster than hilbert_curve on a full grid and up to 17x faster on small coordinates. | C | ✅ Holds up |
 | [**geo-index (packed static R-tree)**](spatial-indexes/kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
 | [**RustKNN (cover trees for exact k-nearest-neighbor search)**](spatial-indexes/crowdstrike-rustknn.md) | Rust cover-tree k-NN from a NeurIPS 2026 study; beats mlpack throughout and the C++ reference 1.6-3.7x on the largest sets, but a kd-tree (kiddo) is 50x faster at 32 dimensions. | A | 🟡 Holds up in part |
+| [**FNNTW (Fastest Nearest Neighbor in the West)**](spatial-indexes/cavemanloverboy-fnntw.md) | Parallel-build kd-tree for kNN that beat 2022 kiddo 34 ms to 110 ms on its benchmark; kiddo v5 now answers queries faster. | C | 🟡 Holds up in part |
 | [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |
 
 ## [Polygon clipping and triangulation](computational-geometry/README.md)
@@ -546,9 +566,11 @@
 | [**MerKurio (k-mer based read extraction and BAM tagging)**](bioinformatics/lschoenm-merkurio.md) | Rust tool that pulls FASTQ reads containing given k-mers; single-threaded, 24.5x faster than seqkit grep and 3.9-4.1x than grep -f, but only 1.23x ahead of back_to_sequences at 1M k-mers. | C | ✅ Holds up |
 | [**Metheor (DNA methylation heterogeneity measures from bisulfite alignments)**](bioinformatics/dohlee-metheor.md) | Rust DNA methylation heterogeneity calculator: up to 300x faster than the R WSHPackage, and 13.7-175.8x faster single-threaded than WSHPackage on 32 threads. | C | ✅ Holds up |
 | [**mgikit (demultiplexing MGI FASTQ files)**](bioinformatics/sagc-bioinformatics-mgikit.md) | Rust demultiplexer for MGI FASTQ: 1.2-2.6x faster than MGI's splitBarcode single-threaded, with identical sample assignment and less memory. | C | ✅ Holds up |
+| [**mmft**](bioinformatics/aru-life-sciences-mmft.md) | FASTA/FASTQ toolkit and parser library; 0.04 s vs 4.1 s for seqkit stats and 0.05 s vs 1.5 s for samtools faidx on a 600 Mb genome. | C | ✅ Holds up |
 | [**Mora (abundance-aware metagenomic read re-assignment for similar strains)**](bioinformatics/afzheng126-mora.md) | Rust metagenomic read re-assigner: 19x faster than Pathoscope2 on short reads and over 200x on a mock community at 8 threads, with better strain-level calls. | C | ✅ Holds up |
 | [**NextPolish2 (repeat-aware polishing of HiFi genome assemblies)**](bioinformatics/nextomics-nextpolish2.md) | Rust HiFi assembly polisher: 1-5x faster than Racon + Merfin on real genomes with far fewer overcorrections and switch errors; non-commercial license. | C | ✅ Holds up |
 | [**perbase (per-base sequencing depth and metrics)**](bioinformatics/sstadick-perbase.md) | Rust per-base depth and base-count tool; 3.0x faster than sambamba depth base on a 30x human genome with 32 threads, 2.1x with mate-overlap correction. | C | ✅ Holds up |
+| [**PhyloDM**](bioinformatics/aaronmussig-phylodm.md) | Rust/PyO3 phylogenetic distance-matrix builder; 183x less CPU time and 94% less memory than DendroPy on a 30,000-taxon tree. | C | ✅ Holds up |
 | [**PhyloGrad (gradients of phylogenetic substitution-model likelihoods)**](bioinformatics/soedinglab-phylo-grad.md) | Rust library for analytic gradients of phylogenetic likelihoods: about 8-29x faster than IQ-TREE single-threaded for fitting a global GTR model, and 30-100x faster than PyTorch autodiff. | C | ✅ Holds up |
 | [**POASTA (optimal gap-affine partial order alignment)**](bioinformatics/broadinstitute-poasta.md) | Optimal partial order aligner in Rust: 4.1x faster than SPOA on average (up to 9.8x) with less memory, though banded abPOA is faster still. | C | ✅ Holds up |
 | [**polars-bio (genomic interval operations for Python)**](bioinformatics/biodatageeks-polars-bio.md) | Genomic interval operations for Polars and pandas on a Rust/DataFusion core, 6.5x to 38x faster than Bioframe in its peer-reviewed benchmark. | C | ✅ Holds up |

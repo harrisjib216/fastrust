@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/berrysoft/stream-future",
+  "name": "stream-future",
+  "domain": "concurrency-and-runtime",
+  "category": "async-utilities",
+  "baseline": "async-stream (the stream! macro)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says \"7x faster than async-stream, according to our benchmark\" but publishes no timings. The benchmark is a tight loop yielding 10,000 integers on a current-thread Tokio runtime, which measures per-item yield overhead: real streams that do I/O or work per item will see little of it. The crate also needs a nightly compiler for the coroutines feature, so it is not a drop-in replacement on stable Rust.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the libtest benchmark code is in the repository, but no figures, hardware or toolchain date are published.",
+  "claimed_speedup": "7x faster than async-stream, according to our benchmark",
+  "workload": "Yielding 0..10,000 from a stream and consuming it with StreamExt::next on a current-thread Tokio runtime",
+  "metric": "Time per full stream drain (libtest bench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (rust-toolchain file)",
+  "benchmark_date": "2022-08",
+  "benchmark_url": "https://github.com/Berrysoft/stream-future/blob/2119813216bb6978ee7a08820174bdc48e668062/stream-future/benches/stream.rs",
+  "repo_url": "https://github.com/Berrysoft/stream-future",
+  "docs_url": "https://docs.rs/stream-future",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; no_std compatible; nightly Rust only",
+  "install": "cargo add stream-future (nightly toolchain with #![feature(coroutines)])",
+  "maintenance_status": "stale (last commit 2024-05-21)",
+  "stars": null,
+  "last_commit": "2024-05-21",
+  "one_liner": "Proc-macro for async streams with a return value built on nightly coroutines; claims 7x faster than async-stream with no published timings.",
+  "how_it_is_fast": "The macro turns the async fn body into a native coroutine that yields directly through the Stream impl, instead of async-stream passing each item through a thread-local or shared slot between a generated future and the stream wrapper.",
+  "use_it_when": [
+    "You already build on nightly and want a stream that also returns a final value",
+    "Streams whose per-item cost is tiny, where yield overhead dominates"
+  ],
+  "skip_it_when": [
+    "Stable Rust: it needs #![feature(coroutines)]",
+    "Streams doing I/O per item, where per-yield overhead is noise"
+  ],
+  "caveats": [
+    "No numbers published, only the 7x figure",
+    "Microbenchmark of yielding integers"
+  ],
+  "tradeoffs": [
+    "Nightly-only feature gates that can change or break",
+    "Proc-macro dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Berrysoft/stream-future/blob/2119813216bb6978ee7a08820174bdc48e668062/README.md",
+      "quote": "This library is 7x faster than `async-stream`, according to our benchmark."
+    },
+    {
+      "url": "https://github.com/Berrysoft/stream-future/blob/2119813216bb6978ee7a08820174bdc48e668062/README.md",
+      "quote": "A nightly feature `coroutines` is required."
+    },
+    {
+      "url": "https://github.com/Berrysoft/stream-future/blob/2119813216bb6978ee7a08820174bdc48e668062/stream-future/benches/stream.rs",
+      "quote": "const ITER_MAX: i32 = 10000;"
+    },
+    {
+      "url": "https://github.com/Berrysoft/stream-future/blob/2119813216bb6978ee7a08820174bdc48e668062/stream-future/benches/stream.rs",
+      "quote": "async_stream::stream! {\n            for i in 0..ITER_MAX {\n                yield i;\n            }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

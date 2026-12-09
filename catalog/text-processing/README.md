@@ -66,6 +66,7 @@
 | [**content_inspector (binary-or-text and BOM detection)**](utf8-and-unicode/sharkdp-content-inspector.md) | Guesses whether a buffer is binary or text (and which UTF BOM it has) from its first 1 KB; its README says about 250x faster than file --mime, with no benchmark behind the number. | D | 🟡 Holds up in part |
 | [**simd-normalizer (SIMD Unicode normalization)**](utf8-and-unicode/devexzh-simd-normalizer.md) | SIMD-scanning NFC/NFD/NFKC/NFKD normalizer: far ahead of unicode-normalization and ICU4X on ASCII and already-normalized text, about level with ICU4X elsewhere, in a chart-only benchmark. | D | 🟡 Holds up in part |
 | [**ada-idna (IDNA to_ascii/to_unicode, against the idna crate)**](utf8-and-unicode/ada-url-idna-rust.md) | Zero-dependency Rust port of ada's C++ IDNA code whose '13-19x faster than idna' rows are implausible single-domain cases; on batches it is slower than the idna crate. | C | ❌ Doesn't hold up |
+| [**case-conv**](utf8-and-unicode/conradludgate-case-conv.md) | ASCII-fast-path case conversion that measured 60x faster than std in May 2022; Rust 1.63 added the same fast path to str::to_lowercase/to_uppercase. | C | ❌ Doesn't hold up |
 | [**charset-normalizer-rs (encoding detection)**](utf8-and-unicode/nickspring-charset-normalizer-rs.md) | Rust port of Python's charset-normalizer encoding detector; its 2023 claim of 4x over the Python build no longer holds against the Python project's own 2026 numbers. | C | ❌ Doesn't hold up |
 | [**unicode-case-mapping (table-driven char case mapping and case folding)**](utf8-and-unicode/yeslogic-unicode-case-mapping.md) | Case-mapping tables claiming ~5-10x over std's binary search, but the benchmark is all-ASCII text where std never binary-searches. | D | ❌ Doesn't hold up |
 
@@ -75,6 +76,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**feruca**](locales-and-i18n/theodore-s-beers-feruca.md) | Unicode Collation Algorithm in pure Rust, around 1.5x to 2x faster than the ICU4X collator by its author, with far fewer tailorings. | C | 🟡 Holds up in part |
 | [**unic-langid (Unicode language identifier parsing)**](locales-and-i18n/zbraniecki-unic-locale.md) | Rust parser for Unicode language identifiers; its README's ~50x over ICU4C's Locale comes from one cold C++ timing against a Criterion mean in a 2019 gist. | C | 🟡 Holds up in part |
 
 ## [Glob and path matching](glob-and-path-matching/README.md)
@@ -99,6 +101,7 @@
 | [**frizbee (SIMD fuzzy matcher with typo tolerance)**](string-similarity/saghen-frizbee.md) | SIMD Smith-Waterman fuzzy matcher, about 4x faster than nucleo on Chromium paths and 17x to 46x on Arabic and Korean text in its author's benchmarks, with optional typo tolerance. | A | ✅ Holds up |
 | [**nucleo (fzf-style fuzzy matcher)**](string-similarity/helix-editor-nucleo.md) | fzf-scoring fuzzy matcher from the Helix editor, measured 3x to 9x faster than skim's fuzzy-matcher in its own and an independent benchmark. | B | ✅ Holds up |
 | [**eddie (edit distance and Jaro metrics)**](string-similarity/thaumant-eddie.md) | Edit-distance crate that beat strsim 0.9 by 1.2x to 12x in 2019; strsim has since rewritten its slowest metric and eddie has not been touched since 2020. | C | 🟡 Holds up in part |
+| [**hamming_rs (AVX2 bitwise Hamming distance and popcount)**](string-similarity/jewave-hamming-rs.md) | Bitwise Hamming distance and popcount over byte slices with an AVX2 Harley-Seal path, about 3x faster than the hamming crate on large buffers. | C | 🟡 Holds up in part |
 | [**jaro_winkler**](string-similarity/joshuaclayton-jaro-winkler.md) | Byte-based Jaro-Winkler that measured 2.3x to 5.7x faster than strsim 0.10 in 2022; it returns different scores from strsim 0.11 and the table predates both crates' rewrites. | C | 🟡 Holds up in part |
 | [**norm (fzf v1/v2 ports)**](string-similarity/nomad-norm.md) | Rust ports of fzf's v1 and v2 matching algorithms; 3.9x to 9.3x faster than fuzzy-matcher in its author's benchmark, but level with nucleo on a real completion list. | C | 🟡 Holds up in part |
 | [**symspell_rs (SymSpell spelling correction and bit-parallel OSA distance)**](string-similarity/wolfgarbe-symspell-rs.md) | Rust SymSpell from its original author; its bounded bit-parallel OSA distance is about 11x faster than strsim's osa_distance on misspelled words, though not like for like. | C | 🟡 Holds up in part |

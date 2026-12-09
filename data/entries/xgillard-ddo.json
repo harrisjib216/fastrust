@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/xgillard/ddo",
+  "name": "ddo (decision-diagram optimization framework)",
+  "domain": "numerics-and-media",
+  "category": "optimization-solvers",
+  "baseline": "DD-suite's C++ decision-diagram builder (and its Python twin), single-threaded on the same instances",
+  "verdict": "confirm",
+  "verdict_reason": "In an independent benchmark by the DD-suite authors, their C++ implementation took on average 2.1x (exact), 2.3x (restricted) and 1.8x (relaxed) as long as ddo to build the same diagrams, and their Python version was another 5x to 6x slower. They attribute ddo's lead to its narrower design (outgoing arcs only, built for branch-and-bound) rather than to the language.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent: run by the authors of the competing package, single-threaded on a named cluster node; no Rust or C++ toolchain is stated and per-instance data is in figures.",
+  "claimed_speedup": "Average construction-time ratio DD-suite C++ / ddo: 2.1 (exact), 2.3 (restricted), 1.8 (relaxed); DD-suite Python / C++: 5.9, 5.2, 5.7",
+  "workload": "Building exact, restricted and relaxed decision diagrams for four combinatorial problems at maximum widths 500 to 20,000, five-minute limit per construction, one thread.",
+  "metric": "time (diagram construction)",
+  "hardware": "Two Intel Xeon E5-2630 v4 (2.20 GHz, 20 cores), 755 GB RAM",
+  "os": "Rocky Linux 9.7",
+  "toolchain": "",
+  "benchmark_date": "2026-08",
+  "benchmark_url": "https://arxiv.org/html/2608.10957v1",
+  "repo_url": "https://github.com/xgillard/ddo",
+  "docs_url": "https://docs.rs/ddo",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with Python bindings)",
+  "platforms": "Any Rust target",
+  "install": "cargo add ddo",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-04-29",
+  "one_liner": "Rust decision-diagram branch-and-bound framework; independently measured at about 2x faster than DD-suite's C++ builder, whose Python twin is another 5-6x slower.",
+  "how_it_is_fast": "Keeps only the structures branch-and-bound needs (outgoing arcs, no incoming-arc bookkeeping) and compiles problem definitions through Rust traits.",
+  "use_it_when": [
+    "Solving discrete optimization problems with DD-based branch-and-bound from Rust"
+  ],
+  "skip_it_when": [
+    "You need the full diagram (incoming arcs, visualization, cut generation) that DD-suite keeps"
+  ],
+  "caveats": [
+    "The gap is a design difference between the packages as much as a language one",
+    "Python-vs-ddo ratios are not reported directly"
+  ],
+  "tradeoffs": [
+    "A narrower data model aimed at branch-and-bound, not general DD manipulation"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2608.10957v1",
+      "quote": "Python / C++ Exact 5.9 5.9 Python / C++ Restricted 5.2 5.2 Python / C++ Relaxed 5.7 5.7 C++ / ddo Exact 2.1 2.1 C++ / ddo Restricted 2.3 2.3 C++ / ddo Relaxed 1.8 1.8"
+    },
+    {
+      "url": "https://arxiv.org/html/2608.10957v1",
+      "quote": "remaining within a small constant factor of ddo , a state-of-the-art Rust framework heavily optimized for speed"
+    },
+    {
+      "url": "https://arxiv.org/html/2608.10957v1",
+      "quote": "In contrast, ddo solely focuses on B&B optimization, so it only includes the necessary structures to favor speed (e.g., only outgoing arcs)."
+    },
+    {
+      "url": "https://arxiv.org/html/2608.10957v1",
+      "quote": "Each instance was solved on a single thread to enable a fair comparison across implementations."
+    },
+    {
+      "url": "https://arxiv.org/html/2608.10957v1",
+      "quote": "two Intel ® Xeon ® E5-2630 v4 processors"
+    },
+    {
+      "url": "https://arxiv.org/html/2608.10957v1",
+      "quote": "running Rocky Linux 9.7"
+    }
+  ],
+  "checked": "2026-12-09"
+}

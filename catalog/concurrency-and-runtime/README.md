@@ -31,11 +31,13 @@
 | [**crossfire (lock-free async and blocking channels)**](channels/frostyplanet-crossfire-rs.md) | Lock-free channels for async and blocking code; 5-15x Tokio mpsc's throughput in its author's runs, ahead of crossbeam on bounded but not unbounded channels. | A | 🟡 Holds up in part |
 | [**tachyonix (async bounded MPSC channel)**](channels/asynchronics-tachyonix.md) | Async bounded MPSC channel that moved 1.6-2.4x as many messages as tokio::sync::mpsc in its author's 2022 benchmark; behind futures::mpsc only at capacity 1. | A | 🟡 Holds up in part |
 | [**thingbuf (async MPSC channel)**](channels/hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
+| [**cupchan (overwriting triple-buffer channel)**](channels/zyansheep-cupchan.md) | Wait-free single-slot channel that hands the latest value from one thread to another by swapping three buffers; faster than crossbeam only when skipping intermediate values is acceptable. | C | 🟡 Holds up in part |
 | [**cynosure (RingBuf SPSC queue)**](channels/git-zk2u-com-zk2u-cynosure.md) | Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max. | C | 🟡 Holds up in part |
 | [**disruptor (LMAX Disruptor port)**](channels/nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
 | [**fibre (oneshot channels)**](channels/excsn-fibre.md) | Suite of sync/async SPSC, MPSC, SPMC, MPMC and oneshot channels; only its single-sender oneshot is shown beating tokio's, by about 1.3x. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**tokio-mpmc (async MPMC channel)**](channels/crates-io-crates-tokio-mpmc.md) | Async MPMC channel on crossbeam's ArrayQueue and tokio::sync::Notify, billed as 21x faster than tokio's mpsc on a single-threaded benchmark. | C | 🟡 Holds up in part |
+| [**whisk (lockless async channels)**](channels/ardaku-whisk.md) | Small zero-dependency no_std async channel that roughly matches flume: a quarter less time per round trip on one thread, 9% more across two. | C | 🟡 Holds up in part |
 | [**chenal (bounded MPSC/SPSC/MPMC channels)**](channels/wyfo-chenal.md) | Bounded channels claiming 2x crossbeam_channel and 1.5-10x tachyonix, stated as ratios without published results. | D | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
@@ -55,6 +57,7 @@
 | [**stack-queue (TaskQueue auto-batching)**](concurrent-queues/bajix-stack-queue.md) | Thread-local auto-batching queue for Tokio that batched 16 echo tasks in 255 ns against 551 to 657 ns for crossbeam, flume and tokio::mpsc batching loops. | C | 🟡 Holds up in part |
 | [**takeaway (work-stealing task queue)**](concurrent-queues/codeberg-org-bal-e-takeaway.md) | A batched, prioritized work-stealing task queue; its author shows it matching or beating crossbeam-deque in charts, with the only text numbers from one compiler's profile. | D | 🟡 Holds up in part |
 | [**lockfree (queue, stack, map and channels)**](concurrent-queues/gitlab-com-bzim-lockfree.md) | Early lock-free queue, stack, map and channels for Rust whose own benchmarks show the queue and stack losing to a Mutex<VecDeque>; unmaintained and flagged unsound. | B | ❌ Doesn't hold up |
+| [**utils-atomics (FillQueue)**](concurrent-queues/aandreba-atomic-utils.md) | Atomic linked-list FillQueue claimed 2-3x faster to drain than Mutex<Vec> or SegQueue; the benchmark only times draining an already-empty queue. | C | ❌ Doesn't hold up |
 | [**VelocityX (lock-free queues, maps and stacks, against std::sync and crossbeam)**](concurrent-queues/m1tsumi-velocityx.md) | Lock-free concurrent collections whose 2-7.6x-over-crossbeam tables have no benchmark code and contradict the README's own measured throughput. | D | ❌ Doesn't hold up |
 
 ## [Memory reclamation for lock-free structures](memory-reclamation/README.md)
@@ -100,6 +103,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**OxyMake (content-addressed workflow engine)**](workflow-engines/noogram-oxymake.md) | Content-addressed Rust workflow engine; resolves DAGs 23x faster than Snakemake 7 and rebuilds no-ops 2.5x faster, but cold runs are 1.5x-2.6x slower. | A | 🟡 Holds up in part |
 | [**Windmill**](workflow-engines/windmill-labs-windmill.md) | Rust workflow engine and script platform; vendor run shows 8.3 s vs Airflow's 54.7 s on 10 heavy tasks and 4.4 s vs 116 s on 40 light ones, but Temporal and Hatchet edge it. | C | 🟡 Holds up in part |
 
 ## [Inter-process communication and messaging middleware](ipc-and-middleware/README.md)
@@ -281,6 +285,7 @@
 | [**crunch_eval (compiled arithmetic expression evaluator)**](embedded-scripting/redempt-crunch-eval.md) | Expression compiler for numeric formulas with variables, about 7x faster than evalexpr 8.1 at evaluating a small formula with a function call. | C | 🟡 Holds up in part |
 | [**Tsuki (Lua 5.4 ported to Rust, with a Cranelift JIT)**](embedded-scripting/ultimaweapon-tsuki.md) | Pure-Rust port of Lua 5.4: the interpreter is 22-40% slower than C Lua on Linux and macOS; a beta JIT is 38-63% faster on one small benchmark. | C | 🟡 Holds up in part |
 | [**ulua (Luau reimplemented in Rust, against official C++ Luau through mlua)**](embedded-scripting/webc-site-ulua.md) | Pure-Rust port of Luau (compiler, VM, type checker and JIT) that ran about as fast as C++ Luau through mlua in its author's benchmarks, useful for avoiding a C++ build rather than for speed. | C | 🟡 Holds up in part |
+| [**mexe (arithmetic expression evaluator)**](embedded-scripting/yds12-mexe.md) | Tiny LL(1) evaluator for + - * / expressions, said to be 4-10x faster than meval and about 2x faster than fasteval, with no published figures. | D | 🟡 Holds up in part |
 | [**Mun (AOT-compiled, hot-reloadable scripting language)**](embedded-scripting/mun-lang-mun.md) | Statically typed, LLVM-compiled, hot-reloadable scripting language; a 2020 chart put it near Rust and about 2.2x faster than LuaJIT on a biased loop benchmark. | D | 🟡 Holds up in part |
 | [**Roto (statically typed, Cranelift-JIT scripting language)**](embedded-scripting/codeberg-org-nlnetlabs-roto.md) | Statically typed scripting language JIT-compiled with Cranelift; sorted Rust objects 1.28x faster than Lua 5.5 via mlua but level with Luau's JIT (one chart-only run). | D | 🟡 Holds up in part |
 | [**Rhai (embedded scripting, AST interpreter and Grain bytecode VM)**](embedded-scripting/rhaiscript-rhai.md) | Pure-Rust scripting engine built for easy Rust integration; its own book puts it 2-3x slower than Python 3, and it sorted Rust objects 7.2x slower than Lua 5.5 via mlua. | C | ❌ Doesn't hold up |
@@ -315,6 +320,7 @@
 |---|---|:-:|---|
 | [**fast-ordered-buffer (ordered stream buffering, against futures' buffered)**](async-utilities/josiahbull-fast-ordered-buffer.md) | Order-preserving alternative to futures' buffered that avoids head-of-line stalls, 1.3-1.55x faster wall time on uneven futures at the cost of unbounded buffering. | C | ✅ Holds up |
 | [**futures-buffered (FuturesUnorderedBounded and friends)**](async-utilities/conradludgate-futures-buffered.md) | Fixed-capacity FuturesUnordered with one allocation instead of one per future; 4 vs 1,024,004 allocator calls, but only 1.07x faster on its timer test. | C | 🟡 Holds up in part |
+| [**stream-future**](async-utilities/berrysoft-stream-future.md) | Proc-macro for async streams with a return value built on nightly coroutines; claims 7x faster than async-stream with no published timings. | C | 🟡 Holds up in part |
 
 ## [Clocks and timers](clocks-and-timers/README.md)
 

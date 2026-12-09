@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/yds12/mexe",
+  "name": "mexe (arithmetic expression evaluator)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded-scripting",
+  "baseline": "meval 0.2, fasteval 0.2 and evalexpr 8.1",
+  "verdict": "downgrade",
+  "verdict_reason": "The README gives only rounded ratios (4-10x faster than meval, about 2x faster than fasteval) and points to GitHub Actions runs for the data; no figures, inputs or runner details are published in the repository. mexe evaluates only + - * / on plain decimals with parentheses, with no variables, functions or exponent notation, so it is not a substitute for the crates it is compared with, and it has had no commits since August 2023.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional ratios in the README; the measurements live in CI logs on shared runners that are not reproduced in the repository.",
+  "claimed_speedup": "about 4-10x faster than meval, about 2x faster than fasteval; evalexpr generally the slowest",
+  "workload": "Evaluating arithmetic expression strings (criterion benchmark comparing the crates)",
+  "metric": "time per evaluation",
+  "hardware": "GitHub Actions runner (unspecified)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/yds12/mexe/blob/9fa7c0b8ecc2dce8d450887ebb5b987577d0f267/README.md",
+  "repo_url": "https://github.com/yds12/mexe",
+  "docs_url": "https://docs.rs/mexe",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add mexe",
+  "maintenance_status": "abandoned (last commit 2023-08-20)",
+  "stars": null,
+  "last_commit": "2023-08-20",
+  "one_liner": "Tiny LL(1) evaluator for + - * / expressions, said to be 4-10x faster than meval and about 2x faster than fasteval, with no published figures.",
+  "how_it_is_fast": "A single-pass LL(1) recursive-descent parser over the input bytes that evaluates while parsing, with no dependencies and minimal allocation; it supports far less syntax than the crates it is compared with.",
+  "use_it_when": [
+    "Evaluating untrusted or user-typed four-function arithmetic where nothing else is needed"
+  ],
+  "skip_it_when": [
+    "You need variables, functions, exponents or precompiled expressions: exmex or fasteval cover those",
+    "You need a maintained crate"
+  ],
+  "caveats": [
+    "No benchmark numbers are in the repository; the README links to CI runs",
+    "meval and fasteval are themselves unmaintained, and the evalexpr version benchmarked (8.1) is several majors old"
+  ],
+  "tradeoffs": [
+    "No variables, functions, exponent notation or floats written without a leading or trailing digit"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yds12/mexe/blob/9fa7c0b8ecc2dce8d450887ebb5b987577d0f267/README.md",
+      "quote": "it's about 4-10x faster than `meval`, about 2x faster than `fasteval`, and the fully-featured `evalexpr` is generally the slowest."
+    },
+    {
+      "url": "https://github.com/yds12/mexe/blob/9fa7c0b8ecc2dce8d450887ebb5b987577d0f267/README.md",
+      "quote": "Floats are represented as `X.Y` where `X` and `Y` are non-empty sequences of digits. The notation with exponents for floats or omitting either side of the point is not accepted."
+    },
+    {
+      "url": "https://github.com/yds12/mexe/blob/9fa7c0b8ecc2dce8d450887ebb5b987577d0f267/Cargo.toml",
+      "quote": "meval = \"0.2\" fasteval = \"0.2\" evalexpr = \"8.1\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

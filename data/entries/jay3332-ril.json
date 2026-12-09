@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/jay3332/ril",
+  "name": "ril (Rust Imaging Library)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "The image crate (image-rs), with imageproc for text; Python Wand (ImageMagick)",
+  "verdict": "downgrade",
+  "verdict_reason": "The GIF benchmark (decode, invert and re-encode 77 frames) is 902.54 ms for ril against 940.42 ms for image-rs, about 4%, and both sides use the gif crate for coding, so this is mostly the same work. The text-rendering case is a real gap, 1.5317 ms against 2.4332 ms for image-rs plus imageproc, but it compares fontdue with rusttype rasterizers more than the imaging libraries. \"Usually even faster\" overstates two benchmarks on an unnamed 10-core machine, and the project has been quiet since August 2025.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark sources are in the repository, but the machine is only \"10-cores\" and no toolchain or date is given.",
+  "claimed_speedup": "GIF decode + invert + encode (600x600, 77 frames): ril 902.54 ms vs image-rs 940.42 ms vs Python Wand 1049.09 ms; text rendering (1715 glyphs): ril 1.5317 ms vs image-rs + imageproc 2.4332 ms. About 1.04x and 1.59x (derived from page data).",
+  "workload": "Decoding, inverting and re-encoding a 77-frame 600x600 GIF; rasterizing 1,715 glyphs of Inter at 20 px",
+  "metric": "Mean time over 10 seconds of runs",
+  "hardware": "Unnamed 10-core machine",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-08",
+  "benchmark_url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+  "repo_url": "https://github.com/jay3332/ril",
+  "docs_url": "https://docs.rs/ril",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; WebP needs native libwebp",
+  "install": "cargo add ril --features all-pure",
+  "maintenance_status": "stale (last commit 2025-08-22)",
+  "stars": null,
+  "last_commit": "2025-08-22",
+  "one_liner": "High-level Rust imaging crate with animation and text support; 902 vs 940 ms against image-rs on a GIF benchmark, 1.53 vs 2.43 ms rendering text.",
+  "how_it_is_fast": "Lazy frame-by-frame decoding and encoding of animated images, fontdue for glyph rasterization, and fast_image_resize for resizing.",
+  "use_it_when": [
+    "Animated GIF/APNG processing with a simple high-level API",
+    "Rendering text onto images"
+  ],
+  "skip_it_when": [
+    "Raw codec speed: GIF coding goes through the same gif crate as image-rs",
+    "Formats it lacks (BMP, TIFF) or 16-bit pixels, which it downscales to 8 bits"
+  ],
+  "caveats": [
+    "Two benchmarks, unnamed 10-core machine, no toolchain",
+    "GIF gain is about 4%, within what a different machine could change"
+  ],
+  "tradeoffs": [
+    "Smaller format coverage than image",
+    "WebP depends on libwebp (C)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "Even better, benchmarks prove that RIL, even with its high-level interface, is as\nperformant and usually even faster than leading imaging crates such as `image-rs`."
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "### Decode GIF + Invert each frame + Encode GIF (600x600, 77 frames)\nPerformed locally (10-cores)"
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "| ril (combinator)                              | 902.54 ms                                             |"
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "| image-rs (low-level hardcoded GIF en/decoder) | 940.42 ms                                             |"
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "| Python, wand (ImageMagick)                    | 1049.09 ms                                            |"
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "### Rasterize and render text (Inter font, 20px, 1715 glyphs)"
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "| ril (combinator)                              | 1.5317 ms                                             |"
+    },
+    {
+      "url": "https://github.com/jay3332/ril/blob/3587fa44985ad7ad35bb1ecf63d3b24bdfb11721/README.md",
+      "quote": "| image-rs + imageproc                          | 2.4332 ms                                             |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

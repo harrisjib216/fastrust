@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/riquito/yarn-why",
+  "name": "yarn-why",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "yarn why, the command built into Yarn (1.22.22 classic and 4.1.0 Berry) on Node.js 21.7.1",
+  "verdict": "confirm",
+  "verdict_reason": "hyperfine puts yarn-why lodash at 4.9 ms against 416.0 ms for yarn why on a v1 lockfile, and 6.0 ms against 295.0 ms on the same lockfile upgraded to v8: about 85x and 49x (derived from page data). Most of the gap is Node.js and Yarn start-up, which a native binary that only parses yarn.lock skips, so the win is real for interactive and scripted use, though it says little about per-dependency work.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the machine, Node and Yarn versions and the lockfile named; the code is public, but no rustc version or build flags are given.",
+  "claimed_speedup": "yarn.lock v1: yarn-why lodash 4.9 ms ± 0.6 ms vs yarn why (yarn 1.22.22) 416.0 ms ± 76.7 ms; yarn.lock v8: 6.0 ms ± 0.6 ms vs yarn why (yarn 4.1.0) 295.0 ms ± 57.7 ms. About 85x and 49x (derived from page data).",
+  "workload": "Explaining why lodash is in the dependency tree of the renovate 35.45.5 yarn.lock, in lockfile format v1 and again after upgrading it to v8",
+  "metric": "Wall-clock time per command (hyperfine mean)",
+  "hardware": "Framework Laptop 13, AMD Ryzen 7 7840U",
+  "os": "",
+  "toolchain": "node 21.7.1; yarn 1.22.22 / yarn 4.1.0",
+  "benchmark_date": "2024-04",
+  "benchmark_url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+  "repo_url": "https://github.com/riquito/yarn-why",
+  "docs_url": null,
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (prebuilt binaries); also published to npm",
+  "install": "cargo install yarn-why (or download a prebuilt binary)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Native reimplementation of `yarn why` that reads yarn.lock directly; 4.9 ms vs 416 ms for Yarn 1 and 6.0 ms vs 295 ms for Yarn 4 on one lockfile.",
+  "how_it_is_fast": "A single native binary parses yarn.lock (v1 or Berry format) with yarn-lock-parser and walks the dependency graph in memory, so there is no Node.js start-up, no Yarn plugin loading and no project install state to read.",
+  "use_it_when": [
+    "You run yarn why often, in scripts, CI or editor integrations, where start-up time dominates",
+    "You want JSON output or a dependency tree without a working Yarn install"
+  ],
+  "skip_it_when": [
+    "You need answers that depend on Yarn state beyond yarn.lock (workspaces resolution quirks, plugins, PnP data)",
+    "The occasional interactive query, where 0.3-0.4 s does not matter"
+  ],
+  "caveats": [
+    "Single lockfile and single query; the gap is mostly Node.js and Yarn start-up, not graph work",
+    "No rustc version or build flags stated",
+    "The README in the repository is newer than the 1.1.0 release on crates.io"
+  ],
+  "tradeoffs": [
+    "A reimplementation: output follows yarn why but is produced by its own parser, so edge cases can differ",
+    "GPL-3.0-or-later, unlike most of the JavaScript tooling it sits beside"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+      "quote": "Benchmarks run on Framework Laptop 13 AMD Ryzen 7 7840U"
+    },
+    {
+      "url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+      "quote": "- node 21.7.1\n- yarn 1.22.22 / yarn 4.1.0"
+    },
+    {
+      "url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+      "quote": "$ hyperfine -w 3 './target/release/yarn-why lodash' # yarn.lock v1\nBenchmark 1: ./target/release/yarn-why lodash\n  Time (mean ± σ):       4.9 ms ±   0.6 ms"
+    },
+    {
+      "url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+      "quote": "$ hyperfine -w 3 'yarn why lodash' # yarn v1.22.22 / yarn.lock v1\nBenchmark 1: yarn why lodash\n  Time (mean ± σ):     416.0 ms ±  76.7 ms"
+    },
+    {
+      "url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+      "quote": "$ hyperfine -w 3 './target/release/yarn-why lodash' # yarn.lock v8\nBenchmark 1: ./target/release/yarn-why lodash\n  Time (mean ± σ):       6.0 ms ±   0.6 ms"
+    },
+    {
+      "url": "https://github.com/riquito/yarn-why/blob/a5203d38ee690000859678de8bd63cac4e9403e0/README.md",
+      "quote": "$ hyperfine 'yarn why lodash' # yarn v4.1.0 / yarn.lock v8\nBenchmark 1: yarn why lodash\n  Time (mean ± σ):     295.0 ms ±  57.7 ms"
+    }
+  ],
+  "checked": "2026-12-09"
+}

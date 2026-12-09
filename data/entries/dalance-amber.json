@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/dalance/amber",
+  "name": "amber (ambs/ambr code search and replace)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU grep 2.20 for search; find ... | xargs sed -i for replace (findutils 4.5.11 / sed 4.2.2)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 2018 hyperfine numbers show ambs 3.2x faster than grep on the Linux tree (212.8 ms vs 685.2 ms) and 3.6x faster on an 8.5 GB file (1.068 s vs 3.869 s), and ambr 196x faster than find/sed. But the grep is 2.20 from 2014 on CentOS 7, ripgrep beat amber on the many-files patterns (151.6 ms vs 199.7 ms), and the find/sed baseline rewrites every file with sed -i, so the 196x mostly measures needless writes. The numbers have not been rerun since amber 0.5.1.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; CPU, OS, tool versions, data sets and hyperfine options are stated and the comparison scripts are named, but the rustc version is not, and the run is from 2018 against tools that have since changed.",
+  "claimed_speedup": "Search: 212.8ms vs grep 685.2ms (448%) on Linux sources, 1.068s vs 3.869s (362%) on an 8.5GB file, while ripgrep was faster on many files (154.1ms, amber 139%); replace: 792.2ms vs find/sed 155724ms (19657%), 18.390s vs 639.740s (3479%)",
+  "workload": "Searching and replacing 'EXPORT_SYMBOL_GPL' and 'irq_bypass_register_producer' in the Linux source tree (52998 files, 2.2 GB) and two patterns in the 8.5 GB Japanese Wikipedia XML dump",
+  "metric": "mean wall time (hyperfine --warmup 3)",
+  "hardware": "Intel Xeon Gold 6134 @ 3.20GHz, 1.5 TB RAM",
+  "os": "CentOS 7.5",
+  "toolchain": "",
+  "benchmark_date": "2018-09",
+  "benchmark_url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+  "repo_url": "https://github.com/dalance/amber",
+  "docs_url": "https://docs.rs/crate/amber/latest",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install amber (binaries ambs and ambr)",
+  "maintenance_status": "active (last commit 2026-11-30, mostly dependency updates; release 0.6.1, February 2026)",
+  "last_commit": "2026-11-30",
+  "one_liner": "Recursive search (ambs) and interactive replace (ambr) tool whose 2018 benchmark beats grep 2.20 by 3-4x and find|sed by orders of magnitude, but loses to ripgrep on ordinary source trees.",
+  "how_it_is_fast": "Searches files on multiple threads and splits large files (over 1 MB by default) into chunks searched in parallel, so a single huge file also uses every core; replace only rewrites files that contain matches.",
+  "use_it_when": [
+    "Interactive find-and-replace across a tree, instead of find | xargs sed -i",
+    "Searching single multi-gigabyte files, where chunked parallel search helps"
+  ],
+  "skip_it_when": [
+    "Everyday code search: ripgrep was faster on the many-files patterns even in this benchmark",
+    "Scripts that need POSIX sed semantics or regex dialects"
+  ],
+  "caveats": [
+    "Benchmarks date from amber 0.5.1 (September 2018) against grep 2.20, ripgrep 0.10.0 and fastmod 0.2.0; all have changed since",
+    "find/sed with sed -i rewrites every file whether or not it matches, which inflates the replace speedup",
+    "Percentages are relative to the fastest tool in each row"
+  ],
+  "tradeoffs": [
+    "Fewer search options than ripgrep or grep",
+    "Parallel chunked search uses all cores, which matters on shared machines"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "| 1       | 212.8ms ( 139% ) | 154.1ms ( 100% ) | 685.2ms ( 448% ) |\n| 2       | 199.7ms ( 132% ) | 151.6ms ( 100% ) | 678.7ms ( 448% ) |\n| 3       | 1.068s  ( 100% ) | 4.642s  ( 434% ) | 3.869s  ( 362% ) |"
+    },
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "| 1       | 792.2ms ( 100% ) | 1231ms  ( 155% ) | 155724ms ( 19657% ) |"
+    },
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "| 3       | 18.390s ( 100% ) | 74.282s ( 404% ) | 639.740s ( 3479% )  |"
+    },
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "- CPU: Intel(R) Xeon(R) Gold 6134 CPU @ 3.20GHz\n- MEM: 1.5TB\n- OS : CentOS 7.5"
+    },
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "- amber (v0.5.1)\n- [ripgrep](https://github.com/BurntSushi/ripgrep) (v0.10.0)\n- [grep](https://www.gnu.org/software/grep/) (v2.20)"
+    },
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "- source1: https://github.com/torvalds/linux ( 52998files, 2.2GB )\n- source2: https://dumps.wikimedia.org/jawiki/latest/jawiki-latest-pages-articles.xml.bz2 ( 1file, 8.5GB )"
+    },
+    {
+      "url": "https://github.com/dalance/amber/blob/435b9de2d4e7046ee0e6b7e2e2b653bf7ec0226d/README.md",
+      "quote": "Large files ( > 1MB by default) are divided and searched in parallel."
+    }
+  ],
+  "checked": "2026-12-09",
+  "stars": null
+}

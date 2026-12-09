@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/cassy343/flashmap",
+  "name": "flashmap (single-writer, eventually consistent concurrent map)",
+  "domain": "collections",
+  "category": "concurrent-maps",
+  "baseline": "dashmap (sharded RwLock map), with evmap and flurry also charted; no Mutex/RwLock<HashMap> baseline is shown",
+  "verdict": "downgrade",
+  "verdict_reason": "The charts back the claim only for its stated niche: at 2500 reads per write flashmap reaches roughly 1.5-1.9e8 op/s against about 1e8 for dashmap past 16 threads, but at 50 reads per write it plateaus near 2-3e7 op/s while dashmap climbs to about 9e7, because writes must go through a mutex around the single writer. Readers also see writes only after their next guard, which dashmap does not impose.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the CPU and the harness (conc-map-bench, a modified bustle) are named, but every result is a chart image with no numbers in text, and no rustc version or raw data is published.",
+  "claimed_speedup": "Charts only: almost read-only workload (2500 reads per 1 write) and read-heavy workload (50 reads per 1 write) on a 12-core Ryzen 5900X; no numeric speedup stated",
+  "workload": "conc-map-bench / bustle mixed read-write workloads at 2500:1 and 50:1 read-write ratios, 1-35 threads",
+  "metric": "throughput (op/s) and latency vs thread count",
+  "hardware": "AMD Ryzen 9 5900X, 12 cores / 24 threads",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-07",
+  "benchmark_url": "https://github.com/Cassy343/flashmap/blob/a36e33d214fbb6de61d551a6fc1b95fa0698734a/README.md",
+  "repo_url": "https://github.com/Cassy343/flashmap",
+  "docs_url": "https://docs.rs/flashmap",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any std target; reads are wait-free only on platforms with the needed atomics",
+  "install": "cargo add flashmap",
+  "maintenance_status": "active (release 0.2.0 on 2026-02-08 after a gap since 2022)",
+  "last_commit": "2026-02-08",
+  "one_liner": "evmap-style left-right concurrent hash map with near Arc<HashMap>-cost reads that out-scales dashmap on almost read-only workloads and falls well behind it once writes are more than occasional.",
+  "how_it_is_fast": "Keeps two copies of the map (the evmap left-right scheme): readers read one copy without locks or atomic read-modify-write in the common case, while the single writer mutates the other copy and swaps them on publish.",
+  "use_it_when": [
+    "Configuration, routing or lookup tables read on every request and changed rarely",
+    "Writes can be batched from one thread and readers tolerate seeing them slightly late"
+  ],
+  "skip_it_when": [
+    "Frequent small writes or writes from many threads: dashmap was several times faster at 50 reads per write",
+    "Readers need to see a write immediately after it is made"
+  ],
+  "caveats": [
+    "Results are chart images only; no tables or raw data",
+    "Benchmarks compare other concurrent maps, not the Mutex/RwLock<HashMap> default",
+    "Throughput drops sharply around 30 threads in the almost-read-only chart; the README says the cause was not determined"
+  ],
+  "tradeoffs": [
+    "Two copies of the map: about double the memory",
+    "Single writer; multi-thread writes need an external mutex",
+    "Eventual consistency for readers"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Cassy343/flashmap/blob/a36e33d214fbb6de61d551a6fc1b95fa0698734a/README.md",
+      "quote": "Four performance charts are shown below. First is an almost read-only workload (2500 reads per\n1 write), and the second is a read-heavy workload (50 reads per 1 write)."
+    },
+    {
+      "url": "https://github.com/Cassy343/flashmap/blob/a36e33d214fbb6de61d551a6fc1b95fa0698734a/README.md",
+      "quote": "These benchmarks were performed on an AMD 9 Ryzen 5900X 12-core CPU (12 physical cores, 24 logical\ncores), which uses the x86-64 architecture."
+    },
+    {
+      "url": "https://github.com/Cassy343/flashmap/blob/a36e33d214fbb6de61d551a6fc1b95fa0698734a/README.md",
+      "quote": "In the second use-case, both `flashmap` and `evmap` suffer as concurrency increases. This is\nbecause they are single-writer maps, so in order for multiple threads to write concurrently the\nwriter needs to be wrapped in a mutex."
+    },
+    {
+      "url": "https://github.com/Cassy343/flashmap/blob/a36e33d214fbb6de61d551a6fc1b95fa0698734a/README.md",
+      "quote": "The trade-offs for extremely cheap reads are that a write can only be executed from one thread at a\ntime, and eventual consistency."
+    }
+  ],
+  "checked": "2026-12-09",
+  "stars": null
+}

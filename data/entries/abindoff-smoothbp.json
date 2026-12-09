@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/abindoff/smoothbp",
+  "name": "smoothbp (R package with a Rust MCMC sampler for smoothed piecewise regression)",
+  "domain": "numerics-and-media",
+  "category": "statistical-models",
+  "baseline": "brms (Stan's NUTS sampler, compiled C++, driven from R) fitting the same logistic-smoothed hierarchical change-point model",
+  "verdict": "downgrade",
+  "verdict_reason": "On one simulated scenario smoothbp finished in 28 s against 90 s for brms, but the brms time includes one-time Stan model compilation, which the author says overstates the steady-state difference; per parameter, brms's NUTS had higher effective samples per second on the change-point location and the intercept, while smoothbp's conjugate updates won on linear and variance parameters.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison is a single clean run whose code is a package vignette, with no hardware or toolchain stated.",
+  "claimed_speedup": "One simulated scenario, four chains sequentially on one core: 28 s vs 90 s for brms, including Stan compilation; effective sample size per second mixed by parameter",
+  "workload": "Fitting a simulated hierarchical piecewise regression with a smoothed change-point (four chains, run sequentially on one core) and comparing wall time and bulk ESS per second for each parameter.",
+  "metric": "time (wall-clock) and effective samples per second",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://arxiv.org/html/2606.19044v1",
+  "repo_url": "https://github.com/ABindoff/smoothbp",
+  "docs_url": "https://cran.r-project.org/package=smoothbp",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "R with a Rust sampler",
+  "platforms": "Wherever R and CRAN binaries are available (a Rust toolchain for source builds)",
+  "install": "install.packages(\"smoothbp\")",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-06",
+  "one_liner": "R package with a Rust Metropolis-within-Gibbs/HMC sampler for smoothed change-point models; 28 s vs brms's 90 s on one fit, but that includes Stan compilation and per-parameter efficiency is mixed.",
+  "how_it_is_fast": "A bespoke sampler in Rust uses exact conjugate block updates for the linear terms and HMC only for the non-linear change-point location and sharpness, and needs no model compilation step.",
+  "use_it_when": [
+    "Fitting many smoothed piecewise regressions where brms's per-model Stan compilation would dominate"
+  ],
+  "skip_it_when": [
+    "One long fit where the change-point location mixes poorly: brms's NUTS was more efficient per second on it"
+  ],
+  "caveats": [
+    "Single run on a single simulated scenario",
+    "The brms time includes compilation that is amortised across repeated fits",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "A specialised model family rather than general probabilistic programming"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2606.19044v1",
+      "quote": "On this scenario smoothbp completed in 28 s against 90 s for brms"
+    },
+    {
+      "url": "https://arxiv.org/html/2606.19044v1",
+      "quote": "The brms figure includes one-time Stan model compilation, which is amortised to zero across repeated fits, so this single-run wall-clock gap overstates the steady-state difference"
+    },
+    {
+      "url": "https://arxiv.org/html/2606.19044v1",
+      "quote": "Both packages ran four chains sequentially on a single core; the brms time includes one-time Stan model compilation."
+    },
+    {
+      "url": "https://arxiv.org/html/2606.19044v1",
+      "quote": "global NUTS is more efficient per second on the non-linear change-point"
+    },
+    {
+      "url": "https://arxiv.org/html/2606.19044v1",
+      "quote": "By implementing a bespoke Metropolis-within-Gibbs sampler in Rust, smoothbp combines exact conjugate updates for linear terms with Hamiltonian Monte Carlo (HMC) transitions for non-linear location and sharpness parameters."
+    }
+  ],
+  "checked": "2026-12-09"
+}
