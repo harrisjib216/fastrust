@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**myn (minimal proc-macro parser)**](parasyte-myn.md) | Tiny parser for #[derive] macros on structs and enums; a derive built on it compiles cold about 3.3x faster than the same derive on syn. | A | ✅ Holds up |
+| [**argh (derive-based argument parser)**](google-argh.md) | Derive-based argument parser from Google that adds 38 KiB to a release binary against clap's 574-596 KiB, about 15x less; full debug builds are no faster than clap's. | B | ✅ Holds up |
 | [**lexopt (minimal argument parser)**](blyxxyz-lexopt.md) | One-file, dependency-free argument lexer; a small app builds cold in 329ms against 3s with clap, at the cost of writing your own help and validation. | B | ✅ Holds up |
 | [**unsynn (combinator parser for proc macros)**](crates-io-crates-unsynn.md) | Parser-combinator library for proc macros that parses only what you declare; a test macro built cold 2.2x faster than on syn and rebuilt 1.46x faster. | B | ✅ Holds up |
 | [**venial (lightweight declaration parser for proc macros)**](poignardazur-venial.md) | Declaration-only parser for derive macros; cut a clean miniserde check by about 30% against syn, but its own author now recommends it only for niche cases. | C | 🟡 Holds up in part |

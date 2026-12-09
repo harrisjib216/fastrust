@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/google/argh",
+  "name": "argh (derive-based argument parser)",
+  "domain": "tooling",
+  "category": "lightweight-dependencies",
+  "baseline": "clap 4.5.60 with its derive API (clap_derive, the closest match to argh's style) and its builder API",
+  "verdict": "confirm",
+  "verdict_reason": "argh claims only to be optimized for code size, and that holds in the independent argparse-rosetta-rs run: it added 38 KiB to a release binary against 574 KiB for clap and 596 KiB for clap_derive, about 15x less. It is not a build-time win: a full debug build took 4s, the same as clap_derive and longer than clap's builder API (3s), though incremental rebuilds were somewhat quicker (138ms vs 170-182ms).",
+  "evidence_tier": "B",
+  "tier_reason": "Independent of argh: the benchmark is maintained in the rosetta-rs organization by clap's maintainer, with public code (hyperfine over cargo build, binary size of a release build), rustc 1.94.0, Linux and 8 jobs stated; the CPU model isn't given and builds over a second are rounded to whole seconds.",
+  "claimed_speedup": "Release-binary overhead of the same small CLI app: argh 38 KiB vs clap 574 KiB and clap_derive 596 KiB (about 15x smaller, derived from page data); debug build 4s full and 138ms incremental vs clap 3s and 170ms, clap_derive 4s and 182ms; parse time 2ms for all three",
+  "workload": "argparse-rosetta-rs's example app (a required number option, an optional number, a validated width with a default, and positional paths) written once per parser; overhead is the release binary's size above a parser-free null app (0 KiB), build times are hyperfine runs of cargo build after cargo clean (full) or touching app.rs (incremental), and parse time is a release-binary run",
+  "metric": "binary size overhead (KiB), debug build time, parse time",
+  "hardware": "8-CPU x86_64 machine (model not stated)",
+  "os": "Linux 6.17.9 (x86_64)",
+  "toolchain": "rustc 1.94.0 (2026-03-02); debug profile for build times, release for size",
+  "benchmark_date": "2026-03-09",
+  "benchmark_url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+  "repo_url": "https://github.com/google/argh",
+  "docs_url": "https://docs.rs/argh",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add argh",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-05-27",
+  "one_liner": "Derive-based argument parser from Google that adds 38 KiB to a release binary against clap's 574-596 KiB, about 15x less; full debug builds are no faster than clap's.",
+  "how_it_is_fast": "The derive macro generates direct parsing code for each struct and the runtime library is small: there is no color, suggestion, completion or rich help-layout machinery to link in, so little code lands in the binary.",
+  "use_it_when": [
+    "Binary size matters (small tools, embedded Linux, many little binaries) and you want derive-style argument structs",
+    "You follow Fuchsia-style command-line conventions, which argh is designed to conform to"
+  ],
+  "skip_it_when": [
+    "You want faster clean builds: argh's proc macro made a full debug build as slow as clap_derive in this run, and builder-style parsers such as lexopt, pico-args or clap_lex built in about a third of a second",
+    "You need invalid-UTF-8 arguments, shell completions, colored help or typo suggestions",
+    "Your app already depends on clap through other crates, where the size saving shrinks"
+  ],
+  "caveats": [
+    "The run measured argh v0.1.14; argh is now 0.1.19",
+    "Sizes are for one small example app; the README notes overhead will be lower if your application shares dependencies with the parser",
+    "Builds over a second are rounded to whole seconds, so 3s vs 4s is coarse",
+    "Parse time is a single tiny invocation and the same 2ms for every library, so it says nothing about parser speed"
+  ],
+  "tradeoffs": [
+    "No support for non-UTF-8 arguments (the table's Invalid UTF-8 column is N)",
+    "Opinionated syntax and help format with fewer features than clap"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "argh | 38 KiB | 4s *(full)* <br/>138ms *(incremental)* | 2ms | N |"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "clap | 574 KiB | 3s *(full)* <br/>170ms *(incremental)* | 2ms | Y |"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "clap_derive | 596 KiB | 4s *(full)* <br/>182ms *(incremental)* | 2ms | Y |"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "null | 0 KiB | 163ms *(full)* <br/>115ms *(incremental)* | 1ms | Y | - | -"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "| v0.1.14"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "*System: Linux 6.17.9-76061709-generic (x86_64), rustc 1.94.0 (4a4ef493e 2026-03-02) w/ `-j 8`*"
+    },
+    {
+      "url": "https://github.com/rosetta-rs/argparse-rosetta-rs/blob/afd306a93997b4b75439b11534da2b1a7d6a8b4b/README.md",
+      "quote": "Overhead will be lower if your application shares dependencies with your argument parsing library."
+    },
+    {
+      "url": "https://github.com/google/argh/blob/939affd3acc60395bb34749cabb80cc19bcd20eb/README.md",
+      "quote": "Argh is an opinionated Derive-based argument parser optimized for code size"
+    }
+  ],
+  "checked": "2026-12-08"
+}

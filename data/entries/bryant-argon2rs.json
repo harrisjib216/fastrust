@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/bryant/argon2rs",
+  "name": "argon2rs",
+  "domain": "crypto-and-hashing",
+  "category": "password-hashing-and-tokens",
+  "baseline": "The Argon2 C reference implementation (phc-winner-argon2); today's Rust default is RustCrypto's argon2 crate",
+  "verdict": "reject",
+  "verdict_reason": "Its only benchmark, from a 2016 nightly rustc, has it 5% faster than the C reference single-threaded but 22% slower in the threaded run that is its default configuration. The crate has had no commit since December 2017, and its SIMD path relies on an old nightly-only feature.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output with the rustc version and RUSTFLAGS shown, but no hardware, from 2016.",
+  "claimed_speedup": "Argon2i with default parameters vs the C reference: single-threaded 9,547,031 vs 10,013,015 ns/iter, threaded 4,584,163 vs 3,753,022 ns/iter. That is 5% faster single-threaded and 22% slower threaded (derived from page data)",
+  "workload": "Argon2i hash with default parameters, single-threaded and multi-threaded",
+  "metric": "ns per hash (cargo bench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "rustc 1.11.0-dev (2016-06-08 nightly), RUSTFLAGS='-C target-feature=+avx', features simd and bench_ref",
+  "benchmark_date": "2016-06",
+  "benchmark_url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+  "repo_url": "https://github.com/bryant/argon2rs",
+  "docs_url": "https://docs.rs/argon2rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; SIMD only on x86 (NEON listed as TODO)",
+  "install": "cargo add argon2rs",
+  "maintenance_status": "abandoned (last commit 2017-12-04)",
+  "stars": null,
+  "last_commit": "2017-12-04",
+  "one_liner": "Early pure-Rust Argon2 that matched the C reference single-threaded in 2016 but trailed it threaded; unmaintained since 2017.",
+  "how_it_is_fast": "Blake2b compression with optional SIMD assembly through blake2-rfc's simd_asm, and lanes filled in parallel on a scoped thread pool.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Any new code: use RustCrypto's argon2 crate, which is maintained",
+    "You need Argon2id: the README describes only Argon2i and Argon2d"
+  ],
+  "caveats": [
+    "Numbers from a June 2016 nightly compiler and never updated; no hardware stated",
+    "The repository has had no commit since 2017-12-04"
+  ],
+  "tradeoffs": [
+    "The simd feature needs blake2-rfc's simd_asm, which requires a nightly compiler"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "Our primary benchmarks are single- and multi-threaded runs of Argon2i with\ndefault parameters against the [reference implementation][2]."
+    },
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "rustc 1.11.0-dev (4b240fe96 2016-06-08)"
+    },
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "$ export RUSTFLAGS='-C target-feature=+avx'"
+    },
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "test bench_argon2rs_i        ... bench:   9,547,031 ns/iter (+/- 15,964)\ntest bench_argon2rs_threaded ... bench:   4,584,163 ns/iter (+/- 398,803)\ntest bench_cargon_i          ... bench:  10,013,015 ns/iter (+/- 177,482)\ntest bench_cargon_threaded   ... bench:   3,753,022 ns/iter (+/- 48,688)"
+    },
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "This is a purely Rust-based library that provides both variants of the\nstate-of-the-art Argon2 hashing algorithm"
+    },
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "- [ ] Support NEON and SIMD on other arches."
+    },
+    {
+      "url": "https://github.com/bryant/argon2rs/blob/b57ff2e7c9679521e50ae78acb1b3835e16531e6/README.md",
+      "quote": "There are two variants of Argon2 that differ in the manner by which reference\nindices are computed during block-filling rounds."
+    }
+  ],
+  "checked": "2026-12-08"
+}

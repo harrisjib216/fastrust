@@ -7,3 +7,4 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**BoltFFI (bindings generator for Swift, Kotlin, Java, C#, Python and WASM)**](boltffi-boltffi.md) | Rust bindings generator; hundreds of times faster than UniFFI on Swift calls and wasm-bindgen on struct arrays, but 1.1x to 6.4x on JVM record calls and level on WASM scalars. | C | 🟡 Holds up in part |
+| [**serde_v8 (Rust to V8 value serialization in Deno)**](denoland-deno-serde-v8.md) | Serde bridge that converts Rust values straight to and from V8 values; Deno 1.9 credited it with up to ~65x lower op-call overhead than its old JSON/ArrayBuffer payloads. | D | 🟡 Holds up in part |

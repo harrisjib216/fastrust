@@ -1,0 +1,109 @@
+{
+  "id": "https://github.com/junkdog/beamterm",
+  "name": "beamterm (terminal-emulator example)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "Konsole (the test desktop's default terminal), alacritty, kitty and urxvt",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says the example terminal 'outperforms several established emulators in rendering throughput', and it does lead on cell-update vtebench tests and most kitten throughput tests. But in the same tables it is 1.4x to 2.8x slower than alacritty on every scrolling test, and its unicode test took 293.74 ms against 4.03 ms for alacritty and 39.87 ms for Konsole.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party runs of public tools (vtebench, kitty's kitten benchmark) with the CPU, GPU, OS, desktop and terminal size stated; no toolchain or per-test methodology.",
+  "claimed_speedup": "vtebench at 160x45 (lower is better): dense_cells 13.49 ms vs alacritty 18.5, kitty 33.26, Konsole 64.86; scrolling 172.76 ms vs alacritty 115.16 and Konsole 151.42; unicode 293.74 ms vs alacritty 4.03 and Konsole 39.87. kitten throughput: ASCII 217.9 MB/s vs alacritty 157.3 and Konsole 55.5; long escape codes 584.2 vs 182.4 (alacritty); images 469.8 vs alacritty 518.9 MB/s",
+  "workload": "vtebench rendering tests and kitty's kitten throughput benchmark in a 160x45 terminal on KDE Plasma (Wayland)",
+  "metric": "vtebench time (ms) and kitten throughput (MB/s)",
+  "hardware": "AMD Ryzen AI MAX+ PRO 395 with integrated Radeon 8060S (Strix Halo)",
+  "os": "Arch Linux, kernel 6.17.9, KDE Plasma (Wayland)",
+  "toolchain": "",
+  "benchmark_date": "2026-03",
+  "benchmark_url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+  "repo_url": "https://github.com/junkdog/beamterm",
+  "docs_url": "https://docs.rs/beamterm-renderer",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "WebGL2 (wasm, in the browser) and native OpenGL 3.3",
+  "install": "cargo add beamterm-renderer",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-01",
+  "one_liner": "GPU terminal renderer for WebGL2 and OpenGL 3.3 whose example terminal beats alacritty and Konsole on cell-update and throughput tests but loses on scrolling and unicode.",
+  "how_it_is_fast": "The whole terminal grid is drawn in one instanced draw call from a GPU texture-array glyph atlas, so a full refresh is a single buffer upload rather than per-cell draws.",
+  "use_it_when": [
+    "You render a terminal grid in the browser (WebGL2) or in an OpenGL app, for example as Ratzilla's backend",
+    "Your workload is dense cell updates, as in TUI dashboards"
+  ],
+  "skip_it_when": [
+    "You want a daily-driver terminal: the example is a demo built on vt100 and portable-pty, not a full emulator",
+    "Your output is scroll-heavy or unicode-heavy, where alacritty was 1.4x to 73x faster"
+  ],
+  "caveats": [
+    "First-party; the benchmarked program is the repository's example terminal, not a released emulator",
+    "One machine with an integrated GPU; results for discrete GPUs or other compositors are not given"
+  ],
+  "tradeoffs": [
+    "HiDPI uses snapped scale factors with the static atlas (the dynamic atlas re-rasterizes)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/README.md",
+      "quote": "that [outperforms](examples/terminal-emulator/README.md#benchmarks) several established emulators\nin rendering throughput)"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| CPU       | AMD Ryzen AI MAX+ PRO 395 w/ Radeon 8060S |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| OS        | Arch Linux, kernel 6.17.9                 |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| Desktop   | KDE Plasma (Wayland)                      |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| Terminal  | 160x45                                    |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "Lower is better for vtebench (ms), higher is better for kitten (MB/s)."
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| dense_cells                   | **13.49ms** | 18.5ms       | 33.26ms  | 1469.88ms | 64.86ms  |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| scrolling                     | 172.76ms    | **115.16ms** | 168.14ms | 120.7ms   | 151.42ms |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| unicode                       | 293.74ms    | **4.03ms**   | 580.39ms | 15533ms   | 39.87ms  |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| Only ASCII chars         | **217.9 MB/s** | 157.3 MB/s     | 123.3 MB/s | 158.2 MB/s | 55.5 MB/s |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| Long escape codes        | **584.2 MB/s** | 182.4 MB/s     | 332.5 MB/s | 92.4 MB/s  | 82.3 MB/s |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "| Images                   | 469.8 MB/s     | **518.9 MB/s** | 316.9 MB/s | 200.9 MB/s | 37.4 MB/s |"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/examples/terminal-emulator/README.md",
+      "quote": "Terminal emulation is handled by `vt100` and `portable-pty`; beamterm provides\nthe GPU rendering layer."
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/README.md",
+      "quote": "- **Single Draw Call** - Renders entire terminal (e.g., 200×80 cells) in one instanced draw"
+    },
+    {
+      "url": "https://github.com/junkdog/beamterm/blob/7cde6496f2fefcd066d468b810534b307d51234e/README.md",
+      "quote": "| **HiDPI scaling** | Snapped (0.5×, 1×, 2×, 3×...)          | Re-rasterizes at exact DPR                      |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

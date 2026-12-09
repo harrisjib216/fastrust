@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
+| [**Uppsala**](kushaldas-uppsala.md) | Zero-dependency pure-Rust XML parser with DOM, XPath 1.0 and XSD 1.1 validation that parses 8x to 16x faster than libxml2 in its own harness. | A | ✅ Holds up |
 | [**ada-url (Rust bindings to the Ada C++ URL parser)**](ada-url-rust.md) | Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate. | C | ✅ Holds up |
 | [**bitter (bit reader)**](nickbabcock-bitter.md) | Bit reader 2x to 19x faster than bitstream-io and bitreader on small reads; only bitbuffer keeps up, and it wins at 57 to 63 bits. | C | ✅ Holds up |
 | [**rlibphonenumber (libphonenumber port)**](vloldik-rlibphonenumber.md) | A Rust port of Google's libphonenumber that parses numbers about 4.5x faster than the C++ library with RE2 and 3x faster than the phonenumber crate, by its own benchmarks. | C | ✅ Holds up |

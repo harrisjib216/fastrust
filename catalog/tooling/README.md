@@ -49,6 +49,7 @@
 | [**BOLT post-link optimization (via cargo-pgo)**](runtime-build-settings/kobzol-cargo-pgo-bolt.md) | Profile-driven code layout applied after linking; adds roughly 2-6% on top of PGO in rustc measurements, at a size cost. | B | 🟡 Holds up in part |
 | [**codegen-units = 1 in the release profile**](runtime-build-settings/rustc-codegen-units-1.md) | Compiling each crate as one LLVM unit gains about 1.5-2% runtime and shrinks binaries, but roughly doubles release build time. | B | 🟡 Holds up in part |
 | [**Fat LTO (lto = "fat") in the release profile**](runtime-build-settings/rustc-lto-fat.md) | Whole-program LTO across all crates: single-digit runtime gains in the best measurement, at several times the release build time. | B | 🟡 Holds up in part |
+| [**adler2 built with x86-64-v2/v3 target features**](runtime-build-settings/oyvindln-adler2.md) | The Adler-32 crate behind miniz_oxide says building for x86-64-v2 speeds it up ~50-150% and x86-64-v3 a further ~50%, from approximate first-party numbers. | D | 🟡 Holds up in part |
 | [**panic = "abort" in the release profile**](runtime-build-settings/rustc-panic-abort.md) | Aborting instead of unwinding on panic shrinks binaries; any runtime gain is described as slight and is unmeasured. | D | 🟡 Holds up in part |
 
 ## [Test runners and build caching](test-runners-and-caching/README.md)
@@ -68,6 +69,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**nrr (npm script runner)**](build-systems/ryanccn-nrr.md) | Runs package.json scripts without starting Node: 1.6 ms per call vs 154.6 ms for npm run and 6.1 ms for node --run on an EC2 t4g.micro. | A | ✅ Holds up |
 | [**Nx (monorepo task runner with a Rust core)**](build-systems/nrwl-nx.md) | JavaScript monorepo task runner whose hashing and file watching are in Rust; replays fully cached builds 5x-7x faster than Turborepo and Lage in two runs of the same benchmark. | B | ✅ Holds up |
 | [**Buck2 (Meta's build system, rewritten in Rust)**](build-systems/facebook-buck2.md) | Meta's Rust rewrite of Buck, 2x faster than Buck1 by Meta's internal measure; in the only public comparison with a tuned Bazel, about the same speed. | B | 🟡 Holds up in part |
 | [**Turborepo (JavaScript monorepo task runner, ported from Go to Rust)**](build-systems/vercel-turborepo.md) | Vercel's monorepo task runner, ported from Go to Rust; its caching skips work, but the port has no published speed-up and on cache replay it trailed Nx 5x-7x in 2025. | B | 🟡 Holds up in part |
@@ -79,10 +81,13 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](developer-tools/pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
+| [**tpchgen-rs / tpchgen-cli (TPC-H data generator)**](developer-tools/datafusion-contrib-tpcgen-rs.md) | Byte-compatible Rust port of TPC-H dbgen that runs on all cores; SF=100 took 1:34 vs 17:00 for dbgen and 1:14 vs 17:48 for DuckDB's Parquet export. | A | ✅ Holds up |
 | [**fnm (Fast Node Manager)**](developer-tools/schniz-fnm.md) | Rust Node.js version manager; independent runs put its shell start-up and version switching 26x-51x faster than nvm's, though it installed Node.js slower. | B | ✅ Holds up |
 | [**inferno (flame graph stack collapsers)**](developer-tools/jonhoo-inferno.md) | A Rust port of the FlameGraph toolkit whose stack collapsers run ~20x faster than Brendan Gregg's Perl stackcollapse scripts, by its own hyperfine comparison. | C | ✅ Holds up |
 | [**rattler (rattler_solve, the resolvo-based conda solver)**](developer-tools/conda-rattler.md) | Rust crates for conda packages whose solver is now conda's default; on par with libsolv in prefix.dev's 2023 micro-benchmarks and 2.5x faster than libmamba on a large update in conda's CI. | C | ✅ Holds up |
+| [**addr2line (gimli-rs symbolication library and CLI)**](developer-tools/gimli-rs-addr2line.md) | Rust DWARF symbolizer (library and addr2line-compatible CLI); its own chart shows it 2.6x to 16x faster than binutils addr2line and ahead of llvm-addr2line on four big binaries. | D | ✅ Holds up |
 | [**aube (Node.js package manager)**](developer-tools/aubepkg-aube.md) | Rust Node.js package manager; its 4x over pnpm uses a global store pnpm leaves off, like-for-like it is 1.5x, and it ties Bun cold. 32x faster than npm warm. | A | 🟡 Holds up in part |
+| [**lcov-util (lcov-merge for LCOV tracefiles)**](developer-tools/gifnksm-lcov.md) | Rust lcov-merge and lcov-filter for LCOV tracefiles; merged large tracefiles 7.9x faster than the lcov 1.16 Perl tool, short of the README's 10-20x. | A | 🟡 Holds up in part |
 | [**cargo-llvm-cov (code coverage)**](developer-tools/taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
 | [**Pixi (conda package and environment manager)**](developer-tools/prefix-dev-pixi.md) | Rust conda package manager with lockfiles; prefix.dev says 10x faster than conda, independent runs found 1.4x-2.2x against conda with libmamba and 6.7x against mamba once. | B | 🟡 Holds up in part |
 | [**Volta (JavaScript tool manager)**](developer-tools/volta-cli-volta.md) | Unmaintained Rust Node.js tool manager; the 500x over nvm is from a test that never runs node, and with node run through its shims it is 10x-21x, level with fnm. | B | 🟡 Holds up in part |
@@ -91,6 +96,7 @@
 | [**rv (Ruby version and gem manager)**](developer-tools/spinel-coop-rv.md) | Rust Ruby manager that installs a prebuilt Ruby in 2.5 s against 90-160 s for ruby-build compiling from source; the gap is precompilation, not Rust, and nothing compares it with Bundler. | C | 🟡 Holds up in part |
 | [**typos (source-code spell checker)**](developer-tools/crate-ci-typos.md) | Source-code spell checker in Rust; its own 2021 shootout ran about 5x-6x faster than codespell on the Linux and ripgrep trees, 2.8x-3.5x on one thread. | C | 🟡 Holds up in part |
 | [**uv (Python package installer and project manager)**](developer-tools/astral-sh-uv.md) | Rust replacement for pip, pip-tools and virtualenv; 80-115x faster with a warm cache but 8-10x without one in Astral's own launch benchmark. | C | 🟡 Holds up in part |
+| [**yek (repository-to-LLM-context serializer)**](developer-tools/bodo-run-yek.md) | Serializes a repository into LLM-ready text in parallel; one run on Next.js took 5.19 s vs 22.24 min for Repomix, under different default work. | C | 🟡 Holds up in part |
 
 ## [Command-line tools](cli-tools/README.md)
 
@@ -148,6 +154,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Alacritty (GPU-rendered terminal emulator)**](terminals-and-editors/alacritty-alacritty.md) | OpenGL terminal emulator that sinks output several times faster than most default terminals, but in independent tests its keypress latency was no better than xterm, Terminal.app or conhost. | B | 🟡 Holds up in part |
+| [**beamterm (terminal-emulator example)**](terminals-and-editors/junkdog-beamterm.md) | GPU terminal renderer for WebGL2 and OpenGL 3.3 whose example terminal beats alacritty and Konsole on cell-update and throughput tests but loses on scrolling and unicode. | C | 🟡 Holds up in part |
 | [**skim (sk, fuzzy finder)**](terminals-and-editors/skim-rs-skim.md) | Rust fzf alternative; in its own runs it was 1.9x to 4x faster than fzf 0.70 at 10M to 100M lines, but tied at 100K and slower at 1M. | C | 🟡 Holds up in part |
 | [**Zed (code editor)**](terminals-and-editors/zed-industries-zed.md) | Native Rust editor claiming sub-second startup and sub-10 ms typing latency vs VS Code, with no published method; an independent Typometer run found it no faster than Sublime Text. | D | 🟡 Holds up in part |
 | [**starship (cross-shell prompt)**](terminals-and-editors/starship-starship.md) | Cross-shell prompt billed as blazing-fast; in zsh-bench it added 35 ms per command in a git repo, 7x a plain vcs_info prompt and 19x powerlevel10k. | B | ❌ Doesn't hold up |
@@ -193,6 +200,7 @@
 | [**Nosey Parker (secret scanner)**](security-tools/praetorian-inc-noseyparker.md) | Retired Hyperscan-based secret scanner; in a competitor's 2026 run about 3x to 8x faster than Gitleaks and 3x to 70x faster than TruffleHog on nine repositories. | B | ✅ Holds up |
 | [**YARA-X (Rust rewrite of YARA)**](security-tools/virustotal-yara-x.md) | VirusTotal's Rust rewrite of YARA; scans faster than libyara in nearly every independent case, but compiles and loads rules several times slower. | A | 🟡 Holds up in part |
 | [**ripsecrets (pre-commit secret scanner)**](security-tools/sirwart-ripsecrets.md) | Rust secret scanner for pre-commit hooks built on ripgrep's search libraries; claims 95x over trufflehog from a single 2022 run with unstated versions. | C | 🟡 Holds up in part |
+| [**rwalk (web directory scanner)**](security-tools/cestef-rwalk.md) | Async Rust web path brute-forcer; 3.5x faster than dirsearch, but level with ffuf (2.41 s vs 2.55 s, within error) in its own benchmark. | C | 🟡 Holds up in part |
 | [**RustScan (port scanner that hands open ports to Nmap)**](security-tools/rustscan-rustscan.md) | Fast TCP connect port discovery that pipes open ports into Nmap; its '65k ports in 3 seconds' and '17 minutes to 19 seconds' claims are unmeasured or GIF-only. | D | 🟡 Holds up in part |
 
 ## [Disassemblers and instruction decoders](disassemblers/README.md)
@@ -210,6 +218,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**myn (minimal proc-macro parser)**](lightweight-dependencies/parasyte-myn.md) | Tiny parser for #[derive] macros on structs and enums; a derive built on it compiles cold about 3.3x faster than the same derive on syn. | A | ✅ Holds up |
+| [**argh (derive-based argument parser)**](lightweight-dependencies/google-argh.md) | Derive-based argument parser from Google that adds 38 KiB to a release binary against clap's 574-596 KiB, about 15x less; full debug builds are no faster than clap's. | B | ✅ Holds up |
 | [**lexopt (minimal argument parser)**](lightweight-dependencies/blyxxyz-lexopt.md) | One-file, dependency-free argument lexer; a small app builds cold in 329ms against 3s with clap, at the cost of writing your own help and validation. | B | ✅ Holds up |
 | [**unsynn (combinator parser for proc macros)**](lightweight-dependencies/crates-io-crates-unsynn.md) | Parser-combinator library for proc macros that parses only what you declare; a test macro built cold 2.2x faster than on syn and rebuilt 1.46x faster. | B | ✅ Holds up |
 | [**venial (lightweight declaration parser for proc macros)**](lightweight-dependencies/poignardazur-venial.md) | Declaration-only parser for derive macros; cut a clean miniserde check by about 30% against syn, but its own author now recommends it only for niche cases. | C | 🟡 Holds up in part |
@@ -251,6 +260,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**BoltFFI (bindings generator for Swift, Kotlin, Java, C#, Python and WASM)**](ffi-bindings/boltffi-boltffi.md) | Rust bindings generator; hundreds of times faster than UniFFI on Swift calls and wasm-bindgen on struct arrays, but 1.1x to 6.4x on JVM record calls and level on WASM scalars. | C | 🟡 Holds up in part |
+| [**serde_v8 (Rust to V8 value serialization in Deno)**](ffi-bindings/denoland-deno-serde-v8.md) | Serde bridge that converts Rust values straight to and from V8 values; Deno 1.9 credited it with up to ~65x lower op-call overhead than its old JSON/ArrayBuffer payloads. | D | 🟡 Holds up in part |
 
 ## [Language tooling (parsers, compilers, formatters, bundlers)](language-tooling/README.md)
 
@@ -278,6 +288,7 @@
 | [**Lightning CSS (CSS parser, transformer and minifier)**](language-tooling/parcel-bundler-lightningcss.md) | CSS parser, transformer and minifier in Rust (formerly @parcel/css); an independent 2022 run minified 12 stylesheets 44x faster than cssnano and 4.4x faster than esbuild. | B | 🟡 Holds up in part |
 | [**Mago (PHP linter, formatter and static analyzer)**](language-tooling/carthage-software-mago.md) | PHP linter, formatter and analyzer in Rust; its own suite has it 25x-80x faster than cold PHPStan and Psalm and 100x-160x faster than PHP-CS-Fixer, but 2x-6x against a warm PHPStan. | B | 🟡 Holds up in part |
 | [**SWC (JavaScript/TypeScript compiler, against Babel)**](language-tooling/swc-project-swc.md) | Rust JavaScript/TypeScript compiler used by Next.js, Rspack, Parcel and Deno; an independent run had it 6x-12x faster than Babel on one thread, not the 20x swc.rs claims. | B | 🟡 Holds up in part |
+| [**grass (Sass compiler)**](language-tooling/connorskees-grass.md) | Sass compiler in Rust; 1.5x to 2.3x faster than sassc and mostly 1.5x to 3x faster than dart-sass 1.57, but 3.8x slower than dart-sass on a module-heavy library. | C | 🟡 Holds up in part |
 | [**Jarl (R linter)**](language-tooling/etiennebacher-jarl.md) | R linter in Rust built on Air's parser; one first-party run on dplyr has it at 0.131 s against lintr's 18.5 s (9 s cached) and flir's 4.5 s. | C | 🟡 Holds up in part |
 | [**oxc_resolver (Node.js module resolution)**](language-tooling/oxc-project-oxc-resolver.md) | Rust port of webpack's enhanced-resolve; its synchronous call ran 7.6x faster than enhanced-resolve in oxc's current CI run, down from the 30x still quoted, and its async API was slower. | C | 🟡 Holds up in part |
 | [**oxc_transformer (TypeScript/JSX transform and lowering)**](language-tooling/oxc-project-oxc-transformer.md) | Oxc's TypeScript/JSX transformer and syntax lowering; its May 2025 Rust benchmark ran parse-transform-print 3.4x-4.2x faster than swc on one thread. | C | 🟡 Holds up in part |

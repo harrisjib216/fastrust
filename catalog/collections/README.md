@@ -14,6 +14,7 @@
 | [**aHash (AES-based keyed hasher)**](hashers/tkaitchuck-ahash.md) | Keyed, randomly seeded hasher for HashMap that uses AES instructions where available; several times faster than SipHash-1-3. | A | 🟡 Holds up in part |
 | [**gxhash (AES/SIMD hasher)**](hashers/ogxd-gxhash.md) | AES- and SIMD-based hasher that is fastest on long keys but slower than foldhash or rapidhash on integers, and needs AES at build time. | B | 🟡 Holds up in part |
 | [**rustc-hash (FxHasher, rewritten in 2.0)**](hashers/rust-lang-rustc-hash.md) | The rustc compiler's unkeyed FxHasher; fastest on integer keys, with no DoS resistance and known collision patterns. | B | 🟡 Holds up in part |
+| [**metrohash (MetroHash64/128 Hasher)**](hashers/arthurprs-metrohash-rs.md) | MetroHash64/128 as a Hasher with MetroHashMap aliases; 2.3x to 5.7x faster than SipHash-2-4 in 2017 benchmarks, not measured against std's SipHash-1-3. | C | 🟡 Holds up in part |
 | [**int_hash (pass-through integer hasher, every release yanked)**](hashers/alexheretic-int-hash.md) | Pass-through hasher for integer keys; 1.2-21.6x faster than SipHash in 2018 but tied with FxHash, so its author withdrew it and yanked every release. | C | ❌ Doesn't hold up |
 
 ## [Maps and sets](maps-and-sets/README.md)
@@ -23,6 +24,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**hashify (compile-time perfect-hash maps and sets)**](maps-and-sets/stalwartlabs-hashify.md) | Proc macros that turn string-keyed tables into compile-time perfect-hash lookups, 4.1x to 12.6x faster than phf in its author's benchmark on an M5 Max. | A | ✅ Holds up |
+| [**fixed-map (enum-keyed Map and Set)**](maps-and-sets/udoprog-fixed-map.md) | Map and Set keyed by a #[derive(Key)] enum, stored as one slot per variant; lookups ran as fast as an array and 14x faster than hashbrown. | C | ✅ Holds up |
 | [**prefix-trie (IP prefix map and set)**](maps-and-sets/tiborschneider-prefix-trie.md) | TreeBitMap-style IP prefix map with set operations; 1.14x to 1.36x faster longest-prefix match than ip_network_table's TreeBitMap, slower than HashMap on IPv6 updates. | C | ✅ Holds up |
 | [**range-set-blaze (integer sets stored as disjoint ranges)**](maps-and-sets/carlkcarlk-range-set-blaze.md) | Integer sets stored as sorted disjoint ranges in a BTreeMap: 18 to 34 times faster than HashSet or BTreeSet on clumpy data, about 2x slower on uniform random integers, by its author's benchmarks. | C | ✅ Holds up |
 | [**std BTreeMap and BTreeSet from_iter by sort and bulk build (Rust 1.57)**](maps-and-sets/std-collections-btreemap-bulk-build.md) | Since Rust 1.57, collecting into a BTreeMap or BTreeSet sorts the items and builds the tree in bulk: 3.3x faster for 10,000 sorted keys, 1.3x for random. | C | ✅ Holds up |
@@ -60,6 +62,7 @@
 | [**combo_vec (ComboVec stack array with heap overflow)**](small-vectors-and-strings/virxec-combo-vec.md) | Inline-array vector with a Vec for overflow, usable in const contexts; one first-party push benchmark has it 2.1x faster than SmallVec. | C | 🟡 Holds up in part |
 | [**fast-cat (concat_str! macro)**](small-vectors-and-strings/vloldik-fast-cat.md) | A macro that concatenates strings with one pre-sized allocation: 5x faster than format! in its bench, but only 1.5x faster than std's [&str]::concat(). | C | 🟡 Holds up in part |
 | [**faststr (cheap-to-clone immutable string)**](small-vectors-and-strings/volo-rs-faststr.md) | Immutable string from the Volo RPC stack whose clone is an inline copy or refcount bump; it beats String::clone, a deep copy, by 5.6x on 13 bytes and thousands of times on large strings. | C | 🟡 Holds up in part |
+| [**inlinable_string (InlinableString)**](small-vectors-and-strings/fitzgen-inlinable-string.md) | String that keeps up to 30 bytes inline (14 on 32-bit) to skip heap allocation; 2015 microbenchmarks show 2x-26x wins on small strings, none on large. | C | 🟡 Holds up in part |
 | [**arcstr (ArcStr, thin reference-counted string)**](small-vectors-and-strings/thomcc-arcstr.md) | Thin (8-byte) reference-counted string with const literals: clones in about 15 ns vs 18 to 24 ns for String, but slower than Arc<str>'s 11 ns. | D | 🟡 Holds up in part |
 | [**byteview**](small-vectors-and-strings/fjall-rs-byteview.md) | Immutable, cheaply cloneable byte slice that inlines short values (used by the fjall LSM-tree); 2.7x less memory than Arc<[u8]> for 10-byte values, no gain at 10 KB. | D | 🟡 Holds up in part |
 | [**compact_str (CompactString, 24-byte inline string)**](small-vectors-and-strings/parkmycar-compact-str.md) | Mutable String replacement that stores strings up to 24 bytes inline in the same 24 bytes; avoids allocations for short strings. | D | 🟡 Holds up in part |
@@ -144,6 +147,7 @@
 |---|---|:-:|---|
 | [**imbl (maintained fork of the im persistent collections)**](persistent-collections/jneem-imbl.md) | Maintained fork of im; its HashMap is 1.4x-5.6x faster than im's, but its OrdMap only wins on clone-then-mutate and std still beats both when nothing is shared. | A | 🟡 Holds up in part |
 | [**perennial (im-compatible persistent collections)**](persistent-collections/avarok-cybersecurity-perennial.md) | im-compatible persistent collections with an RRB Vector; concatenates 28.7x faster than imbl, but its HashMap inserts, lookups and removes are slower than imbl's. | A | 🟡 Holds up in part |
+| [**vart**](persistent-collections/surrealdb-vart.md) | SurrealDB's versioned adaptive radix trie: point reads about 2x faster than BTreeMap and 1.6x faster than imbl::OrdMap, but slower inserts and range scans. | C | 🟡 Holds up in part |
 
 ## [Entity component systems](ecs/README.md)
 

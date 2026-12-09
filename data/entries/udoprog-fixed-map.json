@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/udoprog/fixed-map",
+  "name": "fixed-map (enum-keyed Map and Set)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "hashbrown::HashMap (the table behind std's HashMap, with hashbrown's default hasher) created with with_capacity(N); a plain [Option<Key>; N] array is the target it aims to match",
+  "verdict": "confirm",
+  "verdict_reason": "For maps keyed by a small fieldless enum, lookups and value iteration ran at the speed of a plain array and 14x (get) to 41x (values at 32 keys) faster than hashbrown. The insert gap of 100x or more mostly measures cloning, and so allocating, the hashbrown map in every iteration.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion output from benchmarks in the repository; no CPU, OS or rustc version given, and the numbers date from 2022.",
+  "claimed_speedup": "get: 209.57 ps (fixed, 4 keys) and 211.40 ps (32 keys) vs 2.9168 ns and 2.9428 ns for hashbrown; values: 213.82 ps vs 8.7674 ns at 32 keys; insert with the storage cloned each iteration: 422.47 ps vs 87.233 ns at 4 keys. The plain array was within a few percent of fixed in every row. That is about 14x faster lookups and 41x faster value iteration than hashbrown (derived from page data).",
+  "workload": "Criterion micro-benchmarks on a derived Key enum with 4, 8, 16 or 32 variants: get, insert (cloning the storage in each iteration) and iterating values",
+  "metric": "time per operation (ps/ns, Criterion estimate)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench with Criterion (rustc version not stated)",
+  "benchmark_date": "2022-10",
+  "benchmark_url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+  "repo_url": "https://github.com/udoprog/fixed-map",
+  "docs_url": "https://docs.rs/fixed-map",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std supported (std and hashbrown are default features); MSRV 1.85",
+  "install": "cargo add fixed-map",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Map and Set keyed by a #[derive(Key)] enum, stored as one slot per variant; lookups ran as fast as an array and 14x faster than hashbrown.",
+  "how_it_is_fast": "The Key derive macro lays the storage out as one Option<V> slot per enum variant, so get and insert compile to a match on the discriminant: no hashing, no probing and no heap allocation for fieldless keys.",
+  "use_it_when": [
+    "Keys are a small, closed enum (states, opcodes, directions) and you want map ergonomics with array speed",
+    "You need a map on no_std without an allocator"
+  ],
+  "skip_it_when": [
+    "Keys are open-ended (strings, integers from input) or the enum has many variants that are mostly empty, where an array-sized map wastes memory",
+    "You can just index an array by the enum discriminant yourself and do not need the Map API"
+  ],
+  "caveats": [
+    "The README includes hashbrown only for reference; std's HashMap with its default SipHash-1-3 would be slower still, not faster",
+    "Insert rows clone the storage on every iteration, so for hashbrown they include an allocation; the 87 ns vs 0.42 ns gap is mostly that",
+    "2022 numbers with no hardware or toolchain stated"
+  ],
+  "tradeoffs": [
+    "Memory is proportional to the number of variants, not the number of entries",
+    "Keys must implement the crate's Key trait through its derive macro"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "We include benchmarks to ensure that we abide by the expectation that a\nfixed map or set should perform roughly the same as an array with the same\nnumber of elements."
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "* [`hashbrown`] - A high performance hash map. This is only included for\n  reference.\n  - Note: Maps are created with `HashMap::with_capacity(N)`.\n* `array` - A simple `[Option<Key>; N]` array."
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "Note: for all `insert` benchmarks the underlying storage is cloned in each\niteration."
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "get/fixed/4             time:   [208.96 ps 209.57 ps 210.17 ps]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "get/fixed/32            time:   [211.02 ps 211.40 ps 211.79 ps]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "get/hashbrown/4         time:   [2.9134 ns 2.9168 ns 2.9210 ns]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "get/hashbrown/32        time:   [2.9387 ns 2.9428 ns 2.9466 ns]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "insert/fixed/4          time:   [421.82 ps 422.47 ps 423.22 ps]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "insert/hashbrown/4      time:   [87.002 ns 87.233 ns 87.475 ns]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "values/fixed/32         time:   [212.71 ps 213.82 ps 215.15 ps]"
+    },
+    {
+      "url": "https://github.com/udoprog/fixed-map/blob/5e25c4f39da44b0fcf739be86376a160243ec794/README.md",
+      "quote": "values/hashbrown/32     time:   [8.7221 ns 8.7674 ns 8.8117 ns]"
+    }
+  ],
+  "checked": "2026-12-08"
+}

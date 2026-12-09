@@ -8,3 +8,4 @@
 |---|---|:-:|---|
 | [**imbl (maintained fork of the im persistent collections)**](jneem-imbl.md) | Maintained fork of im; its HashMap is 1.4x-5.6x faster than im's, but its OrdMap only wins on clone-then-mutate and std still beats both when nothing is shared. | A | 🟡 Holds up in part |
 | [**perennial (im-compatible persistent collections)**](avarok-cybersecurity-perennial.md) | im-compatible persistent collections with an RRB Vector; concatenates 28.7x faster than imbl, but its HashMap inserts, lookups and removes are slower than imbl's. | A | 🟡 Holds up in part |
+| [**vart**](surrealdb-vart.md) | SurrealDB's versioned adaptive radix trie: point reads about 2x faster than BTreeMap and 1.6x faster than imbl::OrdMap, but slower inserts and range scans. | C | 🟡 Holds up in part |

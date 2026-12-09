@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**nrr (npm script runner)**](ryanccn-nrr.md) | Runs package.json scripts without starting Node: 1.6 ms per call vs 154.6 ms for npm run and 6.1 ms for node --run on an EC2 t4g.micro. | A | ✅ Holds up |
 | [**Nx (monorepo task runner with a Rust core)**](nrwl-nx.md) | JavaScript monorepo task runner whose hashing and file watching are in Rust; replays fully cached builds 5x-7x faster than Turborepo and Lage in two runs of the same benchmark. | B | ✅ Holds up |
 | [**Buck2 (Meta's build system, rewritten in Rust)**](facebook-buck2.md) | Meta's Rust rewrite of Buck, 2x faster than Buck1 by Meta's internal measure; in the only public comparison with a tuned Bazel, about the same speed. | B | 🟡 Holds up in part |
 | [**Turborepo (JavaScript monorepo task runner, ported from Go to Rust)**](vercel-turborepo.md) | Vercel's monorepo task runner, ported from Go to Rust; its caching skips work, but the port has no published speed-up and on cache replay it trailed Nx 5x-7x in 2025. | B | 🟡 Holds up in part |

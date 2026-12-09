@@ -53,6 +53,14 @@
 | [**simd-normalizer (SIMD Unicode normalization)**](utf8-and-unicode/devexzh-simd-normalizer.md) | SIMD-scanning NFC/NFD/NFKC/NFKD normalizer: far ahead of unicode-normalization and ICU4X on ASCII and already-normalized text, about level with ICU4X elsewhere, in a chart-only benchmark. | D | 🟡 Holds up in part |
 | [**charset-normalizer-rs (encoding detection)**](utf8-and-unicode/nickspring-charset-normalizer-rs.md) | Rust port of Python's charset-normalizer encoding detector; its 2023 claim of 4x over the Python build no longer holds against the Python project's own 2026 numbers. | C | ❌ Doesn't hold up |
 
+## [Locales and internationalization](locales-and-i18n/README.md)
+
+**The default:** ICU4C (the C/C++ ICU library), or ICU4X icu_locale in Rust.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**unic-langid (Unicode language identifier parsing)**](locales-and-i18n/zbraniecki-unic-locale.md) | Rust parser for Unicode language identifiers; its README's ~50x over ICU4C's Locale comes from one cold C++ timing against a Criterion mean in a 2019 gist. | C | 🟡 Holds up in part |
+
 ## [Glob and path matching](glob-and-path-matching/README.md)
 
 **The default:** globset (or the glob crate).

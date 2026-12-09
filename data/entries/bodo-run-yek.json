@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/bodo-run/yek",
+  "name": "yek (repository-to-LLM-context serializer)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Repomix (Node.js) with default settings",
+  "verdict": "downgrade",
+  "verdict_reason": "One `time` run each on the Next.js repository: yek 5.19 s against 22.24 min for Repomix, which the README calls 230x (the stated times give 257x). The two tools did different work by default (Repomix runs a secret-scanning pass over every file and its token counting, yek chunks by size), no versions or hardware are given, and the run dates from January 2025.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; a single shell `time` per tool with no versions, hardware or repository commit stated.",
+  "claimed_speedup": "Serializing the Next.js repository, fish `time`: yek executed in 5.19 secs (usr 2.85 secs, sys 6.31 secs); Repomix 22.24 mins (usr 21.99 mins). README: 'yek is 230x faster than repomix'; the stated wall times give 257x (derived from page data)",
+  "workload": "Serializing the whole Next.js repository into text for an LLM prompt, each tool with its default options",
+  "metric": "time (one run)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-01",
+  "benchmark_url": "https://github.com/bodo-run/yek/blob/8ffe7f94ae38a884cc79b4684f7a9e468e63cb1a/README.md",
+  "repo_url": "https://github.com/bodo-run/yek",
+  "docs_url": "https://docs.rs/yek",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (CLI and library)",
+  "install": "cargo install yek (or the install script or release binaries)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-15",
+  "one_liner": "Serializes a repository into LLM-ready text in parallel; one run on Next.js took 5.19 s vs 22.24 min for Repomix, under different default work.",
+  "how_it_is_fast": "yek walks the tree honouring .gitignore, skips binary and large files by built-in patterns, ranks files using Git history, and processes files in parallel into size- or token-capped output from a native binary. Repomix is a Node.js tool that by default also runs a per-file security check and token counting, which dominates on a large repository.",
+  "use_it_when": [
+    "Packing large repositories into prompts repeatedly, where Repomix's per-file checks take minutes",
+    "You want git-history-aware file ordering and size/token caps from a single static binary"
+  ],
+  "skip_it_when": [
+    "You rely on Repomix's secret scanning or output formats",
+    "Small repositories, where both tools finish in seconds"
+  ],
+  "caveats": [
+    "One run per tool, no versions, no hardware, no Next.js commit",
+    "Defaults differ: Repomix's security check and token counting run on every file, so the ratio mixes tool speed with skipped work",
+    "The README's 230x does not match its own timings (257x)",
+    "January 2025 numbers; both tools have changed since (yek is at 0.26)"
+  ],
+  "tradeoffs": [
+    "Fewer output formats and no built-in secret scanning compared with Repomix"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bodo-run/yek/blob/8ffe7f94ae38a884cc79b4684f7a9e468e63cb1a/README.md",
+      "quote": "Here is a benchmark comparing it to [Repomix](https://github.com/yamadashy/repomix) serializing the [Next.js](https://github.com/vercel/next.js) project:"
+    },
+    {
+      "url": "https://github.com/bodo-run/yek/blob/8ffe7f94ae38a884cc79b4684f7a9e468e63cb1a/README.md",
+      "quote": "time yek\nExecuted in    5.19 secs    fish           external\n   usr time    2.85 secs   54.00 micros    2.85 secs\n   sys time    6.31 secs  629.00 micros    6.31 secs"
+    },
+    {
+      "url": "https://github.com/bodo-run/yek/blob/8ffe7f94ae38a884cc79b4684f7a9e468e63cb1a/README.md",
+      "quote": "time repomix\nExecuted in   22.24 mins    fish           external\n   usr time   21.99 mins    0.18 millis   21.99 mins"
+    },
+    {
+      "url": "https://github.com/bodo-run/yek/blob/8ffe7f94ae38a884cc79b4684f7a9e468e63cb1a/README.md",
+      "quote": "`yek` is **230x faster** than `repomix`."
+    },
+    {
+      "url": "https://github.com/bodo-run/yek/blob/8ffe7f94ae38a884cc79b4684f7a9e468e63cb1a/README.md",
+      "quote": "`yek` is fast. It's written in Rust and does many things in parallel to speed up processing."
+    }
+  ],
+  "checked": "2026-12-08"
+}

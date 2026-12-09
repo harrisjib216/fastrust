@@ -1,0 +1,102 @@
+{
+  "id": "https://github.com/surrealdb/vart",
+  "name": "vart",
+  "domain": "collections",
+  "category": "persistent-collections",
+  "baseline": "imbl::OrdMap (persistent B-tree) and std::collections::BTreeMap",
+  "verdict": "downgrade",
+  "verdict_reason": "Point reads hold up: 27-29 ns against 46.5 ns for imbl::OrdMap and 58.6 ns for BTreeMap, and O(1) snapshots match imbl. But in the same table vart inserts more slowly than both (83 to 115 ns vs 32 to 72 ns) and scans a 100-item range 2.4x slower than imbl and 4.5x slower than BTreeMap.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion comparison with the CPU, memory and kernel stated and the benchmark commands in the README, but no rustc version or build flags.",
+  "claimed_speedup": "Point reads 27.3 ns (slice key) and 28.9 ns vs imbl::OrdMap 46.5 ns and BTreeMap 58.6 ns ('58% faster' and '2× faster'); snapshot clone 8.12 ns, equal to imbl, vs a 568.2 µs BTreeMap deep clone. Inserts slower: sequential 83.2 ns vs 52.8 (imbl) and 31.5 (BTreeMap), random 114.6 vs 71.6 and 64.7 ns; 100-item range scan 819 ns vs 341 and 183 ns",
+  "workload": "Point lookups, sequential and random inserts, 100-item range scans and snapshot clones on an in-memory ordered map",
+  "metric": "time per operation",
+  "hardware": "AMD Ryzen Threadripper 9970X (32 cores) at 5.48 GHz, 128 GB DDR5",
+  "os": "Linux 6.8",
+  "toolchain": "",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+  "repo_url": "https://github.com/surrealdb/vart",
+  "docs_url": "https://docs.rs/vart",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; 100% safe Rust (forbid(unsafe_code))",
+  "install": "cargo add vart",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-28",
+  "one_liner": "SurrealDB's versioned adaptive radix trie: point reads about 2x faster than BTreeMap and 1.6x faster than imbl::OrdMap, but slower inserts and range scans.",
+  "how_it_is_fast": "An adaptive radix tree resizes inner nodes between 4, 16, 48 and 256 children to keep lookups in cache and compress shared key prefixes; lookups take raw byte slices without building a key, and copy-on-write snapshots are an atomic reference-count bump.",
+  "use_it_when": [
+    "Your workload is dominated by point reads on a versioned, snapshot-able index (MVCC, point-in-time queries)",
+    "You need O(1) snapshots of an ordered map and BTreeMap's deep clone is too slow"
+  ],
+  "skip_it_when": [
+    "You insert heavily or scan ranges: BTreeMap and imbl::OrdMap were faster at both in the README's own table",
+    "You need neither snapshots nor versions: std HashMap (13.1 ns reads) or BTreeMap are simpler"
+  ],
+  "caveats": [
+    "First-party; no rustc version or build flags are given",
+    "The fast sequential-insert figure uses insert_unchecked, which mutates in place only when the tree is uniquely owned"
+  ],
+  "tradeoffs": [
+    "Allocates about one heap object per insert against ~0.14 for imbl and ~0.17 for BTreeMap (README table)",
+    "Each key can carry several versions and timestamps, which ordinary maps do not need"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "Benchmarked on bare metal (**AMD Ryzen Threadripper 9970X 32-Core / 64-Thread Processor @ 5.48 GHz, 128 GB DDR5 RAM**, Linux 6.8):"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "- **Fastest Persistent Point Lookups**: Point reads in `vart` (**27.3 ns** slice, **28.9 ns** standard key) are **58% faster than `imbl::OrdMap`** (46.5 ns) and **2× faster than standard `BTreeMap`** (58.6 ns)."
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "- **Instantaneous Snapshot Creation**: $O(1)$ snapshot creation via atomic reference counting (`tree.clone()`) takes **8.12 ns**, matching `imbl::OrdMap` and outperforming `BTreeMap` deep clones (568.2 µs) by **70,000×**."
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "**83.2&nbsp;ns**<br><sup>(12.0M/s)</sup> | **114.6&nbsp;ns**<br><sup>(8.7M/s)</sup> | **819&nbsp;ns**<br><sup>(122.1M/s)</sup> |"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "| `imbl::OrdMap` | 46.5&nbsp;ns<br><sup>(21.5M/s)</sup> | — | 52.8&nbsp;ns<br><sup>(19.0M/s)</sup> | 71.6&nbsp;ns<br><sup>(14.0M/s)</sup> | 341&nbsp;ns<br><sup>(293M/s)</sup> |"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "**31.5&nbsp;ns**<br><sup>(31.7M/s)</sup>"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "**64.7&nbsp;ns**<br><sup>(15.5M/s)</sup>"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "**183&nbsp;ns**<br><sup>(546M/s)</sup>"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "| `std::collections::HashMap`* | 13.1&nbsp;ns<br><sup>(76.1M/s)</sup> | — | 18.7&nbsp;ns<br><sup>(53.5M/s)</sup> | 21.1&nbsp;ns<br><sup>(47.4M/s)</sup> | N/A |"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "| **`vart::Tree`** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**8.12&nbsp;ns** | **1.0** | 100% Safe Rust (`#![forbid(unsafe_code)]`) + Structural Sharing |"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "| `imbl::OrdMap` | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**8.12&nbsp;ns** | ~0.14 | Safe Rust + Chunked Copy-on-Write B-Tree |"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "| `std::collections::BTreeMap` | 568.2&nbsp;µs | ~0.17 | Standard Library B-Tree (Deep Clone $O(N)$) |"
+    },
+    {
+      "url": "https://github.com/surrealdb/vart/blob/f6237996982674c69a1929666bc7d03c5ce1ee2b/README.md",
+      "quote": "Sequential insert for `vart::Tree` utilizes in-place mutation via `insert_unchecked`."
+    }
+  ],
+  "checked": "2026-12-08"
+}

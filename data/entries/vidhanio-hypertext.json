@@ -1,0 +1,123 @@
+{
+  "id": "https://github.com/vidhanio/hypertext",
+  "name": "hypertext (type-checked maud!/rsx! HTML macros)",
+  "domain": "server-and-networking",
+  "category": "templates",
+  "baseline": "Tera 1.20.1 and Handlebars 6.4.1 in askama-rs/template-benchmark's June 2026 run. Tera 2, released 2026-06-26, has not been measured.",
+  "verdict": "confirm",
+  "verdict_reason": "The README's 'extremely fast' links to askama-rs/template-benchmark, where hypertext 0.12.1 rendered a 100x100 table 15.8x faster than Tera and a small page 37x faster, and was 49x-51x faster than Handlebars. It is not the fastest compiled engine: third on the small page (behind sailfish and vy) and fifth on the big table, where vy and sailfish were 2.3x-2.6x faster.",
+  "evidence_tier": "B",
+  "tier_reason": "The suite is run by askama maintainers, not hypertext's author, with public template code for every engine; no CPU model or rustc version is recorded.",
+  "claimed_speedup": "askama-rs/template-benchmark, mean render time, hypertext 0.12.1 vs Tera 1.20.1: big table 73.148 µs vs 1.1538 ms (15.8x), teams 103.46 ns vs 3.8678 µs (37.4x); Handlebars 6.4.1 3.5731 ms and 5.2573 µs (48.8x, 50.8x). Other compiled engines: big table vy 28.489 µs, sailfish 32.349 µs, askama 0.15.6 70.487 µs, markup 71.865 µs, maud 85.627 µs; teams sailfish 75.273 ns, vy 98.274 ns, maud 125.14 ns (ratios derived from page data)",
+  "workload": "'Big table' (a 100x100 HTML table of integers) and 'teams' (four teams with an optional class attribute and escaped strings), rendered into a reused String with hypertext's maud! macro; Tera parses once and builds its Context with serde on every render. Criterion, 500 samples, 60 s per engine.",
+  "metric": "time",
+  "hardware": "GitHub Actions ubuntu-latest runner (x86-64), CPU model not stated, pinned to one core with taskset",
+  "os": "Linux (GitHub Actions runner)",
+  "toolchain": "Stable rustc at run time (version not recorded), cargo update before building, default bench profile (no LTO)",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://askama-rs.github.io/template-benchmark/",
+  "repo_url": "https://github.com/vidhanio/hypertext",
+  "docs_url": "https://docs.rs/hypertext",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std supported",
+  "install": "cargo add hypertext",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-02",
+  "one_liner": "Compile-time type-checked HTML macros (maud! and rsx! syntax); 16x-37x faster than Tera in the askama suite, mid-pack among compiled engines.",
+  "how_it_is_fast": "The maud!/rsx! macros check element and attribute names against a typed vocabulary at compile time and expand to code that pushes static strings and escaped values straight into a buffer. Rendering is lazy: the macro returns a value that renders into a caller-supplied Buffer, so nothing is parsed or looked up by name at run time and nested components can render into the same buffer instead of allocating intermediate Strings.",
+  "use_it_when": [
+    "You build HTML in Rust (for example htmx or server-rendered pages) and want element and attribute typos caught at compile time",
+    "You are moving off a runtime engine such as Tera or Handlebars and template rendering shows up in profiles"
+  ],
+  "skip_it_when": [
+    "You need the fastest compiled engine for large tables: vy and sailfish were 2.3x-2.6x faster on the big-table test",
+    "Templates are edited by non-Rust developers or must change without a rebuild"
+  ],
+  "caveats": [
+    "The 2026 run date comes from the results site's Last-Modified header (2026-06-05); no CPU model or rustc version is recorded and dependencies were resolved with cargo update",
+    "Two microbenchmarks only; hypertext's own repository publishes no benchmark",
+    "Tera 2.0 was released after the run and has no published numbers"
+  ],
+  "tradeoffs": [
+    "Templates live in Rust macros, so every change needs a rebuild and the macros add compile time",
+    "The type-checked vocabulary must be extended for custom elements or attributes (it ships htmx and Alpine.js support)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vidhanio/hypertext/blob/745a0e93b8ac48cc3251e73856957f5a54490bf0/README.md",
+      "quote": "A blazing fast type checked HTML macro crate."
+    },
+    {
+      "url": "https://github.com/vidhanio/hypertext/blob/745a0e93b8ac48cc3251e73856957f5a54490bf0/README.md",
+      "quote": "[Extremely fast](https://github.com/askama-rs/template-benchmark#benchmark-results),\n  using lazy rendering to minimize allocation"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(compiled)/hypertext%20v0.12.1/report/index.html",
+      "quote": "Mean 72.958 µs 73.148 µs 73.351 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/teams%20(compiled)/hypertext%20v0.12.1/report/index.html",
+      "quote": "Mean 103.34 ns 103.46 ns 103.64 ns"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(interpreted)/tera%20v1.20.1/report/index.html",
+      "quote": "Mean 1.1523 ms 1.1538 ms 1.1556 ms"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/teams%20(interpreted)/tera%20v1.20.1/report/index.html",
+      "quote": "Mean 3.8628 µs 3.8678 µs 3.8762 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(interpreted)/handlebars%20v6.4.1/report/index.html",
+      "quote": "Mean 3.5686 ms 3.5731 ms 3.5785 ms"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/teams%20(interpreted)/handlebars%20v6.4.1/report/index.html",
+      "quote": "Mean 5.2488 µs 5.2573 µs 5.2661 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(compiled)/vy%20v0.2.0/report/index.html",
+      "quote": "Mean 28.460 µs 28.489 µs 28.550 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(compiled)/sailfish%20v0.10.2/report/index.html",
+      "quote": "Mean 32.312 µs 32.349 µs 32.424 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(compiled)/askama%20v0.15.6/report/index.html",
+      "quote": "Mean 70.262 µs 70.487 µs 70.721 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(compiled)/markup%20v0.16.0/report/index.html",
+      "quote": "Mean 71.732 µs 71.865 µs 72.016 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/big_table%20(compiled)/maud%20v0.27.0/report/index.html",
+      "quote": "Mean 85.371 µs 85.627 µs 85.889 µs"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/teams%20(compiled)/sailfish%20v0.10.2/report/index.html",
+      "quote": "Mean 75.152 ns 75.273 ns 75.445 ns"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/teams%20(compiled)/vy%20v0.2.0/report/index.html",
+      "quote": "Mean 98.071 ns 98.274 ns 98.545 ns"
+    },
+    {
+      "url": "https://askama-rs.github.io/template-benchmark/teams%20(compiled)/maud%20v0.27.0/report/index.html",
+      "quote": "Mean 125.01 ns 125.14 ns 125.37 ns"
+    },
+    {
+      "url": "https://github.com/askama-rs/template-benchmark/blob/56a5b5eab3911f64f64a49feadc46c76419424b0/tmpls/hypertext/Cargo.toml",
+      "quote": "hypertext = \"0.12\""
+    },
+    {
+      "url": "https://github.com/askama-rs/template-benchmark/blob/56a5b5eab3911f64f64a49feadc46c76419424b0/README.md",
+      "quote": "The benchmarking was done on Github's action runners, on an AMD-64 Linux system."
+    }
+  ],
+  "checked": "2026-12-08"
+}
