@@ -55,13 +55,73 @@ It parses the pattern first and walks only the directories its literal prefix al
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>23 quotes from the sources, checked 2026-12-08</summary>
 
 > Numbers below come from the criterion harness in `rust/benches/glob_comparison.rs`, comparing the `zlob` crate against the `glob` crate and the `globset` crate (paired with `walkdir` where it needs to walk the FS). The fixture is a Linux kernel checkout: **93,638 files / 6,157 directories / 36,685 `.c` files / 99 symlinks**.
 >
 > — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
 
-> | `fs/*.c` (73)             | **9.84 µs** | 31.9 µs &nbsp; (3.2×)   | 40.3 ms &nbsp; (~4 100×) | | `*/Makefile` (21)         | **11.4 µs** | 39.1 µs &nbsp; (3.4×)   | 40.4 ms &nbsp; (~3 550×) | | `[fk]*/*.c` (179)         | **25.0 µs** | 81.8 µs &nbsp; (3.3×)   | 41.6 ms &nbsp; (~1 660×) | | `drivers/*/*.c` (4 314)   | **700 µs**  | 1.70 ms &nbsp; (2.4×)   | 40.9 ms &nbsp; (58×)     | | `drivers/*…
+> | `fs/*.c` (73)             | **9.84 µs** | 31.9 µs
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (3.2×)   | 40.3 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (~4 100×) | | `*/Makefile` (21)         | **11.4 µs** | 39.1 µs
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (3.4×)   | 40.4 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (~3 550×) | | `[fk]*/*.c` (179)         | **25.0 µs** | 81.8 µs
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (3.3×)   | 41.6 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (~1 660×) | | `drivers/*/*.c` (4 314)   | **700 µs**  | 1.70 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (2.4×)   | 40.9 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (58×)     | | `drivers/**/*.c` (22 107) | **8.23 ms** | 16.4 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (2.0×)   | 41.4 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (5.0×)    | | `net/**/*.c` (1 475)      | **230 µs**  | 597 µs
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (2.6×)    | 40.2 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (175×)    | | `net/**/*.{c,h}` (1 747)  | **266 µs**  | n/a (no brace support)  | 40.3 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (151×)    | | `**/*.c` (36 685)         | **24.2 ms** | 49.2 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (2.0×)   | 43.8 ms
+>
+> — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
+
+> (1.8×)    |
 >
 > — [github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc…](https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md)
 

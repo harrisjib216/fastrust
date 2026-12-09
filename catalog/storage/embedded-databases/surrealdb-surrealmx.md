@@ -54,13 +54,45 @@ Keys live in a concurrent adaptive radix tree, each holding a chain of versions,
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>29 quotes from the sources, checked 2026-12-08</summary>
 
 > Benchmarked on bare metal (**AMD Ryzen Threadripper 9970X 32-Core / 64-Thread Processor @ 5.48 GHz, 128 GB DDR5 RAM**, 15,000,000 keys across 48 concurrent worker threads with 128 clients, and 5,000,000 iterations of each range scan, via [`crud-bench`](https://github.com/surrealdb/crud-bench); each figure is the best of three runs of that benchmark):
 >
 > — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
 
-> **21,506,711** | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**1,887,149** | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**1,595,009** | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**1,814,037** | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**18,031,692** | | LMDB<br><sup>(In-Memory)</sup> | 1,2…
+> **21,506,711** |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **1,887,149** |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **1,595,009** |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **1,814,037** |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **18,031,692** | | LMDB
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> (In-Memory)
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> | 1,226,897 | 232,805 | 241,431 | 177,198 | 1,188,365 | | RocksDB
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> (In-Memory)
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> | 759,060 | 616,649 | 572,246 | 705,773 | 836,666 |
 >
 > — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
 
@@ -68,11 +100,59 @@ Keys live in a concurrent adaptive radix tree, each holding a chain of versions,
 >
 > — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
 
-> **15,524,603** | 232,121 | 253,039 | 17.3 | | LMDB<br><sup>(In-Memory)</sup> | 1,188,365 | 1,192,034 | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**552,885** | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**554,451** | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**24.2** | | RocksDB<br><sup>(In-Memory)</sup> | 836,666 | …
+> **15,524,603** | 232,121 | 253,039 | 17.3 | | LMDB
 >
 > — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
 
-> **15.9 GiB** | 32.0 GiB | | LMDB<br><sup>(In-Memory)</sup> | 19.8 GiB | <img width="16" align="absmiddle" src="/img/rocket.png" alt="🚀">&nbsp;**20.1 GiB** | | RocksDB<br><sup>(In-Memory)</sup> | 26.3 GiB | 96.1 GiB |
+> (In-Memory)
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> | 1,188,365 | 1,192,034 |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **552,885** |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **554,451** |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **24.2** | | RocksDB
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> (In-Memory)
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> | 836,666 | 837,377 | 47,671 | 47,816 | 5 |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **15.9 GiB** | 32.0 GiB | | LMDB
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> (In-Memory)
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> | 19.8 GiB |
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> **20.1 GiB** | | RocksDB
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> (In-Memory)
+>
+> — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
+
+> | 26.3 GiB | 96.1 GiB |
 >
 > — [github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404…](https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md)
 

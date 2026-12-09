@@ -52,7 +52,67 @@
     },
     {
       "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
-      "quote": "| `fs/*.c` (73)             | **9.84 µs** | 31.9 µs &nbsp; (3.2×)   | 40.3 ms &nbsp; (~4 100×) |\n| `*/Makefile` (21)         | **11.4 µs** | 39.1 µs &nbsp; (3.4×)   | 40.4 ms &nbsp; (~3 550×) |\n| `[fk]*/*.c` (179)         | **25.0 µs** | 81.8 µs &nbsp; (3.3×)   | 41.6 ms &nbsp; (~1 660×) |\n| `drivers/*/*.c` (4 314)   | **700 µs**  | 1.70 ms &nbsp; (2.4×)   | 40.9 ms &nbsp; (58×)     |\n| `drivers/**/*.c` (22 107) | **8.23 ms** | 16.4 ms &nbsp; (2.0×)   | 41.4 ms &nbsp; (5.0×)    |\n| `net/**/*.c` (1 475)      | **230 µs**  | 597 µs &nbsp; (2.6×)    | 40.2 ms &nbsp; (175×)    |\n| `net/**/*.{c,h}` (1 747)  | **266 µs**  | n/a (no brace support)  | 40.3 ms &nbsp; (151×)    |\n| `**/*.c` (36 685)         | **24.2 ms** | 49.2 ms &nbsp; (2.0×)   | 43.8 ms &nbsp; (1.8×)    |"
+      "quote": "| `fs/*.c` (73)             | **9.84 µs** | 31.9 µs"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(3.2×)   | 40.3 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(~4 100×) |\n| `*/Makefile` (21)         | **11.4 µs** | 39.1 µs"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(3.4×)   | 40.4 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(~3 550×) |\n| `[fk]*/*.c` (179)         | **25.0 µs** | 81.8 µs"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(3.3×)   | 41.6 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(~1 660×) |\n| `drivers/*/*.c` (4 314)   | **700 µs**  | 1.70 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(2.4×)   | 40.9 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(58×)     |\n| `drivers/**/*.c` (22 107) | **8.23 ms** | 16.4 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(2.0×)   | 41.4 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(5.0×)    |\n| `net/**/*.c` (1 475)      | **230 µs**  | 597 µs"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(2.6×)    | 40.2 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(175×)    |\n| `net/**/*.{c,h}` (1 747)  | **266 µs**  | n/a (no brace support)  | 40.3 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(151×)    |\n| `**/*.c` (36 685)         | **24.2 ms** | 49.2 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(2.0×)   | 43.8 ms"
+    },
+    {
+      "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",
+      "quote": "(1.8×)    |"
     },
     {
       "url": "https://github.com/dmtrKovalenko/zlob/blob/b7baa581fff190f8790d86a3dfc375bc1ad9e52c/README.md",

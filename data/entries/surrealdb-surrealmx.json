@@ -53,7 +53,39 @@
     },
     {
       "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
-      "quote": "**21,506,711** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**1,887,149** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**1,595,009** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**1,814,037** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**18,031,692** |\n| LMDB<br><sup>(In-Memory)</sup> | 1,226,897 | 232,805 | 241,431 | 177,198 | 1,188,365 |\n| RocksDB<br><sup>(In-Memory)</sup> | 759,060 | 616,649 | 572,246 | 705,773 | 836,666 |"
+      "quote": "**21,506,711** |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**1,887,149** |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**1,595,009** |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**1,814,037** |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**18,031,692** |\n| LMDB"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "(In-Memory)"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "| 1,226,897 | 232,805 | 241,431 | 177,198 | 1,188,365 |\n| RocksDB"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "(In-Memory)"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "| 759,060 | 616,649 | 572,246 | 705,773 | 836,666 |"
     },
     {
       "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
@@ -61,11 +93,59 @@
     },
     {
       "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
-      "quote": "**15,524,603** | 232,121 | 253,039 | 17.3 |\n| LMDB<br><sup>(In-Memory)</sup> | 1,188,365 | 1,192,034 | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**552,885** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**554,451** | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**24.2** |\n| RocksDB<br><sup>(In-Memory)</sup> | 836,666 | 837,377 | 47,671 | 47,816 | 5 |"
+      "quote": "**15,524,603** | 232,121 | 253,039 | 17.3 |\n| LMDB"
     },
     {
       "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
-      "quote": "**15.9 GiB** | 32.0 GiB |\n| LMDB<br><sup>(In-Memory)</sup> | 19.8 GiB | <img width=\"16\" align=\"absmiddle\" src=\"/img/rocket.png\" alt=\"🚀\">&nbsp;**20.1 GiB** |\n| RocksDB<br><sup>(In-Memory)</sup> | 26.3 GiB | 96.1 GiB |"
+      "quote": "(In-Memory)"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "| 1,188,365 | 1,192,034 |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**552,885** |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**554,451** |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**24.2** |\n| RocksDB"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "(In-Memory)"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "| 836,666 | 837,377 | 47,671 | 47,816 | 5 |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**15.9 GiB** | 32.0 GiB |\n| LMDB"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "(In-Memory)"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "| 19.8 GiB |"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "**20.1 GiB** |\n| RocksDB"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "(In-Memory)"
+    },
+    {
+      "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
+      "quote": "| 26.3 GiB | 96.1 GiB |"
     },
     {
       "url": "https://github.com/surrealdb/surrealmx/blob/48a4370444fb19dc39e74eeac649404a90e09a00/README.md",
