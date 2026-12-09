@@ -80,6 +80,10 @@
     },
     {
       "url": "https://developer.espressif.com/blog/2026/06/rust-smoltcp-network-stack-for-esp-idf/",
+      "quote": "Waveshare ESP32-P4-Nano with the built-in 100 Mbit/s EMAC, ESP-IDF v6.0, MTU 1500."
+    },
+    {
+      "url": "https://developer.espressif.com/blog/2026/06/rust-smoltcp-network-stack-for-esp-idf/",
       "quote": "I ( ... ) app: dl: 200000000 bytes in 17552922 us = 91.15 Mbit/s"
     },
     {
