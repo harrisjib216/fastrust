@@ -281,6 +281,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**twig-rs (Twig templates in Rust)**](templates/nercury-twig-rs.md) | Rust implementation of PHP's Twig that renders byte-identical output; compiles templates about 11x faster than PHP Twig and renders most templates 1.2-4.7x faster, filters and empty loops excepted. | A | ✅ Holds up |
 | [**hypertext (type-checked maud!/rsx! HTML macros)**](templates/vidhanio-hypertext.md) | Compile-time type-checked HTML macros (maud! and rsx! syntax); 16x-37x faster than Tera in the askama suite, mid-pack among compiled engines. | B | ✅ Holds up |
 | [**maud (html! macro templates)**](templates/lambda-fairy-maud.md) | HTML templates written as a Rust macro DSL; renders 13.5x-31x faster than Tera in an independent suite, though mid-pack among compiled engines. | B | ✅ Holds up |
 | [**sailfish (compiled EJS-style templates)**](templates/rust-sailfish-sailfish.md) | Compiled EJS-style template engine; renders 36x (big table) to 51x (small page) faster than Tera in an independent 17-engine suite, fastest or second fastest of them all. | B | ✅ Holds up |

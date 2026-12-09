@@ -182,12 +182,16 @@
 | [**radix256_sort (LSD radix sort for u32, against slice::sort)**](sorting-and-searching/tanep3-radix256sort.md) | Byte-wise LSD radix sort for u32: 3.6x faster than stable slice::sort on 100M values, but not compared with sort_unstable. | C | 🟡 Holds up in part |
 | [**rdxsort (LSD radix sort)**](sorting-and-searching/crepererum-rdxsort-rs.md) | LSD radix sort for primitive types; 3x to 22x faster than std's 2016 stable sort on 100k narrow keys, but slower than pdqsort on 64-bit keys. | C | 🟡 Holds up in part |
 | [**static-search-tree (S+ tree)**](sorting-and-searching/ragnargrootkoerkamp-static-search-tree.md) | Static B+-tree-style search tree for sorted u32 keys: about 10x faster than std binary_search one query at a time on large inputs, and 40x with batched, interleaved queries. | C | 🟡 Holds up in part |
+| [**timely_sort (LSB radix sort)**](sorting-and-searching/timelydataflow-timely-dataflow-sort.md) | Frank McSherry's cache-aware LSB radix sorter from timely dataflow; 1.6x to 1.7x faster than 2016's Vec::sort() on u32 in its README, against a baseline that sorted pre-sorted input. | C | 🟡 Holds up in part |
 | [**glidesort (stable hybrid merge/quick sort)**](sorting-and-searching/orlp-glidesort.md) | Stable sort mixing powersort run merging with stable quicksort; its ideas now ship in std's driftsort, which narrows the gap. | D | 🟡 Holds up in part |
 | [**ordsearch (Eytzinger-layout lower-bound search)**](sorting-and-searching/jonhoo-ordsearch.md) | Branch-free lower-bound search over an Eytzinger-ordered array; its 2023 plot shows about 3x faster lookups than binary_search with nightly prefetching and target-cpu=native. | D | 🟡 Holds up in part |
 | [**out (top-n min/max via a bounded heap, against sort_unstable)**](sorting-and-searching/evenorog-out.md) | Top-n min and max for slices and iterators using a bounded heap, with README speedups over sort_unstable that are projected from comparison counts, not measured. | D | 🟡 Holds up in part |
 | [**rust-countingsort**](sorting-and-searching/carlomilanesi-rust-countingsort.md) | A 2016 unsafe counting-sort routine claimed 5x faster than quicksort for 250 numbers, with no published benchmark and no license. | D | 🟡 Holds up in part |
 | [**bitonic (parallel bitonic sort on rayon)**](sorting-and-searching/cristicbz-bitonic-rs.md) | Parallel bitonic sort over rayon that beat single-threaded sort_unstable by 1.5x on 65,536 u32s but lost to rayon's own par_sort_unstable by 1.6x. | C | ❌ Doesn't hold up |
+| [**introsort (dual-pivot introsort crate)**](sorting-and-searching/veddan-rust-introsort.md) | Dual-pivot introsort from late 2014 that beat std's then merge sort, slightly on random data and many times over on sorted or low-cardinality data; std's sort_unstable (Rust 1.20) made it obsolete. | C | ❌ Doesn't hold up |
 | [**pdqsort (pattern-defeating quicksort crate)**](sorting-and-searching/crates-io-crates-pdqsort.md) | Rust port of pdqsort that beat std's 2017 stable sort by about 1.8x; it became std's sort_unstable in Rust 1.20, since replaced by the faster ipnsort. | C | ❌ Doesn't hold up |
+| [**quickersort (introsort fork)**](sorting-and-searching/notriddle-quickersort.md) | Fork of the introsort crate that beat std's stable sort on low-cardinality and sorted inputs; its author deprecated it because slice::sort_unstable does the same job better. | C | ❌ Doesn't hold up |
+| [**sortrs (introsort)**](sorting-and-searching/bitshifter-sortrs.md) | 2015 introsort crate that beat std's pre-1.0 merge sort by 1.1-2.7x; slice::sort_unstable has replaced it since Rust 1.20. | C | ❌ Doesn't hold up |
 | [**timsort (rust-timsort)**](sorting-and-searching/rustpython-rust-timsort.md) | Port of Python's TimSort; its only benchmarks, from 2015, beat std's sort only on already-sorted input, and std has since adopted run detection itself. | C | ❌ Doesn't hold up |
 
 ## [Concurrent maps](concurrent-maps/README.md)
@@ -256,6 +260,14 @@
 | [**bitvec_simd (SIMD bit vector)**](bitsets/gccfeli-bitvec-simd.md) | Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path. | C | 🟡 Holds up in part |
 | [**bitvector (bitset with set operators)**](bitsets/zhaihj-bitvector.md) | Small Vec<u64> bitset with set operators; its README beats std's HashSet and BTreeSet about 5x on tiny sets but never compares other bitset crates. | C | 🟡 Holds up in part |
 | [**smol_bitmap (inline-storage bitmap, against bitvec)**](bitsets/can1357-smol-bitmap.md) | 16-byte bitmap that keeps up to 127 bits inline: 2-6x faster than bitvec for small sets and on iteration, slightly slower at random access on larger ones. | C | 🟡 Holds up in part |
+
+## [Space-efficient optional values](optional-values/README.md)
+
+**The default:** std Option<T> (niche-optimized for bool, char, references, Box and NonZero*).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**optional (OptionBool and Optioned<T>)**](optional-values/llogiq-optional.md) | OptionBool and Optioned<T>, space-saving stand-ins for Option; the compiler now packs Option<bool> into one byte itself, and the 2016 speed numbers are mixed. | C | ❌ Doesn't hold up |
 
 ## [Succinct data structures (rank/select, wavelet trees)](succinct-data-structures/README.md)
 
