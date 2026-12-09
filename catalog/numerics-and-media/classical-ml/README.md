@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**betula-cluster (BETULA CF-tree clustering in Rust for Python)**](ilgrad-betula-cluster.md) | BIRCH-family clustering in Rust for Python: about 10x faster than scikit-learn KMeans and 33x faster than its Birch at a million points, at matching quality on most published datasets. | A | ✅ Holds up |
 | [**femtocut (dense linear SVM with warm-start incremental updates)**](ealdent-femtocut.md) | Dense linear SVM that trains 3-5x faster than LIBLINEAR on small dense data and updates a model 23-26x faster than a LIBLINEAR retrain. | A | ✅ Holds up |
 | [**biosphere (random forests, against scikit-learn)**](mlondschien-biosphere.md) | Random forests that presort features once: faster than scikit-learn at every size, from 7x on tiny data to 1.17x at 2M rows. | C | ✅ Holds up |
 | [**kmedoids (FasterPAM k-medoids clustering)**](kno10-rust-kmedoids.md) | FasterPAM k-medoids in Rust (with a Python wrapper) that runs PAM 7x faster than scikit-learn-extra and FasterPAM 3x to 4x faster than the authors' Java original. | C | ✅ Holds up |

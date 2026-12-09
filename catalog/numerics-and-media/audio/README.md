@@ -24,3 +24,4 @@
 | [**Hearth (Discord audio streaming server)**](hearth-industries-hearth.md) | Rust alternative to the Java LavaLink audio server for Discord bots, claimed to use 30x less memory but slightly more CPU, with no figures published. | D | 🟡 Holds up in part |
 | [**nnnoiseless (RNNoise port)**](jneem-nnnoiseless.md) | Safe-Rust port of Xiph's RNNoise denoiser, reported 15% faster than the C original in 2020; upstream has since added AVX2/SSE4.1 builds. | D | 🟡 Holds up in part |
 | [**espeak-ng-rs (pure-Rust port of eSpeak NG)**](eugenehp-espeak-ng-rs.md) | A pure-Rust port of the eSpeak NG speech synthesizer whose '9,000x faster' claim is a comparison with launching the C program in a subprocess, and does not match its own benchmark report. | D | ❌ Doesn't hold up |
+| [**pure_vorbis (pure-Rust Vorbis decoder)**](pingw33n-pure-vorbis.md) | Early pure-Rust Vorbis decoder that its author says runs about 2x slower than the reference libvorbis. | D | ❌ Doesn't hold up |

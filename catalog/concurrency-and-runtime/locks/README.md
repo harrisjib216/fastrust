@@ -22,3 +22,4 @@
 | [**orx-concurrent-vec (ConcurrentVec)**](orxfun-orx-concurrent-vec.md) | Lock-free growable vector with per-element concurrent access; four times the operations of Arc<Mutex<Vec<T>>> with 2 readers in its README chart. | D | 🟡 Holds up in part |
 | [**parking_lot (Mutex and RwLock)**](amanieu-parking-lot.md) | Compact adaptive Mutex and RwLock whose old '5x faster than std' claim predates std's futex locks; today std wins under heavy contention. | B | ❌ Doesn't hold up |
 | [**fast-async-mutex (spinning async Mutex/RwLock)**](mnwa-fast-async-mutex.md) | Atomic-flag async mutex that busy-wakes waiting tasks instead of queueing them; its 1.2-1.5x wins come from an uncontended, spawn-dominated benchmark. | C | ❌ Doesn't hold up |
+| [**libmcs (MCS lock Mutex)**](topecongiro-libmcs.md) | A std::sync::Mutex-compatible MCS queue lock; its one benchmark (1.23x over the 2017 std Mutex) uses a timer that drops whole seconds. | C | ❌ Doesn't hold up |

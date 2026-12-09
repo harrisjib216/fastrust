@@ -313,6 +313,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**betula-cluster (BETULA CF-tree clustering in Rust for Python)**](classical-ml/ilgrad-betula-cluster.md) | BIRCH-family clustering in Rust for Python: about 10x faster than scikit-learn KMeans and 33x faster than its Birch at a million points, at matching quality on most published datasets. | A | ✅ Holds up |
 | [**femtocut (dense linear SVM with warm-start incremental updates)**](classical-ml/ealdent-femtocut.md) | Dense linear SVM that trains 3-5x faster than LIBLINEAR on small dense data and updates a model 23-26x faster than a LIBLINEAR retrain. | A | ✅ Holds up |
 | [**biosphere (random forests, against scikit-learn)**](classical-ml/mlondschien-biosphere.md) | Random forests that presort features once: faster than scikit-learn at every size, from 7x on tiny data to 1.17x at 2M rows. | C | ✅ Holds up |
 | [**kmedoids (FasterPAM k-medoids clustering)**](classical-ml/kno10-rust-kmedoids.md) | FasterPAM k-medoids in Rust (with a Python wrapper) that runs PAM 7x faster than scikit-learn-extra and FasterPAM 3x to 4x faster than the authors' Java original. | C | ✅ Holds up |
@@ -521,6 +522,7 @@
 | [**Hearth (Discord audio streaming server)**](audio/hearth-industries-hearth.md) | Rust alternative to the Java LavaLink audio server for Discord bots, claimed to use 30x less memory but slightly more CPU, with no figures published. | D | 🟡 Holds up in part |
 | [**nnnoiseless (RNNoise port)**](audio/jneem-nnnoiseless.md) | Safe-Rust port of Xiph's RNNoise denoiser, reported 15% faster than the C original in 2020; upstream has since added AVX2/SSE4.1 builds. | D | 🟡 Holds up in part |
 | [**espeak-ng-rs (pure-Rust port of eSpeak NG)**](audio/eugenehp-espeak-ng-rs.md) | A pure-Rust port of the eSpeak NG speech synthesizer whose '9,000x faster' claim is a comparison with launching the C program in a subprocess, and does not match its own benchmark report. | D | ❌ Doesn't hold up |
+| [**pure_vorbis (pure-Rust Vorbis decoder)**](audio/pingw33n-pure-vorbis.md) | Early pure-Rust Vorbis decoder that its author says runs about 2x slower than the reference libvorbis. | D | ❌ Doesn't hold up |
 
 ## [Video codecs](video/README.md)
 
@@ -554,6 +556,7 @@
 | [**geo-index (packed static R-tree)**](spatial-indexes/kylebarron-geo-index.md) | Packed, immutable 2D R-tree and k-d tree (a flatbush port); about 2x faster to build and 1.3x faster to search than rstar in its author's one benchmark. | C | ✅ Holds up |
 | [**RustKNN (cover trees for exact k-nearest-neighbor search)**](spatial-indexes/crowdstrike-rustknn.md) | Rust cover-tree k-NN from a NeurIPS 2026 study; beats mlpack throughout and the C++ reference 1.6-3.7x on the largest sets, but a kd-tree (kiddo) is 50x faster at 32 dimensions. | A | 🟡 Holds up in part |
 | [**FNNTW (Fastest Nearest Neighbor in the West)**](spatial-indexes/cavemanloverboy-fnntw.md) | Parallel-build kd-tree for kNN that beat 2022 kiddo 34 ms to 110 ms on its benchmark; kiddo v5 now answers queries faster. | C | 🟡 Holds up in part |
+| [**fux_kdtree (k-d tree, against CGAL)**](spatial-indexes/fulara-kdtree-rust.md) | Static k-d tree whose 2016 harness builds about 3x faster than CGAL's, with lookups slower on small trees and faster on large ones. | C | 🟡 Holds up in part |
 | [**kiddo (k-d tree)**](spatial-indexes/sdd-kiddo.md) | k-d tree for nearest-neighbour and radius queries; 1.2-2.7x faster queries than nabo and FNNTW in its author's suite, but slower to build on large trees. | C | 🟡 Holds up in part |
 | [**rtbvh (ray-tracing BVH)**](spatial-indexes/meirbon-rtbvh.md) | SAH/binned BVH with 4-wide MBVH and ray packets, 1.4x to 5.8x faster than bvh 0.5 on a teapot, partly because bvh 0.5 was run without closest-hit culling. | C | 🟡 Holds up in part |
 
@@ -676,6 +679,7 @@
 | [**alevin-fry-atac (single-cell ATAC-seq mapping and fragment processing with piscem + alevin-fry)**](bioinformatics/combine-lab-alevin-fry-atac.md) | piscem pseudoalignment plus alevin-fry's Rust ATAC processing: 2.8x faster than Chromap at 32 threads with a third of the memory, but slower at 4-8 threads. | C | 🟡 Holds up in part |
 | [**back_to_sequences (extract reads containing indexed k-mers)**](bioinformatics/pierrepeterlongo-back-to-sequences.md) | Rust tool that extracts reads containing indexed k-mers; the paper's '500 days for grep' is a linear extrapolation, and an independent run found grep -f only about 3.4x slower at a million k-mers. | C | 🟡 Holds up in part |
 | [**devider (long-read haplotype reconstruction of diverse strains)**](bioinformatics/bluenote-1577-devider.md) | Rust long-read strain haplotyper: 23 s per sample vs 370-820 s for RVHaplo, HaploDMF and CliqueSNV at 10 threads, though the C++ iGDA was faster. | C | 🟡 Holds up in part |
+| [**fastq (FASTQ parser)**](bioinformatics/aseyboldt-fastq-rs.md) | Zero-copy FASTQ reader built around memchr; its 2016 table counts records at 1.9GB/s, about twice kseq.h, on one laptop. | C | 🟡 Holds up in part |
 | [**fastVEP (Rust reimplementation of the Ensembl Variant Effect Predictor)**](bioinformatics/huang-lab-fastvep.md) | Rust reimplementation of Ensembl VEP: 22-24x faster single-threaded on a whole genome per its preprint; the README's 154x uses VEP's slower --gff mode. | C | 🟡 Holds up in part |
 | [**FCLQC (concurrent lossless FASTQ quality-score compressor)**](bioinformatics/minhyeok01-fclqc.md) | 2021 Rust research compressor for FASTQ quality scores: 31-46x faster than LCQS at 16 threads, at up to 13.58% worse compression. | C | 🟡 Holds up in part |
 | [**GFFx (indexed GFF3 annotation extraction and region queries)**](bioinformatics/baohua-chen-gffx.md) | Rust GFF3 toolkit with an on-disk index: 10-80x faster ID extraction than gffread and 19-62x faster region queries than bedtools once the index is built. | C | 🟡 Holds up in part |
