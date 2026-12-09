@@ -6,7 +6,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**happy-eval (variant-call benchmarking, against hap.py with vcfeval)**](thomasvangurp-happy-eval-rs.md) | Single-binary replacement for hap.py with vcfeval-style haplotype matching: chr21 benchmarks in 1-3 s instead of 24-142 s, with matching TP/FN counts. | A | ✅ Holds up |
 | [**rust-lapper 2 (interval overlap queries)**](sstadick-rust-lapper.md) | A sorted-array interval index whose 2.0 rewrite answers genomic overlap queries 1.4-1.6x faster than COITrees and removes the 1.x worst case on long intervals. | A | ✅ Holds up |
+| [**VarDictRust (variant caller, against VarDictJava)**](palakpsheth-vardictrust.md) | Rust port of VarDictJava with byte-identical calls by default: 5.6-30x faster than the Java/R/Perl pipeline on WGS/WES slices, 1.5-2.3x faster than the C++ port on most. | A | ✅ Holds up |
 | [**block-aligner (adaptive SIMD sequence alignment)**](daniel-liu-c0deb0t-block-aligner.md) | Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores. | C | ✅ Holds up |
 | [**coitrees (cache-oblivious interval trees)**](dcjones-coitrees.md) | Static interval tree in van Emde Boas layout for genomic overlap queries; 22x-56x faster than bedtools and 2x-6x faster than cgranges on its author's BED benchmark. | C | ✅ Holds up |
 | [**gb-io.py (GenBank parsing, Python package)**](althonos-gb-io-py.md) | Python bindings to the Rust gb-io GenBank parser; 8.55x faster than Bio.SeqIO.parse and 3.5x faster than Biopython's fastest scanner at extracting CDS features. | C | ✅ Holds up |
