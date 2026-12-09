@@ -100,6 +100,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Kiri (container runtime with a Docker Engine API)**](virtualization-and-containers/libracoder-kiri.md) | A Docker-API-compatible container engine whose own benchmarks start a container 3.7x faster than Docker Engine on Linux and 80x faster than Docker Desktop on a Mac. | C | ✅ Holds up |
 | [**microsandbox (local libkrun microVM sandboxes)**](virtualization-and-containers/superradcompany-microsandbox.md) | Rust microVM sandbox runner on libkrun: a 320 ms cold start vs 463 ms for docker run in the vendor's bare-metal harness; the speed is libkrun's. | A | 🟡 Holds up in part |
 | [**Monty (Pydantic's sandboxed Python interpreter in Rust)**](virtualization-and-containers/pydantic-monty.md) | Pydantic's Rust Python-subset sandbox: 0.8 ms to a new pooled sandbox vs 195 ms for a Docker container start, but slower than plain exec() and not full Python. | A | 🟡 Holds up in part |
 | [**Cloud Hypervisor (Rust VMM)**](virtualization-and-containers/cloud-hypervisor-cloud-hypervisor.md) | Rust VMM on KVM or MSHV with about a tenth of QEMU's per-VM memory overhead in a 2020 measurement; no current HTML benchmark shows it faster than QEMU. | B | 🟡 Holds up in part |
@@ -127,6 +128,14 @@
 | [**rnvme (Rust PCI NVMe driver for Linux)**](kernels-and-drivers/rust-for-linux-com-nvme-driver.md) | Out-of-tree Rust NVMe driver for Linux, built to prove Rust's fitness for fast drivers. Not faster: level with C, up to 6% slower on tiny I/O. | D | ✅ Holds up |
 | [**Asterinas (Linux ABI-compatible framekernel OS in Rust)**](kernels-and-drivers/asterinas-asterinas.md) | Linux-compatible OS kernel in Rust with a small unsafe core. It is not faster than Linux overall: level on microbenchmarks, mixed on applications, one vCPU only. | A | 🟡 Holds up in part |
 | [**Rust Binder (Android Binder IPC driver in Linux)**](kernels-and-drivers/rust-for-linux-com-android-binder-driver.md) | Rust rewrite of Android's Binder IPC driver, now the only Binder in mainline Linux. It is not faster: published microbenchmarks have it level with C Binder. | C | 🟡 Holds up in part |
+
+## [USB and device protocols](usb-and-devices/README.md)
+
+**The default:** libmtp/libusb (C) through bindings.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**mtp-rs (pure-Rust MTP/PTP)**](usb-and-devices/vdavid-mtp-rs.md) | Async pure-Rust MTP library: up to 1.8x faster than libmtp on 1 GB transfers, about even on small files, after an early 4x claim. | A | 🟡 Holds up in part |
 
 ## [Async runtimes](async-runtimes/README.md)
 
@@ -193,6 +202,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**nanoexpr (no_std math expression evaluator)**](embedded-scripting/alixanneraud-nanoexpr.md) | A zero-allocation no_std expression evaluator that parses and evaluates formulas 7.7x to 12.7x faster than evalexpr in its own benchmark. | A | ✅ Holds up |
 | [**exmex (math expression parser and evaluator)**](embedded-scripting/bertiqwerty-exmex.md) | Math expression parser and evaluator that evaluates parsed expressions 12x to 30x faster than evalexpr, at the cost of slower parsing. | C | ✅ Holds up |
 | [**fasteval (algebraic expression evaluator)**](embedded-scripting/likebike-fasteval.md) | Expression evaluator 3x to 13x faster than meval and caldyn to parse and evaluate in 2019 tests; unmaintained since 2020, and evalexpr was never compared. | C | ✅ Holds up |
 | [**Luau through mlua (luau and luau-jit features)**](embedded-scripting/luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | D | ✅ Holds up |

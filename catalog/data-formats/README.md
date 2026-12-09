@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Weavon (Pandoc-compatible document converter)**](documents/weavon-weavon.md) | Rust reimplementation of Pandoc's readers and writers whose own benchmarks convert documents 24x to 119x faster than Pandoc 3.14 with byte-identical output. | A | ✅ Holds up |
 | [**Typst (typesetting system and compiler)**](documents/typst-typst.md) | Markup-based typesetting system with incremental compilation; independent users measured 27x faster than XeLaTeX on a small Pandoc document and 18 minutes cut to 1 on a 2000-page report. | B | ✅ Holds up |
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](documents/tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](documents/jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
@@ -31,6 +32,7 @@
 | [**typed-json (typed json! macro)**](json/conradludgate-typed-json.md) | A drop-in typed replacement for serde_json's json! macro that serializes a one-off document about 5x faster because it never builds a Value tree. | C | ✅ Holds up |
 | [**actson (push-based, non-blocking JSON parser)**](json/michel-kraemer-actson-rs.md) | An event-based JSON parser for non-blocking I/O; it beats serde_json on multi-GB GeoJSON, but by 1.18x-1.25x against serde_json's own streaming mode, not the 1.8x-3.3x against Value. | A | 🟡 Holds up in part |
 | [**sonic-rs (SIMD JSON parser and serializer)**](json/cloudwego-sonic-rs.md) | ByteDance's SIMD JSON library; its own runs parse 1.7x-2.3x (structs) and 3.4x-5.2x (untyped) faster than serde_json with target-cpu=native. | A | 🟡 Holds up in part |
+| [**ajson (path queries over raw JSON text)**](json/importcjj-rust-ajson.md) | A Rust port of gjson that reads values by path straight from JSON text; 11x faster than serde_json in a benchmark that re-parses per lookup, about 2x otherwise. | C | 🟡 Holds up in part |
 | [**datavalue-rs (arena-allocated JSON DOM)**](json/goplasmatic-datavalue-rs.md) | Bump-arena JSON DOM that parses 2.5x to 3.5x faster than serde_json::Value and walks trees 3x to 6x faster, though sonic-rs still parses faster and serialization is mixed. | C | 🟡 Holds up in part |
 | [**hifijson (high-fidelity JSON lexer and parser)**](json/01mf02-hifijson.md) | Dependency-free JSON parser that keeps numbers and strings exactly as written; vs serde_json (arbitrary_precision) it was 1.2x to 1.8x faster on three synthetic inputs, 1.1x to 1.4x slower on three. | C | 🟡 Holds up in part |
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
@@ -40,6 +42,7 @@
 | [**scan_json and RJiter (streaming JSON transformation)**](json/olpa-streaming-json.md) | Streaming JSON parser (RJiter) and callback transformer (scan_json); 2.5x less CPU than a serde_json converter and 14x less than boto3, but similar wall time on an I/O-bound run. | C | 🟡 Holds up in part |
 | [**json-rust (json crate, DOM parser)**](json/maciejhirsz-json-rust.md) | Untyped JSON DOM crate that beat serde_json's Value in a 2021 run but not serde_json struct parsing; unmaintained since 2020. | A | ❌ Doesn't hold up |
 | [**json-five (JSON5 parser)**](json/spyoungtech-json-five-rs.md) | Round-tripping JSON5 parser that was 3x to 20x faster than json5 0.4.1, but the rewritten json5 1.x now parses about 2.1x faster than it. | C | ❌ Doesn't hold up |
+| [**json_fast**](json/aidenaistar-json-fast.md) | Crate advertised as 35% faster than serde_json that is a lookup table of twelve literal strings with a serde_json fallback. | C | ❌ Doesn't hold up |
 
 ## [Binary serialization](binary-serialization/README.md)
 
@@ -153,6 +156,7 @@
 | [**ua-parser (uap-rust user-agent parser)**](parsers-and-csv/ua-parser-uap-rust-ua-parser.md) | The ua-parser project's official Rust user-agent parser; on the same data it ran about 2.5x faster than uap-cpp in the README's single M1 Pro runs. | C | ✅ Holds up |
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
+| [**pg_query.rs, PgDog fork (parse_raw / deparse_raw)**](parsers-and-csv/pgdogdev-pg-query-rs.md) | Fork of pg_query.rs that converts PostgreSQL parse trees between C and Rust structs directly instead of through Protobuf; reported 5x faster parsing and 10x faster deparsing in an unspecified build. | C | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](parsers-and-csv/tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
 | [**simdxml**](parsers-and-csv/simdxml-simdxml.md) | SIMD XML parser that builds a flat structural index with XPath 1.0; up to 4x faster than quick-xml on attribute-heavy files, near parity on text-heavy ones. | C | 🟡 Holds up in part |
 | [**winnow (parser combinators)**](parsers-and-csv/winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
@@ -212,6 +216,7 @@
 |---|---|:-:|---|
 | [**jsonata-core (JSONata engine)**](json-querying/txjmb-jsonata-core.md) | Rust JSONata engine passing all 2013 reference tests; 3.5x-35x faster than jsonata-js on compiled expressions in its own benchmarks. | C | ✅ Holds up |
 | [**jaq (jq clone in Rust)**](json-querying/01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
+| [**jsongrep (jg, DFA-based JSON path search)**](json-querying/micahkepe-jsongrep.md) | grep-like JSON path search compiled to a DFA; about 1.8x faster than the jaq library on simple paths over a 190 MB file and 21x on recursive search, but it is a search tool, not a jq replacement. | A | 🟡 Holds up in part |
 | [**rsonpath (rq, SIMD streaming JSONPath engine)**](json-querying/rsonquery-rsonpath.md) | Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup. | D | 🟡 Holds up in part |
 
 ## [Arrow and Parquet](columnar-data/README.md)

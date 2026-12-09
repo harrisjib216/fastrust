@@ -24,6 +24,14 @@
 | [**tiny-keccak (SHA-3, Keccak and KangarooTwelve)**](crypto-hashes-and-ciphers/debris-tiny-keccak.md) | Unrolled portable Keccak whose README lead over RustCrypto's sha3 shrank from 2.3x (against the old rust-crypto crate) to within the error bars by 2017, and which has not been updated since 2020. | C | ❌ Doesn't hold up |
 | [**RustCrypto asm-hashes (the sha2 'asm' feature)**](crypto-hashes-and-ciphers/rustcrypto-asm-hashes.md) | Assembly SHA-1/SHA-2/MD5 compression functions for RustCrypto; archived and dropped from sha2 0.11 with no published speedup. | D | ❌ Doesn't hold up |
 
+## [Similarity (fuzzy) hashes (TLSH, ssdeep)](similarity-hashes/README.md)
+
+**The default:** The tlsh crate (tlsh-rs, a Rust port of Trend Micro's reference TLSH), or ssdeep.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**tlsh2 (TLSH similarity hash)**](similarity-hashes/vthib-tlsh.md) | TLSH fuzzy hashing, 1.8-2.5x faster than the tlsh-rs port at building digests in a third-party benchmark, though fast-tlsh is faster still. | B | ✅ Holds up |
+
 ## [Password hashing and tokens](password-hashing-and-tokens/README.md)
 
 **The default:** RustCrypto argon2 for password hashing, jsonwebtoken for JWTs.

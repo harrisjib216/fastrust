@@ -32,14 +32,17 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**DeltaX / pg_deltax (columnar time-series extension for PostgreSQL)**](database-servers/xataio-deltax.md) | PostgreSQL extension in Rust that compresses old time partitions into columnar segments; 6x faster than TimescaleDB hot and 11x cold on ClickBench. | B | ✅ Holds up |
+| [**KiviDB (Redis-compatible server)**](database-servers/kividbio-kividb.md) | Multi-threaded Redis-protocol server that independently measured about 8.6x the throughput of single-threaded Redis 8.10 on a 64-core machine. | B | ✅ Holds up |
 | [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](database-servers/particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |
 | [**pgrust (PostgreSQL rewritten in Rust, with the Gravity engine and pgrcolumnar)**](database-servers/malisper-pgrust.md) | PostgreSQL rewritten in Rust with a JIT-compiled vectorized engine and columnar tables; on ClickBench it beats ClickHouse 2.2x hot and 6.5x cold on a c6a.4xlarge. | B | ✅ Holds up |
 | [**ScramDB (PostgreSQL-compatible HTAP database)**](database-servers/scramdb-com.md) | Closed-source, PostgreSQL-compatible HTAP database; on ClickBench it is 390x faster than stock PostgreSQL and ahead of distributed rivals, but level with DuckDB. | B | ✅ Holds up |
+| [**Lux (Redis-compatible database)**](database-servers/lux-db-lux.md) | Sharded, multi-threaded Redis-protocol database whose withdrawn 2026 benchmark beat Redis only on deeply pipelined single-key commands. | C | 🟡 Holds up in part |
 | [**pg_jsonschema (JSON Schema validation for PostgreSQL, built with pgrx)**](database-servers/supabase-pg-jsonschema.md) | A thin pgrx wrapper over the jsonschema crate for JSON Schema CHECK constraints; 3.3x faster than the PL/pgSQL postgres-json-schema on one small schema, down from the ~15x it first claimed. | C | 🟡 Holds up in part |
 | [**PL/Rust (trusted Rust procedural language for PostgreSQL)**](database-servers/tcdi-plrust.md) | A trusted procedural language that compiles CREATE FUNCTION bodies to native code with pgrx; AWS measured it 4.4x faster than PL/pgSQL on one numeric array function in 2023. | C | 🟡 Holds up in part |
 | [**Readyset (SQL query cache for Postgres and MySQL)**](database-servers/readysettech-readyset.md) | Rust caching proxy for Postgres and MySQL that keeps query results fresh from replication; 2x Postgres on all-hit key lookups, 6x-26x on heavy GitLab queries. | C | 🟡 Holds up in part |
 | [**SurrealDB (multi-model database server)**](database-servers/surrealdb-surrealdb.md) | Multi-model database in Rust; on its own crud-bench it writes single records 1.6x-2.1x faster than PostgreSQL 18 but reads and scans 1.6x-2.3x slower. | C | 🟡 Holds up in part |
 | [**PostgresML (pgml, a pgrx machine-learning extension for PostgreSQL)**](database-servers/postgresml-postgresml.md) | Machine learning inside Postgres as a pgrx extension; its 2022 posts claim 10x over SQL and PL/pgSQL for vector math and 8-40x over a Python+Redis inference service, all from chart-only benchmarks. | D | 🟡 Holds up in part |
+| [**TrailBase (application server on SQLite)**](database-servers/trailbaseio-trailbase.md) | A single-file Firebase-style backend on SQLite and axum whose own benchmarks insert records 11x faster than PocketBase and 40x faster than Supabase. | D | 🟡 Holds up in part |
 
 ## [Dataframes and query engines](query-engines/README.md)
 
@@ -52,6 +55,7 @@
 | [**Pivot (Pivotlake analytics database on Parquet, Iceberg and Delta Lake)**](query-engines/pivotlake-pivot.md) | Rust analytics database that queries Parquet, Iceberg and Delta Lake in place; on ClickBench it beats DuckDB 2-3x and matches or beats native ClickHouse. | B | ✅ Holds up |
 | [**Sail (Spark-compatible engine)**](query-engines/lakehq-sail.md) | Rust engine built on DataFusion that serves Spark SQL and DataFrame code over Spark Connect; about 10x faster than Spark on TPC-H, and 2x-16x on ClickBench. | B | ✅ Holds up |
 | [**DataFusion Comet (native Spark accelerator)**](query-engines/apache-datafusion-comet.md) | Spark plugin that runs Spark SQL operators natively on DataFusion; 2x faster than Spark 4.2 on 1 TB TPC-DS, but no faster on ClickBench in an older release. | C | ✅ Holds up |
+| [**datafusion-uwheel (µWheel index optimizer for DataFusion)**](query-engines/uwheel-datafusion-uwheel.md) | DataFusion optimizer rule that answers time-range aggregates from pre-built µWheel indexes; about 1,000x faster than a scan for COUNT and SUM at the median, but only for indexed aggregates. | A | 🟡 Holds up in part |
 | [**Apache DataFusion (embeddable SQL query engine)**](query-engines/apache-datafusion.md) | Extensible Rust SQL engine over Arrow and Parquet; its 'fastest Parquet engine' ClickBench claim held on hot runs in 2024, but DuckDB 2.0 is now level or ahead. | B | 🟡 Holds up in part |
 | [**Daft (distributed dataframe engine)**](query-engines/eventual-inc-daft.md) | Python dataframe and SQL engine with a Rust core for tabular and multimodal data; 3.3x Spark on its own old TPC-H run, 2.4x on ClickBench, but well behind DuckDB on one machine. | B | 🟡 Holds up in part |
 | [**Polars (DataFrame and SQL query engine)**](query-engines/pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
@@ -83,10 +87,12 @@
 |---|---|:-:|---|
 | [**GreptimeDB (observability database for metrics, logs and traces)**](data-infrastructure/greptimeteam-greptimedb.md) | Rust database for metrics, logs and traces on object storage; about 2x faster than Elasticsearch on JSONBench, but no longer first and behind ClickHouse. | B | 🟡 Holds up in part |
 | [**Parseable (observability data lake for logs, metrics and traces)**](data-infrastructure/parseablehq-parseable.md) | Rust observability store that writes logs to Parquet on object storage and queries them with DataFusion; 2-3x faster than Elasticsearch on ClickBench, but well behind ClickHouse. | B | 🟡 Holds up in part |
+| [**Curvine (distributed cache file system)**](data-infrastructure/curvineio-curvine.md) | A Rust distributed cache over object storage that reports up to 3.7x Alluxio's read throughput, though against Alluxio's own published numbers rather than a shared run. | C | 🟡 Holds up in part |
 | [**Feldera (incremental SQL engine)**](data-infrastructure/feldera-feldera.md) | Rust engine that keeps SQL views up to date incrementally; its 2024 Nexmark run beat Flink 1.15 on 18 of 19 queries, 2.2x by geometric mean and up to 6.2x. | C | 🟡 Holds up in part |
 | [**Materialize (incrementally maintained SQL views)**](data-infrastructure/materializeinc-materialize.md) | Postgres-compatible Rust engine that keeps SQL views incrementally up to date; its 2024 test answered one complex view hundreds of times faster than an Aurora replica recomputing it. | C | 🟡 Holds up in part |
 | [**RisingWave (streaming database)**](data-infrastructure/risingwavelabs-risingwave.md) | Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases. | C | 🟡 Holds up in part |
 | [**Arroyo (streaming SQL engine)**](data-infrastructure/arroyosystems-arroyo.md) | Rust streaming SQL engine on Arrow and DataFusion; its '10x faster sliding windows than Flink' rests on two 2023 charts with no Flink version or setup. | D | 🟡 Holds up in part |
+| [**Pathway (Python stream processing on a Rust engine)**](data-infrastructure/pathwaycom-pathway.md) | A Python stream processor on a Rust differential-dataflow engine; on par with Flink for WordCount, about 20x to 50x faster on iterative PageRank in its own 2023 runs. | D | 🟡 Holds up in part |
 | [**Vector (observability data pipeline)**](data-infrastructure/vectordotdev-vector.md) | Rust log and metrics pipeline from Datadog; its README's 2019 throughput wins over Fluent Bit and Logstash were withdrawn by its own harness in 2026. | C | ❌ Doesn't hold up |
 
 ## [SQL drivers and ORMs](sql-drivers/README.md)
@@ -152,6 +158,7 @@
 | [**io-uring (raw io_uring bindings, file reads)**](files-and-directories/tokio-rs-io-uring.md) | Low-level io_uring bindings from the Tokio project; 35x a sync pread loop on queue-depth-128 O_DIRECT NVMe reads, slower than plain read() on cached files. | B | 🟡 Holds up in part |
 | [**memmap2 (memory-mapped file reading)**](files-and-directories/razrfalcon-memmap2-rs.md) | Memory-mapped files for Rust; in ripgrep's 2016 tests about 25-39% faster than buffered reads on one big file, 2.5-4.8x slower across thousands of small files. | B | 🟡 Holds up in part |
 | [**jwalk (parallel directory walk)**](files-and-directories/byron-jwalk.md) | Parallel, sorted, streaming directory walker on rayon; about 3.6x walkdir on deep trees with 8 threads, no faster on one thread. | C | 🟡 Holds up in part |
+| [**rust_search (parallel file search library)**](files-and-directories/parthjadhav-rust-search.md) | A file-search library built on the ignore crate's parallel walker; 17x faster than glob in its README, but only 1.09x faster than fd. | C | 🟡 Holds up in part |
 | [**scandir-rs (parallel directory walk for Rust and Python)**](files-and-directories/brmmm3-scandir-rs.md) | Parallel directory walker for Rust and Python; 1.5-1.7x faster than walkdir on Linux, 7-42x when every entry's metadata is read. | C | 🟡 Holds up in part |
 | [**tree_magic_mini (MIME type detection by type tree; fork of tree_magic)**](files-and-directories/mbrubeck-tree-magic.md) | MIME detection by walking a type tree; its "much faster than file" numbers are a 2017 run of an ancestor on a private folder. | C | ❌ Doesn't hold up |
 
@@ -162,3 +169,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**reed-solomon-simd (O(n log n) Reed-Solomon erasure coding, Leopard-RS algorithm)**](erasure-coding/anderstrier-reed-solomon-simd.md) | O(n log n) Reed-Solomon erasure coding over GF(2^16); claims to beat reed-solomon-erasure and three others except small decodes, with no rival numbers shown. | D | 🟡 Holds up in part |
+
+## [Network file sharing clients (SMB, NFS)](network-file-sharing/README.md)
+
+**The default:** The OS built-in SMB client (kernel mount), or the smb crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**smb2 (pure-Rust SMB2/3 client)**](network-file-sharing/vdavid-smb2.md) | Pipelined pure-Rust SMB2/3 client; on one QNAP NAS it beat the native macOS SMB client by 1.3x to 5.1x in most operations and the smb crate by 3x to 8x. | C | ✅ Holds up |

@@ -46,12 +46,22 @@
 | [**iprange (IP network sets in a radix trie)**](maps-and-sets/sticnarf-iprange-rs.md) | Set of IPv4/IPv6 networks stored in a radix trie, measured in 2017 at 2.4x faster than the fastest Go equivalent for IPv4 lookups. | C | 🟡 Holds up in part |
 | [**micromap (fixed-capacity linear-scan map)**](maps-and-sets/yegor256-micromap.md) | Stack-allocated map that scans an array instead of hashing; 5-32x faster than std HashMap up to 16 slots, slower than it at 128. | C | 🟡 Holds up in part |
 | [**nexus-collections (RbTree and BTree)**](maps-and-sets/abso1ut3zer0-nexus.md) | Slab-backed intrusive lists, heaps and sorted maps for low-latency code; RbTree lookups about 2x faster than BTreeMap, inserts slower at the median. | C | 🟡 Holds up in part |
+| [**patricia_tree (PatriciaSet/PatriciaMap)**](maps-and-sets/sile-patricia-tree.md) | Radix-tree set and map that stored 13.4M Wikipedia titles in 424 MB vs 978 MB for HashSet, but took about 7x longer to build. | C | 🟡 Holds up in part |
 | [**qp-trie (QP-trie map for byte-string keys)**](maps-and-sets/sdleffler-qp-trie-rs.md) | Byte-keyed radix trie with prefix queries; its 2017 benchmark beat BTreeMap 2.2x to 2.7x but lost to FNV-hashed HashMap by 2.4x to 4.3x. | C | 🟡 Holds up in part |
 | [**rart**](maps-and-sets/rdaum-rart-rs.md) | Adaptive radix tree map whose point lookups and prefix queries beat std HashMap and BTreeMap, at the cost of much slower full iteration. | C | 🟡 Holds up in part |
+| [**ritelinked (LinkedHashMap fork of hashlink)**](maps-and-sets/ritelabs-ritelinked.md) | hashlink fork for ordered/LRU maps: one microbenchmark puts it 5% ahead of hashlink 0.7 and 2.2x ahead of linked-hash-map. | C | 🟡 Holds up in part |
 | [**small-map (inline SIMD hash map for small maps)**](maps-and-sets/ihciah-small-map.md) | Inline small hash map with a SIMD fingerprint probe; 5x faster than an FxHash HashMap at 4 entries and about level from 32, with larger wins over std HashMap mostly due to FxHash. | C | 🟡 Holds up in part |
 | [**sparse_set_container**](maps-and-sets/gameraccoon-sparse-set.md) | Sparse-set container with stable generational keys; 5x faster lookups than a HashMap<i32, _> in its README, but not faster than slotmap. | C | 🟡 Holds up in part |
 | [**stackmap**](maps-and-sets/deanchalk-stackmap.md) | Fixed-capacity, stack-only map using linear search; reported several times faster than HashMap for 8 small keys, with no benchmark code to check. | C | 🟡 Holds up in part |
 | [**sweep-bptree (in-memory B+ tree with a last-leaf cache)**](maps-and-sets/shuoli84-sweep-bptree.md) | B+ tree map with 64-entry leaves; iterates ~4x faster than BTreeMap and does in-order lookups 4x faster, but random gets and removes run 1.44-1.46x slower. | C | 🟡 Holds up in part |
+
+## [Graph data structures and algorithms](graphs/README.md)
+
+**The default:** petgraph.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**ultragraph (DeepCausality's CSR graph library)**](graphs/deepcausality-rs-deep-causality.md) | Graph library whose builder freezes into a dual CSR layout; up to 1,358x faster than its own petgraph-MatrixGraph predecessor, never compared with petgraph's list or CSR types. | C | 🟡 Holds up in part |
 
 ## [Small vectors and strings](small-vectors-and-strings/README.md)
 
@@ -100,10 +110,12 @@
 | [**libsais (Rust bindings to the libsais suffix array library)**](sorting-and-searching/feldroop-libsais-rs.md) | Safe Rust wrapper around Ilya Grebnov's C libsais; 4.4x faster than the suffix crate single-threaded, and 13x with 8 threads, on a 2 GB genome. | C | ✅ Holds up |
 | [**std slice::binary_search with conditional moves and a fixed loop count (Rust 1.76 and 1.82)**](sorting-and-searching/std-slice-binary-search.md) | Since Rust 1.76 std's binary_search updates its bounds with conditional moves instead of branches: about 2x faster on cache-resident slices, 30% on 1M elements. | C | ✅ Holds up |
 | [**blazing-radix (adaptive hybrid radix sort)**](sorting-and-searching/metacircu1ar-blazing-radix.md) | Adaptive radix sort for integers and f32; about 1.5x to 2.8x faster than Rust 1.100's sort_unstable on a million random u32 and 9x to 22x on u16, slower on skewed duplicates. | A | 🟡 Holds up in part |
+| [**pgm-extra (PGM learned index)**](sorting-and-searching/itsfoxstudio-pgm-extra-rs.md) | PGM learned index with BTreeSet/BTreeMap-like wrappers; 1.3x to 1.7x faster lookups than BTreeSet with a third of the memory, but about 2x slower than binary search on the same sorted keys. | A | 🟡 Holds up in part |
 | [**radsort (stable LSD radix sort by scalar keys)**](sorting-and-searching/jakubvaltar-radsort.md) | Stable LSD radix sort for scalar keys; about 1.8x to 4x faster than Rust 1.100's sort_unstable on random i16 and char, but far slower on sorted, few-valued and bool input. | A | 🟡 Holds up in part |
 | [**afsort (American flag sort for strings)**](sorting-and-searching/antonha-afsort.md) | American flag (in-place MSD radix) sort for strings and bytes; about 1.4x faster than 2017's sort_unstable on random words, slower on sorted input and most integers. | C | 🟡 Holds up in part |
 | [**crumsort-rs (parallel crumsort port)**](sorting-and-searching/google-crumsort-rs.md) | Parallel Rust port of crumsort for Copy integer types; 20-76% more throughput than rayon's par_sort_unstable on uniform random u32 and u64 on an M1 Pro. | C | 🟡 Holds up in part |
 | [**dmsort (drop-merge sort for nearly sorted data)**](sorting-and-searching/emilk-drop-merge-sort.md) | Adaptive unstable sort for nearly sorted data: 2-5x faster than std's 2017 sorts with over 80% of elements in order, unmeasured against today's std sorts. | C | 🟡 Holds up in part |
+| [**is_sorted (SIMD is_sorted for iterators)**](sorting-and-searching/gnzlbg-is-sorted.md) | 2019 nightly-only SIMD is_sorted: 1.5-10x over a scalar loop on small types, nothing on 64-bit integers; std has had slice::is_sorted since Rust 1.82. | C | 🟡 Holds up in part |
 | [**lazysort (lazily sorted iterators)**](sorting-and-searching/benashford-rust-lazysort.md) | Iterator adaptor that sorts lazily with a depth-first quicksort, so taking the first k of n items skips most of the sort; slower than slice::sort for a full sort. | C | 🟡 Holds up in part |
 | [**partial_sort (C++ std::partial_sort for slices)**](sorting-and-searching/sundy-li-partial-sort.md) | Heap-based partial sort for slices: 12x faster than a full sort_unstable for the top 20 of 10,000, but slower than a full sort from about the top 20%. | C | 🟡 Holds up in part |
 | [**rdxsort (LSD radix sort)**](sorting-and-searching/crepererum-rdxsort-rs.md) | LSD radix sort for primitive types; 3x to 22x faster than std's 2016 stable sort on 100k narrow keys, but slower than pdqsort on 64-bit keys. | C | 🟡 Holds up in part |
@@ -119,6 +131,7 @@
 |---|---|:-:|---|
 | [**DashMap (sharded RwLock hash map)**](concurrent-maps/xacrimon-dashmap.md) | Sharded concurrent HashMap with a HashMap-like &self API; scales far past RwLock<HashMap> under contention but is slower single-threaded. | A | ✅ Holds up |
 | [**leapfrog (LeapMap concurrent hash map)**](concurrent-maps/robclu-leapfrog.md) | Lock-free concurrent map using leapfrog probing; about 12x RwLock<HashMap> throughput at 16 threads on reads, with value-type restrictions. | A | ✅ Holds up |
+| [**whirlwind (async sharded HashMap)**](concurrent-maps/fortress-build-whirlwind.md) | Sharded HashMap with async (tokio RwLock) shard locks; scales far past a single RwLock<HashMap> and edges out DashMap in an async benchmark. | C | ✅ Holds up |
 | [**evmap (left-right eventually consistent map)**](concurrent-maps/jonhoo-evmap.md) | Eventually consistent multi-value map built on left-right; lock-free reads that scale, at the cost of slow, batched writes. | A | 🟡 Holds up in part |
 | [**flurry (port of Java's ConcurrentHashMap)**](concurrent-maps/jonhoo-flurry.md) | Rust port of Java's ConcurrentHashMap; scales on reads but has memory and write-throughput problems its author acknowledges. | A | 🟡 Holds up in part |
 | [**scc (scalable concurrent HashMap)**](concurrent-maps/wvwwvwwv-scalable-concurrent-containers.md) | Concurrent HashMap with sync and async APIs; edges past DashMap only at high thread counts and runs at about half its speed on one thread. | A | 🟡 Holds up in part |
