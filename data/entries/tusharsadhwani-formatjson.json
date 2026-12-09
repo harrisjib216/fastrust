@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/tusharsadhwani/formatjson",
+  "name": "formatjson (JSON validator and formatter)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "Prettier (JavaScript, run via npx), the common JSON/JS code formatter",
+  "verdict": "confirm",
+  "verdict_reason": "On a 25MB JSON file formatjson averaged 400.1 ms over 10 hyperfine runs against 15.279 s for prettier --check, about 38x. The baseline is a single `time` run through npx, so Node start-up and npx resolution are included and the spread is unknown, but at 15 s that overhead cannot account for the gap.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; commands, input file and machine (M1 MacBook Air) given, but prettier measured once and no versions stated.",
+  "claimed_speedup": "25MB JSON file: 400.1 ms (hyperfine, 10 runs) vs npx prettier --check 15.279 s (README: about 38 times faster)",
+  "workload": "Validating and pretty-printing the 25MB json-iterator large-file.json test file",
+  "metric": "wall time",
+  "hardware": "Apple M1 MacBook Air",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tusharsadhwani/formatjson/blob/a7d4ce6d6268771e7cfedf028a635ee04ed6bc76/README.md",
+  "repo_url": "https://github.com/tusharsadhwani/formatjson",
+  "docs_url": "https://docs.rs/formatjson",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo install formatjson",
+  "maintenance_status": "active (last commit 2026-06-30)",
+  "stars": null,
+  "last_commit": "2026-06-30",
+  "one_liner": "Small Rust JSON formatter/validator CLI: 400 ms vs 15.3 s for prettier on a 25MB file (~38x).",
+  "how_it_is_fast": "A hand-written single-pass tokenizer, validator and token-level formatter (about 700 lines, no serde) compiled to native code, versus Prettier building a full AST in Node.js.",
+  "use_it_when": [
+    "Formatting or validating large JSON files from the command line or a pre-commit hook"
+  ],
+  "skip_it_when": [
+    "You need Prettier-compatible output across many languages"
+  ],
+  "caveats": [
+    "Prettier measured once, via npx, in --check mode",
+    "Single file, single machine"
+  ],
+  "tradeoffs": [
+    "JSON only; output style not configurable like Prettier"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tusharsadhwani/formatjson/blob/a7d4ce6d6268771e7cfedf028a635ee04ed6bc76/README.md",
+      "quote": "Running it on [this 25MB JSON file][1] gave the following results:"
+    },
+    {
+      "url": "https://github.com/tusharsadhwani/formatjson/blob/a7d4ce6d6268771e7cfedf028a635ee04ed6bc76/README.md",
+      "quote": "Time (mean ± σ): 400.1 ms ± 9.3 ms [User: 359.4 ms, System: 31.9 ms]\n Range (min … max): 390.1 ms … 419.6 ms 10 runs"
+    },
+    {
+      "url": "https://github.com/tusharsadhwani/formatjson/blob/a7d4ce6d6268771e7cfedf028a635ee04ed6bc76/README.md",
+      "quote": "Averaging 400 milliseconds on my M1 MacBook Air, which is about 38 times faster\nthan prettier, which took 15.27 seconds:"
+    },
+    {
+      "url": "https://github.com/tusharsadhwani/formatjson/blob/a7d4ce6d6268771e7cfedf028a635ee04ed6bc76/README.md",
+      "quote": "npx prettier --check large.json 26.14s user 11.57s system 246% cpu 15.279 total"
+    }
+  ],
+  "checked": "2026-12-09"
+}

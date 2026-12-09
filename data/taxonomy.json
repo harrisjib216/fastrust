@@ -99,6 +99,7 @@
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},
+    {"slug": "web-scraping", "title": "Web crawling and scraping frameworks", "default": "Scrapy (Python)"},
     {"slug": "protobuf-and-rpc", "title": "Protocol Buffers and RPC", "default": "prost and tonic"},
     {"slug": "tls", "title": "TLS", "default": "native-tls (OpenSSL on Linux, Secure Transport/SChannel elsewhere)"},
     {"slug": "logging-and-tracing", "title": "Logging and tracing", "default": "tracing with tracing-subscriber, or log with env_logger"},

@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/autobib/serde_bibtex",
+  "name": "serde_bibtex (BibTeX deserializer)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "The biblatex crate (RawBibliography and Bibliography parsers) and nom-bibtex",
+  "verdict": "confirm",
+  "verdict_reason": "On a 2.64 MB .bib file, serde_bibtex's borrowing deserializer (4.34 ms) is 1.2x faster than biblatex's raw parser (5.29 ms), and its owned, macro-expanding mode (7.00 ms) is about 4.5x faster than biblatex's full Bibliography (31.65 ms) and nom-bibtex (31.47 ms) (derived from page data), which do similar or more work. The 3.6x row parses and discards the input, so it is not a like-for-like comparison, and the owned mode is slower than biblatex's raw parser (0.75x).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmark with public code and a standard test file (from biber), on a named machine; no toolchain stated.",
+  "claimed_speedup": "tugboat.bib (2.64 MB): ignore 1.4688 ms (3.6x vs biblatex raw), struct 3.6128 ms (1.5x), borrow 4.3433 ms (1.2x), biblatex RawBibliography 5.2870 ms, copy 7.0027 ms (0.75x), nom-bibtex 31.474 ms, biblatex Bibliography 31.653 ms",
+  "workload": "Parsing the 73,993-line tugboat.bib bibliography from the biber test data, in several capture modes",
+  "metric": "time per parse (Criterion) and throughput",
+  "hardware": "Apple M4 Pro, 48 GB (2024 MacBook Pro)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/autobib/serde_bibtex/blob/9507af714ebc955e58e0418ea87cd9fc169124bd/README.md",
+  "repo_url": "https://github.com/autobib/serde_bibtex",
+  "docs_url": "https://docs.rs/serde_bibtex",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add serde_bibtex",
+  "maintenance_status": "active (last commit 2026-09-20)",
+  "stars": null,
+  "last_commit": "2026-09-20",
+  "one_liner": "Serde BibTeX deserializer: 1.2x biblatex on raw parsing, ~4.5x biblatex/nom-bibtex for fully expanded entries.",
+  "how_it_is_fast": "A hand-written, zero-copy recursive-descent parser that feeds serde directly, so callers capture only the fields they need and can borrow strings instead of allocating.",
+  "use_it_when": [
+    "Loading large .bib files into your own structs",
+    "Formatting or validating bibliographies in tools"
+  ],
+  "skip_it_when": [
+    "You need biblatex-level field parsing (math, verbatim, crossref evaluation)"
+  ],
+  "caveats": [
+    "Single bibliography file",
+    "The 3.6x mode skips building any output"
+  ],
+  "tradeoffs": [
+    "Public API still changing between minor versions"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/autobib/serde_bibtex/blob/9507af714ebc955e58e0418ea87cd9fc169124bd/README.md",
+      "quote": "| ignore | 3.6x | `[1.4657 ms 1.4688 ms 1.4722 ms]` | 1797 MB/s |\n| struct | 1.5x | `[3.6063 ms 3.6128 ms 3.6208 ms]` | 731 MB/s |\n| borrow | 1.2x | `[4.3324 ms 4.3433 ms 4.3546 ms]` | 608 MB/s |\n| biblatex | 1.0x | `[5.2626 ms 5.2870 ms 5.3114 ms]` | 499 MB/s |\n| copy | 0.75x | `[6.9917 ms 7.0027 ms 7.0141 ms]` | 377 MB/s |\n| nom-bibtex | 0.17x | `[31.422 ms 31.474 ms 31.532 ms]` | 84 MB/s |\n| bibliography | 0.17x | `[31.599 ms 31.653 ms 31.708 ms]` | 83 MB/s |"
+    },
+    {
+      "url": "https://github.com/autobib/serde_bibtex/blob/9507af714ebc955e58e0418ea87cd9fc169124bd/README.md",
+      "quote": "It is a 2.64 MB 73,993-line `.bib` file."
+    },
+    {
+      "url": "https://github.com/autobib/serde_bibtex/blob/9507af714ebc955e58e0418ea87cd9fc169124bd/README.md",
+      "quote": "The benchmarks were performed on an Apple M4 Pro 48 GB (2024 MacBook Pro).\nThe speedup factor is relative to `biblatex`."
+    },
+    {
+      "url": "https://github.com/autobib/serde_bibtex/blob/9507af714ebc955e58e0418ea87cd9fc169124bd/README.md",
+      "quote": "4. `biblatex`: Parse using `biblatex::RawBibliography::parse` (like `borrow`, but with less capturing and more allocation)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

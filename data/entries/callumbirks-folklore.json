@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/callumbirks/folklore",
+  "name": "folklore (lock-free fixed-capacity concurrent hash map)",
+  "domain": "collections",
+  "category": "concurrent-maps",
+  "baseline": "std HashMap behind an RwLock (same hasher), and leapfrog::LeapMap",
+  "verdict": "confirm",
+  "verdict_reason": "With 8 threads inserting and updating, folklore took 16.571ms against 58.689ms for RwLock<HashMap> (3.5x, derived from page data) and 18.841ms for leapfrog (about 14% faster); single-threaded it beat std HashMap by about 1.6x (derived from page data). The numbers hold for the benchmark, but only under the map's hard limits, which the author spells out: values of exactly 2 bytes, capacity fixed at creation and at most i16::MAX, no removals. The author recommends leapfrog for most uses.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmarks with public code and the same hasher for every map; only the machine (M1 Pro MacBook) is stated.",
+  "claimed_speedup": "8 threads: folklore 16.571ms (189.83 Melem/s) vs RwLock std HashMap 58.689ms (53.599 Melem/s) vs leapfrog 18.841ms (166.96 Melem/s); single thread: 4.9738ms vs std HashMap 7.9036ms vs leapfrog 8.8983ms",
+  "workload": "Random u64 keys with u16 values inserted and updated into maps pre-sized to i16::MAX entries, single-threaded and from 8 threads",
+  "metric": "time per batch and element throughput (Criterion)",
+  "hardware": "Apple M1 Pro MacBook",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/README.md",
+  "repo_url": "https://github.com/callumbirks/folklore",
+  "docs_url": "https://docs.rs/folklore",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with 64-bit atomics",
+  "install": "cargo add folklore",
+  "maintenance_status": "stale (last commit 2024-09-05)",
+  "stars": null,
+  "last_commit": "2024-09-05",
+  "one_liner": "Lock-free 'folklore' hash map from Maier et al.: 3.5x RwLock<HashMap> at 8 threads, but 2-byte values and fixed capacity only.",
+  "how_it_is_fast": "Each slot packs a 16-bit key offset, a 16-bit value and a 32-bit hash into one 64-bit word, so every insert or update is a single CAS with open addressing and no locks; keys live in a separate append-only lock-free array.",
+  "use_it_when": [
+    "Many threads updating a small, fixed set of keys with 16-bit values (counters, ids)"
+  ],
+  "skip_it_when": [
+    "Values larger than 2 bytes, growing maps or removals: none are supported",
+    "General concurrent maps: the author points to leapfrog instead"
+  ],
+  "caveats": [
+    "Author calls it a fun project and does not recommend it",
+    "Benchmarks test only insertion and update",
+    "Only an M1 Pro machine"
+  ],
+  "tradeoffs": [
+    "Capacity fixed at creation (at most i16::MAX)",
+    "No removal",
+    "Relaxed initial lookup can miss a key just inserted by another thread"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/README.md",
+      "quote": "| std HashMap | 7.9036ms | 49.750 Melem/s |\n| leapfrog LeapMap | 8.8983ms | 44.189 Melem/s |\n| folklore HashMap | 4.9738ms | 79.055 Melem/s |"
+    },
+    {
+      "url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/README.md",
+      "quote": "| std HashMap (RWLock) | 58.689ms | 53.599 Melem/s |\n| leapfrog LeapMap | 18.841ms | 166.96 Melem/s |\n| folklore HashMap | 16.571ms | 189.83 Melem/s |"
+    },
+    {
+      "url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/README.md",
+      "quote": "Here are the numbers I got on an M1 Pro MacBook:"
+    },
+    {
+      "url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/README.md",
+      "quote": "- It cannot be grown past its initial capacity.\n- The capacity is limited to `i16::MAX`.\n- It can only store values which are exactly 2 bytes."
+    },
+    {
+      "url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/README.md",
+      "quote": "This is kind of just a fun project exploring the implementation of something I read about in an academic paper. I wouldn't really recommend using it."
+    },
+    {
+      "url": "https://github.com/callumbirks/folklore/blob/2243b4a384364b1d6d1123ce6afbbab8e1480895/benches/parallel.rs",
+      "quote": "const THREAD_COUNT: usize = 8;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

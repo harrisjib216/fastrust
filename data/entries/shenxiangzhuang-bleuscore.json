@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/shenxiangzhuang/bleuscore",
+  "name": "bleuscore (BLEU score calculator)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "sacrebleu 2.6.0 and Hugging Face evaluate's BLEU metric (Python), the standard BLEU implementations",
+  "verdict": "downgrade",
+  "verdict_reason": "The numbers are measured with parity checks against both references, and bleuscore is far faster at every size. But the Python package runs the default 'parallel' feature (Rayon over all 14 cores of the M4 Pro) while sacrebleu and the HF metric are single-threaded Python, so the headline 137-142x is a 14-core vs one-core result; per core it is roughly 10x (derived from page data), and at 1,000 sentences the gap is 64x and 115x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with the benchmark script, corpus, Python and library versions and the CPU published and raw timings in result.json; no rustc version or thread-count control.",
+  "claimed_speedup": "1,000,000 WMT sentence pairs: 417.19 ms vs sacrebleu 57.207 s (137.1x) and HF BLEU 59.242 s (142.0x); 1,000 pairs: 0.59 ms vs 38.04 ms (64.2x) and 68.44 ms (115.5x); Rust side runs on all 14 cores (about 10x per core, derived from page data)",
+  "workload": "Corpus BLEU (13a tokenizer, max_order 4, no smoothing) over 1K-1M real WMT17-22 MT outputs and references, called in-process from Python after loading the corpus",
+  "metric": "wall-clock time per corpus score (mean of 5 runs)",
+  "hardware": "Apple M4 Pro (14 cores)",
+  "os": "macOS (Darwin 25.5.0, arm64)",
+  "toolchain": "bleuscore 0.2.0 Python wheel; Python 3.12.13",
+  "benchmark_date": "2026-12-08",
+  "benchmark_url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/benchmark/README.md",
+  "repo_url": "https://github.com/shenxiangzhuang/bleuscore",
+  "docs_url": "https://docs.rs/bleuscore",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust, Python (PyO3 wheels) and JavaScript/WebAssembly",
+  "install": "cargo add bleuscore (pip install bleuscore)",
+  "maintenance_status": "active (last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust BLEU scorer with Python and WASM bindings: 137-142x faster than sacrebleu and HF evaluate on 1M pairs, using all cores.",
+  "how_it_is_fast": "A lookup-table and SWAR 13a tokenizer, n-gram matching with u64 bitmasks instead of hash tables for max_order up to 4, and Rayon chunked over sentence pairs with the GIL released.",
+  "use_it_when": [
+    "Scoring large MT eval sets or many checkpoints from Python",
+    "BLEU in the browser via the WASM build"
+  ],
+  "skip_it_when": [
+    "You need sacrebleu signatures or tokenizers other than 13a"
+  ],
+  "caveats": [
+    "Rust side parallel over 14 cores, the Python baselines single-threaded",
+    "Benchmarked on one Apple laptop",
+    "Speedups grow with corpus size; small batches see 64-115x"
+  ],
+  "tradeoffs": [
+    "Only BLEU, with the 13a tokenizer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/README.md",
+      "quote": "An extremely fast BLEU score calculator written in Rust — up to **142× faster** than Hugging Face `evaluate` and **137× faster** than `sacrebleu`"
+    },
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/benchmark/README.md",
+      "quote": "| **1,000** | **0.59 ms** ± 0.05 ms | 38.04 ms | 68.44 ms | **64.2x** | **115.5x** | 1,687,907 sent/s |"
+    },
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/benchmark/README.md",
+      "quote": "| **1,000,000** | **417.19 ms** ± 21.22 ms | 57.207 s | 59.242 s | **137.1x** | **142.0x** | 2,396,991 sent/s |"
+    },
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/benchmark/README.md",
+      "quote": "**Environment**: `Apple M4 Pro` (14 cores, macOS arm64) · Python `3.12.13` · `bleuscore 0.2.0` · `sacrebleu 2.6.0`."
+    },
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/README.md",
+      "quote": "and chunked Rayon parallelism with Python GIL release."
+    },
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/crates/bleuscore/Cargo.toml",
+      "quote": "default = [\"parallel\"]"
+    },
+    {
+      "url": "https://github.com/shenxiangzhuang/bleuscore/blob/9b36402d97b3da866ddcdfe0fb8b8b06178a7b24/benchmark/result.json",
+      "quote": "\"generated_at\": \"2026-12-08T08:58:04.040716+00:00\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

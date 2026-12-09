@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/paradist/naumi",
+  "name": "naumi (binary serialization format)",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "serde_cbor, simd-json, pot and alkahest; bincode, the usual Rust default, is not in the comparison",
+  "verdict": "downgrade",
+  "verdict_reason": "naumi encodes 1M four-integer structs in 6,4 ms and decodes in 6,8 ms, ahead of alkahest (24,3/22,7 ms), serde_cbor (40,8/115,2 ms), pot and simd-json. But the only data shape is a fixed-width struct of u8/u16/u32/u64, where naumi writes the raw 15 bytes per record, and the comparison leaves out bincode and postcard, the formats it would compete with; beating self-describing CBOR and JSON on this input says little.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark crate is public with its release profile (LTO, codegen-units 1), but it uses the nightly test harness and no machine or toolchain is stated.",
+  "claimed_speedup": "1M structs: encode 6,4 ms vs alkahest 24,3 ms, serde_cbor 40,8 ms, pot 72,64 ms, simd-json 107,6 ms; decode 6,8 ms vs 22,7 ms, 115,2 ms, 187,9 ms, 466,3 ms; size 15002002 bytes vs 31904769 (CBOR)",
+  "workload": "Encoding and decoding a 1,000 x 1,000 Vec<Vec<struct { u8, u16, u32, u64 }>> of random values",
+  "metric": "time per encode/decode (cargo bench); encoded size",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly Rust (#[bench]); release profile with lto = true, codegen-units = 1, opt-level = 3",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Paradist/naumi/blob/7f7cd575e09725715214d70ded82aef3640d20c9/README.md",
+  "repo_url": "https://github.com/Paradist/naumi",
+  "docs_url": "https://docs.rs/naumi",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add naumi",
+  "maintenance_status": "stale (last commit 2024-03-13)",
+  "stars": null,
+  "last_commit": "2024-03-13",
+  "one_liner": "Compact binary serializer: 4-17x faster than serde_cbor and simd-json on one integer struct, never compared with bincode.",
+  "how_it_is_fast": "Writes fields as raw little-endian bytes through its own derive macro (VarInt only for lengths), with no field names, tags or serde visitor layer.",
+  "use_it_when": [
+    "Experiments with compact, non-self-describing encodings between Rust programs you control"
+  ],
+  "skip_it_when": [
+    "You need schema evolution, cross-language support or a maintained format: bincode or postcard are the usual choices"
+  ],
+  "caveats": [
+    "No bincode or postcard comparison",
+    "A single fixed-width struct shape",
+    "Benchmarks ran on naumi 0.2; no hardware stated",
+    "Not updated since March 2024"
+  ],
+  "tradeoffs": [
+    "Non-self-describing; Rust-only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Paradist/naumi/blob/7f7cd575e09725715214d70ded82aef3640d20c9/README.md",
+      "quote": "| **Naumi** | 6,4 ms | 6,8 ms | 15002002 |\n| **Alkahest** | 24,3 ms | 22,7 ms | 15008008 |\n| **Pot** | 72,64 ms | 187,9 ms | 23994125 |\n| **Cbor** | 40,8 ms | 115,2 ms | 31904769 |\n| **SimdJson** | 107,6 ms | 466,3 ms | 62543210 |"
+    },
+    {
+      "url": "https://github.com/Paradist/naumi/blob/7f7cd575e09725715214d70ded82aef3640d20c9/benchmarks/src/naumi_bench.rs",
+      "quote": "struct SomeData {\n    d1: u8,\n    d2: u16,\n    d3: u32,\n    d4: u64,\n}"
+    },
+    {
+      "url": "https://github.com/Paradist/naumi/blob/7f7cd575e09725715214d70ded82aef3640d20c9/benchmarks/src/naumi_bench.rs",
+      "quote": "let rows = 1_000;\n    let columns = 1_000;"
+    },
+    {
+      "url": "https://github.com/Paradist/naumi/blob/7f7cd575e09725715214d70ded82aef3640d20c9/benchmarks/Cargo.toml",
+      "quote": "serde_cbor = \"0.11.2\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

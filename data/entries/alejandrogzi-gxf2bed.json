@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/alejandrogzi/gxf2bed",
+  "name": "gxf2bed (GTF/GFF3 to BED converter)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "The usual GTF/GFF-to-BED converters: UCSC gtfToGenePred/gffToGenePred | genePredToBed, BEDOPS gtf2bed, ea-utils gtf2bed.pl and the Signal & Brown gtf2bed.py",
+  "verdict": "downgrade",
+  "verdict_reason": "The comparison against UCSC, BEDOPS, ea-utils and a Python script is published only as a chart, with a text summary of 'at least x2-3 times' faster for GTF and 'x5' for GFF3 and gxf2bed at about 3.5 s. The README warns the data is for version 0.2 and that later versions are 'a bit slower' after algorithmic changes, so the current release's margin is unknown.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; competitor timings are in an image only, with no machine, versions or date, and they describe an older release.",
+  "claimed_speedup": "GENCODE v.44 (~250,000 transcripts): gxf2bed about 3.5s; 'at least x2-3 times' faster than other tools on GTF and 'x5 times' on GFF3 (competitor times only in a chart)",
+  "workload": "Converting the human GRCh38 GENCODE v44 annotation (~250,000 transcripts) from GTF and from GFF3 to BED, mean of 5 runs",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/alejandrogzi/gxf2bed/blob/24b8ffe1a101624d90a76855cb733b781e6f72bc/README.md",
+  "repo_url": "https://github.com/alejandrogzi/gxf2bed",
+  "docs_url": "https://docs.rs/gxf2bed",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (cargo, conda, Docker)",
+  "install": "cargo install gxf2bed",
+  "maintenance_status": "active (last commit 2026-06-16)",
+  "stars": null,
+  "last_commit": "2026-06-16",
+  "one_liner": "GTF/GFF3-to-BED converter claiming 2-3x (GTF) and 5x (GFF3) over UCSC/BEDOPS tools, from a chart of an older version.",
+  "how_it_is_fast": "Parses the annotation in one pass with parallel per-transcript grouping in Rust, and reads GFF3 directly instead of chaining a GFF-to-GTF converter into a GTF-to-BED one.",
+  "use_it_when": [
+    "Converting large gene annotations to BED12 in pipelines (Nextflow module provided)"
+  ],
+  "skip_it_when": [
+    "You need a documented, current speed figure"
+  ],
+  "caveats": [
+    "Data from version 0.2; README says later versions are slower",
+    "Competitor numbers only in an image",
+    "No hardware or tool versions"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/alejandrogzi/gxf2bed/blob/24b8ffe1a101624d90a76855cb733b781e6f72bc/README.md",
+      "quote": "> The data in this benchmark corresponds to version 0.2.* and below. Versions >0.3 are \n> a bit slower than the previous versions due to algorithmic changes."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gxf2bed/blob/24b8ffe1a101624d90a76855cb733b781e6f72bc/README.md",
+      "quote": "I took 4 GTF/GFF-to-BED converters and ran them with the current GRCh38 GENCODE annotation (v.44), that has ~250,000 transcripts [the values showed here are the mean of 5 consecutive runs]."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gxf2bed/blob/24b8ffe1a101624d90a76855cb733b781e6f72bc/README.md",
+      "quote": "Even using a combination of different number of threads, times were practically the same 3.5s +/- 0.4s and the differences were maintained."
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gxf2bed/blob/24b8ffe1a101624d90a76855cb733b781e6f72bc/README.md",
+      "quote": "This tool could save you at least x2-3 times the time you used to spend using other tools to convert GTF files and x5 times if you want to convert GFF3 files!"
+    },
+    {
+      "url": "https://github.com/alejandrogzi/gxf2bed/blob/24b8ffe1a101624d90a76855cb733b781e6f72bc/README.md",
+      "quote": "- UCSC's utils: `gtfToGenePred | genePredToBed` & `gffToGenePred | genePredToBed`"
+    }
+  ],
+  "checked": "2026-12-09"
+}
