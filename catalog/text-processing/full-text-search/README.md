@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**BMP (Block-Max Pruning for learned sparse retrieval)**](pisa-engine-bmp.md) | Block-max pruning query engine for learned sparse retrieval (SPLADE, uniCOIL); 1.9-58.5x faster than PISA's MaxScore/BMW and other exact methods in the SIGIR 2024 paper. | A | ✅ Holds up |
 | [**infino (BM25 search over Parquet)**](infino-ai-infino.md) | Rust search library storing BM25 and vector indexes inside Parquet files; 1.9x to 2.4x faster than Lucene 10.6 on top-k in its own run of the search-benchmark-game. | A | ✅ Holds up |
 | [**LiteSearch (WebAssembly full-text search, against MiniSearch)**](otabekoff-litesearch.md) | Rust/WebAssembly port of MiniSearch with the same API and index format; 1.5x-5.5x faster on MiniSearch's own benchmarks, with a 3.3x-3.7x smaller index and a bigger bundle. | C | ✅ Holds up |
 | [**SeekStorm (lexical search library and server)**](seekstorm-seekstorm.md) | Rust lexical and vector search engine that shards each index per core; 7-9x lower latency than single-threaded Lucene and tantivy in its own benchmark, much less per core. | A | 🟡 Holds up in part |

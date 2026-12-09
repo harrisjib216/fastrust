@@ -28,6 +28,7 @@
 | [**office_oxide (Office document text extraction)**](documents/yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
+| [**fop (XSL-FO to PDF processor, against Apache FOP)**](documents/cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |
 
 ## [JSON](json/README.md)
 
@@ -115,6 +116,7 @@
 | [**five8 (base58 for 32- and 64-byte arrays)**](base64-and-encoding/kevinheavey-five8.md) | Firedancer's base58 algorithm for 32- and 64-byte arrays: 6.5-8.8x faster decoding and 9.6-27x faster encoding than bs58 in its own benchmark. | C | ✅ Holds up |
 | [**hex-simd**](base64-and-encoding/nugine-simd-hex-simd.md) | SIMD hex encoder/decoder measured 18x-23x faster than the hex crate on 1-4 KiB inputs by its author. | C | ✅ Holds up |
 | [**uuid 1.23.5+ (branchless hex parsing and formatting)**](base64-and-encoding/uuid-rs-uuid-hex-parsing.md) | uuid 1.23.5 replaced table-driven hex parsing with branchless auto-vectorized code: about half the instructions to parse a UUID string, no API change. | C | ✅ Holds up |
+| [**vlen (length-prefixed varint, against LEB128)**](base64-and-encoding/harrychin-vlen.md) | Varint with the length in the first byte: bulk decode 2.5-14x faster than LEB128 on Apple silicon, byte-for-byte as compact below 2^28. | C | ✅ Holds up |
 | [**varint-simd (SIMD LEB128 varints)**](base64-and-encoding/as-com-varint-simd.md) | SSSE3/AVX2 varint (LEB128) encoder and decoder measured 2x to 4x faster than prost's varint decoding, on x86_64 built with target-cpu only. | A | 🟡 Holds up in part |
 | [**array-bytes (Hexify / Dehexify)**](base64-and-encoding/hack-ink-array-bytes.md) | Hex and byte-array helpers from the Substrate ecosystem; hex encoding 7.8x and decoding 4.8x faster than the hex crate, but well behind const-hex at encoding. | C | 🟡 Holds up in part |
 | [**base64-simd**](base64-and-encoding/nugine-simd-base64-simd.md) | SIMD base64 encoder/decoder; 6x-8.5x faster than the base64 crate in 2023, a gap base64 0.23's own SIMD engine has mostly closed. | C | 🟡 Holds up in part |
@@ -148,6 +150,7 @@
 |---|---|:-:|---|
 | [**zarrs (Zarr V3 in Rust, and its zarr-python codec pipeline)**](scientific-data/zarrs-zarrs.md) | A Rust implementation of Zarr V3 whose tools read a 2 GB array 2x to 4.5x and round-trip it 5x to 9x faster than zarr-python, with a drop-in codec pipeline that brings part of that to zarr-python. | A | ✅ Holds up |
 | [**hidefix (concurrent HDF5/NetCDF4 reader)**](scientific-data/gauteh-hidefix.md) | A thread-safe HDF5/NetCDF4 reader that indexes chunks once; about 1.7x native HDF5 sequentially and about 26x with 8 concurrent reader threads. | C | ✅ Holds up |
+| [**WFDB-x Rust implementation (wfdbx, PhysioNet WFDB reader/writer)**](scientific-data/alphanumericslab-wfdb-x.md) | Rust WFDB library from WFDB-x reads ECG records 2.0-6.9x faster than PhysioNet's C library thanks to block reading, but is slower than C at writing records and reading annotations. | A | 🟡 Holds up in part |
 
 ## [Numbers to and from text](numbers-to-and-from-text/README.md)
 
@@ -194,7 +197,9 @@
 | [**csimdv (SIMD CSV tokenizer with carry-less-multiply quote masks, against csv and simd-csv)**](parsers-and-csv/juliusgeo-csimdv-rs.md) | Experimental SIMD CSV splitter using simdjson's carry-less-multiply quote trick: about 2x simd-csv's zero-copy reader; the 5-7x over csv uses its allocating records() path. | A | 🟡 Holds up in part |
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
+| [**crabrl (XBRL parser, against Arelle)**](parsers-and-csv/stefanoamorelli-crabrl.md) | Fast XBRL fact parser whose 50-150x over Arelle includes Python start-up; the marginal parsing gap is about 45x for a parser that does far less than Arelle. | C | 🟡 Holds up in part |
 | [**pg_query.rs, PgDog fork (parse_raw / deparse_raw)**](parsers-and-csv/pgdogdev-pg-query-rs.md) | Fork of pg_query.rs that converts PostgreSQL parse trees between C and Rust structs directly instead of through Protobuf; reported 5x faster parsing and 10x faster deparsing in an unspecified build. | C | 🟡 Holds up in part |
+| [**quick-m3u8 (HLS playlist reader/writer, against m3u8-rs and hls_m3u8)**](parsers-and-csv/therealrobg-m3u8.md) | Line-oriented, zero-copy HLS playlist reader/writer, 2.5-3.5x faster than m3u8-rs and hls_m3u8 on a delta-update task those crates cannot fully express. | C | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](parsers-and-csv/tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
 | [**sax-wasm (streaming XML/HTML/JSX parser in WebAssembly, against sax-js and saxes)**](parsers-and-csv/justinwilaby-sax-wasm.md) | Rust SAX parser compiled to WebAssembly for XML, HTML and JSX; 4x faster than sax-js on a 3 MB file in its own benchmark, measured with no events subscribed. | C | 🟡 Holds up in part |
 | [**simdxml**](parsers-and-csv/simdxml-simdxml.md) | SIMD XML parser that builds a flat structural index with XPath 1.0; up to 4x faster than quick-xml on attribute-heavy files, near parity on text-heavy ones. | C | 🟡 Holds up in part |
@@ -272,6 +277,7 @@
 | [**jsonata-core (JSONata engine)**](json-querying/txjmb-jsonata-core.md) | Rust JSONata engine passing all 2013 reference tests; 3.5x-35x faster than jsonata-js on compiled expressions in its own benchmarks. | C | ✅ Holds up |
 | [**jaq (jq clone in Rust)**](json-querying/01mf02-jaq.md) | A jq clone in Rust; its own benchmarks beat jq 1.8.1 on 23 of 30 interpreter-heavy filters, up to about 15x, but lose on 7 and match it on startup. | A | 🟡 Holds up in part |
 | [**jsongrep (jg, DFA-based JSON path search)**](json-querying/micahkepe-jsongrep.md) | grep-like JSON path search compiled to a DFA; about 1.8x faster than the jaq library on simple paths over a 190 MB file and 21x on recursive search, but it is a search tool, not a jq replacement. | A | 🟡 Holds up in part |
+| [**jist (JSON path lookup, against jq)**](json-querying/adelamodwala-jist.md) | CLI that pulls one value out of a huge JSON file by path with simdjson; about 17x faster than jq on a 3.3 GB lookup, but it is not a jq-language engine. | C | 🟡 Holds up in part |
 | [**rsonpath (rq, SIMD streaming JSONPath engine)**](json-querying/rsonquery-rsonpath.md) | Streaming JSONPath engine that uses SIMD to skip irrelevant parts of a document; claims up to 40x over jq, but that figure has no published setup. | D | 🟡 Holds up in part |
 | [**rjx (jq-like JSON processor, against jq)**](json-querying/abhinavcdev-rjx.md) | Small jq-like JSON query tool whose '4-7x faster than jq' rests on unpublished runs over a 21 KB file. | D | ❌ Doesn't hold up |
 
