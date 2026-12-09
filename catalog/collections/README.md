@@ -72,6 +72,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**aph_disjoint_set (union-find with parallel unions)**](graphs/crates-io-crates-aph-disjoint-set.md) | Union-find whose parallel unions beat union-find and ena, while its serial path roughly ties union-find. | C | 🟡 Holds up in part |
 | [**ultragraph (DeepCausality's CSR graph library)**](graphs/deepcausality-rs-deep-causality.md) | Graph library whose builder freezes into a dual CSR layout; up to 1,358x faster than its own petgraph-MatrixGraph predecessor, never compared with petgraph's list or CSR types. | C | 🟡 Holds up in part |
 
 ## [Tree data structures](trees/README.md)
@@ -194,6 +195,7 @@
 | [**radix-heap (monotone priority queue)**](priority-queues/mpdn-radix-heap.md) | Monotone priority queue for Dijkstra and A*; 2x faster than BinaryHeap on the author's A* search and 5.2x on a best-case push/pop loop. | C | 🟡 Holds up in part |
 | [**orx-priority-queue (d-ary heaps with decrease-key)**](priority-queues/orxfun-orx-priority-queue.md) | Generic d-ary heaps with optional decrease-key; the 4-ary heap ran about 1.34x faster than BinaryHeap in a chart-only, not like-for-like author benchmark. | D | 🟡 Holds up in part |
 | [**sharded-timing-wheel (hierarchical timer wheel, against a BinaryHeap timer queue)**](priority-queues/ankurrathore-sharded-timing-wheel.md) | Hierarchical timing wheel whose 1,700x cancel win is against a heap that is cloned and rebuilt per cancel; it inserts 3.7x slower than BinaryHeap. | C | ❌ Doesn't hold up |
+| [**mywheel-rs (Dllist, BPQueue, RepeatArray and other special-purpose structures)**](priority-queues/luk036-mywheel-rs.md) | Bucket priority queue and list helpers whose 10-50x speedup claims are unmeasured ranges. | D | ❌ Doesn't hold up |
 
 ## [Bitsets and bit vectors](bitsets/README.md)
 

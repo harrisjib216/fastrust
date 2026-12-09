@@ -13,6 +13,7 @@
 | [**rusty_expressions (pure-Rust Oniguruma regex engine)**](regex/remade-with-rust-rusty-expressions.md) | Safe-Rust reimplementation of the archived Oniguruma regex engine, match-equivalent on 5M differential cases and about 3x faster than libonig on its 23-case suite. | C | ✅ Holds up |
 | [**resharp (RE#, derivative-based regex engine)**](regex/ieviev-resharp.md) | Derivative-based regex engine with intersection, complement and lookarounds; the author measures it ahead of regex on many workloads, but it has no captures and compiles slower. | A | 🟡 Holds up in part |
 | [**hyperscan (Rust bindings to Intel Hyperscan)**](regex/flier-rust-hyperscan.md) | Rust bindings to Intel's Hyperscan; tops rebar's search ranking and wins big on multi-pattern scans, but with different match semantics and slow compiles. | B | 🟡 Holds up in part |
+| [**proc-macro-regex (regex compiled to Rust code at build time)**](regex/linkted-proc-macro-regex.md) | Macro that turns a fixed regex into a dependency-free matching function at compile time; 13% to 68% more throughput than regex 1.x in 2021 on three short anchored patterns. | C | 🟡 Holds up in part |
 | [**regex-filtered (FilteredRE2-style prefiltering for regex)**](regex/ua-parser-uap-rust-regex-filtered.md) | RE2's FilteredRE2 idea on top of the regex crate: about 13x faster than trying 633 regexes in turn and 1.25x faster than FilteredRE2 in its one published run. | C | 🟡 Holds up in part |
 | [**ReXile (regex engine tuned for fast compilation, against the regex crate)**](regex/ksd-co-rexile.md) | Small safe-Rust regex engine with lookaround and backreferences that claims 10-100x faster pattern compilation than regex, without published current measurements; matching is mixed. | C | 🟡 Holds up in part |
 | [**rure-go (Go bindings to Rust's regex)**](regex/burntsushi-rure-go.md) | cgo bindings that let Go programs use Rust's regex engine; 1.4x to 411x faster than Go's regexp on large haystacks in 2016, but slower on tiny inputs because of cgo call overhead. | C | 🟡 Holds up in part |
@@ -50,6 +51,7 @@
 | [**simdutf (Rust bindings to the simdutf C++ library)**](utf8-and-unicode/nugine-simdutf-rs.md) | Rust bindings to the simdutf C++ library: 10x to 15x faster UTF-8 validation than std on non-Latin text and 4.5x to 21x faster UTF-8 to UTF-16 than an encode_utf16 loop. | A | ✅ Holds up |
 | [**simdutf8 (SIMD UTF-8 validation)**](utf8-and-unicode/rusticstuff-simdutf8.md) | SIMD drop-in for std::str::from_utf8: up to 23x faster on valid non-ASCII text and up to 4x on ASCII for inputs of 64 bytes or more. | A | ✅ Holds up |
 | [**std [u8]::is_ascii and str::is_ascii word-at-a-time and SIMD checks (Rust 1.46, 1.85, 1.95)**](utf8-and-unicode/std-slice-is-ascii.md) | std's is_ascii went from a byte loop to usize-at-a-time (1.46) to SIMD (1.85, fixed in 1.95): about 11x, then 3x, faster; 1.95 undid a 22x AVX-512 regression. | A | ✅ Holds up |
+| [**utf8-to-utf32 (SIMD UTF-8 to UTF-32 conversion)**](utf8-and-unicode/lu-zero-utf8-to-utf32.md) | Validating UTF-8 to UTF-32 conversion at 4.6-7.3x std's from_utf8 + chars() with AVX-512, and ahead of simdutf C++ on x86. | A | ✅ Holds up |
 | [**std str::chars().count() word-at-a-time counting (Rust 1.60)**](utf8-and-unicode/std-str-chars-count.md) | Rust 1.60 made str::chars().count() about 4x to 5x faster on medium and large strings by counting a machine word at a time. | B | ✅ Holds up |
 | [**char_index (IndexedChars)**](utf8-and-unicode/unicode-entropy-char-index.md) | Char-indexable string: 4 ns to fetch a character by index vs 126 ns for chars().nth, at half the memory of a Vec<char>. | C | ✅ Holds up |
 | [**finl_unicode (grapheme clusters and character categories)**](utf8-and-unicode/dahosek-finl-unicode.md) | Forward grapheme-cluster iterator and character-category lookups; about 2.9x to 5x faster than unicode-segmentation in the author's benchmarks. | C | ✅ Holds up |
@@ -126,6 +128,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**y-octo (Yjs-compatible CRDT)**](crdts/toeverything-y-octo.md) | Thread-safe Rust CRDT binary-compatible with Yjs, up to 75x faster than yrs on trace replay and ahead of it on every measured workload. | A | ✅ Holds up |
 | [**diamond-types (Eg-walker text CRDT)**](crdts/josephg-diamond-types.md) | Plain-text CRDT built on Eg-walker; replayed a real editing trace 2.6x faster than Automerge 2 and 19x faster than yrs through WASM, far from its 5000x headline. | B | 🟡 Holds up in part |
 | [**Loro (CRDT library)**](crdts/loro-dev-loro.md) | CRDT library for text, lists, maps and trees that replayed a real editing trace 9.3x faster than yrs and 1.25x faster than Automerge 2 through WASM, but lost some tests. | B | 🟡 Holds up in part |
 

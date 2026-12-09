@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**blazingly-json (focused serde-compatible JSON engine)**](sergii-ziborov-blazingly-json.md) | serde-compatible JSON engine at 0.98-1.56x serde_json on generic paths, with 6-7x only through its borrowed tape and layout-specific recognizer. | A | ✅ Holds up |
 | [**flexon (SIMD JSON parser)**](cyruspyre-flexon.md) | Young SIMD JSON parser with serde support; an independent benchmark has it deserializing 1.5x-1.9x faster than serde_json. | A | ✅ Holds up |
 | [**metal-json (JSON parsing on the Apple GPU, against simdjson)**](brooooooklyn-metal-json.md) | Parses JSON on the Apple silicon GPU to a simdjson-style tape: 2.1-2.7x simdjson's single-core speed on 100-512 MiB documents, slower below about 4 MiB. | A | ✅ Holds up |
 | [**serde_json_borrow (borrowed JSON Value)**](pseitz-serde-json-borrow.md) | A serde_json::Value replacement that borrows strings from the input and stores objects as vectors, parsing NDJSON 1.16x-2.48x faster than serde_json::Value. | A | ✅ Holds up |
