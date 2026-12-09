@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/skyvern-ai/rustwright",
+  "name": "Rustwright (Playwright-compatible browser automation on a Rust CDP engine)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "playwright-python (the official Python Playwright, driving Chromium through its bundled Node.js driver), version not stated",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '2.55x faster' is one local run of 17 cases (5,256 ms vs 13,418 ms total mean) that the authors label a diagnostic, taken on a host with unrelated browser and agent load, after an earlier fast path was withdrawn as untrustworthy. The '70% less memory' covers the client stack only (no Node driver); Chromium's memory, most of the total, is about equal.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the method and artifact names are published, but the speed number is a single loaded-host diagnostic with no hardware, Playwright or Chromium version, and the memory figures are single recordings.",
+  "claimed_speedup": "Equivalent suite, 17 cases, warm browser, 5 iterations on 2026-07-03: Rustwright 5256.44 ms vs Python Playwright 13418.39 ms total mean (2.55×, 60.83% lower), winning 16/17 case means; click_button 89.61 ms vs 662.44 ms. Client memory, form-fill (PSS peak): 133.5 MiB vs 40.6 MiB (−69.6%).",
+  "workload": "A 17-case suite of equivalent browser actions (navigation, clicks, form fills and so on) run with trusted CDP input against a warm Chromium, 5 iterations; a separate form-fill script measured the automation client's memory.",
+  "metric": "total mean time across cases (ms); client PSS (MiB)",
+  "hardware": "Local development host (not described), with other load",
+  "os": "",
+  "toolchain": "Release build (rustc not stated)",
+  "benchmark_date": "2026-07-03",
+  "benchmark_url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+  "repo_url": "https://github.com/skyvern-ai/rustwright",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core with Python bindings (also Node, Ruby, C#, Java, Go and PHP bindings in alpha)",
+  "platforms": "Chromium only; Python and Node packages",
+  "install": "pip install rustwright, then python -m rustwright install chromium",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Alpha Rust rewrite of Playwright's client that talks CDP in-process; its 2.55x speed and 70% memory claims are self-described diagnostics, and the memory saving excludes Chromium.",
+  "how_it_is_fast": "playwright-python sends every command to a bundled Node.js driver process, which then talks to the browser. Rustwright implements the Playwright API over the Chrome DevTools Protocol in an in-process Rust engine, removing the extra process hop and the ~100 MiB Node driver.",
+  "use_it_when": [
+    "You run many concurrent Chromium automation clients from Python and the per-client Node driver's memory matters",
+    "You only target Chromium and your scripts use the covered part of the sync API"
+  ],
+  "skip_it_when": [
+    "You need Firefox or WebKit, or Playwright's mature cross-origin iframe handling",
+    "You need proven behavioural parity: the project is alpha and covers 515 of 536 sync API methods"
+  ],
+  "caveats": [
+    "The authors call the speed number a local diagnostic, not launch evidence; the host had unrelated browser and agent load",
+    "An earlier synthetic DOM fast path was withdrawn and its claims marked as tainted",
+    "The memory reduction is the client library only; Chromium-dominated whole-process memory is roughly equal"
+  ],
+  "tradeoffs": [
+    "Chromium only, alpha status, and async Python support built on threads (recommended up to about 25 concurrent workflows per process)",
+    "Diverges from Playwright's own driver, so new Playwright features arrive only when reimplemented"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/README.md",
+      "quote": "| Local dev host (warm browser, 5 iterations) | 17 | 5,256 ms | 13,418 ms | **[2.55×](BENCHMARK.md#local-diagnostic-trusted-input-default)** |"
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/README.md",
+      "quote": "Treat it as a diagnostic, not a launch claim — it is not capped-Docker/CI evidence."
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "| Rustwright default trusted input | 5256.44 ms | 17 |"
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "| Python Playwright reference | 13418.39 ms | 17 |"
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "On 2026-07-03, after disabling untrusted DOM action fast paths by default, a local non-Docker warm-browser `equivalent` suite diagnostic ran 5 iterations"
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "This is not launch evidence; the host had unrelated browser and agent load."
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "Local diagnostic delta: Rustwright was 60.83% lower total mean and won 16/17 case means. The `click_button` case measured 89.61 ms for Rustwright versus 662.44 ms for Python Playwright after the fix."
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "Treat earlier synthetic DOM fast-path claims as tainted."
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "| Remote CDP, client-only (PSS peak) | 133.5 MiB | 40.6 MiB | **−69.6%** |"
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/BENCHMARK.md",
+      "quote": "Chromium runs as a separate, shared process, so whole-process memory is roughly equal between the two backends."
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/README.md",
+      "quote": "- **Chromium only** — Firefox and WebKit error explicitly."
+    },
+    {
+      "url": "https://github.com/skyvern-ai/rustwright/blob/369c5b808c1182ea3e79dc5b1d20e6502d331d80/README.md",
+      "quote": "~96% of Playwright's Python sync API (**515 of 536** methods"
+    }
+  ],
+  "checked": "2026-12-08"
+}
