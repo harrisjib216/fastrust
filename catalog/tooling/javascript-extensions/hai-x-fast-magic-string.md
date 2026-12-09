@@ -71,7 +71,7 @@ The chunk list and source-map encoding (VLQ mappings, hires segments) are built 
 >
 > — [github.com/hai-x/fast-magic-string/blob/e8407f37f1494c13c60600d66b6…](https://github.com/hai-x/fast-magic-string/blob/e8407f37f1494c13c60600d66b63c535a64d7838/README.md)
 
-> "unpublished":{"time":"2026-11-30T16:27:32.500Z"
+> 2026-11-30T16:27:32.500Z
 >
 > — [registry.npmjs.org/fast-magic-string](https://registry.npmjs.org/fast-magic-string)
 
