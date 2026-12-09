@@ -10,6 +10,7 @@
 |---|---|:-:|---|
 | [**std::sync::Mutex and RwLock (futex-based, Rust 1.62)**](locks/std-sync-mutex.md) | Since Rust 1.62 std's Mutex, RwLock and Condvar on Linux are futex-based; the Mutex ran 2-4x faster than the pthread one it replaced in lock-bench. | B | ✅ Holds up |
 | [**spin (spin::Mutex)**](locks/codeberg-org-zesterer-spin.md) | Spin-based Mutex, RwLock and Once for no_std; with std available it trails std's futex Mutex under contention and ties or wins only when idle. | B | 🟡 Holds up in part |
+| [**hazarc (wait-free AtomicArc with hazard-pointer-style slots)**](locks/wyfo-hazarc.md) | Wait-free atomically swappable Arc that loaded 2.5x and stored 8.2x faster than arc-swap on an Apple M3, but loaded slightly slower than arc-swap on a Ryzen 5800X. | C | 🟡 Holds up in part |
 | [**arc-swap (ArcSwap)**](locks/vorner-arc-swap.md) | Atomic Arc swap with wait-free reads for read-mostly shared state; its edge over RwLock<Arc<T>> is stated in words, never measured in public. | D | 🟡 Holds up in part |
 | [**parking_lot (Mutex and RwLock)**](locks/amanieu-parking-lot.md) | Compact adaptive Mutex and RwLock whose old '5x faster than std' claim predates std's futex locks; today std wins under heavy contention. | B | ❌ Doesn't hold up |
 
@@ -36,6 +37,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**lfqueue (SCQ/LSCQ lock-free queues)**](concurrent-queues/discordjim-lfqueue.md) | Rust implementation of Nikolaev's SCQ and LSCQ lock-free MPMC queues; beats Mutex<VecDeque> under heavy contention in its own table but trails crossbeam-queue there. | C | 🟡 Holds up in part |
+| [**sharded_queue (ShardedQueue)**](concurrent-queues/ivanivanyuk1993-utility-sharded-queue.md) | Queue split over spin-locked shards; 4x to 8x faster than SegQueue and Mutex<VecDeque> in one push-then-pop test, at the cost of FIFO order and a spinning pop. | C | 🟡 Holds up in part |
 | [**St3 (bounded work-stealing queues)**](concurrent-queues/asynchronics-st3.md) | Fixed-capacity lock-free work-stealing queues (FIFO and a novel LIFO) that match or beat crossbeam-deque in the author's 2022 benchmarks, mostly in LIFO mode and on larger batches. | C | 🟡 Holds up in part |
 | [**lockfree (queue, stack, map and channels)**](concurrent-queues/gitlab-com-bzim-lockfree.md) | Early lock-free queue, stack, map and channels for Rust whose own benchmarks show the queue and stack losing to a Mutex<VecDeque>; unmaintained and flagged unsound. | B | ❌ Doesn't hold up |
 
@@ -149,6 +151,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**PolkaVM (RISC-V based sandboxed VM with a recompiler)**](wasm-runtimes/paritytech-polkavm.md) | Sandboxed RISC-V VM built for Polkadot smart contracts whose single-pass recompiler started and ran guests 2.1x to 8.7x faster than Wasmtime end to end, while matching Cranelift on execution alone. | A | ✅ Holds up |
 | [**Wasmi (WebAssembly interpreter, 2.0)**](wasm-runtimes/wasmi-labs-wasmi.md) | WebAssembly interpreter with a Wasmtime-like API; starts modules about 45x faster than Wasmtime's Cranelift JIT (850x+ lazily) but runs code 5.6x to 9.2x slower. | A | ✅ Holds up |
 | [**Winch (Wasmtime's baseline compiler, Strategy::Winch)**](wasm-runtimes/bytecodealliance-wasmtime-winch.md) | Wasmtime's single-pass baseline compiler: compiles and instantiates modules 5.5x to 6.5x faster than Cranelift, and its code runs 2x to 2.4x slower. | A | ✅ Holds up |
 | [**Stitch (makepad-stitch, threaded-code Wasm interpreter)**](wasm-runtimes/makepad-stitch.md) | Experimental threaded-code Wasm interpreter; starts modules over 100x faster than Wasmtime but runs 8x to 17x slower, and Wasmi 2.0 now outruns it on both counts. | A | 🟡 Holds up in part |

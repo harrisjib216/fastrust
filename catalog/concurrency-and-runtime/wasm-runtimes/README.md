@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**PolkaVM (RISC-V based sandboxed VM with a recompiler)**](paritytech-polkavm.md) | Sandboxed RISC-V VM built for Polkadot smart contracts whose single-pass recompiler started and ran guests 2.1x to 8.7x faster than Wasmtime end to end, while matching Cranelift on execution alone. | A | ✅ Holds up |
 | [**Wasmi (WebAssembly interpreter, 2.0)**](wasmi-labs-wasmi.md) | WebAssembly interpreter with a Wasmtime-like API; starts modules about 45x faster than Wasmtime's Cranelift JIT (850x+ lazily) but runs code 5.6x to 9.2x slower. | A | ✅ Holds up |
 | [**Winch (Wasmtime's baseline compiler, Strategy::Winch)**](bytecodealliance-wasmtime-winch.md) | Wasmtime's single-pass baseline compiler: compiles and instantiates modules 5.5x to 6.5x faster than Cranelift, and its code runs 2x to 2.4x slower. | A | ✅ Holds up |
 | [**Stitch (makepad-stitch, threaded-code Wasm interpreter)**](makepad-stitch.md) | Experimental threaded-code Wasm interpreter; starts modules over 100x faster than Wasmtime but runs 8x to 17x slower, and Wasmi 2.0 now outruns it on both counts. | A | 🟡 Holds up in part |

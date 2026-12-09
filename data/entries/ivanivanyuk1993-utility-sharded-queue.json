@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/ivanivanyuk1993/utility.sharded_queue",
+  "name": "sharded_queue (ShardedQueue)",
+  "domain": "concurrency-and-runtime",
+  "category": "concurrent-queues",
+  "baseline": "Mutex<VecDeque> from std, crossbeam-queue 0.3 SegQueue and concurrent-queue 2.2 (unbounded)",
+  "verdict": "downgrade",
+  "verdict_reason": "In the README's one benchmark, 24 threads each pushing and immediately popping, ShardedQueue finished 4.2x to 8.5x sooner than Mutex<VecDeque>, SegQueue and concurrent-queue (derived from page data). That does not make it \"the fastest concurrent collection\": it gives up FIFO order and length tracking, its pop spins until an item arrives, the machine is not named, and no other access pattern or queue was measured.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark in the repository; the thread count is shown (24, from available_parallelism) but not the CPU, OS or rustc version.",
+  "claimed_speedup": "Average time for 24 threads each doing N push-then-pop pairs, ShardedQueue vs concurrent-queue, crossbeam SegQueue and Mutex<VecDeque>: N = 1_000: 1.1344 vs 4.8130, 5.3154 and 6.4846 ms; N = 10_000: 8.1651 vs 44.660, 49.234 and 69.207 ms; N = 100_000: 77.167 vs 445.88, 434.00 and 476.59 ms. That is 5.7x to 8.5x faster than the Mutex<VecDeque> default and 4.2x to 6.0x faster than the lock-free queues (derived from page data).",
+  "workload": "Each of available_parallelism() threads (24 here) runs a loop of push(i) then pop() on one shared queue; the timed region includes spawning and joining the scoped threads.",
+  "metric": "time",
+  "hardware": "24 hardware threads (CPU not stated)",
+  "os": "",
+  "toolchain": "criterion 0.5.1, release profile with lto = true; rustc version not stated",
+  "benchmark_date": "2023-08",
+  "benchmark_url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+  "repo_url": "https://github.com/ivanivanyuk1993/utility.sharded_queue",
+  "docs_url": "https://docs.rs/sharded_queue",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with std threads",
+  "install": "cargo add sharded_queue",
+  "maintenance_status": "stale (last commit 2023-08)",
+  "stars": null,
+  "last_commit": "2023-08-17",
+  "one_liner": "Queue split over spin-locked shards; 4x to 8x faster than SegQueue and Mutex<VecDeque> in one push-then-pop test, at the cost of FIFO order and a spinning pop.",
+  "how_it_is_fast": "Instead of one queue it keeps a power-of-two array of shards, each a VecDeque guarded by its own AtomicBool spin lock and padded to a cache line. A push or pop atomically increments a tail or head counter and takes counter & (shards - 1) as its shard, so with at least as many shards as CPUs, concurrent operations usually lock different, uncontended shards.",
+  "use_it_when": [
+    "A work queue between many threads where order does not matter and every pop is sure to find an item soon, as in the author's NonBlockingMutex",
+    "High-contention producer-consumer loops on many cores, where it beat SegQueue by 4.7x to 6.0x in this test"
+  ],
+  "skip_it_when": [
+    "You need FIFO order, a length, or a non-blocking try_pop: pop spins until its shard has an item",
+    "Producers and consumers are unbalanced or bursty, which the benchmark never measured",
+    "Low thread counts, which were not tested"
+  ],
+  "caveats": [
+    "One access pattern: every thread alternates push and pop on the same queue, so items rarely wait; queue depth, bursts and separate producer and consumer threads were not measured",
+    "The timed closure spawns and joins 24 threads every iteration",
+    "CPU, OS and rustc version are not given; results are from August 2023",
+    "Only concurrent-queue, SegQueue and a mutex were compared; bounded queues such as crossbeam ArrayQueue and channel crates were not",
+    "No independent benchmark found"
+  ],
+  "tradeoffs": [
+    "No FIFO guarantee and no length tracking",
+    "Shards use spin locks, so a thread preempted while holding one stalls the others that hash to it",
+    "pop_front_or_spin_wait_item busy-waits, burning CPU when the queue is empty"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+      "quote": "`ShardedQueue` is currently the fastest concurrent collection which can be used\nunder highest concurrency and load\namong most popular solutions, like `concurrent-queue` -"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+      "quote": "- Unlike in other concurrent queues, FIFO order is not guaranteed."
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+      "quote": "- `ShardedQueue` doesn't track length, since length's increment/decrement logic may change"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+      "quote": "`ShardedQueue` outperforms other concurrent queues."
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+      "quote": "| Benchmark name                             | Operation count per thread | Concurrent thread count | average_time |\n|:-------------------------------------------|---------------------------:|------------------------:|-------------:|\n| sharded_queue_push_and_pop_concurrently    |                      1_000 |                      24 |    1.1344 ms |\n| concurrent_queue_push_and_pop_concurrently |                      1_000 |                      24 |    4.8130 ms |\n| crossbeam_queue_push_and_pop_concurrently  |                      1_000 |                      24 |    5.3154 ms |\n| queue_mutex_push_and_pop_concurrently      |                      1_000 |                      24 |    6.4846 ms |\n| sharded_queue_push_and_pop_concurrently    |                     10_000 |                      24 |    8.1651 ms |\n| concurrent_queue_push_and_pop_concurrently |                     10_000 |                      24 |    44.660 ms |\n| crossbeam_queue_push_and_pop_concurrently  |                     10_000 |                      24 |    49.234 ms |\n| queue_mutex_push_and_pop_concurrently      |                     10_000 |                      24 |    69.207 ms |\n| sharded_queue_push_and_pop_concurrently    |                    100_000 |                      24 |    77.167 ms |\n| concurrent_queue_push_and_pop_concurrently |                    100_000 |                      24 |    445.88 ms |\n| crossbeam_queue_push_and_pop_concurrently  |                    100_000 |                      24 |    434.00 ms |\n| queue_mutex_push_and_pop_concurrently      |                    100_000 |                      24 |    476.59 ms |"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/readme.md",
+      "quote": "`ShardedQueue` uses array of protected by separate `Mutex`-es queues(shards),\nand atomically increments `head_index` or `tail_index` when `pop` or `push` happens,"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/benches/sharded_queue.rs",
+      "quote": "for i in 0..operation_count {\n                    sharded_queue.push_back(i);\n                    sharded_queue.pop_front_or_spin_wait_item();\n                }"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/benches/sharded_queue.rs",
+      "quote": "let max_concurrent_thread_count = available_parallelism().unwrap().get();"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/benches/sharded_queue.rs",
+      "quote": "let queue = SegQueue::new();"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/benches/sharded_queue.rs",
+      "quote": "let queue = ConcurrentQueue::unbounded();"
+    },
+    {
+      "url": "https://github.com/ivanivanyuk1993/utility.sharded_queue/blob/fdd7d5ca6027e964dcc1fafa021c3ea469039fac/Rust/sharded_queue/src/lib.rs",
+      "quote": "unsafe_queue_and_is_locked_list: Vec<CachePadded<(UnsafeCell<VecDeque<Item>>, AtomicBool)>>,"
+    }
+  ],
+  "checked": "2026-12-08"
+}

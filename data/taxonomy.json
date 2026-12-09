@@ -132,7 +132,9 @@
     {"slug": "benchmark-harnesses", "title": "Benchmark harnesses", "default": "Criterion.rs"},
     {"slug": "load-testing", "title": "HTTP load testing", "default": "wrk, k6 or Locust"},
     {"slug": "security-tools", "title": "Security scanning and forensics", "default": "nmap, gobuster, gitleaks, YARA or python-evtx, per task"},
+    {"slug": "disassemblers", "title": "Disassemblers and instruction decoders", "default": "Capstone (C) through the capstone crate bindings"},
     {"slug": "lightweight-dependencies", "title": "Lightweight dependencies for faster builds", "default": "syn (with quote and proc-macro2) for proc macros, clap for command-line parsing"},
+    {"slug": "dynamic-dispatch", "title": "Dynamic dispatch", "default": "Box<dyn Trait> / &dyn Trait trait objects"},
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]

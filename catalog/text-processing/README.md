@@ -43,6 +43,7 @@
 | [**finl_unicode (grapheme clusters and character categories)**](utf8-and-unicode/dahosek-finl-unicode.md) | Forward grapheme-cluster iterator and character-category lookups; about 2.9x to 5x faster than unicode-segmentation in the author's benchmarks. | C | ✅ Holds up |
 | [**std branchless ASCII case conversion, make_ascii_lowercase and friends (Rust 1.35)**](utf8-and-unicode/std-ascii-case-conversion.md) | Since Rust 1.35, std's ASCII case conversion uses a branchless bit trick instead of a lookup table, which LLVM vectorizes: about 5x faster on a 6.8 kB string. | C | ✅ Holds up |
 | [**std str::from_utf8 word-at-a-time ASCII fast path (Rust 1.7)**](utf8-and-unicode/std-str-from-utf8-ascii-fast-path.md) | Since Rust 1.7, std's UTF-8 validation skips ASCII runs two machine words at a time: 7-14x faster on ASCII input, unchanged on Japanese text. | C | ✅ Holds up |
+| [**unicode-ident (XID_Start / XID_Continue lookup)**](utf8-and-unicode/dtolnay-unicode-ident.md) | Unicode identifier-character lookup (UAX #31) that answers XID_Start/XID_Continue in under half a nanosecond, 4.5x to 10.6x faster than unicode-xid in its author's benchmark. | C | ✅ Holds up |
 | [**encoding_rs (WHATWG character encodings)**](utf8-and-unicode/hsivonen-encoding-rs.md) | Firefox's WHATWG encoding library: legacy decode 3x to 48x as fast as rust-encoding in 2018, but default CJK legacy encode is up to 100x slower. | A | 🟡 Holds up in part |
 | [**icu_normalizer (ICU4X Unicode normalization)**](utf8-and-unicode/unicode-org-icu4x-icu-normalizer.md) | ICU4X's NFC/NFD/NFKC/NFKD normalizer: 1.8x to 109x faster than the older Rust normalizer in its author's 2022 run, which measured unic-normal while labelling it unicode-normalization. | A | 🟡 Holds up in part |
 | [**simd-normalizer (SIMD Unicode normalization)**](utf8-and-unicode/devexzh-simd-normalizer.md) | SIMD-scanning NFC/NFD/NFKC/NFKD normalizer: far ahead of unicode-normalization and ICU4X on ASCII and already-normalized text, about level with ICU4X elsewhere, in a chart-only benchmark. | D | 🟡 Holds up in part |
@@ -86,6 +87,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**imara-diff (Myers and Histogram line diff)**](diffing/pascalkuthe-imara-diff.md) | Line diff library with git's Histogram and a heuristic Myers that diffed 2.8x to 4.7x faster than similar in an independent run; its own 30x claim has no data. | B | 🟡 Holds up in part |
+| [**diff-match-patch-rs**](diffing/anubhabb-diff-match-patch-rs.md) | Rust port of Google's diff-match-patch; patch_apply is 17x to 23x faster than other Rust ports, but diffing is roughly level with them and behind go-diff. | C | 🟡 Holds up in part |
 
 ## [CRDTs for collaborative text](crdts/README.md)
 
@@ -119,6 +121,7 @@
 | [**jieba-rs (Chinese word segmentation)**](nlp-text/messense-jieba-rs.md) | Rust port of the jieba Chinese segmenter: about 10x Python jieba through its Python binding in 2020, ahead of cppjieba in 2019, and 2.4x faster again since. | C | ✅ Holds up |
 | [**Spellbook (Hunspell-compatible spellchecker)**](nlp-text/helix-editor-spellbook.md) | Rust rewrite of Nuspell that reads Hunspell dictionaries; checks words 1.5x to 15.6x faster than Hunspell in its author's en_US benchmark. | C | ✅ Holds up |
 | [**ZSpell (affix-expanding Hunspell-format spellchecker)**](nlp-text/pluots-zspell.md) | Spellchecker that expands Hunspell affixes into hash sets at load: 4x to 27x faster checks than Hunspell on en_US, at 25x the memory and no compound support. | B | 🟡 Holds up in part |
+| [**chunk (formerly memchunk; delimiter-based text chunking)**](nlp-text/chonkie-inc-chunk.md) | Size-targeted text chunker that cuts at the last delimiter before each target; fast because it skips most bytes, so its "1 TB/s" is not real throughput. | C | 🟡 Holds up in part |
 | [**Lingua (accuracy-focused language detection)**](nlp-text/pemistahl-lingua-rs.md) | Language detector built for accuracy on short text; its own benchmarks put it 21x to 131x slower than CLD2 single-threaded, and faster only than pure-Python detectors. | C | 🟡 Holds up in part |
 | [**Harper (English grammar checker)**](nlp-text/automattic-harper.md) | Offline English grammar checker in Rust; its own table claims 10 ms per suggestion against LanguageTool's 650 ms, with no stated method or workload. | D | 🟡 Holds up in part |
 | [**Whatlang (trigram language detection)**](nlp-text/greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |

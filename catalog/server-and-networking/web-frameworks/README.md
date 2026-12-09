@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**matchit (radix-tree URL router)**](ibraheemdev-matchit.md) | Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark. | C | ✅ Holds up |
 | [**actix-web 4**](actix-actix-web.md) | Mature Rust web framework that beats default-config axum 1.1-2.6x on small-request benchmarks; the lead shrinks to ~15% once a database is involved. | A | 🟡 Holds up in part |
 | [**hyper (raw server, without axum)**](hyperium-hyper.md) | Serving straight from hyper beats axum 1.4-3.5x on trivial handlers, but the gap is 6% on JSON and reverses on TechEmpower fortunes. | A | 🟡 Holds up in part |
 | [**hyperlane**](hyperlane-dev-hyperlane.md) | Tokio-based web framework with its own HTTP stack that beats default axum 1.2x on a three-route hello-world benchmark, the only independent numbers published for it. | A | 🟡 Holds up in part |

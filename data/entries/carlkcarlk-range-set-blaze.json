@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/carlkcarlk/range-set-blaze",
+  "name": "range-set-blaze (integer sets stored as disjoint ranges)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std BTreeSet and HashSet, plus the range and bitmap crates rangemap 1.8.0 and roaring 0.11.5",
+  "verdict": "confirm",
+  "verdict_reason": "The claim is scoped to clumpy integers, and there the author's benchmarks back it: ingesting 1M clumpy integers one at a time was roughly 18 to 34 times faster than HashSet and BTreeSet once clumps passed 1000, and set operations on few ranges were thousands of times faster than roaring. The same document shows it about 2x slower than BTreeSet and HashSet on uniform random integers and 2 to 9 times slower than roaring for intersections of uniform data.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmarks with public code and named crate versions, but the figures are the author's approximate readings of criterion charts and no CPU, OS or rustc version is given.",
+  "claimed_speedup": "Clumpy ingest of 1M integers: about 2.5 times slower than HashSet with no clumps, best from clump size 10, and roughly 18 to 34 times faster than HashSet and BTreeSet (5 to 21 times faster than Roaring) past clump size 1000. Ranges as input: roughly 3x faster than rangemap (1.1x to 6.3x by clump size). Union of two sets: about 6 times faster than rangemap at the largest clump counts. Set operations vs Roaring: thousands of times faster with very few ranges, 10 to 900 times faster in the hundreds to low thousands, comparable at the largest counts. Uniform random integers: 1.5 to 4 times slower than BTreeSet and HashSet (geometric mean around 2x); Roaring 2 to 9 times faster for intersections.",
+  "workload": "Integer sets built from random uniform integers or from clumps (1M integers covering about 10% of a span of about 10M), inserted one at a time or as ranges; unions, intersections and other set operations on sets of 1 to about 90K ranges",
+  "metric": "time (read from criterion plots)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench (criterion); stable Rust, with a nightly-only from_slice and cursor-insert variant",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+  "repo_url": "https://github.com/CarlKCarlK/range-set-blaze",
+  "docs_url": "https://docs.rs/range-set-blaze",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std and WASM supported; MSRV 1.89",
+  "install": "cargo add range-set-blaze",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "Integer sets stored as sorted disjoint ranges in a BTreeMap: 18 to 34 times faster than HashSet or BTreeSet on clumpy data, about 2x slower on uniform random integers, by its author's benchmarks.",
+  "how_it_is_fast": "Only range endpoints are stored, in a BTreeMap, so a run of consecutive integers costs one entry. Integer input is batched into ranges as it arrives, and set operations merge two sorted range iterators in one pass with constant extra memory, switching to one-at-a-time inserts when the second set is small.",
+  "use_it_when": [
+    "Sets of integers that come in runs: IP ranges, genomic intervals, time slots, allocated IDs",
+    "You need full set algebra (union, intersection, difference, complement) on such sets"
+  ],
+  "skip_it_when": [
+    "Integers are spread uniformly, where BTreeSet and HashSet were about twice as fast to build",
+    "Large uniform u32/u64 sets with frequent intersections, where roaring was 2 to 9 times faster",
+    "You need overlapping intervals rather than a set (use an interval tree such as iset)"
+  ],
+  "caveats": [
+    "First-party; most results are criterion plots described in prose with approximate ratios, not tables",
+    "No hardware or rustc version stated",
+    "The biggest 'faster than roaring' numbers come from sets with very few ranges, where roaring's per-operation fixed overhead dominates"
+  ],
+  "tradeoffs": [
+    "Element types must be integer-like (integers, char, IPv4, IPv6)",
+    "Point lookups and inserts go through a BTreeMap of ranges, slower than a hash set for non-clumpy data"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "Benchmarks below (except #2b, which was already current) were re-run in September 2026 against updated crate versions: `rangemap` 1.7.1 → 1.8.0, `roaring` 0.10.12 → 0.11.5, and `range-set` 0.0.11 → 0.1.1"
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "* **Details**: We generate 1M integers with clumps. We ingest the integers one at a time."
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "With no clumps, `RangeSetBlaze` is about 2.5 times slower than `HashSet`. By clump size 10, `RangeSetBlaze` is already the best performer. As the average clump size goes past 1000, `RangeSetBlaze` is roughly 18 to 34 times faster than `HashSet` and `BTreeSet`, and roughly 5 to 21 times faster than `Roaring`"
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "is roughly 3× faster than `rangemap` (geometric mean across clump sizes; the per-size ratio ranges from about 1.1× to 6.3×) in these benchmarks."
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "This allows it to be about 6 times faster than `rangemap` at the largest clump counts tested."
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "When the number of ranges (or clumps) is very small, `RangeSetBlaze` operates on the data thousands of times faster than `Roaring`. As the number of clumps goes into the hundreds and low thousands, it is still roughly 10 to 900 times faster. At the largest clump counts tested, the two are roughly comparable"
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "`RangeSetBlaze` is consistently slower than `BTreeSet` and `HashSet`, by roughly 1.5 to 4 times depending on *n* (geometric mean around 2×)."
+    },
+    {
+      "url": "https://github.com/CarlKCarlK/range-set-blaze/blob/452a3e5373559b3c9addd78157078809336c2910/docs/bench.md",
+      "quote": "Over almost the whole range `Roaring` is best — roughly 2 to 9 times faster than `RangeSetBlaze` while the number of integers is 100,000 or fewer."
+    }
+  ],
+  "checked": "2026-12-08"
+}

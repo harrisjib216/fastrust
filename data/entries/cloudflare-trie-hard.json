@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/cloudflare/trie-hard",
+  "name": "trie-hard (read-optimized trie for small key sets)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std HashMap lookups (radix_trie alongside), in Pingora's internal-header removal",
+  "verdict": "confirm",
+  "verdict_reason": "For the narrow case it was built for, Cloudflare's benchmark of clear_internal_headers went from 1.53 µs with a HashMap to 0.93 µs with trie-hard (1.65x), and production stack sampling agreed (0.82% vs 0.34% of CPU). The README itself limits the claim: HashMap is faster below about a 50% miss rate (shown only in a chart), and loading is 3x slower than radix_trie.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post and README; the criterion test data, hardware and toolchain are not published, the per-miss-rate results are only in PNG charts, and the production numbers rest on 9 and 4 stack samples.",
+  "claimed_speedup": "Average runtime of clear_internal_headers on Cloudflare's request sample: original 3.65µs, HashMap lookup 1.53µs, trie-hard 0.93µs. Production sampling: stack trace samples Hashmap 9 / 1103 (0.82% CPU) vs trie-hard 4 / 1171 (0.34%). Loading 15.5k words: trie-hard 11.92 ms vs radix_trie 3.49 ms. trie-hard over HashMap is 1.65x by benchmark and 2.4x by sampled CPU (derived from page data).",
+  "workload": "Removing about 100 internal header names from HTTP requests with 10 to 30 headers each, where over 90% of lookups miss; README chart: 10k reads from a 119-entry map at varying miss rates",
+  "metric": "latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "criterion (versions not stated)",
+  "benchmark_date": "2024-09",
+  "benchmark_url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+  "repo_url": "https://github.com/cloudflare/trie-hard",
+  "docs_url": "https://docs.rs/trie-hard",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add trie-hard",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-03-20",
+  "one_liner": "Bulk-loaded trie that beat HashMap 1.65x on Pingora's header-stripping lookups, where most keys miss; HashMap wins below about a 50% miss rate.",
+  "how_it_is_fast": "Each distinct byte in the key set gets one bit, and every node stores its allowed next bytes as a bitmask in an unsigned integer (u8 up to a provided U256), with all nodes in contiguous arrays. A miss is usually detected after the first byte or two with one mask test, without hashing the whole key.",
+  "use_it_when": [
+    "Membership tests against a fixed set of around a hundred short keys where most lookups miss, as in header filtering"
+  ],
+  "skip_it_when": [
+    "Most lookups hit: the README's chart shows std HashMap faster below a 50% miss rate",
+    "You need incremental inserts or prefix search; it is bulk-loaded only and has no prefix queries"
+  ],
+  "caveats": [
+    "The HashMap-vs-trie-hard read results by miss rate are only in PNG charts",
+    "One workload from one company; no hardware or rustc version given",
+    "Production confirmation is based on 9 and 4 sampled stack traces"
+  ],
+  "tradeoffs": [
+    "Construction is about 3x slower than radix_trie (11.92 ms vs 3.49 ms for 15.5k words) and there are no incremental updates",
+    "Masks grow with the alphabet: up to a 256-bit integer for arbitrary bytes"
+  ],
+  "evidence": [
+    {
+      "url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+      "quote": "our original clear_internal_headers function runs in an average of 3.65µs"
+    },
+    {
+      "url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+      "quote": "The runtime improves from 3.65µs to 1.53µs"
+    },
+    {
+      "url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+      "quote": "Our first attempt used std::HashMap"
+    },
+    {
+      "url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+      "quote": "trie-hard reduced the average runtime for clear_internal_headers to under a microsecond (0.93µs)"
+    },
+    {
+      "url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+      "quote": "Hits within a trie are still O(L) , but that’s okay, because we are getting misses over 90% of the time."
+    },
+    {
+      "url": "https://blog.cloudflare.com/pingora-saving-compute-1-percent-at-a-time/",
+      "quote": "Hashmap 9 / 1103 0.82 0.72 trie-hard 4 / 1171 0.34 0.43"
+    },
+    {
+      "url": "https://github.com/cloudflare/trie-hard/blob/a1687fe51410b2df9fc020e1fb0b61c8320a9ed2/README.md",
+      "quote": "As you can see, when miss rate gets above 50% the performance of trie-hard surpasses `std::HashMap` and improves as miss rates get higher."
+    },
+    {
+      "url": "https://github.com/cloudflare/trie-hard/blob/a1687fe51410b2df9fc020e1fb0b61c8320a9ed2/README.md",
+      "quote": "| Trie Hard  | 11.92 ms                 |\n| Radix Trie | 3.49 ms                  |"
+    },
+    {
+      "url": "https://github.com/cloudflare/trie-hard/blob/a1687fe51410b2df9fc020e1fb0b61c8320a9ed2/README.md",
+      "quote": "| Item       | Time to load 15.5k words |"
+    },
+    {
+      "url": "https://github.com/cloudflare/trie-hard/blob/a1687fe51410b2df9fc020e1fb0b61c8320a9ed2/README.md",
+      "quote": "Here is a chart showing the time taken to read 10k entries from a map that consists of 119 entries"
+    }
+  ],
+  "checked": "2026-12-08"
+}

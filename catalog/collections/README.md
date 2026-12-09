@@ -22,8 +22,12 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hashify (compile-time perfect-hash maps and sets)**](maps-and-sets/stalwartlabs-hashify.md) | Proc macros that turn string-keyed tables into compile-time perfect-hash lookups, 4.1x to 12.6x faster than phf in its author's benchmark on an M5 Max. | A | ✅ Holds up |
+| [**prefix-trie (IP prefix map and set)**](maps-and-sets/tiborschneider-prefix-trie.md) | TreeBitMap-style IP prefix map with set operations; 1.14x to 1.36x faster longest-prefix match than ip_network_table's TreeBitMap, slower than HashMap on IPv6 updates. | C | ✅ Holds up |
+| [**range-set-blaze (integer sets stored as disjoint ranges)**](maps-and-sets/carlkcarlk-range-set-blaze.md) | Integer sets stored as sorted disjoint ranges in a BTreeMap: 18 to 34 times faster than HashSet or BTreeSet on clumpy data, about 2x slower on uniform random integers, by its author's benchmarks. | C | ✅ Holds up |
 | [**std BTreeMap and BTreeSet from_iter by sort and bulk build (Rust 1.57)**](maps-and-sets/std-collections-btreemap-bulk-build.md) | Since Rust 1.57, collecting into a BTreeMap or BTreeSet sorts the items and builds the tree in bulk: 3.3x faster for 10,000 sorted keys, 1.3x for random. | C | ✅ Holds up |
 | [**std HashMap and HashSet (hashbrown SwissTable, Rust 1.36)**](maps-and-sets/std-collections-hashmap.md) | Since Rust 1.36, std's HashMap is the hashbrown SwissTable, about 2x faster on lookups than the old Robin Hood table with the same hasher. | C | ✅ Holds up |
+| [**trie-hard (read-optimized trie for small key sets)**](maps-and-sets/cloudflare-trie-hard.md) | Bulk-loaded trie that beat HashMap 1.65x on Pingora's header-stripping lookups, where most keys miss; HashMap wins below about a 50% miss rate. | C | ✅ Holds up |
 | [**hashbrown crate (SwissTable with foldhash as default hasher)**](maps-and-sets/rust-lang-hashbrown.md) | The SwissTable crate behind std's HashMap; on today's toolchains its speed edge over std is only its foldhash default hasher. | A | 🟡 Holds up in part |
 | [**indexset (two-level order-statistic B-tree)**](maps-and-sets/brurucy-indexset.md) | Ordered set and map built from fixed-capacity Vec leaves; faster scans and rank lookups than std's BTreeMap, slower point lookups and removals. | A | 🟡 Holds up in part |
 | [**griddle (HashMap with incremental resizing)**](maps-and-sets/jonhoo-griddle.md) | hashbrown-based HashMap that moves entries to the new table a few per insert: the worst insert fell 21x (38 ms to 1.8 ms), but the mean insert ran 34% slower. | C | 🟡 Holds up in part |
@@ -46,6 +50,7 @@
 | [**smol_str (inline immutable string)**](small-vectors-and-strings/rust-lang-rust-analyzer-smol-str.md) | Immutable string type that stores up to 23 bytes inline and clones in O(1); far fewer allocations than String for short tokens. | B | 🟡 Holds up in part |
 | [**beef (compact Cow)**](small-vectors-and-strings/maciejhirsz-beef.md) | Cow replacement whose 2-word lean::Cow halves the size of 2020's std Cow<str> and creates borrowed values 1.8x faster; the 3-word Cow now matches std's size. | C | 🟡 Holds up in part |
 | [**cold-string (ColdString)**](small-vectors-and-strings/tomtomwombat-cold-string.md) | One-word immutable string, 8 bytes inline: collections 12-75% smaller and short strings 3-6x faster to create, but reads and longer strings are slower. | C | 🟡 Holds up in part |
+| [**faststr (cheap-to-clone immutable string)**](small-vectors-and-strings/volo-rs-faststr.md) | Immutable string from the Volo RPC stack whose clone is an inline copy or refcount bump; it beats String::clone, a deep copy, by 5.6x on 13 bytes and thousands of times on large strings. | C | 🟡 Holds up in part |
 | [**arcstr (ArcStr, thin reference-counted string)**](small-vectors-and-strings/thomcc-arcstr.md) | Thin (8-byte) reference-counted string with const literals: clones in about 15 ns vs 18 to 24 ns for String, but slower than Arc<str>'s 11 ns. | D | 🟡 Holds up in part |
 | [**compact_str (CompactString, 24-byte inline string)**](small-vectors-and-strings/parkmycar-compact-str.md) | Mutable String replacement that stores strings up to 24 bytes inline in the same 24 bytes; avoids allocations for short strings. | D | 🟡 Holds up in part |
 | [**hipstr (HipStr, shared string with 23 bytes inline)**](small-vectors-and-strings/polazarus-hipstr.md) | Shared copy-on-write String alternative with 23 bytes inline: clones in about 0.7 ns vs 18 ns for String, but heap creation costs about 2.5x. | D | 🟡 Holds up in part |
@@ -70,9 +75,11 @@
 | [**afsort (American flag sort for strings)**](sorting-and-searching/antonha-afsort.md) | American flag (in-place MSD radix) sort for strings and bytes; about 1.4x faster than 2017's sort_unstable on random words, slower on sorted input and most integers. | C | 🟡 Holds up in part |
 | [**crumsort-rs (parallel crumsort port)**](sorting-and-searching/google-crumsort-rs.md) | Parallel Rust port of crumsort for Copy integer types; 20-76% more throughput than rayon's par_sort_unstable on uniform random u32 and u64 on an M1 Pro. | C | 🟡 Holds up in part |
 | [**dmsort (drop-merge sort for nearly sorted data)**](sorting-and-searching/emilk-drop-merge-sort.md) | Adaptive unstable sort for nearly sorted data: 2-5x faster than std's 2017 sorts with over 80% of elements in order, unmeasured against today's std sorts. | C | 🟡 Holds up in part |
+| [**partial_sort (C++ std::partial_sort for slices)**](sorting-and-searching/sundy-li-partial-sort.md) | Heap-based partial sort for slices: 12x faster than a full sort_unstable for the top 20 of 10,000, but slower than a full sort from about the top 20%. | C | 🟡 Holds up in part |
 | [**rdxsort (LSD radix sort)**](sorting-and-searching/crepererum-rdxsort-rs.md) | LSD radix sort for primitive types; 3x to 22x faster than std's 2016 stable sort on 100k narrow keys, but slower than pdqsort on 64-bit keys. | C | 🟡 Holds up in part |
 | [**glidesort (stable hybrid merge/quick sort)**](sorting-and-searching/orlp-glidesort.md) | Stable sort mixing powersort run merging with stable quicksort; its ideas now ship in std's driftsort, which narrows the gap. | D | 🟡 Holds up in part |
 | [**pdqsort (pattern-defeating quicksort crate)**](sorting-and-searching/crates-io-crates-pdqsort.md) | Rust port of pdqsort that beat std's 2017 stable sort by about 1.8x; it became std's sort_unstable in Rust 1.20, since replaced by the faster ipnsort. | C | ❌ Doesn't hold up |
+| [**timsort (rust-timsort)**](sorting-and-searching/rustpython-rust-timsort.md) | Port of Python's TimSort; its only benchmarks, from 2015, beat std's sort only on already-sorted input, and std has since adopted run detection itself. | C | ❌ Doesn't hold up |
 
 ## [Concurrent maps](concurrent-maps/README.md)
 
@@ -93,6 +100,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**cardinality-estimator (Cloudflare HyperLogLog++)**](probabilistic-filters/cloudflare-cardinality-estimator.md) | Cloudflare's HyperLogLog++ with exact small-set modes; far faster estimates and far less heap than hyperloglogplus, with amadeus-streaming close or ahead at mid sizes. | A | ✅ Holds up |
 | [**fastbloom (single-hash Bloom filter)**](probabilistic-filters/tomtomwombat-fastbloom.md) | Bloom filter that derives every bit index from one hash of the item; charted 2-20x faster than bloomfilter, but with a faster hasher than the crates it beats. | D | 🟡 Holds up in part |
 | [**hyperloglockless (HyperLogLog with O(1) count and atomic registers)**](probabilistic-filters/tomtomwombat-hyperloglockless.md) | HyperLogLog with a cached O(1) count and a lock-free atomic variant; claims 5x faster and ~100x more accurate sparse mode than hyperloglogplus, in charts only. | D | 🟡 Holds up in part |
 
