@@ -48,6 +48,7 @@
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
 | [**http_tls (Rust BoringSSL browser-impersonating HTTP client for Python)**](http-clients/real-coder-xd-http-tls.md) | Browser-impersonating Rust HTTP client; its 1.2-2.4x over curl_cffi comes from a handful of live-internet requests, and its 21x parse figure is against BeautifulSoup's pure-Python parser. | C | 🟡 Holds up in part |
 | [**impit for Node.js (browser-impersonating HTTP client in Rust, against got-scraping and undici)**](http-clients/apify-impit.md) | Apify's reqwest/rustls client that impersonates browser TLS and HTTP/2 fingerprints; faster than got-scraping, slower than plain undici. | C | 🟡 Holds up in part |
+| [**Reqsnaked (asyncio HTTP client on reqwest)**](http-clients/deknowny-reqsnaked.md) | Rust reqwest-based asyncio HTTP client measured about 15% faster than aiohttp on ten sequential local requests in 2023; abandoned since. | C | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](http-clients/algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |
 
 ## [Web crawling and scraping frameworks](web-scraping/README.md)
@@ -60,6 +61,7 @@
 | [**kumo (async web crawling framework)**](web-scraping/wihlarkop-kumo.md) | Scrapy-style async crawler in Rust: 69x Scrapy and 3x Colly on a 0.08 s mock run, 4-31% faster on a real site, less memory. | A | 🟡 Holds up in part |
 | [**servo-fetch (headless page fetcher and extractor on the Servo engine)**](web-scraping/konippi-servo-fetch.md) | Single-binary JS-rendering page fetcher built on Servo; 2.4x to 2.8x faster than Node.js Playwright per fetch, but on par with chrome-headless-shell invoked directly. | A | 🟡 Holds up in part |
 | [**Obscura (headless browser engine for scraping and AI agents)**](web-scraping/h4ckf0r0day-obscura.md) | Rust headless browser on V8; 9-16x faster than cold headless Chrome on small test pages, but about 2.5x slower at the median on 98 live sites, with 3x less memory. | C | 🟡 Holds up in part |
+| [**MudFish (polite web crawler in Rust with Python bindings)**](web-scraping/mullassery-mudfish.md) | Rust HTTP crawler with robots.txt, per-host rate limits and SSRF guards; claims ~1.3x faster than Scrapy on one live site, with no data published. | D | 🟡 Holds up in part |
 
 ## [Protocol Buffers and RPC](protobuf-and-rpc/README.md)
 
@@ -142,6 +144,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Apache Iggy (message streaming server)**](message-brokers/apache-iggy.md) | Rust, io_uring, thread-per-core log streaming server; a VeloDB/LaserData run measured about 3x Kafka's throughput and a 2.5 ms vs ~40 ms p99 on one tuned node. | C | 🟡 Holds up in part |
+| [**ChasquiMQ (Rust Redis Streams job queue with Node.js and Python bindings)**](message-brokers/jotarios-chasquimq.md) | Rust Redis Streams job queue that enqueues about 3.5x faster than BullMQ; consumption with Python handlers is roughly BullMQ's speed. | C | 🟡 Holds up in part |
 | [**Fluvio (distributed streaming engine)**](message-brokers/fluvio-community-fluvio.md) | Rust streaming engine with WebAssembly stream processing; its vendor measured 1.5x Kafka's producer throughput and far lower P99, against an untuned single-node Kafka. | C | 🟡 Holds up in part |
 | [**krabka (Kafka-compatible broker, formerly Crabka)**](message-brokers/krabka-io-krabka-broker.md) | Kafka-wire-compatible broker with its own KRaft quorum; its authors measure 131% of Apache Kafka 4.3.1's median max-rate throughput on one VM, with most of the gain on 100-byte messages. | C | 🟡 Holds up in part |
 | [**RocketMQ-Rust (broker and gRPC proxy)**](message-brokers/mxsm-rocketmq-rust.md) | Rust reimplementation of Apache RocketMQ; matched or beat the Java broker in 23 of 26 cloud workloads, mostly by 1.0-1.7x, slower on replicated async sends. | C | 🟡 Holds up in part |
