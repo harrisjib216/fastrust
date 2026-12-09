@@ -1,0 +1,101 @@
+{
+  "id": "https://github.com/mongodb/kingfisher",
+  "name": "Kingfisher (secret scanner)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "Gitleaks 8.30.1 and TruffleHog OSS 3.100.0 with live verification disabled, each scanning local clones and their full Git history with default detection settings",
+  "verdict": "confirm",
+  "verdict_reason": "In MongoDB's November 2026 run Kingfisher had the lowest median time on all nine repositories, from 2.6x to 9.2x faster than Gitleaks and 4.3x to 94x faster than TruffleHog, about 7x less total time than either, while also unpacking archives the others skip. Against Nosey Parker, the Rust scanner it derives from, the lead is smaller and not universal: faster on seven of nine repositories, slower on ruby and lucene.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Go harness that clones the repositories, runs each tool five times and reports medians is in the repository, the exact tool versions are given, and the machine is stated (Apple M4 Max, 16 logical CPUs, 48 GiB, macOS 27.2); the rustc version is not.",
+  "claimed_speedup": "Median wall-clock seconds over five trials, Kingfisher 2.20 vs TruffleHog 3.100.0 vs Gitleaks 8.30.1: croc 0.36 / 2.54 / 2.35; rails 4.93 / 21.42 / 25.26; ruby 17.83 / 102.05 / 46.92; gitlab 83.96 / 462.59 / 726.61; django 3.96 / 372.25 / 19.60; lucene 11.12 / 87.03 / 50.22; mongodb 17.45 / 223.09 / 161.34; linux 86.92 / 626.05 / 588.86; typescript 20.07 / 145.31 / 177.60; sum of medians 246 / 2,042 / 1,798, which the page states as 86% less time than Gitleaks and 88% less than TruffleHog. Separate head-to-head with NoseyParker 0.24.0: sum 246 vs 444, Kingfisher faster on seven of nine, NoseyParker faster on ruby (14.56) and lucene (10.65). Per repository that is 2.6x to 9.2x faster than Gitleaks and 4.3x to 94x faster than TruffleHog (derived from page data).",
+  "workload": "Detection-only secret scanning of nine local Git clones (croc, rails, ruby, gitlab, django, lucene, mongodb, linux, typescript) including full history; each tool run five times per repository, sequentially with a rotating starting tool, page cache left warm",
+  "metric": "time",
+  "hardware": "Apple M4 Max, 16 logical CPUs, 48 GiB RAM",
+  "os": "macOS 27.2 (arm64)",
+  "toolchain": "Kingfisher 2.20, TruffleHog 3.100.0, Gitleaks 8.30.1, NoseyParker 0.24.0 (rustc version not stated)",
+  "benchmark_date": "2026-11-20",
+  "benchmark_url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+  "repo_url": "https://github.com/mongodb/kingfisher",
+  "docs_url": "https://github.com/mongodb/kingfisher/blob/main/docs/USAGE.md",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows release binaries",
+  "install": "brew install kingfisher, uv tool install kingfisher-bin, or a release binary (the kingfisher crate on crates.io is an unrelated project)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Secret scanner derived from Nosey Parker; in MongoDB's own run about 2.6x to 9x faster than Gitleaks and 4x to 94x faster than TruffleHog across nine repositories.",
+  "how_it_is_fast": "All detection rules are compiled into one Vectorscan (Hyperscan fork) database and matched with SIMD in a single pass over each blob, on all cores, and each Git blob is scanned once however many commits reach it. Regex confirmation and language-aware checks run only on the candidate spans the prefilter reports, rather than every rule's regex being run over every file.",
+  "use_it_when": [
+    "Scanning large repositories or monorepos with full Git history in CI or audits, where Gitleaks and TruffleHog took minutes (726.61 s and 462.59 s on GitLab against 83.96 s)",
+    "You want live validation and revocation as well as detection, without TruffleHog's per-finding network traffic in detection runs"
+  ],
+  "skip_it_when": [
+    "You already run Nosey Parker and only need detection speed: the gap is under 2.5x and Nosey Parker won on two of the nine repositories",
+    "Your compliance or review process is built around Gitleaks' rule format and allowlists"
+  ],
+  "caveats": [
+    "First-party benchmark on one Apple M4 Max laptop; no Linux or x86 numbers are published",
+    "The tools have different rules, file-size limits, archive handling and deduplication, so equal runtime does not mean equal recall; finding counts are not comparable",
+    "Kingfisher also extracted archives and decoded Base64, which is extra work, but it may also enumerate working-tree files the Git-history scanners don't",
+    "TruffleHog logged errors parsing Git dates and compressed streams, and the Linux checkout had pre-existing local changes",
+    "The NoseyParker column comes from a separate run that the harness merges into a head-to-head chart"
+  ],
+  "tradeoffs": [
+    "Builds against Vectorscan, a C++ library, so building from source needs cmake and Boost",
+    "Live validation, when enabled, calls third-party APIs with the credentials it finds"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "Scanned November 20, 2026 using Kingfisher 2.20, TruffleHog 3.100.0, and\nGitleaks 8.30.1. Each value is the median wall-clock time of five sequential\ntrials over the local repositories and their available Git history. Kingfisher\nand TruffleHog ran with live credential checks disabled."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "| croc | 0.36 | 2.54 | 2.35 |\n| rails | 4.93 | 21.42 | 25.26 |\n| ruby | 17.83 | 102.05 | 46.92 |\n| gitlab | 83.96 | 462.59 | 726.61 |\n| django | 3.96 | 372.25 | 19.60 |\n| lucene | 11.12 | 87.03 | 50.22 |\n| mongodb | 17.45 | 223.09 | 161.34 |\n| linux | 86.92 | 626.05 | 588.86 |\n| typescript | 20.07 | 145.31 | 177.60 |\n| **Sum of medians** | **246** | 2,042 | 1,798 |"
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "Kingfisher had the lowest median on **all nine repositories**. Across the summed\nper-repository medians, it used **86% less time than Gitleaks** and **88% less time\nthan TruffleHog OSS**. These figures measure detection-only runtime for this workload."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "TruffleHog logged localized errors while parsing Git dates and reading compressed\nstreams. The Linux checkout had pre-existing changes, and scanners handle working\ntrees and Git history differently."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "Apple M4 Max, macOS 27.2 (arm64), 16 logical CPUs, 48 GiB RAM."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "| ruby | 17.83 | 14.56 |"
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "| lucene | 11.12 | 10.65 |"
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "| **Sum of medians** | **246** | 444 |"
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/COMPARISON.md",
+      "quote": "\\* Kingfisher extracted and scanned archive contents and decoded embedded Base64.\nNoseyParker ran without those preprocessing steps.\n\nKingfisher was **faster** on seven of nine repositories and took 44.6% less time\nacross the sum of the medians."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/benchmark/README.md",
+      "quote": "Each tool runs five times per repository with full available Git history and its\ndefault detection settings. Trials run sequentially and the starting scanner\nrotates each round. Each cell is the median of the five values for that metric."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/docs/benchmark/README.md",
+      "quote": "Different rules, file-size limits, archive handling, filters, provenance\ncollection, and deduplication mean finding counts do not measure equivalent recall."
+    },
+    {
+      "url": "https://github.com/mongodb/kingfisher/blob/6ca999982326b786437f7975e8fb58d136d4e09a/NOTICE",
+      "quote": "Kingfisher's scanning engine and architecture derive from Nosey Parker."
+    }
+  ],
+  "checked": "2026-12-08"
+}

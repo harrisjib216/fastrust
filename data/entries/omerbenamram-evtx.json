@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/omerbenamram/evtx",
+  "name": "evtx (Windows event log parser and evtx_dump)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "python-evtx (CPython 3.13.11 and PyPy 7.3.19) and libevtx (C), with Velocidex/evtx and golang-evtx (Go) for JSON",
+  "verdict": "confirm",
+  "verdict_reason": "On the project's 30 MB sample, evtx_dump writes XML in 71.6 ms on one thread against 2.439 s for libevtx and 2m41s for python-evtx on CPython, about 34x and 2,250x, and 20.7 ms on 8 threads, the 'more than 7,000 times' the README claims. For JSON it is 18x faster than golang-evtx on one thread and 65x on eight. The margins are so large that the caveats (one file, first-party, competitor numbers from an earlier run) can't close them.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the hyperfine script that runs every parser is in the repository, the machine (AMD Ryzen 3900X, Arch Linux, kernel 7.0.11), the PGO build, the benchmark commit and the Python versions are stated; the rustc version is not.",
+  "claimed_speedup": "30MB evtx sample, hyperfine wall-clock: XML, evtx 71.6 ms on 1 thread, 20.7 ms on 8 threads, 22.1 ms on 24; libevtx (C) 2.439 s; python-evtx 2m41.075s on CPython 3.13.11 and 40.096s on PyPy 7.3.19 (each ran once); pyevtx-rs bindings 204.6 ms. JSON: evtx 75.1 ms on 1 thread, 20.5 ms on 8; Velocidex evtx 5.467 s; golang-evtx 1.344 s; pyevtx-rs 223.1 ms. README: 'more than 7,000 times faster than python-evtx' with 8 threads and 'about 65x faster than golang-evtx'. Single-threaded XML is 34x faster than libevtx and about 2,250x faster than python-evtx on CPython (derived from page data).",
+  "workload": "Dumping one 30 MB Security event log sample (samples/security_big_sample.evtx) to XML and to JSON, end to end from process start to exit; hyperfine with 2 warm-up runs and 5 timed runs, python-evtx run once",
+  "metric": "time",
+  "hardware": "AMD Ryzen 9 3900X, 12 cores",
+  "os": "Arch Linux (Linux 7.0.11-arch1-1 x86_64)",
+  "toolchain": "PGO release build of evtx_dump (rustc not stated); CPython 3.13.11, PyPy 7.3.19, CPython 3.14.5 for pyevtx-rs",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md#performance",
+  "repo_url": "https://github.com/omerbenamram/evtx",
+  "docs_url": "https://docs.rs/evtx",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows; evtx_dump CLI, Rust crate, Python bindings (pip install evtx), WebAssembly viewer",
+  "install": "cargo install evtx (for evtx_dump), cargo add evtx, pip install evtx, or a release binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Windows .evtx parser in Rust; dumps a 30 MB log about 34x faster than libevtx and over 2,000x faster than python-evtx on one thread, and uses all cores.",
+  "how_it_is_fast": "Event logs are split into independent 64 KB chunks that are parsed in parallel, BinXML templates are compiled once and reused across records instead of being re-expanded each time, UTF-16 strings are decoded and escaped with SIMD, and the release binaries are built with profile-guided optimization. python-evtx walks the same structures in interpreted Python, one record at a time.",
+  "use_it_when": [
+    "Triage of many or large .evtx files, where python-evtx takes minutes per 30 MB (2m41.075s) and evtx tens of milliseconds",
+    "Python forensic scripts: the pyevtx-rs bindings (pip install evtx) parsed the same file in 204.6 ms against 40.096s for python-evtx even on PyPy",
+    "Rust tools that need event logs as XML, JSON or serde_json values; Chainsaw builds on this crate and Hayabusa on a fork of it"
+  ],
+  "skip_it_when": [
+    "You need CDATA nodes or the EVTHandle node type, which the README lists as unimplemented",
+    "Occasional reads of small logs from an existing pure-Python tool, where adding a compiled dependency costs more than the time saved"
+  ],
+  "caveats": [
+    "First-party, one 30 MB file, one machine",
+    "The competitor columns were carried over from a January 2026 run on the same machine; only the evtx columns were re-measured in June 2026",
+    "python-evtx was run once rather than through hyperfine's repeated runs",
+    "The README labels the June run evtx 0.12.2 while the crate is at 0.16.1; the measured build is identified only by benchmark commit 99a6def"
+  ],
+  "tradeoffs": [
+    "Multithreaded runs use more CPU time than wall time, because of synchronization",
+    "Python bindings return one dict per record, which keeps them about 10x slower than the native CLI"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "The numbers are from `hyperfine` on a 12-core AMD Ryzen 3900X."
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "Bench run: **June 2026** (`evtx` `0.12.2`).\n\nSystem: **Arch Linux** (`Linux 7.0.11-arch1-1 x86_64`).\n\nBenchmark commit: `99a6def`."
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "The remaining competitor figures (libevtx, velocidex/evtx, golang-evtx, python-evtx) are carried over unchanged from the January 2026 run on the same hardware"
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "| evtx (1 thread)      | evtx (8 threads)      | evtx (24 threads)         | libevtx (C)          | velocidex/evtx (go)  | golang-evtx (uses multiprocessing) | pyevtx-rs (CPython 3.14.5) | python-evtx (CPython 3.13.11) | python-evtx (PyPy 7.3.19) |"
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "| 30MB evtx (XML)  | 71.6 ms ±   1.8 ms   | **20.7 ms ±   1.0 ms**    | 22.1 ms ±   1.7 ms        | 2.439 s ±   0.035 s  | No support           | No support                         | 204.6 ms ±   5.7 ms         | 2m41.075s (ran once)         | 40.096s (ran once)       |"
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "| 30MB evtx (JSON) | 75.1 ms ±   2.1 ms   | **20.5 ms ±   0.8 ms**    | 20.1 ms ±   0.9 ms        | No support           | 5.467 s ±   0.038 s  | 1.344 s ±   0.005 s               | 223.1 ms ±   4.7 ms         | No support                    | No support               |"
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "With 8 threads, `evtx` dumps XML more than 7,000 times faster than `python-evtx` on CPython."
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "At that point `evtx` is about **65x** faster than `golang-evtx`, which uses a similar multithreading strategy."
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/README.md",
+      "quote": "**Note**: the numbers are wall-clock time, from start to exit. CPU time is higher when more threads or processes are used, because of the synchronization overhead."
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/scripts/bench_all_parsers.sh",
+      "quote": "# Compares: Rust evtx_dump, C libevtx, Go Velocidex, Go 0xrawsec, Python python-evtx"
+    },
+    {
+      "url": "https://github.com/omerbenamram/evtx/blob/b8f839c0e655d7b8235c846ca2e442c48e346abe/scripts/bench_all_parsers.sh",
+      "quote": "HYPERFINE_WARMUP=\"${HYPERFINE_WARMUP:-2}\"\nHYPERFINE_RUNS=\"${HYPERFINE_RUNS:-5}\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

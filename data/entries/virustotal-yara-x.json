@@ -1,0 +1,127 @@
+{
+  "id": "https://github.com/virustotal/yara-x",
+  "name": "YARA-X (Rust rewrite of YARA)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "YARA (libyara, the C implementation; 4.x through the yara crate 0.32 in boreal's benchmark, version not stated in VirusTotal's)",
+  "verdict": "downgrade",
+  "verdict_reason": "Scanning holds up: boreal's independent benchmark has YARA-X ahead of libyara in 27 of 28 rule-set and file pairs, usually by 1.1x to 4x and by 9x on the regex-heavy c0ffee rules, and VirusTotal's own YARA Forge run has it 1.85x faster since v1.16. But compiling rules is 4x to 18x slower than YARA on six of seven rule sets and loading precompiled rules 20x to 200x slower, so one-off scans with large rule sets can come out slower end to end. Before daachorse (v1.16, May 2026) VirusTotal's own run had it slower than YARA.",
+  "evidence_tier": "A",
+  "tier_reason": "The fullest numbers come from boreal's criterion benchmark, written by the author of a competing engine, independent of VirusTotal, with public rule sets pinned to commits, the crate versions and the CPU (Intel Core Ultra 7 265H) stated; rustc is not stated. VirusTotal's 1.85x is first-party on a private corpus.",
+  "claimed_speedup": "VirusTotal blog (May 2026): full YARA Forge rule set over 500 random VirusTotal files (~24GB), YARA-X with daachorse 26.152s, YARA-X with aho_corasick 57.584s, legacy YARA 48.275s ('YARA-X with daachorse is 1.85x faster'). Docs: a Bitcoin-address regex rule over a ~200MB file takes more than 20 seconds in YARA and less than a second in YARA-X; a loop over every offset is 5-6x faster. Boreal benchmark, scan time YARA vs YARA-X: reversinglabs rules on firefox.msi 350 ms vs 87.1 ms; panopticon on firefox.msi 335 ms vs 89.3 ms; c0ffee on tests.exe 25.9 s vs 2.98 s; signature-base on tests.exe 1.99 s vs 1.47 s; Orion on libGLESv2.dll 35.9 ms vs 36.4 ms (the one loss). Compilation YARA vs YARA-X: Orion 25.8 ms vs 251 ms; icewater 751 ms vs 13.5 s; signature-base 595 ms vs 3.11 s; c0ffee 6.18 s vs 640 ms. Deserialization: signature-base 45.7 ms vs 1.17 s; reversinglabs 4.1 ms vs 857 ms.",
+  "workload": "Scanning Windows binaries (737 KiB to 157 MiB) with seven public rule sets of 100 to 16,431 rules, plus compiling and (de)serializing those rule sets (boreal); scanning 500 VirusTotal samples (~24 GB) with the YARA Forge full set (VirusTotal)",
+  "metric": "time",
+  "hardware": "Intel Core Ultra 7 265H with an SSD (boreal benchmark); not stated for VirusTotal's run",
+  "os": "",
+  "toolchain": "yara-x 1.21 or later and libyara through the yara crate 0.32 (vendored), criterion via cargo bench (rustc not stated)",
+  "benchmark_date": "2026-10-11",
+  "benchmark_url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+  "repo_url": "https://github.com/VirusTotal/yara-x",
+  "docs_url": "https://docs.rs/yara-x",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows; CLI (yr), Rust crate, and C, Python and Go APIs",
+  "install": "cargo install yara-x-cli (the yr command), cargo add yara-x, pip install yara-x, or a release binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "VirusTotal's Rust rewrite of YARA; scans faster than libyara in nearly every independent case, but compiles and loads rules several times slower.",
+  "how_it_is_fast": "Atoms extracted from patterns are matched with a double-array Aho-Corasick automaton (daachorse, since v1.16), regexes and hex patterns run on the regex crate's engines and a custom engine instead of YARA's backtracking VM, conditions are compiled to WebAssembly and run by wasmtime, and since v1.16 groups of `matches` against the same value are evaluated together as one RegexSet. Compiling to Wasm is also what makes rule compilation and loading slower.",
+  "use_it_when": [
+    "Long-running scanners that compile rules once and scan many files, where only scan time counts",
+    "Rule sets heavy in regexes, complex hex patterns or loops, where YARA slows down most (25.9 s vs 2.98 s on the c0ffee rules)",
+    "New integrations that can use its Rust, Python, Go or C API"
+  ],
+  "skip_it_when": [
+    "One-off CLI scans of a few files with large rule sets, where compilation (13.5 s vs 751 ms for icewater) or loading precompiled rules (1.17 s vs 45.7 ms for signature-base) outweighs the scan",
+    "You need process-memory scanning, which YARA-X does not implement",
+    "Existing programs bound to libyara's API, which YARA-X does not provide"
+  ],
+  "caveats": [
+    "Before v1.16 (May 2026) VirusTotal's own run had YARA-X slower than legacy YARA on YARA Forge (57.584s vs 48.275s); older versions may not see these gains",
+    "VirusTotal's 1.85x is first-party on a private corpus with no hardware or YARA version stated",
+    "boreal's benchmark is by a competitor, on one laptop CPU, with the yara-x version given only as a semver range",
+    "Some sub-millisecond results on 157 MiB files reflect rules whose conditions let the engine skip scanning, not scan throughput"
+  ],
+  "tradeoffs": [
+    "Rule compilation 4x to 18x slower than YARA on most rule sets, and loading serialized rules 20x to 200x slower",
+    "Not a drop-in replacement: different C, Python and Go APIs, and about 99% rather than full rule compatibility",
+    "No process scanning"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "Using the full rule set from [YARA Forge](https://yarahq.github.io/) across\na corpus of 500 random VirusTotal files (totaling ~24GB), `daachorse` achieved\nremarkable benchmark results:"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "| YARA-X (daachorse) | 26.152s | — |\n| YARA-X (aho_corasick) | 57.584s | YARA-X with daachorse is 2.20x faster |\n| YARA (legacy) | 48.275s | YARA-X with daachorse is 1.85x faster |"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "Starting with YARA-X v1.16.0, you can enjoy this improvement."
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "date: 2026-05-13T13:20:00+02:00"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/docs/intro/yara_vs_yara-x.md",
+      "quote": "If you scan a relatively large file (let's say ~200MB), this rule will take more\nthan 20 seconds in YARA, but less than a second in YARA-X."
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/docs/intro/yara_vs_yara-x.md",
+      "quote": "This rule will be 5-6x faster\nin YARA-X than in YARA:"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/docs/intro/yara_vs_yara-x.md",
+      "quote": "Process scanning is not implemented in YARA-X yet."
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "Tests done on a Intel 7 265H with an SSD."
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| libGLESv2.dll (5.5MiB) | 35.9 ms | **7.22 ms (20.1%)** | 36.4 ms (101%)  |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| firefox.msi (56MiB)    | 350 ms  | **41.2 ms (11.8%)** | 87.1 ms (24.9%) |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| firefox.msi (56MiB)    | 335 ms  | **37.6 ms (11.2%)** | 89.3 ms (26.7%) |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| tests.exe (157MiB)     | 25.9 s | **313 ns (\\<0.01%)** | 2.98 s (11.5%)      |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| tests.exe (157MiB)     | 1.99 s  | **962 ms (48.5%)**  | 1.47 s (74.1%)  |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| [Orion](https://github.com/StrangerealIntel/Orion.git) (176 rules, 759 strings)                       | **25.8 ms** | 35.9 ms (139%)     | 251 ms (972%)  |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| [c0ffee](https://github.com/Crypt-0n/C0-FF-EE) (123 rules, 5390 strings)                              | 6.18 s      | **223 ms (3.61%)** | 640 ms (10.4%) |\n| [icewater](https://github.com/SupportIntelligence/Icewater) (16431 rules, 13155 strings)              | **751 ms**  | 819 ms (109%)      | 13.5 s (1800%) |\n| [signature-base](https://github.com/Neo23x0/signature-base) (5904 rules, 33166 strings)               | **595 ms**  | 657 ms (110%)      | 3.11 s (523%)  |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| [reversinglabs](https://github.com/reversinglabs/reversinglabs-yara-rules) (1240 rules, 1975 strings) | **4.1 ms**  | 10.2 ms (250%)      | 857 ms (20900%) |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/README.md",
+      "quote": "| [signature-base](https://github.com/Neo23x0/signature-base) (5904 rules, 33166 strings)               | **45.7 ms** | 148 ms (325%)       | 1.17 s (2550%)  |"
+    },
+    {
+      "url": "https://github.com/vthib/boreal/blob/7010b5e9675ff62b4c8dd17a2f50f3470f1a99c8/benches/Cargo.toml",
+      "quote": "yara = { version = \"0.32\", features = [\"vendored\"] }\nyara-x = \"1.21\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
