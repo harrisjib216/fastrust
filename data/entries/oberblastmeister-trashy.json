@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/oberblastmeister/trashy",
+  "name": "trashy (command-line trash manager)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "trash-cli (Python: trash-put, trash-list)",
+  "verdict": "downgrade",
+  "verdict_reason": "The numbers are as published, 4.822 s against trash-cli's 65.849 s to trash about 2000 files and 178.3 ms against 383.7 ms to list them, but the 13x figure comes from launching one process per file (fd -x), so it measures Python interpreter start-up 2000 times; trash-put accepts many files per call, which the benchmark does not try. Listing, a single invocation, is 2.2x faster.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the exact commands and the input (the rust compiler/ directory) stated, but a single run for the put case and no hardware, OS or versions.",
+  "claimed_speedup": "Trashing each file of rust's compiler/ directory (about 2000 files), one process per file: trash-put 65.849 s vs trashy put 4.822 s (\"about 13 times faster\"). Listing the trash: trash-list 383.7 ms vs trashy list 178.3 ms (\"faster by more than 2 times\").",
+  "workload": "fd -t f --threads 1 -x <tool> put over the rust compiler/ source directory (about 2000 files), then listing the trashed items",
+  "metric": "time (hyperfine; one run for put, mean of 10 to 16 runs for list)",
+  "hardware": "",
+  "os": "Linux (freedesktop trash; the benchmark machine is not stated)",
+  "toolchain": "",
+  "benchmark_date": "2022-08",
+  "benchmark_url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+  "repo_url": "https://github.com/oberblastmeister/trashy",
+  "docs_url": "https://crates.io/crates/trashy",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and Windows (not macOS)",
+  "install": "cargo install trashy",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2024-01-18",
+  "one_liner": "rm-style CLI that moves files to the system trash on Linux and Windows; 13x faster than trash-cli when called once per file, 2.2x faster at listing.",
+  "how_it_is_fast": "A native binary with almost no start-up cost, where trash-cli pays for a Python interpreter launch and imports on every call; the trash operations themselves go through the trash-rs crate.",
+  "use_it_when": [
+    "Scripts call the trash command once per file, for example from find -exec or fd -x",
+    "You want one trash tool on both Linux and Windows"
+  ],
+  "skip_it_when": [
+    "You are on macOS, which it does not support",
+    "You already batch many files into one trash-put call, where start-up cost is paid once and the gap was not measured"
+  ],
+  "caveats": [
+    "The 13x put result is one run of 2000 separate process launches; it measures start-up time more than trashing",
+    "No hardware, OS, trash-cli or trashy version given; the benchmark dates from August 2022"
+  ],
+  "tradeoffs": [
+    "Last release (2.0.0) in September 2022",
+    "Trash format handling comes from the trash crate, so platform quirks follow that crate rather than trash-cli's long-tested Python code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "These benchmarks are run on the rust compiler source in the `compiler/` directory.\nThe directory has about 2000 files."
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "hyperfine -M 1 'fd -t f --threads 1 -x trash-put'"
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "Time (abs ≡):        65.849 s               [User: 54.383 s, System: 11.370 s]"
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "Time (abs ≡):         4.822 s               [User: 2.014 s, System: 2.918 s]"
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "`trashy` has practically zero startup time, while `trash-cli` has a large startup time because it is written in python. This difference in startup time causes massive speed differences when used in scripts. The benchmark shows that `trashy` is about 13 times faster!"
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "Time (mean ± σ):     383.7 ms ±  10.5 ms    [User: 321.8 ms, System: 59.4 ms]"
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "Time (mean ± σ):     178.3 ms ±   1.9 ms    [User: 135.7 ms, System: 40.4 ms]"
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "`trashy` is faster by more than 2 times."
+    },
+    {
+      "url": "https://github.com/oberblastmeister/trashy/blob/7c48827e55bca5a3188d3de44afda3028837b34b/README.md",
+      "quote": "No, see this [issue](https://github.com/Byron/trash-rs/issues/8)"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/announcing-trashy-a-cli-trash-manager/79575",
+      "quote": "It is similar to trash-cli but has more options and is faster."
+    }
+  ],
+  "checked": "2026-12-09"
+}

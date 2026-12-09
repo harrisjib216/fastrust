@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/LinkTed/proc-macro-regex",
+  "name": "proc-macro-regex (regex compiled to Rust code at build time)",
+  "domain": "text-processing",
+  "category": "regex",
+  "baseline": "regex crate 1.x (Regex::is_match), as of 2021",
+  "verdict": "downgrade",
+  "verdict_reason": "The README table shows 12.64% to 68.44% more throughput than regex for whole-string is_match on an e-mail, a URL and an IPv6 pattern, but those inputs are 19 to 40 bytes, so the numbers mostly reflect per-call overhead, and they were measured in April 2021 with a rustc 1.53 nightly against a regex release that predates the 1.9 rewrite of regex's engines. The author notes it is slower than regex for pattern or word matching, and the crate has had no commit since June 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion bench in the repository (benches/compare.rs) with the compiler stated; no hardware given and only three short inputs.",
+  "claimed_speedup": "Throughput, proc-macro-regex vs regex: E-Mail 743.95 vs 441.67 MiB/s (68.44 %), URL 584.62 vs 519.00 MiB/s (12.64 %), IPv6 746.92 vs 473.38 MiB/s (57.78 %).",
+  "workload": "is_match of anchored (^...$) patterns on single short strings: example@example.org, https://www.example.org/page?param=value and fe80::1ff:fe23:4567:890a",
+  "metric": "throughput (MiB/s, Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "rustc 1.53.0-nightly (392ba2ba1 2021-04-17)",
+  "benchmark_date": "2021-04",
+  "benchmark_url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/README.md",
+  "repo_url": "https://github.com/LinkTed/proc-macro-regex",
+  "docs_url": "https://docs.rs/proc-macro-regex",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; generated code works in no_std",
+  "install": "cargo add proc-macro-regex",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2022-06-05",
+  "one_liner": "Macro that turns a fixed regex into a dependency-free matching function at compile time; 13% to 68% more throughput than regex 1.x in 2021 on three short anchored patterns.",
+  "how_it_is_fast": "The regex! macro parses the pattern with regex-syntax at compile time and emits a DFA as plain Rust code, so there is no runtime compilation, lazy initialization or heap allocation, and LLVM can optimize the matcher for the one pattern.",
+  "use_it_when": [
+    "You match a fixed pattern against many short strings and want no runtime regex dependency",
+    "You need regex-style validation in no_std code"
+  ],
+  "skip_it_when": [
+    "You need captures or runtime-built patterns, which it does not support",
+    "You search for words or literals in longer text, where the author says regex is faster thanks to aho-corasick"
+  ],
+  "caveats": [
+    "Measured against regex in April 2021; regex 1.9 (2023) replaced its matching engines, and the comparison was not rerun",
+    "Inputs of 19 to 40 bytes make per-call overhead dominate",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "Compile time and code size grow with the pattern's DFA",
+    "No group captures"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/README.md",
+      "quote": "| E-Mail |  743.95 MiB/s | 441.67 MiB/s | 68.44 % |\n| URL    |  584.62 MiB/s | 519.00 MiB/s | 12.64 % |\n| IPv6   |  746.92 MiB/s | 473.38 MiB/s | 57.78 % |"
+    },
+    {
+      "url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/README.md",
+      "quote": "This was compiled with `rustc 1.53.0-nightly (392ba2ba1 2021-04-17)`."
+    },
+    {
+      "url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/README.md",
+      "quote": "For pattern/word matching it is slower \n    because the [regex](https://crates.io/crates/regex) library uses \n    [aho-corasick](https://crates.io/crates/aho-corasick/)."
+    },
+    {
+      "url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/README.md",
+      "quote": "* Currently, no group captures\n* No runtime regex generation"
+    },
+    {
+      "url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/benches/compare.rs",
+      "quote": "const INPUT_EMAIL: &str = \"example@example.org\";\nconst INPUT_URL: &str = \"https://www.example.org/page?param=value\";\nconst INPUT_IPV6: &str = \"fe80::1ff:fe23:4567:890a\";"
+    },
+    {
+      "url": "https://github.com/LinkTed/proc-macro-regex/blob/66608f2a270ee45852f00d8ceaec08d8e29cead4/benches/compare.rs",
+      "quote": "b.iter(|| regex_email.is_match(input))"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/proc-macro-regex-version-1-0-0/58851",
+      "quote": "Approximately 12%-68% faster for no trivia regex"
+    }
+  ],
+  "checked": "2026-12-09"
+}
