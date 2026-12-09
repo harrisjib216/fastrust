@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/dbt-labs/dbt-fusion",
+  "name": "dbt Fusion engine (project parsing)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "dbt Core (Python) project parsing, cold and partial; version not stated",
+  "verdict": "downgrade",
+  "verdict_reason": "dbt Labs' February 2025 post reports an early build of the Rust engine parsing a synthetic 20,000-model project in about a second, where dbt Core's cold parse takes well over a minute and a no-change partial parse about 12 seconds, and a 100,000-model project in under 10 seconds against almost 20 minutes. The gap is large and the mechanism (evaluating Jinja with minijinja instead of Python Jinja plus a static analyzer) is plausible, but the projects are synthetic, the figures are approximations read off charts, no hardware or dbt Core version is given, and it measures parsing only, not runs against a warehouse.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party blog with rounded figures and charts; synthetic projects on an unreleased build, no hardware or versions.",
+  "claimed_speedup": "10,000-model project parsed in under 600ms; 20,000 models in about a second vs well over a minute for a dbt Core cold parse and about 12 seconds for a partial parse; 100,000 models in under 10 seconds vs almost 20 minutes. minijinja evaluates a ref 30 times faster than dbt's static analyzer, itself about 3x faster than full Jinja rendering",
+  "workload": "Parse synthetic dbt projects of 10,000 to 100,000 models (Jinja rendering of ref and config calls, building the DAG)",
+  "metric": "parse wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-02-19",
+  "benchmark_url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+  "repo_url": "https://github.com/dbt-labs/dbt-fusion",
+  "docs_url": "https://docs.getdbt.com/docs/fusion",
+  "license": "Elastic-2.0 AND Apache-2.0",
+  "usability": "mixed",
+  "language": "Rust",
+  "platforms": "Linux (x86_64, aarch64, armv7), macOS (x86_64, aarch64); precompiled binaries recommended",
+  "install": "Precompiled dbt Fusion binary from dbt Labs (see docs), or build the published crates from the repository",
+  "maintenance_status": "active (last commit in this repository 2026-06-04; issue tracking moved to dbt-core)",
+  "stars": null,
+  "last_commit": "2026-06-04",
+  "one_liner": "Rust rewrite of dbt's execution engine; an early build parsed a 100,000-model synthetic project in under 10 seconds where dbt Core took almost 20 minutes.",
+  "how_it_is_fast": "Every model's Jinja is evaluated with minijinja, a Rust Jinja implementation, instead of rendering in Python or relying on dbt Core's static analyzer, and the engine is a single native binary.",
+  "use_it_when": [
+    "Large dbt projects where parse time dominates the edit-run loop",
+    "Projects that cannot use partial parsing today"
+  ],
+  "skip_it_when": [
+    "You depend on dbt Core behaviours Fusion enforces more strictly, or on adapters Fusion does not support yet",
+    "You need an OSI open-source licence: most of the engine is under ELv2"
+  ],
+  "caveats": [
+    "Synthetic projects on an early build",
+    "Figures are approximate and partly chart-only",
+    "Parsing only; warehouse execution time is unaffected"
+  ],
+  "tradeoffs": [
+    "Source-available (ELv2) for most of the engine",
+    "Stricter validation than dbt Core can require project fixes"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "parsing a 10,000 model project in under 600ms"
+    },
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "Even a 20,000-model project finished parsing in about a second. The equivalent cold parse takes well over a minute, and a partial parse (with no changed files) took about 12 seconds."
+    },
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "The new dbt engine parsed our 100,000 model example project in under 10 seconds, compared with almost 20 minutes."
+    },
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "minijinja can fully evaluate a ref 30 times faster than today's dbt can even statically analyze it."
+    },
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "dbt's parser has used a static analyzer to resolve refs when possible, which is about 3x faster than going through the whole rigmarole above."
+    },
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "I've been running some synthetic projects against an early build of the new dbt engine"
+    },
+    {
+      "url": "https://docs.getdbt.com/blog/faster-project-parsing-with-rust",
+      "quote": "February 19, 2025"
+    },
+    {
+      "url": "https://github.com/dbt-labs/dbt-fusion/blob/9977b6cbb1b761065536300037560d8e3c037011/README.md",
+      "quote": "While dbt Core was written in Python, the dbt Fusion engine is written in Rust, and compiled to a single application binary."
+    },
+    {
+      "url": "https://github.com/dbt-labs/dbt-fusion/blob/9977b6cbb1b761065536300037560d8e3c037011/LICENSES.md",
+      "quote": "Unless otherwise specified, every folder and file in this repository is licensed under the Elastic License 2.0 (ELv2)."
+    }
+  ],
+  "checked": "2026-12-09"
+}
