@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/TheSoloHacker47/scrubber-rb",
+  "name": "scrubber_rb (PII and secret redaction for Ruby logs)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "logstop 0.4.1, the established pure-Ruby log filter, and a pure-Ruby reference implementation of scrubber_rb's own detector set",
+  "verdict": "confirm",
+  "verdict_reason": "Restricted to logstop's own five default detectors on a 100 MB synthetic log corpus, scrubber_rb filters 153.6 MB/s against logstop's 9.1 MB/s (16.9x), and 13.0x with IP and MAC added. Against a pure-Ruby rewrite of its full 14-detector set, which a spec checks for identical redactions, it is 38.2x faster on the corpus and 83x per log line. The detectors don't match logstop's exactly (scrubber_rb checks Luhn and card lengths, logstop also matches percent-encoded values), which the README spells out.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; generated tables, the corpus generator and benchmark scripts are in the repository and the Ruby version is stated, but the machine is given only as arm64-darwin24 and results are best of 2-3 passes.",
+  "claimed_speedup": "100 MB synthetic log corpus, ruby 3.3.0 on arm64-darwin24, single thread: logstop's default detectors 153.6 vs 9.1 MB/s (16.9x), plus ip and mac 112.9 vs 8.7 MB/s (13.0x); all 14 detectors vs a pure-Ruby reference 50.4 vs 1.3 MB/s (38.2x); one log line 1.24 vs 102.98 µs (83x)",
+  "workload": "Redact a seeded 100 MB synthetic production-style log corpus (about 12% of lines carry something redactable) in a single thread, best of 2-3 passes; per-line latency on one log line.",
+  "metric": "throughput",
+  "hardware": "Apple Silicon Mac (arm64-darwin24; model not stated)",
+  "os": "macOS",
+  "toolchain": "Ruby 3.3.0; scrubber_rb 0.1.x (regex and aho-corasick crates); logstop 0.4.1",
+  "benchmark_date": "2026-08-16",
+  "benchmark_url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+  "repo_url": "https://github.com/TheSoloHacker47/scrubber-rb",
+  "docs_url": "https://rubygems.org/gems/scrubber_rb",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Ruby extension)",
+  "platforms": "CRuby; precompiled gems for Linux (x86_64/aarch64, glibc and musl) and macOS",
+  "install": "gem 'scrubber_rb'",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-04",
+  "one_liner": "Rust-cored PII and secret redaction for Ruby logs: 13-16.9x logstop's throughput on logstop's own detectors, and 38x a pure-Ruby port of its full detector set.",
+  "how_it_is_fast": "One Aho-Corasick pass over literal anchors (AKIA, -----BEGIN, ghp_, password) rules out most detectors before any regex runs, then a single RegexSet pass in Rust's linear-time regex engine handles the rest. Ruby's Onigmo is a backtracking engine without a RegexSet, so every alternative in a combined pattern stays live on every byte.",
+  "use_it_when": [
+    "Scrubbing every Rails.logger line or error-tracker payload, where per-line cost is on the hot path",
+    "You need checksum-validated detectors (Luhn, Verhoeff, IBAN mod-97) and secret patterns logstop lacks"
+  ],
+  "skip_it_when": [
+    "You need percent-encoded values (%40, %2B) redacted inline, which logstop does and scrubber_rb does not",
+    "You can't use a native extension and logstop's detector set is enough"
+  ],
+  "caveats": [
+    "First-party, on one Apple Silicon machine and a synthetic corpus",
+    "The detector sets differ from logstop's in what they redact, so the comparison is close to but not exactly like for like"
+  ],
+  "tradeoffs": [
+    "A native gem (precompiled for common platforms)",
+    "Custom Ruby regexes must translate to Rust regex syntax (no backreferences or lookaround)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "| logstop defaults (`url_password`, `email`, `credit_card`, `phone`, `ssn`) | **153.6 MB/s** | 9.1 MB/s | 16.9x |"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "| + `ip` and `mac` | **112.9 MB/s** | 8.7 MB/s | 13.0x |"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "100MB synthetic log corpus, single thread, ruby 3.3.0 on arm64-darwin24, logstop 0.4.1, best of"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "| scrubber_rb (Rust core) | **50.4 MB/s** | 1.0x |"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "| pure-Ruby reference (identical detectors) | 1.3 MB/s | 38.2x slower |"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "100MB synthetic log corpus (seed 42), all 14 default detectors, single thread, ruby 3.3.0 on arm64-darwin24."
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "| scrubber_rb | **1.24 µs** | 1.0x |"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "| pure-Ruby reference | 102.98 µs | 83x slower |"
+    },
+    {
+      "url": "https://github.com/TheSoloHacker47/scrubber-rb/blob/8f0cc7c0ef780e93d017dfef67295cb9e1b588cf/README.md",
+      "quote": "comparison below restricts `scrubber_rb` to logstop's exact detector set first"
+    }
+  ],
+  "checked": "2026-12-09"
+}

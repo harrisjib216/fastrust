@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/lautis/rscsv",
+  "name": "rscsv (CSV reading and writing for Ruby on the csv crate)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "Ruby's bundled csv library (CSV.parse and CSV.generate)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only performance statement, '~3x faster than using native Ruby CSV.generate or CSV.parse', has no published numbers behind it and dates from May 2017 (first written for CSV.generate on 10 May, extended to CSV.parse on 25 May), when the csv library was the slow pre-3.0 version; csv 3.x was substantially rewritten for speed afterwards. The repository's benchmark script (1,000 rows of random hex, with YJIT) only reports to a CI job summary and a 30-day build artifact, not to any published page. The claim may still be roughly right, but it is unsupported and nine years old.",
+  "evidence_tier": "D",
+  "tier_reason": "A single first-party sentence with no figures, hardware, Ruby version or date; the benchmark harness exists but its results are not published.",
+  "claimed_speedup": "README: 'This is ~3x faster than using native Ruby `CSV.generate` or `CSV.parse`.' No measured figures published",
+  "workload": "Unstated in the README; the current bin/benchmark parses and generates 1,000 rows of 10 random hex strings with benchmark-ips under YJIT.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-05",
+  "benchmark_url": "https://github.com/lautis/rscsv/blob/0d51bcedc65f5901358b6ff1ebd0c75de3cac00f/README.md",
+  "repo_url": "https://github.com/lautis/rscsv",
+  "docs_url": "https://rubygems.org/gems/rscsv",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Ruby extension through magnus)",
+  "platforms": "CRuby 3.0+, precompiled gems for common platforms",
+  "install": "gem 'rscsv' (then Rscsv::Reader.parse(string), Rscsv::Writer.generate_lines(rows))",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-25",
+  "one_liner": "Arrays-of-arrays CSV read/write for Ruby on the Rust csv crate; its '~3x faster than CSV' line dates from 2017 and comes with no published numbers.",
+  "how_it_is_fast": "Parsing and generation run in BurntSushi's csv crate and cross into Ruby once per row (or once per document), rather than tokenising and quoting field by field in Ruby code.",
+  "use_it_when": [
+    "You only need strings in and arrays of arrays out, and have measured CSV parsing or generation as a bottleneck"
+  ],
+  "skip_it_when": [
+    "You need headers, converters, CSV::Row/Table or the csv library's options",
+    "You need a quantified speedup before adding a native dependency: none is published"
+  ],
+  "caveats": [
+    "The ~3x figure has been in the README unchanged since 25 May 2017 (commit 0d04cc7) and has no numbers behind it",
+    "The current benchmark script reports only to CI (job summary and an artifact kept 30 days)",
+    "Ruby's csv gem has been rewritten for speed since 2017, so the gap may have changed"
+  ],
+  "tradeoffs": [
+    "A minimal API: no headers, converters or Row/Table objects"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lautis/rscsv/blob/0d51bcedc65f5901358b6ff1ebd0c75de3cac00f/README.md",
+      "quote": "This is ~3x faster than using native Ruby `CSV.generate` or `CSV.parse`."
+    },
+    {
+      "url": "https://github.com/lautis/rscsv/blob/0d04cc73f6284ab9a52542c2a7991427e81c56ff/README.md",
+      "quote": "This is ~3x faster than using native Ruby `CSV.generate` or `CSV.parse`."
+    },
+    {
+      "url": "https://github.com/lautis/rscsv/blob/0d51bcedc65f5901358b6ff1ebd0c75de3cac00f/README.md",
+      "quote": "This gem requires Rust (~> 1.17) and Cargo to be installed."
+    },
+    {
+      "url": "https://github.com/lautis/rscsv/blob/0d51bcedc65f5901358b6ff1ebd0c75de3cac00f/bin/benchmark",
+      "quote": "rows = (0...1000).map do\n  (0...10).map { SecureRandom.hex }\nend"
+    }
+  ],
+  "checked": "2026-12-09"
+}
