@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/nubo-db/dynoxide",
+  "name": "Dynoxide (DynamoDB emulator on SQLite)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "DynamoDB Local (AWS's JVM emulator in Docker), the usual local stand-in for DynamoDB in tests and CI; LocalStack, Floci and MiniStack for startup and memory only",
+  "verdict": "confirm",
+  "verdict_reason": "On the project's GitHub Actions runner the HTTP server starts in about 2 ms against 1,564 ms for DynamoDB Local, single operations are 2.2-31x faster at p50, a 50-test suite runs 2.6-4.3x faster and idle memory is about 8 MB against 135 MB; most of the end-to-end gain is JVM start-up, which the authors note disappears once DynamoDB Local is warm (~2 ms).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the harness (criterion benches, startup, workload and CI-suite drivers) is in benchmarks/, the CI numbers name the runner CPU and commit, the emulator image digests are listed, and the Apple Silicon and CI results are published side by side.",
+  "claimed_speedup": "GitHub Actions (4-core AMD EPYC 9V74): cold start 0.4 ms embedded and 2.2 ms HTTP vs 1,564 ms for DynamoDB Local; p50 per operation CreateTable 0.64 vs 19.8 ms (31x), GetItem 0.24 vs 0.64 ms (2.7x), PutItem 0.29 vs 0.66 ms (2.3x), Scan 72.5 vs 232.8 ms (3.2x); total workload 2.3 s vs 8.5 s (3.7x); 50-test suite 702 ms embedded / 626 ms HTTP vs 1,853 ms sequential (2.6x / 3.0x) and 330 ms vs 1,429 ms 4x parallel (4.3x); idle RSS ~8.2 MB vs ~135 MB. Mac Studio: total workload 1.3 s vs 10.0 s (7.5x)",
+  "workload": "The same DynamoDB API workload driven through the AWS SDK against each emulator (CreateTable, item reads and writes, queries, scans, batches, transactions), a simulated CI run of 50 integration tests sequentially and 4-way parallel, cold start to first ListTables, and idle resident memory.",
+  "metric": "startup time, p50 latency per operation, wall-clock time and memory",
+  "hardware": "GitHub Actions ubuntu-latest, 4-core AMD EPYC 9V74, 16 GB RAM; also a Mac Studio (Apple M-series)",
+  "os": "Ubuntu (GitHub Actions); macOS",
+  "toolchain": "cargo run --release / cargo bench (criterion); rust-version 1.89; exact rustc not stated",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+  "repo_url": "https://github.com/nubo-db/dynoxide",
+  "docs_url": "https://docs.rs/dynoxide-rs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows binaries, container images, npm and PyPI packages, an embeddable Rust library (including iOS) and a WebAssembly build",
+  "install": "Homebrew, cargo install, npm, PyPI, the container image, or the release binaries; cargo add dynoxide-rs for embedded use",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "A DynamoDB emulator in Rust on SQLite that starts in milliseconds instead of seconds and runs test suites several times faster than the JVM-based DynamoDB Local.",
+  "how_it_is_fast": "A native binary with no JVM to start or warm up, an axum HTTP front end, and an in-process embedded API (Database::memory()) that skips HTTP and serialisation entirely, so each test can get its own fresh in-memory database instead of sharing one slow-starting container.",
+  "use_it_when": [
+    "CI pipelines that start DynamoDB Local per job or per test and wait on JVM start-up",
+    "Rust test suites that can use the embedded mode for an isolated in-memory database per test",
+    "Local development or coding agents that need a DynamoDB endpoint with little memory"
+  ],
+  "skip_it_when": [
+    "You need behaviour that only the real service has (IAM, multi-shard streams, capacity throttling); test against AWS for those",
+    "A long-lived, already warm DynamoDB Local is fine for you: once the JVM is warm the per-operation gap shrinks to 2-5x on CI"
+  ],
+  "caveats": [
+    "Most of the end-to-end difference is JVM cold start; DynamoDB Local's warm start is about 2 ms by the authors' own measurement",
+    "Ratios differ by machine: total workload 7.5x on Apple Silicon but 3.7x on the CI runner",
+    "Compatibility is measured by the authors' own 526-test conformance suite against real DynamoDB"
+  ],
+  "tradeoffs": [
+    "An emulator, not DynamoDB: streams expose a single shard and some paging parameters are accepted but ignored",
+    "Backed by SQLite, so very large tables are not its target"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "Results from `ubuntu-latest` (<!-- prose:ci_runner_hardware -->4-core AMD EPYC 9V74, 16GB RAM<!-- /bench -->)."
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| Dynoxide Embedded | <!-- bench:ci_startup_embedded_mean -->0.4ms<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| Dynoxide HTTP | <!-- bench:ci_startup_http_mean -->2.2ms<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| DynamoDB Local | <!-- bench:ci_startup_ddb_local_mean -->1,564ms<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "DynamoDB Local warm start (after JVM JIT): ~2ms. The cold start cost is what CI pipelines actually pay."
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| CreateTable | <!-- bench:ci_op_CreateTable_http -->0.64ms<!-- /bench --> | <!-- bench:ci_op_CreateTable_ddb -->19.8ms<!-- /bench --> | <!-- bench:ci_op_CreateTable_ratio -->**31x**<!-- /bench --> |\n| GetItem | <!-- bench:ci_op_GetItem_http -->0.24ms<!-- /bench --> | <!-- bench:ci_op_GetItem_ddb -->0.64ms<!-- /bench --> | <!-- bench:ci_op_GetItem_ratio -->**2.7x**<!-- /bench --> |\n| PutItem | <!-- bench:ci_op_PutItem_http -->0.29ms<!-- /bench --> | <!-- bench:ci_op_PutItem_ddb -->0.66ms<!-- /bench --> | <!-- bench:ci_op_PutItem_ratio -->**2.3x**<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| Scan (full table) | <!-- bench:ci_op_Scan_http -->72.5ms<!-- /bench --> | <!-- bench:ci_op_Scan_ddb -->232.8ms<!-- /bench --> | <!-- bench:ci_op_Scan_ratio -->**3.2x**<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| **Total workload** | <!-- bench:ci_workload_http -->**2.3s**<!-- /bench --> | <!-- bench:ci_workload_ddb -->**8.5s**<!-- /bench --> | <!-- bench:ci_workload_ratio -->**3.7x**<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| **Total workload** | <!-- bench:local_workload_http -->**1.3s**<!-- /bench --> | <!-- bench:local_workload_ddb -->**10.0s**<!-- /bench --> | <!-- bench:local_workload_ratio -->**7.5x**<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| Dynoxide Embedded (sequential) | <!-- bench:ci_suite_embedded_seq -->702ms<!-- /bench --> | <!-- bench:ci_suite_embedded_seq_ratio -->**2.6x**<!-- /bench --> |\n| Dynoxide Embedded (4x parallel) | <!-- bench:ci_suite_embedded_par -->330ms<!-- /bench --> | <!-- bench:ci_suite_embedded_par_ratio -->**4.3x**<!-- /bench --> |\n| Dynoxide HTTP (sequential) | <!-- bench:ci_suite_http_seq -->626ms<!-- /bench --> | <!-- bench:ci_suite_http_seq_ratio -->**3.0x**<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "### CI Pipeline Simulation (50 integration tests)"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/benchmarks/README.md",
+      "quote": "| DynamoDB Local (sequential) | <!-- bench:ci_suite_ddb_seq -->1,853ms<!-- /bench --> | - |\n| DynamoDB Local (4x parallel) | <!-- bench:ci_suite_ddb_par -->1,429ms<!-- /bench --> | - |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/README.md",
+      "quote": "| Idle memory (RSS) | <!-- bench:ci_memory_embedded_idle -->~8.2 MB<!-- /bench --> | <!-- bench:ci_memory_http_idle -->~8 MB<!-- /bench --> | <!-- bench:ci_memory_ddb_local_idle -->~135 MB<!-- /bench --> |"
+    },
+    {
+      "url": "https://github.com/nubo-db/dynoxide/blob/5a6bdc13be65092ee5724bb69b16dcb7667ccefe/README.md",
+      "quote": "Measured on a Mac Studio between March and November 2026, before 1.9.0. The CI figures below are from 1.9.0."
+    }
+  ],
+  "checked": "2026-12-08"
+}
