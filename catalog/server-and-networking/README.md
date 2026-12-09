@@ -160,3 +160,16 @@
 | [**Aralez (Pingora-based reverse proxy)**](proxies/sadoyan-aralez.md) | Pingora-based Rust reverse proxy whose README chart beats NGINX, while its own fuller benchmark has NGINX ahead 1.7-1.9x until NGINX starts failing. | C | 🟡 Holds up in part |
 | [**binserve (static web server)**](proxies/mufeedvh-binserve.md) | Rust static web server that tied tuned NGINX and beat untuned NGINX 1.7x in its author's 2022 laptop wrk run. | C | 🟡 Holds up in part |
 | [**rpxy (HTTP reverse proxy)**](proxies/junkurihara-rust-rpxy.md) | Rust HTTP reverse proxy whose "30-60% faster than NGINX" claim was withdrawn by its author in 2026 as an artifact of Docker Desktop on macOS. | C | ❌ Doesn't hold up |
+
+## [LLM gateways and routers](llm-gateways/README.md)
+
+**The default:** LiteLLM proxy (Python).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**litellm-rs**](llm-gateways/majiayu000-litellm-rs.md) | Independent Rust reimplementation of the LiteLLM gateway that served 16-21x the LiteLLM proxy's requests per second in a carefully recorded same-host run. | A | ✅ Holds up |
+| [**agentgateway (LLM proxy mode)**](llm-gateways/agentgateway-agentgateway.md) | Linux Foundation Rust proxy for LLM, MCP and agent traffic whose maintainers measured 54-70x lower latency than the LiteLLM proxy at the same 3,000 QPS against a mock. | C | ✅ Holds up |
+| [**TensorZero Gateway**](llm-gateways/tensorzero-tensorzero.md) | Rust LLM gateway that measured far lower latency than the LiteLLM proxy, though by less than its docs claim, and whose repository was archived in June 2026. | A | 🟡 Holds up in part |
+| [**Doubleword Control Layer (dwctl)**](llm-gateways/doublewordai-control-layer-public.md) | Rust AI gateway with auth and user management that added far less latency than LiteLLM in its maker's 2025 tests, with headline 450x and 15.3x figures each taken from a different best case. | C | 🟡 Holds up in part |
+| [**LiteLLM Rust gateway (LITELLM_RUST_FIRST)**](llm-gateways/berriai-litellm-rust-gateway.md) | LiteLLM's Rust front end for its Python proxy: far lower overhead in vendor runs, but the big ratios came from a toy forwarder and a branch, and the shipped path covers only /v1/messages. | C | 🟡 Holds up in part |
+| [**Helicone AI Gateway**](llm-gateways/helicone-ai-gateway.md) | Helicone's Rust LLM gateway, whose README comparison against a "Typical Setup" has no named or measured baseline behind it. | D | ❌ Doesn't hold up |

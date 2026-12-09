@@ -27,11 +27,15 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**DeltaX / pg_deltax (columnar time-series extension for PostgreSQL)**](database-servers/xataio-deltax.md) | PostgreSQL extension in Rust that compresses old time partitions into columnar segments; 6x faster than TimescaleDB hot and 11x cold on ClickBench. | B | ✅ Holds up |
 | [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](database-servers/particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |
 | [**pgrust (PostgreSQL rewritten in Rust, with the Gravity engine and pgrcolumnar)**](database-servers/malisper-pgrust.md) | PostgreSQL rewritten in Rust with a JIT-compiled vectorized engine and columnar tables; on ClickBench it beats ClickHouse 2.2x hot and 6.5x cold on a c6a.4xlarge. | B | ✅ Holds up |
 | [**ScramDB (PostgreSQL-compatible HTAP database)**](database-servers/scramdb-com.md) | Closed-source, PostgreSQL-compatible HTAP database; on ClickBench it is 390x faster than stock PostgreSQL and ahead of distributed rivals, but level with DuckDB. | B | ✅ Holds up |
+| [**pg_jsonschema (JSON Schema validation for PostgreSQL, built with pgrx)**](database-servers/supabase-pg-jsonschema.md) | A thin pgrx wrapper over the jsonschema crate for JSON Schema CHECK constraints; 3.3x faster than the PL/pgSQL postgres-json-schema on one small schema, down from the ~15x it first claimed. | C | 🟡 Holds up in part |
+| [**PL/Rust (trusted Rust procedural language for PostgreSQL)**](database-servers/tcdi-plrust.md) | A trusted procedural language that compiles CREATE FUNCTION bodies to native code with pgrx; AWS measured it 4.4x faster than PL/pgSQL on one numeric array function in 2023. | C | 🟡 Holds up in part |
 | [**Readyset (SQL query cache for Postgres and MySQL)**](database-servers/readysettech-readyset.md) | Rust caching proxy for Postgres and MySQL that keeps query results fresh from replication; 2x Postgres on all-hit key lookups, 6x-26x on heavy GitLab queries. | C | 🟡 Holds up in part |
 | [**SurrealDB (multi-model database server)**](database-servers/surrealdb-surrealdb.md) | Multi-model database in Rust; on its own crud-bench it writes single records 1.6x-2.1x faster than PostgreSQL 18 but reads and scans 1.6x-2.3x slower. | C | 🟡 Holds up in part |
+| [**PostgresML (pgml, a pgrx machine-learning extension for PostgreSQL)**](database-servers/postgresml-postgresml.md) | Machine learning inside Postgres as a pgrx extension; its 2022 posts claim 10x over SQL and PL/pgSQL for vector math and 8-40x over a Python+Redis inference service, all from chart-only benchmarks. | D | 🟡 Holds up in part |
 
 ## [Dataframes and query engines](query-engines/README.md)
 
@@ -49,9 +53,11 @@
 | [**Polars (DataFrame and SQL query engine)**](query-engines/pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
 | [**roastedDuck (DuckDB 1.5.6-compatible engine ported to Rust)**](query-engines/amirbaron-roastedduck.md) | Independent Rust reimplementation of DuckDB 1.5.6; within 2% of DuckDB on ClickBench at 16 vCPU, but up to 2.3x slower on 192-vCPU machines. | B | 🟡 Holds up in part |
 | [**Spice.ai OSS (Cayenne accelerator)**](query-engines/spiceai-spiceai.md) | SQL federation and acceleration runtime on DataFusion; its Cayenne accelerator beats plain DataFusion hot on ClickBench, but not standalone DuckDB as its blog implies. | B | 🟡 Holds up in part |
+| [**Apache Auron, formerly Blaze (native Spark accelerator)**](query-engines/apache-auron.md) | Kuaishou's Spark plugin, now an Apache top-level project, that runs Spark plans natively on DataFusion; ~2x on its own TPC-H/TPC-DS runs, 1.2x on ClickBench. | C | 🟡 Holds up in part |
 | [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
 | [**Databend (cloud data warehouse)**](query-engines/databendlabs-databend.md) | Rust cloud data warehouse on object storage; its 1.25x-faster-than-Snowflake claim is a 2024 first-party TPC-H run, and independent runs have it well behind ClickHouse. | C | 🟡 Holds up in part |
 | [**ConnectorX (database-to-dataframe loader)**](query-engines/sfu-db-connector-x.md) | Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers). | D | 🟡 Holds up in part |
+| [**DuckFlight (DuckDB server extension)**](query-engines/sidequery-duckflight-extension.md) | DuckDB extension that serves the open database over PostgreSQL, Flight SQL and HTTP; its ClickBench lead over DuckDB is a long-lived process, not a faster engine. | B | ❌ Doesn't hold up |
 
 ## [Vector similarity search](vector-search/README.md)
 

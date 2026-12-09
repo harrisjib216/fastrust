@@ -1,0 +1,150 @@
+{
+  "id": "https://github.com/tensorzero/tensorzero",
+  "name": "TensorZero Gateway",
+  "domain": "server-and-networking",
+  "category": "llm-gateways",
+  "baseline": "LiteLLM Proxy 1.74.9 (Python) with 4 workers, on the same 4-vCPU AWS instance against the same mock OpenAI provider",
+  "verdict": "downgrade",
+  "verdict_reason": "TensorZero's own table does show it much faster, but by less than its docs say: at 100 QPS LiteLLM's latencies are 6.2x (p99) to 13.8x (p50) TensorZero's, not the 25-100x+ the FAQ and comparison page claim, and only at 500 QPS does the p99 gap reach 42x (derived from page data). The two gateways were also run at different loads (TensorZero at 10,000 QPS, LiteLLM at 100 and 500), and the repository was archived in June 2026, so the gateway is no longer maintained.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the load scripts, configs and Rust mock provider are in the repository and the docs state the instance type, OS, TensorZero, LiteLLM and Rust versions and the fat-LTO performance profile. No raw vegeta output is published, the scripts in the repository use rates (1,000 and 300 QPS) other than those in the table, and nobody independent has rerun it.",
+  "claimed_speedup": "Docs: TensorZero achieves sub-millisecond latency overhead even at 10,000 QPS, while LiteLLM degrades at hundreds of QPS and fails entirely at 1,000 QPS; FAQ and comparison page: LiteLLM @ 100 QPS adds 25-100x+ more latency than the TensorZero Gateway @ 10,000 QPS, and README: <1ms p99 latency overhead at 10k+ QPS. Table (round-trip latency through each gateway to the mock): LiteLLM at 100 QPS mean 4.91ms, p50 4.83ms, p90 5.26ms, p95 5.41ms, p99 5.87ms; LiteLLM at 500 QPS mean 7.45ms, p50 5.81ms, p90 10.02ms, p95 13.40ms, p99 39.69ms; LiteLLM at 1,000 QPS Failure; TensorZero at 10,000 QPS mean 0.37ms, p50 0.35ms, p90 0.50ms, p95 0.58ms, p99 0.94ms. LiteLLM at 100 QPS is 13.3x TensorZero's mean, 13.8x its p50 and 6.2x its p99, and at 500 QPS 20.1x its mean and 42.2x its p99 (derived from page data)",
+  "workload": "Non-streaming OpenAI-style chat completion requests from vegeta at a fixed rate for 30 s with a 1 s timeout, through each gateway to a Rust mock OpenAI provider that answers immediately; load generator, gateway and mock all on one instance. TensorZero with observability (database logging) disabled; LiteLLM started from its CLI with 4 workers and a one-model config.",
+  "metric": "latency (mean and percentiles of the full round trip, including the mock) at a fixed request rate; success rate",
+  "hardware": "AWS c7i.xlarge (4 vCPUs, 8 GB RAM)",
+  "os": "Ubuntu 24.04.2 LTS",
+  "toolchain": "TensorZero 2025.5.7 built with cargo --profile performance (release with fat LTO, codegen-units 1); the reproduction guide says Rust 1.80.1; LiteLLM 1.74.9 on Python 3.10.14; vegeta",
+  "benchmark_date": "2025-07-30",
+  "benchmark_url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+  "repo_url": "https://github.com/tensorzero/tensorzero",
+  "docs_url": "https://www.tensorzero.com/docs/gateway/benchmarks",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (gateway), with Python and Node clients and a TypeScript UI",
+  "platforms": "Linux, macOS; Docker images",
+  "install": "docker run tensorzero/gateway, or build crates/gateway from the archived repository",
+  "maintenance_status": "abandoned (repository archived on 2026-06-12; last release 2026.6.0)",
+  "stars": null,
+  "last_commit": "2026-06-04",
+  "one_liner": "Rust LLM gateway that measured far lower latency than the LiteLLM proxy, though by less than its docs claim, and whose repository was archived in June 2026.",
+  "how_it_is_fast": "A compiled Rust (Tokio, axum) gateway with pooled connections to providers, templates and schemas compiled at startup and inference logging to ClickHouse or Postgres done asynchronously off the request path; LiteLLM's proxy is Python (FastAPI and uvicorn workers) and does its translation, routing and callbacks in the interpreter.",
+  "use_it_when": [
+    "You already run TensorZero and can maintain a fork, and want a gateway whose own measurements put round-trip latency through it under 1 ms at 10,000 QPS on 4 vCPUs."
+  ],
+  "skip_it_when": [
+    "You are picking a gateway today: the repository was archived on 2026-06-12 and receives no fixes, including security fixes for provider integrations.",
+    "You need the 25-100x figure for a decision: the published table supports 6x to 14x at 100 QPS and up to 42x at the p99 at 500 QPS.",
+    "You need gateway-side authentication; a competing gateway maker's 2025 review excluded TensorZero because it had no auth story."
+  ],
+  "caveats": [
+    "The latencies are full round trips through the gateway to a mock that answers immediately, not overhead with a direct-to-mock baseline subtracted, so the table cannot by itself separate gateway time from mock and network time; the 25-100x+ claim does not follow from the table.",
+    "TensorZero was measured at 10,000 QPS and LiteLLM only at 100, 500 and 1,000 QPS, so no row compares the two at the same rate.",
+    "LiteLLM's 1,000 QPS \"Failure\" means requests exceeded vegeta's 1 s timeout with 4 LiteLLM workers on a 4-vCPU box that also ran the load generator and the mock.",
+    "The run.sh scripts at this commit attack at 1,000 QPS (TensorZero) and 300 QPS (LiteLLM), not the rates in the table, and no raw output is committed.",
+    "LiteLLM 1.74.9 is from July 2025; LiteLLM has since started moving its hot path to Rust (LITELLM_RUST_FIRST, v1.112.0 onward).",
+    "TensorZero ran with observability disabled, so the numbers exclude its ClickHouse or Postgres inference logging."
+  ],
+  "tradeoffs": [
+    "Requests go through TensorZero's own function/variant configuration model as well as an OpenAI-compatible endpoint, a different configuration surface from LiteLLM's model list.",
+    "Fewer providers and fewer proxy features (virtual keys, budgets, team management) than LiteLLM."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "TensorZero achieves sub-millisecond latency overhead even at 10,000 QPS."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "LiteLLM degrades at hundreds of QPS and fails entirely at 1,000 QPS."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "In a `c7i.xlarge` instance on AWS (4 vCPUs, 8 GB RAM), LiteLLM fails when concurrency reaches 1,000 QPS with the vast majority of requests timing out."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "| Latency | LiteLLM Proxy <br /> (100 QPS) | LiteLLM Proxy <br /> (500 QPS) | LiteLLM Proxy <br /> (1,000 QPS) | TensorZero Gateway <br /> (10,000 QPS) |"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "| Mean | 4.91ms | 7.45ms | Failure | 0.37ms |"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "| 50% | 4.83ms | 5.81ms | Failure | 0.35ms |"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "| 90% | 5.26ms | 10.02ms | Failure | 0.50ms |"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "| 95% | 5.41ms | 13.40ms | Failure | 0.58ms |"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "| 99% | 5.87ms | 39.69ms | Failure | 0.94ms |"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "We use a `c7i.xlarge` instance on AWS (4 vCPUs, 8 GB RAM) running Ubuntu 24.04.2 LTS."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "The load generator, both gateways, and the mock inference provider all run on the same instance."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "We configured `observability.enabled = false` (i.e. disabled logging inferences to your database) in the TensorZero Gateway to make the scenarios comparable."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/gateway/benchmarks.mdx",
+      "quote": "The most recent benchmark run was conducted on July 30, 2025. It used TensorZero `2025.5.7` and LiteLLM `1.74.9`."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/faq.mdx",
+      "quote": "LiteLLM @ 100 QPS adds 25-100x+ more latency than the TensorZero Gateway @ 10,000 QPS."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/docs/comparison/litellm.mdx",
+      "quote": "LiteLLM is built in Python, resulting in 25-100x+ latency overhead and much lower throughput."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/README.md",
+      "quote": "<1ms p99 latency overhead at 10k+ QPS"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/crates/gateway/benchmarks/README.md",
+      "quote": "Install LiteLLM: `pip install 'litellm[proxy]'==1.74.9`"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/crates/gateway/benchmarks/README.md",
+      "quote": "Install Rust 1.80.1."
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/crates/gateway/benchmarks/README.md",
+      "quote": "litellm --config crates/tensorzero-core/tests/load/simple-litellm/config.yaml --num_workers=4"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/crates/tensorzero-core/tests/load/simple/run.sh",
+      "quote": "-rate=1000 \\\n    -timeout=1s \\"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/crates/tensorzero-core/tests/load/simple-litellm/run.sh",
+      "quote": "-rate=300 \\\n    -timeout=1s \\"
+    },
+    {
+      "url": "https://github.com/tensorzero/tensorzero/blob/62eb8f63e8ec62018d70420dbf1a8c5d1c026315/crates/Cargo.toml",
+      "quote": "[profile.performance]\ninherits = \"release\"\nlto = \"fat\"\ncodegen-units = 1"
+    },
+    {
+      "url": "https://apitracker.io/llm-routers/tensorzero",
+      "quote": "The official repository was archived on June 12, 2026."
+    },
+    {
+      "url": "https://docs.doubleword.ai/conceptual/21-19-2025-dwctl-benchmark",
+      "quote": "No authentication story."
+    }
+  ],
+  "checked": "2026-12-08"
+}
