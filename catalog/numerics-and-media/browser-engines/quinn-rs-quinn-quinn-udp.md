@@ -54,11 +54,11 @@ Instead of one sendto or recvfrom system call per datagram, quinn-udp passes bat
 <details>
 <summary>14 quotes from the sources, checked 2026-12-08</summary>
 
-> Performance benchmark results are promising. In extreme cases, on purely CPU bound benchmarks, we’re seeing a jump from < 1Gbit/s to 4 Gbit/s .
+> seeing a jump from < 1Gbit/s to 4 Gbit/s .
 >
 > — [max-inden.de/post/fast-udp-io-in-firefox/](https://max-inden.de/post/fast-udp-io-in-firefox/)
 
-> Firefox uses NSPR for most of its network I/O. When it comes to UDP I/O, NSPR only offers a limited set of dated APIs, most relevant here PR_SendTo and PR_RecvFrom , wrappers around POSIX’s sendto and recvfrom .
+> Firefox uses NSPR for most of its network I/O. When it comes to UDP I/O, NSPR only offers a limited set of dated APIs, most relevant here PR_SendTo and PR_RecvFrom
 >
 > — [max-inden.de/post/fast-udp-io-in-firefox/](https://max-inden.de/post/fast-udp-io-in-firefox/)
 

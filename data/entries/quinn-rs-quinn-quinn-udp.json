@@ -48,11 +48,11 @@
   "evidence": [
     {
       "url": "https://max-inden.de/post/fast-udp-io-in-firefox/",
-      "quote": "Performance benchmark results are promising. In extreme cases, on purely CPU bound benchmarks, we’re seeing a jump from < 1Gbit/s to 4 Gbit/s ."
+      "quote": "seeing a jump from < 1Gbit/s to 4 Gbit/s ."
     },
     {
       "url": "https://max-inden.de/post/fast-udp-io-in-firefox/",
-      "quote": "Firefox uses NSPR for most of its network I/O. When it comes to UDP I/O, NSPR only offers a limited set of dated APIs, most relevant here PR_SendTo and PR_RecvFrom , wrappers around POSIX’s sendto and recvfrom ."
+      "quote": "Firefox uses NSPR for most of its network I/O. When it comes to UDP I/O, NSPR only offers a limited set of dated APIs, most relevant here PR_SendTo and PR_RecvFrom"
     },
     {
       "url": "https://max-inden.de/post/fast-udp-io-in-firefox/",
