@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/arkanosis/bamrescue",
+  "name": "bamrescue (BAM corruption check and rescue, against gzip -t)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "gzip -t on the BAM file (single-threaded integrity test)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 'even faster than gzip' holds only with two or more threads: on one thread bamrescue took 1,181 ms against 695 ms for gzip -t, about 1.7x slower, and it needs four threads to be about 2x faster. Its real advantage is completeness, finding every corrupt block and rescuing 99.99% of a damaged file where gzip stops at the first error.",
+  "evidence_tier": "A",
+  "tier_reason": "Public input file and exact commands, with the CPU, OS and rustc version stated; first-party.",
+  "claimed_speedup": "Checking a 40 MiB non-corrupted BAM file: gzip -t 695 ms; bamrescue check 1181 ms with --threads=1, 661 ms with --threads=2, 338 ms with --threads=4. With two single-byte corruptions: gzip -t 93 ms and 18% rescuable, bamrescue check 1174 / 659 / 338 ms with 99.99% rescuable; one thread is about 1.7x slower than gzip -t and four threads about 2.1x faster (derived from page data)",
+  "workload": "Integrity check of a 40 MiB ENCODE BAM file (wgEncodeUwRepliSeqK562G1AlnRep1.bam), intact and with two single-byte corruptions",
+  "metric": "wall-clock time (ms)",
+  "hardware": "Intel Core i5-6500",
+  "os": "Kubuntu 16.04.2",
+  "toolchain": "rustc 1.18.0",
+  "benchmark_date": "2017-07-04",
+  "benchmark_url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+  "repo_url": "https://github.com/arkanosis/bamrescue",
+  "docs_url": "https://docs.rs/bamrescue",
+  "license": "ISC",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Command line; packages for Debian and Arch Linux (AUR) and an OCI image",
+  "install": "cargo install bamrescue",
+  "maintenance_status": "stale (last commit 2024-09-03)",
+  "stars": null,
+  "last_commit": "2024-09-03",
+  "one_liner": "A BAM file checker and rescuer that only beats gzip -t's speed with two or more threads, but finds every corrupt BGZF block and saves nearly all the data.",
+  "how_it_is_fast": "BAM files are BGZF: a series of independently compressed gzip blocks, each with its own CRC32. bamrescue inflates and checks the blocks on a thread pool, while gzip -t decompresses the file as one stream on one core and stops at the first error.",
+  "use_it_when": [
+    "You need to know which BGZF blocks of a BAM file are damaged and recover the rest",
+    "You have several cores to spend on checking large BAM files"
+  ],
+  "skip_it_when": [
+    "You only need a quick sanity check: samtools quickcheck looks at the header and EOF block without decompressing",
+    "You have one core; single-threaded it was slower than gzip -t"
+  ],
+  "caveats": [
+    "Measured in 2017 with rustc 1.18 and the pure-Rust inflate crate",
+    "gzip -t is a general-purpose baseline; samtools/htslib, the usual BAM tools, aren't compared",
+    "One 40 MiB file on a four-core desktop"
+  ],
+  "tradeoffs": [
+    "Checks BGZF framing and CRCs, not whether the BAM payload follows the specification",
+    "Slower per core than gzip's inflater"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+      "quote": "bamrescue is very fast. Actually, it is even faster than gzip while doing more."
+    },
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+      "quote": "40 MiB, non-corrupted bam file"
+    },
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+      "quote": "| gzip -t  | 695 ms | No |\n| bamrescue check -q --threads=1 | 1181 ms | No |\n| bamrescue check -q --threads=2 | 661 ms | No |\n| bamrescue check -q --threads=4 | 338 ms | No |"
+    },
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+      "quote": "| gzip -t  | 93 ms | Yes | N/A | 21 Mio (18%) |"
+    },
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+      "quote": "| bamrescue check --threads=1 | 1174 ms | Yes | 2 | 117 Mio (99.99%) |\n| bamrescue check --threads=2 | 659 ms | Yes | 2 | 117 Mio (99.99%) |\n| bamrescue check --threads=4 | 338 ms | Yes | 2 | 117 Mio (99.99%) |"
+    },
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/README.md",
+      "quote": "Note: these benchmarks have been run on an Intel Core i5-6500 CPU running\nKubuntu 16.04.2 and rustc 1.18.0."
+    },
+    {
+      "url": "https://github.com/arkanosis/bamrescue/blob/efb6f546caac1b890ca1ac783ae2d53869dc1209/Cargo.toml",
+      "quote": "inflate = \"0.4\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

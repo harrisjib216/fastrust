@@ -1,0 +1,72 @@
+{
+  "id": "https://harton.dev/james/wrc",
+  "name": "wrc (weighted reference counting pointer, against Arc)",
+  "domain": "concurrency-and-runtime",
+  "category": "garbage-collection",
+  "baseline": "std::sync::Arc",
+  "verdict": "confirm",
+  "verdict_reason": "The README's 2026 Criterion run shows a Wrc clone-and-drop loop taking 305 ns against 395 ns for Arc, about 1.3x faster, which fits a design that turns most clones into a write to the pointer's own weight rather than the shared count. The gain is modest, measured on one thread only, and Rc is still far cheaper when you don't need Send.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion results with the benchmarks in the repository, but only 'Linux' as the platform: no CPU or compiler version.",
+  "claimed_speedup": "Criterion, allocate a String into the pointer then clone and drop it 32 times: Arc 394.70 ns, Wrc 305.44 ns, Rc 50.917 ns; Wrc about 1.29x faster than Arc (derived from page data)",
+  "workload": "One iteration allocates an owned String inside the smart pointer, then clones and drops the pointer 32 times on one thread",
+  "metric": "time per iteration (Criterion mean)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "2026-01-22",
+  "benchmark_url": "https://static.crates.io/readmes/wrc/wrc-2.1.0.html",
+  "repo_url": "https://harton.dev/james/wrc",
+  "docs_url": "https://docs.rs/wrc",
+  "license": "LicenseRef-HL3-FULL",
+  "usability": "reference",
+  "language": "Rust",
+  "platforms": "Any target with std and atomics",
+  "install": "cargo add wrc (subject to the Hippocratic License 3.0 terms)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "A thread-safe weighted reference-counting pointer that cloned and dropped about 1.3x faster than Arc in its 2026 single-threaded Criterion run.",
+  "how_it_is_fast": "Each Wrc carries its own weight. Cloning halves that local weight and gives the other half to the new pointer, so the shared total is touched only when a pointer's weight runs out (it starts at 65,536) or when a pointer is dropped. Arc does an atomic read-modify-write on the shared count for every clone and every drop.",
+  "use_it_when": [
+    "You clone shared pointers far more often than you drop them, especially across threads where the shared counter's cache line is contended",
+    "The Hippocratic License terms work for your use"
+  ],
+  "skip_it_when": [
+    "Your data never crosses threads: Rc was about 6x faster than Wrc in the same run",
+    "You need an OSI-approved license; wrc is under HL3-FULL",
+    "Pointer size matters: each Wrc holds its weight next to the pointer"
+  ],
+  "caveats": [
+    "Single-threaded microbenchmark; the contended case that motivates weighted counting isn't measured",
+    "No CPU or compiler version",
+    "The README calls the results examples that will vary by machine"
+  ],
+  "tradeoffs": [
+    "Two words per pointer (weight plus pointer) instead of one",
+    "Licensed under the Hippocratic License 3.0, which restricts some uses"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/wrc/wrc-2.1.0.html",
+      "quote": "Each benchmark allocates an owned string and places it within the smart pointer before cloning and dropping the pointer 32 times."
+    },
+    {
+      "url": "https://static.crates.io/readmes/wrc/wrc-2.1.0.html",
+      "quote": "Example results (2026, Linux):"
+    },
+    {
+      "url": "https://static.crates.io/readmes/wrc/wrc-2.1.0.html",
+      "quote": "arc 32                  time:   [393.03 ns 394.70 ns 396.35 ns]\nrc 32                   time:   [50.165 ns 50.917 ns 51.705 ns]\nwrc 32                  time:   [302.98 ns 305.44 ns 308.14 ns]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/wrc/wrc-2.1.0.html",
+      "quote": "Wrc is faster than Arc because weight-splitting avoids atomic operations on most clones. Results will vary by machine and workload."
+    },
+    {
+      "url": "https://static.crates.io/readmes/wrc/wrc-2.1.0.html",
+      "quote": "By using weights instead of direct reference counting WRC requires roughly half as many synchronisation operations and writes to the heap."
+    }
+  ],
+  "checked": "2026-12-09"
+}

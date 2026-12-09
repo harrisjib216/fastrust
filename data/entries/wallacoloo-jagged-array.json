@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/wallacoloo/jagged_array",
+  "name": "jagged_array (flat jagged 2D array, against Vec<Vec<T>>)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Vec<Vec<u32>>",
+  "verdict": "confirm",
+  "verdict_reason": "The README's benchmarks show Jagged2 ahead of Vec<Vec<u32>> on every operation measured, but by only 1.1x to 1.4x apart from flat_len, which it stores rather than computes. That is the size of win expected from one allocation instead of one per row, and nothing contradicts it.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output with the benchmark file in the repository, but no hardware or compiler version.",
+  "claimed_speedup": "cargo bench, Jagged2<u32> vs Vec<Vec<u32>>: element access 109 vs 122 ns/iter, collect 2,619 vs 3,638 ns/iter, flat_len 0 vs 50 ns/iter, serde round trip 343,839 vs 378,089 ns/iter; about 1.1x to 1.4x outside flat_len (derived from page data)",
+  "workload": "Building from an iterator of rows, indexed element access, total element count and serde serialization of the same jagged data",
+  "metric": "time per iteration (libtest #[bench], ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-05-23",
+  "benchmark_url": "https://github.com/wallacoloo/jagged_array/blob/e7d5d37ec37c1d0998b82b48cd55583eba57431b/Readme.md",
+  "repo_url": "https://github.com/wallacoloo/jagged_array",
+  "docs_url": "https://docs.rs/jagged_array",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target Rust supports",
+  "install": "cargo add jagged_array",
+  "maintenance_status": "abandoned (last commit 2017-05-27)",
+  "stars": null,
+  "last_commit": "2017-05-27",
+  "one_liner": "A jagged 2D array stored in one flat buffer with row offsets that was 1.1x to 1.4x faster than Vec<Vec<u32>> in its own 2017 benchmarks.",
+  "how_it_is_fast": "All elements live in one contiguous allocation with a table of row boundaries, so building needs two allocations instead of one per row, rows sit next to each other in memory, and the total length is stored instead of summed.",
+  "use_it_when": [
+    "You build a ragged table once and then read it many times",
+    "Per-row allocation shows up in profiles"
+  ],
+  "skip_it_when": [
+    "Rows grow or shrink after construction; the layout is fixed once built",
+    "The gain of 10% to 40% doesn't justify an unmaintained dependency"
+  ],
+  "caveats": [
+    "Small benchmarks from 2017 with no hardware or compiler stated",
+    "Unmaintained since May 2017"
+  ],
+  "tradeoffs": [
+    "Row lengths are fixed after building",
+    "A builder or iterator is needed to construct it"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wallacoloo/jagged_array/blob/e7d5d37ec37c1d0998b82b48cd55583eba57431b/Readme.md",
+      "quote": "test bench_access_jag   ... bench:         109 ns/iter (+/- 4)\ntest bench_access_vec   ... bench:         122 ns/iter (+/- 4)\ntest bench_collect_jag  ... bench:       2,619 ns/iter (+/- 177)\ntest bench_collect_vec  ... bench:       3,638 ns/iter (+/- 854)\ntest bench_flat_len_jag ... bench:           0 ns/iter (+/- 0)\ntest bench_flat_len_vec ... bench:          50 ns/iter (+/- 5)\ntest bench_serde_jag    ... bench:     343,839 ns/iter (+/- 36,172)\ntest bench_serde_vec    ... bench:     378,089 ns/iter (+/- 37,954)"
+    },
+    {
+      "url": "https://github.com/wallacoloo/jagged_array/blob/e7d5d37ec37c1d0998b82b48cd55583eba57431b/Readme.md",
+      "quote": "`*_jag` indicates runtime for the `Jagged2<u32>` implementation,\n`*_vec` indicates runtime for `Vec<Vec<u32>>`."
+    },
+    {
+      "url": "https://github.com/wallacoloo/jagged_array/blob/e7d5d37ec37c1d0998b82b48cd55583eba57431b/Readme.md",
+      "quote": "This crate provides a jagged array, i.e. a type that is semantically equivalent to\n`Box<[Box<[T]>]>`, but implemented with better memory locality and fewer heap allocations."
+    }
+  ],
+  "checked": "2026-12-09"
+}
