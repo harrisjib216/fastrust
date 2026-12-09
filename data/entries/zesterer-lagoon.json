@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/zesterer/lagoon",
+  "name": "lagoon (thread pool)",
+  "domain": "concurrency-and-runtime",
+  "category": "thread-pools",
+  "baseline": "threadpool 1.8 (also rusty_pool 0.6 and uvth 4.0)",
+  "verdict": "downgrade",
+  "verdict_reason": "Creating a pool, running 100,000 trivial jobs and joining took 16.4 ms with lagoon against 59.5 ms with threadpool (3.6x) and 44.8 ms with rusty_pool. The chart's one faster entry, uvth at 12.6 ms, is not a fair result: uvth's terminate() zeroes its worker count before waiting on it, so it returns without waiting for the queued jobs. The workload is dominated by thread start-up and queue contention with jobs that do nothing, rayon was not measured, and lagoon has not changed since July 2021.",
+  "evidence_tier": "C",
+  "tier_reason": "Criterion code in the repository and the CPU stated; no rustc version or OS, first-party.",
+  "claimed_speedup": "Spawn a pool, run 100000 trivial jobs, join: lagoon 16.437 ms vs threadpool 59.549 ms, rusty_pool 44.778 ms, uvth 12.598 ms (uvth does not wait for its jobs). lagoon is about 3.6x faster than threadpool and 2.7x faster than rusty_pool (derived from page data).",
+  "workload": "Build a pool with one thread per logical CPU (16), submit 100,000 closures that compute black_box(8 + 9), then join or shut down",
+  "metric": "time per iteration (criterion)",
+  "hardware": "AMD Ryzen 7 3700X, 16 threads",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-07",
+  "benchmark_url": "https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md",
+  "repo_url": "https://github.com/zesterer/lagoon",
+  "docs_url": "https://docs.rs/lagoon",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std threads",
+  "install": "cargo add lagoon",
+  "maintenance_status": "abandoned (last commit 2021-07-14)",
+  "stars": null,
+  "last_commit": "2021-07-14",
+  "one_liner": "Thread pool with scoped and awaitable jobs that ran 100,000 trivial jobs 3.6x sooner than the threadpool crate, in a benchmark where its one apparent rival did not wait for its jobs.",
+  "how_it_is_fast": "Jobs go through a crossbeam MPMC channel that workers pull from directly, instead of threadpool's Mutex-guarded std mpsc receiver, so workers contend less when dequeuing many tiny jobs.",
+  "use_it_when": [
+    "You want scoped jobs, job handles or async waiting on a plain thread pool and many short jobs"
+  ],
+  "skip_it_when": [
+    "Data-parallel work, where rayon's work stealing is the usual choice",
+    "You need a maintained crate"
+  ],
+  "caveats": [
+    "Pool creation and thread spawning are inside the timed loop, so start-up costs are mixed into the result",
+    "The uvth row is invalid: its terminate() does not wait for queued jobs",
+    "Jobs do no work, so this measures dispatch overhead only",
+    "Unmaintained since 2021"
+  ],
+  "tradeoffs": [
+    "Fewer users and no updates since 2021"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md",
+      "quote": "Spawning 100000 trivial tasks/lagoon     time:   [15.124 ms 16.437 ms 17.871 ms] Spawning 100000 trivial tasks/threadpool time:   [59.108 ms 59.549 ms 59.989 ms] Spawning 100000 trivial tasks/uvth       time:   [11.494 ms 12.598 ms 13.750 ms] Spawning 100000 trivial tasks/rusty_pool time:   [40.203 ms 44.778 ms 49.612 ms]"
+    },
+    {
+      "url": "https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md",
+      "quote": "Benchmarks were run on an AMD Ryzen 7 3700x with 16 threads."
+    },
+    {
+      "url": "https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/benches/threadpool.rs",
+      "quote": "fn uvth_threadpool(threads: usize) { let pool = uvth::ThreadPoolBuilder::new() .num_threads(threads) .build(); for _ in 0..JOBC { pool.execute(|| { let _ = black_box(8 + 9); }); } pool.terminate(); }"
+    },
+    {
+      "url": "https://docs.rs/crate/uvth/4.0.1/source/src/lib.rs",
+      "quote": "pub fn terminate(&self) { let worker_count = self.worker_count.load(Ordering::SeqCst); self.worker_count.store(0, Ordering::SeqCst);"
+    },
+    {
+      "url": "https://docs.rs/crate/uvth/4.0.1/source/src/lib.rs",
+      "quote": "fn join(&self) { let worker_count = self.worker_count.load(Ordering::SeqCst); for _ in 0..worker_count {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

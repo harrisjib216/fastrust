@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/disrupted/blackd-client",
+  "name": "blackd-client (Rust client for the blackd formatting server)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Running the black command-line formatter per file (black --fast -)",
+  "verdict": "downgrade",
+  "verdict_reason": "The hyperfine numbers (23.7 ms vs 296.8 ms, about 12.5x) are real, but the saving comes from blackd, Black's own long-running HTTP server, which skips Python start-up and module imports on every call; the Rust client only posts the file to it, so any small HTTP client gets the same win. The measurement is one file from April 2021 on an unstated machine, and the repository has been idle since February 2023.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the commands shown; no hardware, file size or Black version stated.",
+  "claimed_speedup": "black --fast: 296.8 ms vs blackd-client: 23.7 ms (about 12.5x, derived from page data); README: \"more than 10x faster\".",
+  "workload": "Formatting one Python source file (subclean/core/parser.py) piped through stdin",
+  "metric": "wall-clock time per invocation (hyperfine mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-04",
+  "benchmark_url": "https://github.com/disrupted/blackd-client/blob/33d40f99cc27d04c5d8fc73c97ea763d08c55561/README.md",
+  "repo_url": "https://github.com/disrupted/blackd-client",
+  "docs_url": null,
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (needs a running blackd server)",
+  "install": "cargo install blackd-client",
+  "maintenance_status": "abandoned (last commit 2023-02-21)",
+  "stars": null,
+  "last_commit": "2023-02-21",
+  "one_liner": "Tiny client that sends a file to a running blackd server, formatting it about 12x sooner than starting black for each file.",
+  "how_it_is_fast": "Black runs once as the blackd HTTP daemon with its modules already loaded; the client is a small native binary that posts stdin to it and prints the result, so per-file cost is an HTTP round trip instead of Python start-up.",
+  "use_it_when": [
+    "Editor format-on-save with Black where per-call start-up is the bottleneck"
+  ],
+  "skip_it_when": [
+    "You cannot keep a blackd process running",
+    "You are free to switch formatters: a Black-compatible formatter written in Rust removes the daemon altogether"
+  ],
+  "caveats": [
+    "One file, one run set, unstated machine and Black version, April 2021",
+    "The speed-up belongs to blackd, not to the client being written in Rust"
+  ],
+  "tradeoffs": [
+    "Needs a separate blackd server process (pip install 'black[d]')"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/disrupted/blackd-client/blob/33d40f99cc27d04c5d8fc73c97ea763d08c55561/README.md",
+      "quote": "❯ hyperfine 'cat subclean/core/parser.py | black --fast -' Time (mean ± σ):     296.8 ms ±  41.3 ms    [User: 228.7 ms, System: 51.1 ms]"
+    },
+    {
+      "url": "https://github.com/disrupted/blackd-client/blob/33d40f99cc27d04c5d8fc73c97ea763d08c55561/README.md",
+      "quote": "❯ hyperfine 'cat subclean/core/parser.py | blackd-client' Time (mean ± σ):      23.7 ms ±   3.7 ms    [User: 2.7 ms, System: 4.8 ms]"
+    },
+    {
+      "url": "https://github.com/disrupted/blackd-client/blob/33d40f99cc27d04c5d8fc73c97ea763d08c55561/README.md",
+      "quote": "**Result:** blackd is more than 10x faster! :rocket:"
+    }
+  ],
+  "checked": "2026-12-09"
+}

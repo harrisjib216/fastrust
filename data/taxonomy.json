@@ -109,6 +109,7 @@
     {"slug": "reliable-udp", "title": "Reliable UDP transports (RakNet, KCP, ENet)", "default": "TCP through Tokio, or QUIC (quinn); the C KCP library for game traffic"},
     {"slug": "message-brokers", "title": "Message brokers and MQTT", "default": "Mosquitto or EMQX for MQTT; Apache Kafka for logs"},
     {"slug": "protocol-parsing", "title": "HTTP, DNS and wire-protocol parsing", "default": "httparse for HTTP/1 heads, h2's built-in HPACK, hickory-proto for DNS messages"},
+    {"slug": "ip-geolocation", "title": "IP geolocation lookups (MaxMind DB)", "default": "maxminddb crate (oschwald/maxminddb-rust)"},
     {"slug": "packet-processing", "title": "Packet parsing, capture and eBPF", "default": "pnet_packet for packet headers, libpcap through the pcap crate for capture, libbpf (C or libbpf-rs) for eBPF"},
     {"slug": "vpns-and-tunnels", "title": "VPNs and tunnels", "default": "Kernel WireGuard (wireguard-go where kernel modules can't be loaded) for VPNs, frp for reverse tunnels"},
     {"slug": "network-daemons", "title": "DNS, time and routing daemons", "default": "BIND or Unbound for DNS; chrony for NTP; BIRD or FRRouting for BGP"},
