@@ -1,0 +1,102 @@
+{
+  "id": "https://github.com/filosottile/ed25519-dalek-rustgo",
+  "name": "rustgo (calling Rust from Go without cgo)",
+  "domain": "tooling",
+  "category": "ffi-bindings",
+  "baseline": "cgo, Go's standard foreign-function interface, calling the same Rust staticlib through the C ABI",
+  "verdict": "reject",
+  "verdict_reason": "In 2017 a rustgo call to an empty Rust function cost 5.11 ns against 73.6 ns through cgo on macOS (4.58 ns vs 69.4 ns on Linux), but the trick depends on //go:cgo_import_static and //go:binary-only-package, and the author's own 2024 notes say both are gone, so it no longer builds on current Go. Meanwhile cgo calls have dropped to about 40 ns (Go 1.21, on other hardware) and Go 1.26 cut cgo's baseline overhead by another ~30%; the author now points readers to cgo, purego or wazero. Even in 2017 the gain on real work was small: 5.88% on a curve25519 scalar multiplication.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post with Go benchmark output, the CPU (2.9GHz Core i5, macOS) and the Rust flags (-g -O), and a public demo repository; the call-overhead benchmark itself is not in the repository and the Linux machine is not described.",
+  "claimed_speedup": "Call to an empty Rust function: rustgo 5.11ns ± 4% vs cgo 73.6ns ± 0% on macOS (a plain Go call 4.60ns), and 4.58ns ± 3% vs 69.4ns ± 0% on Linux; \"almost 15 times faster than cgo\". Basepoint scalar multiplication (RustScalarBaseMult): 23.7µs ± 1% via cgo vs 22.3µs ± 4% via rustgo (-5.88%), against 66.1µs ± 2% for the pure-Go GoScalarBaseMult",
+  "workload": "Go benchmarks calling a Rust function that increments a uint64 (inline, //go:noinline Go, rustgo, cgo), and ScalarBaseMult from curve25519-dalek 0.9 through rustgo vs cgo",
+  "metric": "time per call (ns/op, µs/op)",
+  "hardware": "2.9GHz Intel Core i5 (macOS); the Linux machine is not described",
+  "os": "macOS and Linux",
+  "toolchain": "Go 1.8.1; nightly Rust with -g -O (cargo build --release for the dalek demo)",
+  "benchmark_date": "2017-08",
+  "benchmark_url": "https://blog.filippo.io/rustgo/",
+  "repo_url": "https://github.com/FiloSottile/ed25519-dalek-rustgo",
+  "docs_url": "https://blog.filippo.io/rustgo/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust, Go and Go assembly",
+  "platforms": "amd64 (Go 1.8-era toolchains); does not build on current Go",
+  "install": "Not installable on current Go: the demo needs //go:cgo_import_static and //go:binary-only-package, both removed",
+  "maintenance_status": "abandoned (last commit 2017-08-14; the author calls it a technical exploration, not a production guide)",
+  "stars": null,
+  "last_commit": "2017-08-14",
+  "one_liner": "A 2017 hack that called a Rust staticlib from Go through an assembly trampoline, 15x cheaper per call than cgo then; it no longer builds on current Go, and cgo has since got much cheaper.",
+  "how_it_is_fast": "cgo switches to a system stack, records the call for the scheduler and prepares for panics in callbacks on every call. rustgo imported the Rust symbol with //go:cgo_import_static, linked it with the system linker, and jumped to it from a small Go assembly trampoline that switched to a large manually allocated stack and called the C-ABI function directly, skipping all of cgo's bookkeeping.",
+  "use_it_when": [
+    "Never for new code: the pragmas it relies on are gone. Read it to understand what a cgo call costs."
+  ],
+  "skip_it_when": [
+    "You need to call Rust from Go today: use cgo (cheaper since Go 1.21 and again in 1.26), or purego/wazero to avoid cgo.",
+    "The Rust function may block, allocate a large stack, or call back into Go: the trampoline gives the scheduler no warning and no stack growth."
+  ],
+  "caveats": [
+    "The 15x figure is for an empty function; on a 22 µs cryptographic operation the gain was 5.88%.",
+    "The author notes that //go:cgo_import_static is not usable anymore and //go:binary-only-package is gone.",
+    "cgo's per-call cost in 2017 (about 70 ns on the author's Core i5) is not today's: about 40 ns in a 2023 Go 1.21 measurement on other hardware, and Go 1.26 reduced the baseline overhead by ~30%."
+  ],
+  "tradeoffs": [
+    "Rust code runs on a stack the Go runtime does not know about, with no preemption, so a long call stalls its P.",
+    "Needs external linking and per-platform prebuilt archives."
+  ],
+  "evidence": [
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "Rust was compiled with -g -O, and the benchmarks were run on macOS on a 2.9GHz Intel Core i5."
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "CallOverhead/Inline  1.72ns ± 3%\nCallOverhead/Go      4.60ns ± 2%\nCallOverhead/rustgo  5.11ns ± 4%\nCallOverhead/cgo     73.6ns ± 0%"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "rustgo is 11% slower than a Go function call, and almost 15 times faster than cgo!"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "CallOverhead/Inline  1.67ns ± 2%\nCallOverhead/Go      4.49ns ± 3%\nCallOverhead/rustgo  4.58ns ± 3%\nCallOverhead/cgo     69.4ns ± 0%"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "RustScalarBaseMult  23.7µs ± 1%  22.3µs ± 4%  -5.88%  (p=0.003 n=5+7)"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "GoScalarBaseMult  66.1µs ± 2%"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "2024 note: cgo_import_static is not usable anymore"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "2024 note: binary-only-package is also gone"
+    },
+    {
+      "url": "https://blog.filippo.io/rustgo/",
+      "quote": "If you’re looking for serious ways to call Rust from Go, know that cgo these days is faster and still getting faster."
+    },
+    {
+      "url": "https://github.com/FiloSottile/ed25519-dalek-rustgo/blob/0a41908e3af01e057634a2c2d25c261f3f9c440b/edwards25519/rustgo.go",
+      "quote": "//go:binary-only-package"
+    },
+    {
+      "url": "https://github.com/FiloSottile/ed25519-dalek-rustgo/blob/0a41908e3af01e057634a2c2d25c261f3f9c440b/edwards25519/rustgo.go",
+      "quote": "//go:cgo_import_static scalar_base_mult"
+    },
+    {
+      "url": "https://shane.ai/posts/cgo-performance-in-go1.21/",
+      "quote": "Cgo calls take about 40ns, about the same time encoding/json takes to parse a single digit integer."
+    },
+    {
+      "url": "https://go.dev/doc/go1.26",
+      "quote": "The baseline runtime overhead of cgo calls has been reduced by ~30%."
+    }
+  ],
+  "checked": "2026-12-09"
+}
