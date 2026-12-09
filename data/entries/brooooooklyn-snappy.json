@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/brooooooklyn/snappy",
+  "name": "snappy 7+ (Snappy compression for Node.js, against snappy 6)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "snappy 6 (kesla/node-snappy, the node-gyp binding of Google's C++ Snappy) that version 7 replaced on npm; node:zlib gzip, deflate and Brotli for scale",
+  "verdict": "confirm",
+  "verdict_reason": "On a Ryzen 9 5950X in December 2021, the rust-snappy rewrite compressed 2.1x and decompressed 1.3x as many times per second as the C++ snappy 6 binding through the async API, and was 18x/6x faster than gzip. The README itself says snappyjs is faster for small inputs.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benny run with hardware and OS stated and the script in the repository at that commit; no Node.js version, one input file, and the numbers are five years old.",
+  "claimed_speedup": "AMD Ryzen 9 5950X, Windows 11, async API on one file: compress 4 220 ops/s against snappy 6 2 018 ops/s, gzip 233, deflate 235 and Brotli 7; decompress 8 528 ops/s against 6 357, gzip 1 406, deflate 1 435 and Brotli 1 208. That is 2.09x and 1.34x over snappy 6 and 18x and 6.1x over gzip (derived from page data)",
+  "workload": "Async compress and uncompress of the repository's yarn.lock with each library (node:zlib at default levels), many calls in flight",
+  "metric": "operations per second (benny)",
+  "hardware": "AMD Ryzen 9 5950X (16 cores), 32 GB",
+  "os": "Windows 11 (10.0.22000)",
+  "toolchain": "snappy 7.1.1 (rust-snappy via napi-rs), snappy@6 as legacy-snappy, benny; Node.js version not stated",
+  "benchmark_date": "2021-12-22",
+  "benchmark_url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+  "repo_url": "https://github.com/Brooooooklyn/snappy",
+  "docs_url": "https://www.npmjs.com/package/snappy",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) with 18 prebuilt targets across Windows, macOS, Linux, FreeBSD, Android and OpenHarmony, plus wasm32-wasi for browsers",
+  "install": "npm install snappy",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-21",
+  "one_liner": "The npm snappy package since version 7, a napi-rs binding of BurntSushi's rust-snappy that compressed 2.1x faster than the C++ binding it replaced.",
+  "how_it_is_fast": "rust-snappy implements the same Snappy block format as Google's C++ library with similar hash-table match finding and unaligned word copies, so the codec itself is not where a 2x comes from. Version 7 runs each call as a Node-API async task on the libuv thread pool and hands the output back as a Buffer; the project does not break down how much of the gap over the old NAN-based binding is binding overhead versus codec speed.",
+  "use_it_when": [
+    "You already depend on snappy (Kafka, Parquet, LevelDB-style formats) and are on snappy 6 or a JavaScript port",
+    "You compress many medium or large buffers asynchronously on a server"
+  ],
+  "skip_it_when": [
+    "Your buffers are small and you need no async API: the README says snappyjs is faster there and it also runs in browsers",
+    "You need a good compression ratio rather than speed: gzip or zstd shrink data far more"
+  ],
+  "caveats": [
+    "The comparison is from December 2021 with snappy 7.1.1; the package is now 7.4.x and the benchmark was moved to tinybench without republishing",
+    "One input file (yarn.lock) and Windows only; Node.js version not recorded",
+    "The baseline is another native binding, not pure JavaScript; snappyjs is not in the table"
+  ],
+  "tradeoffs": [
+    "A native addon per platform; the browser build needs cross-origin isolation for SharedArrayBuffer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+      "quote": "Fastest Snappy compression library in Node.js, powered by [napi-rs](https://napi.rs) and [rust-snappy](https://github.com/BurntSushi/rust-snappy)."
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+      "quote": "> For small size data, [snappyjs](https://github.com/zhipeng-jia/snappyjs) is faster, and it support browser. But it doesn't have async API, which is important for Node.js program."
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+      "quote": "OS: Windows 11 x86_64"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+      "quote": "CPU: AMD Ryzen 9 5950X (32) @ 3.400GHz"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+      "quote": "Running \"Compress\" suite...\nProgress: 100%\n\n  snappy:\n    4 220 ops/s, ±0.66%   | fastest\n\n  snappy-v6:\n    2 018 ops/s, ±0.84%   | 52.18% slower\n\n  gzip:\n    233 ops/s, ±0.52%     | slowest, 94.48% slower\n\n  deflate:\n    235 ops/s, ±0.45%     | 94.43% slower\n\n  brotli:\n    7 ops/s, ±0.51%       | slowest, 99.85% slower"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/16966564a6bb87059d42f7e476bc5aea48fe3e73/README.md",
+      "quote": "Running \"Decompress\" suite...\nProgress: 100%\n\n  snappy:\n    8 528 ops/s, ±1.03%   | fastest\n\n  snappy-v6:\n    6 357 ops/s, ±1.76%   | 25.46% slower\n\n  gzip:\n    1 406 ops/s, ±1.80%   | slowest, 83.51% slower\n\n  deflate:\n    1 435 ops/s, ±1.88%   | 83.17% slower\n\n  brotli:\n    1 208 ops/s, ±1.50%   | slowest, 86.99% slower"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/d957a83e86ac22b432c70451171e8eca4bf70ae1/package.json",
+      "quote": "\"legacy-snappy\": \"npm:snappy@6\","
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/snappy/blob/d957a83e86ac22b432c70451171e8eca4bf70ae1/benchmark/bench.ts",
+      "quote": "const FIXTURE = readFileSync(join(__dirname, '..', 'yarn.lock'))"
+    }
+  ],
+  "checked": "2026-12-08"
+}

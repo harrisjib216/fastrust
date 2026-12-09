@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/yisibl/resvg-js",
+  "name": "resvg-js (SVG to PNG for Node.js, against sharp and svg2img)",
+  "domain": "numerics-and-media",
+  "category": "graphics-and-fonts",
+  "baseline": "sharp 0.29 (librsvg through libvips) and svg2img 0.9 (canvg on node-canvas), the usual ways to rasterise SVG in Node.js",
+  "verdict": "downgrade",
+  "verdict_reason": "The only published comparison, from October 2021, has resvg-js at 12 ops/s against sharp's 9 and svg2img's 6 when rendering one SVG at 1200 px wide. That is 1.33x and 2x, measured in whole operations per second on unstated hardware, and the sharp task re-read the SVG from disk on every iteration while resvg-js got the bytes preloaded.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benny run with the script in the repository, but no hardware, OS or Node.js version, a single SVG, and integer ops/s from 2021.",
+  "claimed_speedup": "benny, 'resize width' suite: resvg-js 12 ops/s, sharp 9 ops/s, skr-canvas (@napi-rs/canvas) 7 ops/s, svg2img (canvg + node-canvas) 6 ops/s, so 1.33x over sharp and 2x over svg2img (derived from page data)",
+  "workload": "Render example/text.svg (a text-heavy 1324 x 687 SVG) to a 1200-px-wide PNG with a background fill; system fonts not loaded for resvg-js",
+  "metric": "operations per second (benny)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "@resvg/resvg-js 1.0.4, sharp ^0.29.2, svg2img ^0.9.4, @napi-rs/canvas ^0.1.13, benny 3; Node.js version not stated",
+  "benchmark_date": "2021-10-21",
+  "benchmark_url": "https://github.com/yisibl/resvg-js/blob/9de8ddd9dd62293006d849dd846a3b91ba992f23/README.md",
+  "repo_url": "https://github.com/yisibl/resvg-js",
+  "docs_url": "https://www.npmjs.com/package/@resvg/resvg-js",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) with prebuilt binaries for Windows, macOS, Linux (glibc and musl) and Android; @resvg/resvg-wasm for browsers, Deno and edge runtimes",
+  "install": "npm install @resvg/resvg-js",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-03-26",
+  "one_liner": "Node.js and Wasm binding of the resvg SVG renderer; its single 2021 benchmark has it 1.33x faster than sharp and 2x faster than svg2img on one SVG.",
+  "how_it_is_fast": "resvg parses the SVG into a simplified render tree (usvg) and rasterises it with tiny-skia, a CPU-only Skia subset, all in one native call with no external libraries. sharp goes through libvips and librsvg (with cairo and pango for text), and svg2img parses and draws in JavaScript through canvg before node-canvas rasterises, so both carry more layers per render.",
+  "use_it_when": [
+    "You render SVG to PNG server-side or at build time (social cards, icons) and want consistent output without system libraries",
+    "You need the same renderer in Node.js and in browsers or edge runtimes through the Wasm build"
+  ],
+  "skip_it_when": [
+    "You already use sharp for other image work and render SVG occasionally: the measured gain was a third, not multiples",
+    "You need speed numbers for your workload; the published run is one file on unknown hardware"
+  ],
+  "caveats": [
+    "The benchmark is from October 2021 (resvg-js 1.0.4) and has not been re-run",
+    "No hardware, OS or Node.js version is stated, and ops/s are whole numbers, so small differences are not resolvable",
+    "The sharp task passes a file path, so it reads and parses the file from disk on every iteration; resvg-js and svg2img are given the bytes in memory",
+    "The README notes that calling the Wasm build from Node.js is slower than the native addon"
+  ],
+  "tradeoffs": [
+    "MPL-2.0 licence",
+    "Text rendering uses fonts you load explicitly (system fonts optional), so output can differ from browser rendering if fonts are missing"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9de8ddd9dd62293006d849dd846a3b91ba992f23/README.md",
+      "quote": "Running \"resize width\" suite...\n  resvg-js(Rust):\n    12 ops/s\n\n  sharp:\n    9 ops/s\n\n  skr-canvas(Rust):\n    7 ops/s\n\n  svg2img(canvg and node-canvas):\n    6 ops/s"
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9de8ddd9dd62293006d849dd846a3b91ba992f23/README.md",
+      "quote": "Original SVG Size: 1324 x 687\nOutput PNG Size  : 1200 x 623"
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9de8ddd9dd62293006d849dd846a3b91ba992f23/README.md",
+      "quote": "it is also possible to [call Wasm in Node.js](example/wasm-node.js), but it is slower."
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9de8ddd9dd62293006d849dd846a3b91ba992f23/benchmark/bench.ts",
+      "quote": "await sharp('example/text.svg').flatten({ background: '#eeebe6' }).resize(1200).toBuffer()"
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9de8ddd9dd62293006d849dd846a3b91ba992f23/benchmark/bench.ts",
+      "quote": "const svg1 = await fs.readFile(join(__dirname, '../example/text.svg'))"
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9701711d6e9b6d026f2f61c85cda5d4ba6a872a9/package.json",
+      "quote": "\"sharp\": \"^0.29.2\","
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9701711d6e9b6d026f2f61c85cda5d4ba6a872a9/package.json",
+      "quote": "\"svg2img\": \"^0.9.4\","
+    },
+    {
+      "url": "https://github.com/yisibl/resvg-js/blob/9701711d6e9b6d026f2f61c85cda5d4ba6a872a9/package.json",
+      "quote": "\"version\": \"1.0.4\","
+    }
+  ],
+  "checked": "2026-12-08"
+}
