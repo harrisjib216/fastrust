@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/Yasas1994/PHANOTATE-rs",
+  "name": "PHANOTATE-rs (Rust port of the PHANOTATE phage gene caller, with Python bindings, against Python PHANOTATE)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "PHANOTATE, the Python gene caller for bacteriophage genomes that phage annotation pipelines use",
+  "verdict": "confirm",
+  "verdict_reason": "On 100 phage genomes (~5.8 MB) the port took ~7.6 s on one thread against ~9 min 39 s for Python PHANOTATE (~76x), and ~1.5 s multithreaded, while predicting 10,352 ORFs against 10,350 with 10,346 shared (Jaccard 0.9990; 97 of 100 genomes identical). Single genomes ran ~10-15x faster (T4, 169 kb: ~100 ms). The Python timings are approximate and their harness is not published, and the per-genome and batch ratios differ enough that Python start-up per genome probably inflates the batch figure.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the CPU is named and Rust timings come from a criterion benchmark in the repository, but the Python side is reported only as rounded times with no script, and Python PHANOTATE's version is not stated.",
+  "claimed_speedup": "100 genomes (~5.8 MB): Python PHANOTATE ~9 min 39 s vs PHANOTATE-rs ~7.6 s single-thread (~76×) and ~1.5 s multi-thread (~386×). Single genomes, single thread: phiX174 5.4 kb ~6 ms (~10×), Lambda 48.5 kb ~46 ms (~12×), T4 169 kb ~100 ms (~15×). Output: 10,352 vs 10,350 ORFs, 10,346 shared, Jaccard 0.9990",
+  "workload": "Calling genes on bacteriophage genomes: phiX174, Lambda and T4 singly, and a batch of 100 diverse phage genomes",
+  "metric": "wall time (approximate), plus agreement of predicted ORFs with Python PHANOTATE",
+  "hardware": "Intel Core i7-14700HX",
+  "os": "",
+  "toolchain": "PHANOTATE-rs release build; Python PHANOTATE version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+  "repo_url": "https://github.com/Yasas1994/PHANOTATE-rs",
+  "docs_url": "https://docs.rs/phanotate-rs",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust (CLI and library) with PyO3 Python bindings",
+  "platforms": "Linux and macOS binaries; crates.io, PyPI, Bioconda and Homebrew",
+  "install": "conda install -c bioconda phanotate-rs (or pip install phanotate-rs, cargo install phanotate-rs)",
+  "maintenance_status": "active (0.1.4; last commit 2026-11-18)",
+  "stars": null,
+  "last_commit": "2026-11-18",
+  "one_liner": "Rust port of the PHANOTATE phage gene caller that matched its calls on 97 of 100 genomes and ran ~10-15x faster per genome, ~76x on a 100-genome batch.",
+  "how_it_is_fast": "ORF enumeration, Shine-Dalgarno scoring with byte patterns instead of string matching, the GC frame plot and the longest-path search over the gene graph (topological relaxation) all run in compiled Rust with log-space weights and a precomputed reverse complement; genomes in a batch run in parallel.",
+  "use_it_when": [
+    "You annotate many phage genomes or metagenomic viral contigs and Python PHANOTATE's minutes per batch are the bottleneck",
+    "You want PHANOTATE-compatible calls from a single binary or a Python import"
+  ],
+  "skip_it_when": [
+    "You need bit-identical output to Python PHANOTATE on every genome (3 of 100 differed by a few start codons)",
+    "You annotate a single small genome, where either tool finishes in seconds"
+  ],
+  "caveats": [
+    "Python timings are rounded and their method is not published",
+    "Batch speedup (~76x) is much larger than per-genome speedups (~10-15x), suggesting per-run Python overhead in the batch",
+    "One laptop CPU"
+  ],
+  "tradeoffs": [
+    "GPL-3.0",
+    "Optional model-based ORF scoring changes predictions away from the original heuristic"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+      "quote": "| phiX174 | 5.4 kb | ~6 ms | ~10× |\n| Lambda (NC_001416) | 48.5 kb | ~46 ms | ~12× |\n| T4 (NC_000866) | 169 kb | ~100 ms | ~15× |"
+    },
+    {
+      "url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+      "quote": "A batch run on 100 diverse phage genomes (total ~5.8 MB) was used to validate prediction accuracy:"
+    },
+    {
+      "url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+      "quote": "| **Runtime** | ~9 min 39 s | ~7.6 s | ~1.5 s |\n| **Speedup** | — | **~76×** | **~386×** |\n| **Total ORFs predicted** | 10,350 | 10,352 |\n| **Intersection (both predict)** | — | 10,346 |"
+    },
+    {
+      "url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+      "quote": "| **Perfectly matching genomes** | — | 97 / 100 (97%) |"
+    },
+    {
+      "url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+      "quote": "| **ORF-level Jaccard similarity** | — | **0.9990** |"
+    },
+    {
+      "url": "https://github.com/Yasas1994/PHANOTATE-rs/blob/b3e91552970abffd022307abd70f9edd1f02dbb4/README.md",
+      "quote": "Benchmarks were run on an Intel 14700HX. Your results may vary."
+    }
+  ],
+  "checked": "2026-12-09"
+}

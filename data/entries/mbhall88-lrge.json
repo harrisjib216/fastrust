@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/mbhall88/lrge",
+  "name": "LRGE (genome size estimation from long-read overlaps)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "GenomeScope2 on a KMC k-mer spectrum, and Mash sketch's genome-size estimate (plus Raven assembly for reference)",
+  "verdict": "downgrade",
+  "verdict_reason": "The abstract says LRGE beats k-mer methods in accuracy and computational efficiency, but the paper's own runtime section finds no significant CPU-time difference between LRGE 2set (mean 38.2 s, median 17.4 s) and GenomeScope2 (mean 31.9 s, median 31.6 s); the efficiency win is memory (LRGE 2set mean 776 MB, lowest of all methods, against a Mash maximum of 42 GB). Its real advantage is accuracy, and on speed it is on par with the k-mer default rather than faster.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party but peer reviewed (Bioinformatics 2025) on public bacterial long-read runs with the server CPU and OS stated and the Snakemake workflow public; no Rust toolchain stated, and per-method numbers beyond the means and medians are in a figure and supplement.",
+  "claimed_speedup": "CPU time: LRGE 2set mean 38.2 s (median 17.4 s) vs GenomeScope2 mean 31.9 s (median 31.6 s), no significant difference; memory: LRGE 2set mean 776 MB (median 749 MB), lowest of all methods; Raven mean 7.2 GB; Mash maximum 42 GB",
+  "workload": "Genome size estimation for thousands of public bacterial ONT and PacBio read sets, LRGE 2set strategy (10,000 target and 5,000 query reads overlapped with minimap2)",
+  "metric": "CPU time and maximum memory per sample",
+  "hardware": "Server with Intel Xeon Gold 6448H CPUs",
+  "os": "Red Hat Enterprise Linux 9.4",
+  "toolchain": "",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12608075/fullTextXML",
+  "repo_url": "https://github.com/mbhall88/lrge",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btaf593",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with minimap2 through minimap2-sys)",
+  "platforms": "Linux and macOS; precompiled binaries, Bioconda and a container image",
+  "install": "cargo install lrge, or conda install -c bioconda lrge",
+  "maintenance_status": "active (last commit 2026-09-08)",
+  "stars": null,
+  "last_commit": "2026-09-08",
+  "one_liner": "Rust genome-size estimator from long-read overlaps: more accurate than k-mer tools, the same CPU time as GenomeScope2, and the least memory.",
+  "how_it_is_fast": "Instead of counting every k-mer in the read set, LRGE overlaps a small random subset of reads (a 10,000-read target set against 5,000 query reads) with minimap2 and infers genome size from how many overlaps each read gets, so memory stays under a gigabyte regardless of coverage.",
+  "use_it_when": [
+    "You need a genome-size estimate from long reads before subsampling or assembly, with low memory",
+    "Bacterial ONT or PacBio read sets where k-mer spectra are noisy"
+  ],
+  "skip_it_when": [
+    "You want a faster estimate than GenomeScope2: CPU time is about the same",
+    "Highly repetitive inputs, where the paper reports CPU-time outliers up to hours for the all-vs-all strategy"
+  ],
+  "caveats": [
+    "Speed is on par with GenomeScope2, not faster; the efficiency gain is memory",
+    "Runtime grows with the number of overlaps, giving large outliers",
+    "Published results used LRGE 0.3.x; the README says v1.0.0 behaves differently and was timed on other hardware"
+  ],
+  "tradeoffs": [
+    "Overlap work is done by minimap2 (C) under the Rust driver"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12608075/fullTextXML",
+      "quote": "On bacterial genomes, LRGE outperforms k-mer-based methods in both accuracy and computational efficiency"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12608075/fullTextXML",
+      "quote": "In terms of CPU time, LRGE 2set (mean: 38.2 s, median: 17.4 s) and GenomeScope2 (mean: 31.9 s, median: 31.6 s) had the quickest runtime, with no significant difference between the two."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12608075/fullTextXML",
+      "quote": "LRGE 2set memory usage (mean: 776 MB, median: 749 MB) was significantly lower than all other methods, while Raven had the highest memory usage (mean: 7.2 GB, median: 7.7 GB). The highest recorded memory usage was Mash, with a maximum of 42 GB."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12608075/fullTextXML",
+      "quote": "All experiments for prokaryotic samples were conducted on a server running Red Hat Enterprise Linux (RHEL) 9.4 equipped with Intel ® Xeon ® Gold 6448H CPUs."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12608075/fullTextXML",
+      "quote": "this indicates that the runtime is proportional to the number of overlaps"
+    },
+    {
+      "url": "https://github.com/mbhall88/lrge/blob/01669fe358e3c6aec7328d5e4c238bdeb0eb2397/README.md",
+      "quote": "**Pin the 0.3.x series to reproduce the published results.**"
+    }
+  ],
+  "checked": "2026-12-09"
+}

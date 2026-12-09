@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/Nurtal/borusta",
+  "name": "boruta-rs (Rust Boruta feature selection with Python bindings, against BorutaPy and R Boruta)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "BorutaPy (scikit-learn-contrib, random forest with n_jobs=-1), the usual Python Boruta, and the original R Boruta package",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2.4x-over-Python and 6.2x-over-R headline is one synthetic 500-row dataset; no benchmark code, machine model or library versions are published and the times are approximate (~1.4 s vs ~3.2 s). boruta-rs uses out-of-bag permutation importance where BorutaPy and R use impurity (MDI) importance, so the runs do different work and stop at different points (18 iterations against R's 273), and on Iris and Wine they reach different answers: boruta-rs keeps 2 of 4 and 4 of 13 features where both baselines confirm all of them. On Wine, R was faster (~0.9 s vs ~1.7 s).",
+  "evidence_tier": "D",
+  "tier_reason": "First-party README table with approximate times on an unnamed 16-core machine; no harness, versions or raw data published.",
+  "claimed_speedup": "Synthetic, 500 observations, 10 features: boruta-rs ~1.4s vs BorutaPy ~3.2s vs R ~8.4s (2.4× faster than Python, 6.2× faster than R). Iris: ~0.13s vs ~1.3s vs ~2.2s. Wine: ~1.7s vs ~2.2s vs R ~0.9s",
+  "workload": "Boruta all-relevant feature selection with 100-tree random forests, max_iter 100, alpha 0.01 with Bonferroni: a synthetic 500 x 10 dataset (5 informative), Iris and Wine",
+  "metric": "approximate wall time of one fit",
+  "hardware": "unnamed 16-core machine",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+  "repo_url": "https://github.com/Nurtal/borusta",
+  "docs_url": "https://docs.rs/boruta-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (rayon) with optional PyO3 Python bindings",
+  "platforms": "Rust crate (crates.io); Python bindings built with maturin",
+  "install": "cargo add boruta-rs; for Python, build python/ with maturin",
+  "maintenance_status": "stale (0.1.0; last commit 2026-03-17)",
+  "stars": null,
+  "last_commit": "2026-03-17",
+  "one_liner": "Rust Boruta feature selector claiming 2.4x over BorutaPy on one synthetic dataset, using a different importance measure that selects different features, with no published harness.",
+  "how_it_is_fast": "Random forests are trained in parallel Rust with rayon and features rejected early are dropped from later iterations; out-of-bag permutation importance separates shadow features sharply, so the binomial test decides in fewer iterations than R's impurity-based runs.",
+  "use_it_when": [
+    "You run Boruta-style all-relevant selection from Rust, or many times from Python, and accept OOB permutation importance instead of MDI"
+  ],
+  "skip_it_when": [
+    "You need results that match BorutaPy or R Boruta: on Iris and Wine it confirmed far fewer features",
+    "Small datasets where R Boruta was already faster"
+  ],
+  "caveats": [
+    "No benchmark code, library versions or CPU model; times are approximate",
+    "Different importance measure and iteration counts from both baselines, so speed and selections are not like for like",
+    "BorutaPy's iteration count is listed only as 'auto'"
+  ],
+  "tradeoffs": [
+    "More conservative selections than MDI-based Boruta on small datasets",
+    "Early 0.1.0 release with a single maintainer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+      "quote": "| **boruta-rs** (Rust) | f0–f4 ✅ | f5–f9 ✅ | 18 | **~1.4s** |\n| BorutaPy (Python, `n_jobs=-1`) | f0–f4 ✅ | f5–f9 ✅ | auto | ~3.2s |\n| Boruta (R) | f0–f4 ✅ | f5–f9 ✅ | 273 | ~8.4s |"
+    },
+    {
+      "url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+      "quote": "boruta-rs is **2.4× faster than Python** and **6.2× faster than R**."
+    },
+    {
+      "url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+      "quote": "Conditions: 500 observations, `max_iter = 100`, `n_estimators = 100`, `alpha = 0.01` (Bonferroni), 16-core machine."
+    },
+    {
+      "url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+      "quote": "| **boruta-rs** | petal_length, petal_width | sepal_length, sepal_width | **~0.13s** |\n| BorutaPy | all 4 | — | ~1.3s |\n| Boruta (R) | all 4 | — | ~2.2s |"
+    },
+    {
+      "url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+      "quote": "| **boruta-rs** | 4 | 8 | magnesium | **~1.7s** |\n| BorutaPy | all 13 | — | — | ~2.2s |\n| Boruta (R) | all 13 | — | — | ~0.9s |"
+    },
+    {
+      "url": "https://github.com/Nurtal/borusta/blob/5cc007e5ceeca457d5b6573e14b54af4e167411f/README.md",
+      "quote": "This makes boruta-rs more conservative than R/Python (which use MDI)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -69,6 +69,7 @@
 | [**quick-protobuf (borrowing protobuf decoder)**](protobuf-and-rpc/tafia-quick-protobuf.md) | Protobuf crate whose generated types borrow strings and bytes from the input; 2018 numbers show faster reads than prost, slower writes. | C | 🟡 Holds up in part |
 | [**norpc (in-process microservices over async channels)**](protobuf-and-rpc/akiradeveloper-norpc.md) | Trait-based in-process service framework over async channels; its README measures a no-op request at 9.0 us vs tarpc's 15.5 us (1.7x), billed as about 2x. | D | 🟡 Holds up in part |
 | [**grpcio (gRPC-rs, Rust bindings to gRPC's C core)**](protobuf-and-rpc/tikv-grpc-rs.md) | Rust bindings to gRPC's C core; led tonic by up to 1.5x in 2021, but tonic 0.7 matched or beat it in grpc_bench's last wiki run (2022). | A | ❌ Doesn't hold up |
+| [**Helix RPC (multi-protocol RPC framework with Go, Rust and Python runtimes, against FastAPI)**](protobuf-and-rpc/helixrpc-helix-rpc.md) | Multi-protocol RPC framework whose 16.8x-over-FastAPI claim benchmarks its Go runtime against one Uvicorn worker; the Rust crate is never measured. | C | ❌ Doesn't hold up |
 
 ## [TLS](tls/README.md)
 
@@ -174,6 +175,7 @@
 | [**RBFRT (Rust Barefoot Runtime control-plane library for Intel Tofino)**](packet-processing/uni-tue-kn-rbfrt.md) | Rust control-plane library for Intel Tofino P4 switches; 21-52% faster single-entry table inserts than the SDE's Python library, much more with its batch API. | C | ✅ Holds up |
 | [**packet_parser (Ethernet-to-application packet parser)**](packet-processing/akmot9-packet-parser.md) | Zero-copy parser from Ethernet up to the application layer; far faster than etherparse's PacketHeaders, but pnet_packet's views still decode layers 2-4 in about half the time. | A | 🟡 Holds up in part |
 | [**Sniffnet (PCAP import)**](packet-processing/gyulyvgc-sniffnet.md) | A Rust network-monitoring GUI that imported a 1.6 GB PCAP in about 25 s against Wireshark's 55 s in one run on an old MacBook Air. | C | 🟡 Holds up in part |
+| [**syncookied (netmap SYN-cookie responder)**](packet-processing/ltd-beget-syncookied.md) | Kernel-bypass (netmap) box that answers SYN floods with the protected server's own SYN cookies; 12.65 Mpps on 12 cores in 2016, about twice the cited kernel rate, now unmaintained. | D | 🟡 Holds up in part |
 | [**Aya (pure-Rust eBPF library)**](packet-processing/aya-rs-aya.md) | Pure-Rust eBPF library with no libbpf or C toolchain; an independent study found it at parity with libbpf at best, not faster. | B | ❌ Doesn't hold up |
 
 ## [VPNs and tunnels](vpns-and-tunnels/README.md)

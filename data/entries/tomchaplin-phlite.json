@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/tomchaplin/phlite",
+  "name": "phlite (Rust persistent homology for Python, against ripser, giotto-ph and GUDHI)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "ripser.py 0.6.15 (the usual Vietoris–Rips persistence package in Python) and giotto-ph 0.2.4 (ripser with parallelism); GUDHI 3.13.0 for alpha, flag, weighted Rips and extended persistence",
+  "verdict": "confirm",
+  "verdict_reason": "Every barcode is checked against the reference package, and on one thread phlite's default beat ripser.py on every dense Rips case run (n=400 points, dimension 2: 518.0 ms vs 3.64 s) and giotto-ph's single-thread mode by 1.0-2.2x. Against GUDHI it was 2-10x faster on flag complexes and extended persistence. The README lists its losses as plainly: GUDHI's alpha complex is 7.2x faster on a million planar points, Cubical Ripser wins on 3D volumes, and on long-bar point clouds phlite's default Rips used 546 MB where giotto-ph used 7 MB.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the pytest-benchmark harness, raw JSON results, CPU, Python version, commit and date are published, baseline versions are pinned in the lock file, and each benchmark checks barcodes agree with the reference.",
+  "claimed_speedup": "One thread, i7-1185G7: Rips n=400 dim≤2 ripser 3.64 s, giotto-ph 1.01 s, phlite 518.0 ms; Rips n=1000 dim≤2 giotto-ph 18.42 s vs phlite 8.54 s (ripser out of memory); noisy sphere n=400 7.65 s vs 6.91 s but 546 MB vs 7 MB. GUDHI: flag complex weights n=1000 338.33 s vs 48.43 s; shortest-path flag n=300 4.05 s vs 228.2 ms; alpha n=1000000 in the plane 23.21 s vs 167.22 s (7.20× slower). README: 1–2.2× faster than giotto-ph and 1.4–7× faster than ripser",
+  "workload": "Vietoris–Rips persistence of random and noisy-manifold point clouds (100 to 2,000 points, dimension up to 2) from distance matrices; alpha, flag, weighted-Rips, extended-persistence, cubical and explicit-complex cases against GUDHI, flagser, grpphati, Cubical Ripser and PHAT",
+  "metric": "wall time, fastest of several runs (one for the largest cases), plus peak heap memory from memray; one thread unless labelled parallel",
+  "hardware": "Intel Core i7-1185G7 @ 3.00GHz (8 threads)",
+  "os": "Linux x86_64",
+  "toolchain": "Python 3.11.13; ripser 0.6.15, giotto-ph 0.2.4, GUDHI 3.13.0 (from the lock file); phlite at commit 8a41862",
+  "benchmark_date": "2026-11-16",
+  "benchmark_url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+  "repo_url": "https://github.com/tomchaplin/phlite",
+  "docs_url": "https://phlite.tomchaplin.xyz/book/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "Python 3.10+ wheels (PyPI) and Rust crates",
+  "install": "pip install phlite",
+  "maintenance_status": "active (0.2.0; last commit 2026-11-17)",
+  "stars": null,
+  "last_commit": "2026-11-17",
+  "one_liner": "Rust persistent-homology library for Python that beat ripser.py on every dense Rips case (up to 7x) and giotto-ph by 1-2.2x on one thread, though GUDHI wins on huge planar alpha complexes.",
+  "how_it_is_fast": "Ripser's tricks (cohomology with clearing, apparent pairs, implicit coboundaries recomputed on demand instead of stored) are factored into generic Rust oracles, so the same reduction serves Rips, flag, path-homology and cubical complexes; column-storage choices ('merged', 'heap', 'uncached') trade memory for speed, and a lock-free parallel reduction in the style of giotto-ph uses several threads.",
+  "use_it_when": [
+    "You compute Vietoris–Rips barcodes in Python with ripser.py or giotto-ph and want them faster on one or several threads",
+    "You need flag complexes, path homology or extended persistence where GUDHI or grpphati are slow"
+  ],
+  "skip_it_when": [
+    "Memory is tight and your point clouds have long bars (the default column storage used 546 MB against giotto-ph's 7 MB on one sphere)",
+    "Alpha complexes of around a million planar points, or 3D cubical volumes, where GUDHI or Cubical Ripser are faster"
+  ],
+  "caveats": [
+    "One laptop CPU and a few families of synthetic inputs; the README calls the results indicative",
+    "Run at a commit with uncommitted changes (8a41862), as the report states",
+    "Default Rips storage can use far more memory than giotto-ph on inputs with long bars; other configurations narrow this"
+  ],
+  "tradeoffs": [
+    "Several column-storage configurations to choose between; the fastest one per case is not always the default",
+    "A compiled extension; giotto-ph has no wheels for Python after 3.12, which is a point in phlite's favour"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/README.md",
+      "quote": "* Vietoris–Rips: 1–2.2× faster than giotto-ph and 1.4–7× faster than ripser;"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/README.md",
+      "quote": "* GUDHI's alpha and Delaunay–Čech complexes are 7–8× faster on a million points in the plane (phlite is level or\n  up to 2.4× faster up to 100,000 points, and in space);\n* on point clouds with long bars, Rips' default uses far more memory than giotto-ph (546 MB against 7 MB on a noisy\n  sphere of 400 points; other column choices narrow this), and flagser uses 2–4× less memory than phlite."
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "* Machine: 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz (8 cores), Linux x86_64\n* Measured 2026-11-16 at commit `8a41862 (with uncommitted changes)`"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "| rips n=400 dim≤2 | 3.64 s · 11 MB | 1.01 s · 4 MB | 430.0 ms · 4 MB | 518.0 ms · 4 MB | 189.9 ms · 5 MB | 927.9 ms · 6 MB |"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "| rips sphere n=400 dim≤2 | 18.36 s · 14 MB | 7.65 s · 7 MB | 6.81 s · 8 MB | 6.91 s · 546 MB | 6.36 s · 6 MB | 7.54 s · 546 MB |"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "| rips n=1000 dim≤2 | giotto-ph (1 thread): 18.42 s · 19 MB | 8.54 s · 24 MB (0.46×) |"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "| weight n=1000 p=0.1 dim≤2 | gudhi: 338.33 s · 452 MB | 48.43 s · 655 MB (0.14×) |"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "| shortest path n=300 p=0.02 dim≤1 | gudhi: 4.05 s · 1694 MB | 228.2 ms · 7 MB (0.06×) |"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "| alpha plane n=1000000 | gudhi: 23.21 s · 10 MB | 167.22 s · 26 MB (7.20×) |"
+    },
+    {
+      "url": "https://github.com/tomchaplin/phlite/blob/40151667808ea69226b3eb1d026d1a3b31e6bdf4/python-tests/BENCHMARKS.md",
+      "quote": "Python 3.11.13."
+    }
+  ],
+  "checked": "2026-12-09"
+}

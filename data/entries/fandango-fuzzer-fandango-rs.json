@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/fandango-fuzzer/fandango-rs",
+  "name": "FANDANGO-RS (constrained grammar-based input generator)",
+  "domain": "tooling",
+  "category": "fuzzing",
+  "baseline": "FANDANGO, the Python evolutionary language-based testing tool (grammar plus constraints), and earlier constraint-solving generators such as ISLa",
+  "verdict": "downgrade",
+  "verdict_reason": "The paper reports 3-4 orders of magnitude over the state of the art, turning hours of generation into seconds, and its artifact times the Python FANDANGO evaluation scripts against the Rust models benchmark on one pinned core. But the abstract credits the gain to two things at once, compiling grammars into Rust types and using better evolutionary algorithms, and the runtime implements an approximate version of the original FANDANGO algorithm, so the figure is not a like-for-like language comparison. Only the range is quotable; the per-subject tables are in the PDF.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the artifact and benchmark script are public, but the only quotable numbers are the abstract's order-of-magnitude range, with no hardware or toolchain on a readable page.",
+  "claimed_speedup": "Improves performance by 3-4 orders of magnitude over the current state of the art, reducing hours of generation and constraint solving to seconds; 401 valid C test inputs per minute in the compiler case study",
+  "workload": "Generating inputs that satisfy grammar plus semantic constraints for CSV, reStructuredText, a scriptsize C subset and XML (FANDANGO's evaluation subjects), each tool pinned to one core",
+  "metric": "Generation time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly Rust (RUSTFLAGS=-Znext-solver), cargo bench profile",
+  "benchmark_date": "2026-07",
+  "benchmark_url": "https://arxiv.org/abs/2511.05987v3",
+  "repo_url": "https://github.com/fandango-fuzzer/fandango-rs",
+  "docs_url": "https://arxiv.org/abs/2511.05987",
+  "license": "EUPL-1.2",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust library and generator; includes a bare-metal firmware demo",
+  "install": "git clone https://github.com/fandango-fuzzer/fandango-rs and build with cargo",
+  "maintenance_status": "active (last commit 2026-07-31)",
+  "stars": null,
+  "last_commit": "2026-07-31",
+  "one_liner": "Rust reimplementation of the FANDANGO constrained input generator, reported 3-4 orders of magnitude faster than the Python original.",
+  "how_it_is_fast": "Grammar definitions are turned into Rust types and trait implementations at build time, so parsing, mutation and constraint evaluation are compiled and optimized per grammar rather than interpreted over a generic tree in Python, and the search uses stronger evolutionary algorithms (NSGA-II among them).",
+  "use_it_when": [
+    "Generating many structured test inputs under semantic constraints, such as compiler or parser testing",
+    "Constraint sets the Python FANDANGO cannot solve in reasonable time"
+  ],
+  "skip_it_when": [
+    "You need FANDANGO's Python constraint language and ecosystem unchanged",
+    "Coverage-guided mutation fuzzing of a binary, which cargo-fuzz or LibAFL already cover"
+  ],
+  "caveats": [
+    "The speedup mixes language and algorithm changes, as the abstract says",
+    "The Rust runtime implements an approximate version of the original FANDANGO algorithm",
+    "Only the abstract range is quotable; per-subject numbers are in the PDF",
+    "Research artifact tied to a paper submission"
+  ],
+  "tradeoffs": [
+    "Grammars are compiled into Rust code, adding a build step per grammar",
+    "The benchmark script builds with the nightly-only -Znext-solver flag"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/abs/2511.05987v3",
+      "quote": "we present a novel approach for evolutionary language-based testing that improves performance by 3-4 orders of magnitude over the current state of the art, reducing hours of generation and constraint solving time to seconds."
+    },
+    {
+      "url": "https://arxiv.org/abs/2511.05987v3",
+      "quote": "(1) carefully transforming grammar definitions into Rust types and trait implementations, ensuring that the compiler may near-maximally optimize arbitrary operations on arbitrary grammars; and (2) using better evolutionary algorithms"
+    },
+    {
+      "url": "https://arxiv.org/abs/2511.05987v3",
+      "quote": "FANDANGO-RS is able to generate 401 diverse, complex, and valid test inputs for a C compiler per minute."
+    },
+    {
+      "url": "https://github.com/fandango-fuzzer/fandango-rs/blob/23106e05f7a010c758120518facc33f6ced8811b/README.md",
+      "quote": "This contains the implementations of (an approximate version of) the original FANDANGO algorithm and NSGA-II."
+    },
+    {
+      "url": "https://github.com/fandango-fuzzer/fandango-rs/blob/23106e05f7a010c758120518facc33f6ced8811b/baselines/profile.sh",
+      "quote": "export RUSTFLAGS=\"-Znext-solver\""
+    },
+    {
+      "url": "https://github.com/fandango-fuzzer/fandango-rs/blob/23106e05f7a010c758120518facc33f6ced8811b/baselines/profile.sh",
+      "quote": "taskset -c 0 cargo bench -p baselines --profile bench --bench models -- default"
+    }
+  ],
+  "checked": "2026-12-09"
+}
