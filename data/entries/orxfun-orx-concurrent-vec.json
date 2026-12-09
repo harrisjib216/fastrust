@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/orxfun/orx-concurrent-vec",
+  "name": "orx-concurrent-vec (ConcurrentVec)",
+  "domain": "concurrency-and-runtime",
+  "category": "locks",
+  "baseline": "Arc<Mutex<Vec<T>>> from std",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only comparison with the default is one chart from the updater_reader example: with 4 updater threads and 2 reader threads, ConcurrentVec completed four times as many operations as Arc<Mutex<Vec<T>>>, and the gap widens as readers are added because the mutex version's total falls. The direction is credible for a whole-vector mutex under contention, but the numbers exist only as an image with no hardware, toolchain or date, and the comparison does not include an RwLock or a sharded design.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, numbers only in a chart image; the example program is in the repository but no machine, toolchain or run date is given.",
+  "claimed_speedup": "With 4 updater threads and 2 reader threads, ConcurrentVec performed four times as many operations as Arc<Mutex<Vec<T>>> in a fixed time; with more readers the mutex version's total fell while ConcurrentVec's rose roughly linearly (chart only).",
+  "workload": "updater_reader example: a filled vector shared by updater threads that overwrite random indices and reader threads that read random indices for a fixed duration, with 4 updaters and 2 to 16 readers",
+  "metric": "total read and update operations completed in the time allowed",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/orxfun/orx-concurrent-vec/blob/3896af97563542399b5f998cc090c9bb15bdafb6/README.md",
+  "repo_url": "https://github.com/orxfun/orx-concurrent-vec",
+  "docs_url": "https://docs.rs/orx-concurrent-vec",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std by default (enable std when needed)",
+  "install": "cargo add orx-concurrent-vec",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-30",
+  "one_liner": "Lock-free growable vector with per-element concurrent access; four times the operations of Arc<Mutex<Vec<T>>> with 2 readers in its README chart.",
+  "how_it_is_fast": "Elements live in a pinned vector whose existing elements never move as it grows, so a push only reserves a slot with an atomic length counter and never blocks readers. Each element carries its own atomic state, so reads and updates of different indices do not serialize behind one lock the way every access to an Arc<Mutex<Vec<T>>> does.",
+  "use_it_when": [
+    "Many threads read and update different elements of a shared vector while others append to it",
+    "Results are collected from many threads into one vector, especially with extend in batches"
+  ],
+  "skip_it_when": [
+    "You need slice-wide operations, sorting or removal under concurrency",
+    "Contention is low; a Mutex or RwLock around a Vec is simpler and its cost may not matter"
+  ],
+  "caveats": [
+    "Numbers appear only in a chart image, from one unnamed machine",
+    "The baseline locks the whole vector with a Mutex; an RwLock or a sharded vector was not compared",
+    "Not measured against other concurrent vectors such as boxcar in this test"
+  ],
+  "tradeoffs": [
+    "Safe accessors go through ConcurrentElement rather than &T or &mut T; raw references need unsafe methods",
+    "Elements cannot be removed or reordered concurrently"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/orxfun/orx-concurrent-vec/blob/3896af97563542399b5f998cc090c9bb15bdafb6/README.md",
+      "quote": "In the benchmark, we fix the number of updater threads to 4 and change the number of reader threads between 2 and 16.\n* With 2 reader threads, we observe that lock-free ConcurrentVec is able to perform four times more operations than arc-mutex-vec.\n* As the number of reader threads increases, total number of operations we manage to perform actually decreases with arc-mutex-vec. The heavier the load, the more drastic the impact of locks."
+    },
+    {
+      "url": "https://github.com/orxfun/orx-concurrent-vec/blob/3896af97563542399b5f998cc090c9bb15bdafb6/README.md",
+      "quote": "With ConcurrentVec, on the other hand, number of operations increases as we add more readers. Further, the relation is close to linear."
+    },
+    {
+      "url": "https://github.com/orxfun/orx-concurrent-vec/blob/3896af97563542399b5f998cc090c9bb15bdafb6/README.md",
+      "quote": "We can replace `ConcurrentVec<T>` with `Arc<Mutex<Vec<T>>>` which would provide us with entire functionality of the standard vector. However, especially in performance critical scenarios, locking an entire vector for each access might not be a good strategy."
+    },
+    {
+      "url": "https://github.com/orxfun/orx-concurrent-vec/blob/3896af97563542399b5f998cc090c9bb15bdafb6/README.md",
+      "quote": "<img src=\"https://raw.githubusercontent.com/orxfun/orx-concurrent-vec/main/docs/img/bench_updater_reader.PNG\""
+    },
+    {
+      "url": "https://github.com/orxfun/orx-concurrent-vec/blob/3896af97563542399b5f998cc090c9bb15bdafb6/examples/updater_reader.rs",
+      "quote": "/// Runs the reader & updater scenario using the locking Arc<Mutex<Vec<u64>>>."
+    }
+  ],
+  "checked": "2026-12-08"
+}

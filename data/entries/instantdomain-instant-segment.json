@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/instantdomain/instant-segment",
+  "name": "instant-segment (English word segmentation)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "Grant Jenks's pure-Python wordsegment library, which it ports",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '~500x faster than the Python implementation' has no published figures behind it. The only measurement, the authors' 2021 engineering post, times one short string: 500 µs for wordsegment against 4 µs for instant-segment, which it calls 95x although those two figures give 125x. No hardware, versions or Python harness are published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The Rust bench is in the repository, but the Python side, the hardware and the versions are not, and the README figure has no data.",
+  "claimed_speedup": "README: ~500x faster than the Python implementation on the repository's microbenchmark (no figures published). Engineering post: segmenting \"thisisatest\" takes 500 µs with Python wordsegment and 4 µs with instant-segment, \"95x faster\"; the optimization log runs from 1.7x for the first port through 25x to 95x after the triangular-matrix rewrite. 125x from the two timings (derived from page data).",
+  "workload": "Segmenting a short concatenated string ('thisisatest') into English words with unigram and bigram scores",
+  "metric": "latency (µs per segmentation)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-08-18",
+  "benchmark_url": "https://instantdomains.com/engineering/instant-word-segmentation-with-rust",
+  "repo_url": "https://github.com/InstantDomain/instant-segment",
+  "docs_url": "https://docs.rs/instant-segment",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with Python bindings)",
+  "platforms": "Any Rust target; Python wheels on PyPI",
+  "install": "cargo add instant-segment (or pip install instant-segment)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-26",
+  "one_liner": "A Rust port of Python's wordsegment that its authors measured at 95x (by their own figures, 125x) faster on one short string in 2021; the README's ~500x is unpublished.",
+  "how_it_is_fast": "Replaces wordsegment's memoized recursion over candidate splits with a triangular-matrix dynamic program that reuses partial scores, and removes per-call allocation: reusable Search state, smartstring for short words, ahash maps and ASCII-only slicing without UTF-8 checks.",
+  "use_it_when": [
+    "You segment many concatenated strings (domain names, hashtags) into English words",
+    "You already use Python wordsegment and want the same model much faster"
+  ],
+  "skip_it_when": [
+    "Non-ASCII or non-English text: it rejects non-ASCII input"
+  ],
+  "caveats": [
+    "The README's ~500x has no published numbers",
+    "The 2021 post's 95x does not match its own 500 µs vs 4 µs timings (125x)",
+    "One short input; no hardware, Python version or wordsegment version"
+  ],
+  "tradeoffs": [
+    "Needs unigram and bigram tables loaded in memory",
+    "Some unsafe code to skip UTF-8 boundary checks"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/InstantDomain/instant-segment/blob/2a62715914c02f0effe04a0e447d23673f1289f1/README.md",
+      "quote": "For the microbenchmark included in this repository, Instant Segment is ~500x\nfaster than the Python implementation."
+    },
+    {
+      "url": "https://instantdomains.com/engineering/instant-word-segmentation-with-rust",
+      "quote": "On my machine, the Python wordsegment library is capable of segmenting “thisisatest” once every 500 µs. The latest version of instant-segment can perform the same task in 4 µs, 95x faster while doing the same work."
+    },
+    {
+      "url": "https://instantdomains.com/engineering/instant-word-segmentation-with-rust",
+      "quote": "The initial port was only 1.7x faster than the Python code."
+    },
+    {
+      "url": "https://instantdomains.com/engineering/instant-word-segmentation-with-rust",
+      "quote": "Reuse of intermediate allocations (in the case where you’re doing multiple segmentations in a row) got performance to 25x faster than Python."
+    },
+    {
+      "url": "https://instantdomains.com/engineering/instant-word-segmentation-with-rust",
+      "quote": "And finally, the adoption of the triangular matrix approach got us to 95x."
+    }
+  ],
+  "checked": "2026-12-08"
+}

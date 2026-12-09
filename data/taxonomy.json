@@ -28,6 +28,7 @@
     {"slug": "locks", "title": "Locks", "default": "std::sync::Mutex and RwLock"},
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
     {"slug": "concurrent-queues", "title": "Concurrent and work-stealing queues", "default": "Mutex<VecDeque<T>>, or crossbeam-queue (SegQueue/ArrayQueue) and crossbeam-deque"},
+    {"slug": "memory-reclamation", "title": "Memory reclamation for lock-free structures", "default": "crossbeam-epoch"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
     {"slug": "ipc-and-middleware", "title": "Inter-process communication and messaging middleware", "default": "Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics"},
     {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},

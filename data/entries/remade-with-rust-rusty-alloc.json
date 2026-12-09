@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/remade-with-rust/rusty_alloc",
+  "name": "rusty_alloc (pure-Rust mimalloc remake)",
+  "domain": "concurrency-and-runtime",
+  "category": "allocators",
+  "baseline": "glibc malloc on Linux (mimalloc v2.4.5 and jemalloc 5.3.0 also measured), dlmalloc on wasm32, and esp-alloc 0.11 on the ESP32-S3",
+  "verdict": "downgrade",
+  "verdict_reason": "Against glibc malloc, the default it replaces on Linux, the README's whole-program numbers are instructions retired under callgrind, not time: lua and perl run 0.81x glibc's instructions and sqlite 0.99x, and against mimalloc the whole-program figure is 0.957x to 0.995x. Wall-clock wins are shown only on an ESP32-S3 (1.44x to 3.94x faster than esp-alloc, which needs an eighth of the RAM) and on a wasm churn loop (4.9x to 7.3x faster than dlmalloc, slower on 2 KB tight loops); the adoption figures in its README are not backed by published measurements.",
+  "evidence_tier": "A",
+  "tier_reason": "Harness scripts in the repository, a pinned toolchain (Rust 1.100), deterministic callgrind instruction counts with the competitor versions named, and the embedded board and clock stated; first-party.",
+  "claimed_speedup": "Whole-program instructions under callgrind, rusty_alloc relative to glibc malloc: lua 0.809, perl 0.810, sqlite 0.988; relative to mimalloc: 0.957, 0.988, 0.995. Allocator-only instructions vs mimalloc: 0.44 / 0.68 / 0.71. ESP32-S3 at 240 MHz, ns per allocate/free pair vs esp-alloc: 32 B 1,638 vs 595 (2.75x), churn 3,987 vs 1,011 (3.94x), 2048 B 1,638 vs 1,134 (1.44x); esp-alloc's minimum heap is 8 KiB against 64 KiB. wasm32 churn ~71-78 ns vs ~10-15 ns (4.9-7.3x faster), 2048 B tight loop 0.55-0.83x as fast as dlmalloc.",
+  "workload": "LD_PRELOADed lua, perl and sqlite runs counted under callgrind on x86-64 Linux; allocate/free micro-workloads on an ESP32-S3 and in a wasm module under node",
+  "metric": "instructions retired (Linux), and nanoseconds per allocate/free pair (ESP32-S3, wasm32)",
+  "hardware": "x86-64 (CPU not stated; instruction counts); Seeed XIAO ESP32-S3 Sense at 240 MHz",
+  "os": "Linux (callgrind runs); bare metal (ESP32-S3)",
+  "toolchain": "Rust 1.100.0 (pinned in rust-toolchain.toml)",
+  "benchmark_date": "2026-12-02",
+  "benchmark_url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+  "repo_url": "https://github.com/remade-with-rust/rusty_alloc",
+  "docs_url": "https://docs.rs/rusty_alloc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows, wasm32 and bare-metal no_std targets such as the ESP32-S3",
+  "install": "cargo add rusty_alloc-api, then #[global_allocator] static ALLOC: rusty_alloc_api::RustyAlloc = rusty_alloc_api::RustyAlloc;",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Pure-Rust remake of mimalloc v2.4.5; 0.81x glibc malloc's instructions on lua and perl, and 1.4x to 3.9x faster than esp-alloc on an ESP32-S3.",
+  "how_it_is_fast": "It follows mimalloc's design: memory is carved into segments of pages that each serve one size class, every page keeps sharded free lists, and a thread frees into its own page without locks while frees from other threads go to a separate lock-free list. The free fast path is a handful of instructions, and freed spans are held for a purge delay so loops that free and reallocate do not fault pages back in.",
+  "use_it_when": [
+    "You want one pure-Rust allocator across Linux, Windows, wasm and microcontrollers without a C toolchain",
+    "Bare-metal firmware with RAM to spare that churns small allocations"
+  ],
+  "skip_it_when": [
+    "You already use mimalloc on Linux: the whole-program difference was 0.5% to 4.3% of instructions",
+    "The microcontroller is short of RAM: it needs a 64 KiB region where esp-alloc runs in 8 KiB, and it returned 357 NULLs in a hostile churn test where esp-alloc returned none",
+    "Your wasm module mostly does tight 2 KB alloc/free loops, where dlmalloc was faster"
+  ],
+  "caveats": [
+    "Linux and macOS comparisons are instruction counts, not wall-clock time",
+    "All measurements are by the crate's authors",
+    "Adoption and speedup claims for downstream products in the README (for example a 54% speed increase in a serde fork) come with no published measurements"
+  ],
+  "tradeoffs": [
+    "Higher committed memory than the Windows heap (1.07x to 1.29x peak) because freed memory is kept for 10 ms",
+    "Needs three build flags on bare metal, one of which silently breaks allocation if forgotten"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "Instructions retired under callgrind, x86-64 Linux, `LD_PRELOAD`, Rust 1.100."
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "| workload | vs mimalloc | vs jemalloc | vs glibc |\n|---|---:|---:|---:|\n| lua | **0.957** | **0.829** | 0.809 |\n| perl | **0.988** | **0.889** | 0.810 |\n| sqlite | **0.995** | **0.976** | 0.988 |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "| lua | 3.3 % | **0.44** | 0.957 | 0.92 |\n| perl | 2.7 % | **0.68** | 0.988 | 0.96 |\n| sqlite | 1.2 % | **0.71** | 0.995 | 0.98 |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "Measured 2026-12-02 (2.7.0) against the mimalloc v2.4.5 oracle build and\njemalloc 5.3.0."
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "Everything below was measured on a **Seeed XIAO ESP32-S3 Sense at\n240 MHz**, against **`esp-alloc` 0.11**, the standard allocator for the\n`esp-hal` bare-metal track."
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "| 32 B alloc/free, one size | 1,638 | **595** | **2.75x** |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "| **churn: 64 live, random sizes 8-512 B, random replacement** | 3,987 | **1,011** | **3.94x** |\n| 2048 B alloc/free | 1,638 | **1,134** | **1.44x** |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "needs a **64 KiB** RAM floor vs 8 KiB"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "**357 NULLs** in 50,000 hostile churn allocations vs 0"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "| **churn: 64 live blocks, random 8-512 B** | ~71-78 ns | ~10-15 ns | **4.9-7.3x faster** |\n| 2048 B tight alloc/free | ~9-14 ns | ~16-22 ns | 0.55-0.83x |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "peak commit **1.07–1.29×** the Windows heap's"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_alloc/blob/c0bb8a4a9ab0181f44657de05288fcbc92492151/README.md",
+      "quote": "[Rusty_JSON_Turbo](https://github.com/Remade-With-Rust/rusty_json_turbo) is a Serde fork, and saw a 54% top speed increase by implementing\n> `rusty_alloc`."
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,112 @@
+{
+  "id": "https://git.zk2u.com/zk2u/cynosure",
+  "name": "cynosure (RingBuf SPSC queue)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "std::sync::mpsc::sync_channel, and tokio::sync::mpsc for the async cases (crossbeam, flume, kanal, rtrb, ringbuf and thingbuf also measured)",
+  "verdict": "downgrade",
+  "verdict_reason": "On the author's M4 Max, cynosure's single-producer single-consumer ring buffer beat std's bounded sync_channel 2.9x on single-thread latency and 3.2x on 2-thread busy-spin throughput, and ran 6x tokio's mpsc across two async threads (derived from page data). With blocking park and unpark, std's channel was slightly faster (about 250 against 240 Melem/s), cross-core async round trips tied tokio, and the comparison is a one-producer ring against general multi-producer channels.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion comparison with the bench code in the repository and the machine stated, but only \"Rust stable\", no date, a single representative run, and x86 numbers described as very different but not shown.",
+  "claimed_speedup": "u32, capacity 1024. One push plus one pop on one thread: cynosure 2.2 ns vs std::mpsc 6.3 ns (crossbeam 8.5 ns, tokio mpsc 12.1 ns). Single-thread throughput ~420 vs ~130 Melem/s. Two threads busy-spinning: ~450 vs ~140 Melem/s. Two threads blocking: std::mpsc ~250 vs cynosure ~240 Melem/s. Async, two threads: ~90 vs tokio mpsc ~15 Melem/s; async round trip 3.82 µs vs 3.87 µs. cynosure is 2.9x std::mpsc's single-thread latency and 6x tokio's cross-thread async throughput (derived from page data).",
+  "workload": "spsc_compare bench: one push plus one pop on a single thread, interleaved fill and drain, producer and consumer on two threads (busy-spin and blocking), and async producer and consumer on one or two executors, for u32 items with capacity 1024",
+  "metric": "latency per push+pop, throughput (million elements per second), round-trip latency",
+  "hardware": "Apple M4 Max",
+  "os": "macOS",
+  "toolchain": "Rust stable, --release",
+  "benchmark_date": "",
+  "benchmark_url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+  "repo_url": "https://git.zk2u.com/zk2u/cynosure",
+  "docs_url": "https://docs.rs/cynosure",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std; optional monoio integration",
+  "install": "cargo add cynosure",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-08",
+  "one_liner": "Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max.",
+  "how_it_is_fast": "RingBuf is a fixed-capacity single-producer single-consumer ring with cache-line-padded head and tail indices, and each side caches the other side's index so most pushes and pops touch no shared cache line. With exactly one producer and one consumer, each index has a single writer, so pushes and pops need no locks; the same ring serves both the sync try_* calls and async push().await and pop().await.",
+  "use_it_when": [
+    "Exactly one producer hands items to exactly one consumer, as between pinned threads or cores in a thread-per-core design",
+    "You need an async-aware SPSC queue between executors on different threads"
+  ],
+  "skip_it_when": [
+    "You need several producers or consumers: this is SPSC only",
+    "Threads block rather than spin: std's sync_channel was as fast with park and unpark",
+    "Latency is bound by a full park and wake per message, where every contender tied"
+  ],
+  "caveats": [
+    "One representative run on an Apple M4 Max by the author; the page says x86 results differ markedly",
+    "Compares an SPSC ring with general MPSC and MPMC channels, which do more work",
+    "Running all benches back to back throttled later ones by about 15% on that machine"
+  ],
+  "tradeoffs": [
+    "Fixed capacity chosen at construction",
+    "Single producer and single consumer only"
+  ],
+  "evidence": [
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "Measured on **Apple M4 Max** (aarch64, macOS), Rust stable, `--release`. Numbers are a single\nrepresentative run"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "(and are very different on x86 — see the memory-ordering notes)"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "Cross-crate comparison via `cargo bench --bench spsc_compare`, against the\nrecognized fast SPSC/MPSC options (`u32`, capacity 1024)."
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| **cynosure** | **2.2** |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| std::mpsc | 6.3 |\n| crossbeam | 8.5 |\n| flume | 11.1 |\n| tokio mpsc | 12.1 |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| **cynosure** | **~420** |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| std::mpsc | ~130 |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| **cynosure** | **~450** |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| std::mpsc | ~140 |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| std::mpsc | ~250 |\n| **cynosure** | **~240** |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| **cynosure** | **~90** |\n| kanal | ~68 |\n| tokio mpsc | ~15 |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "| **cynosure** | 3.82 µs |\n| tokio mpsc | 3.87 µs |"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/BENCHMARKS.md",
+      "quote": "A full back-to-back\n`cargo bench` run thermally throttles the later benches by ~15% on this hardware"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/README.md",
+      "quote": "It uses the cached-index, cache-line-padded\n  design of the fastest SPSC rings"
+    },
+    {
+      "url": "https://git.zk2u.com/zk2u/cynosure/raw/commit/fb96695d2f727eb595b8f407e8f300be3bd46176/benches/spsc_compare.rs",
+      "quote": "let (tx, rx) = std::sync::mpsc::sync_channel::<u32>(CAP);"
+    }
+  ],
+  "checked": "2026-12-08"
+}

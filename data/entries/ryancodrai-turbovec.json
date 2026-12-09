@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/ryancodrai/turbovec",
+  "name": "turbovec (TurboQuant vector index)",
+  "domain": "storage",
+  "category": "vector-search",
+  "baseline": "FAISS IndexPQFastScan at a matched bit rate for search speed, and FAISS IndexPQ for recall",
+  "verdict": "downgrade",
+  "verdict_reason": "On 100K-vector corpora the measured search speedup over FAISS FastScan is 3.8x to 5.1x at 4-bit and 1.8x to 2.5x at 2-bit, with recall close to FAISS PQ (0.959 against 0.966 at d=1536 4-bit). The headline \"ten million 768-dimensional embeddings ... 4.4x faster\" is not what was benchmarked: every measurement uses 100K vectors, recall is compared against IndexPQ rather than the FastScan index timed for speed, and the scan is brute force, so cost grows linearly with the corpus.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark with public scripts, raw JSON and named GCP machine types, but no toolchain or FAISS version on the README and no independent run.",
+  "claimed_speedup": "100K OpenAI embeddings and GloVe, k=64: search 3.8–5.1× faster than FAISS IndexPQFastScan at 4-bit (ARM 4.0×, x86 4.9×) and 1.8–2.5× at 2-bit (ARM 2.05×, x86 2.35×). Recall@1 OpenAI 0.959 / 0.981 at 4-bit vs FAISS IndexPQ 0.966 / 0.971. Memory d=1536: 75 MB at 4-bit vs 586 MB float32. remove(id) 1.4–5.8 µs vs FAISS 0.19–1.03 s. Headline: 4.4× faster than FAISS for ten million 768-dimensional embeddings",
+  "workload": "Top-64 inner-product search with 1K queries over 100K OpenAI (d=1536 and d=3072) and GloVe (d=200) embeddings, median of 5 runs, single- and multi-threaded",
+  "metric": "search throughput, recall@1, memory, per-operation latency",
+  "hardware": "GCP c4a-standard-8 (ARM) and c3-standard-8 (x86)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-10",
+  "benchmark_url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+  "repo_url": "https://github.com/RyanCodrai/turbovec",
+  "docs_url": "https://docs.rs/turbovec",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86-64 and AArch64 SIMD kernels; Python bindings",
+  "install": "cargo add turbovec",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-06",
+  "one_liner": "In-process 2- and 4-bit quantized vector index (Google's TurboQuant); 3.8x-5.1x faster search than FAISS FastScan at 100K vectors, with no training step.",
+  "how_it_is_fast": "Vectors are rotated by one random orthogonal matrix and each coordinate is quantized with a fixed Lloyd-Max codebook, so there is no training. Search scores the packed codes with SIMD lookup tables, first on one bit plane, then rescoring a shortlist exactly.",
+  "use_it_when": [
+    "You need an embedded index for up to millions of vectors with low memory",
+    "Vectors are added and removed online, where FAISS PQ needs training or repacking"
+  ],
+  "skip_it_when": [
+    "You need sub-millisecond search over hundreds of millions of vectors; it scans everything, so put an HNSW or IVF index in front",
+    "Exact float results are required"
+  ],
+  "caveats": [
+    "All benchmarks use 100K vectors; the ten-million headline extrapolates the memory arithmetic and the speed ratio",
+    "Recall is compared against FAISS IndexPQ while speed is compared against IndexPQFastScan",
+    "Timed loops go through the Python bindings"
+  ],
+  "tradeoffs": [
+    "Lossy: top-1 matches the float result 96-98% of the time at 4-bit on OpenAI vectors, less on low-dimensional embeddings",
+    "Dimensions must be multiples of 8 and at most 16,384"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+      "quote": "**Ten million 768-dimensional embeddings take 31 GB of RAM as float32. turbovec holds them in 4 GB and searches them 4.4× faster than FAISS, at matching recall.**"
+    },
+    {
+      "url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+      "quote": "All figures: 100K OpenAI embeddings (d=1536 and d=3072) and GloVe (d=200), k=64, 1K queries, median of 5 runs, on a GCP c4a-standard-8 (ARM) and c3-standard-8 (x86), against FAISS at a matched bit rate."
+    },
+    {
+      "url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+      "quote": "| Search, 4-bit | 3.8–5.1× faster across the eight cells (ARM 4.0×, x86 4.9×) | `IndexPQFastScan` | every cell |\n| Search, 2-bit | 1.8–2.5× faster (ARM 2.05×, x86 2.35×) | `IndexPQFastScan` | every cell |\n| Recall@1, OpenAI | 0.959 / 0.981 at 4-bit, 0.901 / 0.931 at 2-bit (d=1536 / d=3072) | 0.966 / 0.971, 0.876 / 0.911 | `IndexPQ`, m matched to bit rate |"
+    },
+    {
+      "url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+      "quote": "| Memory, d=1536 | 75 MB at 4-bit, 38 MB at 2-bit | 586 MB float32 | 7.8× / 15.5× |"
+    },
+    {
+      "url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+      "quote": "| `remove(id)` | 1.4–5.8 µs | 0.19–1.03 **s** | FAISS repacks all codes per call |"
+    },
+    {
+      "url": "https://github.com/RyanCodrai/turbovec/blob/c3b043b992290ff223b903046af7f6683768241c/README.md",
+      "quote": "turbovec scans every vector."
+    }
+  ],
+  "checked": "2026-12-08"
+}

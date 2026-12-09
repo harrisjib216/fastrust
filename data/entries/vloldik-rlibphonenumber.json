@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/vloldik/rlibphonenumber",
+  "name": "rlibphonenumber (libphonenumber port)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "Google's C++ libphonenumber with RE2 (and the phonenumber crate, the most-used Rust port)",
+  "verdict": "confirm",
+  "verdict_reason": "The README measures parsing at ~0.50 µs against ~2.28 µs for C++ libphonenumber with RE2 (about 4.5x) and formatting 1.9x to 4.7x faster, with a C++ google/benchmark harness committed alongside the criterion benches; against the phonenumber crate parsing is about 3x faster (533 ns vs 1.50 µs). Hardware is not stated and the two tables give slightly different parse times (500 vs 533 ns), but the direction is consistent.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; criterion and C++ google/benchmark harnesses are in the repository (cpp_benches with a Release CMake build), but the machine, compilers and libphonenumber build are not stated.",
+  "claimed_speedup": "C++ (libphonenumber + RE2) vs rlibphonenumber: Parsing ~2.28 µs (2279 ns) vs ~0.50 µs (500 ns), ~4.5x; Format (E.164) ~63 ns vs ~33 ns, ~1.9x; Format (International) ~2.03 µs vs ~0.43 µs, ~4.7x; Format (National) ~2.48 µs vs ~0.56 µs, ~4.4x; Format (RFC3966) ~2.42 µs vs ~0.61 µs, ~4.0x. parse(): rlibphonenumber ~533 ns, phonenumber crate ~1.50 µs (\"about 3x slower for parsing\").",
+  "workload": "Average time to parse or format a single phone number, Rust criterion versus C++ google/benchmark.",
+  "metric": "time per operation",
+  "hardware": "",
+  "os": "",
+  "toolchain": "criterion; C++ built with CMake Release against the system libphonenumber, RE2 and protobuf, google/benchmark v1.8.3; compilers not stated",
+  "benchmark_date": "2026-05",
+  "benchmark_url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+  "repo_url": "https://github.com/vloldik/rlibphonenumber",
+  "docs_url": "https://docs.rs/rlibphonenumber",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with std; MSRV 1.88; regex or regex-lite backends",
+  "install": "cargo add rlibphonenumber",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "A Rust port of Google's libphonenumber that parses numbers about 4.5x faster than the C++ library with RE2 and 3x faster than the phonenumber crate, by its own benchmarks.",
+  "how_it_is_fast": "Validation patterns are pre-anchored at build time instead of concatenated at runtime, string-slice checks fail fast before any regex runs, formatting avoids intermediate allocations with Cow and stack buffers, metadata maps use FxHash instead of SipHash, and regexes compile lazily per metadata entry through OnceLock.",
+  "use_it_when": [
+    "You parse, validate or format phone numbers at volume in Rust and need libphonenumber-compatible results"
+  ],
+  "skip_it_when": [
+    "You only handle a few numbers per request, where the microsecond difference is irrelevant",
+    "You need metadata updates on Google's schedule without waiting for a crate release"
+  ],
+  "caveats": [
+    "No hardware or compiler versions are given for either side, and the C++ library is whatever the system provides",
+    "The performance table (500 ns parse) and the alternatives table (533 ns) disagree slightly"
+  ],
+  "tradeoffs": [
+    "Version 2 changed the public API (typed Region enum, prost types), so upgrades from 1.x need code changes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "Benchmarks use `criterion` measuring the average time to process a **single phone number** using native toolchains (C++ `google/benchmark` with RE2 vs Rust `rlibphonenumber`)."
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| **Parsing** | ~2.28 µs *(2279 ns)* | **~0.50 µs *(500 ns)*** | **~4.5x** |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| **Format (E.164)** | ~63 ns | **~33 ns** | **~1.9x** |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| **Format (International)** | ~2.03 µs *(2028 ns)* | **~0.43 µs *(432 ns)*** | **~4.7x** |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| **Format (National)** | ~2.48 µs *(2484 ns)* | **~0.56 µs *(558 ns)*** | **~4.4x** |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| **Format (RFC3966)** | ~2.42 µs *(2417 ns)* | **~0.61 µs *(606 ns)*** | **~4.0x** |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| **`rlibphonenumber`** | **~533 ns** | **Fastest & most reliable.** 100% compliant with Google's `libphonenumber`. |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "| `rust-phonenumber` (crate `phonenumber`) | ~1.50 µs | Mostly compliant, but misses some edge cases due to differences in update cycles and older parsing patterns. |"
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/Readme.md",
+      "quote": "which makes it significantly slower (about 3x slower for parsing)."
+    },
+    {
+      "url": "https://github.com/vloldik/rlibphonenumber/blob/7826f776e8537719bee99e26d931308f0717fede/crates/rlibphonenumber/cpp_benches/run.sh",
+      "quote": "cmake -B build -DCMAKE_BUILD_TYPE=Release"
+    }
+  ],
+  "checked": "2026-12-08"
+}

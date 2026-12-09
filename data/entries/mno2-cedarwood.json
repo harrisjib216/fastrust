@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/mno2/cedarwood",
+  "name": "cedarwood (updatable double-array trie)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "fst 0.4.7 for static string sets and maps, and std::collections::HashMap for exact lookups (daachorse, crawdad and yada also measured)",
+  "verdict": "downgrade",
+  "verdict_reason": "On a 349,045-word dictionary cedarwood did exact lookups 5.7x faster than fst and built 1.8x faster, but used four times fst's memory (derived from page data). Against std HashMap it was no faster: HashMap built 3.8x faster, matched it on hits and was 1.7x faster on misses (derived from page data). Its real advantage is being a mutable trie with prefix scans, where the static yada and crawdad tries were still faster.",
+  "evidence_tier": "A",
+  "tier_reason": "Comparison harness in the repository with the raw output checked in, and the date, machine, OS and rustc version stated; first-party, one run.",
+  "claimed_speedup": "349,045-entry dictionary: build 28.648 ms vs fst 50.494 ms vs HashMap 7.472 ms; exact hits 60.326 M/s vs 10.567 M/s vs 63.921 M/s; exact misses 59.478 M/s vs 10.707 M/s vs 102.837 M/s; owned heap 20.157 MiB vs 5.000 MiB vs 19.407 MiB. Prefix scan 259.00 MiB/s vs yada 409.15 MiB/s and crawdad 359.61 MiB/s. cedarwood is 5.7x faster than fst on hits; HashMap is 1.7x faster than cedarwood on misses (derived from page data).",
+  "workload": "Building a trie or map from the sorted, deduplicated 349,045-entry dictionary in the repository, then exact-match hits and misses and a tokenizer-style common-prefix scan, plus owned heap size",
+  "metric": "build time, lookup throughput, prefix-scan throughput and heap size",
+  "hardware": "Apple M4 Pro",
+  "os": "macOS 27.0.1",
+  "toolchain": "rustc 1.97.0",
+  "benchmark_date": "2026-11-30",
+  "benchmark_url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+  "repo_url": "https://github.com/mno2/cedarwood",
+  "docs_url": "https://docs.rs/cedarwood",
+  "license": "BSD-2-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc",
+  "install": "cargo add cedarwood",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Rust port of the C++ cedar double-array trie that stays mutable; 5.7x fst's lookup rate, but no faster than std HashMap for exact matches.",
+  "how_it_is_fast": "A double-array trie stores the whole automaton in two flat integer arrays: following one key byte is an add and an index into the base array, checked against the check array, so a lookup of a k-byte key is k array reads with good cache locality. Unlike fst's minimized automaton, the arrays can be patched in place, so keys can be inserted and erased after the build.",
+  "use_it_when": [
+    "You need common-prefix or predictive search over a dictionary that changes at runtime, as in tokenizers and morphological analyzers",
+    "You want faster lookups than fst and can afford the memory"
+  ],
+  "skip_it_when": [
+    "You only need exact-match lookups: std HashMap built faster and looked up as fast or faster",
+    "The dictionary is static: yada and crawdad scanned prefixes faster and used less memory",
+    "Memory is tight: fst held the same dictionary in a quarter of the space"
+  ],
+  "caveats": [
+    "One run on one Apple M4 Pro, by the maintainers",
+    "The C++ cedar original was not measured"
+  ],
+  "tradeoffs": [
+    "About four times fst's heap for the same keys",
+    "Keys must be nonempty and may not contain NUL bytes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "These results are comparative, not universal. They are from one run on 2026-11-30 UTC using an\nApple M4 Pro, macOS 27.0.1, and rustc 1.97.0."
+    },
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "The Criterion suite uses the sorted, deduplicated 349,045-entry dictionary in\n`benches/macro-benchmark/dict.txt`."
+    },
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "| Implementation | Mutable | Build (ms) | Exact hit (M/s) | Exact miss (M/s) | Prefix scan (MiB/s) | Owned heap (MiB) |"
+    },
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "| cedarwood 0.6.2 | yes | 28.648 | 60.326 | 59.478 | 259.00 | 20.157 |\n| fst 0.4.7 | no | 50.494 | 10.567 | 10.707 | unsupported | 5.000 |"
+    },
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "| crawdad 0.4.0 | no | 1115.987 | 93.287 | 109.057 | 359.61 | 8.250 |\n| yada 0.7.0 | no | 320.627 | 66.536 | 50.951 | 409.15 | 5.908 |\n| `std::collections::HashMap` | yes | 7.472 | 63.921 | 102.837 | unsupported | 19.407 |"
+    },
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "The static implementations do not provide cedarwood's incremental update/erase capability."
+    },
+    {
+      "url": "https://github.com/mno2/cedarwood/blob/6014e487e74ece32e294df44063adcff97d65558/README.md",
+      "quote": "Every measured number is preserved in the\n[0.6.2 raw output](benches/comparison/results/2026-11-30-apple-m4-pro-cedarwood-0.6.2.txt)."
+    }
+  ],
+  "checked": "2026-12-08"
+}
