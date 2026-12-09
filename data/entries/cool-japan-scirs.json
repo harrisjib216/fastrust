@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/cool-japan/scirs",
+  "name": "SciRS2 (SciPy-style scientific computing in pure Rust)",
+  "domain": "numerics-and-media",
+  "category": "linear-algebra",
+  "baseline": "Unnamed in the README's table; the surrounding text implies NumPy/SciPy, while the 14.17x SIMD row is described elsewhere as faster than scalar operations",
+  "verdict": "reject",
+  "verdict_reason": "The README's speedup table never names its baseline: its top row (14.17x element-wise on 1M elements) is described elsewhere in the same README as 'faster than scalar operations', not as faster than NumPy, so the table cannot support 'match or exceed NumPy/SciPy'. No raw output, script or date ties the table to the repository's SciPy comparison benches, and the related-project claims (10-50x faster than pandas, up to 1.67x faster than PyTorch) carry no data at all.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party summary table with an unnamed baseline and only a machine description; no linked results or method for these figures.",
+  "claimed_speedup": "README table vs an unnamed baseline: element-wise 1M elements 0.71 ms vs 10.05 ms (14.17×), convolution 2.1 vs 52.5 ms (25.0×), bootstrap 8.9 vs 267.0 ms (30.0×), 1000×1000 matrix multiply 18.5 vs 23.2 ms (1.25×), 500×500 SVD 112.3 vs 128.7 ms (1.15×), 1M-point FFT 8.7 vs 11.5 ms (1.32×), K-means 321.5 vs 378.2 ms (1.18×). Related-project claims: 10-50x faster than pandas, up to 1.67x faster than PyTorch",
+  "workload": "Element-wise SIMD, convolution, statistics, bootstrap, Sobol, fractional FFT, matrix multiply, SVD, FFT, normal sampling and K-means on fixed sizes",
+  "metric": "Time (ms) and speedup ratio",
+  "hardware": "Apple M3 (ARM64), 24 GB RAM",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cool-japan/scirs/blob/d5c080e89fd0e277d80bf2d9e729eed05f08ee88/README.md",
+  "repo_url": "https://github.com/cool-japan/scirs",
+  "docs_url": "https://docs.rs/scirs2",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; optional CUDA, ROCm, Metal, WGPU and OpenCL backends",
+  "install": "cargo add scirs2",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Large pure-Rust SciPy-style library whose README speedup table (1.15x to 30x) never names what it was compared against.",
+  "how_it_is_fast": "SIMD kernels, work-stealing parallelism and cache-aware algorithms in a pure-Rust stack, with optional GPU backends.",
+  "use_it_when": [
+    "You want SciPy-like APIs in pure Rust without Python or C dependencies"
+  ],
+  "skip_it_when": [
+    "You are choosing it for speed over NumPy/SciPy: no published comparison names that baseline",
+    "You need long-proven numerics: recent release notes describe replacing a simulated GPU mock with real dispatch and re-wiring orphaned modules, so parts of it are young"
+  ],
+  "caveats": [
+    "The table's Baseline column is unnamed; the 14.17x row is described as versus scalar code",
+    "No raw results, commands or dates accompany the table, although SciPy comparison benches exist in the repository"
+  ],
+  "tradeoffs": [
+    "A very large surface area maintained by a small team"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cool-japan/scirs/blob/d5c080e89fd0e277d80bf2d9e729eed05f08ee88/README.md",
+      "quote": "| Operation Category | Operation | SciRS2 | Baseline | Speedup |\n|-------------------|-----------|---------|-----------|---------|\n| **SIMD Operations** | Element-wise (1M elements) | 0.71 ms | 10.05 ms | **14.17×** |\n| **Signal Processing** | Convolution (bandwidth-saturated) | 2.1 ms | 52.5 ms | **25.0×** |\n| **Statistics** | Statistical Moments | 1.8 ms | 45.3 ms | **25.2×** |\n| **Monte Carlo** | Bootstrap Sampling | 8.9 ms | 267.0 ms | **30.0×** |\n| **Quasi-Random** | Sobol Sequence Generation | 3.2 ms | 48.7 ms | **15.2×** |\n| **FFT** | Fractional Fourier Transform | 4.5 ms | 112.3 ms | **24.9×** |\n| **Linear Algebra** | Matrix Multiply (1000×1000) | 18.5 ms | 23.2 ms | 1.25× |\n| **Decomposition** | SVD (500×500) | 112.3 ms | 128.7 ms | 1.15× |\n| **FFT** | Standard FFT (1M points) | 8.7 ms | 11.5 ms | 1.32× |\n| **Random** | Normal Distribution (10M samples) | 42.1 ms | 67.9 ms | 1.61× |\n| **Clustering** | K-means (100K points, 5 clusters) | 321.5 ms | 378.2 ms | 1.18× |"
+    },
+    {
+      "url": "https://github.com/cool-japan/scirs/blob/d5c080e89fd0e277d80bf2d9e729eed05f08ee88/README.md",
+      "quote": "- ⚡ Traditional operations match or exceed NumPy/SciPy performance\n- 🎯 Pure Rust implementation with no runtime overhead\n- 📊 Benchmarks run on Apple M3 (ARM64) with 24GB RAM"
+    },
+    {
+      "url": "https://github.com/cool-japan/scirs/blob/d5c080e89fd0e277d80bf2d9e729eed05f08ee88/README.md",
+      "quote": "- **Ultra-Optimized SIMD**: Advanced vectorization achieving up to 14.17x faster than scalar operations through cache-line aware processing, software pipelining, and TLB optimization"
+    },
+    {
+      "url": "https://github.com/cool-japan/scirs/blob/d5c080e89fd0e277d80bf2d9e729eed05f08ee88/README.md",
+      "quote": "- 10-50x faster than Python pandas for large datasets"
+    },
+    {
+      "url": "https://github.com/cool-japan/scirs/blob/d5c080e89fd0e277d80bf2d9e729eed05f08ee88/README.md",
+      "quote": "- Optimized inference (up to 1.67x faster than PyTorch) with quantization support"
+    }
+  ],
+  "checked": "2026-12-09"
+}

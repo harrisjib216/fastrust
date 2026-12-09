@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/subinium/superlighttui",
+  "name": "SuperLightTUI (immediate-mode terminal UI library)",
+  "domain": "numerics-and-media",
+  "category": "terminal-ui",
+  "baseline": "ratatui 0.30.2 with crossterm 0.29 (Terminal::try_draw into an in-memory CrosstermBackend)",
+  "verdict": "confirm",
+  "verdict_reason": "A matched harness with a visible-text equivalence check renders the same screens through both libraries; SLT 0.26 was faster per frame on all six shared workloads, about 2.2x on 60 nested boxes and 10x to 27x on a dashboard, a 10k-item list and a 1000-row table. The authors also retracted an earlier unequal comparison. The SLT arm mirrors its flush path rather than calling the production Terminal, which the harness lists as an open gap.",
+  "evidence_tier": "A",
+  "tier_reason": "Public harness (bench/ratatui-compare, own Cargo.lock, ratatui pinned) with the commands, machine (Apple M3 Pro, macOS), rustc 1.98.0, profile and date recorded; first-party and on a shared host.",
+  "claimed_speedup": "Median µs per frame, SLT v0.26 vs ratatui 0.30.2: static dashboard 200x60 10.2 vs 106.9 (0.10x); 10k-item list 23.0 vs 622.1 (0.04x); 1000x6 table 55.8 vs 997.5 (0.06x); 60 nested bordered boxes 157.8 vs 340.0 (0.46x); one cell changing 10.2 vs 107.0; idle 10.3 vs 106.8. README summary: ~2.2x on nested boxes and 10-27x on the others",
+  "workload": "Rendering identical visible text per frame into an in-process ANSI sink with persistent front/back buffers (steady-state diffing): a 200x60 dashboard, a 10k-row list at 100x50, a 1000x6 table at 200x60, 60 nested boxes at 240x80, and one-cell-change and idle frames",
+  "metric": "Median time per frame (µs); also allocations and bytes per frame",
+  "hardware": "Apple M3 Pro (aarch64), shared machine with load average ~4-5",
+  "os": "macOS",
+  "toolchain": "rustc 1.98.0, release profile (debug = 1), superlighttui default features",
+  "benchmark_date": "2026-10-18",
+  "benchmark_url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/bench/ratatui-compare/README.md",
+  "repo_url": "https://github.com/subinium/superlighttui",
+  "docs_url": "https://docs.rs/superlighttui",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Terminals via crossterm on Linux, macOS and Windows; WebAssembly backend; MSRV 1.88",
+  "install": "cargo add superlighttui",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Immediate-mode terminal UI library that rendered matched screens 2.2x to 27x faster per frame than ratatui 0.30.2 in its authors' text-equivalent harness.",
+  "how_it_is_fast": "A double buffer is diffed cell by cell and only changed spans are written, with rows skipped when nothing in them was written; lists and tables render only visible rows with zero steady-state allocations, where ratatui's List and Table build per-item widget values every frame.",
+  "use_it_when": [
+    "Your TUI redraws large lists or tables every frame and render time or allocation churn shows up in profiles",
+    "You want an immediate-mode API with built-in focus and mouse handling and a small dependency tree"
+  ],
+  "skip_it_when": [
+    "Your screens are small and static: both libraries finish well inside a 16.6 ms frame",
+    "You depend on ratatui's widget ecosystem (third-party widgets, ratatui-based apps)"
+  ],
+  "caveats": [
+    "The SLT arm mirrors Terminal::flush instead of driving the production Terminal, an open gap the harness lists",
+    "The ratatui arms were adjusted to match SLT's default output (for example its progress bar and table rules), which made ratatui's table case slower than the original prototype",
+    "First-party measurements on a shared host; absolute microseconds are noisy, though the README says the ratios held across runs"
+  ],
+  "tradeoffs": [
+    "A younger, smaller ecosystem than ratatui",
+    "Immediate-mode layout uses the previous frame for interaction, a different model from ratatui's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/bench/ratatui-compare/README.md",
+      "quote": "- host: Apple M3 Pro (aarch64-macos), shared machine, load average ~4-5\n- rustc: rustc 1.98.0 (88d9e12ae 2026-08-18)\n- profile: release (`debug = 1`)\n- superlighttui: default features\n- ratatui: 0.30.2"
+    },
+    {
+      "url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/bench/ratatui-compare/README.md",
+      "quote": "| Workload | SLT v0.25.0 | SLT base `df6690e` | SLT v0.26 | ratatui 0.30.2 | SLT / ratatui |\n|---|---|---|---|---|---|\n| a. static dashboard 200x60 | 213.6 | 13.2 | **10.2** | 106.9 | 0.10x |\n| b. 10k `ui.list`, 100x50 | 1834.0 | 72.3 | **23.0** | 622.1 | 0.04x |\n| b'. 10k `ui.virtual_list`, 100x50 | 262.8 | 73.8 | **25.8** | — | — |\n| c. table 1000x6, 200x60 | 1037.9 | 166.4 | **55.8** | 997.5 ¹ | 0.06x |\n| c'. table 1000x6, `page_size = 57` | 636.4 | 163.8 | **54.9** | — | — |\n| d. 60 nested bordered boxes, 240x80 | 1104.8 | 175.4 | **157.8** | 340.0 | 0.46x |\n| e. one cell changes per frame, 200x60 | 218.1 | 13.2 | **10.2** | 107.0 | 0.10x |\n| f. idle (unchanged), 200x60 | 213.2 | 13.2 | **10.3** | 106.8 | 0.10x |"
+    },
+    {
+      "url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/bench/ratatui-compare/README.md",
+      "quote": "SLT is faster than ratatui on every workload: ~2.2x on the nested boxes, where\nevery row of the screen is written each frame, and 10-27x on the others."
+    },
+    {
+      "url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/bench/ratatui-compare/README.md",
+      "quote": "- The SLT arm mirrors `Terminal::flush`; driving the production code needs a\n  persistent `#[doc(hidden)]` sink `Terminal` in `superlighttui` (the current\n  `PtyBackend` builds a new `Terminal` per render, so every frame is a full\n  redraw)."
+    },
+    {
+      "url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/bench/ratatui-compare/README.md",
+      "quote": "The ratatui arm was adjusted to SLT's default output (never the other way,\nso the SLT arm measures what SLT users get):"
+    },
+    {
+      "url": "https://github.com/subinium/superlighttui/blob/9ca4e5a7411893c32a72e998e4cac9fa2486c6ce/docs/internals/performance.md",
+      "quote": "**Why the old figure was wrong.** Earlier versions of this guide compared\n`dashboard_200x60/slt` (~81 µs) with ratatui 0.29 `Terminal::draw` on\nratatui's `TestBackend` (~183 µs) and concluded SLT was \"roughly half\"\nratatui's cost. That comparison was unequal. SLT's `TestBackend::render`\nruns reset + the frame kernel with **no diff and no flush**\n(`src/test_utils.rs`), while ratatui's `Terminal::draw` diffs the buffer and\ncalls the backend on every frame. The old description of the SLT bench as\n\"build → layout → render → diff\" was also wrong. Do not quote that figure."
+    }
+  ],
+  "checked": "2026-12-09"
+}

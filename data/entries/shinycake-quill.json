@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/shinycake/quill",
+  "name": "Quill (GPUI-based Telegram desktop client)",
+  "domain": "numerics-and-media",
+  "category": "frontend-and-gui",
+  "baseline": "Telegram Desktop 7.2.9/7.3.1 (the official Qt client)",
+  "verdict": "downgrade",
+  "verdict_reason": "The comparison is plausible and its method is stated (median of three, macOS footprint including GPU memory, cold launch with the file cache emptied), but it publishes only rounded ratios (about a third of the memory, about 4x faster warm launch, about 2x cold) with no absolute times or memory figures, from one Mac, and the two apps do different amounts of work for 'window on screen'.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, ratios only ('about'), no raw numbers or measurement script.",
+  "claimed_speedup": "Against Telegram Desktop on an Apple M1 Pro: memory a minute after launch about a third as much, after opening five chats about 40% as much; window on screen about 4× faster on a warm launch and about 2× faster on a cold launch",
+  "workload": "Launching each client signed in to the same account with its own local cache until the window is on screen, and measuring memory after launch and after opening five chats",
+  "metric": "Time to window on screen and physical memory footprint (ratios)",
+  "hardware": "Apple M1 Pro, 16 GB",
+  "os": "macOS 27.0.1",
+  "toolchain": "",
+  "benchmark_date": "2026-10-18",
+  "benchmark_url": "https://github.com/shinycake/quill/blob/99c02311bca5b776e11f8813e9178ac155c1c029/README.md",
+  "repo_url": "https://github.com/shinycake/quill",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Windows 10+ x64 and Linux (Windows and Linux little used)",
+  "install": "Install scripts on the project website (macOS shell script, Windows PowerShell)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Telegram desktop client drawn with GPUI on TDLib; its README reports about a third of Telegram Desktop's memory and a 2x to 4x faster launch, as rounded ratios only.",
+  "how_it_is_fast": "The interface is drawn on the GPU with GPUI (Zed's UI framework) in one native process over TDLib, with no browser engine or web view.",
+  "use_it_when": [
+    "You want a lighter Telegram client on a Mac and accept experimental software"
+  ],
+  "skip_it_when": [
+    "You need a dependable client: the README calls it early and experimental and advises keeping an official app installed",
+    "You need measured numbers on Windows or Linux, which have not been measured"
+  ],
+  "caveats": [
+    "Only rounded ratios are published",
+    "Memory and launch were measured against different Telegram Desktop versions on different dates"
+  ],
+  "tradeoffs": [
+    "Feature coverage of a from-scratch client trails the official app"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/shinycake/quill/blob/99c02311bca5b776e11f8813e9178ac155c1c029/README.md",
+      "quote": "| Memory a minute after launch | About a third as much |\n| Memory after opening five chats | About 40% as much |\n| Window on screen, warm launch | About 4× faster |\n| Window on screen, cold launch | About 2× faster |"
+    },
+    {
+      "url": "https://github.com/shinycake/quill/blob/99c02311bca5b776e11f8813e9178ac155c1c029/README.md",
+      "quote": "The machine was an Apple M1 Pro with 16 GB running macOS 27.0.1."
+    },
+    {
+      "url": "https://github.com/shinycake/quill/blob/99c02311bca5b776e11f8813e9178ac155c1c029/README.md",
+      "quote": "- **Memory:** physical footprint from macOS `footprint`, which includes GPU memory. Each comparison uses the median of three runs per app. Measured on 8 October 2026 against Telegram Desktop 7.2.9.\n- **Launch:** the time until the window is on screen. A cold launch empties the file cache first. Measured on 18 October 2026 against Telegram Desktop 7.3.1."
+    },
+    {
+      "url": "https://github.com/shinycake/quill/blob/99c02311bca5b776e11f8813e9178ac155c1c029/README.md",
+      "quote": "> Quill is early, experimental software. It is made and tested day to day on a Mac; the Windows and Linux builds pass automated tests but have had little use on real computers so far."
+    }
+  ],
+  "checked": "2026-12-09"
+}
