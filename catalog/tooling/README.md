@@ -62,6 +62,16 @@
 | [**Merged doctests in the Rust 2024 edition (Rust 1.85)**](test-runners-and-caching/rustc-rustdoc-merged-doctests.md) | Since Rust 1.85, rustdoc builds a 2024-edition crate's doctests into one executable instead of one per example, cutting doctest time 3x to 39x in its author's runs. | B | ✅ Holds up |
 | [**sccache (shared compilation cache)**](test-runners-and-caching/mozilla-sccache.md) | Compiler-output cache that wraps rustc; helps clean CI builds of dependencies but cannot cache binaries, proc macros or incremental crates. | D | 🟡 Holds up in part |
 
+## [Build systems and monorepo task runners](build-systems/README.md)
+
+**The default:** Bazel, Make, or npm scripts / Lerna.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Nx (monorepo task runner with a Rust core)**](build-systems/nrwl-nx.md) | JavaScript monorepo task runner whose hashing and file watching are in Rust; replays fully cached builds 5x-7x faster than Turborepo and Lage in two runs of the same benchmark. | B | ✅ Holds up |
+| [**Buck2 (Meta's build system, rewritten in Rust)**](build-systems/facebook-buck2.md) | Meta's Rust rewrite of Buck, 2x faster than Buck1 by Meta's internal measure; in the only public comparison with a tuned Bazel, about the same speed. | B | 🟡 Holds up in part |
+| [**Turborepo (JavaScript monorepo task runner, ported from Go to Rust)**](build-systems/vercel-turborepo.md) | Vercel's monorepo task runner, ported from Go to Rust; its caching skips work, but the port has no published speed-up and on cache replay it trailed Nx 5x-7x in 2025. | B | 🟡 Holds up in part |
+
 ## [Developer tools (coverage, spell checking, Cargo subcommands)](developer-tools/README.md)
 
 **The default:** The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies.
@@ -235,6 +245,7 @@
 | [**Parcel v3 (bundler with a Rust core, alpha)**](language-tooling/parcel-bundler-parcel.md) | Zero-config bundler whose v3 alpha moves the core to Rust; 9x-20x faster cold builds than webpack with SWC in an independent December 2026 run, with larger output. | A | 🟡 Holds up in part |
 | [**Rspack (webpack-compatible bundler)**](language-tooling/web-infra-dev-rspack.md) | Rust bundler with webpack's configuration and plugin API; 3.9x-8.9x faster cold builds than webpack 5 (with SWC) and up to 29x faster HMR in its team's December 2026 run. | A | 🟡 Holds up in part |
 | [**shuck (shell script linter and formatter)**](language-tooling/ewhauser-shuck.md) | Shell linter, formatter and language server in Rust aligned with ShellCheck's rules; 12x-76x faster than ShellCheck across nine repositories in its own run, 39x overall. | A | 🟡 Holds up in part |
+| [**Solar (Solidity compiler)**](language-tooling/paradigmxyz-solar.md) | Paradigm's Rust Solidity compiler: whole-project builds 34-44x faster than solc with projects' own settings and about 100x faster than via-IR solc; its codegen is still experimental. | A | 🟡 Holds up in part |
 | [**Lightning CSS (CSS parser, transformer and minifier)**](language-tooling/parcel-bundler-lightningcss.md) | CSS parser, transformer and minifier in Rust (formerly @parcel/css); an independent 2022 run minified 12 stylesheets 44x faster than cssnano and 4.4x faster than esbuild. | B | 🟡 Holds up in part |
 | [**Mago (PHP linter, formatter and static analyzer)**](language-tooling/carthage-software-mago.md) | PHP linter, formatter and analyzer in Rust; its own suite has it 25x-80x faster than cold PHPStan and Psalm and 100x-160x faster than PHP-CS-Fixer, but 2x-6x against a warm PHPStan. | B | 🟡 Holds up in part |
 | [**SWC (JavaScript/TypeScript compiler, against Babel)**](language-tooling/swc-project-swc.md) | Rust JavaScript/TypeScript compiler used by Next.js, Rspack, Parcel and Deno; an independent run had it 6x-12x faster than Babel on one thread, not the 20x swc.rs claims. | B | 🟡 Holds up in part |

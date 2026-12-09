@@ -164,6 +164,14 @@
 | [**Koto (embedded scripting language)**](embedded-scripting/koto-lang-koto.md) | Lua-influenced scripting language in pure Rust that claims performance similar to other Rust engines; it sorted Rust objects 3.2x slower than Lua 5.5 via mlua. | D | ❌ Doesn't hold up |
 | [**Rune (embeddable dynamic language with a stack VM)**](embedded-scripting/rune-rs-rune.md) | Rust-like dynamic scripting language aiming to be 'comparable to Lua'; the last comparison had it 2.7x slower than Lua 5.4 via mlua, though 1.88x faster than Rhai on its own sieve. | D | ❌ Doesn't hold up |
 
+## [Language interpreters and VMs](language-runtimes/README.md)
+
+**The default:** The reference implementation (CPython, CRuby, V8, PUC Lua).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
+
 ## [Async combinators](async-utilities/README.md)
 
 **The default:** The futures crate (FuturesUnordered, join_all, buffer_unordered).
