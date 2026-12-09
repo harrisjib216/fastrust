@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/stellarrion/st-clickhouse-lib",
+  "name": "st-clickhouse (native-protocol ClickHouse client in Rust, with Python bindings)",
+  "domain": "storage",
+  "category": "datastore-clients",
+  "baseline": "The official clients: clickhouse-connect (Python, HTTP), clickhouse-rs (Rust, HTTP RowBinary) and clickhouse-cpp -O3 (C++, native TCP)",
+  "verdict": "downgrade",
+  "verdict_reason": "The largest Python gap (1M rows: 2.391ms vs 61.350ms sync, 173.246ms async) compares st-clickhouse's query_blocks, which the harness only counts with row_count(), against clickhouse-connect's result_columns, which builds a million Python ints; clickhouse-connect's NumPy/Arrow paths were not measured. Where both build Python tuples (100K rows) the gap is 9.485ms vs 10.001ms sync. Against the C++ native client the README itself shows parity within ~5% on most rows; the 1.85x row is owned materialization of one UInt64 column. The 4.3-5.5x over clickhouse-rs is native TCP vs HTTP RowBinary. No hardware is stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with public Rust, C++ and Python harnesses and min-of-15-30-runs methodology, against a local ClickHouse (26.4/26.7); no CPU, OS or toolchain versions.",
+  "claimed_speedup": "Python, 1M rows: 2.391ms (blocks, not materialized) vs clickhouse-connect 61.350ms (columns as Python lists); 100K rows as tuples: 9.485ms vs 10.001ms; connect 0.178ms vs 3.973ms. Rust: UInt64 1M rows 3.183ms vs clickhouse-rs 17.467ms (5.5×); vs clickhouse-cpp 0.95x-1.13x except 1 UInt64 × 1M owned 5.452ms vs 10.071ms (1.85x)",
+  "workload": "numbers(N) queries against a local ClickHouse server: SELECT 1, counts, GROUP BY, 100K-1M UInt64 rows, 50-column reads, small inserts",
+  "metric": "minimum latency over ~15-30 runs",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust stable, --release / benchmark profile; clickhouse-cpp built -O3; ClickHouse server 26.4 (re-measured on 26.7)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/st-clickhouse-py/bench/python_bench.py",
+  "repo_url": "https://github.com/stellarrion/st-clickhouse-lib",
+  "docs_url": "https://pypi.org/project/st-clickhouse-py/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings)",
+  "platforms": "Rust crate; CPython wheels incl. free-threaded 3.14t",
+  "install": "pip install st-clickhouse-py",
+  "maintenance_status": "active (0.3.0; last commit 2026-09-02)",
+  "stars": null,
+  "last_commit": "2026-09-02",
+  "one_liner": "A native-TCP ClickHouse client in Rust that matches clickhouse-cpp and beats the HTTP clients; its big Python win comes from not materializing rows.",
+  "how_it_is_fast": "Native protocol over TCP with zero-copy column slices into the decompression buffer, bulk slice copies for plain columns, and block/column output shapes that avoid per-row Python objects.",
+  "use_it_when": [
+    "You want columnar or block results from ClickHouse in Python without going through HTTP",
+    "You need a native-protocol Rust client with pooling, failover and TLS"
+  ],
+  "skip_it_when": [
+    "You materialize rows as Python tuples or dicts: it is about 5% faster than clickhouse-connect there",
+    "You already use clickhouse-connect's query_np/query_arrow (not benchmarked)"
+  ],
+  "caveats": [
+    "The 1M-row Python comparison counts blocks on one side and builds Python lists on the other",
+    "No hardware or OS stated; local server only"
+  ],
+  "tradeoffs": [
+    "Native TCP port (9000/9440) instead of HTTP; fewer deployment proxies understand it"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| 1M rows (blocks/columns) | **2.391ms** | 61.350ms | **2.141ms** | 173.246ms |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| 100K rows (tuples) | **9.485ms** | 10.001ms | **7.085ms** | 10.058ms |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| Connect | **0.178ms** | 3.973ms | **0.276ms** | 4.748ms |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/st-clickhouse-py/bench/python_bench.py",
+      "quote": "lambda: count_block_rows(client.query_blocks(\"SELECT number FROM numbers(1000000)\")),"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/st-clickhouse-py/bench/python_bench.py",
+      "quote": "lambda: client.query(\"SELECT number FROM numbers(1000000)\").result_columns,"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| UInt64 1M rows | **3.183ms** | 17.467ms | **5.5×** |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| 1 UInt64 × 1M rows (owned) | 5.452ms | 10.071ms | **1.85x** |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| JSON materialization (1K) | 0.551ms | 0.526ms | 0.95x |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "| `GROUP BY` 1K groups | 2.664ms | 3.011ms | **1.13x** |"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "Most other rows are network/server-bound and within ~5% of C++."
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "Latencies are the minimum of ~15–30 runs —"
+    },
+    {
+      "url": "https://github.com/stellarrion/st-clickhouse-lib/blob/32953526d8f32e51f03a179fbb3826465390750e/README.md",
+      "quote": "these numbers were measured on ClickHouse **26.4**."
+    }
+  ],
+  "checked": "2026-12-09"
+}

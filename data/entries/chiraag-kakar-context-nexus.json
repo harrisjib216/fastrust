@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/chiraag-kakar/context-nexus",
+  "name": "context-nexus (agentic RAG SDK with a Rust core)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The package's pure-Python fallbacks (a 10-line string-slicing chunker in the benchmark script) and a FAISS vector-only search",
+  "verdict": "reject",
+  "verdict_reason": "The Rust-vs-Python table gives rounded ranges ('~2-5ms', '~10-20ms', '2-10x faster') with no committed output, and the feature table says '10-100x'. The only Rust-vs-Python timing in the repo chunks an 800 KB string with a plain slicing loop as the Python side; that loop does about 890 slices, and our run of a copy of it took about 0.3 ms on CPython 3.13 (4-vCPU container), roughly 30-70x faster than the README's '~10-20ms' Python figure, while the Rust side also finds sentence breaks and returns 890 new strings. The 29% / 88% search-latency gains are hybrid retrieval vs a FAISS baseline, not Rust vs Python. The blog's 10-20x table has no code behind it.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party approximations with no hardware, versions or committed results; the cited script does not reproduce the stated Python time.",
+  "claimed_speedup": "Rust ~2-5ms vs Python ~10-20ms per 800KB ('2-10x faster'); README feature table: 'Rust core for 10-100x speedup'",
+  "workload": "Chunking an ~800 KB text into 1000-character chunks with 100-character overlap",
+  "metric": "mean wall time over 100 calls (time.time)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/examples/05_benchmark.py",
+  "repo_url": "https://github.com/chiraag-kakar/context-nexus",
+  "docs_url": "https://pypi.org/project/context-nexus/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3) + Python",
+  "platforms": "Wheels for Linux x86_64/ARM64, macOS, Windows",
+  "install": "pip install context-nexus",
+  "maintenance_status": "stale (v1.0.4; last commit 2026-01-16)",
+  "stars": null,
+  "last_commit": "2026-01-16",
+  "one_liner": "An agentic RAG SDK whose '2-10x' / '10-100x' Rust speedups are rounded claims not backed by its own benchmark script.",
+  "how_it_is_fast": "Chunking, token counting, vector scoring, RRF fusion and graph traversal have Rust implementations exposed through a PyO3 _core module.",
+  "use_it_when": [
+    "You want its hybrid vector + graph retrieval and tracing, not for Rust speed"
+  ],
+  "skip_it_when": [
+    "You are choosing it for Rust speedups: the published numbers are not measured"
+  ],
+  "caveats": [
+    "No committed benchmark output; the Python fallback in the script is a string-slicing loop that is already sub-millisecond"
+  ],
+  "tradeoffs": [
+    "Rust and Python chunkers produce different chunk boundaries (the Rust one prefers sentence and word breaks)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/README.md",
+      "quote": "| Rust (native) | ~2-5ms | ~400 MB/sec | 2-10x faster |\n| Python (fallback) | ~10-20ms | ~80 MB/sec | Baseline |"
+    },
+    {
+      "url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/README.md",
+      "quote": "| Python is slow for hot paths | ❌ Pure Python | ✅ Rust core for 10-100x speedup |"
+    },
+    {
+      "url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/README.md",
+      "quote": "| Search latency (avg) | 0.07ms | 0.05ms | 29% faster |"
+    },
+    {
+      "url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/examples/05_benchmark.py",
+      "quote": "    def python_chunk_text(text: str, chunk_size: int, overlap: int) -> list:\n        chunks = []\n        start = 0\n        while start < len(text):\n            end = min(start + chunk_size, len(text))\n            chunks.append(text[start:end])"
+    },
+    {
+      "url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/examples/05_benchmark.py",
+      "quote": "\"\"\" * 1000  # ~800 chars * 1000 = 800,000 chars"
+    },
+    {
+      "url": "https://github.com/chiraag-kakar/context-nexus/blob/76dbc30988f82e5f29e33cffe8a799f40f54886e/docs/blog.md",
+      "quote": "Token counting      450ms       45ms        10x"
+    }
+  ],
+  "checked": "2026-12-09"
+}

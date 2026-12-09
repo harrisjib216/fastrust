@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/quoorex/fastliteral",
+  "name": "fastliteral (Rust drop-in for Python's ast.literal_eval)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "CPython's ast.literal_eval (standard library)",
+  "verdict": "confirm",
+  "verdict_reason": "A like-for-like replacement measured with pyperf on a named CPU: 6.6x to 21.7x faster than ast.literal_eval on five literal datasets, with far lower Python heap use, and exact value/type/exception parity verified by differential fuzzing. The README also shows where to use something else: when the data could be JSON or pickle, json.loads (302.8 us) and pickle.loads (128.6 us) are faster than fastliteral on the nested dataset (492.2 us), and pickle is faster on the 'real' dataset (79.3 us vs 640.5 us). The pyperf run used --fast (fewer samples), and the date is not given.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with a public pyperf harness and datasets, the CPU, OS kernel and Python version stated; single-threaded on both sides.",
+  "claimed_speedup": "real (30.3 KiB): 13.897 ms vs 640.5 us (21.7x); nested 9.423 ms vs 492.2 us (19.1x); strings 515.2 us vs 77.8 us (6.6x); json.loads 302.8 us and pickle.loads 128.6 us are faster where usable",
+  "workload": "Parsing Python literal text (dicts, tuples, sets, bytes, big ints, complex numbers, repr() dumps) of 8.7-37.6 KiB into Python objects",
+  "metric": "pyperf mean time per call (--fast); tracemalloc peak",
+  "hardware": "AMD Ryzen 7 7840HS",
+  "os": "Linux 7.3.5 x86_64",
+  "toolchain": "Python 3.13.18; pyperf --fast",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/quoorex/fastliteral/blob/486b80717004d7d5a94c829f2adce3b482784616/bench/run.py",
+  "repo_url": "https://github.com/quoorex/fastliteral",
+  "docs_url": "https://pypi.org/project/fastliteral/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.11-3.14 wheels, including free-threaded 3.14t",
+  "install": "pip install fastliteral",
+  "maintenance_status": "active (last commit 2026-12-01)",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "A single-pass Rust parser that replaces ast.literal_eval with the same results 6.6-21.7x faster.",
+  "how_it_is_fast": "Parses the literal grammar and builds Python objects in one pass, instead of tokenizing, building a full AST and walking it in Python as ast.literal_eval does.",
+  "use_it_when": [
+    "You parse repr()-style dumps, configs or caches with ast.literal_eval",
+    "The data has tuples, sets, bytes or complex numbers that JSON cannot express"
+  ],
+  "skip_it_when": [
+    "You can switch the format to JSON or pickle: json.loads and pickle.loads were faster still"
+  ],
+  "caveats": [
+    "pyperf --fast mode; no date stated"
+  ],
+  "tradeoffs": [
+    "Pre-parsed ast.AST nodes and non-str inputs fall back to ast.literal_eval"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/quoorex/fastliteral/blob/486b80717004d7d5a94c829f2adce3b482784616/README.md",
+      "quote": "| [`real`](bench/datasets.py) | 30.3 KiB | 13.897 ms | **640.5 us** | **21.7x** | 9.158 ms | n/a | 79.3 us | 3.52 MiB -> **167.7 KiB** |"
+    },
+    {
+      "url": "https://github.com/quoorex/fastliteral/blob/486b80717004d7d5a94c829f2adce3b482784616/README.md",
+      "quote": "| [`nested`](bench/datasets.py) | 37.6 KiB | 9.423 ms | **492.2 us** | **19.1x** | 7.027 ms | 302.8 us | 128.6 us | 5.97 MiB -> **263.3 KiB** |"
+    },
+    {
+      "url": "https://github.com/quoorex/fastliteral/blob/486b80717004d7d5a94c829f2adce3b482784616/README.md",
+      "quote": "| [`strings`](bench/datasets.py) | 19.7 KiB | 515.2 us | **77.8 us** | **6.6x** | 911.4 us | n/a | n/a | 487.2 KiB -> **50.4 KiB** |"
+    },
+    {
+      "url": "https://github.com/quoorex/fastliteral/blob/486b80717004d7d5a94c829f2adce3b482784616/README.md",
+      "quote": "Measured with [`pyperf`](https://pyperf.readthedocs.io/) (`python -m bench.run --fast`) and `tracemalloc` on Python 3.13.18, Linux 7.3.5 (`x86_64`), AMD Ryzen 7 7840HS:"
+    }
+  ],
+  "checked": "2026-12-09"
+}

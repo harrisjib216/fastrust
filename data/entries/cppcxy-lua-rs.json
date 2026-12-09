@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/cppcxy/lua-rs",
+  "name": "luars (pure-Rust Lua 5.5 runtime)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded-scripting",
+  "baseline": "Native (PUC) Lua 5.5, the C reference interpreter, on the same machine",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's headline table lists only the five Windows scripts where luars wins (103% to 152% of native Lua's throughput); the full Windows snapshot has it slower on 9 of 14 scripts (78% to 98%), and the authors say it is often 20% to 40% slower on Linux. Only the Apple M4 snapshot shows a broad win (99% to 301%, 13 of 14 at or above parity).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark scripts and runners are in the repository and the CPUs are named, but results are published as relative percentages only, with no raw times, compiler flags or Lua build settings, and there is no Linux snapshot.",
+  "claimed_speedup": "luars throughput as a percentage of native Lua 5.5's. Windows, Ryzen 7 5800X: arithmetic 111%, locals 132%, table library 118%, coroutines 152%, errors 103%, but control flow 87%, functions 92%, closures 80%, multiret 78%, tables 92%, iterators 93%, math 98%, metatables 78%, OOP 92%. macOS, Apple M4: table library 301%, control flow 143%, closures 99%. Linux: 'often about 20% to 40% slower'.",
+  "workload": "The repository's bench_*.lua scripts (arithmetic, control flow, locals, functions, closures, multiple returns, tables, table library, iterators, math, metatables, OOP, coroutines, errors) run by run_benchmarks.ps1 / run_benchmarks.sh against native Lua 5.5",
+  "metric": "throughput relative to native Lua (%)",
+  "hardware": "AMD Ryzen 7 5800X (Windows snapshot); Apple M4 (macOS snapshot)",
+  "os": "Windows; macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/docs/benchmarks/windows.md",
+  "repo_url": "https://github.com/CppCXY/lua-rs",
+  "docs_url": "https://docs.rs/luars",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Windows, macOS, Linux and WebAssembly",
+  "install": "cargo add luars",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-11",
+  "one_liner": "AI-assisted pure-Rust Lua 5.5 runtime and embedding toolkit; faster than C Lua 5.5 on Apple M4, but slower on 9 of 14 scripts on Windows and 20-40% slower on Linux by the authors' account.",
+  "how_it_is_fast": "A register-based VM in Rust with unsafe confined to tagged value layout, GC object representation and stack/upvalue fast paths; it caches more register state than C Lua, which the authors think helps on ARM's larger register file, and on Windows it avoids C Lua's longjmp-based coroutine switching.",
+  "use_it_when": [
+    "You want a Lua 5.5 interpreter without a C toolchain, for example in WebAssembly or a pure-Rust build",
+    "Your host runs on Apple Silicon, where the snapshot shows it ahead of C Lua on most scripts"
+  ],
+  "skip_it_when": [
+    "You need speed on x86-64 Linux or Windows, where C Lua 5.5 (through mlua) was faster on most scripts",
+    "You need a long track record; the README says the library was written through AI-assisted programming"
+  ],
+  "caveats": [
+    "The README table is a selection of the five winning Windows scripts",
+    "Only relative percentages are published; no raw times, iteration counts or variance",
+    "The Windows coroutine win is partly C Lua's longjmp cost on Windows, as the README says",
+    "No Linux snapshot from a physical machine; the Linux statement is the authors' summary of CI runs"
+  ],
+  "tradeoffs": [
+    "Some unsafe code in the VM's hot paths and object layout",
+    "A newer, less-proven implementation than the reference C interpreter"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/README.md",
+      "quote": "| Arithmetic | 111% |\n| Locals / register-heavy code | 132% |\n| Table library | 118% |\n| Coroutines | 152% |\n| Errors | 103% |"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/README.md",
+      "quote": "Observed Linux behavior so far is mixed but fairly consistent: luars is often about 20% to 40% slower than native Lua on broad benchmark coverage, while still beating native Lua in a non-trivial subset of cases."
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/README.md",
+      "quote": "Current Windows snapshot on a Ryzen 7 5800X, measured against native Lua 5.5 on the same machine:"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/docs/benchmarks/windows.md",
+      "quote": "| `bench_arithmetic.lua` | 111% |\n| `bench_control_flow.lua` | 87% |\n| `bench_locals.lua` | 132% |\n| `bench_functions.lua` | 92% |\n| `bench_closures.lua` | 80% |\n| `bench_multiret.lua` | 78% |\n| `bench_tables.lua` | 92% |\n| `bench_table_lib.lua` | 118% |\n| `bench_iterators.lua` | 93% |\n| `bench_math.lua` | 98% |\n| `bench_metatables.lua` | 78% |\n| `bench_oop.lua` | 92% |\n| `bench_coroutines.lua` | 152% |\n| `bench_errors.lua` | 103% |"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/docs/benchmarks/macos.md",
+      "quote": "- CPU: macOS Apple Silicon M4 (by @sniper00)"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/docs/benchmarks/macos.md",
+      "quote": "| `bench_control_flow.lua` | 143% |"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/docs/benchmarks/macos.md",
+      "quote": "| `bench_closures.lua` | 99% |"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/docs/benchmarks/macos.md",
+      "quote": "| `bench_table_lib.lua` | 301% |"
+    },
+    {
+      "url": "https://github.com/CppCXY/lua-rs/blob/79d69c7282842c6dcfc4f68ec92ebb62628e8ebe/README.md",
+      "quote": "the coroutine result is unusually strong partly because native Lua's coroutine implementation on Windows pays heavily for `longjmp`-based control transfer"
+    }
+  ],
+  "checked": "2026-12-09"
+}
