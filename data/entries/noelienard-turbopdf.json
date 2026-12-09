@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/noeLienard/turbopdf",
+  "name": "TurboPDF",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "Puppeteer / Playwright printing HTML to PDF through headless Chromium",
+  "verdict": "downgrade",
+  "verdict_reason": "'About 40x faster than a headless browser' rests on one rounded row, ~20 ms against 700-900 ms for a 3-page invoice, on unspecified Apple Silicon. The README says to reproduce it with npm run bench, but that script times only TurboPDF; no browser run is in the repository. A native layout engine skipping browser launch is plausibly much faster, but the ratio is not reproducible from the project.",
+  "evidence_tier": "D",
+  "tier_reason": "One approximate comparison row with no browser harness, Chromium version or exact machine; the published script covers only TurboPDF.",
+  "claimed_speedup": "3-page invoice, 200 rows: ~20 ms vs 700–900 ms for Puppeteer / Playwright printing an already-open page (about 40×)",
+  "workload": "Render a generated 200-row invoice (3 pages) from HTML to PDF",
+  "metric": "milliseconds per document",
+  "hardware": "Apple Silicon (model not stated)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/noeLienard/turbopdf/blob/4de5888ef5710d80e57361efb4ecaddbc3f10f54/README.md",
+  "repo_url": "https://github.com/noeLienard/turbopdf",
+  "docs_url": "https://www.npmjs.com/package/turbopdf",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust, TypeScript",
+  "platforms": "Node.js native addon (about 11 MB with fonts)",
+  "install": "npm install turbopdf",
+  "maintenance_status": "active (0.3.0; last commit 2026-11-19)",
+  "stars": null,
+  "last_commit": "2026-11-19",
+  "one_liner": "Rust HTML/React/Markdown-to-PDF engine; its '~20 ms vs 700-900 ms in Chrome' row has no browser benchmark in the repository.",
+  "how_it_is_fast": "It lays out HTML and CSS (Flexbox, Grid) and writes PDF in one native process with built-in fonts, so there is no browser to launch, no page to load and no IPC to Chromium's print pipeline.",
+  "use_it_when": [
+    "You render invoices or reports on serverless platforms where launching Chromium is slow or impossible",
+    "You want byte-identical PDFs and tagged PDF/UA output"
+  ],
+  "skip_it_when": [
+    "Your documents rely on CSS or JavaScript that only a browser supports",
+    "You need the 40x figure for a decision: measure your own documents against Puppeteer"
+  ],
+  "caveats": [
+    "No browser timing code in bench/run.ts, despite the README's reproduction note",
+    "Browser timings count only printing an already-open page, per the footnote",
+    "Rounded values on an unnamed Apple Silicon machine"
+  ],
+  "tradeoffs": [
+    "A subset of CSS compared with a real browser",
+    "An 11 MB native module"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/noeLienard/turbopdf/blob/4de5888ef5710d80e57361efb4ecaddbc3f10f54/README.md",
+      "quote": "| 3-page invoice, 200 rows | **~20 ms** | 700–900 ms | – | – |"
+    },
+    {
+      "url": "https://github.com/noeLienard/turbopdf/blob/4de5888ef5710d80e57361efb4ecaddbc3f10f54/README.md",
+      "quote": "A 3-page invoice renders in **~20 ms**, about 40× faster than a headless browser."
+    },
+    {
+      "url": "https://github.com/noeLienard/turbopdf/blob/4de5888ef5710d80e57361efb4ecaddbc3f10f54/README.md",
+      "quote": "Measured on Apple Silicon; browser timings count only printing an already-open page. Reproduce with\n`npm run bench`."
+    },
+    {
+      "url": "https://github.com/noeLienard/turbopdf/blob/4de5888ef5710d80e57361efb4ecaddbc3f10f54/package.json",
+      "quote": "\"bench\": \"tsx bench/run.ts\""
+    },
+    {
+      "url": "https://github.com/noeLienard/turbopdf/blob/4de5888ef5710d80e57361efb4ecaddbc3f10f54/bench/run.ts",
+      "quote": "{ name: 'invoice, 200 table rows', options: { html: table(200) }, runs: 30, outputs: true },"
+    }
+  ],
+  "checked": "2026-12-09"
+}

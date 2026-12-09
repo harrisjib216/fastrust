@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/jolars/panache",
+  "name": "Panache (Markdown/Quarto/R Markdown formatter, linter and language server)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Prettier (prettier --parser markdown), the usual Markdown formatter, and Pandoc's markdown-to-markdown round trip",
+  "verdict": "confirm",
+  "verdict_reason": "The forum announcement's 23.0x over Prettier and 9.7x over Pandoc on a medium document holds up in the repository's current hyperfine data: on the 304 KB Pandoc manual Panache averages 18.3264 ms against Prettier's 556.9698 ms and Pandoc's 375.1729 ms (about 30x and 20x), and on a 9 KB file 3.7183 ms against 135.9196 ms and 44.5670 ms (derived from page data). Every run is a fresh process, so on small files most of the gap is Node.js and Pandoc start-up rather than formatting work.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the comparison script, pinned document corpus and raw hyperfine results (with CPU, OS and every tool's version) are committed.",
+  "claimed_speedup": "Forum: medium document panache 5.8 ms vs Prettier 133.9 ms (23.0) and Pandoc 56.6 ms (9.7). Repository data, Pandoc manual (304665 bytes): 18.3264 ms vs Prettier 556.9698 ms vs Pandoc 375.1729 ms; Pandoc test-suite file (9207 bytes): 3.7183 ms vs 135.9196 ms vs 44.5670 ms",
+  "workload": "Format one Markdown or Quarto document per fresh process (panache format, prettier --parser markdown, pandoc -f markdown -t markdown) over six pinned documents from 9 KB to 304 KB, timed with hyperfine",
+  "metric": "mean wall time per document (hyperfine, includes process start-up)",
+  "hardware": "AMD Ryzen 7 8700G",
+  "os": "Linux x86_64",
+  "toolchain": "panache 3.20.0 (release profile with thin LTO, codegen-units = 1), prettier 3.9.6, pandoc 3.14",
+  "benchmark_date": "2026-12-07",
+  "benchmark_url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+  "repo_url": "https://github.com/jolars/panache",
+  "docs_url": "https://panache.bz/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows binaries; VS Code/Positron extension and a pre-commit hook",
+  "install": "cargo install --locked panache, brew install panache, or pipx install panache-cli",
+  "maintenance_status": "active (3.20.1)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust formatter, linter and LSP for Markdown, Quarto and R Markdown; about 20-30x faster than Prettier and Pandoc per file, largely from start-up time.",
+  "how_it_is_fast": "A native binary starts in a few milliseconds where Prettier pays for Node.js start-up and Pandoc for its Haskell runtime; past that, Panache parses into a lossless syntax tree in one pass (rust-analyzer-style) and prints from it, and the gap still reaches about 20x on the 300 KB Pandoc manual, where start-up matters less.",
+  "use_it_when": [
+    "You format or lint Quarto, R Markdown or Pandoc-flavoured Markdown in pre-commit hooks or CI, where per-file process start-up adds up",
+    "You want format-on-save in the editor that understands fenced divs, Pandoc tables and citations"
+  ],
+  "skip_it_when": [
+    "Your repository already runs Prettier for everything and its Markdown output style is what you want",
+    "You need Pandoc's exact markdown writer output, which Panache does not reproduce"
+  ],
+  "caveats": [
+    "Every timing includes process start-up, which dominates for small files (Panache about 4 ms, Prettier over 130 ms even on 9 KB)",
+    "The tools apply different formatting policies, so the work is not identical; Pandoc's markdown round trip is a converter, not a formatter",
+    "First-party measurements on one machine"
+  ],
+  "tradeoffs": [
+    "Opinionated output; a switch from Prettier will reformat existing files",
+    "Code-block formatting delegates to external tools (air, ruff, prettier) that you install separately"
+  ],
+  "evidence": [
+    {
+      "url": "https://forum.posit.co/t/announcing-panache-a-language-server-formatter-and-linter-for-quarto-pandoc-and-r-markdown/210706",
+      "quote": "Panache is also fast by virtue of being written in Rust and formats 5000+ line files in around 10 milliseconds. Here is just one benchmark on a medium-sized document."
+    },
+    {
+      "url": "https://forum.posit.co/t/announcing-panache-a-language-server-formatter-and-linter-for-quarto-pandoc-and-r-markdown/210706",
+      "quote": "panache 5.8 1.0 Prettier 133.9 23.0 Pandoc 56.6 9.7"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "\"host\": {\"os\": \"linux\", \"arch\": \"x86_64\", \"cpu\": \"AMD Ryzen 7 8700G w/ Radeon 780M Graphics\"}"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"id\":\"pandoc_manual\",\"name\":\"Pandoc Manual (large reference doc)\",\"file\":\"pandoc_manual.md\",\"size_bytes\":304665,\"lines\":8149,\"iterations\":3}"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"document\":\"pandoc_manual\",\"formatter\":\"panache\",\"mean_ms\":18.3264"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"document\":\"pandoc_manual\",\"formatter\":\"prettier\",\"mean_ms\":556.9698"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"document\":\"pandoc_manual\",\"formatter\":\"pandoc\",\"mean_ms\":375.1729"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"id\":\"pandoc_testsuite\",\"name\":\"Pandoc Testsuite Fixture (9 KB)\",\"file\":\"pandoc_testsuite.md\",\"size_bytes\":9207"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"document\":\"pandoc_testsuite\",\"formatter\":\"panache\",\"mean_ms\":3.7183"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"document\":\"pandoc_testsuite\",\"formatter\":\"prettier\",\"mean_ms\":135.9196"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "{\"document\":\"pandoc_testsuite\",\"formatter\":\"pandoc\",\"mean_ms\":44.5670"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance_data.json",
+      "quote": "\"prettier\": {\"version\": \"3.9.6\"},\n      \"pandoc\":   {\"version\": \"3.14\"},"
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/benches/compare_all.sh",
+      "quote": "[prettier]=\"prettier --parser markdown $DOCS_DIR/$file\""
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/benches/compare_all.sh",
+      "quote": "[pandoc]=\"pandoc $DOCS_DIR/$file -f markdown -t markdown\""
+    },
+    {
+      "url": "https://github.com/jolars/panache/blob/a2f0c42d0090f592331f74f6252d77e96dba1b67/docs/guide/performance.qmd",
+      "quote": "Each command formats one document\nin a fresh process, so the timings include startup overhead."
+    }
+  ],
+  "checked": "2026-12-09"
+}

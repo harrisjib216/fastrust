@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/jaredwray/qrbit",
+  "name": "QrBit",
+  "domain": "data-formats",
+  "category": "qr-codes",
+  "baseline": "qrcode (node-qrcode 1.5.4), the standard JavaScript QR generator; @loskir/styled-qr-code-node 2.0.0",
+  "verdict": "downgrade",
+  "verdict_reason": "The SVG result is consistent: the Rust port of node-qrcode is about 1.3x faster (148 vs 192 µs per code). The PNG table's ops/sec column, which shows QrBit at about 2.9x, disagrees with its own time/op column (2 ms vs 1 ms for qrcode) and its sample counts, and carries a ±21% margin; it does not establish a PNG speedup over qrcode. The tables also name v3.0.0 while the package is at 3.2.0.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party tinybench scripts in the repository; no hardware, Node.js version or date, and the PNG rows have ±18-25% margins.",
+  "claimed_speedup": "SVG, no logo: QrBit 7K ops/s, 148µs vs qrcode toString 5K ops/s, 192µs (about 1.3x, derived from page data). PNG: QrBit 2K ops/s, 2ms, ±21.11%, 634 samples vs qrcode toBuffer 701 ops/s, 1ms, ±1.06%, 684 samples, so the throughput and latency columns point in opposite directions (derived from page data)",
+  "workload": "Generate a QR code for a random URL from a pool of 10,000 and render it to SVG or PNG; logo-embedding runs against styled-qr-code-node",
+  "metric": "operations per second and time per operation (tinybench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "tinybench ^6.2.0; qrcode ^1.5.4; QrBit tables generated at v3.0.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/README.md",
+  "repo_url": "https://github.com/jaredwray/qrbit",
+  "docs_url": "https://www.npmjs.com/package/qrbit",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "TypeScript, Rust",
+  "platforms": "Node.js native addon (napi-rs) for the usual desktop and server targets",
+  "install": "npm install qrbit",
+  "maintenance_status": "active (3.2.0; last commit 2026-12-06)",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "QR generator with a Rust port of node-qrcode: about 1.3x faster for SVG; its PNG table's 2.9x contradicts its own latency column.",
+  "how_it_is_fast": "The QR matrix is built by a byte-for-byte Rust port of node-qrcode, and PNG, JPEG and WebP are rasterised in Rust instead of through node-canvas. Results are cached by default (128 entries, one hour), which only helps when the same text repeats.",
+  "use_it_when": [
+    "You need QR codes with an embedded logo in Node.js without installing node-canvas",
+    "You generate many SVG QR codes and want a modest speedup over qrcode with identical matrices"
+  ],
+  "skip_it_when": [
+    "Plain PNG output is all you need: the published data does not show it beating qrcode",
+    "You want a pure-JavaScript dependency"
+  ],
+  "caveats": [
+    "tinybench's ops/sec is a mean of per-sample throughput; with ±21% variance it can diverge from mean latency, as it does in the PNG rows",
+    "The 'Cached' rows draw from 10,000 random URLs against a 128-entry cache, so they mostly measure the same uncached path",
+    "Tables were generated at v3.0.0; no hardware or Node.js version is given"
+  ],
+  "tradeoffs": [
+    "A native addon per platform",
+    "Buffer logos are slower than file paths because the image is copied into Rust"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/README.md",
+      "quote": "|  QrBit toSvg (Native) (v3.0.0)          |    🥇     |       7K  |    148µs  |  ±0.24%  |       7K  |\n|  QRCode toString (v1.5.4)               |   -21%    |       5K  |    192µs  |  ±0.48%  |       5K  |"
+    },
+    {
+      "url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/README.md",
+      "quote": "|  QrBit toPng (v3.0.0)                   |   -36%    |       2K  |      2ms  |  ±21.11%  |     634   |\n|  QRCode toBuffer (v1.5.4)               |   -80%    |     701   |      1ms  |  ±1.06%   |     684   |"
+    },
+    {
+      "url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/README.md",
+      "quote": "QrBit renders SVG with its own Rust QR engine — a byte-for-byte port of `node-qrcode`"
+    },
+    {
+      "url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/benchmark/qrcode-png.ts",
+      "quote": "const urls = Array.from({ length: 10000 }, () => faker.internet.url());"
+    },
+    {
+      "url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/src/qrbit.ts",
+      "quote": "Caching is enabled by default. The default cache keeps 128 entries for one hour."
+    },
+    {
+      "url": "https://github.com/jaredwray/qrbit/blob/ad38b15826b7457723dec58cdad92d8fdd878c7d/package.json",
+      "quote": "\"version\": \"3.2.0\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

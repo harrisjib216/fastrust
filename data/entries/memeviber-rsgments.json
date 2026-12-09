@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/memeviber/Rsgments",
+  "name": "Rsgments (Rust state-machine engine for Pygments lexers)",
+  "domain": "text-processing",
+  "category": "syntax-highlighting",
+  "baseline": "Pygments' own RegexLexer engine (Pygments 2.21.0 lexers)",
+  "verdict": "confirm",
+  "verdict_reason": "Tokenizing about 6,000 lines of Python with the standard PythonLexer takes 52.46 ms through Rsgments' get_tokens against 653.34 ms in Pygments (12.5x), 16.5x with its flat-span API. The README's own adversarial suite shows where it falls off: when lexer rules must fall back to Python regex callbacks the gain drops to 1.56x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; trimmed means of 14 runs from committed bench.py and bench_adversarial.py, but no hardware, Python version or date.",
+  "claimed_speedup": "PythonLexer, ~5,995 lines / 81,750 tokens: Pygments 653.34 ms vs Rsgments get_tokens 52.46 ms (12.50x), lex_flat_spans 39.57 ms (16.50x). Adversarial lexer with 10 Python-only rules at the top: 47.73 ms vs 30.64 ms (1.56x)",
+  "workload": "Lexing a ~6,000-line Python file with Pygments' PythonLexer through the standard token stream and through span APIs, plus synthetic stress lexers that force Python fallbacks",
+  "metric": "trimmed mean of 14 runs (fastest and slowest discarded)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Pygments 2.21.0 lexers",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md#standard-pythonlexer-benchmark",
+  "repo_url": "https://github.com/memeviber/Rsgments",
+  "docs_url": "https://pypi.org/project/rsgments/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.9-3.14 and free-threaded 3.13t/3.14t wheels for Linux, macOS and Windows",
+  "install": "pip install rsgments",
+  "maintenance_status": "active (0.3.7; last commit 2026-11-20)",
+  "stars": null,
+  "last_commit": "2026-11-20",
+  "one_liner": "Compiles Pygments RegexLexer rules into native Rust state machines, producing the same token stream about 12x faster for the Python lexer.",
+  "how_it_is_fast": "Lexer rules are compiled at runtime into a Rust hybrid DFA and regex engine, so the hot loop of matching rules and emitting tokens runs natively; only rules with Python callbacks or unsupported regex features fall back to Python.",
+  "use_it_when": [
+    "Highlighting large files or many documents with Pygments lexers, for example in documentation builds or editors"
+  ],
+  "skip_it_when": [
+    "Lexers dominated by Python callbacks or features the native engine does not support, where the speedup drops toward 1.5x"
+  ],
+  "caveats": [
+    "No hardware or Python version stated",
+    "Gains vary by lexer; only the PythonLexer is shown as a real-world case"
+  ],
+  "tradeoffs": [
+    "Adds a native dependency alongside Pygments"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md",
+      "quote": "The following results are trimmed means of 14 runs. The fastest and slowest runs were discarded, and the remaining 12 were averaged."
+    },
+    {
+      "url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md",
+      "quote": "The benchmark processes approximately 5,995 lines and 81,750 tokens."
+    },
+    {
+      "url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md",
+      "quote": "| Original Pygments | 653.34 ms | 1.00x |\n| Rsgments (`get_tokens`) | 52.46 ms | 12.50x |"
+    },
+    {
+      "url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md",
+      "quote": "| Rsgments (`lex_flat_spans`) | 39.57 ms | 16.50x |"
+    },
+    {
+      "url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md",
+      "quote": "| **3B. PyOnly-top** (10 `PyOnly` rules at the top, 50% hit rate) | 16,000 | 47.73 ms | 30.64 ms (1.56x) |"
+    },
+    {
+      "url": "https://github.com/memeviber/Rsgments/blob/3d0f006433b7e6d9f371185f1077a6d43c076c08/README.md",
+      "quote": "Rsgments has been tested against the full Pygments 2.21.0 lexer ecosystem, successfully compiling all 427 compatible `RegexLexer` classes."
+    }
+  ],
+  "checked": "2026-12-09"
+}

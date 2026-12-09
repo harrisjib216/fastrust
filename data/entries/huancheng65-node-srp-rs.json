@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/HuanCheng65/node-srp-rs",
+  "name": "@ruc-cheese/node-srp-rs",
+  "domain": "crypto-and-hashing",
+  "category": "password-hashing-and-tokens",
+  "baseline": "secure-remote-password 0.3 (SRP-6a on jsbn), and the author's BigInt rewrite of it",
+  "verdict": "confirm",
+  "verdict_reason": "A complete SRP-6a login takes 5.273 ms against 84.076 ms with jsbn (15.95x) and 19.956 ms with native BigInt (3.78x); verifier and ephemeral generation are 12x-15x faster than jsbn. The machine is not stated, and the Rust side uses GMP (rug) on Linux but num-bigint on macOS and Windows, so the ratio depends on which build ran.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party script (benchmark.js) in the repository; no hardware, OS, Node.js version or date.",
+  "claimed_speedup": "Complete authentication flow 5.273 ms vs jsbn 84.076 ms and BigInt 19.956 ms (15.95x vs jsbn); verifier generation 0.575 vs 8.890 ms; averages 12.77x vs jsbn and 3.75x vs BigInt",
+  "workload": "SRP-6a salt, private key, verifier, client/server ephemeral and session derivation, and the complete flow, 100 iterations each",
+  "metric": "mean ms per operation",
+  "hardware": "",
+  "os": "",
+  "toolchain": "napi-rs 2; rug 1.27 (GMP) on Linux, num-bigint 0.4 on macOS and MSVC",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/README.md",
+  "repo_url": "https://github.com/HuanCheng65/node-srp-rs",
+  "docs_url": "https://www.npmjs.com/package/@ruc-cheese/node-srp-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js native addon (napi-rs) with Linux glibc/musl, macOS and Windows builds",
+  "install": "npm install @ruc-cheese/node-srp-rs",
+  "maintenance_status": "stale (0.2.2; last commit 2025-03-29)",
+  "stars": null,
+  "last_commit": "2025-03-29",
+  "one_liner": "SRP-6a for Node.js in Rust (GMP on Linux): a full login 16x faster than jsbn-based secure-remote-password and 3.8x faster than a BigInt port.",
+  "how_it_is_fast": "SRP is dominated by 2048-4096-bit modular exponentiation. jsbn does it in JavaScript limbs; native BigInt is faster; the addon calls GMP through rug on Linux (num-bigint elsewhere), whose assembly-optimised modexp is faster still.",
+  "use_it_when": [
+    "You run SRP-6a servers in Node.js and login latency or CPU per login matters",
+    "You are on Linux, where the GMP backend is used"
+  ],
+  "skip_it_when": [
+    "You can switch to a modern PAKE or password hashing scheme instead of SRP",
+    "You deploy on macOS or Windows and need the published ratio: those builds use num-bigint, which was not benchmarked separately"
+  ],
+  "caveats": [
+    "No machine or Node.js version stated",
+    "Backend differs by platform (GMP vs num-bigint)",
+    "No commits since March 2025"
+  ],
+  "tradeoffs": [
+    "A native addon; GMP is LGPL",
+    "Smaller ecosystem than secure-remote-password"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/README.md",
+      "quote": "| Verifier Generation | 8.890 ms | 2.217 ms | 0.575 ms | 4.01x | 15.45x |"
+    },
+    {
+      "url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/README.md",
+      "quote": "| Complete Authentication Flow | 84.076 ms | 19.956 ms | 5.273 ms | 4.21x | 15.95x |"
+    },
+    {
+      "url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/README.md",
+      "quote": "The Rust implementation is on average **12.77x faster** than the original JavaScript implementation and **3.75x faster** than the BigInt-based JavaScript implementation."
+    },
+    {
+      "url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/Cargo.toml",
+      "quote": "# Use num-bigint on platforms where rug has issues (macOS and MSVC)"
+    },
+    {
+      "url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/Cargo.toml",
+      "quote": "rug = { version = \"1.27\", features = [\"rand\", \"num-traits\"] }"
+    },
+    {
+      "url": "https://github.com/HuanCheng65/node-srp-rs/blob/17653b6d95dc0bb9ccf8d808516eea870607cb80/benchmark.js",
+      "quote": "function runBenchmark(iterations = 100) {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

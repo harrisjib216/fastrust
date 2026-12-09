@@ -1,0 +1,136 @@
+{
+  "id": "https://github.com/Taaitaaiger/RustFFT.jl",
+  "name": "RustFFT.jl (RustFFT for Julia)",
+  "domain": "numerics-and-media",
+  "category": "fft-and-dsp",
+  "baseline": "FFTW.jl, Julia's default FFT package (the FFTW C library), single-threaded",
+  "verdict": "downgrade",
+  "verdict_reason": "The announcement's 'approximately twice as fast as FFTW.jl for powers-of-two sizes' comes from small transforms (up to 4096 points) with FFTW planned in its default ESTIMATE mode, and the author's own ratio chart shows FFTW ahead at many lengths below about 20. An independent run in the release thread with FFTW planned PATIENT on x86_64 found a tie at 2^16 (569.428 μs vs 573.886 μs median) and RustFFT about 1.1x faster at 2^16+7 and at a 7-smooth length (derived from page data); on Apple M1, where Julia's FFTW lacked planner support, FFTW won by about 1.2-1.9x. Real gains for odd sizes, not a general 2x.",
+  "evidence_tier": "B",
+  "tier_reason": "The decisive numbers are an independent forum benchmark with the code, Julia version, CPU and FFTW flags shown; the author's README chart states the machine and package versions but publishes no numbers, and the independent run used the first release (before the 0.2 overhead fixes).",
+  "claimed_speedup": "Author: 'approximately twice as fast as FFTW.jl for powers-of-two sizes' (sizes 2 to 4096, FFTW default plan). Independent, x86_64 with FFTW.PATIENT: 2^16 median 569.428 μs vs FFTW 573.886 μs; 2^16+7: 3.263 ms vs 3.699 ms; next 7-smooth size above 2^16: 650.530 μs vs 730.624 μs. Apple M1: 385.834 μs vs FFTW 316.834 μs at 2^16; 890.855 μs vs 468.583 μs at the 7-smooth size",
+  "workload": "In-place forward complex FFT of a ComplexF64 vector: the author swept lengths 2-128 and 256-4096 with @btime on ones() data; the independent run timed random vectors of length 2^16, 2^16+7 and the next 7-smooth size above 2^16 with BenchmarkTools (evals=1)",
+  "metric": "median time per transform",
+  "hardware": "Author: Intel Core i7-12700H, 32 GB; independent: Intel Core i7-4870HQ (x86_64 Linux) and Apple M1 (macOS)",
+  "os": "Ubuntu 22.04.2 (author); Linux x86_64 and macOS arm64 (independent)",
+  "toolchain": "Author: Julia 1.9.2, FFTW.jl 1.7.1, RustFFT.jl 0.2.0; independent: Julia 1.9.0 with RustFFT.jl's first release, single thread",
+  "benchmark_date": "2023-08",
+  "benchmark_url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+  "repo_url": "https://github.com/Taaitaaiger/RustFFT.jl",
+  "docs_url": "https://taaitaaiger.github.io/RustFFT.jl/dev/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Julia wrapper (jlrs) over the Rust rustfft crate, shipped as rustfft_jll",
+  "platforms": "Platforms with a rustfft_jll binary; Julia 1.10+ for the current release",
+  "install": "pkg> add RustFFT",
+  "maintenance_status": "active (0.5.0)",
+  "stars": null,
+  "last_commit": "2026-09-15",
+  "one_liner": "RustFFT behind Julia's AbstractFFTs API; ~2x FFTW only for small power-of-two sizes against an unplanned FFTW, and roughly a tie at 65536 points.",
+  "how_it_is_fast": "RustFFT picks a SIMD (AVX/SSE/Neon) algorithm per length at plan time, including mixed-radix and Rader/Bluestein paths for awkward sizes, and the wrapper hands it the Julia array in place. Version 0.2 cut per-call overhead by letting callers skip array checks and reuse a planner, which matters most for the tiny lengths where the 2x shows up.",
+  "use_it_when": [
+    "You run many small or odd-length 1-D complex FFTs and want a non-GPL alternative to FFTW",
+    "Your lengths are not 2^a3^b5^c7^d, where RustFFT's Rader/Bluestein paths beat FFTW in the independent run"
+  ],
+  "skip_it_when": [
+    "You need multidimensional, real-input or multithreaded transforms, or DCT/DST: only 1-D complex vectors are supported",
+    "You already plan FFTW with MEASURE/PATIENT for large power-of-two sizes, where the two tie"
+  ],
+  "caveats": [
+    "The author's 2x is read off charts of lengths up to 4096 with FFTW in its default ESTIMATE planning; no table of numbers is published",
+    "The independent benchmark ran the first release, before 0.2's overhead reductions, and on one machine per architecture",
+    "On aarch64 the Julia FFTW build lacked planner support at the time, which handicaps FFTW there",
+    "Results from 2023 with Julia 1.9; neither library has been re-measured since"
+  ],
+  "tradeoffs": [
+    "Only Vector{ComplexF64} and Vector{ComplexF32}; FFTW.jl covers N-d, real and r2r transforms",
+    "Each call allocates a little (64 bytes, 2 allocations in the independent run); FFTW's in-place plans allocate nothing"
+  ],
+  "evidence": [
+    {
+      "url": "https://discourse.julialang.org/t/rustfft-jl-v0-2-abstractffts-interface-and-performance-improvements/102502",
+      "quote": "While there are many cases where FFTW.jl is faster than RustFFT.jl, the overall trend is that RustFFT.jl is approximately twice as fast as FFTW.jl for powers-of-two sizes."
+    },
+    {
+      "url": "https://github.com/Taaitaaiger/RustFFT.jl/blob/a137e9ac463656fce84288890718cf3d188e3668/README.md",
+      "quote": "The benchmarks performed the following benchmark, with `j` ranging from 2 up to and including 128 in steps of 1, and from 256 up to and including 4096 in steps of 256:"
+    },
+    {
+      "url": "https://github.com/Taaitaaiger/RustFFT.jl/blob/a137e9ac463656fce84288890718cf3d188e3668/README.md",
+      "quote": "@btime plan * data setup = (data = ones(ComplexF64, j); plan = plan_fft!(data))"
+    },
+    {
+      "url": "https://github.com/Taaitaaiger/RustFFT.jl/blob/a137e9ac463656fce84288890718cf3d188e3668/README.md",
+      "quote": "CPU: Intel Core i7-12700H"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "fftw_plan! = FFTW.plan_fft!(copy(v); flags=FFTW.PATIENT)"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "CPU: 8 × Intel(R) Core(TM) i7-4870HQ CPU @ 2.50GHz"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     569.428 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     573.886 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     3.263 ms"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     3.699 ms"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "julia> bench(nextprod((2, 3, 5, 7), 1<<16 + 1))"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     650.530 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     730.624 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Here RustFFT seems to beat FFTW on non-powers-of-2 sizes."
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "I had tried PATIENT for the 2^16 vector and didn’t find any significant difference."
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     385.834 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     316.834 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     890.855 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Time  (median):     468.583 μs"
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "Julia’s FFTW build for aarch64 is missing planner support due to a missing configure flag if I recall correctly so that’s why MEASURE made no difference."
+    },
+    {
+      "url": "https://discourse.julialang.org/t/ann-rustfft-jl-compute-forward-and-inverse-ffts-with-rustfft/99574",
+      "quote": "It looks like RustFFT doesn’t currently have multidimensional transforms, real-input transforms, DCTs/DSTs, or multi-threading?"
+    }
+  ],
+  "checked": "2026-12-09"
+}

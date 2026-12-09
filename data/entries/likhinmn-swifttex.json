@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/LikhinMN/swifttex",
+  "name": "SwiftTeX (swifttex-wasm)",
+  "domain": "data-formats",
+  "category": "html-and-markdown",
+  "baseline": "KaTeX (the standard fast JavaScript LaTeX math renderer)",
+  "verdict": "reject",
+  "verdict_reason": "The 'up to 5x faster than KaTeX for complex equations' claim rests on a three-row table of rounded guesses (<0.1ms vs ~0.5ms) with no benchmark code, machine or versions in the repository. The table contradicts the claim: the largest ratio is on the simplest expression, x^2, and the most complex row is about 2x. It also compares SVG rendering with KaTeX, which outputs HTML and MathML, not SVG.",
+  "evidence_tier": "D",
+  "tier_reason": "Approximate, unsourced numbers; no benchmark script, hardware or KaTeX version.",
+  "claimed_speedup": "x^2 <0.1ms vs ~0.5ms; \\frac{x^2}{\\sqrt{y}} <0.5ms vs ~1ms; \\sum_{i=0}^{n} \\frac{x_i}{\\sigma} <1ms vs ~2ms; headline 'Up to 5x faster than KaTeX for complex equations'",
+  "workload": "Rendering three short LaTeX expressions (SwiftTeX to SVG)",
+  "metric": "milliseconds per expression (approximate)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/LikhinMN/swifttex/blob/7755cf1ebe1dc7a38e21812f4bc2c5852eafebcf/README.md",
+  "repo_url": "https://github.com/LikhinMN/swifttex",
+  "docs_url": "https://www.npmjs.com/package/swifttex-wasm",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (WebAssembly)",
+  "platforms": "WebAssembly in browsers and Node.js",
+  "install": "npm install swifttex-wasm",
+  "maintenance_status": "stale (0.4.0; single published version line, last commit 2026-06-14)",
+  "stars": null,
+  "last_commit": "2026-06-14",
+  "one_liner": "Rust/WASM LaTeX math renderer whose 'up to 5x faster than KaTeX' rests on three rounded guesses, with no benchmark code.",
+  "how_it_is_fast": "A Rust lexer, parser and layout engine using KaTeX font metrics, compiled to WebAssembly and emitting SVG or MathML. No measurement in the repository shows whether this beats KaTeX's JavaScript.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need a measured speedup over KaTeX: none is published",
+    "You need KaTeX's breadth of supported commands and HTML output"
+  ],
+  "caveats": [
+    "No benchmark harness, hardware, KaTeX version or date",
+    "The table's biggest ratio is on x^2, the opposite of 'for complex equations'",
+    "KaTeX does not render SVG, so the outputs being compared differ"
+  ],
+  "tradeoffs": [
+    "WebAssembly module load before the first render"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/LikhinMN/swifttex/blob/7755cf1ebe1dc7a38e21812f4bc2c5852eafebcf/README.md",
+      "quote": "- **Blazing Fast**: Up to 5x faster than KaTeX for complex equations thanks to WebAssembly."
+    },
+    {
+      "url": "https://github.com/LikhinMN/swifttex/blob/7755cf1ebe1dc7a38e21812f4bc2c5852eafebcf/README.md",
+      "quote": "| `x^2`                             | **<0.1ms**   | ~0.5ms |\n| `\\frac{x^2}{\\sqrt{y}}`            | **<0.5ms**   | ~1ms   |\n| `\\sum_{i=0}^{n} \\frac{x_i}{\\sigma}` | **<1ms**     | ~2ms   |"
+    },
+    {
+      "url": "https://github.com/LikhinMN/swifttex/blob/7755cf1ebe1dc7a38e21812f4bc2c5852eafebcf/README.md",
+      "quote": "Below are benchmark comparisons for common expressions rendered to SVG:"
+    },
+    {
+      "url": "https://katex.org/docs/options",
+      "quote": "htmlAndMathml: Outputs HTML for visual rendering and includes MathML for accessibility. This is the default."
+    }
+  ],
+  "checked": "2026-12-09"
+}

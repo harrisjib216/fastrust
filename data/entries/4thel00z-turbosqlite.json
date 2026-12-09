@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/4thel00z/turbosqlite",
+  "name": "turbosqlite (SQLite for Python with a Rust core, sync and asyncio APIs)",
+  "domain": "storage",
+  "category": "sql-drivers",
+  "baseline": "The standard library's sqlite3 module (also apsw and aiosqlite)",
+  "verdict": "confirm",
+  "verdict_reason": "With the same pragmas on both sides, a point read takes 0.59 µs against 1.98 µs for sqlite3, a 1,000-row scan 84.8 against 381.7 µs and an insert 0.163 against 0.661 µs per row, and under asyncio it is 0.94 against 83.04 µs per read for aiosqlite. The page states the limit itself: when every commit must reach disk it is no faster (2807 vs 2168 µs), the RAM-first gain coming from many commits sharing one sync.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; machine, OS, CPython and a make target are stated, but not the SQLite versions or compile options on each side, the number of runs ('best of several') or a date.",
+  "claimed_speedup": "µs per operation, WAL file database: point read 0.59 vs sqlite3 1.98 (apsw 1.06); scan 1000 rows 84.8 vs 381.7; insert per row 0.163 vs 0.661. asyncio point read 0.94 vs aiosqlite 83.04. Commit with each one synced to disk: 2807 vs sqlite3 2168; ram=True with 10,000 commits then one durable(): 2.06",
+  "workload": "Point reads, 1,000-row scans and inserts on a file database in WAL mode with matched pragmas; asyncio reads and inserts; commit latency in memory and with F_FULLFSYNC to disk",
+  "metric": "µs per operation, best of several runs",
+  "hardware": "Apple M3 Pro",
+  "os": "macOS 27.2",
+  "toolchain": "CPython 3.12",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+  "repo_url": "https://github.com/4thel00z/turbosqlite",
+  "docs_url": "https://pypi.org/project/turbosqlite/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3), bundled SQLite",
+  "platforms": "CPython wheels",
+  "install": "pip install turbosqlite",
+  "maintenance_status": "active (0.4.1; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A Rust-core SQLite binding for Python, about 3-4x faster than the sqlite3 module per row and far faster than aiosqlite, with an optional RAM-first commit mode.",
+  "how_it_is_fast": "Statements are cached and rows converted to Python objects in Rust against a bundled, specially compiled SQLite, and the asyncio API runs short queries inline instead of hopping to a worker thread per call as aiosqlite does.",
+  "use_it_when": [
+    "Read-heavy or insert-heavy SQLite workloads from Python, especially from asyncio code using aiosqlite",
+    "Many small commits that can share one durable sync (ram=True)"
+  ],
+  "skip_it_when": [
+    "Every commit must be durable before the next starts; the page shows no gain there",
+    "You need the exact sqlite3 DB-API module behaviour"
+  ],
+  "caveats": [
+    "SQLite versions and compile options differ between the bundled build and CPython's sqlite3, and the page does not list them",
+    "No date or run count",
+    "ram=True trades durability for speed until durable() is awaited"
+  ],
+  "tradeoffs": [
+    "A different API from sqlite3, not a drop-in DB-API module",
+    "Bundles its own SQLite rather than using the system one"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+      "quote": "Apple M3 Pro, macOS 27.2, CPython 3.12. Each number is the best of several runs, in µs per operation; lower is better. Every comparison uses the same pragmas on both sides unless a row says otherwise."
+    },
+    {
+      "url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+      "quote": "| library | point read | scan 1000 rows | insert, per row |"
+    },
+    {
+      "url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+      "quote": "| sqlite3, matched | 1.98 | 381.7 | 0.661 |\n| apsw, matched | 1.06 | 185.1 | 0.341 |\n| **turbosqlite** | **0.59** | **84.8** | **0.163** |"
+    },
+    {
+      "url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+      "quote": "| aiosqlite | 83.04 | 49.00 | 437.2 | 63.95 |\n| **turbosqlite** | **0.94** | **1.21** | **117.3** | **27.99** |"
+    },
+    {
+      "url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+      "quote": "| sqlite3, `synchronous=full`, each commit synced | 2168 |\n| turbosqlite `ram=True`, `durable()` after each commit | 2807 |\n| **turbosqlite `ram=True`, 10,000 commits then one `durable()`** | **2.06** |"
+    },
+    {
+      "url": "https://github.com/4thel00z/turbosqlite/blob/20789c367f4741362c592899e05ba9ae015889b6/docs/benchmarks.md",
+      "quote": "A commit that must be on disk before the next one starts is bound by the drive's flush, and turbosqlite is no faster there."
+    }
+  ],
+  "checked": "2026-12-09"
+}

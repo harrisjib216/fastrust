@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/Elan456/fastquadtree",
+  "name": "fastquadtree (Rust quadtree for Python with a pyqtree drop-in shim)",
+  "domain": "numerics-and-media",
+  "category": "spatial-indexes",
+  "baseline": "pyqtree (pure Python), with Rtree, Shapely STRtree and other quadtree packages for reference",
+  "verdict": "confirm",
+  "verdict_reason": "Building a 500,000-point index and running 500 queries takes 0.285 s with fastquadtree's list API against 2.909 s for PyQtree (10.20x) and 0.068 s with NumPy output; the drop-in pyqtree shim is 10.333x faster than the original with no code changes. Shapely's STRtree, already a common dependency, is nearly as fast (9.40x) on the same test.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but CPU, OS, CPython version, configuration and repeats are stated and the benchmark scripts are in the repository.",
+  "claimed_speedup": "500,000 points, 500 queries, total time: fastquadtree 0.285 s (10.20×), with NumPy output 0.068 s (42.52×), Shapely STRtree 0.309 s (9.40×), PyQtree 2.909 s. pyqtree shim: 1.127 s vs original pyqtree 11.647 s (10.333x)",
+  "workload": "Inserting 500,000 points into a (0, 0, 1000, 1000) quadtree with up to 128 points per node and depth 16, then 500 range queries; the shim test runs pyqtree's own Index API",
+  "metric": "build plus query wall time (s)",
+  "hardware": "AMD Ryzen 7 3700X (8 cores, 16 threads), 31.3 GB RAM",
+  "os": "CachyOS Linux x86_64",
+  "toolchain": "CPython 3.14.5",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+  "repo_url": "https://github.com/Elan456/fastquadtree",
+  "docs_url": "https://elan456.github.io/fastquadtree/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "Wheels for Windows, macOS, Linux and Pyodide",
+  "install": "pip install fastquadtree",
+  "maintenance_status": "active (2.4.2; last commit 2026-06-21)",
+  "stars": null,
+  "last_commit": "2026-06-21",
+  "one_liner": "A Rust point and rectangle quadtree for Python, about 10x faster than pyqtree through its own API or a drop-in pyqtree shim, and about 40x with NumPy output.",
+  "how_it_is_fast": "Nodes and points live in a Rust tree, bulk inserts and queries cross into Python once per call, and query_np returns NumPy arrays instead of building a Python list of tuples per hit.",
+  "use_it_when": [
+    "Code using pyqtree for many inserts and range queries; the shim needs only an import change",
+    "Games or simulations doing broadphase collision or k-NN on points and rectangles"
+  ],
+  "skip_it_when": [
+    "You already have Shapely; its STRtree was nearly as fast on this test"
+  ],
+  "caveats": [
+    "The PyQtree query time differs between the two tables on the same page (0.414 s vs 9.536 s), so the query workloads are not the same",
+    "No benchmark date"
+  ],
+  "tradeoffs": [
+    "Native wheels instead of pure Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+      "quote": "- Points: **500,000**, Queries: **500**"
+    },
+    {
+      "url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+      "quote": "| fastquadtree (np)[^fqtnp] | 0.052 | 0.017 | 0.068 | 42.52× |\n| fastquadtree[^fqt] | 0.054 | 0.231 | 0.285 | 10.20× |\n| Shapely STRtree[^npreturn] | 0.200 | 0.110 | 0.309 | 9.40× |"
+    },
+    {
+      "url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+      "quote": "| PyQtree      | 2.495 | 0.414 | 2.909 | 1.00× |"
+    },
+    {
+      "url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+      "quote": "| pyqtree (fastquadtree) | 0.326 | 0.801 | 1.127 |\n| pyqtree (original) | 2.111 | 9.536 | 11.647 |"
+    },
+    {
+      "url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+      "quote": "This is a **total speedup of 10.333x** compared to the original pyqtree and requires no code changes."
+    },
+    {
+      "url": "https://github.com/Elan456/fastquadtree/blob/aae025a8884e6fe8b236aa4c6265c0fba159c743/docs/benchmark.md",
+      "quote": "- **OS**: CachyOS 7.0.10-1-cachyos x86_64\n- **Python**: CPython 3.14.5\n- **CPU**: AMD Ryzen 7 3700X 8-Core Processor (16 threads)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

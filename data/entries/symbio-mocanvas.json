@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/SYMBIO/mocanvas",
+  "name": "mocanvas",
+  "domain": "numerics-and-media",
+  "category": "frontend-and-gui",
+  "baseline": "tldraw 5.4.0 (the React infinite-canvas SDK whose API mocanvas mirrors)",
+  "verdict": "confirm",
+  "verdict_reason": "On an M3 Pro with hardware WebGL, production builds of both and identical scripted workloads, mocanvas creates shapes 2.4x-3.1x faster and drags a selection 1.8x-2.3x faster per frame, with a tie at 1,000 mixed shapes; the gap to first paint and on large pan/zoom is wider. The authors flag their own earlier software-rasterised table as wrong and mark this run as from a dirty tree.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Playwright harness in the repository with machine, OS, Chromium version, flags and medians of three repeats, but measured from an uncommitted working tree and not run by anyone else.",
+  "claimed_speedup": "Apple M3 Pro, headless Chromium 151, median of 3: create 1,000 geo shapes 17 ms vs 44 ms (2.6x), 20,000 geo 145 vs 387 ms (2.7x), 20,000 mixed 234 vs 609 ms (2.6x); drag selection 20,000 geo 233.3 vs 541.6 ms per frame (2.3x); 1,000 mixed 16.6 vs 16.8 ms (a tie)",
+  "workload": "createShapes of 1,000-20,000 hand-drawn geo or mixed shapes in one transaction; select-all drag frame times; driven through the same window.bench API for both libraries",
+  "metric": "median milliseconds (wall time of createShapes; per-frame time while dragging)",
+  "hardware": "Apple M3 Pro, 11 cores, 36 GB; GPU rasterisation through ANGLE Metal",
+  "os": "macOS (Darwin 25.5.0, arm64)",
+  "toolchain": "headless Chromium 151.0.7922.34 (Playwright 1.62.1), Node v25.9.0; production vite builds of tldraw 5.4.0 and mocanvas 4.0.1",
+  "benchmark_date": "2026-09-11",
+  "benchmark_url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/docs/BENCHMARK.md",
+  "repo_url": "https://github.com/SYMBIO/mocanvas",
+  "docs_url": "https://www.npmjs.com/package/@mocanvas/mocanvas",
+  "license": "Source-available (LicenseRef-mocanvas): free for non-commercial use, evaluation and non-profits; commercial use needs an agreement",
+  "usability": "copyable",
+  "language": "Rust (WebAssembly), TypeScript",
+  "platforms": "Browsers with WebGL2 (WebGPU planned); React",
+  "install": "npm install @mocanvas/mocanvas react react-dom",
+  "maintenance_status": "active (4.17.0; last commit 2026-11-16)",
+  "stars": null,
+  "last_commit": "2026-11-16",
+  "one_liner": "tldraw-compatible infinite canvas with a Rust/WebAssembly engine and WebGL2 renderer: 2.4x-3.1x faster shape creation and up to 2.3x faster drags than tldraw 5.4.",
+  "how_it_is_fast": "Geometry, hit-testing, the spatial index, culling and tessellation run in WebAssembly and write vertex data straight into GPU buffers in linear memory, drawn by WebGL2. tldraw renders shapes as DOM and SVG, so its per-shape cost grows with the scene.",
+  "use_it_when": [
+    "Your tldraw canvases hold thousands of shapes and creation or dragging has become slow",
+    "You can accept a source-available licence that requires an agreement for commercial use"
+  ],
+  "skip_it_when": [
+    "You ship a commercial product and cannot sign a licence agreement",
+    "Your scenes have a few hundred shapes: at 1,000 mixed shapes both hit the frame floor"
+  ],
+  "caveats": [
+    "Measured from a dirty working tree at c78401a; the authors call the numbers provisional",
+    "Pan and zoom at small sizes sit at the browser's frame cadence for both libraries and cannot separate them",
+    "First-party benchmark of the authors' own library against a competitor"
+  ],
+  "tradeoffs": [
+    "Not open source",
+    "A clean-room reimplementation: rendering agrees with tldraw on 99.2-99.3% of shape interiors, not exactly"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/README.md",
+      "quote": "| 1,000 geo shapes | 17 ms | 44 ms | **2.6× faster** |\n| 5,000 geo shapes | 43 ms | 131 ms | **3.1× faster** |\n| 20,000 geo shapes | 145 ms | 387 ms | **2.7× faster** |\n| 1,000 mixed | 29 ms | 70 ms | **2.4× faster** |\n| 5,000 mixed | 80 ms | 191 ms | **2.4× faster** |\n| 20,000 mixed | 234 ms | 609 ms | **2.6× faster** |"
+    },
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/README.md",
+      "quote": "| 20,000 geo shapes | 233.3 ms | 541.6 ms | **2.3× faster** |\n| 1,000 mixed | 16.6 ms | 16.8 ms | a tie, at the frame floor |"
+    },
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/docs/BENCHMARK.md",
+      "quote": "| Machine | Apple M3 Pro, 11 cores, 36 GB |\n| OS | Darwin 25.5.0 (arm64) |\n| Node | v25.9.0 |\n| Browser | headless Chromium 151.0.7922.34 (Playwright 1.62.1) |"
+    },
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/docs/BENCHMARK.md",
+      "quote": "| Matrix | N ∈ {1000, 5000, 20000} × kind ∈ {geo, mixed}, 3 repeats, medians reported |"
+    },
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/docs/BENCHMARK.md",
+      "quote": "_Measured from a **dirty working tree** at `c78401a`: the bundle under measurement was built from the files as they were when this run started, which are not any committed state. Treat these numbers as provisional until they are re-run on a clean tree._"
+    },
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/README.md",
+      "quote": "An earlier version of this table was measured under software rasterisation and\nwas wrong in both directions"
+    },
+    {
+      "url": "https://github.com/SYMBIO/mocanvas/blob/3132aa391dd16e31fb1ea9ec196b36f0068cca31/LICENSE",
+      "quote": "This software is source-available, not open source."
+    }
+  ],
+  "checked": "2026-12-09"
+}

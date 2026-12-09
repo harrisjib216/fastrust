@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/marketcalls/opengreeks",
+  "name": "OpenGreeks (Rust options pricing, Greeks and implied volatility, drop-in for vollib)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "vollib 1.0.7 and py_vollib 1.0.1",
+  "verdict": "downgrade",
+  "verdict_reason": "The 'up to 183x' headline compares OpenGreeks' batch call over 177 strikes with a Python loop of vollib scalar calls; like for like, a single Black-76 call is 12.7-34.2x faster for the price and first-order Greeks and 57.5x for implied volatility, and the chain IV gain is 17x. Those are still large gains with bit-identical Greeks, but no vectorized NumPy baseline is measured.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; Python 3.12.12, LTO and the bench script are given, but the machine is only 'macOS arm64 (M-series)', the report was run on opengreeks 0.1.0, and there is no date.",
+  "claimed_speedup": "Black-76 chain, 177 strikes, batch vs vollib 1.0.7 loop: vega 795 µs vs 4.3 µs (183×), IV 4.37 ms vs 0.26 ms (17×). Single call vs vollib 1.0.7: Black-76 price 4.38 µs vs 0.33 µs (13.1×), IV 28.75 µs vs 0.50 µs (57.5×)",
+  "workload": "Scalar Black-76, Black-Scholes and BSM prices, Greeks and implied volatility, and 85-177-strike option chains, single thread",
+  "metric": "median time per call",
+  "hardware": "Apple M-series (model not stated)",
+  "os": "macOS arm64",
+  "toolchain": "Python 3.12.12; --release with LTO=fat; opengreeks 0.1.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md#4-performance--chain-wide-177-strike-nifty-like--85-strike-equity",
+  "repo_url": "https://github.com/marketcalls/opengreeks",
+  "docs_url": "https://pypi.org/project/opengreeks/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels; only NumPy at runtime",
+  "install": "pip install opengreeks",
+  "maintenance_status": "active (0.2.0; last commit 2026-05-31)",
+  "stars": null,
+  "last_commit": "2026-05-31",
+  "one_liner": "A Rust reimplementation of vollib's Black-76, Black-Scholes and BSM functions with the same names and bit-identical Greeks, roughly 13-58x faster per call.",
+  "how_it_is_fast": "Pricing, Greeks and the Let's Be Rational implied-volatility solver run in compiled Rust, and chain functions take arrays so a whole option chain is one call instead of a Python loop over vollib's scalar functions.",
+  "use_it_when": [
+    "Real-time option-chain Greeks and implied volatility in Python",
+    "Replacing vollib's dependency stack (pandas, scipy) with one NumPy dependency"
+  ],
+  "skip_it_when": [
+    "You already use a vectorized implementation such as py_vollib_vectorized, which this report does not compare"
+  ],
+  "caveats": [
+    "Chain speedups compare a batch call with a per-strike Python loop",
+    "Measured on opengreeks 0.1.0; the repository is at 0.2.0",
+    "Machine model and date not stated"
+  ],
+  "tradeoffs": [
+    "Native wheels instead of pure Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/README.md",
+      "quote": "## Up to 183× faster than vollib. Bit-identical Greeks. One dependency."
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md",
+      "quote": "**Environment**: macOS arm64 (M-series), Python 3.12.12, single thread, `--release` build (LTO=fat)."
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md",
+      "quote": "**Candidate**: `opengreeks==0.1.0` (Rust core, zero deps + PyO3 wrapper)."
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md",
+      "quote": "| Function | opengreeks (batch) | py_vollib 1.0.1 (loop) | vollib 1.0.7 (loop) | speedup vs 1.0.1 | speedup vs 1.0.7 |"
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md",
+      "quote": "| VEGA  | 4.3 µs | 262 µs | 795 µs | 61× | **183×** |"
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/README.md",
+      "quote": "| Black-76 IV × 177-strike chain | 4.37 ms | **0.26 ms** | **17×** |"
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md",
+      "quote": "| Black-76 | price | 0.33 µs | 4.38 µs | 13.1× |"
+    },
+    {
+      "url": "https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md",
+      "quote": "| Black-76 | **iv**    | 0.50 µs | 28.75 µs | **57.5×** |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

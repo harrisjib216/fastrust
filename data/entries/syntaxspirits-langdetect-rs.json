@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/SyntaxSpirits/langdetect-rs",
+  "name": "langdetect-rs (bit-identical Rust port of Python's langdetect)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "langdetect 1.0.9 (pure Python)",
+  "verdict": "confirm",
+  "verdict_reason": "On 2,000 texts each from WiLI-2018 and papluca, one detect() call takes 0.0365-0.0786 ms against 1.452-3.455 ms for langdetect (39.8-52.2x), and the batch API on 8 cores is 245.9-314.7x faster, with the full probability vector identical on all 127,500 test texts across four CPython versions.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the machine, OS, CPython and package versions, datasets, sampling seed and run counts are stated, and the comparison and parity scripts plus raw JSON results are committed.",
+  "claimed_speedup": "ms per text, langdetect vs langdetect-rs loop / batch: papluca 1.452 vs 0.0365 / 0.0059 (39.8× / 245.9×); WiLI-2018 3.455 vs 0.0786 / 0.0118 (44.0× / 292.7×); with seed 0 up to 52.2× loop and 314.7× batch. Start-up plus one detection 244 ms vs 74 ms",
+  "workload": "Language detection of 2,000 sampled texts from each of WiLI-2018 (235 languages, 364 characters on average) and papluca/language-identification (20 languages, 111 characters), with and without a fixed seed",
+  "metric": "ms per text, best of three runs (two for langdetect)",
+  "hardware": "Apple M1 Pro, 8 cores",
+  "os": "macOS 14.5",
+  "toolchain": "CPython 3.13.9; langdetect 1.0.9, langdetect-rs 0.1.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/BENCHMARKS.md",
+  "repo_url": "https://github.com/SyntaxSpirits/langdetect-rs",
+  "docs_url": "https://pypi.org/project/langdetect-rs/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.9-3.15 and free-threaded 3.14 wheels; also a Rust crate (langdetect)",
+  "install": "pip install langdetect-rs",
+  "maintenance_status": "active (0.1.1; last commit 2026-11-15)",
+  "stars": null,
+  "last_commit": "2026-11-15",
+  "one_liner": "A Rust port of langdetect that reproduces its random walk bit for bit, about 40-52x faster per text and around 300x with the multi-core batch API.",
+  "how_it_is_fast": "The same n-gram random walk, Mersenne Twister and floating-point operations run in compiled Rust with profiles loaded once, instead of langdetect's pure-Python loop and 55 JSON profiles read at import; the batch API releases the GIL and uses every core.",
+  "use_it_when": [
+    "Pipelines that depend on langdetect's exact output, such as unstructured or IFEval checks, and spend time in detection"
+  ],
+  "skip_it_when": [
+    "You are free to change detector; other detectors give different answers and may suit you better"
+  ],
+  "caveats": [
+    "One Apple machine; batch figures use all 8 cores",
+    "Measured on langdetect-rs 0.1.0"
+  ],
+  "tradeoffs": [
+    "Native wheels instead of pure Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/BENCHMARKS.md",
+      "quote": "## Apple M1 Pro, 8 cores, macOS 14.5, CPython 3.13.9, langdetect-rs 0.1.0"
+    },
+    {
+      "url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/BENCHMARKS.md",
+      "quote": "Each figure is the best of three runs (two for `langdetect`), in milliseconds per text."
+    },
+    {
+      "url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/BENCHMARKS.md",
+      "quote": "| papluca | none | 1.452 | 0.0365 | 0.0059 | 39.8× | 245.9× |\n| WiLI-2018 | none | 3.455 | 0.0786 | 0.0118 | 44.0× | 292.7× |\n| papluca | 0 | 1.465 | 0.0285 | 0.0047 | 51.3× | 314.7× |\n| WiLI-2018 | 0 | 3.446 | 0.0660 | 0.0116 | 52.2× | 296.8× |"
+    },
+    {
+      "url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/BENCHMARKS.md",
+      "quote": "Starting Python, importing the package and detecting one text takes 244 ms with\n`langdetect`, which reads 55 JSON profiles, and 74 ms with `langdetect-rs`."
+    },
+    {
+      "url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/BENCHMARKS.md",
+      "quote": "| 3.13.9 | 127,500 | 0 |"
+    },
+    {
+      "url": "https://github.com/SyntaxSpirits/langdetect-rs/blob/fc7b2380efd25b305fa0433a22bcc9c8b3a88cf4/README.md",
+      "quote": "`langdetect` is pure Python and has not had a release since 2021"
+    }
+  ],
+  "checked": "2026-12-09"
+}

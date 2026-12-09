@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/gyson/rand_nif",
+  "name": "RandNif (Rust rand NIF for Elixir)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "Erlang's :rand module (:rand.uniform/0 and /1 with the process-dictionary state), as of OTP 21",
+  "verdict": "downgrade",
+  "verdict_reason": "The 3.23x holds on the author's 2019 run: 145.35 K against 44.99 K iterations/s for uniform/0, but only about 1.9x for uniform/1 (71.77 K vs 37.81 K) (derived from page data), each iteration being 100 calls, so about 69 ns against 222 ns per number. The author calls it an experiment not for production, it predates the BEAM JIT (OTP 24) and the OTP 25 niche generators such as rand:mwc59 that were added to :rand for speed, and it was never released past 0.1.1 (2019).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Benchee script is in the repository and the output states the CPU, OS, Elixir and Erlang versions and Benchee settings; Rust toolchain not stated and from 2019.",
+  "claimed_speedup": ":rand.uniform/0 '3.23x slower' than RandNif.uniform/0 (44.99 K vs 145.35 K ips); RandNif.uniform/1 71.77 K vs :rand.uniform/1 37.81 K ips",
+  "workload": "Benchee: each iteration makes 100 calls to uniform/0 (float) or uniform(10000) (integer), 2 s warmup, 10 s timing",
+  "metric": "throughput (iterations of 100 calls per second)",
+  "hardware": "Intel Core i7-3720QM @ 2.60GHz, 8 threads, 16 GB",
+  "os": "macOS",
+  "toolchain": "Elixir 1.8.1, Erlang 21.2.4; rand 0.6.5 via rustler 0.19",
+  "benchmark_date": "2019-02",
+  "benchmark_url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/README.md",
+  "repo_url": "https://github.com/gyson/rand_nif",
+  "docs_url": "https://hexdocs.pm/rand_nif",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust NIF (rand crate via rustler) with an Elixir API",
+  "platforms": "Erlang/OTP with a Rust toolchain to compile (rustler 0.19, no precompiled NIFs)",
+  "install": "{:rand_nif, \"~> 0.1.1\"} in mix.exs",
+  "maintenance_status": "abandoned (0.1.1, 2019; described as an experiment)",
+  "stars": null,
+  "last_commit": "2019-03-07",
+  "one_liner": "Experimental Rust NIF for random numbers in Elixir: 3.23x :rand.uniform/0 on OTP 21 in 2019, before the JIT and :rand's faster niche generators.",
+  "how_it_is_fast": "Each call runs the rand crate's thread-local generator in native code and returns a float or integer, while OTP 21's :rand.uniform/0 fetched and stored its state in the process dictionary and ran a 58-bit xorshift in interpreted Erlang. The NIF call itself was measured by the author at about two thirds of RandNif's per-call time.",
+  "use_it_when": [
+    "Studying NIF call overhead versus BEAM code for tiny functions; not for production use, per its author"
+  ],
+  "skip_it_when": [
+    "You need fast random numbers on current OTP: use :rand with an explicit state or the rand:mwc59 niche generator",
+    "You need reproducible seeding or :rand's distributions: RandNif has neither"
+  ],
+  "caveats": [
+    "2019 numbers on Erlang 21, before the JIT; :rand has since gained faster generators",
+    "Single run on one laptop; ±192.62% deviation on the headline case",
+    "Unmaintained and built against rustler 0.19"
+  ],
+  "tradeoffs": [
+    "Thread-local native RNG state instead of per-process state, so sequences cannot be seeded or reproduced",
+    "Needs Rust at compile time"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/README.md",
+      "quote": "Note: this is mostly an **experiment** so far, you may not want to use it in production."
+    },
+    {
+      "url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/README.md",
+      "quote": "CPU Information: Intel(R) Core(TM) i7-3720QM CPU @ 2.60GHz\nNumber of Available Cores: 8\nAvailable memory: 16 GB\nElixir 1.8.1\nErlang 21.2.4"
+    },
+    {
+      "url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/README.md",
+      "quote": "RandNif.uniform/0      145.35 K        6.88 μs   ±192.62%        5.96 μs       14.30 μs\nRandNif.uniform/1       71.77 K       13.93 μs    ±38.32%       12.55 μs       22.28 μs\n:rand.uniform/0         44.99 K       22.23 μs    ±42.47%       20.53 μs       42.35 μs\n:rand.uniform/1         37.81 K       26.45 μs    ±34.67%       24.31 μs       43.62 μs"
+    },
+    {
+      "url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/README.md",
+      "quote": ":rand.uniform/0         44.99 K - 3.23x slower"
+    },
+    {
+      "url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/bench/comparison.exs",
+      "quote": "@n 100"
+    },
+    {
+      "url": "https://elixirforum.com/t/randnif-an-experiment-to-speed-up-random-number-generator-with-rust/20395",
+      "quote": "measured that the cost of NIF call is about 67% of RandNif.uniform/0 by comparing a noop NIF function with RandNif.uniform/0"
+    },
+    {
+      "url": "https://github.com/gyson/rand_nif/blob/2f087b9081766fdffd7bc6a383017930c412dc05/native/randnif/Cargo.toml",
+      "quote": "rand = \"0.6.5\""
+    },
+    {
+      "url": "https://www.erlang.org/doc/apps/stdlib/rand.html",
+      "quote": "The niche algorithms API contains special purpose algorithms that do not use the plug-in framework, mainly for performance reasons."
+    },
+    {
+      "url": "https://www.erlang.org/doc/apps/stdlib/rand.html",
+      "quote": "mwc59(CX0) (since OTP 25.0)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

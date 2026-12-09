@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/alexprengere/isplit",
+  "name": "isplit-rs (lazy str.split iterator for Python, PyO3)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "CPython's str.split / str.partition, and the package's own pure-Python generator (str.find plus slicing)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's big numbers are for taking only the first field of a long string: next(isplit(...)) stays at 0.3 us while s.split(',', 1)[0] reaches 14.6 us and partition 16.2 us at ~1 MB, because those copy the whole remainder into a second string; at ~1 KB the gap is 0.3 vs 0.4 us. That is laziness, not Rust: the package's pure-Python fallback (str.find plus a slice) also avoids the copy and was never put in the table, and the author's forum post puts the Rust layer at only 'about ±2x' over that pure-Python code. For full splits the README itself recommends str.split.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single local run (CPython 3.12, macOS arm64, CPU model not named); the benchmark script is in the repository.",
+  "claimed_speedup": "First field only, ~1 MB: next(isplit(...)) 0.3 us vs split(\",\", 1)[0] 14.6 us vs partition 16.2 us vs split(\",\")[0] 1774.0 us; ~1 KB: 0.3 vs 0.4 us. Forum: Rust bindings 'about ±2x faster than the pure-Python equivalent'",
+  "workload": "Extract only the first comma-separated field (separator at index 8) from strings of ~1 KB to ~1 MB; median of repeated timed calls",
+  "metric": "median time per call",
+  "hardware": "macOS arm64 (model not stated)",
+  "os": "macOS",
+  "toolchain": "CPython 3.12; isplit-rs with pyo3 0.23 (abi3)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/README.md",
+  "repo_url": "https://github.com/alexprengere/isplit",
+  "docs_url": "https://pypi.org/project/isplit-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3) with a pure-Python fallback",
+  "platforms": "CPython 3.9+ (abi3 wheels); pure-Python fallback elsewhere",
+  "install": "pip install isplit-rs",
+  "maintenance_status": "active (0.3.0)",
+  "stars": null,
+  "last_commit": "2026-09-16",
+  "one_liner": "Lazy str.split iterator for Python in Rust; its 50x first-field wins come from not copying the string tail, and Rust adds about 2x over a pure-Python generator.",
+  "how_it_is_fast": "The iterator scans for the separator and yields each piece as found, so taking the first field costs only the bytes before the first separator; s.split(sep, 1) and partition() also build a string from the remaining megabyte. The Rust iterator holds the source string and a byte offset and does the scan and slicing in native code instead of a Python generator calling str.find.",
+  "use_it_when": [
+    "Tokenizer-style loops that consume only the first few fields of long strings and run hot enough that a pure-Python generator's overhead shows"
+  ],
+  "skip_it_when": [
+    "You need every field: the README itself recommends str.split",
+    "You need one field: s[:s.find(sep)] or a find-based generator avoids the copy without a dependency"
+  ],
+  "caveats": [
+    "One local run; the table compares against eager stdlib calls that copy the remainder, not against find plus slicing",
+    "Rust-versus-pure-Python figure (about 2x) is a forum remark without a published table"
+  ],
+  "tradeoffs": [
+    "A compiled dependency for a few lines of Python",
+    "Returns an iterator, so indexing or len() needs a list() first"
+  ],
+  "evidence": [
+    {
+      "url": "https://discuss.python.org/t/string-isplit-iterator-based-split-for-strings/7533",
+      "quote": "It includes Rust bindings which are about ±2x faster than the pure-Python equivalent code above."
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/README.md",
+      "quote": "One local CPython 3.12 / macOS arm64 run, extracting only the first field with\nthe first separator at index 8:"
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/README.md",
+      "quote": "| Input size | `split(\",\")[0]` | `split(\",\", 1)[0]` | `partition(\",\")[0]` | `next(isplit(...))` |"
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/README.md",
+      "quote": "| ~1 MB | 1774.0 us | 14.6 us | 16.2 us | 0.3 us |"
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/README.md",
+      "quote": "| ~1 KB | 1.8 us | 0.4 us | 0.3 us | 0.3 us |"
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/README.md",
+      "quote": "When you need every piece\nas a list, CPython's built-in `str.split` is usually the best choice."
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/src/isplit/__init__.py",
+      "quote": "index = s.find(sep, start)"
+    },
+    {
+      "url": "https://github.com/alexprengere/isplit/blob/53601e42a289e9f4483a0e34f85a4816f8f02441/Cargo.toml",
+      "quote": "pyo3 = { version = \"0.23\", features = [\"abi3-py39\", \"extension-module\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

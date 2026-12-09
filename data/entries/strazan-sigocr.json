@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/strazan/sigocr",
+  "name": "sigocr",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "pdf.js-extract (pdf.js-based structured text extraction), pdf2json, pdf-parse and unpdf",
+  "verdict": "confirm",
+  "verdict_reason": "On a generated 200-page text PDF, structured extraction takes 16.5 ms against 71.0 ms for pdf.js-extract (4.3x) and 280 ms for pdf2json (17x), and beats the plain-text extractors pdf-parse (51.6 ms) and unpdf (63.9 ms). The 7.8x batch figure compares a Rayon-parallel batch with a sequential pdf.js-extract loop; single-threaded sigocr in the same loop is 1.4x faster than pdf.js-extract.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party vitest bench in the repository with CPU and Node.js major version; synthetic pdf-lib fixtures, 10 iterations, no date.",
+  "claimed_speedup": "Apple M3 Pro, Node.js v24, 200-page PDF: sigocr 16.5ms vs pdf.js-extract 71.0ms (4.3x) and pdf2json 280ms (17x); pdf-parse 51.6ms, unpdf 63.9ms. Batch of 100 x 3-page PDFs: sigocr.files 17.2ms, sigocr.pdf loop 97.3ms, pdf.js-extract loop 134.0ms",
+  "workload": "Text extraction with positions from a pdf-lib-generated 200-page US Letter document; batch of 100 generated 3-page PDFs",
+  "metric": "mean ms per document (vitest bench, 10 iterations, 2 warm-up)",
+  "hardware": "Apple M3 Pro",
+  "os": "macOS",
+  "toolchain": "Node.js v24; pdf_oxide 0.3, napi 3, rayon; pdf.js-extract ^0.2.1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/README.md",
+  "repo_url": "https://github.com/strazan/sigocr",
+  "docs_url": "https://www.npmjs.com/package/sigocr",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js native addon (napi-rs), about 1 MB",
+  "install": "npm install sigocr",
+  "maintenance_status": "stale (0.1.2; last commit 2026-03-03)",
+  "stars": null,
+  "last_commit": "2026-03-03",
+  "one_liner": "napi-rs wrapper over pdf_oxide for paragraph-level PDF text extraction: 4.3x faster than pdf.js-extract on a 200-page PDF.",
+  "how_it_is_fast": "Character extraction is done by the pure-Rust pdf_oxide parser and paragraphs are grouped natively, returning one structured object instead of pdf.js's per-glyph JavaScript objects; batches fan out across cores with Rayon.",
+  "use_it_when": [
+    "You extract text with positions from many born-digital PDFs in Node.js",
+    "You want paragraphs and bounding regions rather than raw text items"
+  ],
+  "skip_it_when": [
+    "Your PDFs are scanned: it has no OCR and returns null",
+    "You need pdf.js's rendering-level fidelity on unusual fonts and encodings"
+  ],
+  "caveats": [
+    "Fixtures are generated with pdf-lib in a standard font, simpler than real-world PDFs",
+    "The 7.8x batch ratio compares parallel sigocr with a sequential pdf.js-extract loop",
+    "Speed comes from the pdf_oxide crate; this package is a thin binding"
+  ],
+  "tradeoffs": [
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/README.md",
+      "quote": "Measured on Apple M3 Pro, Node.js v24."
+    },
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/README.md",
+      "quote": "| **sigocr** (native) | 16.5ms | 0.08 | 1x |\n| pdf.js-extract (JS) | 71.0ms | 0.36 | **4.3x slower** |\n| pdf2json (JS) | 280ms | 1.40 | **17x slower** |"
+    },
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/README.md",
+      "quote": "| pdf-parse (JS) | 51.6ms | 0.26 |\n| unpdf (JS) | 63.9ms | 0.32 |"
+    },
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/README.md",
+      "quote": "| **sigocr.files** (native batch) | 17.2ms | 1x |\n| sigocr.pdf (sequential loop) | 97.3ms | **5.7x slower** |\n| pdf.js-extract (sequential loop) | 134.0ms | **7.8x slower** |"
+    },
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/README.md",
+      "quote": "### Batch extraction - 100 x 3-page PDFs"
+    },
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/__test__/fixtures/generate.ts",
+      "quote": "await generateDigitalPdf(200, \"digital-200p.pdf\");"
+    },
+    {
+      "url": "https://github.com/strazan/sigocr/blob/6697881094624e93d9c235adb5fb5181d60fbed4/Cargo.toml",
+      "quote": "pdf_oxide = \"0.3\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
