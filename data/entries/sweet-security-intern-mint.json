@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/sweet-security/intern-mint",
+  "name": "intern-mint (byte-slice interning, against internment)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "internment 0.8 (Arc interning) and intern-arc 0.6, used as HashMap keys",
+  "verdict": "confirm",
+  "verdict_reason": "In the repository's multi-threaded benchmark (one thread per core, each interning a pool of random strings into its own HashMap, then updating and reading through the interned keys), intern-mint was 1.22x faster than internment on an M4 MacBook Air and 1.77x on an i7-1260P. The 4-52x margins are against intern-arc, which the author notes holds a single mutex for the whole pool.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion harness and competitor versions are public and two machines are named, but only ratios are published (no times), with no rustc version.",
+  "claimed_speedup": "Multi-threaded intern/insert/get benchmark: 1.22x faster than internment and 4.19x faster than intern-arc (M4 MacBook Air); 1.77x and 52.36x (i7-1260P)",
+  "workload": "One thread per core interning a pool of random strings, inserting them into a per-thread std HashMap twice, then cloning and looking up every key",
+  "metric": "relative time (Criterion)",
+  "hardware": "Apple M4 MacBook Air (base model); Intel Core i7-1260P",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/sweet-security/intern-mint/blob/0035daa12f1b179cfbd6c09b9d8bf93884599521/README.md",
+  "repo_url": "https://github.com/sweet-security/intern-mint",
+  "docs_url": "https://docs.rs/intern-mint",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add intern-mint",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-11",
+  "one_liner": "Byte-slice interner that is 1.2-1.8x faster than internment as a HashMap key under multi-threaded load.",
+  "how_it_is_fast": "Each slice is one allocation with its length, hash and handle count in a header, referenced by a single thin pointer; hashing and equality on interned keys use the pointer, the global pool is split into DashMap-style shards to cut lock contention, and clone/drop only touch the atomic count (the last drop locks one shard).",
+  "use_it_when": [
+    "Many threads intern overlapping strings or byte slices used as map keys"
+  ],
+  "skip_it_when": [
+    "Single-threaded interning where an arena interner (lasso, string-interner) is simpler"
+  ],
+  "caveats": [
+    "Only ratios published; one benchmark shape",
+    "The large multipliers are against intern-arc's single global mutex"
+  ],
+  "tradeoffs": [
+    "Interned values are reference-counted and freed when unused, which costs atomic operations on clone/drop"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sweet-security/intern-mint/blob/0035daa12f1b179cfbd6c09b9d8bf93884599521/README.md",
+      "quote": "The benchmark runs multi-threaded (one thread per available core) and uses per-thread standard's hash-maps to insert, modify, and get values using interned keys."
+    },
+    {
+      "url": "https://github.com/sweet-security/intern-mint/blob/0035daa12f1b179cfbd6c09b9d8bf93884599521/README.md",
+      "quote": "On my personal machine (base model M4 MacBook Air), `intern-mint` performed 1.22x faster than `internment`, and 4.19x faster than `intern-arc`."
+    },
+    {
+      "url": "https://github.com/sweet-security/intern-mint/blob/0035daa12f1b179cfbd6c09b9d8bf93884599521/README.md",
+      "quote": "On my work machine (12th Gen Intel i7-1260P), `intern-mint` performed 1.77x faster than `internment`, and 52.36x faster than `intern-arc`."
+    },
+    {
+      "url": "https://github.com/sweet-security/intern-mint/blob/0035daa12f1b179cfbd6c09b9d8bf93884599521/README.md",
+      "quote": "`intern-arc` has a single mutex for the entire interned pool."
+    },
+    {
+      "url": "https://github.com/sweet-security/intern-mint/blob/0035daa12f1b179cfbd6c09b9d8bf93884599521/Cargo.toml",
+      "quote": "internment = { version = \"0.8.6\", default-features = false, features = [\"arc\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

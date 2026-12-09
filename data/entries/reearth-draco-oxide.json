@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/reearth/draco-oxide",
+  "name": "draco-oxide (Draco mesh codec, against Google Draco)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "Google Draco 1.5.7 (C++, Release build) called in-process through a C shim, at compression level 7 with matching quantization",
+  "verdict": "confirm",
+  "verdict_reason": "Decoding the same Google-encoded streams in-process, draco-oxide was 1.4-1.9x faster on five meshes (e.g. bunny 4.81 ms vs 9.05 ms, DragonAttenuation 22.8 ms vs 34.4 ms; derived from page data), within the README's stated 1.3-1.9x. Encoding is at parity (0.9-1.0x) except a PLATEAU city tile at 2.1x, where draco-oxide also drops degenerate triangles, so that row encodes different geometry. The README states the encode parity rather than claiming a win.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the bench harness, the libdraco build script (pinned to 1.5.7, CMake Release) and the meshes are public, and decoders consume identical streams, but no CPU, OS or rustc version is stated.",
+  "claimed_speedup": "Decode (ms, oxide / Draco): DragonAttenuation 22.8 / 34.4, FlightHelmet 12.1 / 16.9, PLATEAU tile 20.6 / 34.0, bunny 4.81 / 9.05, Corset 2.38 / 3.62; encode DragonAttenuation 73.8 / 74.5, FlightHelmet 32.2 / 29.2, PLATEAU 28.3 / 58.5; README: roughly 1.3 to 1.9x faster decode",
+  "workload": "Encoding OBJ meshes (18K-135K faces) with edgebreaker, 11-bit positions, 10-bit texcoords, 8-bit normals, and decoding Google-encoded streams to floats",
+  "metric": "median wall time per encode/decode, plus peak RSS",
+  "hardware": "",
+  "os": "Linux (VmHWM-based memory measurement)",
+  "toolchain": "Google Draco 1.5.7, CMake Release",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/README.md",
+  "repo_url": "https://github.com/reearth/draco-oxide",
+  "docs_url": "https://docs.rs/draco-oxide",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; decoder builds for wasm32 (about 137 KB)",
+  "install": "cargo add draco-oxide",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Pure-Rust Draco codec, bitstream-compatible with Google Draco: decode 1.4-1.9x faster with less peak memory, encode at parity.",
+  "how_it_is_fast": "The decoder walks vertex attributes lazily or shares the walks, builds the vertex map lazily and improves locality in the spiral-reversi traversal; the encoder pre-sorts meshes into manifold pieces so later stages avoid per-attribute corner tables.",
+  "use_it_when": [
+    "Decoding Draco meshes in Rust or WASM without a C++ dependency",
+    "Encode pipelines that must not stall on malformed meshes"
+  ],
+  "skip_it_when": [
+    "You need legacy Draco bitstreams older than 2.2",
+    "Encode speed alone: it is at parity with Google's encoder"
+  ],
+  "caveats": [
+    "No hardware stated",
+    "PLATEAU encode row is not like for like (degenerate triangles dropped)",
+    "Alpha releases (0.1.0-alpha)"
+  ],
+  "tradeoffs": [
+    "Sequential point-cloud method not implemented"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/README.md",
+      "quote": "| DragonAttenuation | 134,995 | 73.8 / 74.5 | 22.8 / 34.4 |\n| FlightHelmet | 94,722 | 32.2 / 29.2 | 12.1 / 16.9 |\n| PLATEAU city tile (LOD2) | 81,214 | 28.3 / 58.5 | 20.6 / 34.0 |\n| bunny | 69,451 | 20.8 / 21.5 | 4.81 / 9.05 |\n| Corset | 18,324 | 6.34 / 6.19 | 2.38 / 3.62 |"
+    },
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/README.md",
+      "quote": "It is roughly 1.3 to 1.9x faster than the reference decoder on real meshes while consuming 1.2 to 1.8x less peak memory"
+    },
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/README.md",
+      "quote": "Encode speed is at parity with Google's original C++ encoder at its default compression level, at nearly identical compression ratios."
+    },
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/README.md",
+      "quote": "draco-oxide also compresses it 1.8x smaller than the reference there, in part because its loader drops the degenerate sliver triangles such data carries."
+    },
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/bench/README.md",
+      "quote": "Both codecs run in-process on in-memory data and share the same timing\nharness: each measurement is the median wall time over repeated runs after a\nwarmup."
+    },
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/scripts/build-draco.sh",
+      "quote": "DRACO_TAG=\"${DRACO_TAG:-1.5.7}\""
+    },
+    {
+      "url": "https://github.com/reearth/draco-oxide/blob/21205b0c8a8b8355aa5bd11781d3cf149639c218/scripts/build-draco.sh",
+      "quote": "-DCMAKE_BUILD_TYPE=Release"
+    }
+  ],
+  "checked": "2026-12-09"
+}

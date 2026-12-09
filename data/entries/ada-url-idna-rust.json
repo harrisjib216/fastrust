@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/ada-url/idna-rust",
+  "name": "ada-idna (IDNA to_ascii/to_unicode, against the idna crate)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "The idna crate (domain_to_ascii / domain_to_unicode), the url crate's IDNA backend",
+  "verdict": "reject",
+  "verdict_reason": "The README's own table shows ada-idna slower than the idna crate on both batch benchmarks (3.18x slower for to_ascii over 30 mixed domains, 1.16x slower for to_unicode) and 4.4-6.2x slower on single non-Latin, CJK and mixed-script domains. The headline 13-19x wins are single-domain to_ascii runs on 'café.com' and 'münchen-straße.de' at 7-10 ns, faster than its pure-ASCII case (11.48 ns) and far below the 1.54 µs its own Punycode encoder needs for 19 labels (about 80 ns each, derived from page data), which points to an early exit rather than a conversion. The README also says the implementation is incomplete and not ready for production.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion comparison in the repository (benches/idna_comparison.rs) with the idna crate as a dev-dependency; no hardware, rustc version or idna version stated, and the single-domain results are internally inconsistent.",
+  "claimed_speedup": "Single Unicode domain 6.96 ns vs 93.02 ns (13.37x faster), complex Unicode 9.54 ns vs 183.42 ns (19.23x); but batch to_ascii 13.21 µs vs 4.15 µs (3.18x slower), batch to_unicode 4.45 µs vs 3.85 µs (1.16x slower), CJK 1.05 µs vs 170.02 ns (6.18x slower); Punycode encoding alone 1.54 µs",
+  "workload": "to_ascii/to_unicode over a fixed list of 30 ASCII, Latin, Cyrillic, Arabic, CJK, Thai and mixed-script domains, plus single-domain cases",
+  "metric": "time per batch / per call (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-07",
+  "benchmark_url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+  "repo_url": "https://github.com/ada-url/idna-rust",
+  "docs_url": "https://docs.rs/ada-idna",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; zero dependencies",
+  "install": "cargo add ada-idna",
+  "maintenance_status": "stale (last commit 2025-07-02; README marks it incomplete)",
+  "stars": null,
+  "last_commit": "2025-07-02",
+  "one_liner": "Zero-dependency Rust port of ada's C++ IDNA code whose '13-19x faster than idna' rows are implausible single-domain cases; on batches it is slower than the idna crate.",
+  "how_it_is_fast": "A fast path returns the input borrowed when every label is already lowercase ASCII, and the Unicode tables are flat arrays taken from ada's C++ implementation; the general Unicode path is slower than the idna crate's.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Replacing the idna crate for speed: the batch benchmarks favour idna",
+    "Production use: the README says the implementation is incomplete"
+  ],
+  "caveats": [
+    "Single-domain Unicode results (7-10 ns) are faster than the pure-ASCII case and than one Punycode encode, so they likely measure an early-return path",
+    "No hardware or toolchain stated",
+    "Last commit July 2025"
+  ],
+  "tradeoffs": [
+    "Zero dependencies versus the idna crate's ICU4X-based normalisation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+      "quote": "| **Batch to_ascii conversion** | 13.21 µs | 4.15 µs | 3.18x slower |\n| **Batch to_unicode conversion** | 4.45 µs | 3.85 µs | 1.16x slower |"
+    },
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+      "quote": "| **Single Unicode domain** | 6.96 ns | 93.02 ns | **13.37x faster** |\n| **Complex Unicode domain** | 9.54 ns | 183.42 ns | **19.23x faster** |"
+    },
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+      "quote": "| **Single ASCII domain** | 11.48 ns | 17.60 ns | **1.53x faster** |"
+    },
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+      "quote": "| **Non-Latin scripts** | 711.70 ns | 154.41 ns | 4.61x slower |\n| **CJK domains** | 1.05 µs | 170.02 ns | 6.18x slower |\n| **Mixed scripts** | 630.00 ns | 141.73 ns | 4.44x slower |"
+    },
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+      "quote": "- Punycode encoding: 1.54 µs"
+    },
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/README.md",
+      "quote": "🚧 **This implementation is incomplete and not ready for production use.**"
+    },
+    {
+      "url": "https://github.com/ada-url/idna-rust/blob/03412b4ec93f4c7e20f5988c2a4892e9b108565c/benches/idna_comparison.rs",
+      "quote": "(\"simple_unicode\", \"café.com\"),\n        (\"complex_unicode\", \"münchen-straße.de\"),"
+    }
+  ],
+  "checked": "2026-12-09"
+}
