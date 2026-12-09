@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/freeeve/rustypyxl",
+  "name": "rustypyxl (Rust XLSX library with an openpyxl-compatible Python API)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "openpyxl 3.1.5 (write_only and read-only modes)",
+  "verdict": "confirm",
+  "verdict_reason": "Streaming writes of a 1M x 20 sheet take about 4 s against 112 s for openpyxl's write_only mode, and reads are 7-10x faster than openpyxl and level with python-calamine; the README also reports the slower in-memory write path (about 4x) and higher read memory than calamine.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the scripts are in benchmarks/ and openpyxl's version is stated, but the hardware is only 'Apple Silicon' and there is no date or Python version.",
+  "claimed_speedup": "Write 1M rows x 20 columns: WriteOnlyWorkbook ~4s vs openpyxl write_only ~112s (~27x); write_rows in memory ~29s (~4x). Read: 10k x 20 numeric 0.09s vs 0.73s, 100k x 20 numeric 1.02s vs 7.16s, 100k x 20 mixed 1.25s vs 11.9s (python-calamine 1.16s); summary 5-10x faster than openpyxl read-only",
+  "workload": "Writing a 1M x 20 mixed-type sheet, and reading 10k- and 100k-row sheets of numeric, string and mixed cells",
+  "metric": "minimum wall-clock time over several runs",
+  "hardware": "Apple Silicon (model not stated)",
+  "os": "macOS",
+  "toolchain": "openpyxl 3.1.5; release profile lto = true; pyo3 0.23",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/freeeve/rustypyxl/blob/d39fcc2bbf6cdac42b16b5159d4d552e6b6b2e93/README.md",
+  "repo_url": "https://github.com/freeeve/rustypyxl",
+  "docs_url": "https://pypi.org/project/rustypyxl/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.10+ abi3 wheels; also a Rust crate",
+  "install": "pip install rustypyxl",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-01",
+  "one_liner": "A Rust XLSX reader and writer with an openpyxl-style API that streams large sheets out about 27x faster than openpyxl and reads them at python-calamine speed.",
+  "how_it_is_fast": "Cells are serialized to sheet XML and zipped in Rust; the streaming WriteOnlyWorkbook writes rows straight to disk, and reads parse the XML in Rust and build Python values in bulk, instead of openpyxl creating a Python Cell object per value.",
+  "use_it_when": [
+    "Exporting large data sets to .xlsx from Python",
+    "You want openpyxl-like read/write in one library rather than python-calamine for reading plus another writer"
+  ],
+  "skip_it_when": [
+    "Small workbooks where openpyxl is already fast enough",
+    "Read-only workloads that are memory-bound: calamine used less memory in the README's own table"
+  ],
+  "caveats": [
+    "Minimum-of-runs timings on one unspecified Apple Silicon machine",
+    "The write_rows path is only about 4x faster because every value crosses the Python/Rust boundary",
+    "Not every openpyxl feature is implemented"
+  ],
+  "tradeoffs": [
+    "A compiled wheel instead of pure Python",
+    "Higher read memory than python-calamine at 10k rows (29 MB vs 9 MB)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/freeeve/rustypyxl/blob/d39fcc2bbf6cdac42b16b5159d4d552e6b6b2e93/README.md",
+      "quote": "Apple Silicon, openpyxl 3.1.5. Times are the **minimum** wall-clock over several\nruns (the fastest run is the one least disturbed by other processes), measured\non an otherwise-idle machine. Your results will vary with data and hardware."
+    },
+    {
+      "url": "https://github.com/freeeve/rustypyxl/blob/d39fcc2bbf6cdac42b16b5159d4d552e6b6b2e93/README.md",
+      "quote": "| Method | Time | vs openpyxl |\n|--------|------|-------------|\n| rustypyxl `WriteOnlyWorkbook` (streaming) | ~4s | ~27x |\n| rustypyxl `write_rows` (build in memory, then save) | ~29s | ~4x |\n| openpyxl (`write_only`) | ~112s | — |"
+    },
+    {
+      "url": "https://github.com/freeeve/rustypyxl/blob/d39fcc2bbf6cdac42b16b5159d4d552e6b6b2e93/README.md",
+      "quote": "| Dataset | rustypyxl | calamine | openpyxl |\n|---------|-----------|----------|----------|\n| 10k × 20 (numeric) | 0.09s | 0.10s | 0.73s |\n| 10k × 20 (strings) | 0.11s | 0.11s | 1.55s |\n| 100k × 20 (numeric) | 1.02s | 1.01s | 7.16s |\n| 100k × 20 (mixed) | 1.25s | 1.16s | 11.9s |"
+    },
+    {
+      "url": "https://github.com/freeeve/rustypyxl/blob/d39fcc2bbf6cdac42b16b5159d4d552e6b6b2e93/README.md",
+      "quote": "reader, via python-calamine) are within noise of each other, both roughly\n5-10x faster than openpyxl's read-only mode."
+    },
+    {
+      "url": "https://github.com/freeeve/rustypyxl/blob/d39fcc2bbf6cdac42b16b5159d4d552e6b6b2e93/README.md",
+      "quote": "| 10k × 20 | 29 MB | 9 MB | 11 MB |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

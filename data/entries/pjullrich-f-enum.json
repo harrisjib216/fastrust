@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/pjullrich/f_enum",
+  "name": "FEnum (Rust NIF replacement for Enum on integer lists)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "Elixir's Enum module on lists of integers",
+  "verdict": "confirm",
+  "verdict_reason": "On 1M random integers sort is 5.66x, uniq 19.14x and frequencies 4.15x faster than Enum, matching the \"up to 20x\" claim; the README itself shows every other list function forwards to Enum (=Enum), and the larger figures need input already packed as a binary of 64-bit integers.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Benchee script is in the repository, but no hardware, OTP or Elixir version or date is given.",
+  "claimed_speedup": "1M random integers, list input: sort 9.61 vs 54.39 ips (5.66x), uniq 4.08 vs 78.11 (19.14x), frequencies 2.90 vs 12.03 (4.15x); reverse, dedup, sum, min, max, member? =Enum. Packed binary input vs Enum on a list: uniq 38.88x, sum 18.36x, sort 9.33x. Chains: sort + uniq + sum 348.8 ms vs 27.5 ms (12.70x)",
+  "workload": "Single Enum-style calls and short pipelines over 1,000,000 random integers",
+  "metric": "iterations per second",
+  "hardware": "not stated",
+  "os": "",
+  "toolchain": "release profile lto = \"fat\"; rustler 0.37",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+  "repo_url": "https://github.com/pjullrich/f_enum",
+  "docs_url": "https://hex.pm/packages/f_enum",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Rustler NIF) with an Elixir wrapper",
+  "platforms": "Elixir on the BEAM (NIF built per platform)",
+  "install": "{:f_enum, \"~> 0.1.0\"} in mix.exs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-24",
+  "one_liner": "A drop-in Enum replacement that sends sort, uniq and frequencies on integer lists to Rust, 4-19x faster on a million elements, and forwards everything else to Enum.",
+  "how_it_is_fast": "The list is copied once into a Rust Vec<i64>, sorted with sort_unstable or deduplicated and counted with FxHash sets and maps, and copied back; chain mode keeps the data in Rust between steps, and packed binaries skip the list conversion entirely.",
+  "use_it_when": [
+    "Sorting, deduplicating or counting large integer lists",
+    "Pipelines that can stay in chain mode or work on packed binaries"
+  ],
+  "skip_it_when": [
+    "Non-integer data (maps, floats, strings), which is forwarded to Enum",
+    "Functions other than sort, uniq and frequencies on lists, which gain nothing",
+    "Small lists where the NIF call and copying dominate"
+  ],
+  "caveats": [
+    "No hardware or runtime versions are published",
+    "The binary-input rows compare FEnum on pre-packed binaries against Enum on lists",
+    "Large NIF calls on 1M elements can block a scheduler"
+  ],
+  "tradeoffs": [
+    "A native NIF dependency",
+    "Integer lists only (i64)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "A drop-in replacement for `Enum` backed by Rust NIFs. Simply rename `Enum` to `FEnum` and your integer-list code gets up to 20x faster. For chained operations, you can get even bigger speedups."
+    },
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "All benchmarks use 1,000,000 random integers. Run them yourself with `mix run bench/fenum_bench.exs`."
+    },
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "| Function | Enum ips | FEnum ips | Speedup | Avg time |\n|---|---|---|---|---|\n| sort | 9.61 | 54.39 | 5.66x | 18.4 ms |\n| sort :desc | 9.54 | 54.30 | 5.69x | 18.4 ms |\n| uniq | 4.08 | 78.11 | 19.14x | 12.8 ms |\n| frequencies | 2.90 | 12.03 | 4.15x | 83.1 ms |\n| reverse | 893.89 | 877.78 | =Enum | 1.14 ms |\n| dedup | 131.75 | 131.31 | =Enum | 7.62 ms |\n| sum | 614.94 | 615.51 | =Enum | 1.62 ms |\n| min | 628.59 | 629.53 | =Enum | 1.59 ms |\n| max | 630.67 | 626.66 | =Enum | 1.60 ms |\n| member? | 1,952 | 1,910 | =Enum | 0.52 ms |"
+    },
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "| Function | Enum ips | FEnum ips | Speedup | Avg time |\n|---|---|---|---|---|\n| sort | 9.61 | 89.68 | 9.33x | 11.2 ms |\n| sort :desc | 9.54 | 90.33 | 9.47x | 11.1 ms |\n| reverse | 893.89 | 2,432.77 | 2.72x | 0.41 ms |\n| dedup | 131.75 | 391.13 | 2.97x | 2.56 ms |\n| uniq | 4.08 | 158.62 | 38.88x | 6.30 ms |\n| sum | 614.94 | 11,291.10 | 18.36x | 0.089 ms |\n| min | 628.59 | 6,581.04 | 10.47x | 0.152 ms |\n| max | 630.67 | 6,565.04 | 10.41x | 0.152 ms |\n| member? | 1,952 | 10,951.10 | 5.61x | 0.091 ms |\n| frequencies | 2.90 | 12.77 | 4.40x | 78.3 ms |"
+    },
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "| sort + uniq + sum | 2.87 | 36.43 | 12.70x | 348.8 ms | 27.5 ms |"
+    },
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "**For list input**, only these four go through a NIF:"
+    },
+    {
+      "url": "https://github.com/PJUllrich/f_enum/blob/c38226c36d0b6cd50428b03c966430afb7f8db4c/README.md",
+      "quote": "- **Integer lists only** (`i64`). Float support may come later."
+    }
+  ],
+  "checked": "2026-12-09"
+}

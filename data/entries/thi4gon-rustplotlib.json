@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/thi4gon/rustplotlib",
+  "name": "rustplotlib (matplotlib-compatible plotting with a tiny-skia renderer)",
+  "domain": "numerics-and-media",
+  "category": "plotting",
+  "baseline": "matplotlib with the Agg backend, writing PNG/SVG files",
+  "verdict": "downgrade",
+  "verdict_reason": "The 18.7x headline is one case, a 100k-point histogram whose data is passed to matplotlib as a Python list; across the 12 cases the total is 2.4x, the 100k-point line plot is level (1.0x), and the committed CSV from another run has the histogram at 16.08x. The renderer is a from-scratch reimplementation, so the outputs are not the same images and are not compared.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script and a results CSV are in the repository, but the hardware is only 'Apple Silicon (M-series)' and no Python, matplotlib or Rust versions or date are given.",
+  "claimed_speedup": "Histogram (100k pts) 0.087s vs 0.005s (18.7x); bar chart 5.7x; error bars 5.9x; SVG output 7.6x; line plot (10k pts) 4.7x; scatter (5k pts) 1.3x; large line (100k pts) 0.109s vs 0.110s (1.0x); total of 12 cases 0.481s vs 0.203s (2.4x). Committed CSV run: histogram 16.08x, total not listed",
+  "workload": "Twelve figure types (line, scatter, bar, histogram, subplots, heatmap, error bars, pie, styled plot, SVG output) each created, labelled and saved to a file, 10 iterations averaged",
+  "metric": "time per figure including savefig",
+  "hardware": "Apple Silicon (M-series, model not stated)",
+  "os": "macOS",
+  "toolchain": "release build (maturin); pyo3 0.22, tiny-skia 0.11",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Thi4gon/rustplotlib/blob/1dc119e233c2ffc65443656533a9f9dd7ca3b32f/README.md",
+  "repo_url": "https://github.com/thi4gon/rustplotlib",
+  "docs_url": "https://pypi.org/project/rustplotlib/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3) with a Python pyplot-style wrapper",
+  "platforms": "CPython wheels (PyPI)",
+  "install": "pip install rustplotlib, then import rustplotlib.pyplot as plt",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-04",
+  "one_liner": "A from-scratch Rust reimplementation of the matplotlib pyplot API that saves simple figures 2-6x faster, with an 18.7x histogram headline and no gain on large line plots.",
+  "how_it_is_fast": "Figures are drawn directly with tiny-skia from Rust data structures, skipping matplotlib's Python artist tree, transforms and Agg backend; fixed per-figure overhead shrinks most, which is why small plots gain and a 100k-point line plot does not.",
+  "use_it_when": [
+    "Batch jobs that render many small, simple charts to files",
+    "You use only the common pyplot calls it implements"
+  ],
+  "skip_it_when": [
+    "You need pixel-identical output to matplotlib, or its long tail of features and backends",
+    "Your figures are dominated by large point counts, where it is level with matplotlib"
+  ],
+  "caveats": [
+    "The histogram benchmark passes data.tolist() to both libraries, so matplotlib pays a list-to-array conversion every iteration",
+    "Output images are not compared for equivalence",
+    "Two published runs disagree on several ratios (README histogram 18.7x vs CSV 16.08x)"
+  ],
+  "tradeoffs": [
+    "A partial reimplementation: plots that fall outside its API surface need matplotlib",
+    "Text and antialiasing come from a different renderer, so charts look different"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Thi4gon/rustplotlib/blob/1dc119e233c2ffc65443656533a9f9dd7ca3b32f/README.md",
+      "quote": "Benchmarked against matplotlib on Apple Silicon (M-series, release build). Each test runs 10 iterations, averaged:"
+    },
+    {
+      "url": "https://github.com/Thi4gon/rustplotlib/blob/1dc119e233c2ffc65443656533a9f9dd7ca3b32f/README.md",
+      "quote": "| Benchmark | matplotlib | rustplotlib | Speedup |\n|---|---|---|---|\n| Line Plot (10k pts) | 0.024s | 0.005s | **4.7x** |\n| Scatter (5k pts) | 0.027s | 0.020s | **1.3x** |\n| Bar Chart (50 bars) | 0.024s | 0.004s | **5.7x** |\n| Histogram (100k pts) | 0.087s | 0.005s | **18.7x** |\n| Subplots 2x2 | 0.038s | 0.010s | **3.9x** |\n| Heatmap (100x100) | 0.019s | 0.005s | **3.7x** |\n| Large Line (100k pts) | 0.109s | 0.110s | **1.0x** |\n| Multi-line (20 lines) | 0.085s | 0.029s | **2.9x** |\n| Error Bars | 0.021s | 0.004s | **5.9x** |\n| Pie Chart | 0.009s | 0.004s | **2.4x** |\n| SVG Output | 0.021s | 0.003s | **7.6x** |\n| Full Styled Plot | 0.018s | 0.005s | **3.9x** |\n| **TOTAL** | **0.481s** | **0.203s** | **2.4x** |"
+    },
+    {
+      "url": "https://github.com/Thi4gon/rustplotlib/blob/1dc119e233c2ffc65443656533a9f9dd7ca3b32f/README.md",
+      "quote": "> Wins 11 out of 12 benchmarks. Up to **18.7x faster** on histogram rendering."
+    },
+    {
+      "url": "https://github.com/Thi4gon/rustplotlib/blob/1dc119e233c2ffc65443656533a9f9dd7ca3b32f/tests/test_benchmark.py",
+      "quote": "def benchmark_hist(plt, name, n_points=100000, iters=10):\n    \"\"\"Histogram with 100k points, 50 bins.\"\"\"\n    np.random.seed(42)\n    data = np.random.randn(n_points).tolist()\n    t0 = time.perf_counter()\n    for _ in range(iters):\n        plt.figure()\n        plt.hist(data, bins=50)\n        plt.title(f\"Histogram ({n_points} points)\")\n        plt.savefig(f\"/tmp/bench_{name}_hist.png\")"
+    },
+    {
+      "url": "https://github.com/Thi4gon/rustplotlib/blob/1dc119e233c2ffc65443656533a9f9dd7ca3b32f/benchmark_results.csv",
+      "quote": "Histogram (100k pts),0.090139,0.005606,16.08"
+    }
+  ],
+  "checked": "2026-12-09"
+}
