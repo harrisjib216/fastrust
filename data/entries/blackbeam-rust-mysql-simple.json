@@ -1,0 +1,165 @@
+{
+  "id": "https://github.com/blackbeam/rust-mysql-simple",
+  "name": "mysql (synchronous MySQL driver)",
+  "domain": "storage",
+  "category": "sql-drivers",
+  "baseline": "sqlx 0.9.1 MySQL driver (query_as! macro and query_as with FromRow) on a current-thread Tokio runtime",
+  "verdict": "confirm",
+  "verdict_reason": "In Diesel's nightly suite the blocking mysql crate loads 10,000-row results 1.64x faster than sqlx's macro path and 1.68x faster than its FromRow path, and one-row selects 1.33x faster. The lead narrows to 1.24x on a join and disappears on inserts, where the two are level. The mysql crate makes no speed claim of its own; this records an independent measurement.",
+  "evidence_tier": "A",
+  "tier_reason": "Public suite run nightly in CI by the Diesel project, independent of both drivers, with the workflow, RUSTFLAGS and crate versions in the repository.",
+  "claimed_speedup": "Trivial select, median: 10000 rows 3,589.01 us (mysql_by_name) vs 5,890.53 us (sqlx query_as!) and 6,012.54 us (sqlx FromRow), 1.64x and 1.68x; 1000 rows 450.94 us vs 704.31 us, 1.56x; 1 row 47.70 us vs 63.60 us, 1.33x. Medium-complex join, 10000 rows: 6,739.09 us vs 8,374.92 us, 1.24x. Insert of 100 rows: 1,112.95 us vs 1,166.43 us (level) (ratios derived from page data).",
+  "workload": "Diesel benchmark suite against MySQL on localhost over TCP: 'trivial query' selects 1 to 10,000 user rows (id, name, hair_color) into structs with a statement prepared once; 'medium complex query' left-joins users to posts filtered by hair colour; 'insert' writes 1 to 100 users in one statement.",
+  "metric": "latency",
+  "hardware": "GitHub Actions ubuntu-latest runner (shared VM, CPU not recorded)",
+  "os": "Ubuntu (GitHub Actions ubuntu-latest image), MySQL from the runner image on localhost",
+  "toolchain": "rustc stable via rustup on the run date, RUSTFLAGS=-C target-cpu=native, cargo bench; mysql 26.x, sqlx 0.9.1",
+  "benchmark_date": "2026-12-07",
+  "benchmark_url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+  "repo_url": "https://github.com/blackbeam/rust-mysql-simple",
+  "docs_url": "https://docs.rs/mysql",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any std target; MySQL and MariaDB over TCP or Unix socket; TLS through native-tls or rustls",
+  "install": "cargo add mysql",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-21",
+  "one_liner": "Blocking MySQL driver; 1.6x faster than sqlx on 10,000-row selects and 1.3x on one-row selects in Diesel's suite, level on inserts.",
+  "how_it_is_fast": "The crate speaks the MySQL binary protocol over a plain blocking socket and maps each row with a caller-supplied closure (exec_map), taking values out of the row by index or name. sqlx runs the same query through an async connection on a Tokio runtime and its own row and type-decoding layer, a cost that grows with the number of rows.",
+  "use_it_when": [
+    "Synchronous code (CLI tools, batch jobs, threads) that reads many rows from MySQL",
+    "You want a plain driver rather than compile-time checked SQL or an ORM"
+  ],
+  "skip_it_when": [
+    "Your application is async: blocking calls stall a Tokio worker, and the same author's async driver, mysql_async, is not measured directly in this suite",
+    "Writes dominate: inserts were level with sqlx"
+  ],
+  "caveats": [
+    "Shared CI VM; numbers move from run to run (this record uses the 2026-12-07 run). The 10,000-row ratio has stayed roughly between 1.5x and 2.3x across the past year of nightly runs in the repository's aggregated data",
+    "The comparison is blocking against async: sqlx pays for a block_on per iteration on a current-thread runtime, which weighs most on one-row queries",
+    "The suite pins mysql 26.x while 28.0 is current",
+    "diesel-async's MySQL backend, which is built on mysql_async, was slower than sqlx at 10,000 rows (6,465.82 us) though faster at 1 row (43.34 us), so the async sibling should not be assumed to share the sync crate's lead",
+    "zero-mysql was level with the mysql crate in the same run (3,603.62 us at 10,000 rows)"
+  ],
+  "tradeoffs": [
+    "Blocking API; needs a thread pool or spawn_blocking inside async code",
+    "No compile-time query checking and no query builder; row mapping is written by hand"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "Trivial query (mysql)"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "2026-12-07 04:36:28 (9cc0d6147768ebeaf3af0cf13eeee8b064808e50)"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "10000"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "3,589.01"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "5,890.53"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "6,012.54"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "1000"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "450.94"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "704.31"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "47.70"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "63.60"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "6,465.82"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "43.34"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_trivial_query_mysql.html",
+      "quote": "3,603.62"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_medium_complex_query_mysql.html",
+      "quote": "Medium complex query (mysql)"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_medium_complex_query_mysql.html",
+      "quote": "6,739.09"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_medium_complex_query_mysql.html",
+      "quote": "8,374.92"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_insert_mysql.html",
+      "quote": "Insert (mysql)"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_insert_mysql.html",
+      "quote": "1,112.95"
+    },
+    {
+      "url": "https://github.com/diesel-rs/metrics/blob/32bacd538746ef2619593fc5ddd06be5a2978949/plots/table_bench_insert_mysql.html",
+      "quote": "1,166.43"
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/.github/workflows/metrics.yml",
+      "quote": "RUSTFLAGS: \"-C target-cpu=native\""
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/.github/workflows/metrics.yml",
+      "quote": "sudo systemctl start mysql.service"
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/diesel_bench/Cargo.toml",
+      "quote": "rust_mysql = { version = \"26.0\", optional = true, package = \"mysql\" }"
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/diesel_bench/Cargo.toml",
+      "quote": "sqlx = { version = \"0.9.1\""
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/diesel_bench/benches/mysql_benches.rs",
+      "quote": "OptsBuilder::from_opts(Opts::from_url(&connection_url).unwrap()).prefer_socket(false);"
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/diesel_bench/benches/mysql_benches.rs",
+      "quote": "let query = conn.prep(TRIVIAL_QUERY).unwrap();"
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/diesel_bench/benches/sqlx_benches.rs",
+      "quote": "tokio::runtime::Builder::new_current_thread()"
+    },
+    {
+      "url": "https://github.com/diesel-rs/diesel/blob/9cc0d6147768ebeaf3af0cf13eeee8b064808e50/diesel_async/Cargo.toml",
+      "quote": "mysql_async = { version = \"0.37\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
