@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/shadowitaly/membuffer",
+  "name": "membuffer (lazy flat memory buffer)",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "serde_json::from_str into a struct of borrowed &str fields",
+  "verdict": "reject",
+  "verdict_reason": "The README's screenshot has membuffer 'deserializing' three 1 MB strings in 7 ns against 2,129,597 ns for serde_json, but the two sides do different work: membuffer reads a length table and returns the bytes through std::str::from_utf8_unchecked, while serde_json parses and validates 3 MB of JSON. Constant 5 ns for 10 MB and 100 MB payloads shows nothing is read. The README itself says that when all fields are read it is only marginally faster than serde_json and not as safe.",
+  "evidence_tier": "D",
+  "tier_reason": "The numbers are only in a screenshot of a nightly #[bench] run with no machine or versions; the benchmark code is in the README.",
+  "claimed_speedup": "Screenshot of #[bench] output: three 1 MB string fields 7 ns/iter vs 2,129,597 ns/iter for serde_json, and 5 ns/iter at 10 MB and 100 MB (read from the image, derived from page data)",
+  "workload": "Write three 1 MB strings into a buffer and time getting them back as &str, against serde_json::from_str of a struct holding the same three strings",
+  "metric": "ns per iteration (nightly libtest #[bench])",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust nightly (test feature)",
+  "benchmark_date": "2021-02",
+  "benchmark_url": "https://github.com/ShadowItaly/membuffer/blob/ab641a2a5e1de6f6e7ed93569296bd58e051208a/README.md",
+  "repo_url": "https://github.com/ShadowItaly/membuffer",
+  "docs_url": "https://docs.rs/membuffer",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add membuffer",
+  "maintenance_status": "abandoned (last commit 2021-05-18)",
+  "stars": null,
+  "last_commit": "2021-05-18",
+  "one_liner": "Lazy length-prefixed buffer whose 7 ns vs 2.1 ms win over serde_json compares an unchecked pointer cast with a full JSON parse.",
+  "how_it_is_fast": "Entries are stored with a small header of offsets, so loading returns slices into the buffer without parsing. Strings are returned with from_utf8_unchecked and numeric slices by casting the raw pointer, so no validation happens.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "The input can come from anywhere untrusted: strings skip UTF-8 validation and slices are made by pointer casts",
+    "You read most fields: the README says the gain over serde_json is then marginal",
+    "You want a maintained zero-copy format (rkyv, FlatBuffers, Cap'n Proto)"
+  ],
+  "caveats": [
+    "The comparison is lazy access against a full parse, not like-for-like",
+    "Numbers only in an image, from one nightly run",
+    "Unsafe unchecked conversions make the speed partly a matter of skipped validation"
+  ],
+  "tradeoffs": [
+    "Serde values inside the buffer are stored as JSON strings and parsed on access"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ShadowItaly/membuffer/blob/ab641a2a5e1de6f6e7ed93569296bd58e051208a/README.md",
+      "quote": "The membuffer load only the data structure layout and returns a slice to the strings instead of parsing the whole structure."
+    },
+    {
+      "url": "https://github.com/ShadowItaly/membuffer/blob/ab641a2a5e1de6f6e7ed93569296bd58e051208a/README.md",
+      "quote": "When reading all fields in the serialized data structure this crate will be only marginally faster than serde_json and is not as safe"
+    },
+    {
+      "url": "https://github.com/ShadowItaly/membuffer/blob/ab641a2a5e1de6f6e7ed93569296bd58e051208a/README.md",
+      "quote": "let reader: BenchSerde = serde_json::from_str(&string).unwrap();"
+    },
+    {
+      "url": "https://github.com/ShadowItaly/membuffer/blob/ab641a2a5e1de6f6e7ed93569296bd58e051208a/src/lib.rs",
+      "quote": "unsafe{ Ok(std::str::from_utf8_unchecked(mem)) }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,79 @@
+{
+  "id": "https://pypi.org/project/multipart-rs",
+  "name": "multipart-rs (Rust-core drop-in for python-multipart)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "python-multipart 0.0.26 (pure Python), the form parser used by Starlette and FastAPI",
+  "verdict": "downgrade",
+  "verdict_reason": "The 3.9-18.2x parser speedups are plausible for a Rust state machine that hands back event offsets, but they time parsing of in-memory bodies only, from a first release (0.0.1) with no public repository; a second results file in the sdist gives lower figures (2.75-16.72x, geometric mean 4.79x). The documented FastAPI/Starlette swap patches sys.modules['multipart'], which current Starlette only falls back to when python_multipart is not installed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the machine and Python version are stated and the sdist contains the benchmark script and fixture generator, but there is no public repository and only one run per configuration is published.",
+  "claimed_speedup": "Apple M4 Pro, Python 3.13, median of 10 runs, python-multipart vs multipart-rs: small form (~2 KB) 50.6 µs vs 4.3 µs (11.7x); 100 small files (~100 KB) 3.14 ms vs 172.3 µs (18.2x); mixed fields+files (~5 MB) 833.9 µs vs 185.5 µs (4.5x); single 50 MB file 6.54 ms vs 1.58 ms (4.1x); querystring ~500 B 25.0 µs vs 5.4 µs (4.7x); querystring ~1 MB 1.42 ms vs 365.5 µs (3.9x); geometric mean 5.1x",
+  "workload": "Parsing generated multipart/form-data and urlencoded bodies held in memory (2 KB to 50 MB) through the python-multipart callback API",
+  "metric": "median time per parse (lower is better)",
+  "hardware": "Apple M4 Pro",
+  "os": "",
+  "toolchain": "Python 3.13; python-multipart 0.0.26; release build with fat LTO and codegen-units = 1",
+  "benchmark_date": "2026-04-12",
+  "benchmark_url": "https://pypi.org/pypi/multipart-rs/json",
+  "repo_url": null,
+  "docs_url": "https://pypi.org/project/multipart-rs/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3) parser core with a Python compatibility layer",
+  "platforms": "CPython 3.10-3.14 (including free-threaded 3.13t/3.14t) and PyPy 3.11 wheels for Linux, macOS and Windows",
+  "install": "pip install multipart-rs",
+  "maintenance_status": "unknown (only release 0.0.1 on 2026-04-12; no repository linked)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Rust state-machine replacement for python-multipart that parses in-memory form bodies 3.9-18.2x faster on an M4 Pro, from a first release with no public repository.",
+  "how_it_is_fast": "The Rust parser scans the whole buffer in one call (memchr for boundaries) and returns a list of (event, start, end) tuples; Python then dispatches the python-multipart-style callbacks with slices of the original buffer, instead of running the byte-level state machine in Python.",
+  "use_it_when": [
+    "Form or upload parsing shows up in profiles of a Starlette/FastAPI service handling many small multipart or urlencoded bodies"
+  ],
+  "skip_it_when": [
+    "Uploads are large and network- or disk-bound: python-multipart already reaches several GB/s on large parts",
+    "You need a maintained package with a public repository and issue tracker"
+  ],
+  "caveats": [
+    "No public repository; the PyPI page links none",
+    "Parser-only timings on in-memory bodies, not request latency",
+    "The sdist's benchmarks/RESULTS.md (2026-04-12) reports 3.92x-16.72x and a 4.79x geometric mean, lower than the README",
+    "Starlette imports python_multipart first, so the README's sys.modules['multipart'] patch has no effect while python-multipart is installed"
+  ],
+  "tradeoffs": [
+    "Callbacks still run in Python, so callback-heavy small forms keep Python overhead",
+    "A compiled wheel instead of a pure-Python package"
+  ],
+  "evidence": [
+    {
+      "url": "https://pypi.org/pypi/multipart-rs/json",
+      "quote": "Benchmarked on Apple M4 Pro, Python 3.13 (median of 10 runs):"
+    },
+    {
+      "url": "https://pypi.org/pypi/multipart-rs/json",
+      "quote": "| Small form (~2 KB) | 50.6 µs | 4.3 µs | **11.7x** |\n| 100 small files (~100 KB) | 3.14 ms | 172.3 µs | **18.2x** |\n| Mixed fields+files (~5 MB) | 833.9 µs | 185.5 µs | **4.5x** |\n| Single large file (50 MB) | 6.54 ms | 1.58 ms | **4.1x** |\n| Querystring small (~500 B) | 25.0 µs | 5.4 µs | **4.7x** |\n| Querystring large (~1 MB) | 1.42 ms | 365.5 µs | **3.9x** |"
+    },
+    {
+      "url": "https://pypi.org/pypi/multipart-rs/json",
+      "quote": "**Geometric mean: 5.1x faster**"
+    },
+    {
+      "url": "https://pypi.org/pypi/multipart-rs/json",
+      "quote": "multipart-rs exposes the exact same API as python-multipart v0.0.26."
+    },
+    {
+      "url": "https://pypi.org/pypi/multipart-rs/json",
+      "quote": "sys.modules[\"multipart\"] = multipart_rs\nsys.modules[\"multipart.multipart\"] = multipart_rs"
+    },
+    {
+      "url": "https://pypi.org/pypi/multipart-rs/json",
+      "quote": "The Rust parser processes the entire buffer in a single call and returns a list of events `(event_type, start, end)`. The Python wrapper dispatches callbacks using the original buffer with zero-copy slicing."
+    },
+    {
+      "url": "https://github.com/encode/starlette/blob/3b1f01ec1e1900837158b08651377a41d25e9817/starlette/formparsers.py",
+      "quote": "            import python_multipart as multipart\n            from python_multipart.exceptions import FormParserError"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -67,6 +67,7 @@
 | [**beach_map (BeachMap slot map)**](maps-and-sets/leudz-beach-map.md) | A slot map that keeps values in a dense vector; its author reported 8x faster iteration but 3x slower insertion than slotmap's SlotMap in 2019. | D | 🟡 Holds up in part |
 | [**fchashmap (fixed-capacity no_std hash map)**](maps-and-sets/simsys-fchashmap.md) | Robin Hood fixed-capacity no_std hash map said to be about 10% faster than heapless's FnvIndexMap on a Cortex-M4, with the evidence only in charts. | D | 🟡 Holds up in part |
 | [**flat-veb**](maps-and-sets/hegdahl-flat-veb.md) | Allocation-free van Emde Boas tree for bounded integers, said to be about 10x faster than BTreeSet on predecessor queries, I/O included. | D | 🟡 Holds up in part |
+| [**ordnung (insertion-ordered map as a hash-keyed tree over a Vec)**](maps-and-sets/maciejhirsz-ordnung.md) | Insertion-ordered small map whose 2020 charts show faster construction than std HashMap at 5-80 entries, but lookups no faster than aHash or FxHash maps at 80. | D | 🟡 Holds up in part |
 | [**thincollections (ThinMap)**](maps-and-sets/mohrezaei-thincollections.md) | Open-addressing maps for small keys, claimed 2x to 5x faster than std HashMap in 2018 charts measured against std's pre-hashbrown implementation. | D | 🟡 Holds up in part |
 | [**BWSPI (Bit-Width Sparse Pointer Index)**](maps-and-sets/ariajsarkar-bwspi.md) | An integer set that routes u64 values to 65 buckets by bit-width; its own benchmark shows inserts ~1.3x faster than HashSet but lookups ~450x slower. | A | ❌ Doesn't hold up |
 | [**index-map (map with generated usize keys)**](maps-and-sets/lutetium-vanadium-index-map.md) | Slab-style map that hands out usize keys; its 1.3-3.7x lead over HashMap is a slab against a hash table, and slab itself was not compared. | C | ❌ Doesn't hold up |
@@ -80,6 +81,7 @@
 | [**aph_disjoint_set (union-find with parallel unions)**](graphs/crates-io-crates-aph-disjoint-set.md) | Union-find whose parallel unions beat union-find and ena, while its serial path roughly ties union-find. | C | 🟡 Holds up in part |
 | [**scene-graph (arena-backed scene graph)**](graphs/sanbox-irl-scene-graph.md) | Parent/child scene graph on a thunderdome arena that iterates about 1.4x faster than a petgraph DFS but adds and removes nodes 6x slower. | C | 🟡 Holds up in part |
 | [**ultragraph (DeepCausality's CSR graph library)**](graphs/deepcausality-rs-deep-causality.md) | Graph library whose builder freezes into a dual CSR layout; up to 1,358x faster than its own petgraph-MatrixGraph predecessor, never compared with petgraph's list or CSR types. | C | 🟡 Holds up in part |
+| [**webcola-wasm (WebCola graph layout with a Rust/WebAssembly core)**](graphs/ameobea-webcola.md) | Fork of the WebCola graph-layout library with its force computation in Rust/Wasm; 2x faster on the layout step in the author's profile, 'up to 4x' unbenchmarked. | C | 🟡 Holds up in part |
 
 ## [Tree data structures](trees/README.md)
 
@@ -109,6 +111,7 @@
 | [**smol_str (inline immutable string)**](small-vectors-and-strings/rust-lang-rust-analyzer-smol-str.md) | Immutable string type that stores up to 23 bytes inline and clones in O(1); far fewer allocations than String for short tokens. | B | 🟡 Holds up in part |
 | [**abin (stack/static/Arc binaries and strings)**](small-vectors-and-strings/cronosun-abin.md) | Binary/string type that picks stack, static, Rc or Arc storage automatically; 1.8x faster than always-String code but only 1.19x over a hand-tuned Arc<str> mix. | C | 🟡 Holds up in part |
 | [**beef (compact Cow)**](small-vectors-and-strings/maciejhirsz-beef.md) | Cow replacement whose 2-word lean::Cow halves the size of 2020's std Cow<str> and creates borrowed values 1.8x faster; the 3-word Cow now matches std's size. | C | 🟡 Holds up in part |
+| [**bucket_vec (BucketVec, a vector of fixed-capacity buckets)**](small-vectors-and-strings/robbepop-bucket-vec.md) | Pointer-stable vector of fixed buckets; its README has push 9.4x faster than Vec<Box<T>>, from a benchmark whose container keeps growing across iterations. | C | 🟡 Holds up in part |
 | [**cold-string (ColdString)**](small-vectors-and-strings/tomtomwombat-cold-string.md) | One-word immutable string, 8 bytes inline: collections 12-75% smaller and short strings 3-6x faster to create, but reads and longer strings are slower. | C | 🟡 Holds up in part |
 | [**combo_vec (ComboVec stack array with heap overflow)**](small-vectors-and-strings/virxec-combo-vec.md) | Inline-array vector with a Vec for overflow, usable in const contexts; one first-party push benchmark has it 2.1x faster than SmallVec. | C | 🟡 Holds up in part |
 | [**fast-cat (concat_str! macro)**](small-vectors-and-strings/vloldik-fast-cat.md) | A macro that concatenates strings with one pre-sized allocation: 5x faster than format! in its bench, but only 1.5x faster than std's [&str]::concat(). | C | 🟡 Holds up in part |
@@ -120,6 +123,7 @@
 | [**signvec (Vec with sign-indexed lookups)**](small-vectors-and-strings/b-vitamins-signvec.md) | Vec that tracks positive and negative indices: O(1) sign counts and samples, 679-1106x over re-scanning a Vec. | C | 🟡 Holds up in part |
 | [**SmolVec (small-vector optimisation, against Vec)**](small-vectors-and-strings/simplysabir-smolvec.md) | Small-vector type whose '23x faster than Vec' is one avoided heap allocation per 4-element vector; no comparison with smallvec. | C | 🟡 Holds up in part |
 | [**soa-rs (Vec-like structure-of-arrays container)**](small-vectors-and-strings/tim-harding-soa-rs.md) | Derive-macro structure-of-arrays Vec: one README microbenchmark shows 22 us vs 132 us for Vec<struct> (6x) on a dot-product sum, without saying which Vec loop. | C | 🟡 Holds up in part |
+| [**soa_derive (struct-of-arrays derive)**](small-vectors-and-strings/lumol-org-soa-derive.md) | Derive macro that turns a struct into a struct-of-arrays Vec; 4.4x faster than Vec<T> for a two-field scan over large 240-byte structs, no gain for small structs. | C | 🟡 Holds up in part |
 | [**str_stack (many small strings in one buffer)**](small-vectors-and-strings/stebalien-str-stack.md) | Appends many small strings into one shared buffer; building 1000 of them was ~2.5x faster than a Vec<String>, but indexing was 0.73x and iterating 0.35x as fast. | C | 🟡 Holds up in part |
 | [**water_buffer (byte buffer, against bytes::BytesMut)**](small-vectors-and-strings/hassansharara-water-buffer.md) | Raw-pointer byte buffer whose 6-11x lead over BytesMut is confined to byte-at-a-time pushes; bulk writes tie. | C | 🟡 Holds up in part |
 | [**arcstr (ArcStr, thin reference-counted string)**](small-vectors-and-strings/thomcc-arcstr.md) | Thin (8-byte) reference-counted string with const literals: clones in about 15 ns vs 18 to 24 ns for String, but slower than Arc<str>'s 11 ns. | D | 🟡 Holds up in part |
@@ -129,6 +133,7 @@
 | [**imstr (ImString)**](small-vectors-and-strings/xfbs-imstr.md) | Arc<String> plus a range: clones charted 1.7-2.2x faster than String but no faster than std's Arc<str>, and creation about 2.3x slower. | D | 🟡 Holds up in part |
 | [**kstring (KString, inline key string)**](small-vectors-and-strings/cobalt-org-kstring.md) | Deprecated map-key string: 1- to 15-byte keys are created 2.5 to 5x faster than String and clone in 1.3 ns vs 18 ns; longer keys gain little. | D | 🟡 Holds up in part |
 | [**ustr (global string interner)**](small-vectors-and-strings/anderslanglands-ustr.md) | Global, never-freed string cache whose handles copy, compare and hash at pointer cost; slower than String::from to create, and its only published comparison is a chart. | D | 🟡 Holds up in part |
+| [**persist-o-vec (Vec with stable indices and memory locations)**](small-vectors-and-strings/gitlab-com-flukejones-persist-o-vec.md) | Slot-stable Vec alternative whose only benchmark win over Vec compares slot removal with Vec::remove's element shifting; Vec iterates 4.3x faster. | C | ❌ Doesn't hold up |
 | [**smartstring (SmartString inline string)**](small-vectors-and-strings/bodil-smartstring.md) | Archived inline-string String replacement; it saves allocations, but an independent benchmark drops it from access tests for being slow. | D | ❌ Doesn't hold up |
 
 ## [Sorting and searching](sorting-and-searching/README.md)
@@ -181,6 +186,7 @@
 | [**Lariv (Linked Atomic Random Insert Vector)**](concurrent-maps/alonely0-lariv.md) | Lock-free growable ring-buffer vector for short-lived shared entries, shown in chart images beating DashMap on 4 KB elements, in a comparison its author calls not apples to apples. | D | 🟡 Holds up in part |
 | [**node-replication (NUMA-replicated data structures)**](concurrent-maps/vmware-node-replication.md) | Turns a sequential data structure into a NUMA-aware concurrent one by replicating it per node behind an operation log; charts show big wins on a 4-socket box. | D | 🟡 Holds up in part |
 | [**papaya (lock-free read-optimized hash map)**](concurrent-maps/ibraheemdev-papaya.md) | Lock-free concurrent hash table where reads never block; aimed at read-heavy workloads and predictable latency. | D | 🟡 Holds up in part |
+| [**sharded (lock-sharded concurrent HashMap)**](concurrent-maps/nkconnor-sharded.md) | Small lock-per-shard HashMap; its only performance evidence is bustle charts in which DashMap was left on SipHash while sharded used ahash. | D | 🟡 Holds up in part |
 
 ## [Bloom filters and sketches](probabilistic-filters/README.md)
 
@@ -232,6 +238,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**qwt (Quad Wavelet Tree)**](succinct-data-structures/rossanoventurini-qwt.md) | Rust wavelet tree on a 4-ary layout that halves cache misses, answering access, rank and select about 2x faster than sdsl-lite and sucds in less space. | A | ✅ Holds up |
+| [**rsdict (compressed rank/select bitmap)**](succinct-data-structures/sujayakar-rsdict.md) | Compressed rank/select bitmap after Navarro and Providel; much faster select than binary search over succinct's Rank9 (29.9 us vs 255.8 us per 1,000 queries), with rank between Jacobson and Rank9. | A | ✅ Holds up |
 | [**fcsd (front-coded string dictionary)**](succinct-data-structures/kampersanda-fcsd.md) | Front-coded, bucketed string dictionary with ID-to-key decoding; builds about 10x faster than an fst Map and iterates faster at similar size, but looks keys up 1.5-2x slower. | A | 🟡 Holds up in part |
 
 ## [Persistent collections](persistent-collections/README.md)

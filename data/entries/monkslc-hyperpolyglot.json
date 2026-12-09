@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/monkslc/hyperpolyglot",
+  "name": "hyperpolyglot (programming-language detector based on Linguist)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "GitHub Linguist (Ruby) and its Go port enry",
+  "verdict": "downgrade",
+  "verdict_reason": "hyperfine runs from April 2020 have the single-threaded detector 8.9x faster than enry and 17.5x faster than Linguist on the samples directory, and 9.9x and 23.6x on the Rust repository. Multithreading roughly halves that again. The README itself says the Linux-kernel result (18x over enry single-threaded) comes from an extra .h heuristic the others lack, so part of the gap is a different algorithm, and detection accuracy against Linguist is not measured. The language data and heuristics are frozen at 2020 Linguist, the last release was July 2020, and the enry and Linguist versions are not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the machine named; tool versions and toolchain not stated.",
+  "claimed_speedup": "samples dir mean: hyperpolyglot 1,188 ms (multi-threaded) / 2,424 ms (single) vs enry 21,619 ms and Linguist 42,407 ms; Rust repo: 3,808 / 8,341 ms vs enry 82,300 ms and Linguist 196,780 ms; Linux kernel: 7.5833 s single-threaded vs enry 137.6046 s",
+  "workload": "Detect the language makeup of a directory tree: Linguist's samples directory, the rust-lang/rust repository and the Linux kernel",
+  "metric": "Wall-clock time (hyperfine mean)",
+  "hardware": "8gb 3.1 GHz Dual-Core Intel Core i5 MacBook Pro",
+  "os": "macOS (implied)",
+  "toolchain": "",
+  "benchmark_date": "2020-04",
+  "benchmark_url": "https://github.com/monkslc/hyperpolyglot/blob/a55a3b58eaed09b4314ef93d78e50a80cfec36f4/README.md",
+  "repo_url": "https://github.com/monkslc/hyperpolyglot",
+  "docs_url": "https://docs.rs/hyperpolyglot",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo install hyperpolyglot",
+  "maintenance_status": "stale (last release 0.1.7, 2020-07; last commit 2023-05)",
+  "stars": null,
+  "last_commit": "2023-05-17",
+  "one_liner": "Rust port of Linguist's language detection that its 2020 README times at 9-10x faster than enry and 17-24x faster than Linguist single-threaded.",
+  "how_it_is_fast": "Compiled filename/extension/shebang lookups and Linguist's heuristics as precompiled regexes, a naive Bayes classifier only as the fallback, and parallel directory traversal; no Ruby interpreter startup or per-file object overhead.",
+  "use_it_when": [
+    "You need Linguist-style language breakdowns of large trees from a Rust program or CI job"
+  ],
+  "skip_it_when": [
+    "You need current Linguist language definitions (hyperpolyglot's data is from 2020)",
+    "You need results that match GitHub's own language bar exactly"
+  ],
+  "caveats": [
+    "The Linux-kernel gap is partly an extra .h heuristic the other tools do not have",
+    "Accuracy versus Linguist is described, not measured",
+    "enry and Linguist versions not given; single 2020 laptop run"
+  ],
+  "tradeoffs": [
+    "Uses file counts rather than byte counts for directory makeup, unlike Linguist"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/monkslc/hyperpolyglot/blob/a55a3b58eaed09b4314ef93d78e50a80cfec36f4/README.md",
+      "quote": "* Benchmarks were run on a 8gb 3.1 GHz Dual-Core Intel Core i5 MacBook Pro"
+    },
+    {
+      "url": "https://github.com/monkslc/hyperpolyglot/blob/a55a3b58eaed09b4314ef93d78e50a80cfec36f4/README.md",
+      "quote": "|hyperpolyglot (multi-threaded) |1,188    |1,186      |1,166   |1,226   |\n|hyperpolyglot (single-threaded)|2,424    |2,424      |2,414   |2,442   |\n|enry                           |21,619   |21,566     |21,514  |21,855  |\n|Linguist                       |42,407   |42,386     |42,070  |42,856  |"
+    },
+    {
+      "url": "https://github.com/monkslc/hyperpolyglot/blob/a55a3b58eaed09b4314ef93d78e50a80cfec36f4/README.md",
+      "quote": "|hyperpolyglot (multi-threaded) |3,808    |3,751      |3,708   |4,253   |\n|hyperpolyglot (single-threaded)|8,341    |8,334      |8,276   |8,437   |\n|enry                           |82,300   |82,215     |82,021  |82,817  |\n|Linguist                       |196,780  |197,300    |194,033 |202,930 |"
+    },
+    {
+      "url": "https://github.com/monkslc/hyperpolyglot/blob/a55a3b58eaed09b4314ef93d78e50a80cfec36f4/README.md",
+      "quote": "|hyperpolyglot (single-threaded)|7.5833   |7.5683   |7.5445  |7.6489  |\n|enry                           |137.6046 |137.4229 |137.1955|138.8694|"
+    },
+    {
+      "url": "https://github.com/monkslc/hyperpolyglot/blob/a55a3b58eaed09b4314ef93d78e50a80cfec36f4/README.md",
+      "quote": "The reason hyperpolyglot is so much faster here is the heuristic added to .h files which significantly speeds up detection for .h files that can't be classified with the Objective-C or C++ heuristics"
+    }
+  ],
+  "checked": "2026-12-09"
+}

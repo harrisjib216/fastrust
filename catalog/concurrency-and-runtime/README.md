@@ -14,6 +14,7 @@
 | [**spin (spin::Mutex)**](locks/codeberg-org-zesterer-spin.md) | Spin-based Mutex, RwLock and Once for no_std; with std available it trails std's futex Mutex under contention and ties or wins only when idle. | B | 🟡 Holds up in part |
 | [**genswap (generation-tracked cached reads over ArcSwap)**](locks/temporalxyz-genswap.md) | Per-reader cached Arc with a generation counter on top of ArcSwap; its 5-1600x is measured against load_full(), not against ArcSwap's own Cache, which does the same thing. | C | 🟡 Holds up in part |
 | [**hazarc (wait-free AtomicArc with hazard-pointer-style slots)**](locks/wyfo-hazarc.md) | Wait-free atomically swappable Arc that loaded 2.5x and stored 8.2x faster than arc-swap on an Apple M3, but loaded slightly slower than arc-swap on a Ryzen 5800X. | C | 🟡 Holds up in part |
+| [**rw_lease (single-atomic reader-writer lease)**](locks/irrustible-rw-lease.md) | Reader-writer lease packed into one atomic word; its 2020 macOS numbers beat std's then-boxed locks on creation and uncontended reads but lost to std::Mutex under contention. | C | 🟡 Holds up in part |
 | [**tokio_rcu (RcuBox)**](locks/roeeshoshani-tokio-rcu.md) | Linux-kernel-style RCU for Tokio: a read is one pointer load, much faster than arc-swap in the author's asymmetric benchmark; writes have long tails. | C | 🟡 Holds up in part |
 | [**xutex (hybrid sync/async locks, against tokio::sync)**](locks/fereidani-xutex.md) | Mutex, RwLock, Semaphore and friends usable from both sync and async code: 2-6x faster than tokio::sync under contention in its table, on par with std for blocking use. | C | 🟡 Holds up in part |
 | [**arc-swap (ArcSwap)**](locks/vorner-arc-swap.md) | Atomic Arc swap with wait-free reads for read-mostly shared state; its edge over RwLock<Arc<T>> is stated in words, never measured in public. | D | 🟡 Holds up in part |
@@ -119,6 +120,14 @@
 |---|---|:-:|---|
 | [**OxyMake (content-addressed workflow engine)**](workflow-engines/noogram-oxymake.md) | Content-addressed Rust workflow engine; resolves DAGs 23x faster than Snakemake 7 and rebuilds no-ops 2.5x faster, but cold runs are 1.5x-2.6x slower. | A | 🟡 Holds up in part |
 | [**Windmill**](workflow-engines/windmill-labs-windmill.md) | Rust workflow engine and script platform; vendor run shows 8.3 s vs Airflow's 54.7 s on 10 heavy tasks and 4.4 s vs 116 s on 40 light ones, but Temporal and Hatchet edge it. | C | 🟡 Holds up in part |
+
+## [Actor frameworks](actor-frameworks/README.md)
+
+**The default:** actix (ractor or kameo for Tokio-native actors).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**messages (runtime-agnostic async actors)**](actor-frameworks/popzxc-messages-rs.md) | Runtime-agnostic async actor library; beats actix only when actix handlers return boxed futures (1.18x), and stock synchronous actix is 1.84x faster on the same ring benchmark. | C | 🟡 Holds up in part |
 
 ## [Inter-process communication and messaging middleware](ipc-and-middleware/README.md)
 
@@ -239,6 +248,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**per-thread-object (per-object thread-local storage)**](lazy-and-once/quininer-per-thread-object.md) | Per-object thread-local storage built on std::thread_local!; its README's 1.69x lead over the thread_local crate dates from May 2020 and predates thread_local 1.1. | C | 🟡 Holds up in part |
 | [**once_cell (sync::Lazy)**](lazy-and-once/matklad-once-cell.md) | Lazy statics without a macro, now mostly in std as OnceLock and LazyLock; access speed matches lazy_static, so pick it for API, not speed. | B | ❌ Doesn't hold up |
 
 ## [Interior mutability (cells)](interior-mutability/README.md)
@@ -286,6 +296,7 @@
 | [**Wasmer (Cranelift, Singlepass and LLVM backends)**](wasm-runtimes/wasmerio-wasmer.md) | Wasm runtime with three backends: ties Wasmtime when both use Cranelift, while Singlepass compiles 10x faster but runs 2.3x to 3.6x slower. | A | 🟡 Holds up in part |
 | [**DLR wasm-interpreter (in-place WebAssembly interpreter, on microcontrollers)**](wasm-runtimes/dlr-ft-wasm-interpreter.md) | Minimal no_std in-place Wasm interpreter from DLR; on four MCUs it ran CoreMark 9-13x slower than WAMR's C interpreter, though with a small footprint. | B | 🟡 Holds up in part |
 | [**Pulley (Wasmtime's portable bytecode interpreter)**](wasm-runtimes/bytecodealliance-wasmtime-pulley.md) | Wasmtime's portable interpreter: runs where Cranelift has no backend, but executes 16x-21x slower than Cranelift and 2.2x-2.9x slower than Wasmi, and starts up as slowly as Cranelift. | B | 🟡 Holds up in part |
+| [**s1vm (safe-Rust WebAssembly interpreter)**](wasm-runtimes/neopallium-s1vm.md) | Proof-of-concept closure-compiling Wasm interpreter in safe Rust; 2.6x faster than 2021 wasmi on recursive fib, a version of wasmi long since replaced. | C | 🟡 Holds up in part |
 | [**Wizer (WebAssembly pre-initializer)**](wasm-runtimes/bytecodealliance-wizer.md) | Snapshots a Wasm module after its initialization function runs, so startup skips that work; 1.35x to 6x faster instantiation in its two 2020 benchmarks. | C | 🟡 Holds up in part |
 | [**Lucet (Fastly's ahead-of-time WebAssembly compiler and runtime)**](wasm-runtimes/bytecodealliance-lucet.md) | Fastly's AOT WebAssembly runtime claimed under 50 µs instantiation versus about 5 ms for V8; it is end-of-life and its tricks now live in Wasmtime. | D | ❌ Doesn't hold up |
 

@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/althonos/cksfv.rs",
+  "name": "cksfv.rs (Rust reimplementation of the cksfv SFV checker)",
+  "domain": "crypto-and-hashing",
+  "category": "checksums-and-fast-hashes",
+  "baseline": "The C cksfv tool (the binary packaged by Arch Linux), which computes CRC32 with a byte-at-a-time table",
+  "verdict": "confirm",
+  "verdict_reason": "hyperfine on a 1.6 GiB file has the C cksfv at 4.376 s and the Rust port at 387.9 ms (347.6 ms with mmap on nightly), 12.59x faster; verifying against an .sfv listing is 15.55x faster. The gap comes from crc32fast's PCLMULQDQ-based CRC32 against the original's table-driven loop, which is a well-known and durable difference, and the C tool has not changed its CRC code since. The Rust timings even include `cargo run` overhead. The numbers are from December 2019 on one laptop with a warm page cache, and only one large file was tested.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with the exact command lines and the CPU named; rustc versions, the C cksfv version and the date are not stated.",
+  "claimed_speedup": "Hash a 1.6GiB file: cksfv 4.376 s vs 387.9 ms (stable) and 347.6 ms (nightly, all features), '12.59 ± 0.56 times faster'; check against the .sfv: 4.672 s vs 300.4 ms, '15.55 ± 0.72 times faster'",
+  "workload": "Generate and verify an SFV (CRC32) listing for one 1.6 GiB video file, 10 hyperfine runs each",
+  "metric": "Wall-clock time (hyperfine mean)",
+  "hardware": "Intel i7-8550U",
+  "os": "Arch Linux (implied by the packaged cksfv binary)",
+  "toolchain": "Rust stable and nightly via cargo run --release (versions not stated)",
+  "benchmark_date": "2019-12",
+  "benchmark_url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+  "repo_url": "https://github.com/althonos/cksfv.rs",
+  "docs_url": "https://docs.rs/cksfv",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; the CLI mirrors cksfv's options",
+  "install": "cargo install cksfv",
+  "maintenance_status": "stale (last release 0.1.3, 2023-10-03)",
+  "stars": null,
+  "last_commit": "2023-10-03",
+  "one_liner": "Drop-in Rust cksfv that hashes a 1.6 GiB file 12.59x faster than the C original by using crc32fast's carry-less-multiply CRC32.",
+  "how_it_is_fast": "Delegates CRC32 to crc32fast, which uses PCLMULQDQ folding (several bytes per cycle) instead of cksfv's one-byte-per-step lookup table; an optional feature memory-maps the file instead of reading it through a buffer.",
+  "use_it_when": [
+    "You script around cksfv and want the same CLI and .sfv format, much faster on large files"
+  ],
+  "skip_it_when": [
+    "You only need a CRC32 of a file: any crc32fast-based tool or a library call does the same",
+    "You want a stronger integrity check than CRC32 (use SHA-256 or BLAKE3 manifests)"
+  ],
+  "caveats": [
+    "Single 1.6 GiB file with a warm page cache; cold-disk runs would be I/O bound and the gap would shrink",
+    "Rust and C cksfv versions and the benchmark date are not stated (the numbers date from the initial December 2019 commit)",
+    "The mmap feature depends on the unmaintained memmap crate"
+  ],
+  "tradeoffs": [
+    "The README's 'multithreading for several files' item is an unchecked roadmap entry, so files are still hashed one at a time"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "Benchmark where conducted using a 1.6GiB file using the `cksfv` binary\ndistributed with ArchLinux, or this program compiled with either stable or\nnightly Rust, running [`hyperfine`](https://github.com/sharkdp/hyperfine),\non an [Intel i7-8550U CPU](https://en.wikichip.org/wiki/intel/core_i7/i7-8550u):"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "Benchmark #1: cksfv test.mkv\n  Time (mean ± σ):      4.376 s ±  0.120 s"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "Benchmark #2: cargo +stable run --release -- test.mkv\n  Time (mean ± σ):     387.9 ms ±   9.3 ms"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "Benchmark #4: cargo +nightly run --all-features --release test.mkv\n  Time (mean ± σ):     347.6 ms ±  12.3 ms"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "12.59 ± 0.56 times faster than 'cksfv test.mkv'"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "Benchmark #1: cksfv -f test.sfv\n  Time (mean ± σ):      4.672 s ±  0.102 s"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "Benchmark #4: cargo +nightly run --all-features --release -- -f test.sfv\n  Time (mean ± σ):     300.4 ms ±  12.4 ms"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/README.md",
+      "quote": "15.55 ± 0.72 times faster than 'cksfv -f test.sfv'"
+    },
+    {
+      "url": "https://github.com/althonos/cksfv.rs/blob/5049f167a21cb856eabc52004aa4db97e75dffc2/src/lib.rs",
+      "quote": "use crc32fast::Hasher;"
+    }
+  ],
+  "checked": "2026-12-09"
+}
