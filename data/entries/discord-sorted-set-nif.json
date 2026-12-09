@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/discord/sorted_set_nif",
+  "name": "SortedSet (Discord's Rust NIF sorted set for Elixir)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "Erlang's ordsets module, a naive sorted Elixir List, and Discord's own pure-Elixir OrderedSet (a list of fixed-size cells)",
+  "verdict": "confirm",
+  "verdict_reason": "Discord's benchmarks show the Rust NIF's insert time staying in single-digit microseconds (0.61 to 3.68 µs) up to 1,000,000 items, where ordsets took 27,000 µs to insert at the end of a 250,000-item list and Discord's best pure-Elixir structure took 4 to 640 µs. The gap is large enough to survive the loose methodology, but these are 2019 numbers from one company, with no hardware, OTP version or published raw results.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post with best/worst-case insert times only; the repo ships Benchee scripts, but the post gives no hardware, Erlang/OTP or rustc version, and the integer-only spike and the full implementation were measured at different sizes.",
+  "claimed_speedup": "Insert into a 250,000-item list: naive List about 170,000𝜇s, ordsets 27,000𝜇s, Discord's pure-Elixir OrderedSet 5,000𝜇s (later 4𝜇s at the front and 640𝜇s at the end after a redesign). Rust SortedSet: 0.61𝜇s best case and 3.68𝜇s worst case across sets of 5,000 to 1,000,000 items. Worst-case insert is about 7,300x faster than ordsets at 250,000 items (derived from page data, comparing the 1,000,000-item worst case with ordsets' 250,000-item case)",
+  "workload": "Inserting a member into a sorted, de-duplicated set of guild members (the member list behind Discord's guild sessions), measured at list sizes from 5,000 up to 250,000 (Elixir structures) and 1,000,000 items (SortedSet)",
+  "metric": "latency (insert time per operation)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rustler NIF; Erlang/OTP and rustc versions not stated",
+  "benchmark_date": "2019-05",
+  "benchmark_url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+  "repo_url": "https://github.com/discord/sorted_set_nif",
+  "docs_url": "https://hexdocs.pm/sorted_set_nif",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust NIF (via Rustler) with an Elixir API",
+  "platforms": "Erlang/OTP on any platform Rustler builds for (the NIF is compiled from source with Cargo)",
+  "install": "{:sorted_set_nif, \"~> 2.0\"} in mix.exs (2.0.1 on Hex; module Discord.SortedSet)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-05-13",
+  "one_liner": "Discord's Rust NIF sorted set for Elixir; inserts stayed under 4 µs up to a million items where Erlang's ordsets took 27 ms at 250,000.",
+  "how_it_is_fast": "Terms are converted to Rust values and kept in a vector of sorted buckets (default bucket size 500): an operation scans the buckets linearly to find the owner and binary-searches inside it, so inserts shift at most one bucket rather than copying an immutable list. Growing copies only bucket pointers. Because every operation finishes well under 1 ms, it runs as a plain NIF without yielding or dirty schedulers.",
+  "use_it_when": [
+    "A BEAM process keeps a large sorted, unique collection that is mutated constantly and also needs index lookups, slices or positions of inserted items",
+    "Lists grow into the hundreds of thousands, where ordsets and sorted lists become millisecond-scale per insert"
+  ],
+  "skip_it_when": [
+    "The set holds floats, pids, references, ports or functions: SortedSet returns {:error, :unsupported_type} for them",
+    "Sets are small, where ordsets measured 0.008 to 288 µs and a NIF adds a build dependency",
+    "You need the data shared across processes without copying semantics; a NIF resource is mutable state outside the BEAM's immutability guarantees"
+  ],
+  "caveats": [
+    "2019 numbers with no hardware, OTP or Rust versions; the BEAM has gained a JIT since (OTP 24), which narrows pure-Elixir costs somewhat",
+    "Best/worst-case ranges only, with the Rust results measured up to 1,000,000 items and the Elixir structures to 250,000, so the ratio is approximate",
+    "The first Rust spike was benchmarked on integers only; the full-term implementation was benchmarked later"
+  ],
+  "tradeoffs": [
+    "Mutable native state: the set is a NIF resource, not an immutable Elixir term",
+    "Requires a Rust toolchain to compile the NIF",
+    "Several element types are not supported"
+  ],
+  "evidence": [
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "for small lists - 5,000 elements- insertion time was measured between 500𝜇s and 3,000𝜇s"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "Worst case that was benchmarked was adding a new element to the end of a 250,000 item list, which came in around 170,000𝜇s"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "when the size tested was increased to 250,000 worst-case performance increased to 27,000𝜇s, which was five times faster than our custom List implementation but still not fast enough"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "Insertion of an item at the end of a 250,000 item list dropped from 27,000𝜇s to 5,000𝜇s, five times faster than raw ordsets and 34 times faster than the naive List implementation"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "With a list size of 250,000 items, inserting an item at the end of the list took 640𝜇s"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "The best case for adding an item to the set was 0.4𝜇s with a worst case of 2.85𝜇s, compared to OrderedSet's 4𝜇s to 640𝜇s. This was a benchmark just using integers"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "SortedSet best case was 0.61𝜇s and worst case was 3.68𝜇s, testing multiple sizes of sets from 5,000 to 1,000,000 items"
+    },
+    {
+      "url": "https://discord.com/blog/using-rust-to-scale-elixir-for-11-million-concurrent-users",
+      "quote": "Matt Nowack May 17, 2019"
+    },
+    {
+      "url": "https://github.com/discord/sorted_set_nif/blob/6ba93bf7d46635e3b35bb282339a1271784d0cbe/README.md",
+      "quote": "Internally the Elixir terms stored in the SortedSet are converted to Rust equivalents and stored in a Vector of Vectors."
+    },
+    {
+      "url": "https://github.com/discord/sorted_set_nif/blob/6ba93bf7d46635e3b35bb282339a1271784d0cbe/README.md",
+      "quote": "A default bucket size of 500 was chosen as it provides good performance for most use cases."
+    },
+    {
+      "url": "https://github.com/discord/sorted_set_nif/blob/6ba93bf7d46635e3b35bb282339a1271784d0cbe/README.md",
+      "quote": "SortedSets do not support some types of Elixir Terms, namely `reference`, `pid`, `port`, `function`, and `float`."
+    }
+  ],
+  "checked": "2026-12-09"
+}
