@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/cyclotomicfields/cyclotomic",
+  "name": "cyclotomic (exact cyclotomic field arithmetic)",
+  "domain": "numerics-and-media",
+  "category": "computer-algebra",
+  "baseline": "GAP's cyclotomic kernel through unmodified libgap",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's GAP comparison decomposes a tensor product of two irreducible characters. Rust takes 0.844, 1.119 and 1.133 us against GAP's 3.547, 7.151 and 5.378 us, 4.20x to 6.39x. The results are checked against GAP before timing. The timings are not like for like, though. The Rust column converts the imported tables and precomputes the weighted complex conjugates before timing starts, while the GAP call does its own scalar-product work, including the conjugates, on every call. The repository also measures an allocation-inclusive Rust mode, but those numbers are not published. The runs are microsecond-scale, use 15 samples and come from one Apple-silicon Mac.",
+  "evidence_tier": "C",
+  "tier_reason": "Harness and libgap build instructions are in the repository and the OS is stated, but the CPU and rustc version are not, and the headline mode excludes setup on the Rust side only.",
+  "claimed_speedup": "Tensor-product decomposition: A5 3.547 us (GAP) vs 0.844 us (4.20x); SL(2,5) 7.151 us vs 1.119 us (6.39x); PSL(2,11) 5.378 us vs 1.133 us (4.75x)",
+  "workload": "Decompose the tensor product of two non-rational irreducible characters of A5, SL(2,5) and PSL(2,11) into multiplicities, using GAP's character tables",
+  "metric": "Microseconds per operation (median of 15 calibrated samples)",
+  "hardware": "arm64 Mac (model not stated)",
+  "os": "macOS 26.3 (core sweep run on 26 April 2026)",
+  "toolchain": "cargo run --release (rustc version not stated)",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/README.md",
+  "repo_url": "https://github.com/CyclotomicFields/cyclotomic",
+  "docs_url": "https://docs.rs/cyclotomic",
+  "license": "LGPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with GMP (via rug)",
+  "install": "cargo add cyclotomic (crates.io has 0.2.0 from 2022; the README targets an unpublished 1.x)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-19",
+  "one_liner": "Rust cyclotomic field arithmetic; 4.2-6.4x faster than GAP on character-table tensor decompositions when its table preparation is left out of the timing.",
+  "how_it_is_fast": "Sparse cyclotomic numbers keep machine-size coefficients inline and promote to GMP rationals only on overflow, use a packed multiplication scratchpad, and precompute weighted conjugates of the character rows so each decomposition is just multiplications and accumulations.",
+  "use_it_when": [
+    "Repeated character-table arithmetic in Rust where the tables can be prepared once",
+    "Exact cyclotomic arithmetic outside a GAP session"
+  ],
+  "skip_it_when": [
+    "One-off computations inside GAP, where conversion costs would dominate",
+    "You need GAP's wider algebra system around the arithmetic"
+  ],
+  "caveats": [
+    "The headline Rust mode prepares tables and weighted conjugates before timing while the GAP call does that work on every call; the allocation-inclusive Rust mode is measured but not published",
+    "Microsecond-scale results from 15 samples on one machine; CPU and rustc version not stated",
+    "The crates.io release (0.2.0, 2022) is far behind the repository"
+  ],
+  "tradeoffs": [
+    "LGPL-3.0 license",
+    "Depends on GMP through rug"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/README.md",
+      "quote": "| A5 | 3.547 us | 0.844 us | 4.20x | 0.001 us | 0.062 us |"
+    },
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/README.md",
+      "quote": "| SL(2,5) | 7.151 us | 1.119 us | 6.39x | 0.001 us | 0.133 us |"
+    },
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/README.md",
+      "quote": "| PSL(2,11) | 5.378 us | 1.133 us | 4.75x | 0.001 us | 0.087 us |"
+    },
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/README.md",
+      "quote": "The “Rust arithmetic” column prepares imported tables and invariant weighted\nconjugates before timing; temporary arithmetic and result construction remain\ninside. The GAP timing uses its public libgap operation and native object\nrepresentation."
+    },
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/README.md",
+      "quote": "on arm64 macOS 26.3 on 26 April 2026."
+    },
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/reference/gap-cyclotom/README.md",
+      "quote": "`allocation_inclusive_end_to_end`, where conversion, precomputation, scratch\nconstruction, arithmetic, and canonical integer output all occur inside each\niteration."
+    },
+    {
+      "url": "https://github.com/CyclotomicFields/cyclotomic/blob/b7ba5f2bf6668b0e5f2358a7b7f2de25f733db44/reference/gap-cyclotom/README.md",
+      "quote": "GAP record is labeled `native_representation`; its public libgap call includes\nGAP's own scalar-product work and result-list construction."
+    }
+  ],
+  "checked": "2026-12-09"
+}
