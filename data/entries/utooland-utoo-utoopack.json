@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/utooland/utoo#utoopack",
+  "name": "utoopack (@utoo/pack)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Webpack, in Ant Group's internal projects; Mako, Ant's earlier Rust bundler, for cold builds",
+  "verdict": "downgrade",
+  "verdict_reason": "The speedups are ranges from Ant Group's internal projects with no project sizes, versions, hardware or method: 3x to 10x faster cold starts than Webpack, HMR 'hundreds of times faster', 5x to 10x faster local builds in one framework. The same post says cold builds are currently slightly slower than Mako, so the gain over Webpack is Turbopack's, which utoopack builds on, not a new speedup over existing Rust bundlers.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party ranges from internal production projects; nothing published that could be reproduced.",
+  "claimed_speedup": "Ant Group internal projects, no setup published: 3x to 10x faster cold starts than Webpack; HMR hundreds of times faster than Webpack; 5x to 10x faster local builds than Webpack in an H5 framework; more than 10x for father's UMD builds. Cold builds are slightly slower than Mako",
+  "workload": "Dev-server cold start, HMR and builds of internal Ant Group frontend projects (umi, father, dumi, Ant Design Pro v6)",
+  "metric": "wall time (relative, as ranges)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://utoo.land/en/docs/blog/utoopack-intro",
+  "repo_url": "https://github.com/utooland/utoo",
+  "docs_url": "https://utoo.land/en/docs/blog/utoopack-intro",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Turbopack), with a Node.js API and CLI",
+  "platforms": "Node.js through native (napi) bindings; a WebAssembly build (@utoo/web) for the browser",
+  "install": "ut install @utoo/pack --save-dev (or npm), plus @utoo/pack-cli for the up command",
+  "maintenance_status": "active (@utoo/pack 1.3.1 in the repository; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Ant Group's Turbopack-based bundler with a Webpack compatibility layer; 3-10x faster than Webpack by internal accounts, no reproducible numbers.",
+  "how_it_is_fast": "Built on Turbopack's turbo-tasks engine: function-level caching with automatic invalidation, so HMR and rebuilds recompute only what changed, plus a persistent file cache for warm starts. SWC handles transforms and minification.",
+  "use_it_when": [
+    "Migrating a large Webpack project to a Rust bundler with a compatibility mode",
+    "Projects in Ant's umi, father or dumi ecosystems, which integrate it"
+  ],
+  "skip_it_when": [
+    "You need published, reproducible build benchmarks before switching",
+    "Next.js projects, which already get Turbopack directly",
+    "Cold build speed matters more than warm starts: it is slightly slower than Mako there"
+  ],
+  "caveats": [
+    "No project sizes, versions or hardware for any figure",
+    "Speed comes largely from Turbopack; compare with Turbopack itself, Rspack or Rolldown before choosing"
+  ],
+  "tradeoffs": [
+    "Tracks Turbopack, which is developed for Next.js first",
+    "Webpack compatibility is partial: covered capabilities are listed, not all plugins"
+  ],
+  "evidence": [
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "utoopack is built on top of Turbopack, the Rust bundler behind Next.js."
+    },
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "Thanks to Turbopack’s incremental build engine, utoopack has shown strong performance in Ant Group’s internal production scenarios:"
+    },
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "3x to 10x faster cold starts than Webpack, with larger projects seeing more obvious gains"
+    },
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "HMR that is hundreds of times faster than Webpack"
+    },
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "Compared with Webpack, it can deliver 5x to 10x faster local builds."
+    },
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "delivering more than 10x speedups over Webpack in internal business scenarios."
+    },
+    {
+      "url": "https://utoo.land/en/docs/blog/utoopack-intro",
+      "quote": "In cold build performance, utoopack is currently slightly slower than Mako."
+    }
+  ],
+  "checked": "2026-12-09"
+}
