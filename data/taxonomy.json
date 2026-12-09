@@ -37,6 +37,7 @@
     {"slug": "atomics-and-counters", "title": "Atomics and concurrent counters", "default": "A single AtomicUsize/AtomicU64 updated with fetch_add"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
     {"slug": "hpc-task-runtimes", "title": "HPC task runtimes and workflow managers", "default": "Dask (dask/distributed, with Dask-JobQueue), or Slurm/PBS job arrays"},
+    {"slug": "system-information", "title": "System information and host metrics", "default": "sysinfo crate (psutil in Python)"},
     {"slug": "workflow-engines", "title": "Workflow orchestrators and job schedulers", "default": "Apache Airflow (also Prefect, Temporal)"},
     {"slug": "ipc-and-middleware", "title": "Inter-process communication and messaging middleware", "default": "Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics"},
     {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},
