@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/dilukangelosl/rs-minimatch",
+  "name": "rs-minimatch (regex-free Rust glob matcher with minimatch's API, via napi-rs)",
+  "domain": "text-processing",
+  "category": "glob-and-path-matching",
+  "baseline": "minimatch 10 (isaacs' glob matcher that compiles patterns to JavaScript regular expressions)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's comparison supports its modest claims: matching 10,000 paths takes 11.7 ms against minimatch's 31.0 ms (2.6x) and compiling 1,000 patterns 2.2 ms against 7.4 ms (3.4x). It also corrects its own premise: the 11-globstar ReDoS shape it was designed around now runs in about 1.3ms on minimatch 10.2.5, and it reports a 5.2-second extglob blowup it introduced and fixed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, comparison script committed, but one run (best-of-5) on an unnamed Apple Silicon machine, which the README calls directional.",
+  "claimed_speedup": "Apple Silicon (arm64), best-of-5: match 10,000 paths 11.7 ms against minimatch's 31.0 ms (2.6x); compile 1,000 patterns 2.2 ms against 7.4 ms (3.4x); 11 chained globstars over 30 segments ~1x",
+  "workload": "Matching generated paths against a pattern and compiling generated patterns, with the same data for both libraries in one process",
+  "metric": "best-of-5 wall time",
+  "hardware": "Apple Silicon (arm64) dev machine (model not stated)",
+  "os": "macOS",
+  "toolchain": "cargo build --release; minimatch ^10.0.0 (v10.2.5 cited); Node.js version not stated",
+  "benchmark_date": "2026-07-20",
+  "benchmark_url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+  "repo_url": "https://github.com/dilukangelosl/rs-minimatch",
+  "docs_url": "https://www.npmjs.com/package/rs-minimatch",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "napi-rs addon for Node.js; Rust crate (rs-minimatch-core) and CLI",
+  "install": "npm install rs-minimatch",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-21",
+  "one_liner": "A Rust glob matcher with minimatch's API and no regex compilation: 2.6x faster matching and 3.4x faster compiling than minimatch, on one directional run.",
+  "how_it_is_fast": "Patterns are parsed into a hand-written matcher evaluated by memoized dynamic programming over index pairs instead of being compiled to JavaScript regular expressions, which makes compilation cheap and rules out exponential backtracking by construction.",
+  "use_it_when": [
+    "You compile many glob patterns or match large path lists with minimatch in Node.js",
+    "You want glob matching with no exponential worst case"
+  ],
+  "skip_it_when": [
+    "You need makeRe()/.regexp, '..' segment resolution or exact behaviour on the ~16 minimatch test cases it does not pass"
+  ],
+  "caveats": [
+    "One run on one unnamed Apple Silicon machine; the README calls it directional",
+    "About 180 of minimatch's 196 pattern test cases pass",
+    "Version 0.1.1"
+  ],
+  "tradeoffs": [
+    "A native addon per platform",
+    "No regex export"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "**A drop-in, Rust-powered replacement for [`minimatch`](https://www.npmjs.com/package/minimatch)**"
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "backed by a hand-written matcher instead of compiled regex."
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "Measured on a single Apple Silicon (arm64) dev machine, one run each,\n`cargo build --release`. Not a controlled, multi-machine, statistically\nrigorous benchmark suite — treat these as directional"
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "(`benchmarks/compare.js`, same generated data for both, best-of-5,\nidentical process)"
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "| Match 10,000 paths | 11.7 ms | 31.0 ms | **2.6x** |\n| Compile 1,000 patterns | 2.2 ms | 7.4 ms | **3.4x** |\n| 11 chained globstars / 30 segments (the PRD's ReDoS example) | 0.00 ms | 0.00 ms | **~1x** |"
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "On the actual current package\n(v10.2.5) it runs in about 1.3ms"
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "took **5.2\nseconds at just 35 characters** before this fix"
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/README.md",
+      "quote": "roughly 180 of 196\ncases pass."
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/benchmarks/package.json",
+      "quote": "\"minimatch\": \"^10.0.0\""
+    },
+    {
+      "url": "https://github.com/dilukangelosl/rs-minimatch/blob/e8b97973537c0016de0deff3ca63510d362cd967/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
