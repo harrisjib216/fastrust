@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**SEUIF97 (IAPWS-IF97 water and steam properties)**](thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
 | [**Posidonius (N-body code with tidal effects)**](marblestation-posidonius.md) | Rust N-body code for tidal evolution of planetary systems; its 2017 paper reports it six times faster than the Fortran Mercury-T it reimplements, with no published timings. | D | 🟡 Holds up in part |
 | [**QArray (constant-capacitance quantum-dot array simulator, Rust and JAX cores)**](b-vanstraaten-qarray.md) | Quantum-dot charge-stability simulator with Rust and JAX cores; an order of magnitude or more faster than brute-force constant-capacitance solving, mostly thanks to its algorithm. | D | 🟡 Holds up in part |

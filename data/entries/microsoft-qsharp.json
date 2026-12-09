@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/microsoft/qsharp",
+  "name": "Microsoft Quantum Development Kit (Q# compiler and language service, Rust rewrite)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "The previous ('classic') .NET-based Quantum Development Kit: the C#/F# Q# compiler, its NuGet project SDK and C++ simulator",
+  "verdict": "downgrade",
+  "verdict_reason": "The September 2023 launch post's '100x faster, 100x smaller' rests on install size (over 180MB for the old QDK against a VSIX of around 700KB plus around 1.3MB of Python packages, roughly 250x (derived from page data)) and on anecdotes: unnamed programs that took 'minutes' to compile now take 'milliseconds', and CI fell from 2 - 3 hours to around 10 mins. No program, timing method or hardware is given, the CI figure measures a repository reorganisation as much as Rust and the comparison was never repeated with published methodology.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party launch blog with rounded, directional numbers; no benchmark programs, methodology, hardware or toolchain are published for the speed claim.",
+  "claimed_speedup": "'over 100x smaller, over 100x faster'; install size: existing QDK 'over 180MB of binaries' vs VSIX 'around 700KB' plus 'around another 1.3MB' for the pip packages; compile times from 'minutes' to 'milliseconds'; build pipelines from 'between 2 - 3 hours' to 'around 10 mins'",
+  "workload": "Unspecified Q# programs compiled in the old and new QDK; installed size after building a simple Q# project; the team's CI build-test-publish pipeline.",
+  "metric": "installed size, compile latency, CI pipeline duration",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-09-19",
+  "benchmark_url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+  "repo_url": "https://github.com/microsoft/qsharp",
+  "docs_url": "https://learn.microsoft.com/azure/quantum/",
+  "license": "MIT",
+  "usability": "platform",
+  "language": "Rust (compiled to WebAssembly for VS Code and the browser, native for Python wheels), with TypeScript and Python front-ends",
+  "platforms": "Windows, macOS, Linux and the browser (VS Code for the Web)",
+  "install": "Install the 'Microsoft Quantum Development Kit' VS Code extension, or pip install qdk",
+  "maintenance_status": "active (commits through 2026-12)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Microsoft's Rust rewrite of the Q# toolchain; launch post claims 100x smaller (180MB to ~700KB) and 100x faster, backed only by anecdotes.",
+  "how_it_is_fast": "The compiler, language service and simulator are one Rust codebase built to WebAssembly (via wasm-bindgen) for the editor and browser and to native code for Python, replacing a stack of .NET runtime, F# parser libraries, C++ simulator and NuGet SDK pieces that had to be downloaded and initialised. Without that start-up and interop overhead, language-service operations run on every keystroke.",
+  "use_it_when": [
+    "You write Q# and want the toolchain Microsoft is actively developing (commits through 2026-12)",
+    "You want Q# tooling that runs fully in the browser or installs in seconds"
+  ],
+  "skip_it_when": [
+    "You need a quantum circuit transpiler for Qiskit or OpenQASM pipelines; this is a Q# language toolchain, not a drop-in for those"
+  ],
+  "caveats": [
+    "The size and speed figures are rounded marketing numbers from the launch post with no named programs, hardware or timings",
+    "The preview shipped without features of the existing QDK (multi-file programs among them) and was 'not entirely backwards compatible', so part of the size gap is scope",
+    "The CI comparison mixes the language change with consolidating several repositories into one"
+  ],
+  "tradeoffs": [
+    "Not entirely backwards compatible with the classic QDK; older Q# projects and .NET host programs need migration"
+  ],
+  "evidence": [
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "100x faster, 100x smaller, and it runs in the browser!"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "The \"TL;DR\" is that we rewrote it (mostly) in Rust which compiles to WebAssembly for VS Code or the web, and to native binaries for Python. It's over 100x smaller, over 100x faster"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "the existing QDK results in over 180MB of binaries locally once a project is fully built and all dependencies installed. The VSIX package for our new VS Code extension is currently around 700KB and includes everything needed for Q# development in VS Code. (If you 'pip install' our Python packages to work with Q# via Python, that's around another 1.3MB)."
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "We have examples of programs that would take minutes to compile in the existing QDK. Those same programs are now measured in milliseconds in the new QDK."
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "The build pipelines for the existing QDK take between 2 - 3 hours to complete, are fragile, and issues often require coordinated check-ins across multiple repos. For the new QDK, all code is in one repo, and we build, test, and push live to our online playground in around 10 mins on every commit to main."
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "besides the .NET runtime itself, there are some F# library dependencies in the parser, some C++ multi-threading library dependencies in the simulator, some NuGet dependencies for the Q# project SDK"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "build for WebAssembly (via wasm-bindgen) to run in the browser"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "The language service is so fast, most operations are done on every keystroke and feel instant."
+    },
+    {
+      "url": "https://github.com/microsoft/qsharp/blob/33bd1cafc4b7c17ff914a4abe580d7f446899920/Cargo.toml",
+      "quote": "license = \"MIT\""
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "it was clear some of the technologies and features would be a challenge to bring along"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "we still have several features to add before we get to our 'stable' release, some of the main ones being: Multi-file support"
+    },
+    {
+      "url": "https://devblogs.microsoft.com/qsharp/introducing-the-azure-quantum-development-kit-preview/",
+      "quote": "Being not entirely backwards compatible with the existing QDK"
+    }
+  ],
+  "checked": "2026-12-09"
+}

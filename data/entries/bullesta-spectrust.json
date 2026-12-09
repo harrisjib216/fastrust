@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/bullesta/spectrust",
+  "name": "SpectRust (locate an image on screen)",
+  "domain": "numerics-and-media",
+  "category": "computer-vision",
+  "baseline": "PyAutoGUI's locateOnScreen (pyscreeze) in Python",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says \"over 3x faster than pyautogui\", but its only numbers are 150 ms for Python and 53 ms for Rust finding a 225x225 icon on a 1920x1080 screen, about 2.8x (derived from page data). It is one task with no stated machine, repetitions, or whether PyAutoGUI used its OpenCV path.",
+  "evidence_tier": "D",
+  "tier_reason": "Two single numbers in the README with no benchmark code, hardware, toolchain or method.",
+  "claimed_speedup": "\"over 3x faster than pyautogui\"; Python 150ms vs Rust 53ms finding a 225x225px icon on a 1920x1080 screen",
+  "workload": "Locating a 225x225-pixel icon anywhere on a 1920x1080 screen, including the screenshot",
+  "metric": "time per search",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-07",
+  "benchmark_url": "https://github.com/Bullesta/SpectRust/blob/9fa29bf294734db46633c11dac4c0ea478c13113/README.md",
+  "repo_url": "https://github.com/Bullesta/SpectRust",
+  "docs_url": "https://docs.rs/spectrust",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Windows, macOS, Linux (through the screenshots crate)",
+  "install": "cargo add spectrust",
+  "maintenance_status": "abandoned (last commit 2023-08-27)",
+  "stars": null,
+  "last_commit": "2023-08-27",
+  "one_liner": "Pure-Rust template search on screenshots, 53 ms vs 150 ms for PyAutoGUI on one icon search.",
+  "how_it_is_fast": "Compiled pixel-by-pixel comparison of the template against the screenshot with a per-channel tolerance and a match-fraction threshold, without OpenCV.",
+  "use_it_when": [
+    "Writing Rust automation bots that must find a known image on screen"
+  ],
+  "skip_it_when": [
+    "You need scale- or rotation-invariant matching (it compares pixels exactly within a tolerance)",
+    "You already use OpenCV template matching"
+  ],
+  "caveats": [
+    "One measurement with no machine or method",
+    "PyAutoGUI's speed depends on whether OpenCV is installed, which is not stated"
+  ],
+  "tradeoffs": [
+    "Exact-size pixel matching only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Bullesta/SpectRust/blob/9fa29bf294734db46633c11dac4c0ea478c13113/README.md",
+      "quote": "It can search the entire screen over 3x faster than pyautogui and does not require OpenCV for options like Confidence."
+    },
+    {
+      "url": "https://github.com/Bullesta/SpectRust/blob/9fa29bf294734db46633c11dac4c0ea478c13113/README.md",
+      "quote": "**Python**: 150ms"
+    },
+    {
+      "url": "https://github.com/Bullesta/SpectRust/blob/9fa29bf294734db46633c11dac4c0ea478c13113/README.md",
+      "quote": "**Rust**: 53ms"
+    },
+    {
+      "url": "https://github.com/Bullesta/SpectRust/blob/9fa29bf294734db46633c11dac4c0ea478c13113/README.md",
+      "quote": "(Both finding the Rust icon with a size of 225x225px on a 1920x1080 screen)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,88 @@
+{
+  "id": "https://crates.io/crates/aph_disjoint_set",
+  "name": "aph_disjoint_set (union-find with parallel unions)",
+  "domain": "collections",
+  "category": "graphs",
+  "baseline": "The union-find crate and ena (the union-find used by rustc)",
+  "verdict": "downgrade",
+  "verdict_reason": "Single-threaded, it roughly ties union-find: 231.54 µs vs 254.21 µs on the Labyrinth case but 183.31 µs vs 172.37 µs (slower) on Islands. It beats ena by about 1.9-2.2x (derived from page data) and its parallel mode is faster on both (85.978 µs and 134.11 µs), so the gain comes from parallel unions, not from a faster sequential structure.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion output with the CPU named; the linked benchmark code is no longer reachable and there is no toolchain or date.",
+  "claimed_speedup": "Labyrinth: serial 231.54 µs, parallel 85.978 µs vs union-find 254.21 µs and ena 444.77 µs; Islands: serial 183.31 µs, parallel 134.11 µs vs union-find 172.37 µs and ena 400.37 µs",
+  "workload": "Union-find over two generated grids (\"Labyrinth\" and \"Islands\")",
+  "metric": "time per benchmark (Criterion estimate)",
+  "hardware": "Intel Core i5-6300HQ",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-06",
+  "benchmark_url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/aph_disjoint_set",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add aph_disjoint_set",
+  "maintenance_status": "abandoned (repository no longer reachable; only release 0.1.1 on 2023-06-17)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Union-find whose parallel unions beat union-find and ena, while its serial path roughly ties union-find.",
+  "how_it_is_fast": "One allocation for parents and ranks, compact index types sized to the node count so the structure fits in cache, unchecked indexing, and atomic parallel union and find.",
+  "use_it_when": [
+    "Large union-find workloads where unions or root queries can run in parallel"
+  ],
+  "skip_it_when": [
+    "Single-threaded union-find, where it is within about 10% of the union-find crate either way"
+  ],
+  "caveats": [
+    "Benchmark code link is dead",
+    "Two synthetic workloads on one laptop CPU",
+    "Unmaintained since 2023"
+  ],
+  "tradeoffs": [
+    "Uses unsafe unchecked indexing (tested with Miri, per the README)"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "I benchmarked againts most popular crates with union find implementation on crates.io:"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Benchmarked on Core i5 6300HQ."
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Labyrinth/aph-disjoint-set serial   time:   [230.91 µs 231.54 µs 232.21 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Labyrinth/aph-disjoint-set parallel time:   [84.909 µs 85.978 µs 87.173 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Labyrinth/Crate Union-Find          time:   [254.05 µs 254.21 µs 254.37 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Labyrinth/Crate eno                 time:   [444.44 µs 444.77 µs 445.11 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Islands/aph-disjoint-set serial     time:   [177.12 µs 183.31 µs 190.54 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Islands/aph-disjoint-set parallel   time:   [132.87 µs 134.11 µs 135.66 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Islands/Crate Union-Find            time:   [167.80 µs 172.37 µs 177.84 µs]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/aph_disjoint_set/aph_disjoint_set-0.1.1.html",
+      "quote": "Islands/Crate eno                   time:   [399.41 µs 400.37 µs 401.52 µs]"
+    }
+  ],
+  "checked": "2026-12-09"
+}

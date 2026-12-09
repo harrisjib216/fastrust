@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/akiradeveloper/norpc",
+  "name": "norpc (in-process microservices over async channels)",
+  "domain": "server-and-networking",
+  "category": "protobuf-and-rpc",
+  "baseline": "google/tarpc used in-process",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own Criterion output, 8.9571 us per no-op request against tarpc's 15.514 us, is a 1.73x gap, short of the \"about 2x faster\" headline (the forum announcement said \"about 50% less overhead\"). It measures only framework overhead on an empty request, with no hardware or versions given, the benchmark source is no longer public because the GitHub repository is gone, and the crate has had no release since August 2022.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party Criterion figures in the README; the benchmark program and repository are no longer reachable, and no hardware, toolchain or tarpc version is stated.",
+  "claimed_speedup": "noop request: norpc 8.9571 us vs tarpc 15.514 us (Criterion median); README headline \"about 2x faster\". The measured ratio is 1.73x (derived from page data).",
+  "workload": "A no-op server spawned in the same process and a client sending one request at a time through the channel, to isolate framework overhead",
+  "metric": "time per request (Criterion, us)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022",
+  "benchmark_url": "https://static.crates.io/readmes/norpc/norpc-0.9.1.html",
+  "repo_url": "https://github.com/akiradeveloper/norpc",
+  "docs_url": "https://docs.rs/norpc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with tokio or async-std; supports non-Send types",
+  "install": "cargo add norpc --features runtime,tokio-executor",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Trait-based in-process service framework over async channels; its README measures a no-op request at 9.0 us vs tarpc's 15.5 us (1.7x), billed as about 2x.",
+  "how_it_is_fast": "Requests travel over an in-process async channel to a server task with no serialization or transport layer; a proc macro generates the client, service and message enum from a trait.",
+  "use_it_when": [
+    "You structure a single process as message-passing services and want generated client/server stubs",
+    "You need services over non-Send types or request cancellation"
+  ],
+  "skip_it_when": [
+    "Calls may later cross process or machine boundaries, which tarpc and tonic support",
+    "You need a maintained dependency: the repository is gone and the last release is from 2022"
+  ],
+  "caveats": [
+    "1.73x measured versus \"about 2x\" claimed",
+    "Only an empty request was measured; real handlers dominate the per-call cost",
+    "No hardware, toolchain or tarpc version stated; benchmark source no longer available"
+  ],
+  "tradeoffs": [
+    "In-process only",
+    "Unmaintained"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/norpc/norpc-0.9.1.html",
+      "quote": "To compare the pure overhead, he benchmark program launches\na no-op server and send requests from the client."
+    },
+    {
+      "url": "https://static.crates.io/readmes/norpc/norpc-0.9.1.html",
+      "quote": "noop request/1          time:   [8.9181 us 8.9571 us 9.0167 us]\nnoop request (tarpc)/1  time:   [15.476 us 15.514 us 15.554 us]"
+    },
+    {
+      "url": "https://static.crates.io/readmes/norpc/norpc-0.9.1.html",
+      "quote": "norpc is about 2x faster than"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/norpc-a-framework-for-in-process-microservices/67628",
+      "quote": "norpc is about 50% less overhead than tarpc."
+    }
+  ],
+  "checked": "2026-12-09"
+}

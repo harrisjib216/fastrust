@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**BM3DORNL (BM3D streak/ring-artifact removal for neutron tomography)**](ornlneutronimaging-bm3dornl.md) | Rust BM3D ring-artifact remover for neutron tomography: 340x faster than the closed bm3d-streak-removal reference per sinogram, but 2.4x over TomoPy's stripe filters on the same Linux host. | A | ✅ Holds up |
+| [**Cleora / pycleora (graph and hypergraph embeddings)**](synerise-cleora.md) | Graph embeddings by iterated neighbour averaging in Rust: 1.4 s on ogbn-arxiv against 10.0 s for the fastest baseline and 17.4 min for DeepWalk. | A | ✅ Holds up |
 | [**css-inline (CSS inliner for HTML email, Python package)**](stranger6667-css-inline.md) | Rust-backed CSS inliner for HTML email; 16x-38x faster than premailer on emails and 993x on a large page, in its own reproducible benchmark. | A | ✅ Holds up |
 | [**django-rust-templates (Django template engine in Rust)**](masonlyons-rust-django-template-engine.md) | Rust reimplementation of Django's template language, byte-identical to stock Django; 15x faster rendering in the author's benchmark, about 3.5x on a full page. | A | ✅ Holds up |
 | [**ePyXID (XID generator, Python package)**](shpaker-epyxid.md) | Python bindings to the Rust xid crate; generates sortable 12-byte IDs 11x faster than uuid.uuid4 and 9x faster than python-ulid in an ID-library benchmark. | A | ✅ Holds up |

@@ -113,6 +113,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**SEUIF97 (IAPWS-IF97 water and steam properties)**](scientific-simulation/thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](scientific-simulation/juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
 | [**Posidonius (N-body code with tidal effects)**](scientific-simulation/marblestation-posidonius.md) | Rust N-body code for tidal evolution of planetary systems; its 2017 paper reports it six times faster than the Fortran Mercury-T it reimplements, with no published timings. | D | 🟡 Holds up in part |
 | [**QArray (constant-capacitance quantum-dot array simulator, Rust and JAX cores)**](scientific-simulation/b-vanstraaten-qarray.md) | Quantum-dot charge-stability simulator with Rust and JAX cores; an order of magnitude or more faster than brute-force constant-capacitance solving, mostly thanks to its algorithm. | D | 🟡 Holds up in part |
@@ -131,6 +132,7 @@
 | [**std::simd (portable SIMD, nightly only)**](simd/std-simd-portable-simd.md) | Portable SIMD vector types in std; can beat auto-vectorized loops, but still nightly-only and with little published Rust benchmark data. | C | 🟡 Holds up in part |
 | [**arrow-rs `simd` feature (hand-written packed_simd arithmetic kernels)**](simd/apache-arrow-rs-simd-feature.md) | Arrow's hand-written packed_simd kernels lost to auto-vectorized scalar loops (1.5-2.1x slower) and were removed; the default won. | A | ❌ Doesn't hold up |
 | [**faster (SIMD iterators)**](simd/adamniederer-faster.md) | A 2018 nightly-only SIMD iterator library that showed up to about 8x over scalar loops in its own microbenchmarks but no longer builds on current Rust. | C | ❌ Doesn't hold up |
+| [**polynomial-simd (portable-SIMD polynomial evaluation)**](simd/tiagocavalcante-polynomial-simd.md) | Nightly std::simd polynomial evaluator whose "~2x faster than a simple loop" comes from a single timing that the optimizer can reduce to one call. | D | ❌ Doesn't hold up |
 
 ## [Elementary math functions](math-functions/README.md)
 
@@ -152,6 +154,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**cqt-rs (constant-Q transform)**](fft-and-dsp/f0rty-tw0-cqt-rs.md) | Multi-rate constant-Q transform: 1.7 ms vs librosa's 18.0 ms on a 30 s signal on one core, and ahead of essentia and other Rust CQT crates. | A | ✅ Holds up |
 | [**RustFFT**](fft-and-dsp/ejmahler-rustfft.md) | Pure-Rust FFT of any length; beat a non-SIMD FFTW build on Apple Silicon at large sizes, but there is no published comparison with a SIMD FFTW. | B | 🟡 Holds up in part |
 | [**Fluxion (differentiable audio DSP runtime: IIR/FIR filters)**](fft-and-dsp/matteospanio-fluxion.md) | Rust audio DSP runtime for differentiable IIR/FIR filters; 9-41x torchaudio and 1.1-1.7x torchfx on multi-threaded CPU filtering, but slower to train on CPU and only ties SoX on files. | C | 🟡 Holds up in part |
 | [**microfft (no_std FFT for microcontrollers)**](fft-and-dsp/gitlab-com-teskje-microfft-rs.md) | Allocation-free, table-driven radix-2 FFT for microcontrollers; fewer cycles than the Fourier crate on a Cortex-M4, by 8.5x at 4 points and 1.08x at 512. | C | 🟡 Holds up in part |
@@ -242,6 +245,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**femtocut (dense linear SVM with warm-start incremental updates)**](classical-ml/ealdent-femtocut.md) | Dense linear SVM that trains 3-5x faster than LIBLINEAR on small dense data and updates a model 23-26x faster than a LIBLINEAR retrain. | A | ✅ Holds up |
 | [**Fwumious Wabbit (Vowpal Wabbit-compatible logistic regression and FFMs)**](classical-ml/outbrain-inc-fwumious-wabbit.md) | A Rust re-implementation of a slice of Vowpal Wabbit (logistic regression and field-aware factorization machines) that trains about 5x to 8x faster than VW 8.9.2 on its own benchmark. | A | 🟡 Holds up in part |
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
 | [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
@@ -341,6 +345,7 @@
 | [**Photon (photon-rs, Rust and WebAssembly image processing)**](images/silvia-odwyer-photon.md) | Rust/WebAssembly image-effects library advertised as faster than ImageMagick and PIL; its only published comparison has libvips winning on JPEG and no real PIL numbers. | C | ❌ Doesn't hold up |
 | [**zune-jpeg (JPEG decoder)**](images/etemesi254-zune-image-zune-jpeg.md) | Pure-Rust JPEG decoder, 1.5-2x faster than jpeg-decoder per its author; it is now the image crate's default JPEG decoder. | C | ❌ Doesn't hold up |
 | [**color-thief-rs (dominant-colour palette extraction, a port of color-thief)**](images/razrfalcon-color-thief-rs.md) | Rust port of color-thief whose '150x faster than JS' has no JavaScript measurement behind it. | D | ❌ Doesn't hold up |
+| [**png-decoder (mpizenberg's nom-based PNG decoder)**](images/mpizenberg-png-decoder.md) | 2019 experiment in a nom-based PNG decoder that beat png 0.15 on 5 of 7 images and by 2-4x in wasm; never published, incomplete, and the png crate has since overtaken libpng. | D | ❌ Doesn't hold up |
 
 ## [Computer vision and OCR](computer-vision/README.md)
 
@@ -354,6 +359,7 @@
 | [**Faint Light (plate solver)**](computer-vision/fschuindt-faint-light.md) | Rust plate solver serving astrometry.net's Nova API from the same index files; 32x faster than astrometry.net as installed, about 6x faster than its solver alone. | C | 🟡 Holds up in part |
 | [**fast_morphology (image erosion/dilation, against OpenCV)**](computer-vision/awxkee-fast-morphology.md) | Pure-Rust morphology with arbitrary structuring elements; 3-7.5x faster than IPP-less OpenCV on large kernels, slower on x86 at 9x9. | C | 🟡 Holds up in part |
 | [**Vidformer (drop-in cv2 video rendering accelerator)**](computer-vision/ixlab-vidformer.md) | A cv2-compatible shim that records an OpenCV video script and renders it in a parallel Rust engine; its paper shows 2-3x faster full renders and playback that starts in under half a second. | C | 🟡 Holds up in part |
+| [**SpectRust (locate an image on screen)**](computer-vision/bullesta-spectrust.md) | Pure-Rust template search on screenshots, 53 ms vs 150 ms for PyAutoGUI on one icon search. | D | 🟡 Holds up in part |
 | [**RustO! (pure-Rust OCR on PaddleOCR models, against Python PaddleOCR)**](computer-vision/byrizki-rusto-rs.md) | Pure-Rust OCR on PaddleOCR models: far smaller binary and memory, but with the same model its published latency is 1.8x Python PaddleOCR's. | C | ❌ Doesn't hold up |
 
 ## [Plotting and charts](plotting/README.md)
@@ -449,6 +455,7 @@
 | [**earcut (Rust port of mapbox/earcut)**](computational-geometry/georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
 | [**i_overlay (polygon boolean operations)**](computational-geometry/ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |
 | [**i_triangle (sweep-line polygon triangulation)**](computational-geometry/ishape-rust-itriangle.md) | O(n log n) sweep-line triangulator; 11-49x faster than earcut.hpp on 16k-point polygons, slower than it below a few hundred points. | A | 🟡 Holds up in part |
+| [**polystrata (2D polygon Boolean operations, Rust and WebAssembly)**](computational-geometry/pboyer-polystrata.md) | Float64 polygon clipping that beats clipper2-js on large polygons (up to 3x) and loses to it on small degenerate cases, measured in Node.js. | C | 🟡 Holds up in part |
 | [**spade (Delaunay and constrained Delaunay triangulations)**](computational-geometry/stoeoef-spade.md) | Robust 2D Delaunay and constrained Delaunay triangulations; its author's benchmark shows a 10% edge over the cdt crate on a large constrained dataset and a slight loss on small point sets. | C | 🟡 Holds up in part |
 | [**startinpy (2.5D Delaunay triangulation for terrains, Rust core startin)**](computational-geometry/hugoledoux-startinpy.md) | Rust-backed Python 2.5D terrain triangulator; 16x faster than SciPy on 33M lidar points, but Triangle (C) beat it at every size tested, by 2.4x to nearly 10x. | C | 🟡 Holds up in part |
 | [**binary-greedy-meshing (voxel chunk meshing, against block-mesh-rs)**](computational-geometry/inspirateur-binary-greedy-meshing.md) | Bitmask greedy mesher for 62^3 voxel chunks: ~100 µs with caller-kept masks, ~700 µs without; the 30x vs block-mesh-rs is anecdotal. | D | 🟡 Holds up in part |
@@ -551,6 +558,7 @@
 | [**gtfsort (chr/pos/feature GTF/GFF sorter)**](bioinformatics/alejandrogzi-gtfsort.md) | Rust GTF/GFF sorter with gene -> transcript -> feature order: 9.6x faster than gff3sort and far faster than AGAT, but no faster than GNU sort. | C | 🟡 Holds up in part |
 | [**hmmibd-rs (parallel identity-by-descent detection, Rust port of hmmIBD)**](bioinformatics/bguo068-hmmibd-rs.md) | Rust port of hmmIBD with the same HMM: about 40% faster per thread, and ~100x on 128 threads because hmmIBD itself is single-threaded. | C | 🟡 Holds up in part |
 | [**HyperGen (hyperdimensional genome sketching for ANI estimation)**](bioinformatics/wh-xu-hyper-gen.md) | Rust genome sketcher using hypervectors: sketches 1.8-2.7x smaller than Mash/Dashing 2 and search up to 4.3x faster than Dashing 2; its fastest sketching needs a GPU. | C | 🟡 Holds up in part |
+| [**mmat (FastGA-compatible genome aligner and blastn dc-megablast port)**](bioinformatics/aru-life-sciences-mmat.md) | New Rust port of FastGA and blastn dc-megablast reporting 2.5-4.3x FastGA's speed with identical alignments, from a days-old development log. | C | 🟡 Holds up in part |
 | [**Modtector (mutation and RT-stop signal counting for RNA modification and structure probing)**](bioinformatics/tongzhou2017-modtector.md) | Rust mutation/RT-stop counter for RNA probing data: about 2x faster than samtools + bedtools pipelines; its 50x lead over bam-readcount on single-cell data comes without a stated thread count. | C | 🟡 Holds up in part |
 | [**nanoq (nanopore read QC)**](bioinformatics/esteinig-nanoq.md) | Nanopore read filter and summary tool; 12-13x faster than the Python NanoStat/NanoFilt, but level with seqtk and slower than seqkit on small files. | C | 🟡 Holds up in part |
 | [**Panacus (pangenome growth and core curves from GFA graphs)**](bioinformatics/codialab-panacus.md) | Rust pangenome-graph counter: exact growth curves in a third of odgi heaps' memory, but slower than odgi's growth step unless odgi's index build or many permutations are counted. | C | 🟡 Holds up in part |
@@ -627,6 +635,7 @@
 | [**rari (React Server Components framework on a Rust runtime)**](frontend-and-gui/rari-build-rari.md) | React Server Components framework whose server runs on a Rust/V8 runtime; it serves a static test page 4x to 60x faster than Next.js, but ties it on a Suspense streaming route. | C | 🟡 Holds up in part |
 | [**Floem**](frontend-and-gui/lapce-floem.md) | Signals-based native Rust UI library (Lapce's toolkit) that claims high performance; an independent benchmark finds it slow to build UI and memory-hungry at scale. | B | ❌ Doesn't hold up |
 | [**Yew (virtual-DOM Rust web framework, WebAssembly)**](frontend-and-gui/yewstack-yew.md) | The longest-standing Rust web framework, React-like with a virtual DOM; in the independent js-framework-benchmark it is no faster than React 19 and about 1.5x to 1.7x slower than vanilla JS. | B | ❌ Doesn't hold up |
+| [**matrix-rust-sdk (Element X)**](frontend-and-gui/matrix-org-matrix-rust-sdk.md) | Rust Matrix client SDK behind Element X; the launch claim of 'up to 6000x faster' has no published measurements and the gain came from the sliding sync API. | D | ❌ Doesn't hold up |
 | [**Redlib (formerly Libreddit, private Reddit front end)**](frontend-and-gui/redlib-org-redlib.md) | A self-hosted, JavaScript-free Reddit front end in Rust (the continuation of Libreddit) whose speed table against reddit.com mixes a 2024 run with a stale 2022 Time to Interactive figure. | D | ❌ Doesn't hold up |
 | [**Table RS (WASM data table for Yew, Dioxus and Leptos)**](frontend-and-gui/opensass-table-rs.md) | Paginated table component for Rust WASM frontends; its 5x-faster-than-TanStack claim compares a 50-row page with a virtualized million-row React table, without published runs. | D | ❌ Doesn't hold up |
 

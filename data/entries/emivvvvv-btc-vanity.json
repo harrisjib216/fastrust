@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/emivvvvv/btc-vanity",
+  "name": "btc-vanity (vanity address search, CPU and Metal)",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "vgen 0.3.0, another Rust vanity-address generator, on one CPU worker",
+  "verdict": "confirm",
+  "verdict_reason": "On an Apple M1 Pro, Criterion medians give one btc-vanity CPU worker 53,891 Bitcoin P2PKH candidates/s against 46,659 for one vgen worker, the stated 15.5% gain. The write-up is careful about scope: it compares single-worker engine loops only, not full multicore runs, and excludes vgen's GPU path because it failed to compile on that machine.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with the benchmark suite in the repository and the date, tree revision, CPU, OS and vgen revision stated, but no rustc version.",
+  "claimed_speedup": "One CPU worker: btc-vanity 304.019 ms / 16,384 candidates (53,891 candidates/s) vs vgen 0.3.0 21.432 µs / candidate (46,659 candidates/s), \"approximately 15.5% faster\"; Metal: 5.001 s / 524,288 candidates (104,837 candidates/s), \"1.95×\" btc-vanity's one-worker CPU",
+  "workload": "Fixed-work Bitcoin P2PKH candidate loop: secp256k1 public-key derivation, compressed serialization, address generation and case-sensitive prefix comparison",
+  "metric": "candidates per second (from Criterion medians)",
+  "hardware": "Apple M1 Pro (8 CPU cores, 14-core GPU, 16 GiB)",
+  "os": "macOS 15.7.4",
+  "toolchain": "release profile; MSRV 1.89",
+  "benchmark_date": "2026-07-29",
+  "benchmark_url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+  "repo_url": "https://github.com/Emivvvvv/btc-vanity",
+  "docs_url": "https://docs.rs/btc-vanity",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows for CPU; Metal GPU backend on Apple silicon (experimental)",
+  "install": "cargo install btc-vanity (or cargo add btc-vanity)",
+  "maintenance_status": "active (last commit 2026-07-30)",
+  "stars": null,
+  "last_commit": "2026-07-30",
+  "one_liner": "Bitcoin/Ethereum/Solana vanity-address searcher whose single CPU worker tests 15.5% more Bitcoin candidates per second than vgen.",
+  "how_it_is_fast": "A cached secp256k1 engine that derives keys in batches and compares address prefixes on raw bytes, with an optional Metal pipeline for batched candidate generation.",
+  "use_it_when": [
+    "Generating Bitcoin vanity addresses on your own machine, especially Apple silicon with Metal"
+  ],
+  "skip_it_when": [
+    "You need multi-GPU or CUDA search (VanitySearch-class tools); full multicore throughput was not compared"
+  ],
+  "caveats": [
+    "Single-worker engine loop only; multicore and end-to-end search speed not compared",
+    "vgen is a small project rather than the usual C/CUDA vanity generators",
+    "One machine"
+  ],
+  "tradeoffs": [
+    "Creates private keys: the whole process and output path are a security boundary, as the README warns"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "On July 29, 2026, the version 3 branch was measured at tree `db218489bd9d716814b3648496ffd9f285213bc2` on:"
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "- macOS 15.7.4; and"
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "| btc-vanity CPU, one benchmark worker | 304.019 ms / 16,384 candidates | **53,891 candidates/s** |"
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "| vgen CPU, one benchmark worker | 21.432 µs / candidate | 46,659 candidates/s |"
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "| btc-vanity Metal, batch 262,144 × ring depth 2 | 5.001 s / 524,288 candidates | **104,837 candidates/s** |"
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "For this candidate loop, btc-vanity's one-worker CPU path was approximately **15.5% faster than vgen's one-worker CPU path**. btc-vanity's Metal path delivered approximately **1.95× the throughput of its own one-worker CPU path**."
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "The comparison used [vgen 0.3.0 at revision"
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/README.md",
+      "quote": "Apple M1 Pro with an 8-core CPU, 14-core integrated GPU, 16 GiB of unified memory, and Metal 3."
+    },
+    {
+      "url": "https://github.com/Emivvvvv/btc-vanity/blob/e9a184a02bd895a1c43efff82b747e106c5241b7/docs/src/performance.md",
+      "quote": "The study did not compare the tools' full multicore CPU schedulers"
+    }
+  ],
+  "checked": "2026-12-09"
+}

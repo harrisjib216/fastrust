@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/tiagocavalcante/polynomial-simd",
+  "name": "polynomial-simd (portable-SIMD polynomial evaluation)",
+  "domain": "numerics-and-media",
+  "category": "simd",
+  "baseline": "A scalar fold over the coefficients (Iterator::fold), left to LLVM",
+  "verdict": "reject",
+  "verdict_reason": "The \"~2x faster\" rests on one printed run: 135 ns for the scalar loop and 65 ns for the SIMD one. Each timed loop calls a side-effect-free at(x) 1,000,000 times and discards the result without black_box, so the optimizer can delete the loop; 135 ns for a million 20-term evaluations would be about 0.1 ps each (derived from page data), so the numbers time roughly one call plus clock overhead, not throughput.",
+  "evidence_tier": "D",
+  "tier_reason": "A single unrepeated run printed in the README, with no hardware, toolchain or statistics, from a timing loop that does not prevent dead-code elimination.",
+  "claimed_speedup": "\"SIMD is ~2x faster than a simple loop\": at 135 ns vs at_simd 65 ns for 1000000 iterations each",
+  "workload": "Evaluating a 20-coefficient f32 polynomial at x = 2, timed around a loop of 1000000 calls",
+  "metric": "elapsed time of the timing loop",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly Rust (portable_simd feature), cargo run --release",
+  "benchmark_date": "2023-05",
+  "benchmark_url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/README.md",
+  "repo_url": "https://github.com/TiagoCavalcante/polynomial-simd",
+  "docs_url": "https://docs.rs/polynomial-simd",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Nightly Rust only (std::simd)",
+  "install": "cargo add polynomial-simd (nightly)",
+  "maintenance_status": "abandoned (last commit 2023-05-08)",
+  "stars": null,
+  "last_commit": "2023-05-08",
+  "one_liner": "Nightly std::simd polynomial evaluator whose \"~2x faster than a simple loop\" comes from a single timing that the optimizer can reduce to one call.",
+  "how_it_is_fast": "Coefficients are packed into f32x16 vectors and multiplied by a vector of powers of x, then reduced with a horizontal sum.",
+  "use_it_when": [
+    "As an example of std::simd usage, not as a measured speedup"
+  ],
+  "skip_it_when": [
+    "You need a fast polynomial: Horner's method with mul_add is the usual baseline and was not compared"
+  ],
+  "caveats": [
+    "No black_box around the timed calls; results are discarded",
+    "One run, no repetitions or statistics",
+    "The scalar baseline is a fold that also carries a running power of x, not Horner's method"
+  ],
+  "tradeoffs": [
+    "Requires nightly Rust",
+    "Pads coefficients to a multiple of 16"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/README.md",
+      "quote": "SIMD is ~2x faster than a simple loop:"
+    },
+    {
+      "url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/README.md",
+      "quote": "at: -3378745 (135 ns)"
+    },
+    {
+      "url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/README.md",
+      "quote": "at_simd: -3378745 (65 ns)"
+    },
+    {
+      "url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/src/main.rs",
+      "quote": "for _ in 0..1000000 {\n    polynomial.at(x);\n  }"
+    },
+    {
+      "url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/src/main.rs",
+      "quote": "println!(\"at: {} ({} ns)\", value, duration.as_nanos());"
+    },
+    {
+      "url": "https://github.com/TiagoCavalcante/polynomial-simd/blob/b54c329808ff764baab30edc492ce6e579c6f679/src/polynomial.rs",
+      "quote": ".fold((0.0, 1.0), |(r, xs), e| (r + e * xs, xs * x))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

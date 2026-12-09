@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/luk036/mywheel-rs",
+  "name": "mywheel-rs (Dllist, BPQueue, RepeatArray and other special-purpose structures)",
+  "domain": "collections",
+  "category": "priority-queues",
+  "baseline": "std::collections::BinaryHeap and LinkedList, and Vec",
+  "verdict": "reject",
+  "verdict_reason": "The README's '10-50x faster than std::collections' table lists complexity classes and speedup ranges but no measurements, and the 'detailed benchmarks' document it points to contains only the same ranges. A Criterion suite exists in the repository but no results are published. The memory table is wrong on its face: it gives Vec<i32> 24 bytes per element (it is 4).",
+  "evidence_tier": "D",
+  "tier_reason": "First-party ranges with no measured numbers, hardware or method.",
+  "claimed_speedup": "BPQueue insert 10-50x faster than BinaryHeap; Dllist append 2-3x faster than LinkedList (no measurements published)",
+  "workload": "Not stated",
+  "metric": "not stated",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/luk036/mywheel-rs/blob/930d28a6e13579faf603d793c0406fff9e493a1a/docs/PERFORMANCE_COMPARISON.md",
+  "repo_url": "https://github.com/luk036/mywheel-rs",
+  "docs_url": "https://docs.rs/mywheel-rs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add mywheel-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-09",
+  "one_liner": "Bucket priority queue and list helpers whose 10-50x speedup claims are unmeasured ranges.",
+  "how_it_is_fast": "BPQueue is a bucket queue over a bounded integer key range, giving O(1) insert instead of a heap's O(log n).",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Choosing on the published speedups, which are not measurements"
+  ],
+  "caveats": [
+    "No benchmark results published despite a 'detailed benchmarks' link",
+    "Memory table states Vec<i32> uses 24 bytes per element"
+  ],
+  "tradeoffs": [
+    "BPQueue only works for small bounded integer keys"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/luk036/mywheel-rs/blob/930d28a6e13579faf603d793c0406fff9e493a1a/README.md",
+      "quote": "- **Performance**: 10-50x faster than std::collections for specific use cases"
+    },
+    {
+      "url": "https://github.com/luk036/mywheel-rs/blob/930d28a6e13579faf603d793c0406fff9e493a1a/README.md",
+      "quote": "| BPQueue | Insert | O(1) | O(log n) | 10-50x faster |"
+    },
+    {
+      "url": "https://github.com/luk036/mywheel-rs/blob/930d28a6e13579faf603d793c0406fff9e493a1a/README.md",
+      "quote": "| Dllist | Append | O(1) | O(1) | 2-3x faster |"
+    },
+    {
+      "url": "https://github.com/luk036/mywheel-rs/blob/930d28a6e13579faf603d793c0406fff9e493a1a/README.md",
+      "quote": "| Vec<i32> | 24 bytes | 24 MB |"
+    },
+    {
+      "url": "https://github.com/luk036/mywheel-rs/blob/930d28a6e13579faf603d793c0406fff9e493a1a/docs/PERFORMANCE_COMPARISON.md",
+      "quote": "- 10-50x faster than std::BinaryHeap for small key ranges"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/sergii-ziborov/blazingly-json",
+  "name": "blazingly-json (focused serde-compatible JSON engine)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "serde_json 1.0.157 (default features) in the same build; simd-json 0.19 and sonic-rs 0.5 also shown",
+  "verdict": "confirm",
+  "verdict_reason": "The README claims parity or modest gains on generic serde paths and backs it: 1.32x on a small borrowed typed message, 1.10x on a 15 MB Vec<Record> with from_str, 1.07x serializing, 0.98x into an owned Value (from_slice is 0.94x). Larger factors need its non-serde APIs: 6.19x with a read-only Document tape, about 7x with an exact canonical-layout recognizer. It says itself that sonic-rs's Value is faster and that the data is synthetic on one laptop.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but benchmarks are in the repository and the README states the CPU, core pinning, OS target, rustc version, profile settings and date.",
+  "claimed_speedup": "Against serde_json: small borrowed typed message 1.32x; 76.5 KB document into an owned Value 0.98x; read-only Document 6.19x; 15 MB Vec<Record> from_str 1.10x, from_reader 1.56x; serialize 1.07x; 1,000,000 u64 1.17x, f64 1.12x",
+  "workload": "Synthetic small typed messages, a 76.5 KB document, a 15 MB array of records and large integer/float arrays; MCP JSON-RPC requests in older snapshots",
+  "metric": "throughput relative to serde_json (median of three run medians)",
+  "hardware": "Intel Core Ultra 7 255U, pinned to one performance core",
+  "os": "Windows (x86_64-pc-windows-gnu)",
+  "toolchain": "Rust 1.97.1, opt-level 3, LTO, one codegen unit (sonic-rs built with target-cpu=native)",
+  "benchmark_date": "2026-12-08",
+  "benchmark_url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+  "repo_url": "https://github.com/sergii-ziborov/blazingly-json",
+  "docs_url": "https://docs.rs/blazingly-json",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; no_std without default features",
+  "install": "cargo add blazingly-json",
+  "maintenance_status": "active (pre-1.0)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "serde-compatible JSON engine at 0.98-1.56x serde_json on generic paths, with 6-7x only through its borrowed tape and layout-specific recognizer.",
+  "how_it_is_fast": "Borrows envelopes from the input instead of building a mutable DOM, serializes responses directly, reads whole inputs before parsing, and offers an exact schema-aware recognizer for producers that emit a canonical layout.",
+  "use_it_when": [
+    "Protocol payloads (JSON-RPC, MCP) where you can use its borrowed or generated-codec APIs",
+    "You want a small dependency tree and correctly rounded float parsing"
+  ],
+  "skip_it_when": [
+    "You need the full serde_json surface",
+    "Building owned Values quickly (sonic-rs is much faster)"
+  ],
+  "caveats": [
+    "Synthetic data on one laptop under Windows",
+    "Generic serde paths are within about 0.94x to 1.56x of serde_json",
+    "Older 0.1.9 tables were not re-run for 0.2.0"
+  ],
+  "tradeoffs": [
+    "from_reader holds the whole document in memory",
+    "Supported surface is limited to what its call sites needed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "Local Windows measurements on 8 December 2026, Intel Core Ultra 7 255U pinned to a performance core (logical processor 0) at high priority, Rust 1.97.1, `x86_64-pc-windows-gnu`, `opt-level = 3`, LTO, one codegen unit."
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| small borrowed typed message, `from_str` | 1.32x | 1.00x | 0.76x | 1.02x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| 76.5 KB document into an owned `Value` | 0.98x | 1.00x | 1.07x | 7.00x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| 76.5 KB document into a read-only `Document` | 6.19x | - | - | - |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| 15 MB `Vec<Record>`, `from_str` | 1.10x | 1.00x | 0.71x | 1.09x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| 15 MB `Vec<Record>`, `from_reader` (in memory) | 1.56x | 1.00x | - | 1.80x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| serialize 54,171 records, `to_string` | 1.07x | 1.00x | 0.86x | 0.86x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| 1,000,000 `u64` into `Vec<u64>` | 1.17x | 1.00x | 0.68x | 0.88x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "| 1,000,000 `f64` into `Vec<f64>` | 1.12x | 1.00x | 0.75x | 0.97x |"
+    },
+    {
+      "url": "https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md",
+      "quote": "The generic serde paths are at parity with `serde_json` or modestly ahead, not multiples ahead. `from_slice` into `Vec<Record>` is 0.94x"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/ozgb/bs64",
+  "name": "bs64 (SIMD Base64 encoding and decoding)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "The base64 crate 0.21 and data-encoding 2.3",
+  "verdict": "confirm",
+  "verdict_reason": "On an i7-1065G7, the AVX2 path (a port of Lemire's fastbase64) encodes at 4,813.70 MB/s against 748.02 for base64 (about 6.4x) and decodes at 3,899.26 against 761.68 (about 5.1x), derived from page data; the scalar fallback is only slightly faster than base64. The result is plausible for an AVX2 codec, but it is a 2023 snapshot against base64 0.21 with no toolchain, and the crate has not changed since April 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison harness is in the crate (cli feature) and the CPU is named, but no toolchain or date.",
+  "claimed_speedup": "Encode: bs64::encode() 4813.70 MB/s (encode_mut 6579.17) vs base64 748.02 and data_encoding 858.51; decode: 3899.26 MB/s vs base64 761.68 and data_encoding 647.33; fallback 944.18 / 837.17 MB/s",
+  "workload": "Encoding and decoding 100k-byte random inputs, 10,000 iterations",
+  "metric": "throughput (MB/s)",
+  "hardware": "Intel Core i7-1065G7",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-10",
+  "benchmark_url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+  "repo_url": "https://github.com/ozgb/bs64",
+  "docs_url": "https://docs.rs/bs64",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86-64 with AVX2 (runtime detection), scalar fallback elsewhere",
+  "install": "cargo add bs64",
+  "maintenance_status": "stale (last commit 2024-04-15)",
+  "stars": null,
+  "last_commit": "2024-04-15",
+  "one_liner": "AVX2 Base64 codec about 5-6x faster than the base64 crate on one 2023 laptop benchmark.",
+  "how_it_is_fast": "Ports the AVX2 kernels of Lemire's fastbase64 with runtime feature detection, and a Chromium-style lookup-table fallback written to auto-vectorize.",
+  "use_it_when": [
+    "Bulk standard Base64 on x86-64 CPUs with AVX2"
+  ],
+  "skip_it_when": [
+    "You need URL-safe, MIME or other alphabets and options (not yet supported)",
+    "Non-x86 targets, where only the fallback runs"
+  ],
+  "caveats": [
+    "2023 snapshot against base64 0.21; no toolchain or date in the README",
+    "Version 0.1.2, unchanged since April 2024",
+    "README TODO still lists integration tests and standards compliance"
+  ],
+  "tradeoffs": [
+    "Lookup tables assume large caches; fewer encoding options than base64"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "Ran using 100k inputs, 10000 iterations on an Intel® Core™ i7-1065G7. Comparisons are made against [base64](https://crates.io/crates/base64) and [data-encoding](https://crates.io/crates/data-encoding) crates."
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "|🚀 **bs64::encode()**    | 4813.70"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "|🚀 **bs64::encode_mut()**| 6579.17"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "|🚀 **bs64 fallback**         | 944.18"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "|data_encoding         | 858.51"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "|base64                | 748.02"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "| 🚀 **bs64::decode()**     | 3899.26       |"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "| 🚀 **bs64 fallback**          | 837.17        |"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "| data_encoding          | 647.33        |"
+    },
+    {
+      "url": "https://github.com/ozgb/bs64/blob/ef033b373cb08d76808da9242fe57e89b2eff002/README.md",
+      "quote": "| base64                 | 761.68        |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

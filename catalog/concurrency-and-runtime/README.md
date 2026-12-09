@@ -36,6 +36,7 @@
 | [**fibre (oneshot channels)**](channels/excsn-fibre.md) | Suite of sync/async SPSC, MPSC, SPMC, MPMC and oneshot channels; only its single-sender oneshot is shown beating tokio's, by about 1.3x. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**tokio-mpmc (async MPMC channel)**](channels/crates-io-crates-tokio-mpmc.md) | Async MPMC channel on crossbeam's ArrayQueue and tokio::sync::Notify, billed as 21x faster than tokio's mpsc on a single-threaded benchmark. | C | 🟡 Holds up in part |
+| [**chenal (bounded MPSC/SPSC/MPMC channels)**](channels/wyfo-chenal.md) | Bounded channels claiming 2x crossbeam_channel and 1.5-10x tachyonix, stated as ratios without published results. | D | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
 | [**hel-rs (Hybrid Event Link)**](channels/vladbpython-hel.md) | A sharded bounded MPMC/SPSC channel with one API for sync and async, charted ahead of sharded crossbeam-channel and flume on dedicated cores. | D | 🟡 Holds up in part |
@@ -92,12 +93,21 @@
 | [**RSDS (Rust reimplementation of the Dask distributed server and scheduler)**](hpc-task-runtimes/it4innovations-rsds.md) | Rust drop-in for Dask's central server: 1.28x geomean speedup on one node and 1.66x on seven in 2020, but it is no longer developed and needs a patched Dask. | A | 🟡 Holds up in part |
 | [**DRust (ownership-based distributed shared memory for Rust programs)**](hpc-task-runtimes/uclasystem-drust.md) | Research distributed shared memory that runs Rust programs across servers; 2.0x GAM and 9.5x Grappa on average in its OSDI 2024 paper, on InfiniBand only. | C | 🟡 Holds up in part |
 
+## [Workflow orchestrators and job schedulers](workflow-engines/README.md)
+
+**The default:** Apache Airflow (also Prefect, Temporal).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Windmill**](workflow-engines/windmill-labs-windmill.md) | Rust workflow engine and script platform; vendor run shows 8.3 s vs Airflow's 54.7 s on 10 heavy tasks and 4.4 s vs 116 s on 40 light ones, but Temporal and Hatchet edge it. | C | 🟡 Holds up in part |
+
 ## [Inter-process communication and messaging middleware](ipc-and-middleware/README.md)
 
 **The default:** Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics.
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**busd (D-Bus broker)**](ipc-and-middleware/z-galaxy-busd.md) | Pure-Rust D-Bus broker that ties dbus-broker on method calls and beats it on signals (35% faster burst, 67% faster broadcast), far ahead of dbus-daemon. | A | ✅ Holds up |
 | [**shared_memory + raw_sync (hand-rolled shared-memory ping-pong)**](ipc-and-middleware/elast0ny-shared-memory-rs.md) | Named shared-memory segments plus spin events in them; a hand-rolled ping-pong on these beat pipes and sockets by 28-65x for small messages in two independent tests, 2.7x at 1 MB. | B | ✅ Holds up |
 | [**ipmpsc (shared-memory inter-process channel)**](ipc-and-middleware/dicej-ipmpsc.md) | A shared-memory, multi-producer single-consumer IPC channel that moved 4K video frames between processes 11.6x faster than ipc-channel in its author's 2020 benchmark. | C | ✅ Holds up |
 | [**shmem-ipc (memfd-sealed shared-memory ring buffer for untrusted IPC on Linux)**](ipc-and-middleware/diwic-shmem-ipc.md) | Linux shared-memory SPSC ring for untrusted processes: 3x faster than a Unix socket pair for 64 KiB messages in its own benchmark. | C | ✅ Holds up |
@@ -233,6 +243,7 @@
 |---|---|:-:|---|
 | [**poolshark (thread-local and global object pools)**](object-pools/estokes-poolshark.md) | Object pools that hand back cleared Vec, String and HashMap allocations; the thread-local pool was up to 6.7x faster than allocating fresh in its report. | C | ✅ Holds up |
 | [**sharded-slab (lock-free concurrent slab and pool)**](object-pools/hawkw-sharded-slab.md) | Lock-free sharded slab and object pool; beats a locked Slab under contention in charts only, and lost to plain allocation and Mutex<Vec<T>> when objects cross threads in a competitor's runs. | B | 🟡 Holds up in part |
+| [**buffer_sv2 (Stratum V2 BufferPool)**](object-pools/stratum-mining-stratum-buffer-sv2.md) | Thread-safe pool of reusable byte buffers from the Stratum V2 stack; 4x faster than allocating per message when buffers cross threads, 1.4x single-threaded (2021 numbers). | C | 🟡 Holds up in part |
 | [**lockfree-object-pool (LinearObjectPool)**](object-pools/evaillant-lockfree-object-pool.md) | Lock-free object pool of 32-slot pages; beats plain allocation and Mutex<Vec<T>> on creation and one-at-a-time hand-off, but was 9x slower than plain allocation with thousands of objects out. | C | 🟡 Holds up in part |
 | [**object-pool**](object-pools/cjp10-object-pool.md) | Object pool on a parking_lot Mutex<Vec<T>>; a 25 ns pull-and-return beats allocating a buffer by 1.7-3x below 16 MiB, but was 1.38x slower with many buffers out in a third-party run. | C | 🟡 Holds up in part |
 | [**refpool (pooled Box and Rc)**](object-pools/bodil-refpool.md) | Box and Rc replacements that recycle memory through a thread-local pool; claimed 2x faster than the system allocator on Linux and 5-6x on Windows, with no published numbers. | D | 🟡 Holds up in part |
@@ -284,6 +295,7 @@
 | [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
 | [**Raven (Uxn virtual machine, against the uxnemu reference)**](language-runtimes/mkeeter-raven.md) | Uxn VM in safe Rust that beats the C reference emulator by 12-23%, with assembly backends 1.6-1.8x faster on AArch64. | C | ✅ Holds up |
 | [**pyre (Python in Rust with a PyPy-style tracing JIT)**](language-runtimes/youknowone-pyre.md) | An experimental Python 3.15t in Rust with a PyPy-style meta-tracing JIT; 1.24x to 28.5x faster than CPython on ten synthetic loops, but most of Python is not implemented yet. | C | 🟡 Holds up in part |
+| [**WinterJS (Service Workers JavaScript server)**](language-runtimes/wasmerio-winterjs.md) | A Rust HTTP server running WinterCG Service Workers on SpiderMonkey; 150k req/s native vs workerd's 40k on hello-world, but 12.5k as WASIX and now deprecated. | C | 🟡 Holds up in part |
 | [**HVM1 (Higher-order Virtual Machine, interaction-net runtime)**](language-runtimes/higherorderco-hvm1.md) | Interaction-net runtime for functional programs: beats GHC only with 8 threads or on λ-encoded code; usually 3x slower on one core. | D | 🟡 Holds up in part |
 | [**pipa (ES2023 JavaScript runtime)**](language-runtimes/restsend-pipa.md) | A from-scratch Rust JavaScript VM whose README claims to outperform QuickJS while its own V8-suite table shows it 2.4% slower overall. | C | ❌ Doesn't hold up |
 | [**rphp (PHP runtime in Rust)**](language-runtimes/jolicode-rphp.md) | An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode. | C | ❌ Doesn't hold up |
@@ -325,5 +337,6 @@
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
 | [**blink-alloc (bump arena allocator)**](allocators/zakarumych-blink-alloc.md) | Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce. | C | 🟡 Holds up in part |
 | [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |
+| [**ring-alloc (ring-buffer allocator for short-lived allocations)**](allocators/zakarumych-ring-alloc.md) | Ring-of-chunks allocator for short-lived objects: 4.65x faster than Global on small allocations, but up to 31x slower when a Vec grows by reserve_exact(1). | C | 🟡 Holds up in part |
 | [**RingAl (ring buffer allocator, against Vec<u8> on the system allocator)**](allocators/bmuddha-ringal.md) | Ring-buffer allocator for short-lived byte buffers; 1.3-2.8x faster than Vec<u8> in unpublished, pre-0.3 benchmarks on macOS. | C | 🟡 Holds up in part |
 | [**elfmalloc (allocators-rs)**](allocators/ezrosent-allocators-rs.md) | A 2017 pure-Rust multi-threaded malloc charted against jemalloc and ptmalloc2 under WSL; chart-only results, and it no longer builds on any current compiler. | D | ❌ Doesn't hold up |

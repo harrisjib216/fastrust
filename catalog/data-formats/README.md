@@ -18,6 +18,7 @@
 | [**@kuramajs/excel (calamine-based Excel reader/writer in WebAssembly, against SheetJS and exceljs)**](documents/kuramajs-excel.md) | Rust (calamine) Excel reader and streaming xlsx writer in WebAssembly; read a 1M-row xlsx 3.6x faster than SheetJS with a tenth of the memory and wrote 1M rows 8x faster. | C | ✅ Holds up |
 | [**BetterOffice (Rust-native DOCX, XLSX and PPTX engines)**](documents/openooxml-betteroffice.md) | Rust OOXML engines that render DOCX 2.3x and PPTX 7.3x faster than headless LibreOffice per file, startup included, on a 5,700-file corpus. | C | ✅ Holds up |
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](documents/tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
+| [**polars_excel_writer (Polars dataframe to xlsx)**](documents/jmcnamara-polars-excel-writer.md) | Writes Rust Polars dataframes to Excel through rust_xlsxwriter, 1.22 s against 6.49 s for Python Polars write_excel on a million cells. | C | ✅ Holds up |
 | [**retex (TeX engine, against lualatex)**](documents/gitlab-com-severin-lemaignan-retex.md) | Clean-room Rust reimplementation of lualatex with pixel-identical output on 640 of 647 test documents; full builds a median 2.5x faster, single passes 1.2-3.9x. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](documents/jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
 | [**rustpy-xlsxwriter (Excel and CSV writing, Python package)**](documents/rahmadafandi-rustpy-xlsxwriter.md) | Python bindings over rust_xlsxwriter; writes large .xlsx files 7-9x faster than XlsxWriter and record CSV 4.8x faster than the csv module in its own benchmark. | C | ✅ Holds up |
@@ -31,6 +32,7 @@
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
 | [**presse (PDF compressor)**](documents/simonbure-presse.md) | PDF compressor that is about 7x faster than Ghostscript /ebook per document, but shrinks files far less (19.5% vs 60.5%). | C | 🟡 Holds up in part |
+| [**RasgaPDF (spatial PDF text and table extraction)**](documents/martinsmessias-rasgapdf.md) | Rust PDF text/table extractor whose PyMuPDF speedup rests on an unexplained table and on timing PyMuPDF's table finder. | D | 🟡 Holds up in part |
 | [**fop (XSL-FO to PDF processor, against Apache FOP)**](documents/cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |
 
 ## [JSON](json/README.md)
@@ -39,6 +41,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**blazingly-json (focused serde-compatible JSON engine)**](json/sergii-ziborov-blazingly-json.md) | serde-compatible JSON engine at 0.98-1.56x serde_json on generic paths, with 6-7x only through its borrowed tape and layout-specific recognizer. | A | ✅ Holds up |
 | [**flexon (SIMD JSON parser)**](json/cyruspyre-flexon.md) | Young SIMD JSON parser with serde support; an independent benchmark has it deserializing 1.5x-1.9x faster than serde_json. | A | ✅ Holds up |
 | [**metal-json (JSON parsing on the Apple GPU, against simdjson)**](json/brooooooklyn-metal-json.md) | Parses JSON on the Apple silicon GPU to a simdjson-style tape: 2.1-2.7x simdjson's single-core speed on 100-512 MiB documents, slower below about 4 MiB. | A | ✅ Holds up |
 | [**serde_json_borrow (borrowed JSON Value)**](json/pseitz-serde-json-borrow.md) | A serde_json::Value replacement that borrows strings from the input and stores objects as vectors, parsing NDJSON 1.16x-2.48x faster than serde_json::Value. | A | ✅ Holds up |
@@ -122,6 +125,7 @@
 | [**base64 0.23 (Simd engine)**](base64-and-encoding/marshallpierce-rust-base64-simd-engine.md) | The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in. | C | ✅ Holds up |
 | [**base64-turbo (SIMD Base64 codec)**](base64-and-encoding/tee-git-com-hacer-bark-base64-turbo.md) | Base64 codec with runtime-dispatched AVX-512 VBMI, AVX2 and NEON kernels; 2-6x faster than the base64 crate's SIMD engine, level with C Turbo-Base64 on Zen 5. | C | ✅ Holds up |
 | [**base85-simd**](base64-and-encoding/cipherstash-base85-simd.md) | SIMD RFC 1924 base85 codec, a drop-in for the base85 crate, that decodes about 9-10x and encodes 1.6-2.7x faster on buffers of 1 KiB and up. | C | ✅ Holds up |
+| [**bs64 (SIMD Base64 encoding and decoding)**](base64-and-encoding/ozgb-bs64.md) | AVX2 Base64 codec about 5-6x faster than the base64 crate on one 2023 laptop benchmark. | C | ✅ Holds up |
 | [**encodify (Base64, Base32 and quoted-printable)**](base64-and-encoding/stalwartlabs-encodify.md) | Mail-stack codec library (Base64, Base32, quoted-printable, RFC 2047, UTF-7, PEM) measured 9.6-11x faster than base64's default engine and 3.9-4.8x faster than data-encoding at Base32. | C | ✅ Holds up |
 | [**five8 (base58 for 32- and 64-byte arrays)**](base64-and-encoding/kevinheavey-five8.md) | Firedancer's base58 algorithm for 32- and 64-byte arrays: 6.5-8.8x faster decoding and 9.6-27x faster encoding than bs58 in its own benchmark. | C | ✅ Holds up |
 | [**hex-simd**](base64-and-encoding/nugine-simd-hex-simd.md) | SIMD hex encoder/decoder measured 18x-23x faster than the hex crate on 1-4 KiB inputs by its author. | C | ✅ Holds up |
@@ -134,7 +138,9 @@
 | [**hyper64 (SIMD Base64 encoder/decoder)**](base64-and-encoding/glastor-core-hyper64.md) | SIMD Base64 crate with a base64::Engine-compatible API, measured 3-4x faster than the base64 crate's 0.22 scalar engine, but not against base64 0.23's own SIMD engine or other SIMD crates. | C | 🟡 Holds up in part |
 | [**rbase64**](base64-and-encoding/uhmarcel-rbase64.md) | Base64 crate whose 4x to 5x wins over base64 0.20 on large buffers come from rayon multithreading; below 128 KiB, single-threaded, it is 1.2x to 4.5x faster. | C | 🟡 Holds up in part |
 | [**simd-yenc (yEnc decoding and CRC-32, against rapidyenc)**](base64-and-encoding/infinidysk-simd-yenc.md) | Pure-Rust port of rapidyenc's SIMD yEnc decoder with the same output; its README reports 1.6x-2x rapidyenc's decode speed, from a harness that is not published. | C | 🟡 Holds up in part |
+| [**vb64**](base64-and-encoding/mcy-vb64.md) | Portable-SIMD base64 codec; 2x to 2.5x faster decoding than base64 on Zen 2 with AVX2, even with SSSE3 only; nightly-only and unmaintained. | C | 🟡 Holds up in part |
 | [**corncobs (COBS encoder and decoder)**](base64-and-encoding/cbiffle-corncobs.md) | Small no_std COBS codec that its author measured at about 60x faster decode and 3x faster encode than postcard-cobs in 2022. | D | 🟡 Holds up in part |
+| [**fast32 (base32/base64 for integers, UUIDs and bytes)**](base64-and-encoding/rogusdev-fast32.md) | Integer-aware Crockford base32/base64 claiming 15-100% over crockford and data-encoding, without published numbers. | D | 🟡 Holds up in part |
 
 ## [QR code generation](qr-codes/README.md)
 
@@ -214,6 +220,7 @@
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
 | [**crabrl (XBRL parser, against Arelle)**](parsers-and-csv/stefanoamorelli-crabrl.md) | Fast XBRL fact parser whose 50-150x over Arelle includes Python start-up; the marginal parsing gap is about 45x for a parser that does far less than Arelle. | C | 🟡 Holds up in part |
+| [**Paguroidea (pag, Flap-style fused lexer-parser generator)**](parsers-and-csv/schrodingerzhu-paguroidea.md) | Parser generator that fuses lexing into parsing (Flap's DGNF); about 5-6x faster than pest on CSV and JSON, but behind the csv crate and serde_json on most inputs, nightly-only and abandoned. | C | 🟡 Holds up in part |
 | [**pg_query.rs, PgDog fork (parse_raw / deparse_raw)**](parsers-and-csv/pgdogdev-pg-query-rs.md) | Fork of pg_query.rs that converts PostgreSQL parse trees between C and Rust structs directly instead of through Protobuf; reported 5x faster parsing and 10x faster deparsing in an unspecified build. | C | 🟡 Holds up in part |
 | [**quick-m3u8 (HLS playlist reader/writer, against m3u8-rs and hls_m3u8)**](parsers-and-csv/therealrobg-m3u8.md) | Line-oriented, zero-copy HLS playlist reader/writer, 2.5-3.5x faster than m3u8-rs and hls_m3u8 on a delta-update task those crates cannot fully express. | C | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](parsers-and-csv/tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
@@ -225,6 +232,7 @@
 | [**xmloxide (pure-Rust libxml2 reimplementation)**](parsers-and-csv/jonwiggins-xmloxide.md) | Memory-safe Rust rewrite of libxml2; parses at roughly libxml2's speed (3-13% slower on most documents) and serializes 1.5x-2.4x faster. | C | 🟡 Holds up in part |
 | [**edit-xml (editable XML DOM, against minidom, roxmltree and xmltree)**](parsers-and-csv/wyatt-herkamp-edit-xml.md) | Editable XML tree forked from xml-doc; its README speed table is xml-doc's 2021 numbers relabelled, where roxmltree was already as fast or faster. | D | 🟡 Holds up in part |
 | [**rtf-parser (RTF lexer and parser)**](parsers-and-csv/d0rianb-rtf-parser.md) | Dependency-free RTF 1.9 lexer and parser; a 2024 quick test had it lex and parse a 500 kB file in 7 ms vs 13 ms for rtf-grimoire's lexer alone. | D | 🟡 Holds up in part |
+| [**rpsl-rs (Routing Policy Specification Language parser)**](parsers-and-csv/marvinvogt-rpsl-rs.md) | Zero-copy RPSL parser whose 130-250x claim times other parsers' interpreter and JVM start-up. | C | ❌ Doesn't hold up |
 
 ## [Dates and times](dates-and-times/README.md)
 

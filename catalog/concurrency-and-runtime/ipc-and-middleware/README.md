@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**busd (D-Bus broker)**](z-galaxy-busd.md) | Pure-Rust D-Bus broker that ties dbus-broker on method calls and beats it on signals (35% faster burst, 67% faster broadcast), far ahead of dbus-daemon. | A | ✅ Holds up |
 | [**shared_memory + raw_sync (hand-rolled shared-memory ping-pong)**](elast0ny-shared-memory-rs.md) | Named shared-memory segments plus spin events in them; a hand-rolled ping-pong on these beat pipes and sockets by 28-65x for small messages in two independent tests, 2.7x at 1 MB. | B | ✅ Holds up |
 | [**ipmpsc (shared-memory inter-process channel)**](dicej-ipmpsc.md) | A shared-memory, multi-producer single-consumer IPC channel that moved 4K video frames between processes 11.6x faster than ipc-channel in its author's 2020 benchmark. | C | ✅ Holds up |
 | [**shmem-ipc (memfd-sealed shared-memory ring buffer for untrusted IPC on Linux)**](diwic-shmem-ipc.md) | Linux shared-memory SPSC ring for untrusted processes: 3x faster than a Unix socket pair for 64 KiB messages in its own benchmark. | C | ✅ Holds up |

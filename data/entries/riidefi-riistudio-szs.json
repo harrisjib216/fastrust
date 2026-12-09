@@ -1,0 +1,121 @@
+{
+  "id": "https://github.com/riidefi/riistudio#szs",
+  "name": "szs (Yaz0/SZS compression for Nintendo GameCube/Wii data)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "Wiimm's SZS Tools (wszst, the community's standard Yaz0 encoder), oead (C++ with Python bindings) and the yaz0-rs crate",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own tables support only part of its comparison text. lib-yaz0 does beat wszst ultra at the same ratio (16.09 s vs 25.06 s on a 63.9 MB file, 1.09 s vs 1.418 s on a small one), and beats yaz0-rs on the small file (1.09 s vs 4.88 s, about 4.5x (derived from page data), not 6x). But \"MK8 matches the speed of oead\" is contradicted by 1.37 s vs 0.61 s and 0.07 s vs 0.03 s, and \"MK8 is 4-5 times faster than wszst fast\" by 1.37 s vs 1.77 s on the large file.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark crate (szs-bench) is in the repository and the tables name the CPU, OS and compiler (Clang 17.0.6) and average three runs.",
+  "claimed_speedup": "Large file (63.9 MB): mk8 1.37s, lib-yaz0 16.09s vs oead default 0.61s, wszst fast 1.77s, wszst ultra 25.06s; small file: mk8 0.07s, lib-yaz0 1.09s vs oead default 0.03s, wszst (fast) 0.197s, wszst (ultra) 1.418s, yaz0-rs 4.88s; README text: lib-yaz0 \"about 30% faster\" than wszst ultra, \"approximately 6x faster\" than yaz0-rs, MK8 \"4-5 times faster\" than wszst fast",
+  "workload": "Yaz0 compression of a 63.9 MB New Super Mario Bros. U level archive and a 2,574,368-byte Mario Kart track, each encoder at its own preset",
+  "metric": "compression time (average of 3 runs) and compressed size",
+  "hardware": "Intel Core i9-13900KF",
+  "os": "Windows 11",
+  "toolchain": "x64 Clang 17.0.6 for the C/C++ parts (MSVC also measured, about 20% slower)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+  "repo_url": "https://github.com/riidefi/RiiStudio",
+  "docs_url": "https://docs.rs/szs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust and C/C++",
+  "platforms": "Windows, Linux, macOS; C, C++, C# and Python bindings",
+  "install": "cargo add szs",
+  "maintenance_status": "stale (last repository commit 2025-08-04)",
+  "stars": null,
+  "last_commit": "2025-08-04",
+  "one_liner": "Yaz0/SZS encoder library with many game-matching algorithms; its ULTRA preset beats wszst ultra by about a third, but its fast preset trails oead.",
+  "how_it_is_fast": "Reverse-engineered encoders including a Mario Kart 8-style hash-table matcher for speed and a libyaz0 optimal parser derived from wszst, implemented in Rust with C/C++ cores.",
+  "use_it_when": [
+    "Compressing Nintendo Yaz0/Yay0 assets with the smallest output (lib-yaz0) or byte-matching game encoders",
+    "You want an MIT-licensed alternative to GPL wszst/oead"
+  ],
+  "skip_it_when": [
+    "Raw compression speed matters most: oead's default is about twice as fast as szs's fastest real preset"
+  ],
+  "caveats": [
+    "Several comparison sentences in the README disagree with its own tables",
+    "Small-file wszst and yaz0-rs times were taken \"via shell\", so they include process start-up",
+    "Single machine, first-party"
+  ],
+  "tradeoffs": [
+    "Part of the implementation is C/C++, with its own security considerations (noted in the README)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "Performance: `EncodeAlgo::LibYaz0` offers superior compression and is approximately 6x faster on reference data compared to `yaz0-rs`."
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "Performance: `EncodeAlgo::MK8` matches the compression and speed of `oead`."
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "`EncodeAlgo::LibYaz0` provides equivalent compression to `wszst ultra` but is about 30% faster and not restricted by the GPL license."
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "`EncodeAlgo::MK8` outperforms `wszst fast` in compression and is 4-5 times faster."
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "NSMBU 8-43 (63.9 MB decompressed)"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| mk8                 |             1.37s |           29.43% |  18.81 MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| lib-yaz0            |            16.09s |           29.32% |  18.74 MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| oead default        |         **0.61s** |           30.09% | 19.23 MB  |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| wszst fast          |             1.77s |           35.62% | 22.76 MB  |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| wszst ultra         |            25.06s |       **29.32%** | **18.74 MB**  |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "**Task: Compress N64 Bowser Castle** (Source filesize: 2,574,368)"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| mk8                 |             0.07s |           56.75% |   1.39 MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| lib-yaz0            |             1.09s |       **56.65%** |**1.39 MB**|"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| oead default        |         **0.03s** |           57.63% |   1.41 MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| wszst (fast)        | 0.197s (via shell)|           65.78% | 1.61MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| wszst (ultra)       | 1.418s (via shell)|       **56.65%** | 1.38MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "| yaz0-rs             | 4.88s (via shell) |           56.87% | 1.39MB |"
+    },
+    {
+      "url": "https://github.com/riidefi/RiiStudio/blob/c5a7cd8d5e06c39d277d80f8c8514e3c44621836/source/szs/README.md",
+      "quote": "*\\* Average of 3 runs; x64 Clang (17.0.6) build tested on an Intel i9-13900KF on Windows 11*"
+    }
+  ],
+  "checked": "2026-12-09"
+}
