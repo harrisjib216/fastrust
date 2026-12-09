@@ -17,6 +17,7 @@
   {"slug": "collections", "title": "Collections", "categories": [
     {"slug": "hashers", "title": "Hashers for maps and sets", "default": "std HashMap's RandomState (SipHash-1-3)"},
     {"slug": "maps-and-sets", "title": "Maps and sets", "default": "std HashMap, HashSet and BTreeMap"},
+    {"slug": "graphs", "title": "Graph data structures and algorithms", "default": "petgraph"},
     {"slug": "small-vectors-and-strings", "title": "Small vectors and strings", "default": "Vec and String"},
     {"slug": "sorting-and-searching", "title": "Sorting and searching", "default": "slice::sort, sort_unstable and binary_search"},
     {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"},
@@ -84,7 +85,8 @@
     {"slug": "datastore-clients", "title": "Redis, Cassandra and message-queue clients", "default": "redis-rs, cassandra-cpp (DataStax C++ driver), lapin or rdkafka, depending on the backend"},
     {"slug": "caches", "title": "In-memory caches", "default": "A HashMap with hand-written eviction, or the lru crate"},
     {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"},
-    {"slug": "erasure-coding", "title": "Erasure coding (Reed-Solomon)", "default": "reed-solomon-erasure"}]},
+    {"slug": "erasure-coding", "title": "Erasure coding (Reed-Solomon)", "default": "reed-solomon-erasure"},
+    {"slug": "network-file-sharing", "title": "Network file sharing clients (SMB, NFS)", "default": "The OS built-in SMB client (kernel mount), or the smb crate"}]},
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},
@@ -114,6 +116,7 @@
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
     {"slug": "ml-inference", "title": "ML inference and tokenizers", "default": "Hugging Face tokenizers 0.23 for tokenization; onnxruntime through ort or PyTorch through tch for inference; llama.cpp for quantized LLMs"},
     {"slug": "ml-training", "title": "Model training (gradient boosting and AutoML)", "default": "LightGBM or XGBoost tuned with Optuna; AutoGluon for AutoML"},
+    {"slug": "deep-learning-frameworks", "title": "Deep learning frameworks", "default": "PyTorch in eager mode driven from Python"},
     {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
     {"slug": "technical-analysis", "title": "Technical analysis indicators", "default": "ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},

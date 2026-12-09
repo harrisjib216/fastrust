@@ -1,0 +1,103 @@
+{
+  "id": "https://github.com/rari-build/rari",
+  "name": "rari (React Server Components framework on a Rust runtime)",
+  "domain": "numerics-and-media",
+  "category": "frontend-and-gui",
+  "baseline": "Next.js (16.x with Turbopack in the current benchmark repository) serving the same app router pages",
+  "verdict": "downgrade",
+  "verdict_reason": "The numbers are as published, and in the November 2026 run rari served the static homepage at 104,753 requests/s against Next.js's 1,701. But the test page is 8 static server components, rari's response was 62% larger than Next.js's, and on the streaming route, where Suspense delays dominate, both frameworks tied at 24.99 req/s with first content and last byte within 10%; the gap measures framework overhead on a trivial page, not real app rendering.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark apps and scripts are public and the October 2025 post states a MacBook Pro M2 with 8 GB, but the current README results give no hardware and few configuration details.",
+  "claimed_speedup": "October 2025 post: avg response 0.69ms vs 2.58ms (3.8x faster), throughput 20,226 req/sec vs 1,934 req/sec (10.5x higher), P99 latency 4ms vs 48ms (12x faster). Benchmark README (November 20, 2026, rari v0.17.11): average response 0.10ms vs 1.49ms, load-test throughput 104,753.61 req/sec vs 1,701.45 req/sec; streaming route throughput 24.99 req/s for both (1.00x) and first content 118ms vs 109ms (0.93x)",
+  "workload": "Homepage with 8 server components: 20 sequential requests after 50 warmups, and a 30 s oha load test at 50 concurrent connections; a /stream route with 10 Suspense boundaries (100 ms to 1 s delays) at 25 connections for 15 s",
+  "metric": "latency and throughput",
+  "hardware": "MacBook Pro M2, 8 GB RAM (October 2025 post); not stated for the November 2026 run",
+  "os": "macOS",
+  "toolchain": "Production builds of both apps; Node.js 22+ for Next.js",
+  "benchmark_date": "2026-11-20",
+  "benchmark_url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+  "repo_url": "https://github.com/rari-build/rari",
+  "docs_url": "https://rari.build",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (deno_core runtime) and TypeScript",
+  "platforms": "Node.js tooling on macOS, Linux and Windows; npm package with native binaries",
+  "install": "npm create rari-app@latest",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "React Server Components framework whose server runs on a Rust/V8 runtime; it serves a static test page 4x to 60x faster than Next.js, but ties it on a Suspense streaming route.",
+  "how_it_is_fast": "The HTTP server, routing and RSC streaming are Rust (on Tokio) with React running in an embedded deno_core V8 isolate, so per-request work outside React avoids Node.js's server stack; builds use Rolldown via Vite.",
+  "use_it_when": [
+    "You serve mostly static or cacheable React Server Component pages and request throughput per server matters",
+    "You want faster production builds than Next.js with Turbopack (0.74s vs 2.63s in the benchmark app)"
+  ],
+  "skip_it_when": [
+    "Your pages wait on data fetching or Suspense boundaries, where the streaming benchmark showed no difference",
+    "You depend on the Next.js ecosystem (middleware, image optimization, hosting integrations)"
+  ],
+  "caveats": [
+    "The homepage is 8 server components with no per-request data; rari returned 52,279 bytes against Next.js's 32,328",
+    "The latest README results state no hardware; the earlier post used an 8 GB MacBook Pro M2",
+    "First-party benchmark by rari's author"
+  ],
+  "tradeoffs": [
+    "A young framework with a much smaller ecosystem than Next.js",
+    "Runs React in an embedded V8 rather than Node.js, so Node-specific server libraries may not work"
+  ],
+  "evidence": [
+    {
+      "url": "https://ryanskinner.com/posts/the-rari-ssr-breakthrough-12x-faster-10x-higher-throughput-than-nextjs",
+      "quote": "avg response 0.69ms 2.58ms 3.8x faster"
+    },
+    {
+      "url": "https://ryanskinner.com/posts/the-rari-ssr-breakthrough-12x-faster-10x-higher-throughput-than-nextjs",
+      "quote": "throughput 20,226 req/sec 1,934 req/sec 10.5x higher"
+    },
+    {
+      "url": "https://ryanskinner.com/posts/the-rari-ssr-breakthrough-12x-faster-10x-higher-throughput-than-nextjs",
+      "quote": "p99 latency 4ms 48ms 12x faster"
+    },
+    {
+      "url": "https://ryanskinner.com/posts/the-rari-ssr-breakthrough-12x-faster-10x-higher-throughput-than-nextjs",
+      "quote": "Hardware: MacBook Pro M2, 8GB RAM"
+    },
+    {
+      "url": "https://ryanskinner.com/posts/the-rari-ssr-breakthrough-12x-faster-10x-higher-throughput-than-nextjs",
+      "quote": "October 22, 2025"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "Based on the latest benchmark run (November 20, 2026) (rari v0.17.11):"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "| Average Response Time | 0.10ms       | 1.49ms       | 93.0% faster |"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "| Response Size         | 52,279 bytes | 32,328 bytes | 61.7% larger |"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "| Throughput      | 104,753.61 req/sec | 1,701.45 req/sec | 6,056.7% higher   |"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "| First content       | 118ms       | 109ms       | 0.93x  |"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "| Throughput (15s/25) | 24.99 req/s | 24.99 req/s | 1.00x  |"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "| Build Time    | 0.74s               | 2.63s               | 71.7% faster  |"
+    },
+    {
+      "url": "https://github.com/rari-build/benchmarks/blob/1a2837dcc53ea931ca135d91be21f157619382d9/README.md",
+      "quote": "- **Homepage (`/`)** — 8 Server Components rendered statically"
+    }
+  ],
+  "checked": "2026-12-08"
+}

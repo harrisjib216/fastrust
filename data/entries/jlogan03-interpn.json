@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/jlogan03/interpn",
+  "name": "InterpN (N-dimensional interpolation, Rust with Python bindings)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "SciPy RegularGridInterpolator (and RectBivariateSpline / numpy interp for low dimensions), with SciPy's initialization excluded from its timings",
+  "verdict": "downgrade",
+  "verdict_reason": "The \"up to 250x\" is the single-point case, where SciPy's per-call overhead dominates; the plotted data has 20x to 234x for linear interpolation of one point across 1 to 6 dimensions. With 1,000 points per call, linear is 6x to 15x faster and cubic 2.6x to 8.6x faster up to 4 dimensions, and in 5 and 6 dimensions cubic is level or slower than SciPy (0.99 and 0.77).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script (benches/bench_cpu.py) and the plot data are in the repository, but no CPU, OS or build settings are given for the published plots.",
+  "claimed_speedup": "Blog: \"up to 250x speedup over the state of the art (Scipy)\", \"about 10x\" for cubic methods. Plot data, InterpN speedup vs SciPy for 1 to 6 dimensions (derived from page data, rounded to two decimals): linear at 1 point 29.76, 20.04, 52.29, 86.71, 144.22 and 234.35, linear at 1,000 points 10.98, 5.95, 9.85, 9.23, 12.93 and 14.75, cubic at 1 point 17.55, 19.20, 18.49, 14.67, 4.52 and 1.68, cubic at 1,000 points 7.81, 8.61, 4.27, 2.64, 0.99 and 0.77",
+  "workload": "Evaluating regular-grid linear and cubic interpolants in 1 to 6 dimensions at 1 or 1,000 observation points per call from Python",
+  "metric": "speedup in throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Python wheels built with PGO (per the post); compiler versions not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/docs/perf.md",
+  "repo_url": "https://github.com/jlogan03/interpn",
+  "docs_url": "https://docs.rs/interpn",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (Python bindings via PyO3)",
+  "platforms": "Python wheels for common platforms; the Rust crate is no_std and allocation-free for embedded use; MSRV 1.87",
+  "install": "pip install interpn (or cargo add interpn)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-02",
+  "one_liner": "Allocation-free N-dimensional grid interpolation; vs SciPy it is 20x to 234x faster per single point and 6x to 15x in batches for linear, but cubic falls level in 5 and 6 dimensions.",
+  "how_it_is_fast": "Evaluates interpolants directly on a reference to the grid data with no setup, heap allocation or Python objects per call, using const-generic unrolled loops and FMA; SciPy's interpolators go through Python-level setup and allocation, which dominates for small calls.",
+  "use_it_when": [
+    "You evaluate interpolants on regular or rectilinear grids at a few points per call, in loops, from Python or Rust",
+    "You need interpolation in embedded or no_std Rust without allocation"
+  ],
+  "skip_it_when": [
+    "You run cubic interpolation in 5 or more dimensions on large batches, where it measured level with or slower than SciPy",
+    "You need SciPy's other interpolation methods or scattered-data interpolation"
+  ],
+  "caveats": [
+    "Peak numbers are single-point calls dominated by SciPy's Python overhead",
+    "Results are only in plots (and their data files); the CPU and OS are not stated",
+    "SciPy's initialization cost is excluded, which favours SciPy"
+  ],
+  "tradeoffs": [
+    "Fewer methods than SciPy: nearest, linear, cubic Hermite and B-spline on grids only",
+    "Its cubic Hermite boundary conditions differ from a classic spline, so values differ slightly"
+  ],
+  "evidence": [
+    {
+      "url": "https://jlogan.dev/blog/2025/11/10/2025-11-10-interpn-fast-interpolation/",
+      "quote": "InterpN achieves up to 250x speedup over the state of the art (Scipy)\nfor N-dimensional interpolation."
+    },
+    {
+      "url": "https://jlogan.dev/blog/2025/11/10/2025-11-10-interpn-fast-interpolation/",
+      "quote": "Similar speedups are obtained for large batch inputs,\nwith more modest (about 10x) speedups for cubic methods."
+    },
+    {
+      "url": "https://jlogan.dev/blog/2025/11/10/2025-11-10-interpn-fast-interpolation/",
+      "quote": "These benchmarks graciously exclude the cost of initialization of Scipy's methods"
+    },
+    {
+      "url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/docs/speedup_vs_dims_1_obs_linear.html",
+      "quote": "\"y\":[29.76489652006412,20.03953984700415,52.28510244272579,86.71188531454729,144.2167500580921,234.351402402505]"
+    },
+    {
+      "url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/docs/speedup_vs_dims_1000_obs_linear.html",
+      "quote": "\"y\":[10.981292948913744,5.950134530187013,9.853266020745465,9.22725813661906,12.929713857707243,14.749836640790498]"
+    },
+    {
+      "url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/docs/speedup_vs_dims_1_obs_cubic.html",
+      "quote": "\"y\":[17.54994095130071,19.203564262849895,18.494123160307826,14.67379922753566,4.521718523542719,1.6766324348206911]"
+    },
+    {
+      "url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/docs/speedup_vs_dims_1000_obs_cubic.html",
+      "quote": "\"y\":[7.807664309920511,8.611650924697383,4.265866865182153,2.640471224754202,0.9911153398085942,0.7732503634609049]"
+    },
+    {
+      "url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/docs/speedup_vs_dims_1000_obs_cubic.html",
+      "quote": "\"x\":[1,2,3,4,5,6]"
+    },
+    {
+      "url": "https://github.com/jlogan03/interpn/blob/26574eb562ce1dd02cc70c6fc1b56ae1d8811d0c/benches/bench_cpu.py",
+      "quote": "baseline = throughputs[f\"Scipy RegularGridInterpolator {kind}\"]"
+    }
+  ],
+  "checked": "2026-12-08"
+}
