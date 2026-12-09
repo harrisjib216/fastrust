@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/llogiq/optional",
+  "name": "optional (OptionBool and Optioned<T>)",
+  "domain": "collections",
+  "category": "optional-values",
+  "baseline": "std Option<bool> and Option<T> for integers and floats",
+  "verdict": "reject",
+  "verdict_reason": "The 2016 README says OptionBool saves space over Option<bool> and that most methods are 'a little faster'. The space saving is gone: the compiler now stores Option<bool> in one byte too, as the crate's own docs say. The speed numbers, from a Rust 1.8 nightly on a Core 2 Quad, are mixed (some methods 10-20% faster, iter and or_else slower), and Optioned<T>'s is_some was slower than Option<T>'s. What remains is Optioned<T>'s space saving for integers and floats, which is not a speed claim.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output with CPU, OS, kernel and nightly date stated; benchmark code in the repository, but the toolchain is ten years old.",
+  "claimed_speedup": "Rust 1.8.0-nightly (2016-01-22) on a Core 2 Quad Q8400: OptionBool is_some 1,443 ns/iter vs 1,659 ns for Option<bool>; unwrap_or 1,653 vs 2,124 ns; but iter 2,212 vs 1,553 ns and or_else 1,766 vs 1,529 ns. Optioned<u32> is_some 1,677 vs 1,465 ns for Option<u32>",
+  "workload": "Per-method microbenchmarks over optional values (is_some, map, unwrap_or, iter and so on)",
+  "metric": "time per iteration (ns/iter)",
+  "hardware": "Intel Core 2 Quad Q8400 @ 2.66GHz",
+  "os": "Lubuntu 15.04, Linux 3.19.0-23",
+  "toolchain": "Rust 1.8.0-nightly (2016-01-22)",
+  "benchmark_date": "2016-01-22",
+  "benchmark_url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+  "repo_url": "https://github.com/llogiq/optional",
+  "docs_url": "https://docs.rs/optional",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets",
+  "install": "cargo add optional",
+  "maintenance_status": "stale (last commit February 2025, last release 0.5.0 in 2018)",
+  "stars": null,
+  "last_commit": "2025-02-23",
+  "one_liner": "OptionBool and Optioned<T>, space-saving stand-ins for Option; the compiler now packs Option<bool> into one byte itself, and the 2016 speed numbers are mixed.",
+  "how_it_is_fast": "OptionBool is a one-byte enum with three states, so it needs no separate discriminant; Optioned<T> reserves one value of T (MAX for unsigned, MIN for signed, NaN for floats) as None, keeping the size of T. Smaller values mean more per cache line; the methods themselves do the same work as Option's.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "For Option<bool>: std's Option<bool> is already one byte.",
+    "For integers that can't be zero, Option<NonZero<T>> gives the same size saving in std."
+  ],
+  "caveats": [
+    "The benchmark ran on a 2016 nightly; codegen for both sides has changed since.",
+    "Results are within about 20% in both directions; the README reports only a selection of the per-type results."
+  ],
+  "tradeoffs": [
+    "Optioned<T> gives up one value of T (MAX, MIN or NaN) to mean None.",
+    "No iter_mut or as_mut_slice on OptionBool."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+      "quote": "Not only does `OptionBool` improve space efficiency as opposed to \n`Option<bool>`, most methods also perform a little faster in my benchmarks. On \nnightly, On an Intel(R) Core(TM)2 Quad CPU Q8400 @ \n2.66GHz running LUbuntu 15.04 with a 3.19.0-23-generic kernel and Rust \n1.8.0-nightly as of 2016-01-22, I get the following results:"
+    },
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+      "quote": "test bench_is_some_opt         ... bench:       1,443 ns/iter (+/- 17)\ntest bench_is_some_std         ... bench:       1,659 ns/iter (+/- 17)\ntest bench_iter_opt            ... bench:       2,212 ns/iter (+/- 39)\ntest bench_iter_std            ... bench:       1,553 ns/iter (+/- 22)"
+    },
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+      "quote": "test bench_or_else_opt         ... bench:       1,766 ns/iter (+/- 24)\ntest bench_or_else_std         ... bench:       1,529 ns/iter (+/- 13)"
+    },
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+      "quote": "test bench_unwrap_or_opt       ... bench:       1,653 ns/iter (+/- 23)\ntest bench_unwrap_or_std       ... bench:       2,124 ns/iter (+/- 30)"
+    },
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+      "quote": "test bench_is_some_opt_u32       ... bench:       1,677 ns/iter (+/- 25)"
+    },
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/README.md",
+      "quote": "test bench_is_some_std_u32       ... bench:       1,465 ns/iter (+/- 18)"
+    },
+    {
+      "url": "https://github.com/llogiq/optional/blob/5e3da046845a48b6eecf0035827a648672bd5beb/src/lib.rs",
+      "quote": "However, since this crate was originally authored, [improvements in the\n//! compiler](https://users.rust-lang.org/t/list-of-fundamental-crates/17806/5?u=ryan)\n//! have built in this optimization for `Option<bool>` as well."
+    }
+  ],
+  "checked": "2026-12-09"
+}

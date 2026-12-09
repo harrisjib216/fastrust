@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/tafia/quick-csv",
+  "name": "quick-csv",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "rust-csv 0.14.3 (the csv crate before its 1.0 rewrite on csv-core), with rustc-serialize decoding",
+  "verdict": "reject",
+  "verdict_reason": "In December 2015 it read records 1.7x faster than csv 0.14.3 and decoded them 1.8x faster, and took 9 s against 23 s on a 3.6 GB file. The baseline was replaced: csv 1.0 (2018) rebuilt the reader on csv-core, and quick-csv was never compared with it. quick-csv has had no release since September 2016 and decodes through the deprecated rustc-serialize, so there is no current case for it.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output and a timed run on a public census file, with the benchmark code in the repository; no hardware, OS or rustc version.",
+  "claimed_speedup": "cargo bench on the 1.4MB bench.csv: byte records 343 MB/s vs 207 MB/s for rust-csv's raw_records and 128 MB/s for its byte_records; decoding into Rust types 133 vs 73 MB/s. On the 3.6GB census file: 9 seconds vs 23 seconds for rust-csv and 187 seconds for a Go program",
+  "workload": "Iterating records of a 1.4 MB CSV file in memory (as byte slices, str slices and rustc-serialize-decoded structs), and reading the 3.6 GB 2010 ACS PUMS file ss10pusa.csv end to end",
+  "metric": "throughput (MB/s) and wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly rustc of late 2015 (version not stated); the large-file program built with -C opt-level=3 -C lto",
+  "benchmark_date": "2015-12",
+  "benchmark_url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/README.md",
+  "repo_url": "https://github.com/tafia/quick-csv",
+  "docs_url": "https://docs.rs/quick-csv",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std",
+  "install": "cargo add quick-csv (0.1.6, September 2016)",
+  "maintenance_status": "abandoned (last commit September 2016)",
+  "stars": null,
+  "last_commit": "2016-09-30",
+  "one_liner": "2015 CSV reader that beat csv 0.14 by about 1.7x; never compared with the csv 1.x rewrite and unmaintained since 2016.",
+  "how_it_is_fast": "It reads the whole buffer and returns rows as slices into it, splitting on delimiters with byte scans and allocating only when a field has to be unescaped or decoded.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Almost always: the csv crate (1.x, csv-core underneath) is maintained, uses serde and was rewritten for speed after this comparison.",
+    "You need serde: quick-csv decodes through rustc-serialize."
+  ],
+  "caveats": [
+    "The comparison is with csv 0.14.3; csv 1.0 replaced its parser in 2018 and no newer comparison exists.",
+    "No hardware, OS or compiler version recorded.",
+    "The 3.6 GB timings are a single run each, as printed in the README."
+  ],
+  "tradeoffs": [
+    "Depends on rustc-serialize, which is deprecated.",
+    "Works on an in-memory buffer rather than streaming from a reader of unbounded size."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/README.md",
+      "quote": "I mainly benchmarked this to [rust-csv](https://github.com/BurntSushi/rust-csv), which is supposed to be already very fast."
+    },
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/README.md",
+      "quote": "test bytes_records   ... bench:   3,955,041 ns/iter (+/- 95,122) = 343 MB/s\ntest decoded_records ... bench:  10,133,448 ns/iter (+/- 151,735) = 133 MB/s"
+    },
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/README.md",
+      "quote": "rust-csv (0.14.3)\ntest byte_records    ... bench:  10,528,780 ns/iter (+/- 2,080,735) = 128 MB/s\ntest decoded_records ... bench:  18,458,365 ns/iter (+/- 2,415,059) = 73 MB/s\ntest raw_records     ... bench:   6,555,447 ns/iter (+/- 830,423) = 207 MB/s"
+    },
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/README.md",
+      "quote": "With the 3.6GB file, as described in the bench large README:"
+    },
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/README.md",
+      "quote": "go:        187 seconds\nrust-csv:   23 seconds\nquick-csv:   9 seconds"
+    },
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/bench_large/README.md",
+      "quote": "To run a micro benchmark using the 1.4MB `examples/data/bench.csv` data:"
+    },
+    {
+      "url": "https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/bench_large/README.md",
+      "quote": "rustc -C opt-level=3 -C lto -L ../target/release/ -L ../target/release/deps/ huge.rs -o huge-rust"
+    }
+  ],
+  "checked": "2026-12-09"
+}

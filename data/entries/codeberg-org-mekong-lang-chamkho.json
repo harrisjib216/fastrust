@@ -1,0 +1,114 @@
+{
+  "id": "https://codeberg.org/mekong-lang/chamkho",
+  "name": "chamkho (wordcut Thai word segmentation)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "PyThaiNLP 2.3.1's newmm tokenizer (Python); also nlpo3, the Rust port of newmm",
+  "verdict": "confirm",
+  "verdict_reason": "Over ten runs each on one million lines of Thai Wikipedia, chamkho's wordcut command was 7.4x faster than PyThaiNLP's default newmm tokenizer on an M1 Mac mini and 9.65x faster on a Xeon VPS, and about 2x faster than the Rust newmm port nlpo3. The two segmenters use different algorithms and dictionaries, so outputs differ; the comparison is of speed, not segmentation quality.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the shell loops, versions, machines and rustc versions are in the README and the dataset is public, but the newmm.py script is not shown and the runs are from 2021.",
+  "claimed_speedup": "Thai Wikipedia, first million lines, average of 10 runs: on a Mac mini M1 61.8677 s vs 460.3519 s for PyThaiNLP newmm (ratio 7.4); on a Hetzner CX11 107.3137 s vs 1036.2194 s (ratio 9.65). Against nlpo3: about 61.4 s vs 127.1677 s on the M1 (ratio 2.07) and 99.44 s vs 193.21 s on the CX11 with chamkho 0.5.0",
+  "workload": "Segmenting thwik-head1m.txt (the first million lines of Thai Wikipedia) from stdin to a file with the wordcut CLI, python3 newmm.py and nlpo3 segment",
+  "metric": "wall time (s), mean of 10 runs",
+  "hardware": "Scaleway Mac mini M1; Hetzner CX11 (1 vCPU Xeon)",
+  "os": "macOS (Darwin 20.6.0); Fedora 34, Linux 5.12.15",
+  "toolchain": "rustc 1.53.0 and 1.54.0; Python 3.8.2 (M1) and 3.9.6 (CX11)",
+  "benchmark_date": "2021-08",
+  "benchmark_url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+  "repo_url": "https://codeberg.org/mekong-lang/chamkho",
+  "docs_url": "https://docs.rs/chamkho",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; C ABI (wordcutw) and Wasm builds",
+  "install": "cargo install chamkho (installs the wordcut command), or cargo add chamkho",
+  "maintenance_status": "active (crates.io release 1.5.0 in June 2026; development moved from GitHub to Codeberg)",
+  "stars": null,
+  "last_commit": "2026-06-28",
+  "one_liner": "Dictionary-based Thai, Lao, Khmer and Myanmar word segmenter in Rust; 7-10x faster than PyThaiNLP's newmm and about 2x faster than the nlpo3 Rust port in its own 2021 runs.",
+  "how_it_is_fast": "wordcut-engine builds a directed acyclic graph of dictionary matches over the text with a prefix-tree dictionary walked character by character, then picks the path with the fewest unknown and fewest words by dynamic programming, all in compiled code without per-token Python objects.",
+  "use_it_when": [
+    "You segment large volumes of Thai (or Lao, Khmer, Myanmar) text and PyThaiNLP's newmm is the bottleneck.",
+    "You want a CLI or C/Wasm library rather than a Python dependency."
+  ],
+  "skip_it_when": [
+    "You need newmm's exact segmentation or PyThaiNLP's other tokenizers: outputs differ.",
+    "You need a statistical or neural segmenter for accuracy on out-of-dictionary words."
+  ],
+  "caveats": [
+    "First-party runs from 2021; the newmm.py script used is not published in the README.",
+    "The CX11 newmm/chamkho run printed only the averages, not the individual times.",
+    "Wall time includes process start-up and Python import time, which is small relative to runs of a minute or more."
+  ],
+  "tradeoffs": [
+    "Dictionary-based maximal matching: segmentation quality depends on the dictionary."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "for i in {1..10}"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "* Computer: Scaleway's Mac mini M1\n* Rustc: rustc 1.54.0 (a178d0322 2021-07-26)\n* Python: Python 3.8.2"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "* PyThaiNLP: 2.3.1\n* chamkho version: 1.0.2\n* dataset: https://file.veer66.rocks/langbench/thwik-head1m.txt"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "460.3519"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "61.8677"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "#### Performance ratio\n\n7.4"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "* Computer: Hetzner's CX11\n* Rustc: rustc 1.54.0 (a178d0322 2021-07-26)\n* Python: Python 3.9.6"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "1036.2194000000002"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "107.31370000000001"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "#### Performance ratio\n\n9.65"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "127.1677"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "61.44659999999999"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "#### Performance ratio\n\n2.07"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "* nlpo3: 193.21s\n* chamkho:  99.44s"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "* Rustc: rustc 1.53.0 (53cb7b09b 2021-06-17)"
+    },
+    {
+      "url": "https://github.com/veer66/chamkho/blob/4312e400a46ec7e50d7304c027d148a12d9a4bc5/README.md",
+      "quote": "# Moved to https://codeberg.org/mekong-lang/chamkho"
+    }
+  ],
+  "checked": "2026-12-09"
+}

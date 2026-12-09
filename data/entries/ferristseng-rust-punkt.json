@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/ferristseng/rust-punkt",
+  "name": "punkt (Punkt sentence tokenizer)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "NLTK's PunktSentenceTokenizer (Python), training on a document and then tokenizing it",
+  "verdict": "downgrade",
+  "verdict_reason": "In 2015 the Rust port trained and tokenized 7.9-10.3x faster than NLTK on the same documents, which is plausible for compiled code against pure Python. But the numbers are a decade old against an unstated NLTK and Python version, and the crate cannot build on stable Rust: it needs the nightly-only proc_macro_hygiene feature and depends on rustc-serialize and phf 0.7 macros. It has had no release since 2019.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench numbers and an NLTK timeit script in the README, with the CPU and OS stated; no Rust, Python or NLTK versions.",
+  "claimed_speedup": "Training on a document and tokenizing it, i5-4460: long document 129,877,668 ns/iter vs 1.3414202709775418 s for NLTK (~10.3x); medium 901,867 ns vs 7.25056 x 10^6 ns (~8.0x); short 702,976 ns vs 5.53262 x 10^6 ns (~7.87x)",
+  "workload": "Training Punkt parameters on a short, medium and long document and splitting the same document into sentences",
+  "metric": "time per iteration",
+  "hardware": "Intel Core i5-4460 @ 3.20GHz, 8 GB RAM, SSD",
+  "os": "Fedora 20",
+  "toolchain": "Nightly rustc of mid-2015 (version not stated); NLTK and Python versions not stated",
+  "benchmark_date": "2015-06",
+  "benchmark_url": "https://github.com/ferristseng/rust-punkt/blob/9c1573e9510aa12e5c9de74ef811abb574f5ca82/README.md",
+  "repo_url": "https://github.com/ferristseng/rust-punkt",
+  "docs_url": "https://docs.rs/punkt",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Nightly Rust only",
+  "install": "cargo add punkt (1.0.5, 2019; requires a nightly toolchain)",
+  "maintenance_status": "abandoned (last release February 2019, last commit January 2020)",
+  "stars": null,
+  "last_commit": "2020-01-27",
+  "one_liner": "Rust port of NLTK's Punkt sentence tokenizer, 8-10x faster than NLTK in 2015, but nightly-only and unmaintained since 2019.",
+  "how_it_is_fast": "The same unsupervised Punkt algorithm (abbreviation, collocation and sentence-starter statistics) runs as compiled code over borrowed string slices, with pretrained language data compiled into perfect-hash tables, instead of Python objects per token.",
+  "use_it_when": [
+    "You can pin an old nightly and need NLTK-compatible Punkt sentence splitting in Rust."
+  ],
+  "skip_it_when": [
+    "You build on stable Rust: the crate uses #![feature(proc_macro_hygiene)].",
+    "You need maintained sentence segmentation: Unicode sentence boundaries (unicode-segmentation) or a maintained NLP library are safer."
+  ],
+  "caveats": [
+    "2015 numbers against an unstated NLTK version; NLTK's alignment of sentence boundaries was turned off to match the Rust port.",
+    "The Rust timings come from cargo bench and the Python ones from timeit, on the same machine."
+  ],
+  "tradeoffs": [
+    "Nightly-only, with deprecated dependencies (rustc-serialize, phf 0.7 macros)."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ferristseng/rust-punkt/blob/9c1573e9510aa12e5c9de74ef811abb574f5ca82/README.md",
+      "quote": "* i5-4460 @ 3.20 x 4"
+    },
+    {
+      "url": "https://github.com/ferristseng/rust-punkt/blob/9c1573e9510aa12e5c9de74ef811abb574f5ca82/README.md",
+      "quote": "test tokenizer::bench_sentence_tokenizer_train_on_document_long   ... bench: 129,877,668 ns/iter (+/- 6,935,294)\ntest tokenizer::bench_sentence_tokenizer_train_on_document_medium ... bench:     901,867 ns/iter (+/- 12,984)\ntest tokenizer::bench_sentence_tokenizer_train_on_document_short  ... bench:     702,976 ns/iter (+/- 13,554)"
+    },
+    {
+      "url": "https://github.com/ferristseng/rust-punkt/blob/9c1573e9510aa12e5c9de74ef811abb574f5ca82/README.md",
+      "quote": "long    - 1.3414202709775418 s   = 1.34142 x 10^9 ns ~ 10.3283365927x improvement \nmedium  - 0.007250561956316233 s = 7.25056 x 10^6 ns ~ 8.03950245027x improvement\nshort   - 0.005532620595768094 s = 5.53262 x 10^6 ns ~ 7.870283759x   improvement"
+    },
+    {
+      "url": "https://github.com/ferristseng/rust-punkt/blob/9c1573e9510aa12e5c9de74ef811abb574f5ca82/README.md",
+      "quote": "*`False` is being passed into `tokenize` to prevent NLTK from aligning sentence boundaries. This functionality \nis currently unimplemented.*"
+    },
+    {
+      "url": "https://github.com/ferristseng/rust-punkt/blob/9c1573e9510aa12e5c9de74ef811abb574f5ca82/src/lib.rs",
+      "quote": "#![feature(proc_macro_hygiene)]"
+    }
+  ],
+  "checked": "2026-12-09"
+}
