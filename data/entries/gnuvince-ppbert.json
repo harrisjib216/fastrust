@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/gnuvince/ppbert",
+  "name": "ppbert (Erlang term pretty-printer)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "An Erlang escript calling erlang:binary_to_term/1 and io:format(\"~p~n\", ...) (Erlang/OTP version not stated)",
+  "verdict": "confirm",
+  "verdict_reason": "Both first-party measurements show a large gap on real production .bert files: 43.0 s vs 1.8 s for a 96 MB file in the README (2018-05, about 24x), and by the September 2018 blog post 9 s vs 0.25 s and 50 s vs 0.75 s on an 11 MB and a 96 MB file (36x and 67x). The baseline is the obvious way to do the job in Erlang, though most of its time is Erlang's general-purpose ~p pretty-printer rather than term decoding.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party timings on the author's laptop with the Erlang baseline script shown, but the input files are private production data and the machine, OTP and rustc versions are not given.",
+  "claimed_speedup": "README (96M large.bert, wall time): Erlang escript real 0m43.017s vs ppbert real 0m1.802s. Blog post (ppbert 0.8.4): Erlang takes 9 secs for the 11 MiB FileA and 50 secs for the 96 MiB FileB; ppbert can process FileA in 0.25 secs and FileB in 0.75 secs. That is about 24x, 36x and 67x (derived from page data).",
+  "workload": "Decoding an Erlang External Term Format (.bert) file and pretty-printing the term to stdout redirected to /dev/null; production files of 11 MiB and 96 MiB",
+  "metric": "time (wall clock)",
+  "hardware": "The author's laptop (not specified)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018-09-19",
+  "benchmark_url": "https://vfoley.xyz/ppbert-perf-evolution/",
+  "repo_url": "https://github.com/gnuvince/ppbert",
+  "docs_url": "https://docs.rs/crate/ppbert/latest",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets (command-line tool)",
+  "install": "cargo install ppbert",
+  "maintenance_status": "stale (last commit September 2024; last release 0.12.1 in 2020)",
+  "stars": null,
+  "last_commit": "2024-09-04",
+  "one_liner": "Command-line pretty-printer (and JSON converter) for Erlang's binary term format, 24x to 67x faster than doing binary_to_term plus io:format ~p in an Erlang escript in its author's 2018 timings.",
+  "how_it_is_fast": "A hand-written parser decodes the term into a Rust AST, skipping Latin-1 validation for pure-ASCII atoms and pre-sizing string buffers, and the printer precomputes indentation strings and writes through a buffered stdout (BufWriter), which alone cut the 96 MB file from 1.77 s to 0.75 s.",
+  "use_it_when": [
+    "Inspecting or grepping large .bert/.bert2 files from the shell, or converting them to JSON for jq"
+  ],
+  "skip_it_when": [
+    "Terms using tags ppbert doesn't support (it handles a subset of the External Term Format)",
+    "You need the term back inside an Erlang node rather than as text"
+  ],
+  "caveats": [
+    "The baseline time is dominated by io:format's ~p pretty-printer and runs as an escript; a faster Erlang printer was not tried",
+    "ppbert's output layout differs from Erlang's ~p, so the two programs do not produce identical text",
+    "Private input files, one laptop, versions unstated; the README timing predates the 2018-09 buffering speedup, and later releases were not re-measured"
+  ],
+  "tradeoffs": [
+    "Supports only a subset of the External Term Format",
+    "A separate binary to install next to Erlang"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gnuvince/ppbert/blob/089b07efc7c407c75b590a8a4cadbab2b76a88e8/README.md",
+      "quote": "Ppbert is written in Rust and offers an appreciable performance gain\nover using Erlang's `erlang:binary_to_term/1` and `io:format/2`."
+    },
+    {
+      "url": "https://github.com/gnuvince/ppbert/blob/089b07efc7c407c75b590a8a4cadbab2b76a88e8/README.md",
+      "quote": "main(Args) ->\n    lists:foreach(fun (Filename) ->\n        {ok, Binary} = file:read_file(Filename),\n        io:format(\"~p~n\", [binary_to_term(Binary)])\n    end, Args)."
+    },
+    {
+      "url": "https://github.com/gnuvince/ppbert/blob/089b07efc7c407c75b590a8a4cadbab2b76a88e8/README.md",
+      "quote": "$ du large.bert\n96M     large.bert\n\n$ time ./erl_ppbert large.bert >/dev/null\n\nreal\t0m43.017s"
+    },
+    {
+      "url": "https://github.com/gnuvince/ppbert/blob/089b07efc7c407c75b590a8a4cadbab2b76a88e8/README.md",
+      "quote": "$ time ppbert large.bert >/dev/null\n\nreal\t0m1.802s"
+    },
+    {
+      "url": "https://vfoley.xyz/ppbert-perf-evolution/",
+      "quote": "FileA is 11 MiB in size, and is the most important .bert file in our production system."
+    },
+    {
+      "url": "https://vfoley.xyz/ppbert-perf-evolution/",
+      "quote": "On my laptop, Erlang takes 9 secs to parse and pretty print FileA."
+    },
+    {
+      "url": "https://vfoley.xyz/ppbert-perf-evolution/",
+      "quote": "FileB is 96 MiB in size and it was the largest file .bert file we had at the time.\nOn my laptop, Erlang takes 50 secs to parse and pretty print FileB."
+    },
+    {
+      "url": "https://vfoley.xyz/ppbert-perf-evolution/",
+      "quote": "Now, ppbert can process FileA in 0.25 secs and FileB in 0.75 secs."
+    },
+    {
+      "url": "https://vfoley.xyz/ppbert-perf-evolution/",
+      "quote": "Today I released ppbert 0.8.4"
+    },
+    {
+      "url": "https://vfoley.xyz/ppbert-perf-evolution/",
+      "quote": "However, for FileB, which is larger, the optimization reduced the time needed to pretty print it to 1.77 seconds"
+    }
+  ],
+  "checked": "2026-12-09"
+}
