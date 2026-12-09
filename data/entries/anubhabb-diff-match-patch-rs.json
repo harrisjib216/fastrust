@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/anubhabb/diff-match-patch-rs",
+  "name": "diff-match-patch-rs",
+  "domain": "text-processing",
+  "category": "diffing",
+  "baseline": "The diff_match_patch 0.1.1 and dmp 0.2.0 crates (ports of Google diff-match-patch); go-diff, the npm and PyPI diff-match-patch packages alongside",
+  "verdict": "downgrade",
+  "verdict_reason": "The big win is in patch_apply: 533 µs against 9.00 ms and 12.25 ms for the other Rust ports in the README table. Diffing, which the crates.io tagline calls \"the fastest implementation of Myer's diff\", is not clearly faster: the README shows 32.7 vs 56.6 ms, but the linked benchmark repository shows 64.66 vs 68.108 ms, about 5% (derived from page data), and go-diff diffed faster in both tables.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The benchmark harnesses for Rust, Go, Node and Python are in a public companion repository with the test texts, but no machine, OS or compiler versions are given and the two published tables disagree.",
+  "claimed_speedup": "README table, mean per run on one pair of texts: diff 32.699 ms (Efficient mode) and 33.171 ms (Compat) vs 56.618 ms (diff_match_patch 0.1.1), 56.609 ms (dmp 0.2.0) and 30.31 ms (go-diff); patch_apply 533.17 µs (Efficient) and 993.90 µs (Compat) vs 9.00 ms, 12.25 ms, 118.2 ms (go-diff), 1.07 ms (npm) and 0.25 ms (Python). Benchmark repository table: diff 64.66 ms vs 68.108 ms, 69.019 ms and 50.31 ms (go-diff); patch 631.13 µs vs 10.596 ms, 14.654 ms and 135.2 ms.",
+  "workload": "diff_main and patch_apply on one pair of English texts of about 15 KB (testdata/txt_old.txt and txt_new.txt), criterion for the Rust crates, go test, tinybench and timeit for the others.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "criterion; Go, Node and Python harnesses in the companion repository; versions not stated",
+  "benchmark_date": "2025-01",
+  "benchmark_url": "https://github.com/AnubhabB/diff-match-patch-rs/blob/0b5931ce7c4cee3dad07e2fbfa9ff9f948702b9b/README.md",
+  "repo_url": "https://github.com/AnubhabB/diff-match-patch-rs",
+  "docs_url": "https://docs.rs/diff-match-patch-rs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, including wasm32",
+  "install": "cargo add diff-match-patch-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-03-27",
+  "one_liner": "Rust port of Google's diff-match-patch; patch_apply is 17x to 23x faster than other Rust ports, but diffing is roughly level with them and behind go-diff.",
+  "how_it_is_fast": "Efficient mode diffs and patches raw bytes (&[u8]) instead of chars, and the patch path avoids the clone that diff_match_patch needs because its patch_apply takes the diffs mutably. Compat mode works on &[char] to keep patches interchangeable with other implementations, at about twice the patch time.",
+  "use_it_when": [
+    "Applying diff-match-patch patches in Rust, where it was 17x to 23x faster than the other Rust ports (derived from the README table)",
+    "You need patches that interoperate with the JavaScript, Python or Go implementations (Compat mode)"
+  ],
+  "skip_it_when": [
+    "Plain line or word diffs, where the similar or imara-diff crates are the usual choice and dmp-style character diffs are not needed",
+    "You expect a large diff-speed gain over other Rust ports: the companion benchmark shows about 5%"
+  ],
+  "caveats": [
+    "The README and the benchmark repository it links publish different numbers for the same libraries (diff 32.7 vs 64.7 ms for this crate), with no explanation",
+    "One 15 KB text pair; no hardware or toolchain stated",
+    "The Python diff_main mean of 1.01 s matches diff-match-patch's default Diff_Timeout of one second, so that row is likely a cut-off rather than a completed diff",
+    "go-diff produced more diff operations than the others (about 3000 vs 2300), per the README",
+    "No independent benchmark found"
+  ],
+  "tradeoffs": [
+    "Efficient-mode diffs and patches are not compatible with other diff-match-patch implementations",
+    "Compat mode roughly doubles patch time"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs/blob/0b5931ce7c4cee3dad07e2fbfa9ff9f948702b9b/README.md",
+      "quote": "**Fastest**, **accurate** and **wasm ready** implementation of [Diff Match Patch](https://github.com/dmsnell/diff-match-patch) in Rust based on [Myers' diff algorithm](https://neil.fraser.name/writing/diff/myers.pdf)."
+    },
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs/blob/0b5931ce7c4cee3dad07e2fbfa9ff9f948702b9b/README.md",
+      "quote": "- Exposes two modes of operating with `diff-match-patch`, a `Efficient` mode and `Compat` mode. While the `Efficient` mode squeezes out the max performance the `Compat` mode ensures compatibility across other libraries or implementations (rust or otherwise). According to [Benchmarks](#benchmarks), our slower `Compat` mode is still faster than other implementations in rust."
+    },
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs/blob/0b5931ce7c4cee3dad07e2fbfa9ff9f948702b9b/README.md",
+      "quote": "| `rust`  | [diff_match_patch v0.1.1](https://crates.io/crates/diff_match_patch)[^1]                 | 56.618 ms | 9.00 ms    | Criterion   | -          |    ✅   |\n| `rust`  | [dmp v0.2.0](https://crates.io/crates/dmp)                                               | 56.609 ms | 12.25 ms   | Criterion   | -          |    ✅   |\n| `rust`  | [diff-match-patch-rs](https://github.com/AnubhabB/diff-match-patch-rs.git)<sup>our</sup> | 32.699 ms | 533.17 µs  | Criterion   | `Efficient`|    ✅   |\n| `rust`  | [diff-match-patch-rs](https://github.com/AnubhabB/diff-match-patch-rs.git)<sup>our</sup> | 33.171 ms | 993.90 µs  | Criterion   | `Compat`   |    ✅   |\n| `go`    | [go-diff](https://github.com/sergi/go-diff)[^2]                                          | 30.31 ms  | 118.2 ms   | go test     | -          |    ❗   |\n| `node`  | [diff-match-patch](https://www.npmjs.com/package/diff-match-patch)[^3]                   | 246.90 ms | 1.07 ms    | tinybench   | -          |    ❌   |\n| `python`| [diff-match-patch](https://pypi.org/project/diff-match-patch/)                           | 1.01 s    | 0.25 ms    | timeit      | -          |    ✅   |"
+    },
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs/blob/0b5931ce7c4cee3dad07e2fbfa9ff9f948702b9b/README.md",
+      "quote": "[^2]: [go-diff](https://github.com/sergi/go-diff) is technically a correct implementation but it generates far more diffs than any other implementation I've tested. E.g. In our test data [here](https://github.com/AnubhabB/diff-match-patch-rs-bench/testdata) the go lib ends up generating `~3000` diffs while other implementations are generating `~2300` diffs. My guess is one of the cleanup passes are skipped by `go-diff`."
+    },
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs-bench/blob/46bfa7ace36ee21b124e8c2a5ea496bbc9ac2192/README.md",
+      "quote": "| `rust`  | [diff_match_patch v0.1.1<sup>**</sup>](https://crates.io/crates/diff_match_patch)        | 68.108 ms | 10.596 ms | Criterion   | -           |    ✅   |"
+    },
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs-bench/blob/46bfa7ace36ee21b124e8c2a5ea496bbc9ac2192/README.md",
+      "quote": "| `rust`  | [dmp v0.2.0](https://crates.io/crates/dmp)                                               | 69.019 ms | 14.654 ms | Criterion   | -           |    ✅   |\n| `rust`  | [diff-match-patch-rs](https://github.com/AnubhabB/diff-match-patch-rs.git)<sup>our</sup> | 64.66 ms  | 631.13 µs | Criterion   | `Efficient` |    ✅   |\n| `rust`  | [diff-match-patch-rs](https://github.com/AnubhabB/diff-match-patch-rs.git)<sup>our</sup> | 64.68 ms  | 1.1703 ms | Criterion   | `Compat`    |    ✅   |\n| `go`    | [go-diff](https://github.com/sergi/go-diff)                                              | 50.31 ms  | 135.2 ms  | go test     | -           |    ✅   |"
+    },
+    {
+      "url": "https://github.com/AnubhabB/diff-match-patch-rs-bench/blob/46bfa7ace36ee21b124e8c2a5ea496bbc9ac2192/py/bench.py",
+      "quote": "elapsed = timeit.timeit(stmt=\"dmp.diff_main(TEXT_OLD, TEXT_NEW)\", globals=locals(), number=EXEC_COUNT)"
+    },
+    {
+      "url": "https://crates.io/api/v1/crates/diff-match-patch-rs",
+      "quote": "The fastest implementation of Myer's diff algorithm"
+    }
+  ],
+  "checked": "2026-12-08"
+}
