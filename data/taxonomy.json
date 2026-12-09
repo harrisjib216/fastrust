@@ -52,6 +52,7 @@
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},
     {"slug": "certificates-and-pgp", "title": "Certificates, ASN.1 and OpenPGP", "default": "OpenSSL for X.509 and ASN.1 parsing, GnuPG for OpenPGP"},
+    {"slug": "blockchain", "title": "Blockchain clients, EVMs and Ethereum tooling", "default": "geth and its EVM (evmone as the C++ reference), solc, Hardhat, ethers-rs, RISC Zero for zkVM proving"},
     {"slug": "checksums-and-fast-hashes", "title": "Checksums and fast hashes", "default": "crc32 and std's DefaultHasher"},
     {"slug": "random-numbers", "title": "Random numbers", "default": "rand's thread_rng and StdRng"}]},
   {"slug": "compression", "title": "Compression", "categories": [
