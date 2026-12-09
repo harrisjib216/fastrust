@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/discretetom/whitehole",
+  "name": "whitehole (parser combinators)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "nom 8.0.0, the usual Rust parser-combinator library",
+  "verdict": "downgrade",
+  "verdict_reason": "In the author's companion benchmark whitehole lexed 4.6 MB of JSON in 4.35 ms against nom's 14.46 ms, about 3.3x faster, but full JSON parsing was slightly slower than nom (34.96 ms vs 32.51 ms), which the README calls 'a low-light'. The numbers are from whitehole 0.5.0 on an unspecified laptop, and the crate is now at 0.8.0 with no rerun.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmarks and JSON inputs are in a public repository, but the machine is only 'my laptop' and no toolchain is stated.",
+  "claimed_speedup": "3 JSON files, 4609769 bytes total, Criterion median: lexing whitehole 4.3519 ms vs nom 14.456 ms (about 3.3x faster, derived from page data); parsing to a tree whitehole 34.959 ms vs nom 32.512 ms (about 8% slower, derived from page data)",
+  "workload": "Lexing (tokenising whitespace, punctuation, numbers, strings and literals) and full recursive parsing, with heap allocation, of three JSON files totalling 4,609,769 bytes, each written once with whitehole combinators and once with nom combinators.",
+  "metric": "time",
+  "hardware": "Not stated ('my laptop')",
+  "os": "",
+  "toolchain": "cargo bench (Criterion); whitehole 0.5.0 and nom 8.0.0",
+  "benchmark_date": "2025-01",
+  "benchmark_url": "https://github.com/DiscreteTom/whitehole-bench/blob/7b09488bd99d07f303d2c3f8f37d58d30d415fce/README.md",
+  "repo_url": "https://github.com/DiscreteTom/whitehole",
+  "docs_url": "https://docs.rs/whitehole",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add whitehole",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-04-05",
+  "one_liner": "Parser-combinator library that lexed JSON about 3.3x faster than nom in its author's benchmark, but parsed it slightly slower.",
+  "how_it_is_fast": "Combinators are small closures over the input position that work almost entirely on the stack (only `recur` allocates, for recursion), and the companion in_str macro turns character-set tests into a closure, so flat token rules (whitespace, punctuation, literals) compile into tight loops; recursive grammars go through `recur`, which is why the full-parse benchmark loses to nom.",
+  "use_it_when": [
+    "Writing lexers or flat tokenisers where nom's generic error plumbing dominates the cost"
+  ],
+  "skip_it_when": [
+    "Deeply nested grammars: on full JSON parsing it was slower than nom",
+    "You need a mature ecosystem of combinators, error reporting and documentation: nom has far more users"
+  ],
+  "caveats": [
+    "Single author-run benchmark on an unnamed laptop, one input type (JSON)",
+    "Measured with whitehole 0.5.0 in January 2025; the crate has since moved to 0.8.0 and the benchmark has not been rerun",
+    "No commits since April 2025"
+  ],
+  "tradeoffs": [
+    "A small project with a less established API than nom or winnow"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/DiscreteTom/whitehole-bench/blob/7b09488bd99d07f303d2c3f8f37d58d30d415fce/README.md",
+      "quote": "All the results are tested on my laptop. Just clone the repo and run `cargo bench` to get your own results."
+    },
+    {
+      "url": "https://github.com/DiscreteTom/whitehole-bench/blob/7b09488bd99d07f303d2c3f8f37d58d30d415fce/README.md",
+      "quote": "lex_json_with_whitehole: lex 3 json files (total 4609769 bytes)\ntime:   [4.2659 ms 4.3519 ms 4.4500 ms]\n\nlex_json_with_nom: lex 3 json files (total 4609769 bytes)\ntime:   [14.197 ms 14.456 ms 14.753 ms]"
+    },
+    {
+      "url": "https://github.com/DiscreteTom/whitehole-bench/blob/7b09488bd99d07f303d2c3f8f37d58d30d415fce/README.md",
+      "quote": "- Parsing nested content (using `recur`) is currently a low-light of whitehole.\n- Heap allocation included."
+    },
+    {
+      "url": "https://github.com/DiscreteTom/whitehole-bench/blob/7b09488bd99d07f303d2c3f8f37d58d30d415fce/README.md",
+      "quote": "parse_json_with_whitehole: parse 3 json files (total 4609769 bytes)\ntime:   [34.233 ms 34.959 ms 35.772 ms]\n\nparse_json_with_nom: parse 3 json files (total 4609769 bytes)\ntime:   [31.791 ms 32.512 ms 33.301 ms]"
+    },
+    {
+      "url": "https://github.com/DiscreteTom/whitehole-bench/blob/7b09488bd99d07f303d2c3f8f37d58d30d415fce/Cargo.toml",
+      "quote": "whitehole = \"0.5.0\"\nnom = \"8.0.0\""
+    },
+    {
+      "url": "https://users.rust-lang.org/t/whitehole-a-simple-fast-intuitive-parser-combinator-framework/124726",
+      "quote": "It's a general purpose parser combinator framework aimed to be simple and fast."
+    },
+    {
+      "url": "https://github.com/DiscreteTom/whitehole/blob/468deaf9df62cff28b970f207a7d88480337e8de/README.md",
+      "quote": "- Almost zero heap allocation: this framework only uses stack memory, except `recur` which uses some pointers for recursion."
+    }
+  ],
+  "checked": "2026-12-08"
+}
