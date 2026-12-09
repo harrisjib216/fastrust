@@ -42,6 +42,7 @@
 | [**pdfsink-rs (pdfplumber-style PDF extraction)**](documents/clark-labs-inc-pdfsink-rs.md) | Pure-Rust take on pdfplumber's API; 9.6x faster than pdfplumber 0.11.8 across its 13-PDF corpus (8x to 42x per file), short of the advertised 10-50x. | C | 🟡 Holds up in part |
 | [**presse (PDF compressor)**](documents/simonbure-presse.md) | PDF compressor that is about 7x faster than Ghostscript /ebook per document, but shrinks files far less (19.5% vs 60.5%). | C | 🟡 Holds up in part |
 | [**RasgaPDF (spatial PDF text and table extraction)**](documents/martinsmessias-rasgapdf.md) | Rust PDF text/table extractor whose PyMuPDF speedup rests on an unexplained table and on timing PyMuPDF's table finder. | D | 🟡 Holds up in part |
+| [**undocx (Rust DOCX-to-Markdown converter with Python bindings, against pandoc and markitdown)**](documents/kimseogyu-undocx.md) | Rust DOCX-to-Markdown converter whose 16.5x-over-pandoc claim times pandoc process start-up per tiny file against an in-process call. | C | ❌ Doesn't hold up |
 | [**fop (XSL-FO to PDF processor, against Apache FOP)**](documents/cool-japan-fop.md) | Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it. | D | ❌ Doesn't hold up |
 
 ## [JSON](json/README.md)
@@ -325,6 +326,7 @@
 | [**scrape-rs (scrape-core)**](html-and-markdown/bug-ops-scrape-rs.md) | HTML parsing and CSS-selector library for Rust, Python and Node; claims 2-3x faster parsing than Rust parsers, but only its Python comparisons come with code. | C | 🟡 Holds up in part |
 | [**tl (non-spec-compliant HTML DOM parser)**](html-and-markdown/y21-tl.md) | Zero-copy HTML DOM parser that built a tree about 10x faster than html5ever tokenized the same page in its author's 2022 run, by not following the HTML spec. | C | 🟡 Holds up in part |
 | [**rushdown (CommonMark/GFM parser and renderer)**](html-and-markdown/yuin-rushdown.md) | goldmark's author's extensible Markdown parser; its README shows it beating pulldown-cmark, but the pulldown-cmark timing also includes a comrak render. | C | ❌ Doesn't hold up |
+| [**MetaOxide (Rust HTML metadata extractor with Python bindings, against BeautifulSoup)**](html-and-markdown/yfedoseev-meta-oxide.md) | Rust metadata extractor claiming 233x over BeautifulSoup with no benchmark code, an implausible 8.5 GB/s parse rate and contradictory million-page figures. | D | ❌ Doesn't hold up |
 
 ## [Schema validation](schema-validation/README.md)
 

@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**ML-Rules 3 (rule-based simulator for dynamic compartments)**](git-informatik-uni-rostock-de-mosi-ml-rules3-official.md) | Rust rewrite of the ML-Rules cell-biology simulator that ran a fission-yeast benchmark in 0.124 s against 12.4 s for the Java ML-Rules 2. | A | ✅ Holds up |
 | [**mwa_hyperbeam (MWA primary beam model)**](mwatelescope-mwa-hyperbeam.md) | Rust (with Python, C and CUDA interfaces) implementation of the MWA FEE primary beam; about 7-10x faster than the Python mwa_pb and far lighter on memory in its authors' table. | C | ✅ Holds up |
 | [**SEUIF97 (IAPWS-IF97 water and steam properties)**](thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
 | [**lambert-bate**](jack-dinsmore-lambert-bate.md) | Universal-variables Lambert's-problem solver in Rust, 36 ms vs 2,700 ms for 10,000 solves against the pure-Python lamberthub 0.1. | C | 🟡 Holds up in part |
