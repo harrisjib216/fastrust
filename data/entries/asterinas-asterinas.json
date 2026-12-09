@@ -1,0 +1,132 @@
+{
+  "id": "https://github.com/asterinas/asterinas",
+  "name": "Asterinas (Linux ABI-compatible framekernel OS in Rust)",
+  "domain": "concurrency-and-runtime",
+  "category": "kernels-and-drivers",
+  "baseline": "Linux, run as the guest kernel in the same single-vCPU QEMU/KVM VM: Linux 5.15 in the USENIX ATC '25 paper and Linux 6.16.0 in the nightly benchmark CI, both with mitigations=off and huge pages disabled",
+  "verdict": "downgrade",
+  "verdict_reason": "The paper's own numbers support parity on its setup, not a general claim of matching or beating Linux. Normalized to Linux, LMbench scores 1.08, Nginx 1.17 and Redis 1.31 (GET 40.2% faster), but SQLite speedtest1 scores 0.85, with one test at 72% of Linux. The setup also favours Asterinas. Every run uses one vCPU, and Linux runs with mitigations and huge pages turned off. The baseline is Linux 5.15. The paper says some network wins come from smoltcp, which has no TCP congestion control. The project's nightly CI now runs the same VM setup against Linux 6.16. Its latest LMbench run is evenly split: Asterinas ahead on 25 jobs and behind on 23. getppid takes 0.1353 µs against Linux's 0.0871. A few jobs are extreme outliers in both directions (TCP loopback connect 22x faster, small-packet virtio TCP bandwidth near zero), which look more like missing features or measurement problems than kernel speed.",
+  "evidence_tier": "A",
+  "tier_reason": "The paper states the host CPU, memory, SSD, host OS, QEMU version, guest VM configuration and Linux baseline version. Its artifact repository publishes the scripts and pins the Rust toolchain (nightly-2025-02-01). The nightly comparison scripts are in the main repository. Both are first-party, and the CI machine's hardware is not stated.",
+  "claimed_speedup": "Paper: \"Asterinas delivers performance on par with Linux\"; README: \"performance that matches Linux—and in some scenarios, exceeds it\". Paper, normalized to Linux 5.15 (above 1 = Asterinas better): LMbench geometric mean 1.08, Nginx 1.17 (22,912 vs 19,227 rps at 4096-byte files, 19% higher), Redis 1.31 (GET 218,670 vs 155,994 rps, 40.2% higher), SQLite speedtest1 0.85 with VACUUM at 72% of Linux. Nightly CI against Linux 6.16.0: getppid 0.1353 µs on Asterinas vs 0.0871 µs on Linux; of the 48 LMbench jobs in the latest run, Asterinas ahead on 25 and behind on 23 (derived from page data)",
+  "workload": "LMbench system-call microbenchmarks (process, memory, IPC, file system, network); Nginx 1.26.2 serving 4-64 KB files over virtio-net with vhost; Redis 7.0.15 with redis-benchmark; SQLite 3.46.1 speedtest1 (size 1000) on ext2 over virtio-blk. Each OS is a guest in a QEMU/KVM VM with one vCPU, and LMbench results are averaged over ten runs.",
+  "metric": "normalized performance: throughput as Asterinas/Linux, latency as Linux/Asterinas; per-job latency or bandwidth in the nightly CI",
+  "hardware": "Intel Core i7-10700, 32 GB, Intel SSDPEKNW512G8 (paper); not stated for the nightly CI",
+  "os": "Ubuntu 22.04 host (Linux 6.8.0) with QEMU 9.1.0; guests Asterinas vs Linux 5.15 (paper) or Linux 6.16.0 (nightly CI)",
+  "toolchain": "Rust nightly-2025-02-01 (artifact repository's rust-toolchain.toml)",
+  "benchmark_date": "2025-06",
+  "benchmark_url": "https://arxiv.org/html/2506.03876v1",
+  "repo_url": "https://github.com/asterinas/asterinas",
+  "docs_url": "https://asterinas.github.io/book/",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust (unsafe code confined to the OSTD framework; the kernel services are safe Rust)",
+  "platforms": "x86-64 (tier 1), x86-64 under Intel TDX and RISC-V 64 (tier 2), LoongArch 64 (tier 3); mainly as a VM guest",
+  "install": "Clone the repository and build inside the project's Docker image with make; it boots in QEMU/KVM and can run unmodified Linux binaries",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Linux-compatible OS kernel in Rust with a small unsafe core. It is not faster than Linux overall: level on microbenchmarks, mixed on applications, one vCPU only.",
+  "how_it_is_fast": "Where it beats Linux, it usually does so by doing less. It is a young kernel with short code paths, it pools DMA mappings to keep IOMMU overhead low, and its smoltcp network stack has no congestion control, which the paper says makes some TCP tests faster than Linux. It is slower where Linux has years of tuning, such as small pwrite64 calls, filename lookup and the null system call.",
+  "use_it_when": [
+    "You want a Linux-ABI kernel whose memory-safety trusted base is a small unsafe framework (about 14% of the code), for example in confidential VMs",
+    "You are researching Rust OS design and want Linux comparisons that are rerun every night"
+  ],
+  "skip_it_when": [
+    "You need multi-core scaling or Linux's breadth of drivers and features: every published comparison uses one vCPU",
+    "You are hoping for a faster Linux: across the published results it trades wins and losses"
+  ],
+  "caveats": [
+    "All comparisons run both kernels as single-vCPU QEMU/KVM guests, with Linux's CPU mitigations and huge pages turned off",
+    "The paper's baseline is Linux 5.15, and it says some wins come from missing features, such as smoltcp's lack of congestion control",
+    "The nightly CI data changes every day; the 25/23 split and the getppid figure are from the run on the commit of 2026-12-08",
+    "Some nightly jobs show implausible ratios (TCP connect 22x faster, small-packet virtio TCP bandwidth at about 0.3% of Linux), which suggest functional differences rather than speed"
+  ],
+  "tradeoffs": [
+    "Supports a subset of Linux (240+ system calls), mainly on virtual machines",
+    "Builds on a pinned nightly Rust toolchain"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "Asterinas delivers performance on par with Linux"
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "The experiments are performed on a machine with an Intel i7-10700 processor, 32GB of memory, and an Intel SSDPEKNW512GB solid state drive. The system software on the machine includes Ubuntu 22.04 (Linux version 6.8.0) and QEMU 9.1.0."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "For comparison with Asterinas, we use Linux kernel version 5.15 as the baseline. Some Linux features that are missing in Asterinas, including CPU mitigations (mitigations=off) and huge pages (hugepages=0), are disabled to ensure fairness."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "Both the Linux and Asterinas kernels are tested within QEMU virtual machines (VMs) configured as follows: SMP set to 1"
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "As shown in Table 7, the geometric mean of the normalized performance is 1.08, which means Asterinas slightly outperforms Linux in more benchmarks."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "Asterinas uses the smoltcp [22] library, which lacks congestion control, enabling TCP to operate at full speed and resulting in faster performance compared to Linux."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "the throughput of Nginx is higher on Asterinas (22,912 rps) than Linux (19,227 rps) when the requested file size is 4096 bytes (19% higher)."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "The geometric mean of all the normalized performances (Asterinas/ Linux) is 1.17."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "the throughput for GET operation on Asterinas is 218,670 rps, 40.2% higher compared to 155,994 rps on Linux."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "The geometric mean of all the normalized performance results is 1.31."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "The geometric mean of all the normalized performances (Linux / Asterinas) is 0.85."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.03876v1",
+      "quote": "The Vacuum test (200) shows the worst case, reaching only 72% of Linux’s performance with IOMMU enabled."
+    },
+    {
+      "url": "https://github.com/asterinas/asterinas/blob/05670033cf20beea68812dcffc028ce80abbe73b/README.md",
+      "quote": "with performance that matches Linux—and in some scenarios, exceeds it."
+    },
+    {
+      "url": "https://github.com/asterinas/asterinas/blob/05670033cf20beea68812dcffc028ce80abbe73b/test/initramfs/src/benchmark/common/prepare_host.sh",
+      "quote": "LINUX_KERNEL_VERSION=\"6.16.0\""
+    },
+    {
+      "url": "https://github.com/asterinas/asterinas/blob/05670033cf20beea68812dcffc028ce80abbe73b/test/initramfs/src/benchmark/bench_linux_and_aster.sh",
+      "quote": "linux mitigations=off hugepages=0 transparent_hugepage=never quiet"
+    },
+    {
+      "url": "https://github.com/asterinas/asterinas/blob/05670033cf20beea68812dcffc028ce80abbe73b/test/initramfs/src/benchmark/bench_linux_and_aster.sh",
+      "quote": "local smp_val=1"
+    },
+    {
+      "url": "https://asterinas.github.io/benchmark/x86-64/lmbench/data.js",
+      "quote": "\"name\": \"Average syscall latency on Linux\",\n            \"value\": \"0.0871\","
+    },
+    {
+      "url": "https://asterinas.github.io/benchmark/x86-64/lmbench/data.js",
+      "quote": "\"name\": \"Average syscall latency on Asterinas\",\n            \"value\": \"0.1353\","
+    },
+    {
+      "url": "https://github.com/asterinas/atc25-artifact-evaluation/blob/c4a4747b701ce242ccbb46c9b55615af7da45e2f/rust-toolchain.toml",
+      "quote": "channel = \"nightly-2025-02-01\""
+    },
+    {
+      "url": "https://github.com/asterinas/atc25-artifact-evaluation/blob/c4a4747b701ce242ccbb46c9b55615af7da45e2f/eval/README.md",
+      "quote": "- CPU: Intel I7-10700"
+    }
+  ],
+  "checked": "2026-12-08"
+}

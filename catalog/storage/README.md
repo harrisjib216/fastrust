@@ -21,15 +21,26 @@
 | [**Sanakirja (copy-on-write B-tree KV store)**](embedded-databases/nest-pijul-com-pijul-sanakirja.md) | Pijul's copy-on-write B-tree store; its 20-50% lead over LMDB did not reproduce: 1.4x slower reads in an independent run, writes at parity. | A | ❌ Doesn't hold up |
 | [**sled (Bw-tree-style embedded KV store)**](embedded-databases/spacejam-sled.md) | Lock-free embedded KV store whose LSM-like write claim fails: batch writes 1.9x slower than RocksDB, slowest bulk load tested. | A | ❌ Doesn't hold up |
 
+## [Database servers and SQL caches](database-servers/README.md)
+
+**The default:** PostgreSQL or MySQL, scaled up or with read replicas.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Readyset (SQL query cache for Postgres and MySQL)**](database-servers/readysettech-readyset.md) | Rust caching proxy for Postgres and MySQL that keeps query results fresh from replication; 2x Postgres on all-hit key lookups, 6x-26x on heavy GitLab queries. | C | 🟡 Holds up in part |
+| [**SurrealDB (multi-model database server)**](database-servers/surrealdb-surrealdb.md) | Multi-model database in Rust; on its own crud-bench it writes single records 1.6x-2.1x faster than PostgreSQL 18 but reads and scans 1.6x-2.3x slower. | C | 🟡 Holds up in part |
+
 ## [Dataframes and query engines](query-engines/README.md)
 
 **The default:** DuckDB through the duckdb crate (pandas for dataframe code, Apache Spark for distributed jobs).
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Krishiv (Spark-compatible engine)**](query-engines/krishivai-krishiv-engine.md) | Spark-compatible SQL and DataFrame engine in Rust, run in-process with no JVM; 10.4x faster than Spark 4.2.0 on TPC-H SF100 and 7x on ClickBench. | B | ✅ Holds up |
 | [**Sail (Spark-compatible engine)**](query-engines/lakehq-sail.md) | Rust engine built on DataFusion that serves Spark SQL and DataFrame code over Spark Connect; about 10x faster than Spark on TPC-H, and 2x-16x on ClickBench. | B | ✅ Holds up |
 | [**DataFusion Comet (native Spark accelerator)**](query-engines/apache-datafusion-comet.md) | Spark plugin that runs Spark SQL operators natively on DataFusion; 2x faster than Spark 4.2 on 1 TB TPC-DS, but no faster on ClickBench in an older release. | C | ✅ Holds up |
 | [**Apache DataFusion (embeddable SQL query engine)**](query-engines/apache-datafusion.md) | Extensible Rust SQL engine over Arrow and Parquet; its 'fastest Parquet engine' ClickBench claim held on hot runs in 2024, but DuckDB 2.0 is now level or ahead. | B | 🟡 Holds up in part |
+| [**Daft (distributed dataframe engine)**](query-engines/eventual-inc-daft.md) | Python dataframe and SQL engine with a Rust core for tabular and multimodal data; 3.3x Spark on its own old TPC-H run, 2.4x on ClickBench, but well behind DuckDB on one machine. | B | 🟡 Holds up in part |
 | [**Polars (DataFrame and SQL query engine)**](query-engines/pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
 | [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
 | [**Databend (cloud data warehouse)**](query-engines/databendlabs-databend.md) | Rust cloud data warehouse on object storage; its 1.25x-faster-than-Snowflake claim is a 2024 first-party TPC-H run, and independent runs have it well behind ClickHouse. | C | 🟡 Holds up in part |
@@ -52,6 +63,8 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**GreptimeDB (observability database for metrics, logs and traces)**](data-infrastructure/greptimeteam-greptimedb.md) | Rust database for metrics, logs and traces on object storage; about 2x faster than Elasticsearch on JSONBench, but no longer first and behind ClickHouse. | B | 🟡 Holds up in part |
+| [**Feldera (incremental SQL engine)**](data-infrastructure/feldera-feldera.md) | Rust engine that keeps SQL views up to date incrementally; its 2024 Nexmark run beat Flink 1.15 on 18 of 19 queries, 2.2x by geometric mean and up to 6.2x. | C | 🟡 Holds up in part |
+| [**Materialize (incrementally maintained SQL views)**](data-infrastructure/materializeinc-materialize.md) | Postgres-compatible Rust engine that keeps SQL views incrementally up to date; its 2024 test answered one complex view hundreds of times faster than an Aurora replica recomputing it. | C | 🟡 Holds up in part |
 | [**RisingWave (streaming database)**](data-infrastructure/risingwavelabs-risingwave.md) | Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases. | C | 🟡 Holds up in part |
 | [**Arroyo (streaming SQL engine)**](data-infrastructure/arroyosystems-arroyo.md) | Rust streaming SQL engine on Arrow and DataFusion; its '10x faster sliding windows than Flink' rests on two 2023 charts with no Flink version or setup. | D | 🟡 Holds up in part |
 | [**Vector (observability data pipeline)**](data-infrastructure/vectordotdev-vector.md) | Rust log and metrics pipeline from Datadog; its README's 2019 throughput wins over Fluent Bit and Logstash were withdrawn by its own harness in 2026. | C | ❌ Doesn't hold up |

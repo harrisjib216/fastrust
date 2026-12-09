@@ -79,6 +79,26 @@
 | [**youki (OCI container runtime)**](virtualization-and-containers/youki-dev-youki.md) | Rust OCI runtime that halves runc's create-to-delete time in its own README, but only edged runc by about 6% through containerd in an independent test. | B | 🟡 Holds up in part |
 | [**runwasi (containerd shims for Wasm workloads)**](virtualization-and-containers/containerd-runwasi.md) | containerd shims that run Wasm modules in-process; ran 1,000 hello-world tasks at 3.9x the rate of runc containers running wasmtime, in one first-party run. | C | 🟡 Holds up in part |
 
+## [Serverless functions](serverless/README.md)
+
+**The default:** Node.js or Python on AWS Lambda.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Rust runtime for AWS Lambda (lambda_runtime, cold start)**](serverless/awslabs-aws-lambda-rust-runtime.md) | Rust on Lambda's provided.al2023 runtime spent about 21 ms in the cold-start init phase in an independent daily benchmark, against 79 ms for Python 3.13 and 146 ms for Node.js 22. | B | ✅ Holds up |
+
+## [Operating-system kernels and drivers](kernels-and-drivers/README.md)
+
+**The default:** The C implementation in Linux (or the platform's C/C++ component).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**ixy.rs (user-space Intel 10 GbE driver in Rust)**](kernels-and-drivers/ixy-languages-ixy-rs.md) | Educational user-space 10 GbE NIC driver in Rust. It is not faster than its C twin: 6-11% more cycles per packet, level only at large batch sizes. | C | ✅ Holds up |
+| [**rnull (Rust null block driver for Linux)**](kernels-and-drivers/rust-for-linux-com-null-block-driver.md) | Rust rewrite of Linux's null_blk test block device. It is not faster: fio runs put it level with the C driver, within noise. | C | ✅ Holds up |
+| [**rnvme (Rust PCI NVMe driver for Linux)**](kernels-and-drivers/rust-for-linux-com-nvme-driver.md) | Out-of-tree Rust NVMe driver for Linux, built to prove Rust's fitness for fast drivers. Not faster: level with C, up to 6% slower on tiny I/O. | D | ✅ Holds up |
+| [**Asterinas (Linux ABI-compatible framekernel OS in Rust)**](kernels-and-drivers/asterinas-asterinas.md) | Linux-compatible OS kernel in Rust with a small unsafe core. It is not faster than Linux overall: level on microbenchmarks, mixed on applications, one vCPU only. | A | 🟡 Holds up in part |
+| [**Rust Binder (Android Binder IPC driver in Linux)**](kernels-and-drivers/rust-for-linux-com-android-binder-driver.md) | Rust rewrite of Android's Binder IPC driver, now the only Binder in mainline Linux. It is not faster: published microbenchmarks have it level with C Binder. | C | 🟡 Holds up in part |
+
 ## [Async runtimes](async-runtimes/README.md)
 
 **The default:** Tokio's multi-threaded runtime.

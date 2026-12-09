@@ -209,8 +209,11 @@
 | [**Vello CPU (sparse-strips 2D renderer)**](graphics-and-fonts/linebender-vello-vello-cpu.md) | Linebender's CPU 2D renderer; about 3-5x faster than Cairo and 3-8x faster than tiny-skia single-threaded in the Blend2D benchmark, more with threads. | C | ✅ Holds up |
 | [**tiny-skia (CPU 2D rasterizer)**](graphics-and-fonts/linebender-tiny-skia.md) | Pure-Rust port of a Skia subset; beats Cairo on gradients, filtered patterns and hairlines but loses on rectangles and blending, and is level with Cairo overall. | A | 🟡 Holds up in part |
 | [**ab_glyph (font loading, layout and rasterization)**](graphics-and-fonts/alexheretic-ab-glyph.md) | Rewrite of rusttype by its maintainer; 1.56x faster layout with .ttf fonts and 8.85x with .otf in a 2020 benchmark, with rasterization shared with rusttype. | C | 🟡 Holds up in part |
+| [**HarfRust (text shaping)**](graphics-and-fonts/harfbuzz-harfrust.md) | Rust port of HarfBuzz's shaper on Fontations' read-fonts, which aims for parity with HarfBuzz rather than a speedup; its last numbered claim was "less than 25% slower", since withdrawn. | C | 🟡 Holds up in part |
 | [**ttf-parser (font parsing and glyph outlining)**](graphics-and-fonts/harfbuzz-ttf-parser.md) | Zero-allocation, safe TrueType/OpenType parser; a 2021 benchmark had it outlining glyphs 1.3x to 5x faster than FreeType, numbers its maintainers have since withdrawn as stale. | C | 🟡 Holds up in part |
 | [**fontdue (glyph rasterizer and layout)**](graphics-and-fonts/mooman219-fontdue.md) | no_std pure-Rust glyph rasterizer and simple layout; 2020 charts show it ahead of rusttype, ab_glyph and FreeType, with no numbers in text. | D | 🟡 Holds up in part |
+| [**rustybuzz (text shaping)**](graphics-and-fonts/harfbuzz-rustybuzz.md) | Pure-Rust port of HarfBuzz's shaper on top of ttf-parser; by its own README 1.5-2x slower than HarfBuzz, and now archived in favour of HarfRust. | C | ❌ Doesn't hold up |
+| [**swash (glyph scaling and text shaping)**](graphics-and-fonts/dfrg-swash.md) | Pure-Rust font introspection, shaping and glyph rendering; its 2021 claim of 10-20% over FreeType and HarfBuzz was never backed by published numbers and was withdrawn in 2025. | D | ❌ Doesn't hold up |
 
 ## [UI layout](ui-layout/README.md)
 
