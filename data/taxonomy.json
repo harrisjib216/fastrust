@@ -26,6 +26,7 @@
     {"slug": "probabilistic-filters", "title": "Bloom filters and sketches", "default": "The bloomfilter crate (and hyperloglogplus for cardinality estimation)"},
     {"slug": "priority-queues", "title": "Priority queues", "default": "std::collections::BinaryHeap"},
     {"slug": "bitsets", "title": "Bitsets and bit vectors", "default": "fixedbitset, or bit-vec/bit-set"},
+    {"slug": "succinct-data-structures", "title": "Succinct data structures (rank/select, wavelet trees)", "default": "sdsl-lite (C++) or the sucds crate"},
     {"slug": "persistent-collections", "title": "Persistent collections", "default": "im / im-rc 15.1 (or imbl, its maintained fork)"},
     {"slug": "ecs", "title": "Entity component systems", "default": "bevy_ecs (used standalone or through Bevy)"}]},
   {"slug": "concurrency-and-runtime", "title": "Concurrency and runtime", "categories": [
@@ -110,6 +111,7 @@
     {"slug": "packet-processing", "title": "Packet parsing, capture and eBPF", "default": "pnet_packet for packet headers, libpcap through the pcap crate for capture, libbpf (C or libbpf-rs) for eBPF"},
     {"slug": "vpns-and-tunnels", "title": "VPNs and tunnels", "default": "Kernel WireGuard (wireguard-go where kernel modules can't be loaded) for VPNs, frp for reverse tunnels"},
     {"slug": "network-daemons", "title": "DNS, time and routing daemons", "default": "BIND or Unbound for DNS; chrony for NTP; BIRD or FRRouting for BGP"},
+    {"slug": "embedded-tcp-ip", "title": "Embedded TCP/IP stacks", "default": "lwIP (C), usually under FreeRTOS or ESP-IDF"},
     {"slug": "identity-and-auth", "title": "Identity and directory servers", "default": "OpenLDAP, FreeIPA or Keycloak"},
     {"slug": "policy-engines", "title": "Authorization policy engines", "default": "Open Policy Agent (OPA, Go) for Rego; the Cedar Rust engine for Cedar policies"},
     {"slug": "peer-to-peer", "title": "Peer-to-peer networking", "default": "rust-libp2p"},
@@ -131,6 +133,7 @@
     {"slug": "quantum-compilation", "title": "Quantum circuit compilers and transpilers", "default": "Qiskit's Python transpiler passes (before the Rust port) or tket"},
     {"slug": "computational-chemistry", "title": "Computational chemistry and cheminformatics", "default": "RDKit (C++/Python) or the reference implementation of each method"},
     {"slug": "scientific-simulation", "title": "Domain scientific simulators (ecology, neuroscience, particle transport)", "default": "The field's reference simulator (e.g. necsim, Brian2, NEST, or the published C/C++/Fortran code)"},
+    {"slug": "detector-readout", "title": "Detector readout and raw-data verification", "default": "The experiment's own decoders (for ALICE ITS: rawdata-parser and the Python decode.py)"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},

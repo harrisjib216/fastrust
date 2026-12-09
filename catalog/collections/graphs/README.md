@@ -7,4 +7,5 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**aph_disjoint_set (union-find with parallel unions)**](crates-io-crates-aph-disjoint-set.md) | Union-find whose parallel unions beat union-find and ena, while its serial path roughly ties union-find. | C | 🟡 Holds up in part |
+| [**scene-graph (arena-backed scene graph)**](sanbox-irl-scene-graph.md) | Parent/child scene graph on a thunderdome arena that iterates about 1.4x faster than a petgraph DFS but adds and removes nodes 6x slower. | C | 🟡 Holds up in part |
 | [**ultragraph (DeepCausality's CSR graph library)**](deepcausality-rs-deep-causality.md) | Graph library whose builder freezes into a dual CSR layout; up to 1,358x faster than its own petgraph-MatrixGraph predecessor, never compared with petgraph's list or CSR types. | C | 🟡 Holds up in part |

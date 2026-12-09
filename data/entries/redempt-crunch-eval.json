@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/redempt/crunch_eval",
+  "name": "crunch_eval (compiled arithmetic expression evaluator)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded-scripting",
+  "baseline": "evalexpr 8.1.0 (the most used expression-evaluator crate)",
+  "verdict": "downgrade",
+  "verdict_reason": "The meaningful row, an expression with a variable and a custom function, shows 48.46 ns vs 341.83 ns, about 7x (derived from page data); but the 'compile' row times evalexpr parsing and evaluating against crunch_eval only parsing, the constant-expression row is 2.97 vs 5.96 ns, too fast to be evaluating ~60 operators, and evalexpr 8.1 is several major versions old.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the criterion bench is in the repository, but no hardware or toolchain is stated.",
+  "claimed_speedup": "Evaluate double(x + 1): crunch_eval 48.46 ns vs evalexpr 341.83 ns; compile long expression 13.56 µs vs 32.36 µs; evaluate long constant expression 2.97 ns vs 5.96 ns",
+  "workload": "Compiling and evaluating a long constant arithmetic expression, and evaluating a short expression with one variable and one user function",
+  "metric": "time per operation (criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "criterion 0.4",
+  "benchmark_date": "2023-03-03",
+  "benchmark_url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+  "repo_url": "https://github.com/Redempt/crunch_eval",
+  "docs_url": "https://docs.rs/crunch_eval",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add crunch_eval",
+  "maintenance_status": "abandoned (last commit 2023-03-03)",
+  "stars": null,
+  "last_commit": "2023-03-03",
+  "one_liner": "Expression compiler for numeric formulas with variables, about 7x faster than evalexpr 8.1 at evaluating a small formula with a function call.",
+  "how_it_is_fast": "Expressions compile once into a typed tree over a fixed-size variable array (const generic N) with plain numeric values, optionally constant-folded with flatten(), instead of evalexpr's dynamically typed Value nodes and name-based context lookups.",
+  "use_it_when": [
+    "Evaluating the same numeric formula many times with different variable values"
+  ],
+  "skip_it_when": [
+    "You need strings, booleans or assignments, which evalexpr supports",
+    "You want a maintained crate: no commits since March 2023"
+  ],
+  "caveats": [
+    "Compile row is not like for like: evalexpr::eval parses and evaluates, crunch_eval only compiles",
+    "The 2.97 ns and 5.96 ns rows cannot reflect a full walk of a ~60-operator tree; crunch_eval's bench also has a constant-folding variant and the README does not say which was reported",
+    "Measured against evalexpr 8.1.0 in early 2023; no hardware stated"
+  ],
+  "tradeoffs": [
+    "Numeric only, with variables fixed at compile time"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "| crunch_eval | 13.56        |"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "| evalexpr    | 32.36        |"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "| crunch_eval | 2.97         |"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "| evalexpr    | 5.96         |"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "Time to evaluate expression with variable and function:"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "| crunch_eval | 48.46        |"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/README.md",
+      "quote": "| evalexpr    | 341.83       |"
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/Cargo.toml",
+      "quote": "evalexpr = \"8.1.0\""
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/benches/bench.rs",
+      "quote": "c.bench_function(\"compile long expression evalexpr\", |b| b.iter(|| evalexpr::eval("
+    },
+    {
+      "url": "https://github.com/Redempt/crunch_eval/blob/16fd11837205c842fc94e3112eedc6db124e7659/benches/bench.rs",
+      "quote": "c.bench_function(\"evaluate long expression crunch_eval flatten\", |b| {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

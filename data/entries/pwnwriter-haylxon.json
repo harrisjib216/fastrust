@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/pwnwriter/haylxon",
+  "name": "haylxon (hxn, headless-Chrome web screenshotter)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "gowitness (Go), the common web-screenshot tool for reconnaissance, run with its default settings",
+  "verdict": "downgrade",
+  "verdict_reason": "The 8x to 14x is mostly configuration: gowitness waits 3 seconds after navigation by default while hxn's delay defaults to 0, and the benchmark script does not equalize them, so most of the 3.99 s vs 360 ms single-URL gap is gowitness's sleep. The README's '5 URLs, 4 tabs' rows also do not match the committed script, which uses 10 URLs and 8 tabs.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with a public hyperfine script and GitHub Actions workflow on ubuntu-latest, but only 2 to 3 runs per case against live websites.",
+  "claimed_speedup": "hxn vs gowitness: single URL 360ms vs 3.99s (hxn 11x faster); 5 URLs, 4 tabs 1.81s vs 26.29s (14x); 5 URLs, 8 tabs 1.70s vs 14.67s (8x); gowitness default delay 3 s vs hxn 0",
+  "workload": "Screenshotting live public websites through headless Chrome: one URL, then a URL list in parallel tabs/threads",
+  "metric": "wall time (hyperfine mean)",
+  "hardware": "GitHub Actions ubuntu-latest runner",
+  "os": "Ubuntu (GitHub Actions ubuntu-latest)",
+  "toolchain": "stable Rust (dtolnay/rust-toolchain), cargo build --release; gowitness built with go install @latest; hyperfine 1.19.0",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/README.md",
+  "repo_url": "https://github.com/pwnwriter/haylxon",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows, Termux; needs a Chrome or Chromium binary or a remote CDP endpoint",
+  "install": "cargo install hxn",
+  "maintenance_status": "active (last commit 2026-07-28)",
+  "stars": null,
+  "last_commit": "2026-07-28",
+  "one_liner": "Headless-Chrome screenshot CLI with tab pooling, reported 8x to 14x faster than gowitness, a gap that mostly reflects gowitness's default 3-second delay.",
+  "how_it_is_fast": "It drives Chrome over CDP and reuses a pool of tabs across URLs instead of opening a new page per target, and by default captures as soon as the page loads, with no extra delay.",
+  "use_it_when": [
+    "Bulk screenshotting of many URLs where you accept capturing immediately after load"
+  ],
+  "skip_it_when": [
+    "Pages render client-side after load: you will need to add a delay, which closes most of the gap",
+    "You need gowitness's database, reporting and technology-fingerprinting features"
+  ],
+  "caveats": [
+    "Unequal defaults: gowitness --delay 3 vs hxn --delay 0, not adjusted in the benchmark script",
+    "Live internet targets, 2 to 3 runs per case on a shared CI runner",
+    "The README table rows (5 URLs, 4 tabs) do not match the committed script (10 URLs, 8 tabs)"
+  ],
+  "tradeoffs": [
+    "No settle delay by default, so screenshots of script-heavy pages can be incomplete"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/README.md",
+      "quote": "Comparison with [gowitness](https://github.com/sensepost/gowitness) on GitHub Actions (`ubuntu-latest`), measured with [hyperfine](https://github.com/sharkdp/hyperfine)."
+    },
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/README.md",
+      "quote": "| Single URL | 360ms | 3.99s | **hxn 11x faster** |"
+    },
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/README.md",
+      "quote": "| 5 URLs, 4 tabs | 1.81s | 26.29s | **hxn 14x faster** |"
+    },
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/README.md",
+      "quote": "| 5 URLs, 8 tabs | 1.70s | 14.67s | **hxn 8x faster** |"
+    },
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/.github/benchmark.sh",
+      "quote": "\"gowitness scan single --url https://example.com --write-db=false\""
+    },
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/.github/benchmark.sh",
+      "quote": "\"hxn -f $URL_FILE -b $CHROME_BIN -s -t 8\""
+    },
+    {
+      "url": "https://github.com/pwnwriter/haylxon/blob/3b3cd05d442612e5e4487225d6da48c9c2873596/src/cli/args.rs",
+      "quote": "/// Define delay for client side loading\n    #[arg(long, default_value = \"0\")]"
+    },
+    {
+      "url": "https://github.com/sensepost/gowitness/blob/601c84367aaf26eae7d1b5181b70633cb662cf66/cmd/scan.go",
+      "quote": "scanCmd.PersistentFlags().IntVar(&opts.Scan.Delay, \"delay\", 3, \"Number of seconds delay between navigation and screenshotting\")"
+    }
+  ],
+  "checked": "2026-12-09"
+}

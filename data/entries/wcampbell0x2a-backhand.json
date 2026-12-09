@@ -1,0 +1,183 @@
+{
+  "id": "https://github.com/wcampbell0x2a/backhand",
+  "name": "backhand (unsquashfs-backhand, SquashFS extraction)",
+  "domain": "compression",
+  "category": "archives",
+  "baseline": "squashfs-tools unsquashfs 4.7.5 (C) for wall time; unsquashfs 4.6.1 for peak heap",
+  "verdict": "downgrade",
+  "verdict_reason": "On the maintainer's eight-image table the default glibc build of unsquashfs-backhand beats squashfs-tools on six images, by 1.2x to 1.7x on the OpenWrt firmware images (27.3 ms vs 46.2 ms; 47.2 ms vs 72.0 ms), but it is slightly slower on 870D97.squashfs (70.7 ms vs 68.9 ms) and 1.7x slower on the Plexamp AppImage (131.8 ms vs 78.6 ms). Peak heap is clearly lower on both images measured.",
+  "evidence_tier": "A",
+  "tier_reason": "The comparison script (bench.bash, hyperfine with cache drops and warmups) and the cargo flags are in the repository, and BENCHMARK.md lists the CPU and OS; the rustc version is only given as \"+stable\". First-party.",
+  "claimed_speedup": "unsquashfs-backhand (dist, glibc) vs squashfs-tools unsquashfs 4.7.5, mean wall time: OpenWrt ath79 image 27.3 ms vs 46.2 ms; OpenWrt ipq40xx image 27.1 ms vs 47.4 ms; 2611E3.squashfs 47.2 ms vs 72.0 ms; ubifs rootfs 84.6 ms vs 98.7 ms; crates-io.squashfs 6.4 ms vs 7.8 ms; airootfs.sfs 0.958 s vs 1.249 s; but 870D97.squashfs 70.7 ms vs 68.9 ms and Plexamp-4.6.1.AppImage 131.8 ms vs 78.6 ms. Peak heap: 46.3MB vs 79.2MB and 63.8MB vs 120.4MB",
+  "workload": "Extracting eight SquashFS images (OpenWrt firmware, vendor images, an AppImage, an Arch ISO rootfs, a crates.io snapshot) to a temporary directory, page cache dropped before each run",
+  "metric": "mean wall time (hyperfine); peak heap (heaptrack)",
+  "hardware": "AMD Ryzen 7 9800X3D (8 cores / 16 threads)",
+  "os": "Arch Linux",
+  "toolchain": "cargo +stable, --profile=dist with xz/zstd/gzip/parallel features (glibc and musl targets, with and without -C target-cpu=native); squashfs-tools from the distribution package",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+  "repo_url": "https://github.com/wcampbell0x2a/backhand",
+  "docs_url": "https://docs.rs/backhand",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (library and CLI); benchmarks are x86_64 Linux only",
+  "install": "cargo add backhand (library) or cargo install backhand-cli (unsquashfs-backhand)",
+  "maintenance_status": "active (last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Pure-Rust SquashFS reader/writer whose unsquashfs is up to 1.7x faster than squashfs-tools on small firmware images and uses about 40-50% less heap, but slower on an AppImage.",
+  "how_it_is_fast": "Parallel decompression of data blocks (the parallel feature), feature-gated codecs so the binary carries only what it needs, and a dist profile with LTO; it reads the whole image through its own Rust parser instead of squashfs-tools' C code.",
+  "use_it_when": [
+    "Extracting or inspecting router/IoT firmware SquashFS images, including vendor variants (custom magic, endianness, compressors) that squashfs-tools rejects",
+    "Embedding SquashFS reading or writing in a Rust program instead of shelling out"
+  ],
+  "skip_it_when": [
+    "Extracting larger desktop images such as AppImages, where squashfs-tools was 1.7x faster in the same run",
+    "You need SquashFS features backhand does not write, such as v3 images (read-only support)"
+  ],
+  "caveats": [
+    "The authors warn it is not a like-for-like comparison: backhand and its compression libraries are built with LTO, squashfs-tools comes from the distribution package",
+    "Wall time was measured against unsquashfs 4.7.5 but the heap table against 4.6.1",
+    "Most images extract in tens of milliseconds, so differences of a few milliseconds are near the run-to-run spread hyperfine reports",
+    "Maintainer-run benchmark on a single machine"
+  ],
+  "tradeoffs": [
+    "Fewer squashfs-tools options (no xattr filtering, limited v3 write support)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "This is not meant to be a perfect benchmark against squashfs-tools. Certain features such"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "Model name:                AMD Ryzen 7 9800X3D 8-Core Processor"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "These benchmarks are created from `bench.bash`, on the following CPU running arch linux:"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `openwrt-22.03.2-ipq40xx-generic-netgear_ex6100v2-squashfs-factory.img`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `2611E3.squashfs`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `crates-io.squashfs`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `airootfs.sfs`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `img-1571203182_vol-ubi_rootfs.ubifs`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "## Wall time: `backhand/unsquashfs` vs `squashfs-tools/unsquashfs-4.7.5`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `openwrt-22.03.2-ath79-generic-tplink_archer-a7-v5-squashfs-factory.bin`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 27.3 ± 1.2 | 25.4 | 30.7 | 1.03 ± 0.07 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 46.2 ± 5.2 | 36.6 | 56.9 | 1.75 ± 0.21 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 27.1 ± 1.0 | 25.1 | 29.9 | 1.02 ± 0.06 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 47.4 ± 5.6 | 38.8 | 59.1 | 1.79 ± 0.22 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 70.7 ± 2.0 | 67.1 | 74.6 | 1.03 ± 0.08 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 68.9 ± 4.8 | 61.6 | 79.2 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 84.6 ± 3.2 | 81.0 | 91.5 | 1.01 ± 0.06 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 98.7 ± 4.0 | 91.8 | 104.0 | 1.18 ± 0.07 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 47.2 ± 1.8 | 43.7 | 51.5 | 1.00 ± 0.07 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 72.0 ± 4.3 | 63.4 | 80.9 | 1.53 ± 0.13 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "### `Plexamp-4.6.1.AppImage`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 131.8 ± 1.6 | 129.5 | 134.6 | 1.68 ± 0.15 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 78.6 ± 7.0 | 70.1 | 92.2 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 6.4 ± 0.1 | 6.1 | 6.7 | 1.16 ± 0.03 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 7.8 ± 0.1 | 7.3 | 8.0 | 1.41 ± 0.04 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `backhand-dist-gnu` | 0.958 ± 0.088 | 0.902 | 1.129 | 1.04 ± 0.10 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "| `squashfs-tools` | 1.249 ± 0.005 | 1.237 | 1.254 | 1.36 ± 0.03 |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "## Heap Usage: `backhand/unsquashfs` vs `squashfs-tools/unsquashfs-4.6.1`"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "backhand-test/test-assets/test_re815_xev160/870D97.squashfs` | 46.3MB |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "backhand-test/test-assets/test_re815_xev160/870D97.squashfs` | 79.2MB |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "backhand-test/test-assets/test_tplink_ax1800/img-1571203182_vol-ubi_rootfs.ubifs` | 63.8MB |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/BENCHMARK.md",
+      "quote": "backhand-test/test-assets/test_tplink_ax1800/img-1571203182_vol-ubi_rootfs.ubifs` | 120.4MB |"
+    },
+    {
+      "url": "https://github.com/wcampbell0x2a/backhand/blob/8d558cc151f81fb1916818cb34bc689e3d0822f8/bench.bash",
+      "quote": "FLAGS=\"--bins --locked --profile=dist --no-default-features --features xz --features zstd --features gzip --features parallel\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

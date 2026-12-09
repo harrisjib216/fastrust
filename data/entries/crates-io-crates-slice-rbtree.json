@@ -1,0 +1,78 @@
+{
+  "id": "https://crates.io/crates/slice-rbtree",
+  "name": "slice-rbtree (red-black tree packed in a byte slice)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std BTreeMap deserialized from bytes with borsh",
+  "verdict": "downgrade",
+  "verdict_reason": "\"Opening\" a tree in place takes 13 ns regardless of size, against 472 ns to 109,000 ns to borsh-deserialize a BTreeMap, which is the point of the crate; but every operation after that is slower, by 1.7x to 2.3x on lookups and 1.9x to 2.3x on inserts. The repository is no longer reachable and the crate has had no release since November 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers in the crates.io README with no hardware, toolchain or date, and the benchmark code is no longer available because the repository is gone.",
+  "claimed_speedup": "BTreeMap vs RBTree: deserialize 10 elements 472 ns vs 13 ns; deserialize 1280 elements 109'000 ns vs 13 ns; access one element (10 / 1280 elements) 10 ns vs 23 ns and 19 ns vs 33 ns; insert one element 78 ns vs 147 ns and 106 ns vs 239 ns; README: \"2-3 times slower than BTreeMap in access/insert operations, but can be opened very fast\"",
+  "workload": "Maps of 10 and 1280 entries whose values are a struct of [u8; 10], f64, u64 and u32: getting a usable map from a byte slice, looking up one key, inserting one key",
+  "metric": "time (ns)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-11",
+  "benchmark_url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/slice-rbtree",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std (built for Solana account data)",
+  "install": "cargo add slice-rbtree",
+  "maintenance_status": "abandoned (repository no longer reachable; last release 2022-11-26)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "no_std red-black tree stored directly in a byte slice that opens in 13 ns instead of deserializing a BTreeMap, at the cost of 1.7x to 2.3x slower lookups and inserts.",
+  "how_it_is_fast": "Nodes have a fixed size known at compile time and live in place in the byte buffer, so \"loading\" the map is a header check rather than a borsh pass over every entry; each access then borsh-decodes only the nodes it touches.",
+  "use_it_when": [
+    "A large map lives in raw account or mmap memory and each transaction touches only a few keys (the Solana account case it was built for)"
+  ],
+  "skip_it_when": [
+    "You read or write many entries per load, where BTreeMap is 2-3x faster per operation",
+    "You need a maintained crate with a source repository"
+  ],
+  "caveats": [
+    "The source repository (github.com/solcery/slice-rbtree) is no longer reachable, so the benchmark cannot be rerun",
+    "No hardware, toolchain or date stated; numbers from the 0.1.0 README of November 2022",
+    "The deserialization win grows with map size only because BTreeMap must decode every entry; it is a different access pattern, not a faster map"
+  ],
+  "tradeoffs": [
+    "Fixed-size keys and values declared up front, and a fixed capacity set by the slice size",
+    "Per-access borsh decoding makes lookups and inserts slower than BTreeMap"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "<td>Deserialize 10 elements</td>\n<td><strong>472 ns</strong></td>\n<td>13 ns</td>"
+    },
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "<td>Deserialize 1280 elements</td>\n<td><strong>109'000 ns</strong></td>\n<td>13 ns</td>"
+    },
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "<td>Access one element in the tree of 10 elements</td>\n<td>10 ns</td>\n<td>23 ns</td>"
+    },
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "<td>Access one element in the tree of 1280 elements</td>\n<td>19 ns</td>\n<td>33 ns</td>"
+    },
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "<td>Insert one element in the tree of 10 elements</td>\n<td>78 ns</td>\n<td>147 ns</td>"
+    },
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "<td>Insert one element in the tree of 1280 elements</td>\n<td>106 ns</td>\n<td>239 ns</td>"
+    },
+    {
+      "url": "https://static.crates.io/readmes/slice-rbtree/slice-rbtree-0.1.0.html",
+      "quote": "is 2-3 times slower than <a href=\"https://doc.rust-lang.org/stable/std/collections/btree_map/struct.BTreeMap.html\" rel=\"nofollow noopener noreferrer\">BTreeMap</a> in access/insert operations, but can be opened very fast."
+    }
+  ],
+  "checked": "2026-12-09"
+}

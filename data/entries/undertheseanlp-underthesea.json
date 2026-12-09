@@ -1,0 +1,114 @@
+{
+  "id": "https://github.com/undertheseanlp/underthesea",
+  "name": "underthesea-core (Rust CRF tagger and trainer for Vietnamese NLP)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "python-crfsuite (Python bindings to the CRFsuite C/C++ library), which underthesea used for CRF inference and training before v9.2.5",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline 1.24x is training for word segmentation only (98.34 s vs 121.69 s at 200 iterations); POS-tagging training is 4% slower (254.07 s vs 243.22 s), both tasks are slower at 10 iterations, and the inference gain is 9 to 19% per call, measured through the whole underthesea pipeline.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post with CPU, Python version and a loose Rust version; the training scripts live in a separate repository.",
+  "claimed_speedup": "Training (200 iterations): word segmentation 98.34s vs python-crfsuite 121.69s (1.24x faster), POS tagging 254.07s vs 243.22s (4% slower); inference per call: word_tokenize 1.18ms vs 1.45ms, pos_tag 2.93ms vs 3.58ms, ner 8.49ms vs 9.61ms, chunk 5.65ms vs 6.19ms",
+  "workload": "Training CRF word-segmentation (562,885 features, 2 labels) and POS-tagging (626,723 features, 16 labels) models with L-BFGS/OWL-QN; inference timed through underthesea's word_tokenize, pos_tag, ner and chunk over 100 iterations",
+  "metric": "training wall time (s); mean inference time per call (ms)",
+  "hardware": "AMD EPYC 7713 64-Core Processor",
+  "os": "Linux",
+  "toolchain": "Rust 1.75+ release with LTO; Python 3.12",
+  "benchmark_date": "2026-01-31",
+  "benchmark_url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+  "repo_url": "https://github.com/undertheseanlp/underthesea",
+  "docs_url": "https://pypi.org/project/underthesea-core/",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3 extension for Python)",
+  "platforms": "Python 3.10+ wheels; the Rust crate builds on any Rust target",
+  "install": "pip install underthesea-core (or cargo add underthesea_core)",
+  "maintenance_status": "active (last commit 2026-11-27)",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "Rust CRF tagger and trainer that replaced python-crfsuite in underthesea: 12 to 19% faster inference and 1.24x faster word-segmentation training, but slightly slower POS training.",
+  "how_it_is_fast": "Featurization and Viterbi tagging run in one Rust module, so features never round-trip through Python lists; training uses flat offset-indexed feature arrays, 4-way unrolled forward-backward loops, fused loops and unchecked indexing.",
+  "use_it_when": [
+    "Vietnamese NLP with underthesea, where it is already the default",
+    "You want CRF models without a C++ toolchain or python-crfsuite dependency"
+  ],
+  "skip_it_when": [
+    "POS-style training with many labels, where python-crfsuite was as fast or faster",
+    "Short training runs: at 10 iterations both tasks trained slower than python-crfsuite"
+  ],
+  "caveats": [
+    "Inference times include the whole underthesea pipeline, not just the CRF",
+    "One machine, first-party; the training scripts are in a separate repository",
+    "GPL-3.0 license"
+  ],
+  "tradeoffs": [
+    "Uses unsafe unchecked indexing in the trainer's hot loops"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/extensions/underthesea_core/README.md",
+      "quote": "1.24x faster than python-crfsuite for word segmentation"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "We benchmarked both versions on the same hardware (AMD EPYC 7713, Linux, Python 3.12) with 100 iterations:"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| word_tokenize | 1.45ms | 1.18ms | **-19%** |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| pos_tag | 3.58ms | 2.93ms | **-18%** |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| ner | 9.61ms | 8.49ms | **-12%** |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| chunk | 6.19ms | 5.65ms | **-9%** |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| Word Segmentation | 562,885 | 2 | 2m 2s | **1m 38s** | **1.24x faster** |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| POS Tagging | 626,723 | 16 | 4m 3s | 4m 14s | ~equal (4% slower) |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| POS Tagging | python-crfsuite | 243.22s | 95.98% |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| POS Tagging | underthesea-core | 254.07s | 95.97% |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| Word Segmentation | python-crfsuite | 121.69s | 98.89% / 98.00% F1 |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| Word Segmentation | underthesea-core | 98.34s | 98.89% / 98.00% F1 |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| Word Segmentation | python-crfsuite | 6.78s | 81.44% F1 |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| Word Segmentation | underthesea-core | 11.99s | 82.81% F1 |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "| Rust | 1.75+ (release mode with LTO) |"
+    },
+    {
+      "url": "https://github.com/undertheseanlp/underthesea/blob/f2ef9bf3ae51b64f50fe4755cb9e70ff95d3b8d1/docs/blog/2026-02-02-rewrite-rust-crf-model.md",
+      "quote": "### Training Benchmark Results (200 iterations)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

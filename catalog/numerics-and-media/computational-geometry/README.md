@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**d3_geo_voronoi_rs (spherical Delaunay/Voronoi, port of d3-geo-voronoi)**](martinfrances107-rust-d3-geo-voronoi.md) | Rust port of d3-geo-voronoi whose WebAssembly demo rendered the 600-point spherical Delaunay workload in 8.165 ms against 16 ms for the JavaScript original. | C | ✅ Holds up |
 | [**simplify-polyline (Douglas-Peucker and radial-distance simplification)**](kade-robertson-simplify-polyline.md) | Rust port of simplify-js (radial distance plus Douglas-Peucker); 2.7x to 3.4x faster than the JavaScript original on the README's eight cases. | C | ✅ Holds up |
 | [**earcut (Rust port of mapbox/earcut)**](georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
 | [**i_overlay (polygon boolean operations)**](ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |

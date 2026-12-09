@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/alonely0/lariv",
+  "name": "Lariv (Linked Atomic Random Insert Vector)",
+  "domain": "collections",
+  "category": "concurrent-maps",
+  "baseline": "DashMap (the sharded concurrent HashMap), used as the structure to beat for shared insert/get/remove by index",
+  "verdict": "downgrade",
+  "verdict_reason": "The only measurement is a pair of Criterion report images: 30,000 operations per sample on 4 KB elements take a mean of about 411 ms with Lariv and 697 ms with DashMap (read from the charts). The author notes it is not apples to apples, since Lariv hands out its own indices with no ordering guarantee, while DashMap is a keyed map; the operation mix, thread count and hardware are not stated.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers appear only in chart images of a first-party Criterion run, with no hardware, thread count or workload description beyond element size and operation count.",
+  "claimed_speedup": "significantly faster than DashMap, with more consistent latency, at 30000 operations per sample with 4KB elements (numbers only in chart images); cache-locality work gives ~20% on 4KB elements",
+  "workload": "Concurrent pushes, gets and removals of 4 KB elements, 30,000 operations per sample",
+  "metric": "mean time per sample (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Alonely0/Lariv/blob/bf77379347ff1da2f563513a0476127d27dada54/README.md",
+  "repo_url": "https://github.com/Alonely0/Lariv",
+  "docs_url": "https://docs.rs/lariv",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with atomics",
+  "install": "cargo add lariv",
+  "maintenance_status": "stale (last commit 2023-09-04)",
+  "stars": null,
+  "last_commit": "2023-09-04",
+  "one_liner": "Lock-free growable ring-buffer vector for short-lived shared entries, shown in chart images beating DashMap on 4 KB elements, in a comparison its author calls not apples to apples.",
+  "how_it_is_fast": "A linked chain of fixed-capacity ring buffers: inserts claim any free slot atomically, removals free a slot without shifting later elements, and growth appends a new buffer instead of reallocating, so threads rarely contend on one lock.",
+  "use_it_when": [
+    "Storing short-lived entries (such as connections) from many threads where the structure may choose the index"
+  ],
+  "skip_it_when": [
+    "You need keyed lookup or ordered inserts: Lariv returns its own indices and does not preserve insertion order",
+    "You need a maintained crate: no commits since 2023"
+  ],
+  "caveats": [
+    "Numbers exist only in images; the text says only \"significantly faster\"",
+    "Different data structures (index-returning vector vs keyed hash map), as the author notes",
+    "The README says reallocation happens when fewer than 30% of elements were deleted since the last check, which can hurt performance in workloads that do not delete"
+  ],
+  "tradeoffs": [
+    "Needs heavy over-provisioning (the README recommends 50-200% headroom) to keep contention low",
+    "Lookups are O(n/capacity) across the linked buffers"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Alonely0/Lariv/blob/bf77379347ff1da2f563513a0476127d27dada54/README.md",
+      "quote": "It is significantly faster than DashMap (see below), but as a side-note, Lariv is a vector and DashMap is a hashmap, so it's not an apples-to-apples comparison."
+    },
+    {
+      "url": "https://github.com/Alonely0/Lariv/blob/bf77379347ff1da2f563513a0476127d27dada54/README.md",
+      "quote": "## Benchmarks, 30000 operations per sample with 4KB elements"
+    },
+    {
+      "url": "https://github.com/Alonely0/Lariv/blob/bf77379347ff1da2f563513a0476127d27dada54/README.md",
+      "quote": "Lariv is quite faster than DashMap, and has a more consistent latency."
+    },
+    {
+      "url": "https://github.com/Alonely0/Lariv/blob/bf77379347ff1da2f563513a0476127d27dada54/README.md",
+      "quote": "these optimizations yield equal performance for small elements (e.g. a few words), but manage to yield an ~20% performance increase for big elements (e.g. 4KB)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

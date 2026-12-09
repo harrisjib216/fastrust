@@ -51,12 +51,14 @@
 | [**griddle (HashMap with incremental resizing)**](maps-and-sets/jonhoo-griddle.md) | hashbrown-based HashMap that moves entries to the new table a few per insert: the worst insert fell 21x (38 ms to 1.8 ms), but the mean insert ran 34% slower. | C | 🟡 Holds up in part |
 | [**intmap (IntMap, hash map for integer keys)**](maps-and-sets/jesperaxelsson-rust-intmap.md) | Integer-key hash map with a multiply-by-prime hash; 3.5x faster than std HashMap's SipHash on u64 lookups, level with hashbrown, and 1.5x slower when grown from empty. | C | 🟡 Holds up in part |
 | [**iprange (IP network sets in a radix trie)**](maps-and-sets/sticnarf-iprange-rs.md) | Set of IPv4/IPv6 networks stored in a radix trie, measured in 2017 at 2.4x faster than the fastest Go equivalent for IPv4 lookups. | C | 🟡 Holds up in part |
+| [**iptrie (IP prefix Patricia trie and LC-trie)**](maps-and-sets/orange-opensource-iptrie.md) | IPv4/IPv6 prefix tries whose read-only LC-trie beats the tree-bitmap IpLookupTable on real BGP tables, but not on random prefixes or memory. | C | 🟡 Holds up in part |
 | [**micromap (fixed-capacity linear-scan map)**](maps-and-sets/yegor256-micromap.md) | Stack-allocated map that scans an array instead of hashing; 5-32x faster than std HashMap up to 16 slots, slower than it at 128. | C | 🟡 Holds up in part |
 | [**nexus-collections (RbTree and BTree)**](maps-and-sets/abso1ut3zer0-nexus.md) | Slab-backed intrusive lists, heaps and sorted maps for low-latency code; RbTree lookups about 2x faster than BTreeMap, inserts slower at the median. | C | 🟡 Holds up in part |
 | [**patricia_tree (PatriciaSet/PatriciaMap)**](maps-and-sets/sile-patricia-tree.md) | Radix-tree set and map that stored 13.4M Wikipedia titles in 424 MB vs 978 MB for HashSet, but took about 7x longer to build. | C | 🟡 Holds up in part |
 | [**qp-trie (QP-trie map for byte-string keys)**](maps-and-sets/sdleffler-qp-trie-rs.md) | Byte-keyed radix trie with prefix queries; its 2017 benchmark beat BTreeMap 2.2x to 2.7x but lost to FNV-hashed HashMap by 2.4x to 4.3x. | C | 🟡 Holds up in part |
 | [**rart**](maps-and-sets/rdaum-rart-rs.md) | Adaptive radix tree map whose point lookups and prefix queries beat std HashMap and BTreeMap, at the cost of much slower full iteration. | C | 🟡 Holds up in part |
 | [**ritelinked (LinkedHashMap fork of hashlink)**](maps-and-sets/ritelabs-ritelinked.md) | hashlink fork for ordered/LRU maps: one microbenchmark puts it 5% ahead of hashlink 0.7 and 2.2x ahead of linked-hash-map. | C | 🟡 Holds up in part |
+| [**slice-rbtree (red-black tree packed in a byte slice)**](maps-and-sets/crates-io-crates-slice-rbtree.md) | no_std red-black tree stored directly in a byte slice that opens in 13 ns instead of deserializing a BTreeMap, at the cost of 1.7x to 2.3x slower lookups and inserts. | C | 🟡 Holds up in part |
 | [**small-map (inline SIMD hash map for small maps)**](maps-and-sets/ihciah-small-map.md) | Inline small hash map with a SIMD fingerprint probe; 5x faster than an FxHash HashMap at 4 entries and about level from 32, with larger wins over std HashMap mostly due to FxHash. | C | 🟡 Holds up in part |
 | [**sparse_set_container**](maps-and-sets/gameraccoon-sparse-set.md) | Sparse-set container with stable generational keys; 5x faster lookups than a HashMap<i32, _> in its README, but not faster than slotmap. | C | 🟡 Holds up in part |
 | [**stackmap**](maps-and-sets/deanchalk-stackmap.md) | Fixed-capacity, stack-only map using linear search; reported several times faster than HashMap for 8 small keys, with no benchmark code to check. | C | 🟡 Holds up in part |
@@ -73,6 +75,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**aph_disjoint_set (union-find with parallel unions)**](graphs/crates-io-crates-aph-disjoint-set.md) | Union-find whose parallel unions beat union-find and ena, while its serial path roughly ties union-find. | C | 🟡 Holds up in part |
+| [**scene-graph (arena-backed scene graph)**](graphs/sanbox-irl-scene-graph.md) | Parent/child scene graph on a thunderdome arena that iterates about 1.4x faster than a petgraph DFS but adds and removes nodes 6x slower. | C | 🟡 Holds up in part |
 | [**ultragraph (DeepCausality's CSR graph library)**](graphs/deepcausality-rs-deep-causality.md) | Graph library whose builder freezes into a dual CSR layout; up to 1,358x faster than its own petgraph-MatrixGraph predecessor, never compared with petgraph's list or CSR types. | C | 🟡 Holds up in part |
 
 ## [Tree data structures](trees/README.md)
@@ -108,6 +111,7 @@
 | [**faststr (cheap-to-clone immutable string)**](small-vectors-and-strings/volo-rs-faststr.md) | Immutable string from the Volo RPC stack whose clone is an inline copy or refcount bump; it beats String::clone, a deep copy, by 5.6x on 13 bytes and thousands of times on large strings. | C | 🟡 Holds up in part |
 | [**inlinable_string (InlinableString)**](small-vectors-and-strings/fitzgen-inlinable-string.md) | String that keeps up to 30 bytes inline (14 on 32-bit) to skip heap allocation; 2015 microbenchmarks show 2x-26x wins on small strings, none on large. | C | 🟡 Holds up in part |
 | [**maybe_path (const-constructible Path wrapper)**](small-vectors-and-strings/rscarson-maybe-path.md) | A Path wrapper that can be built in a const; its Cow<Path> replacement runs within a nanosecond of Cow either way, and the faster read-only type cannot own data. | C | 🟡 Holds up in part |
+| [**path_no_alloc (stack-buffer path joining)**](small-vectors-and-strings/codeinred-path-no-alloc.md) | with_paths! macro that joins paths in a 128-byte stack buffer instead of allocating a PathBuf, 2.4x to 3.7x faster than Path::join in its own Criterion runs. | C | 🟡 Holds up in part |
 | [**signvec (Vec with sign-indexed lookups)**](small-vectors-and-strings/b-vitamins-signvec.md) | Vec that tracks positive and negative indices: O(1) sign counts and samples, 679-1106x over re-scanning a Vec. | C | 🟡 Holds up in part |
 | [**SmolVec (small-vector optimisation, against Vec)**](small-vectors-and-strings/simplysabir-smolvec.md) | Small-vector type whose '23x faster than Vec' is one avoided heap allocation per 4-element vector; no comparison with smallvec. | C | 🟡 Holds up in part |
 | [**soa-rs (Vec-like structure-of-arrays container)**](small-vectors-and-strings/tim-harding-soa-rs.md) | Derive-macro structure-of-arrays Vec: one README microbenchmark shows 22 us vs 132 us for Vec<struct> (6x) on a dot-product sum, without saying which Vec loop. | C | 🟡 Holds up in part |
@@ -167,6 +171,7 @@
 | [**flurry (port of Java's ConcurrentHashMap)**](concurrent-maps/jonhoo-flurry.md) | Rust port of Java's ConcurrentHashMap; scales on reads but has memory and write-throughput problems its author acknowledges. | A | 🟡 Holds up in part |
 | [**scc (scalable concurrent HashMap)**](concurrent-maps/wvwwvwwv-scalable-concurrent-containers.md) | Concurrent HashMap with sync and async APIs; edges past DashMap only at high thread counts and runs at about half its speed on one thread. | A | 🟡 Holds up in part |
 | [**chashmap (bucket-locked concurrent HashMap)**](concurrent-maps/gitlab-redox-os-org-redox-os-chashmap.md) | Concurrent HashMap with a reader-writer lock per bucket: about 6x to 7x the throughput of RwLock<HashMap> under write-heavy contention, but well behind DashMap. | B | 🟡 Holds up in part |
+| [**Lariv (Linked Atomic Random Insert Vector)**](concurrent-maps/alonely0-lariv.md) | Lock-free growable ring-buffer vector for short-lived shared entries, shown in chart images beating DashMap on 4 KB elements, in a comparison its author calls not apples to apples. | D | 🟡 Holds up in part |
 | [**papaya (lock-free read-optimized hash map)**](concurrent-maps/ibraheemdev-papaya.md) | Lock-free concurrent hash table where reads never block; aimed at read-heavy workloads and predictable latency. | D | 🟡 Holds up in part |
 
 ## [Bloom filters and sketches](probabilistic-filters/README.md)
@@ -180,9 +185,11 @@
 | [**ddsketchy (DDSketch quantile sketch)**](probabilistic-filters/pmcgleenon-ddsketchy.md) | DDSketch quantile sketch bit-exact with Datadog's mapping; merges 7.2x and queries up to 14x faster than sketches-ddsketch on the author's EC2 run. | C | ✅ Holds up |
 | [**fastDigest (t-digest quantile sketches, Python package)**](probabilistic-filters/moritzmucha-fastdigest.md) | A Rust t-digest for Python; builds a 1M-value digest and estimates the median 480x faster than the pure-Python tdigest package and 3.3x faster than pytdigest. | C | ✅ Holds up |
 | [**rBloom (Bloom filter, Python package)**](probabilistic-filters/kenanhanke-rbloom.md) | A set-like Bloom filter in Rust for Python; 16-63x faster than pure-Python pybloom3 and bloom-filter2 and 1.8x faster than C-based pybloomfiltermmap3 in its own benchmark. | C | ✅ Holds up |
+| [**ofilter (Bloom filters, including thread-safe and streaming)**](probabilistic-filters/gitlab-com-liberecofr-ofilter.md) | Bloom filter crate with thread-safe and streaming (aging) variants, about 2.9x faster than bloomfilter 1.0 per insert-and-check in a one-off snapshot. | C | 🟡 Holds up in part |
 | [**quickbloom**](probabilistic-filters/rasesh2005-quickbloom.md) | Bloom filter with cache-line-blocked and lock-free atomic variants; reports inserts about 25% faster than fastbloom 0.9, without publishing the comparison code. | C | 🟡 Holds up in part |
 | [**fastbloom (single-hash Bloom filter)**](probabilistic-filters/tomtomwombat-fastbloom.md) | Bloom filter that derives every bit index from one hash of the item; charted 2-20x faster than bloomfilter, but with a faster hasher than the crates it beats. | D | 🟡 Holds up in part |
 | [**hyperloglockless (HyperLogLog with O(1) count and atomic registers)**](probabilistic-filters/tomtomwombat-hyperloglockless.md) | HyperLogLog with a cached O(1) count and a lock-free atomic variant; claims 5x faster and ~100x more accurate sparse mode than hyperloglogplus, in charts only. | D | 🟡 Holds up in part |
+| [**flowerbloom (Bloom filter)**](probabilistic-filters/rauljordan-flowerbloom.md) | Small Bloom filter crate whose README claims a 250x win over bloomfilter; its own benchmark code shows the labels swapped, so the slow figure is flowerbloom. | C | ❌ Doesn't hold up |
 
 ## [Priority queues](priority-queues/README.md)
 
@@ -205,6 +212,14 @@
 |---|---|:-:|---|
 | [**bitvec_simd (SIMD bit vector)**](bitsets/gccfeli-bitvec-simd.md) | Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path. | C | 🟡 Holds up in part |
 | [**smol_bitmap (inline-storage bitmap, against bitvec)**](bitsets/can1357-smol-bitmap.md) | 16-byte bitmap that keeps up to 127 bits inline: 2-6x faster than bitvec for small sets and on iteration, slightly slower at random access on larger ones. | C | 🟡 Holds up in part |
+
+## [Succinct data structures (rank/select, wavelet trees)](succinct-data-structures/README.md)
+
+**The default:** sdsl-lite (C++) or the sucds crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**qwt (Quad Wavelet Tree)**](succinct-data-structures/rossanoventurini-qwt.md) | Rust wavelet tree on a 4-ary layout that halves cache misses, answering access, rank and select about 2x faster than sdsl-lite and sucds in less space. | A | ✅ Holds up |
 
 ## [Persistent collections](persistent-collections/README.md)
 

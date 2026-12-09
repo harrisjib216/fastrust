@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/newam/p256-cm4",
+  "name": "p256-cm4 (P-256 ECDSA for Cortex-M4 in Rust with naked assembly)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "RustCrypto's p256 crate (ECDSA signing and verification) on the same STM32WLE5, plus the chip's hardware PKA accelerator",
+  "verdict": "confirm",
+  "verdict_reason": "On an STM32WLE5 the README measures about 442,754 cycles to sign and 1,225,746 to verify, against 7,856,436 and 14,303,277 for RustCrypto: about 17.7x and 11.7x fewer cycles, in 10 kiB of flash instead of 49. It also beats the chip's PKA accelerator. The speed comes from Emill's hand-written Cortex-M4 assembly (P256-Cortex-M4), which the crate ports to Rust's naked_asm, so this is the C/assembly library's performance without its build tooling.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table of approximate cycle counts on one named chip; the test suite is public, but the README gives no RustCrypto version, rustc version, optimisation settings or how many runs.",
+  "claimed_speedup": "STM32WLE5 (signing cycles / verify cycles / flash, approximate): Hardware PKA 5,211,859 / 10,516,860 / 1,582 B; RustCrypto 7,856,436 / 14,303,277 / 49 kiB; p256-cm4 442,754 / 1,225,746 / 10 kiB. About 17.7x fewer signing cycles and 11.7x fewer verify cycles than RustCrypto, and 11.8x / 8.6x fewer than the hardware PKA (derived from page data)",
+  "workload": "One ECDSA P-256 signature and one verification on the microcontroller, timed in cycles; flash footprint of each implementation.",
+  "metric": "CPU cycles per sign and verify; flash bytes",
+  "hardware": "STM32WLE5 (Cortex-M4)",
+  "os": "bare metal",
+  "toolchain": "Rust 1.88 or later (naked_asm); otherwise not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+  "repo_url": "https://github.com/newAM/p256-cm4",
+  "docs_url": "https://docs.rs/p256-cm4",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with inline (naked) Thumb-2 assembly",
+  "platforms": "Cortex-M4 and M4F (thumbv7em); no fallback for other targets",
+  "install": "cargo add p256-cm4",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-02",
+  "one_liner": "Rust port of Emill's P256-Cortex-M4 assembly; on an STM32WLE5 signs in ~443k cycles vs 7.9M for RustCrypto's p256 (about 18x) using a fifth of the flash.",
+  "how_it_is_fast": "Field arithmetic modulo the P-256 prime is hand-scheduled Thumb-2 assembly built around the Cortex-M4's single-cycle UMAAL multiply-accumulate, with scalar multiplication and constant-time table lookups tuned for the M4's pipeline. Rust's stable naked_asm (1.88) lets the crate carry that assembly without a build script or external assembler, so it matches the C original's speed. Portable RustCrypto code instead uses generic big-integer arithmetic that LLVM cannot map onto UMAAL chains.",
+  "use_it_when": [
+    "ECDSA or ECDH on P-256 on a Cortex-M4/M4F, for example security keys and device attestation, where signing time and flash matter: about 443k vs 7.9M cycles and 10 vs 49 kiB",
+    "You want the P256-Cortex-M4 speed without a C toolchain or build.rs"
+  ],
+  "skip_it_when": [
+    "You need RustCrypto trait interoperability or other targets: the README says it lacks both (ycrypto/p256-cortex-m4 wraps the C original with a fallback)",
+    "Cortex-M0/M0+ or M33-only builds where the assembly is not validated, or chips whose hardware accelerator you must use for certification"
+  ],
+  "caveats": [
+    "Approximate first-party numbers from one chip; no RustCrypto version, clock or build profile stated",
+    "The README says the crate is not yet complete and lacks the original's compile-time configurability",
+    "Assembly code is only as constant-time as the original; a port is a new place for mistakes"
+  ],
+  "tradeoffs": [
+    "Architecture-specific assembly: no portable fallback in this crate",
+    "Narrow API compared with the RustCrypto p256 crate"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "A (mostly) rust re-implementation of [Emill/P256-Cortex-M4]."
+    },
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "Rust 1.88.0 stabilized the [naked_asm] macro which allows for this to be compiled without any additional tooling."
+    },
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "As measured on a STM32WLE5."
+    },
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "| Hardware PKA   |             5,211,859 |           10,516,860 |           1,582 B |"
+    },
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "| [RustCrypto]   |             7,856,436 |           14,303,277 |            49 kiB |"
+    },
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "| `p256-cm4`     |               442,754 |            1,225,746 |            10 kiB |"
+    },
+    {
+      "url": "https://github.com/newAM/p256-cm4/blob/5c6079e0ee063cb6b6a304b657f01eef276cd12a/README.md",
+      "quote": "This is not yet complete, it lacks interoperability with other targets (via RustCrypto traits or compile-time switches)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/happy-machine/fastql",
+  "name": "FastQL (fastqlapi, Rust GraphQL front end for Python model servers)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "A FastAPI + Ariadne GraphQL server in Python with the same schema",
+  "verdict": "downgrade",
+  "verdict_reason": "The only evidence is the README's \"about a 2x speed up\" over a FastAPI/Ariadne server on its example schema, with no numbers, hardware or harness. For its stated use, serving diffusion models, inference time dominates request time, so the gain applies only to the GraphQL layer; the project is a self-described prototype with no commits since January 2023.",
+  "evidence_tier": "D",
+  "tier_reason": "A single directional multiplier from the authors; no measurements, setup or benchmark code are published.",
+  "claimed_speedup": "about a 2x speed up across the example schema vs a FastAPI/Ariadne Python GraphQL server with identical schema",
+  "workload": "GraphQL queries against a flat example schema whose resolver calls Python model code over ZeroMQ",
+  "metric": "unspecified (request throughput or latency)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/happy-machine/FastQL/blob/eef8a82cd5a04513da0d2b0d06a3e4c0178669a8/README.md",
+  "repo_url": "https://github.com/happy-machine/FastQL",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Python 3.7+ on Linux, macOS (including Apple Silicon) and Windows",
+  "install": "pip install fastqlapi",
+  "maintenance_status": "stale (last commit 2023-01-24)",
+  "stars": null,
+  "last_commit": "2023-01-24",
+  "one_liner": "Python package that starts an actix-web GraphQL server in Rust in front of Python model code, claimed to be about 2x faster than FastAPI with Ariadne, with no numbers published.",
+  "how_it_is_fast": "The HTTP and GraphQL handling run in a Rust actix-web process (shipped as a PyO3 extension); only the resolver's model call crosses over to Python, via ZeroMQ.",
+  "use_it_when": [
+    "Quick prototypes exposing a single-query, flat GraphQL schema around a Python model"
+  ],
+  "skip_it_when": [
+    "Production use: the README calls it a prototype, without auth, nested types or mutations",
+    "Model inference dominates request time, as it does for diffusion models: a faster API layer changes little"
+  ],
+  "caveats": [
+    "No figures, hardware or benchmark code behind the 2x",
+    "Unmaintained since January 2023"
+  ],
+  "tradeoffs": [
+    "Only flat schemas and a single query are supported"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/happy-machine/FastQL/blob/eef8a82cd5a04513da0d2b0d06a3e4c0178669a8/README.md",
+      "quote": "We've observed about a **2x speed up** across the example schema vs a FastAPI/Ariadne Python GraphQL server with identical schema. This is because although the model code is in Python, the API is actually a Rust process running"
+    },
+    {
+      "url": "https://github.com/happy-machine/FastQL/blob/eef8a82cd5a04513da0d2b0d06a3e4c0178669a8/README.md",
+      "quote": "This is currently a prototype and should not be used in production."
+    },
+    {
+      "url": "https://github.com/happy-machine/FastQL/blob/eef8a82cd5a04513da0d2b0d06a3e4c0178669a8/README.md",
+      "quote": "Can only create flat / non-nested schema and currently only a single query"
+    }
+  ],
+  "checked": "2026-12-09"
+}

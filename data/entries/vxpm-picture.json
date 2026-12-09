@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/vxpm/picture",
+  "name": "picture (image buffers, views and processing)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "The image crate 0.24 (ImageBuffer, GenericImageView, imageops::resize)",
+  "verdict": "downgrade",
+  "verdict_reason": "The author's Criterion run shows picture about 2x faster than image 0.24 on a pixel-difference loop (379 vs 745 µs) and on Lanczos3 upsampling (401 vs 864 ms), but within 1% to 9% on the other three cases (fractal drawing, template matching, Lanczos3 downsampling). The author asks readers to take the numbers \"with a grain of salt\", and the crate has had no commits since January 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is in the repository and the CPU (Ryzen 5 1600) and lto = \"thin\" are stated, but no OS or rustc version, measured in March 2023.",
+  "claimed_speedup": "Criterion [low estimate high], picture vs image: Diff 256x256 [377.45 µs 379.36 µs 381.44 µs] vs [735.66 µs 744.57 µs 753.50 µs]; Fractal 256x256 8.3979 ms vs 9.1315 ms; Match 16x16 in 256x256 184.11 ms vs 190.29 ms; Lanczos downsample 55.451 ms vs 56.024 ms; Lanczos upsample 401.48 ms vs 863.81 ms. That is 1.96x, 1.09x, 1.03x, 1.01x and 2.15x (derived from page data)",
+  "workload": "256x256 RGB images: summing absolute pixel differences, drawing a fractal, brute-force 16x16 template matching, and Lanczos3 down- and upsampling",
+  "metric": "time (Criterion)",
+  "hardware": "AMD Ryzen 5 1600",
+  "os": "",
+  "toolchain": "cargo bench with lto = \"thin\" (rustc version not stated)",
+  "benchmark_date": "2023-03",
+  "benchmark_url": "https://github.com/vxpm/picture/blob/54a6f2c935063502803fa1e99c35c7fd08e33c66/README.md",
+  "repo_url": "https://github.com/vxpm/picture",
+  "docs_url": "https://docs.rs/picture",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add picture",
+  "maintenance_status": "stale (last commit 2024-01-29)",
+  "stars": null,
+  "last_commit": "2024-01-29",
+  "one_liner": "Image buffer and view crate that matched image 0.24 on three of five benchmarks and ran about 2x faster on pixel diffing and Lanczos upsampling.",
+  "how_it_is_fast": "Views and buffers expose pixels as contiguous slices with unchecked (unsafe) indexing and iterator-based access, avoiding the per-pixel bounds-checked get_pixel/pixels() path of image's GenericImageView.",
+  "use_it_when": [
+    "You write your own per-pixel loops over views and sub-views and want slice-speed access with disjoint mutable views"
+  ],
+  "skip_it_when": [
+    "You need decoding/encoding of many formats and a large ecosystem; image remains the default",
+    "Your work is dominated by downsampling or drawing, where it measured the same as image"
+  ],
+  "caveats": [
+    "Two of five benchmarks show a real gap; the other three are within noise to 9%",
+    "The image-side diff goes through GenericImageView::pixels(), which a hand-written slice loop over image's raw buffer would also avoid",
+    "Measured against image 0.24 in March 2023; uses unsafe extensively"
+  ],
+  "tradeoffs": [
+    "Heavy use of unsafe for indexing",
+    "Small, unmaintained crate"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vxpm/picture/blob/54a6f2c935063502803fa1e99c35c7fd08e33c66/README.md",
+      "quote": "benchmarks were executed on my ryzen 5 1600 with `lto = \"thin\"`."
+    },
+    {
+      "url": "https://github.com/vxpm/picture/blob/54a6f2c935063502803fa1e99c35c7fd08e33c66/README.md",
+      "quote": "| Diff 256x256/Picture/           | [377.45 µs 379.36 µs 381.44 µs] |\n| Diff 256x256/Image/             | [735.66 µs 744.57 µs 753.50 µs] |\n| Fractal 256x256/Picture/        | [8.2667 ms 8.3979 ms 8.5334 ms] |\n| Fractal 256x256/Image/          | [9.0005 ms 9.1315 ms 9.2613 ms] |\n| Match 16x16 in 256x256/Picture/ | [183.25 ms 184.11 ms 185.00 ms] |\n| Match 16x16 in 256x256/Image/   | [188.99 ms 190.29 ms 191.65 ms] |\n| Lancoz Downsample/Picture/      | [54.864 ms 55.451 ms 56.069 ms] |\n| Lancoz Downsample/Image/        | [55.418 ms 56.024 ms 56.655 ms] |\n| Lancoz Upsample/Picture/        | [396.48 ms 401.48 ms 406.81 ms] |\n| Lancoz Upsample/Image/          | [861.12 ms 863.81 ms 866.49 ms] |"
+    },
+    {
+      "url": "https://github.com/vxpm/picture/blob/54a6f2c935063502803fa1e99c35c7fd08e33c66/README.md",
+      "quote": "so take these\nresults with a grain of salt."
+    },
+    {
+      "url": "https://github.com/vxpm/picture/blob/54a6f2c935063502803fa1e99c35c7fd08e33c66/benches/picture_bench.rs",
+      "quote": "image::imageops::FilterType::Lanczos3,"
+    },
+    {
+      "url": "https://github.com/vxpm/picture/blob/54a6f2c935063502803fa1e99c35c7fd08e33c66/Cargo.toml",
+      "quote": "image = { version = \"0.24\", features = [\"png\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

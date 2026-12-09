@@ -1,0 +1,57 @@
+{
+  "id": "https://github.com/lucas-schuermann/ten-minute-physics-rs",
+  "name": "ten-minute-physics-rs (Rust/WASM ports of the Ten Minute Physics demos)",
+  "domain": "numerics-and-media",
+  "category": "scientific-simulation",
+  "baseline": "Matthias Müller's original Ten Minute Physics demos in plain JavaScript",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only figure is that \"many\" of the Rust/WebAssembly ports run about 3x faster than the original JavaScript demos in Chrome on an M1 Max; there are no per-demo numbers, no method, and no statement of which demos are not faster.",
+  "evidence_tier": "D",
+  "tier_reason": "A single directional multiplier in the README, first-party, with the browser and machine named but no measurements published.",
+  "claimed_speedup": "many Rust versions run ~3x faster than the source pure JavaScript implementations, in Chrome on an M1 Max MacBook",
+  "workload": "Interactive physics demos (position-based dynamics: cloth, soft bodies, fluids, particles) stepped in WebAssembly and rendered with WebGL/three.js",
+  "metric": "simulation speed (unspecified; frame or step time)",
+  "hardware": "Apple M1 Max MacBook",
+  "os": "macOS (Chrome)",
+  "toolchain": "",
+  "benchmark_date": "2023-01",
+  "benchmark_url": "https://github.com/lucas-schuermann/ten-minute-physics-rs/blob/e5c448022c802906ae9d1ec2d428861981dd0ea7/README.md",
+  "repo_url": "https://github.com/lucas-schuermann/ten-minute-physics-rs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Web browsers (WebAssembly + WebGL)",
+  "install": "Clone the repository, then npm install && npm run serve (builds with wasm-pack)",
+  "maintenance_status": "stale (last commit 2023-11-19)",
+  "stars": null,
+  "last_commit": "2023-11-19",
+  "one_liner": "Rust/WebAssembly ports of Matthias Müller's Ten Minute Physics demos, which the author says often run about 3x faster than the JavaScript originals in Chrome.",
+  "how_it_is_fast": "Simulation state lives in Rust as contiguous glam vectors compiled to WebAssembly; JavaScript renders straight from views into the WebAssembly memory, so no per-frame copying or object allocation.",
+  "use_it_when": [
+    "Learning how to structure a WASM physics step with zero-copy rendering from JavaScript"
+  ],
+  "skip_it_when": [
+    "You need a physics engine: these are self-contained demos, not a library",
+    "You need evidence of the speedup for a particular simulation: none is published per demo"
+  ],
+  "caveats": [
+    "No per-demo measurements, method or browser version; \"many\" implies some demos are not faster",
+    "Measured in early 2023 (the claim was added in January 2023); browser JavaScript engines have improved since",
+    "Author-reported"
+  ],
+  "tradeoffs": [
+    "A WASM build step (wasm-pack, webpack) instead of plain JavaScript"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lucas-schuermann/ten-minute-physics-rs/blob/e5c448022c802906ae9d1ec2d428861981dd0ea7/README.md",
+      "quote": "`ten-minute-physics-rs` reimplements Matthias Müller's [\"Ten Minute Physics\"](https://matthias-research.github.io/pages/tenMinutePhysics/index.html) demos in Rust with WASM + WebGL. Compared with the source pure Javascript implementations, many Rust versions run *~3x faster* in Chrome on an M1 Max MacBook."
+    },
+    {
+      "url": "https://github.com/lucas-schuermann/ten-minute-physics-rs/blob/e5c448022c802906ae9d1ec2d428861981dd0ea7/README.md",
+      "quote": "Memory is shared between the WASM instance and JS via [WebAssembly.Memory](https://developer.mozilla.org/en-US/docs/WebAssembly/JavaScript_interface/Memory) and Rust helper methods which return pointers to contiguous memory locations."
+    }
+  ],
+  "checked": "2026-12-09"
+}

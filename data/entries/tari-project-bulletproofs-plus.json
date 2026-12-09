@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/tari-project/bulletproofs-plus",
+  "name": "tari_bulletproofs_plus (Bulletproofs+ range proofs)",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "Tari's updated fork of the dalek-cryptography Bulletproofs crate (64-bit range proofs)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README gives only rounded, mixed results: proving about 10% faster and single-proof verification about 15% faster, but aggregated proofs verify more slowly; no timings, hardware or harness output are published with them.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional first-party percentages with no published measurements, although criterion benches exist in the repository.",
+  "claimed_speedup": "vs the dalek-based Bulletproofs fork: 64-bit range proof generation about 10% faster; single-proof verification about 15% faster; aggregated-proof verification slower; proofs 96 bytes shorter",
+  "workload": "Generating and verifying 64-bit range proofs, single and aggregated",
+  "metric": "proving and verification time (relative)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tari-project/bulletproofs-plus/blob/58d6c19cbda636b53e44165a3f2cf5574efa080c/README.md",
+  "repo_url": "https://github.com/tari-project/bulletproofs-plus",
+  "docs_url": "https://docs.rs/tari_bulletproofs_plus",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std without default features",
+  "install": "cargo add tari_bulletproofs_plus",
+  "maintenance_status": "active (last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Audited Bulletproofs+ range proofs that are 96 bytes smaller and roughly 10 to 15% faster than dalek Bulletproofs for single proofs, but slower to verify aggregated ones.",
+  "how_it_is_fast": "Bulletproofs+ replaces the inner-product argument with a weighted inner-product argument that needs fewer group elements, and the implementation supports batch verification, which cuts the marginal cost of each extra proof.",
+  "use_it_when": [
+    "Confidential-transaction systems verifying many single range proofs, ideally in batches",
+    "Proof size matters"
+  ],
+  "skip_it_when": [
+    "Your workload is dominated by verifying aggregated proofs, which the README says are slower"
+  ],
+  "caveats": [
+    "Only rounded percentages, with no hardware, timings or date",
+    "The baseline is Tari's own fork of dalek Bulletproofs"
+  ],
+  "tradeoffs": [
+    "Slower verification of aggregated proofs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tari-project/bulletproofs-plus/blob/58d6c19cbda636b53e44165a3f2cf5574efa080c/README.md",
+      "quote": "Compared to an [updated fork](https://github.com/tari-project/bulletproofs) of the `dalek-cryptography` [Bulletproofs](https://github.com/dalek-cryptography/bulletproofs) implementation, this Bulletproofs+ implementation is:"
+    },
+    {
+      "url": "https://github.com/tari-project/bulletproofs-plus/blob/58d6c19cbda636b53e44165a3f2cf5574efa080c/README.md",
+      "quote": "**Smaller**. Regardless of the aggregation factor, a Bulletproofs+ proof is 96 bytes shorter."
+    },
+    {
+      "url": "https://github.com/tari-project/bulletproofs-plus/blob/58d6c19cbda636b53e44165a3f2cf5574efa080c/README.md",
+      "quote": "This implementation generates a non-aggregated 64-bit range proof about 10% faster, with similar speedups for aggregated proofs."
+    },
+    {
+      "url": "https://github.com/tari-project/bulletproofs-plus/blob/58d6c19cbda636b53e44165a3f2cf5574efa080c/README.md",
+      "quote": "This implementation verifies a single 64-bit range proof about 15% faster."
+    },
+    {
+      "url": "https://github.com/tari-project/bulletproofs-plus/blob/58d6c19cbda636b53e44165a3f2cf5574efa080c/README.md",
+      "quote": "**Slower to verify aggregated proofs**. This implementation verifies aggregated proofs more slowly."
+    }
+  ],
+  "checked": "2026-12-09"
+}

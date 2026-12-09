@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/orange-opensource/iptrie",
+  "name": "iptrie (IP prefix Patricia trie and LC-trie)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "ip_network_table-deps-treebitmap (IpLookupTable, a tree-bitmap longest-prefix-match table)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README is candid: on random prefixes the tree bitmap wins lookups (50 ns vs 80 ns for iptrie's LC-trie on IPv4, 165 ns vs 320 ns on IPv6) and uses several times less memory; iptrie's LC-trie only wins lookups on a real BGP table (47 ns vs 61 ns IPv4, 24 ns vs 50 ns IPv6) and builds faster everywhere.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the random-prefix benches are in the repository, but the BGP table is not, and no hardware or toolchain is stated.",
+  "claimed_speedup": "Lookup, BGP table: LC-Trie 47 ns vs IpLookupTable 61 ns (IPv4), 24 ns vs 50 ns (IPv6); random prefixes: IpLookupTable 50 ns vs LC-Trie 80 ns (IPv4), 165 ns vs 320 ns (IPv6); build from BGP prefixes: Patricia 12 ms vs 24 ms (IPv4), 8 ms vs 95 ms (IPv6); memory, BGP table: 19.4 M (LC-Trie) and 28.8 M (Patricia) vs 5.7 M (IPv4)",
+  "workload": "Longest-prefix-match lookups of random addresses against one million random prefixes or a full BGP table (over 1M IPv4 and 175k IPv6 prefixes); building tables from 100k prefixes; memory of the BGP tables",
+  "metric": "lookup time (ns), build time (ms), memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-08",
+  "benchmark_url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+  "repo_url": "https://github.com/Orange-OpenSource/iptrie",
+  "docs_url": "https://docs.rs/iptrie",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add iptrie",
+  "maintenance_status": "active (last commit 2026-09-07)",
+  "stars": null,
+  "last_commit": "2026-09-07",
+  "one_liner": "IPv4/IPv6 prefix tries whose read-only LC-trie beats the tree-bitmap IpLookupTable on real BGP tables, but not on random prefixes or memory.",
+  "how_it_is_fast": "A Patricia trie is built and then compressed into a level-compressed trie (LC-trie), which replaces runs of single-child nodes with wide array nodes so a lookup touches fewer levels; real BGP tables compress well.",
+  "use_it_when": [
+    "Read-mostly longest-prefix-match tables built from real routing data",
+    "You rebuild tables often and care about construction time"
+  ],
+  "skip_it_when": [
+    "Memory is tight: the tree bitmap used 5.7 M vs 19.4 M for the LC-trie on IPv4 BGP",
+    "Prefixes are random or synthetic, where the tree bitmap looks up faster",
+    "You need to modify the compressed table in place: the LC-trie is read-only"
+  ],
+  "caveats": [
+    "Numbers date from August 2023 and have not been refreshed",
+    "No hardware, compiler or memory unit stated",
+    "The BGP dataset is not in the repository, so the rows where iptrie wins cannot be reproduced from it"
+  ],
+  "tradeoffs": [
+    "Three to four times the memory of the tree bitmap on the same BGP table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "We made comparison with the crate [ip_network_table-deps-treebitmap](https://crates.io/crates/ip_network_table-deps-treebitmap) identified by `IpLookupTable` in the next sections."
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| IpLookupTable                |    50 ns    |   165 ns    |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| LC-Trie _(this crate)_       |    80 ns    |   320 ns    |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "The lookup table based on tree bitmap is the best choice."
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| IpLookupTable                |    61 ns    |    50 ns    |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| LC-Trie _(this crate)_       |    47 ns    |    24 ns    |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| IpLookupTable                |    21 ms    |    58 ms    |  24 ms   |  95 ms   |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| Patricia trie _(this crate)_ |    13 ms    |    16 ms    |  12 ms   |   8 ms   |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| IpLookupTable                |  5.7 M   |  2.2 M   |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| Patricia trie _(this crate)_ |  28.8 M  |  9.1 M   |"
+    },
+    {
+      "url": "https://github.com/Orange-OpenSource/iptrie/blob/e774f613693b0f111ce974d29814cc036ec8655e/README.md",
+      "quote": "| LC-Trie _(this crate)_       |  19.4 M  |  7.6 M   |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

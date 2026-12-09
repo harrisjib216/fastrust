@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/tudbut/micro_ndarray",
+  "name": "micro_ndarray (minimal n-dimensional array)",
+  "domain": "numerics-and-media",
+  "category": "linear-algebra",
+  "baseline": "ndarray 0.15.6 (Array2/3/4 and the dynamic-dimension ArrayD for 7D)",
+  "verdict": "downgrade",
+  "verdict_reason": "By its own table micro_ndarray is slower than ndarray in two dimensions (24.6 vs 6.3 ms, 3.9x slower), three (1.7x slower) and four (1.2x slower); the \"much, much faster\" 7D result (46.7 ms vs 1.62 s) compares against ndarray's dynamic-dimension ArrayD, and the ndarray 7D closure is not the same work: it builds an array view of the index for every element and updates every element except x == 1, the inverse of the filter used for micro_ndarray.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is in the repository and the CPU (Intel i5-2400) is stated, but no OS or rustc version, and the 7D baseline is not equivalent.",
+  "claimed_speedup": "Criterion, micro_ndarray vs ndarray: two-dimensional 24.602 ms vs 6.3008 ms; 3D 43.054 ms vs 25.778 ms; 4D 47.958 ms vs 39.756 ms; 7D 46.724 ms vs 1.6228 s. ndarray is 3.9x, 1.67x and 1.21x faster in two to four dimensions; micro_ndarray is 34.7x faster in 7D (derived from page data)",
+  "workload": "Allocate a zeroed array of 10 million usize elements, add the y index to elements whose x index is 1 via an indexed mutable iterator, then iterate all elements with their indices",
+  "metric": "time (Criterion)",
+  "hardware": "Intel i5-2400 (4 cores, 3.4 GHz), 16 GB RAM",
+  "os": "",
+  "toolchain": "cargo bench with Criterion 0.4 (rustc version not stated)",
+  "benchmark_date": "2022-12",
+  "benchmark_url": "https://github.com/tudbut/micro_ndarray/blob/6c41a644f0ef747cdcb4f22db3d4530076cfbf46/README.md",
+  "repo_url": "https://github.com/tudbut/micro_ndarray",
+  "docs_url": "https://docs.rs/micro_ndarray",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with std; no dependencies",
+  "install": "cargo add micro_ndarray",
+  "maintenance_status": "stale (last commit 2023-11-02)",
+  "stars": null,
+  "last_commit": "2023-11-02",
+  "one_liner": "Dependency-free n-dimensional array that is slower than ndarray in 2D to 4D and only wins in 7D against ndarray's dynamic-dimension path with a different loop body.",
+  "how_it_is_fast": "Dimensions are a const generic array ([usize; D]), so any rank keeps a fixed-size, stack-allocated index; ndarray only has fixed-size index types up to 6D and falls back to heap-allocated IxDyn indices beyond that.",
+  "use_it_when": [
+    "You need arrays of 7 or more dimensions with per-element index access and want to avoid IxDyn",
+    "You want a tiny dependency-free array type"
+  ],
+  "skip_it_when": [
+    "Your arrays are 2D to 4D, where ndarray was 1.2x to 3.9x faster",
+    "You need slicing, broadcasting, BLAS or the rest of ndarray's ecosystem"
+  ],
+  "caveats": [
+    "The 7D ndarray closure calls dim.as_array_view() per element and skips x == 1 instead of selecting it, so it does about nine times as many element updates as the micro_ndarray side",
+    "Against ndarray 0.15.6 in December 2022; no rustc version or OS"
+  ],
+  "tradeoffs": [
+    "Minimal API: no slicing, views or numeric operations comparable to ndarray"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tudbut/micro_ndarray/blob/6c41a644f0ef747cdcb4f22db3d4530076cfbf46/README.md",
+      "quote": "micro_ndarray            time:   [24.460 ms 24.602 ms 24.777 ms]\nndarray                  time:   [6.2882 ms 6.3008 ms 6.3148 ms]\nmicro_ndarray 3D         time:   [43.007 ms 43.054 ms 43.101 ms]\nndarray 3D               time:   [25.750 ms 25.778 ms 25.806 ms]\nmicro_ndarray 4D         time:   [47.875 ms 47.958 ms 48.043 ms]\nndarray 4D               time:   [39.701 ms 39.756 ms 39.810 ms]\nmicro_ndarray 7D         time:   [46.657 ms 46.724 ms 46.790 ms]\nndarray 7D               time:   [1.6210 s 1.6228 s 1.6247 s]    <- Boom"
+    },
+    {
+      "url": "https://github.com/tudbut/micro_ndarray/blob/6c41a644f0ef747cdcb4f22db3d4530076cfbf46/README.md",
+      "quote": "This makes it slower\nin smaller dimensions, but much, much faster in higher dimensions."
+    },
+    {
+      "url": "https://github.com/tudbut/micro_ndarray/blob/6c41a644f0ef747cdcb4f22db3d4530076cfbf46/README.md",
+      "quote": "CPU: Intel i5-2400 (4) @ 3.400GHz"
+    },
+    {
+      "url": "https://github.com/tudbut/micro_ndarray/blob/6c41a644f0ef747cdcb4f22db3d4530076cfbf46/benchmarking/benches/benchmarks.rs",
+      "quote": "let mut array = ArrayD::<usize>::zeros(IxDyn(&[10; 7]));\n    for (dim, ele) in array.indexed_iter_mut() {\n        let view = dim.as_array_view();\n        let slice = view.as_slice().unwrap();\n        if slice[0] == 1 {\n            continue;\n        }"
+    },
+    {
+      "url": "https://github.com/tudbut/micro_ndarray/blob/6c41a644f0ef747cdcb4f22db3d4530076cfbf46/benchmarking/Cargo.toml",
+      "quote": "ndarray = \"0.15.6\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
