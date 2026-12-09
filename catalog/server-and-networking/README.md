@@ -18,6 +18,7 @@
 | [**ntex (web framework, actix-web fork)**](web-frameworks/ntex-rs-ntex.md) | actix-style web framework that beats default-config axum 1.3-2.2x on HttpArena but is within 2-9% of thread-per-core axum on TechEmpower. | A | 🟡 Holds up in part |
 | [**ohkami**](web-frameworks/ohkami-rs-ohkami.md) | Runtime-agnostic Rust web framework with its own HTTP/1 stack that beats default axum 1.2-1.3x on trivial routing but trailed it on TechEmpower's database tests. | A | 🟡 Holds up in part |
 | [**xitca-web (HTTP library and web framework)**](web-frameworks/hfqr-xitca-web.md) | Rust web framework with its own HTTP stack; ahead of axum on pipelined plaintext in TechEmpower, level on JSON and fortunes. | A | 🟡 Holds up in part |
+| [**Encore.ts (TypeScript backend framework on a Rust/Tokio/Hyper runtime)**](web-frameworks/encoredev-encore.md) | TypeScript backend framework whose Rust runtime handles HTTP and validation: 9x Express's req/s in its own hello-world benchmark, about 2x Fastify's. | C | 🟡 Holds up in part |
 | [**Laravel Rust (Laravel for Rust web framework)**](web-frameworks/laravel-rust-framework.md) | Laravel's full-stack Rust framework; 18x Laravel PHP's throughput in its vendor benchmark, but only about 9% ahead of Rocket on the same test. | C | 🟡 Holds up in part |
 | [**wayfind (HTTP path router)**](web-frameworks/swornsystems-wayfind.md) | Radix-tree HTTP path router with inline and multi-segment wildcards; its own benchmarks show it beating matchit by about 1.3x, matchit's show the reverse. | C | 🟡 Holds up in part |
 | [**water_http**](web-frameworks/hassansharara-water-http.md) | Macro-driven HTTP/1 and HTTP/2 framework claiming 2.3x actix-web's throughput, from rounded local numbers with no setup described. | D | 🟡 Holds up in part |
@@ -43,6 +44,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Rustwire (read or replace one protobuf field without decoding, against prost)**](protobuf-and-rpc/basis-health-rustwire.md) | Reads or swaps single protobuf fields in the encoded bytes: 1.2x faster than prost on tiny messages, 7.7x at 4 KB, 17x for a rewrite. | C | ✅ Holds up |
 | [**buffa (protobuf with zero-copy view types)**](protobuf-and-rpc/anthropics-buffa.md) | Pure-Rust protobuf with editions support; about even with prost on owned types, 1.1-2.8x faster decode through zero-copy views. | A | 🟡 Holds up in part |
 | [**pajamax (synchronous gRPC server)**](protobuf-and-rpc/wubingzheng-pajamax.md) | Thread-per-connection gRPC server with a gRPC-specific HTTP/2 parser; 3-30% faster than tonic in a third-party run, not the 10x its author cites. | A | 🟡 Holds up in part |
 | [**wtx (gRPC server)**](protobuf-and-rpc/c410-f3r-wtx.md) | Collection of web transports with its own HTTP/2 and gRPC stack; beat tonic in its author's grpc_bench run, lost by ~1.8x in the maintainer's. | A | 🟡 Holds up in part |
@@ -65,6 +67,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**low-latency-log (async logger, against fast_log, ftlog, spdlog-rs and C++ Quill)**](logging-and-tracing/wang-lp-low-latency-log.md) | Async Rust logger with a 58 ns median call and 4.6M msgs/s, 4-6x lower latency than fast_log, ftlog and spdlog-rs; Quill is still faster. | A | ✅ Holds up |
 | [**InqJet (low-latency logging, against tracing)**](logging-and-tracing/abso1ut3zer0-inqjet.md) | Logging macros that copy raw arguments into a ring buffer and format on a background thread: 3-20x lower per-call latency than tracing's non-blocking appender. | C | ✅ Holds up |
 | [**json-subscriber (JSON layer for tracing)**](logging-and-tracing/mladedav-json-subscriber.md) | Drop-in JSON logging layer for tracing; in its own Criterion runs spans and events cost 48%-89% less time than tracing-subscriber's JSON formatter. | C | ✅ Holds up |
 | [**fast_log (asynchronous log backend)**](logging-and-tracing/rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
@@ -74,6 +77,7 @@
 | [**ftlog (asynchronous log backend)**](logging-and-tracing/nonconvextech-ftlog.md) | Asynchronous log-crate backend that hands records to a logger thread; its 'few times faster' than env_logger times only the hand-off, and is 1.15-1.43x against a buffered env_logger on EPYC. | B | 🟡 Holds up in part |
 | [**slog (structured logging, with the slog-async drain)**](logging-and-tracing/slog-rs-slog.md) | Structured logging built from composable drains; 1.4-1.9x faster per call than tracing's fmt subscriber on a Xeon, but slower than env_logger. | B | 🟡 Holds up in part |
 | [**fastlogging-rs (multi-language logging core)**](logging-and-tracing/brmmm3-fastlogging-rs.md) | Rust logging core with Python, Java, Go and C bindings; about 8-12x faster than Python logging to files per its README, not the 147-207x of its launch post. | C | 🟡 Holds up in part |
+| [**FlashLog (async logger, against tracing, slog, fern, ftlog and fast_log)**](logging-and-tracing/junbeoml22-flashlog.md) | Lazy async logger with 30-40 ns caller-side cost; its 100x lead over tracing is against a synchronous file writer. | C | 🟡 Holds up in part |
 | [**log_nonblock**](logging-and-tracing/ovr-log-nonblock.md) | log facade backend that hands records to a writer thread, so the caller returns 12x sooner than with simple_logger, though total output time is only about 1.5x better. | D | 🟡 Holds up in part |
 | [**pino-rs (Rust pino-compatible logger with Node.js bindings, against pino)**](logging-and-tracing/darwin808-pino-rs.md) | Rust reimplementation of pino with Node.js bindings whose 'faster than pino.js' headline is contradicted by its own with-fields result and by the repository's benchmark page, which has it 2.4x slower. | C | ❌ Doesn't hold up |
 | [**rlg (near-lock-free structured logging)**](logging-and-tracing/sebastienrousseau-rlg.md) | Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does. | C | ❌ Doesn't hold up |
@@ -111,6 +115,7 @@
 |---|---|:-:|---|
 | [**mail-parser (RFC 5322 and MIME e-mail parser)**](protocol-parsing/stalwartlabs-mail-parser.md) | Stalwart's zero-copy MIME parser: about 3x mailparse's throughput in its September 2026 benchmark, and 9x to 31x the C libraries GMime, VMime, libEtPan! and Dovecot. | A | ✅ Holds up |
 | [**sse-core (Server-Sent Events parser)**](protocol-parsing/pizzasbear-sse-rs.md) | Resumable state-machine parser for Server-Sent Events; 4x to 246x eventsource-stream's throughput and far less sensitive to fragmented reads. | C | ✅ Holds up |
+| [**mailrs (Rust mail-server suite and its standalone RFC 5322, iCalendar, SMTP and IMAP parser crates)**](protocol-parsing/goliajp-mailrs.md) | Rust mail-protocol parsers: 4x libical on iCalendar and up to 12.5x smtp-codec, but '31x Go net/mail' compares a lazy scan with a full parse. | C | 🟡 Holds up in part |
 | [**verilith-dns (Verus-verified DNS message parser and serializer)**](protocol-parsing/crates-io-crates-verilith-dns.md) | A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto. | C | 🟡 Holds up in part |
 | [**verilith-hpack (Verus-verified HPACK encoder and decoder)**](protocol-parsing/crates-io-crates-verilith-hpack.md) | A formally verified HPACK codec whose encoder is about 3x faster than h2's on warm connections in its own benchmark, but which hyper and reqwest users cannot plug in. | C | 🟡 Holds up in part |
 | [**verilith-http (Verus-verified HTTP/1.1 parser)**](protocol-parsing/crates-io-crates-verilith-http.md) | A formally verified HTTP/1.1 head parser whose own table has it 1.3x to 1.8x faster than httparse through its native API, but not through the httparse-compatible API hyper would use. | C | 🟡 Holds up in part |
@@ -199,6 +204,7 @@
 | [**Apollo Router (GraphOS Router, Rust federation gateway)**](graphql/apollographql-router.md) | Apollo's Rust federation gateway: claimed 8-10x the Node Apollo Gateway, measured 1.7-3.9x by other vendors in 2026. | B | 🟡 Holds up in part |
 | [**Grafbase Gateway (Rust GraphQL federation gateway)**](graphql/grafbase-grafbase.md) | Rust federation gateway measured at 3-4.6x Apollo Router's throughput by other vendors, now in maintenance mode after The Guild acquired Grafbase. | B | 🟡 Holds up in part |
 | [**Tailcall (configuration-driven GraphQL runtime in Rust)**](graphql/tailcallhq-tailcall.md) | A Rust GraphQL runtime whose own benchmark shows it 21x faster than async-graphql, mostly through upstream request deduplication the async-graphql server lacked; the project is gone. | C | 🟡 Holds up in part |
+| [**artemis-normalized-cache (normalized GraphQL cache for the artemis client)**](graphql/wingertge-artemis.md) | Rust GraphQL normalized cache whose '5x faster than urql' was walked back by its author to 1.5x reads and 0.35-0.7x writes. | D | ❌ Doesn't hold up |
 
 ## [Metrics](metrics/README.md)
 

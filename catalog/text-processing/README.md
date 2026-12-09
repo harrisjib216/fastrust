@@ -65,6 +65,7 @@
 | [**simd-normalizer (SIMD Unicode normalization)**](utf8-and-unicode/devexzh-simd-normalizer.md) | SIMD-scanning NFC/NFD/NFKC/NFKD normalizer: far ahead of unicode-normalization and ICU4X on ASCII and already-normalized text, about level with ICU4X elsewhere, in a chart-only benchmark. | D | 🟡 Holds up in part |
 | [**ada-idna (IDNA to_ascii/to_unicode, against the idna crate)**](utf8-and-unicode/ada-url-idna-rust.md) | Zero-dependency Rust port of ada's C++ IDNA code whose '13-19x faster than idna' rows are implausible single-domain cases; on batches it is slower than the idna crate. | C | ❌ Doesn't hold up |
 | [**charset-normalizer-rs (encoding detection)**](utf8-and-unicode/nickspring-charset-normalizer-rs.md) | Rust port of Python's charset-normalizer encoding detector; its 2023 claim of 4x over the Python build no longer holds against the Python project's own 2026 numbers. | C | ❌ Doesn't hold up |
+| [**unicode-case-mapping (table-driven char case mapping and case folding)**](utf8-and-unicode/yeslogic-unicode-case-mapping.md) | Case-mapping tables claiming ~5-10x over std's binary search, but the benchmark is all-ASCII text where std never binary-searches. | D | ❌ Doesn't hold up |
 
 ## [Locales and internationalization](locales-and-i18n/README.md)
 
@@ -150,6 +151,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**chunkr (text chunking for RAG, against LangChain text splitters)**](nlp-text/d1pankarmedhi-chunkr.md) | Rust text chunker with Python bindings: 3x LangChain's recursive splitter and 13x Rust text-splitter on one core, but slower on BPE token chunks. | A | ✅ Holds up |
 | [**py3langid_rs (language identification, Rust port of py3langid)**](nlp-text/med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](nlp-text/daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](nlp-text/quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |

@@ -71,6 +71,7 @@
 |---|---|:-:|---|
 | [**contatori (sharded atomic counters, against a single AtomicU64)**](atomics-and-counters/awgn-contatori.md) | Sharded, cache-line-padded counters and stats: about 100x the throughput of one contended AtomicU64 with 8 writer threads. | C | ✅ Holds up |
 | [**fast-counter (sharded concurrent counter)**](atomics-and-counters/jackthomson2-fast-counter.md) | Sharded atomic counter; 59x faster than a single AtomicIsize when 16 threads increment it at once, no faster with one thread. | C | ✅ Holds up |
+| [**trc (Trc, a thread-reference-counted smart pointer)**](atomics-and-counters/ericlbuehler-trc.md) | Biased reference counting instead of Arc: up to 8.92x faster on clone-heavy loops, but threads in its benchmark never run concurrently. | C | 🟡 Holds up in part |
 
 ## [Thread pools](thread-pools/README.md)
 
@@ -99,6 +100,7 @@
 |---|---|:-:|---|
 | [**shared_memory + raw_sync (hand-rolled shared-memory ping-pong)**](ipc-and-middleware/elast0ny-shared-memory-rs.md) | Named shared-memory segments plus spin events in them; a hand-rolled ping-pong on these beat pipes and sockets by 28-65x for small messages in two independent tests, 2.7x at 1 MB. | B | ✅ Holds up |
 | [**ipmpsc (shared-memory inter-process channel)**](ipc-and-middleware/dicej-ipmpsc.md) | A shared-memory, multi-producer single-consumer IPC channel that moved 4K video frames between processes 11.6x faster than ipc-channel in its author's 2020 benchmark. | C | ✅ Holds up |
+| [**shmem-ipc (memfd-sealed shared-memory ring buffer for untrusted IPC on Linux)**](ipc-and-middleware/diwic-shmem-ipc.md) | Linux shared-memory SPSC ring for untrusted processes: 3x faster than a Unix socket pair for 64 KiB messages in its own benchmark. | C | ✅ Holds up |
 | [**Cerulion (robotics runtime and rmw_cerulion)**](ipc-and-middleware/cerulion-inc-cerulion.md) | A Rust robotics runtime with loaned shared-memory messages and a ROS 2 rmw; it measures 4 µs round trips against stock ROS 2's 311 µs at 64 B and 11 ms at 1 MiB, but stays behind raw iceoryx2. | A | 🟡 Holds up in part |
 | [**iceoryx2 (zero-copy shared-memory IPC)**](ipc-and-middleware/eclipse-iceoryx-iceoryx2.md) | Zero-copy shared-memory pub-sub, request-response and events between processes; 10-17x a Unix socket's round-trip speed for small and mid-size messages in an independent test, less for large ones. | B | 🟡 Holds up in part |
 | [**Zenoh (pub/sub/query protocol and router)**](ipc-and-middleware/eclipse-zenoh-zenoh.md) | Pub/sub and query protocol with peer, client and router modes; well ahead of MQTT and Kafka, ahead of DDS on throughput and lossy links, behind DDS on latency over wired Ethernet. | B | 🟡 Holds up in part |

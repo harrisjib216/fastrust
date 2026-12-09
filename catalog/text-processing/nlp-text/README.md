@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**chunkr (text chunking for RAG, against LangChain text splitters)**](d1pankarmedhi-chunkr.md) | Rust text chunker with Python bindings: 3x LangChain's recursive splitter and 13x Rust text-splitter on one core, but slower on BPE token chunks. | A | ✅ Holds up |
 | [**py3langid_rs (language identification, Rust port of py3langid)**](med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
