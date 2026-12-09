@@ -22,4 +22,5 @@
 | [**Salvo**](salvo-rs-salvo.md) | Feature-rich Rust web framework on hyper whose README claims top-tier speed, but it trails axum in three public benchmarks, from 13% to 4.6x behind. | A | ❌ Doesn't hold up |
 | [**viz**](crates-io-crates-viz.md) | Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker. | A | ❌ Doesn't hold up |
 | [**warp**](seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |
+| [**Axeon (Express-style web framework, against axum)**](axeon-rs-axeon.md) | Express-style Rust web framework that beats Express 4-5x but runs 6-10% below axum and actix-web on the same benchmark. | C | ❌ Doesn't hold up |
 | [**routerify (router and middleware for hyper)**](routerify-routerify.md) | A hyper 0.14 router that matched bare hyper in its own 2021 hello-world benchmark; no axum comparison, and the project stopped before hyper 1.0. | C | ❌ Doesn't hold up |

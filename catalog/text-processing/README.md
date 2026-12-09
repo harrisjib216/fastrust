@@ -25,6 +25,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**newline_normalizer (CRLF/LF normalization, against newline-converter and regex)**](string-search/digitalcortex-newline-normalizer.md) | Converts text to LF or CRLF line endings 2.5-7.6x faster than newline-converter and 3x faster than a regex, returning the input borrowed when nothing changes. | A | ✅ Holds up |
 | [**std str::contains SSE2 fast path for short needles (Rust 1.67)**](string-search/std-str-contains-sse2.md) | Rust 1.67 made str::contains with short needles 6x to 9x faster in long-haystack benchmarks on x86_64 by replacing Two-Way with an SSE2 scan. | B | ✅ Holds up |
 | [**cow-utils (allocation-avoiding str::replace and case conversion)**](string-search/rreverser-cow-utils-rs.md) | Cow-returning versions of str::replace and the case conversions; in its 2020 benchmark a replace that matched nothing took 54 ns instead of 99 ns. | C | ✅ Holds up |
 | [**daachorse (double-array Aho-Corasick)**](string-search/daac-tools-daachorse.md) | Double-array Aho-Corasick that searched 1.1x to 4.3x faster than the aho-corasick crate in its authors' benchmarks, with far less memory than aho-corasick's DFA. | C | ✅ Holds up |
@@ -35,6 +36,7 @@
 | [**sliceslice (SIMD single-substring search)**](string-search/cloudflare-sliceslice-rs.md) | SIMD yes/no substring search; about 3.8x faster than current std across rebar's benchmarks, but memchr::memmem is as fast or faster and also returns offsets. | B | 🟡 Holds up in part |
 | [**bstr (byte strings with reusable Finder and line iteration)**](string-search/burntsushi-bstr.md) | Byte-string extension traits for &[u8]; a line-by-line grep ran 2.8x faster than String plus str::contains, measured before Rust 1.67. | C | 🟡 Holds up in part |
 | [**bytecount (byte and UTF-8 char counting)**](string-search/llogiq-bytecount.md) | Counts a byte or UTF-8 chars in a slice; 5x to 8x faster than a naive count on 2016 rustc, but memchr's count beat it on x86_64 in 2026. | C | 🟡 Holds up in part |
+| [**fast_whitespace_collapse (collapse runs of spaces/tabs)**](string-search/digitalcortex-fast-whitespace-collapse.md) | SIMD whitespace collapser that is 29x faster than a regex but only about 10% faster than a plain byte loop. | C | 🟡 Holds up in part |
 | [**std str::find(char) and [u8]::contains via memchr (Rust 1.24)**](string-search/std-str-find-char-memchr.md) | Since Rust 1.24, str::find(char) and [u8]::contains scan with core's word-at-a-time memchr; claimed 10x and 3x faster, with no benchmark published. | C | 🟡 Holds up in part |
 | [**flashtext2 (keyword extraction and replacement, Python package)**](string-search/shner-elmo-flashtext2.md) | A Rust rewrite of the flashtext keyword extractor; claims 2.5-3x faster extraction and about 10x faster replacement, with numbers only in charts. | D | 🟡 Holds up in part |
 
@@ -139,6 +141,7 @@
 | [**Quickwit (log search engine on object storage)**](full-text-search/quickwit-oss-quickwit.md) | Log search engine on tantivy that searches straight from object storage; far faster than Loki on keyword search in its own test, level with Elasticsearch on ClickBench. | B | 🟡 Holds up in part |
 | [**ParadeDB pg_search (BM25 full-text search extension for PostgreSQL)**](full-text-search/paradedb-paradedb.md) | Tantivy-based BM25 index inside Postgres; Neon measured 1.4x to 1,100x (median ~17x) faster queries than tuned GIN full-text search on 10M rows. | C | 🟡 Holds up in part |
 | [**RISE (Rust inverted index library)**](full-text-search/angelosav-rise-rs.md) | Rust inverted-index library (PEF, BIC, block-max WAND/MaxScore); up to 2x faster than PISA on block-max MaxScore, but the C++ ds2i stays 10-20% faster on ranked OR, WAND and MaxScore. | C | 🟡 Holds up in part |
+| [**simdphrase (AVX-512 phrase search, against Meilisearch)**](full-text-search/gab-menezes-simdphrase.md) | AVX-512 phrase-search index answering many phrase queries in microseconds; its '1600x faster than Meilisearch' discounts Meilisearch's time and compares different result sets. | C | 🟡 Holds up in part |
 | [**tantivy (full-text search library)**](full-text-search/quickwit-oss-tantivy.md) | Lucene-style full-text search library in Rust; its README claims 2x faster than Lucene, but the current runs of its own benchmark have Lucene 10 ahead on top-k. | A | ❌ Doesn't hold up |
 
 ## [Language detection, tokenization, spelling and hyphenation](nlp-text/README.md)
@@ -147,6 +150,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**py3langid_rs (language identification, Rust port of py3langid)**](nlp-text/med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](nlp-text/daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](nlp-text/quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
 | [**@node-rs/jieba (Chinese word segmentation for Node.js, against nodejieba)**](nlp-text/napi-rs-node-rs-jieba.md) | Node.js binding of jieba-rs that cut and tagged Chinese text about 2x faster than the C++ nodejieba binding in a September 2026 run. | C | ✅ Holds up |

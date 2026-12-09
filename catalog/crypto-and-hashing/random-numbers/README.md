@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**rip_shuffle (in-place sequential and parallel shuffling)**](manpen-rip-shuffle.md) | In-place shuffles; sequential 1.5-4x faster than rand's shuffle on large slices, parallel up to 142x Fisher-Yates on 64 cores in its 2023 paper. | A | ✅ Holds up |
 | [**fastrand (wyrand PRNG)**](smol-rs-fastrand.md) | Small wyrand-based RNG: 0.51 ns per u64 against 4.11 ns for rand's StdRng and 1.13 ns for SmallRng on an M1 Max. | B | ✅ Holds up |
 | [**rand SmallRng (Xoshiro256++ on 64-bit)**](rust-random-rand-smallrng.md) | rand's non-cryptographic SmallRng: about 2.7x to 3.6x faster than the ChaCha12 generator behind StdRng and rand::rng(). | B | ✅ Holds up |
 | [**rand_pcg (Pcg32, Pcg64, Pcg64Mcg)**](rust-random-rngs-rand-pcg.md) | Portable PCG generators for rand: about 2x-2.5x faster than the default ChaCha12 StdRng, but slower than rand's own SmallRng. | B | ✅ Holds up |
@@ -16,4 +17,5 @@
 | [**fast-uuid-v7 (UUID v7 generation)**](marcomq-fast-uuid-v7.md) | UUID v7 from a thread-local SmallRng: 180x faster than uuid's default OS-RNG now_v7, 8x with uuid's fast-rng, and without its ordering guarantee. | C | 🟡 Holds up in part |
 | [**frand (non-cryptographic PRNG)**](engusmaze-frand.md) | Tiny non-cryptographic PRNG (a 64-bit counter plus a multiply-xorshift mix); its 6x-7x claim is against ThreadRng, while vs SmallRng it is 1.5x-3.4x faster. | C | 🟡 Holds up in part |
 | [**polya-gamma (Polya-Gamma random variate sampler)**](danlyng-polya-gamma.md) | A Rust Polya-Gamma sampler that beats R's BayesLogit in all 16 measured settings, from 1.13x at b = 1 to 69x at b = 5, with an optional Rayon path for bulk draws. | C | 🟡 Holds up in part |
+| [**zipf-fixed (precomputed Zipf sampling, against rand_distr::Zipf)**](crates-io-crates-zipf-fixed.md) | Table-based Zipf sampler about 5.9x faster per sample than rand_distr::Zipf for small N, not the 10x its README states. | C | 🟡 Holds up in part |
 | [**zipf (Zipf-distributed random numbers)**](jonhoo-rust-zipf.md) | Deprecated bounded Zipf sampler (rejection-inversion); its 2018 bench beat a NumPy RandomKit binding, but its author now recommends rand_distr::Zipf. | C | ❌ Doesn't hold up |

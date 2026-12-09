@@ -43,7 +43,17 @@
 |---|---|:-:|---|
 | [**Clarabel (interior-point conic optimization solver)**](optimization-solvers/oxfordcontrol-clarabel-rs.md) | Rust interior-point conic solver (CVXPY's LP/SOCP default); in its paper fastest on QP sets, 15x ahead of ECOS and 33x of MOSEK on Maros-Meszaros, but behind Gurobi/MOSEK on some LP and cone sets. | A | ✅ Holds up |
 | [**Basin (numerical optimization)**](optimization-solvers/jolars-basin.md) | Pure-Rust optimization library modelled on argmin; 1.3-5x faster on scalar solves and 3.5x on dense BFGS in its author's benchmarks, level on L-BFGS. | C | ✅ Holds up |
+| [**cvxgenrust (CVXPY-to-Rust custom solver generator using Clarabel)**](optimization-solvers/dxogrp-cvxgenrust.md) | Generates Rust solver crates from parameterized CVXPY problems; median 2.7x (Python) to 6.3x (Rust) faster than direct CVXPY solves, on par with CVXPYgen's C code. | C | ✅ Holds up |
 | [**microlp (LP/MILP solver)**](optimization-solvers/specy-microlp.md) | Pure-Rust LP/MILP solver (a fork of minilp) that beats HiGHS on small LPs and some MILPs in its own suite, but loses on harder MILPs and to SCIP. | C | 🟡 Holds up in part |
+| [**Optimization Engine (OpEn, embedded nonconvex optimization solver)**](optimization-solvers/alphaville-optimization-engine.md) | Rust PANOC-based solver for embedded nonconvex optimization; 1.4 ms vs IPOPT's 8.2 ms on one small example in its 2020 paper, without hardware or matched accuracy. | D | 🟡 Holds up in part |
+
+## [SAT and SMT solvers](sat-and-smt-solvers/README.md)
+
+**The default:** Z3 (or cvc5) for SMT; CaDiCaL or MiniSat for SAT.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Sundance (proof-producing SMT solver for program verification)**](sat-and-smt-solvers/yaspar-org-sundance-smt.md) | Small Rust SMT solver that always emits proofs; beats proof-producing Z3 and cvc5 at 1 s budgets on Verus queries, but default Z3 solves 99.8% to its 90%. | C | 🟡 Holds up in part |
 
 ## [Computer algebra](computer-algebra/README.md)
 
@@ -70,6 +80,14 @@
 |---|---|:-:|---|
 | [**FaultScope (stabilizer simulator for quantum error correction)**](quantum-simulation/yuguoshao-faultscope.md) | Rust stabilizer simulator for quantum error correction; in its paper 1.7x faster than Stim on large random Clifford circuits and 1.9-3.3x on noisy surface codes, and the only one to finish d=100. | A | ✅ Holds up |
 | [**LogosQ (quantum circuit simulation library)**](quantum-simulation/zazabap-logosq.md) | Rust quantum simulator whose 120-900x QFT wins come from swapping the circuit for an FFT or MPS shortcut; on VQE it is 2-5x faster than Qiskit and only on par with Yao.jl and Q#. | C | 🟡 Holds up in part |
+
+## [Quantum circuit compilers and transpilers](quantum-compilation/README.md)
+
+**The default:** Qiskit's Python transpiler passes (before the Rust port) or tket.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Qiskit LightSABRE (Rust SABRE qubit layout and routing pass)**](quantum-compilation/qiskit-qiskit.md) | Qiskit's Rust LightSABRE router is about 200x faster than the 2022 Python version on one chart, mixing the Rust port, O(1) relative scoring and parallel trials. | D | 🟡 Holds up in part |
 
 ## [Computational chemistry and cheminformatics](computational-chemistry/README.md)
 
@@ -220,6 +238,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**infomeasure-rs (information-theoretic measures and estimators)**](statistical-models/codeberg-org-cbueth-infomeasure-rs.md) | Rust port of the infomeasure entropy/MI/transfer-entropy estimators; single-threaded it averages 9.3x faster than the Python reference and 3.7-34.5x faster than JIDT per measure. | C | ✅ Holds up |
+| [**PALB (exact least-absolute-deviations line fitting, Rust with Python API)**](statistical-models/sv-97-piecewise-affine-lower-bounding.md) | Exact L1 line fitting in Rust: half the real-data problems within 1.8x of the best time, where CPLEX needs 15.89x and R's L1pack 66.35x, with identical objectives. | C | ✅ Holds up |
 | [**lme-rs (mixed-effects models in Rust, against R lme4 and Julia MixedModels.jl)**](statistical-models/x4g4p3x-lme-rs.md) | Rust mixed-effects models with lme4-style formulas; beats lme4 on small textbook fits but trails Julia's MixedModels.jl on larger crossed and nested designs. | C | 🟡 Holds up in part |
 | [**Farseer (Prophet-style forecasting with a Rust core, against Prophet)**](statistical-models/ryanbieber-farseer.md) | Prophet look-alike with a Rust core that runs Prophet's own Stan model through the same CmdStan L-BFGS; its 5-10x speedup has no benchmark behind it. | D | ❌ Doesn't hold up |
 
@@ -273,6 +292,7 @@
 | [**fast-thumbhash (ThumbHash image placeholder encoder and decoder)**](images/vectorprivacy-fast-thumbhash.md) | Rewrite of the thumbhash crate's ThumbHash encoder and decoder; the author measured both about 12x faster on a 100x75 image, with perceptually identical but not bit-identical hashes. | C | ✅ Holds up |
 | [**image 0.25: JPEG decoding switched to zune-jpeg**](images/image-rs-image-zune-jpeg-decoder.md) | Since 0.25.0 the image crate decodes JPEG with zune-jpeg instead of jpeg-decoder; upgrading gets the 1.5-2x faster decoder for free. | C | ✅ Holds up |
 | [**jpeg-rusturbo (SIMD JPEG encoder)**](images/naoto256-jpeg-rusturbo.md) | Pure-Rust JPEG encoder with SIMD kernels ported from libjpeg-turbo; about 5x faster than the image crate's scalar encoder on one thread, 7-10x with threads. | C | ✅ Holds up |
+| [**jpgfromraw (embedded JPEG extraction from RAW files, against exiftool)**](images/cdown-jpgfromraw.md) | Pulls embedded preview JPEGs out of RAW photos about 15x faster than exiftool by reading only the bytes it needs. | C | ✅ Holds up |
 | [**libblur (SIMD Gaussian, stack and box blurs)**](images/awxkee-libblur.md) | Pure-Rust SIMD blur library whose Gaussian blur ran 2.1x to 4.2x faster than OpenCV's (up to 8.8x in fixed point) and stack blur 1.6x to 2.0x faster, in its author's unnamed-hardware tests. | C | ✅ Holds up |
 | [**quantette (Wu and k-means colour quantization)**](images/ianmanske-quantette.md) | Image colour quantizer whose k-means mode matched imagequant's accuracy at 3.3x to 10.8x its speed without dithering (1.1x to 4.6x with), on its author's unnamed machine. | C | ✅ Holds up |
 | [**yuv (yuvutils-rs, YUV and RGB conversion)**](images/awxkee-yuvutils-rs.md) | Pure-Rust YUV/RGB conversion that matches or beats libyuv: 1.2x-2.4x faster on Apple M3 and roughly at parity (0.88x-1.9x) on AVX2/AVX-512 Linux, without a C build. | C | ✅ Holds up |
@@ -445,9 +465,11 @@
 | [**Kun-peng (block-partitioned metagenomic read classification, Kraken2-compatible)**](bioinformatics/eric9n-kun-peng.md) | Kraken2-compatible Rust classifier: 4.73x faster than Kraken2 in full-memory mode, or Kraken2's speed in about a tenth of the memory, on the same 10-thread node. | A | ✅ Holds up |
 | [**rsx (RAD-seq sex-determination toolkit)**](bioinformatics/haozeke-rsx-rs.md) | Rust drop-in for RADSex (C++) sex-marker workflows; 8.38x geometric-mean speedup over 56 paired runs, but only 2.77x on the heavy FASTQ step and far higher RSS. | A | ✅ Holds up |
 | [**rust-lapper 2 (interval overlap queries)**](bioinformatics/sstadick-rust-lapper.md) | A sorted-array interval index whose 2.0 rewrite answers genomic overlap queries 1.4-1.6x faster than COITrees and removes the 1.x worst case on long intervals. | A | ✅ Holds up |
+| [**simd-minimizers (SIMD random minimizers, against minimizer-iter)**](bioinformatics/rust-seq-simd-minimizers.md) | SIMD minimizer computation over packed DNA, over 15x faster than minimizer-iter: a human genome's canonical minimizers in about 6 s on one thread. | A | ✅ Holds up |
 | [**VarDictRust (variant caller, against VarDictJava)**](bioinformatics/palakpsheth-vardictrust.md) | Rust port of VarDictJava with byte-identical calls by default: 5.6-30x faster than the Java/R/Perl pipeline on WGS/WES slices, 1.5-2.3x faster than the C++ port on most. | A | ✅ Holds up |
 | [**block-aligner (adaptive SIMD sequence alignment)**](bioinformatics/daniel-liu-c0deb0t-block-aligner.md) | Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores. | C | ✅ Holds up |
 | [**coitrees (cache-oblivious interval trees)**](bioinformatics/dcjones-coitrees.md) | Static interval tree in van Emde Boas layout for genomic overlap queries; 22x-56x faster than bedtools and 2x-6x faster than cgranges on its author's BED benchmark. | C | ✅ Holds up |
+| [**CrossCell (Rust converter between Seurat RDS and AnnData H5AD single-cell files)**](bioinformatics/biodancerwangzhi-crosscell.md) | Rust RDS/H5AD single-cell converter: 2.5-4.9x median speedups over Zellkonverter, anndataR and others, narrowing to 1.1-1.7x on large files. | C | ✅ Holds up |
 | [**fast-nnt (neighbour-net splits networks for R, Python and the CLI)**](bioinformatics/rhysnewell-fast-nnt.md) | Scriptable Rust neighbour-net that reproduces SplitsTree: about 11x faster than SplitsTree6 at 3333 taxa with less than half the memory. | C | ✅ Holds up |
 | [**flopp (polyploid haplotype phasing from long reads)**](bioinformatics/bluenote-1577-flopp.md) | Rust polyploid long-read phaser: 3-30x faster than H-PoPG single-threaded and about 11x faster than WhatsHap polyphase on a real potato chromosome at 10 threads. | C | ✅ Holds up |
 | [**gb-io.py (GenBank parsing, Python package)**](bioinformatics/althonos-gb-io-py.md) | Python bindings to the Rust gb-io GenBank parser; 8.55x faster than Bio.SeqIO.parse and 3.5x faster than Biopython's fastest scanner at extracting CDS features. | C | ✅ Holds up |
@@ -465,11 +487,17 @@
 | [**SKA2 / ska.rust (split k-mer analysis for bacterial outbreak genotyping)**](bioinformatics/bacpop-ska-rust.md) | Rust rewrite of the SKA split k-mer genotyper: 2-4x faster than the C++ SKA1 and 14-20x faster than Snippy-style read mapping on bacterial outbreak data. | C | ✅ Holds up |
 | [**skani (average nucleotide identity)**](bioinformatics/bluenote-1577-skani.md) | ANI and aligned fraction for genomes and MAGs via sparse k-mer chaining; over 20x faster than FastANI in its Nature Methods paper, and about as fast as Mash on diverse all-to-all runs. | C | ✅ Holds up |
 | [**sylph (metagenome profiling)**](bioinformatics/bluenote-1577-sylph.md) | Species-level metagenome profiler built on k-mer sketches and a Poisson containment-ANI model; over 50x faster than Kraken2, MetaPhlAn4 and mOTUs3 in its paper, with less memory. | C | ✅ Holds up |
+| [**BINSEQ (BQ/VBQ/CBQ binary sequencing-read formats and Rust library)**](bioinformatics/arcinstitute-binseq.md) | Binary read formats with a Rust library: 40-47x faster than FASTQ.gz to read at 32 threads (lossless VBQ), but only 1.8x on one thread. | A | 🟡 Holds up in part |
 | [**caps-sa**](bioinformatics/combine-lab-caps-sa.md) | Rust port of the CaPS-SA parallel suffix-array builder: up to 4x faster than the C++ original on small genomes, a few percent on the human genome. | A | 🟡 Holds up in part |
+| [**GSearch (genome search and classification with MinHash-like sketches and HNSW graphs)**](bioinformatics/jean-pierreboth-gsearch.md) | Rust genome search over an HNSW graph of MinHash sketches: 2-4x faster than Dashing/BinDash and 13x faster than GTDB-Tk 2 per query batch, once an hours-long index is built. | A | 🟡 Holds up in part |
+| [**raxtax (k-mer-based taxonomic classifier for DNA barcodes)**](bioinformatics/noahares-raxtax.md) | Rust barcode classifier, 2.7x faster than 48-thread SINTAX on BOLD COX1 at equal accuracy, but slower than SINTAX on Greengenes and heavier on memory. | A | 🟡 Holds up in part |
+| [**salmon 2 (Rust rewrite of the salmon quantifier) as a read-assignment backend for metagenomic functional profiling**](bioinformatics/combine-lab-salmon.md) | salmon 2 (Rust) assigned metagenomic reads to marker genes 2.1-3.4x faster than Bowtie2 and 35x faster than Diamond at similar accuracy, a gain from pseudo-alignment rather than the Rust rewrite. | B | 🟡 Holds up in part |
 | [**back_to_sequences (extract reads containing indexed k-mers)**](bioinformatics/pierrepeterlongo-back-to-sequences.md) | Rust tool that extracts reads containing indexed k-mers; the paper's '500 days for grep' is a linear extrapolation, and an independent run found grep -f only about 3.4x slower at a million k-mers. | C | 🟡 Holds up in part |
 | [**GFFx (indexed GFF3 annotation extraction and region queries)**](bioinformatics/baohua-chen-gffx.md) | Rust GFF3 toolkit with an on-disk index: 10-80x faster ID extraction than gffread and 19-62x faster region queries than bedtools once the index is built. | C | 🟡 Holds up in part |
+| [**HyperGen (hyperdimensional genome sketching for ANI estimation)**](bioinformatics/wh-xu-hyper-gen.md) | Rust genome sketcher using hypervectors: sketches 1.8-2.7x smaller than Mash/Dashing 2 and search up to 4.3x faster than Dashing 2; its fastest sketching needs a GPU. | C | 🟡 Holds up in part |
 | [**Modtector (mutation and RT-stop signal counting for RNA modification and structure probing)**](bioinformatics/tongzhou2017-modtector.md) | Rust mutation/RT-stop counter for RNA probing data: about 2x faster than samtools + bedtools pipelines; its 50x lead over bam-readcount on single-cell data comes without a stated thread count. | C | 🟡 Holds up in part |
 | [**nanoq (nanopore read QC)**](bioinformatics/esteinig-nanoq.md) | Nanopore read filter and summary tool; 12-13x faster than the Python NanoStat/NanoFilt, but level with seqtk and slower than seqkit on small files. | C | 🟡 Holds up in part |
+| [**Panacus (pangenome growth and core curves from GFA graphs)**](bioinformatics/codialab-panacus.md) | Rust pangenome-graph counter: exact growth curves in a third of odgi heaps' memory, but slower than odgi's growth step unless odgi's index build or many permutations are counted. | C | 🟡 Holds up in part |
 | [**pileup-hi (multithreaded samtools-compatible pileup)**](bioinformatics/greninger-lab-pileup-hi.md) | Multithreaded Rust pileup with byte-identical samtools mpileup output: 1.8-2.1x faster than parallelized samtools at equal threads; the 13x headline is 12 threads against one. | C | 🟡 Holds up in part |
 | [**rasusa (random read subsampling)**](bioinformatics/mbhall88-rasusa.md) | Random subsampling of FASTQ/FASTA reads (by coverage, bases, count or fraction) and of alignments; as fast as seqtk sample on paired short reads, with coverage-based targets seqtk lacks. | C | 🟡 Holds up in part |
 | [**rebop (Gillespie stochastic simulation)**](bioinformatics/armavica-rebop.md) | A Gillespie stochastic simulator for chemical reaction networks that ran a 100-simulation benchmark about 8x faster than GillesPy2 and BioNetGen in its authors' 2021 test. | C | 🟡 Holds up in part |
@@ -477,6 +505,7 @@
 | [**RustQC (RNA-seq QC suite)**](bioinformatics/seqeralabs-rustqc.md) | A Rust reimplementation of the nf-core/rnaseq QC tools that produced all outputs for a 186M-read BAM in 15 minutes versus ~15.5 hours of sequential tool time. | C | 🟡 Holds up in part |
 | [**fastlin (Mycobacterium tuberculosis lineage typing from reads)**](bioinformatics/rderelle-fastlin.md) | Rust MTBC lineage typer that answers in 2-14 s per sample, 'at least an order of magnitude' faster than TB-profiler or SKA, which do much more than lineage typing. | D | 🟡 Holds up in part |
 | [**hmmer-pure-rs (LLM-assisted Rust translation of HMMER 3.4)**](bioinformatics/henriksson-lab-hmmer-pure-rs.md) | LLM-mediated Rust translation of HMMER 3.4 with matching search output; its single-run 1.4-5x speed table is disclaimed by its own authors and does not control thread counts. | D | 🟡 Holds up in part |
+| [**kamino (alignment-free amino acid phylogenomic alignments from proteomes)**](bioinformatics/rderelle-kamino.md) | Rust tool that builds phylogenomic amino acid alignments straight from proteomes, orders of magnitude faster than a BUSCO marker pipeline but a different, alignment-free method. | D | 🟡 Holds up in part |
 | [**Sepia (taxonomic read classifier)**](bioinformatics/hcdenbakker-sepia.md) | Rust Kraken 2-style read classifier; its JOSS paper reports Kraken 2 15-30% faster on Illumina reads and equal on Nanopore, so no speed gain over the default. | C | ❌ Doesn't hold up |
 | [**Fasten (streaming FASTQ toolkit)**](bioinformatics/lskatz-fasten.md) | Rust FASTQ toolkit for interleaved reads; its own JOSS benchmark chart shows seqtk faster on most core operations, and the paper claims only 'competitive speeds'. | D | ❌ Doesn't hold up |
 
