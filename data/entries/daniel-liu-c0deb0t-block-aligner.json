@@ -1,0 +1,115 @@
+{
+  "id": "https://github.com/daniel-liu-c0deb0t/block-aligner",
+  "name": "block-aligner (adaptive SIMD sequence alignment)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Parasail's striped SIMD (Farrar) global alignment in C for proteins; Edlib, ksw2 and WFA (WFA2-lib) for DNA reads",
+  "verdict": "confirm",
+  "verdict_reason": "The peer-reviewed paper reports about 9-12x faster than Parasail for score-only protein alignment and, on Nanopore reads, about 2x faster than Edlib and 6x faster than WFA, with an error rate under 3%. The claim is stated with its cost: results are heuristic, not guaranteed optimal, and WFA is much faster on accurate Illumina reads.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, peer-reviewed (Bioinformatics 2023). Benchmark scripts are in the repository and the machine and SIMD width are stated, but the speed comparisons are in figures with only approximate ratios in the text, and no rustc version is given beyond a nightly toolchain.",
+  "claimed_speedup": "Protein global alignment (Uniclust30), block size 32–256, score only: around 9–12 times faster than Parasail. Oxford Nanopore DNA reads: two times faster than Edlib on short sequences and around six times faster than WFA, at less than 3% error rate. Abstract: over 5–10 times faster than some previous methods. WFA is much faster than Block Aligner on accurate Illumina reads.",
+  "workload": "Global alignment of Uniclust30 protein pairs at varying identity and length, protein domains against SCOP-derived PSSMs, and Illumina and Oxford Nanopore read pairs (1 kbp to 50 kbp) against their references; run time for the whole dataset, single-threaded.",
+  "metric": "time",
+  "hardware": "2019 MacBook Pro, 2.3 GHz Intel Core i9, 16 GB RAM; 256-bit AVX2",
+  "os": "macOS",
+  "toolchain": "Rust nightly (rust-toolchain file); version and flags not stated",
+  "benchmark_date": "2023-08-03",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+  "repo_url": "https://github.com/Daniel-Liu-c0deb0t/block-aligner",
+  "docs_url": "https://docs.rs/block-aligner",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86 SSE2/AVX2, ARM Neon and WebAssembly SIMD; C bindings available",
+  "install": "cargo add block-aligner",
+  "maintenance_status": "stale (last commit 2024-06)",
+  "stars": null,
+  "last_commit": "2024-06-22",
+  "one_liner": "Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores.",
+  "how_it_is_fast": "Rather than filling the full dynamic-programming matrix (Parasail) or a fixed band, it computes a small square block that shifts right or down toward the best scores at its edges and grows or shrinks its size by heuristics, so far fewer cells are computed. Inside the block, cells are filled with 16-bit SIMD lanes and a prefix scan, and scoring-matrix lookups use vector shuffles.",
+  "use_it_when": [
+    "You align many protein sequences or sequence-to-profile (PSSM) pairs and can accept rare suboptimal scores",
+    "You align long, noisy reads (Nanopore) with large gaps, where WFA slows down",
+    "You need one SIMD aligner across x86, ARM and WebAssembly"
+  ],
+  "skip_it_when": [
+    "You need provably optimal scores: use a full DP aligner such as Parasail",
+    "Your reads are accurate short reads (Illumina): the paper shows WFA much faster",
+    "You want a maintained dependency: there have been no commits since mid-2024"
+  ],
+  "caveats": [
+    "Heuristic: error rates reach 2.8% of Nanopore read pairs under 50 kbp in the paper's Table 1, and higher with small fixed block sizes",
+    "The Parasail comparison is score-only; Parasail computed no traceback, and its 8-bit lanes fall back to 16-bit on overflow",
+    "One laptop, single-threaded, first-party; no independent benchmark found",
+    "Evidence is cited from the Europe PMC full-text XML because the journal and PMC HTML pages block automated fetches"
+  ],
+  "tradeoffs": [
+    "Some alignments are suboptimal; accuracy depends on choosing the block size range",
+    "Scores are 16-bit, so very long alignments can saturate and need a smaller block size",
+    "Tests and benchmarks need nightly Rust (the library builds on stable)"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "Block Aligner with a block size of 32–256 is around 9–12 times faster for score only."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "Global alignment of proteins from the Uniclust30 dataset with Block Aligner."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "Our algorithm reaches over 5–10 times faster than some previous methods while incurring an error rate of less than 3% on protein and long read datasets, despite large gaps and low sequence identities."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "resulted in less than 3% error rate overall, while running two times faster than Edlib for short sequences and around six times faster than WFA on erroneous Oxford Nanopore reads."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "(with block sizes being at least 32)"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "As expected, for accurate Illumina short reads, WFA is much faster than Block Aligner."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "All of our benchmarks are conducted on a 2019 MacBook Pro with 2.3 GHz Intel Core i9 CPUs and 16 GB of RAM."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "Our benchmarks use 256-bit AVX2 vector registers."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "This implementation will attempt to align with 8-bit SIMD lanes for speed, and only fall back to 16-bit lanes if an overflow is detected."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "Parasail is used to only compute the score."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10457662/fullTextXML",
+      "quote": "Tracebacks are computed for all algorithms except Parasail."
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/block-aligner/blob/4fcf630cf775de5b578fe63971f210e1dc958791/README.md",
+      "quote": "By trading off some accuracy for speed, block aligner is able to efficiently handle a variety of scoring matrices and adapt to sequences of varying sequence identities."
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/block-aligner/blob/4fcf630cf775de5b578fe63971f210e1dc958791/README.md",
+      "quote": "Both block growing and shrinking are based on heuristics."
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/block-aligner/blob/4fcf630cf775de5b578fe63971f210e1dc958791/README.md",
+      "quote": "Currently, SSE2 (128-bit vectors), AVX2 (256-bit vectors), Neon (128-bit vectors), and WASM SIMD (128-bit vectors) are supported."
+    },
+    {
+      "url": "https://github.com/Daniel-Liu-c0deb0t/block-aligner/blob/4fcf630cf775de5b578fe63971f210e1dc958791/README.md",
+      "quote": "The nightly channel is needed for running tests and benchmarks."
+    }
+  ],
+  "checked": "2026-12-08"
+}

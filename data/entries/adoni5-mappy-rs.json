@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/adoni5/mappy-rs",
+  "name": "mappy-rs (multithreaded minimap2 for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "mappy, minimap2's official Python binding (Cython over C), mapping reads one at a time from Python",
+  "verdict": "confirm",
+  "verdict_reason": "In the README's run, mappy-rs's batched multithreaded mapping took 28.06 s with 5 threads against mappy's 79.62 s (2.84x) on a 4-core laptop. All of the gain is from threads: mapped one read at a time, or with one thread, mappy-rs was slightly slower than mappy (85.44 s and 86.74 s).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pytest-benchmark run; the test code is in the repository and the laptop is described, but the reads and index are not public, versions are not given and there are 5 rounds of one configuration.",
+  "claimed_speedup": "Mean of 5 rounds: mappy 79.6177 s (2.84 relative); mappy-rs map_batch with 5 threads 28.0622 s (1.0), 4 threads 32.3371 s, 2 threads 53.8572 s, 1 thread 86.7404 s (3.09); mappy-rs mapping one read at a time 85.4424 s (3.04).",
+  "workload": "Mapping a set of reads (not published) to an hg38 minimap2 index from Python, either one sequence at a time with Aligner.map or with mappy-rs's threaded map_batch; pytest-benchmark.",
+  "metric": "time",
+  "hardware": "2018 MacBook Pro (MacBookPro15,2), quad-core Intel Core i7 2.7 GHz with Hyper-Threading, 16 GB",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2023-03-08",
+  "benchmark_url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+  "repo_url": "https://github.com/Adoni5/mappy-rs",
+  "docs_url": null,
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3) over minimap2 C through minimap2-sys",
+  "platforms": "Python wheels on PyPI; builds from source with maturin",
+  "install": "pip install mappy-rs",
+  "maintenance_status": "abandoned (no commits since 2023-08)",
+  "stars": null,
+  "last_commit": "2023-08-29",
+  "one_liner": "PyO3 binding to minimap2 through minimap2-rs with a multithreaded batch mapping API; 2.84x faster than mappy with 5 threads on a 4-core laptop, and no faster on one thread.",
+  "how_it_is_fast": "It is the same minimap2 C code underneath. map_batch puts reads on a work queue that a set of Rust worker threads drain, each calling minimap2 through minimap2-rs, and results return to Python through a result queue, so mapping runs on several cores on plain Rust threads rather than under the GIL.",
+  "use_it_when": [
+    "A Python pipeline (such as readfish) maps many reads with minimap2 and is bound to one core with mappy",
+    "You want streaming batch mapping without shelling out to the minimap2 binary"
+  ],
+  "skip_it_when": [
+    "You map from a single thread: mappy was slightly faster",
+    "You can run the minimap2 command line, which is multithreaded already",
+    "You need a maintained package tracking current minimap2 releases"
+  ],
+  "caveats": [
+    "Reads and index are not published, so the run cannot be reproduced",
+    "Baseline is single-threaded mappy; the README does not test mappy driven from several Python threads",
+    "Five threads on a four-core, eight-thread laptop",
+    "Old: measured in 2023, the pinned commit binds minimap2 2.26, and the project has had no commits since August 2023"
+  ],
+  "tradeoffs": [
+    "Uses more cores for the same total work",
+    "Smaller API than mappy, built for readfish's needs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "A multi-threaded minimap2 aligner for python."
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "A simple benchmark against classic mappy, and mappy_rs with incrementing numbers of threads, run on a 2018 Macbook."
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "| Model Identifier             | MacBookPro15,2             |"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "| Processor Name               | Quad-Core Intel Core i7    |"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "| Processor Speed              | 2.7 GHz                    |"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "| Memory                       | 16 GB                      |"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "test_benchmark_multi[5]       | 26.8900 (1.0) | 30.0969 (1.0)  | 28.0622 (1.0) |"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "test_benchmark_multi[4]       | 28.5573 (1.06)| 43.4543 (1.44) | 32.3371 (1.15)|"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "test_benchmark_multi[2]       | 43.2616 (1.61)| 86.3859 (2.87) | 53.8572 (1.92)|"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "test_classic_mappy[mappy_al]  | 78.5566 (2.92)| 82.8876 (2.75) | 79.6177 (2.84)|"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "test_classic_mappy[mappy_al_rs]| 83.7239 (3.11)| 87.9675 (2.92) | 85.4424 (3.04)|"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "test_benchmark_multi[1]       | 84.8418 (3.16)| 94.0907 (3.13) | 86.7404 (3.09)|"
+    },
+    {
+      "url": "https://github.com/Adoni5/mappy-rs/blob/2a04c47bfa9029344c6ea1314b6b9058be69bec9/README.md",
+      "quote": "| 0.0356 (1.0)  | 5             | 1"
+    }
+  ],
+  "checked": "2026-12-08"
+}

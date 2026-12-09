@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/wubingzheng/decimax",
+  "name": "decimax (fixed-size floating-point decimals, formerly lean-decimal)",
+  "domain": "numerics-and-media",
+  "category": "big-numbers",
+  "baseline": "rust_decimal 1.40.0 Decimal (128-bit, 96-bit mantissa), against decimax's 128-bit signed Dec128",
+  "verdict": "downgrade",
+  "verdict_reason": "decimax's own benchmark supports a 2x to 4x lead over rust_decimal on addition and multiplication (3 vs 12 ns, 8 vs 16 ns with rescaling, 6 vs 12 ns), and a much larger one after rust_decimal's overflow jump, but division is mixed: for evenly divisible small divisors decimax is much slower. The upper end of the README's \"2X ~ 6X\" is only in charts, and nobody else has measured it.",
+  "evidence_tier": "A",
+  "tier_reason": "Public criterion code with cargo, criterion and crate versions and three machines stated (AMD EPYC 9754 on Ubuntu 22.04, Intel Xeon, Apple M1); first-party, and the exact timings are given only for a few points in the text, the rest as charts.",
+  "claimed_speedup": "AMD EPYC 9754, decimax Dec128 vs rust_decimal: addition with equal scales 3ns vs 12ns (4X); addition with rescaling, before the overflow jump, 8 ns vs 16 ns; multiplication before the jump 6 ns vs 12 ns (2X). The README summarises \"2X ~ 6X faster\" for +, - and *; division by a small, evenly dividing divisor is \"much slower\" (charts only)",
+  "workload": "criterion sweeps on 128-bit signed decimals: addition with equal scales and with scales 0 and 15, multiplication at a fixed scale, and division by small (10^8) and big divisors, each with the mantissa growing by a factor of 10 per step up to each type's maximum.",
+  "metric": "time",
+  "hardware": "AMD EPYC 9754 (numbers quoted in text); charts also for an Intel Xeon at 2500 MHz and an Apple M1",
+  "os": "Ubuntu 22.04 (AMD); Ubuntu 16.04 (Intel); macOS 13.5 (M1)",
+  "toolchain": "cargo 1.93.0 (083ac5135 2025-12-15), criterion 0.7, default bench profile",
+  "benchmark_date": "2026-05",
+  "benchmark_url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+  "repo_url": "https://github.com/WuBingzheng/decimax",
+  "docs_url": "https://docs.rs/decimax",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Portable (128-, 64- and 32-bit signed and unsigned types)",
+  "install": "cargo add decimax",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-05-16",
+  "one_liner": "Fixed-size floating-point decimals packed into one integer; 2x-4x faster than rust_decimal on add and multiply in its author's benchmark, slower on some divisions.",
+  "how_it_is_fast": "Each decimal is a single i128 (or i64, i32) holding sign, a 5-bit scale and the mantissa, so arithmetic is native 128-bit integer work; rust_decimal stores its 96-bit mantissa as three u32 words plus a flags word and processes them in turn. The extra mantissa bits (122 vs 96) also delay the overflow point where both types fall back to slow rescaling.",
+  "use_it_when": [
+    "Addition, subtraction and multiplication dominate, at up to about 36 significant digits",
+    "You want 64-bit or 32-bit decimal types, which rust_decimal does not offer"
+  ],
+  "skip_it_when": [
+    "Division by small exact divisors is hot: the benchmark shows decimax much slower there",
+    "You depend on rust_decimal's ecosystem (database, serde and maths integrations)"
+  ],
+  "caveats": [
+    "First-party, and the author's comparison blog is by the same person; no independent benchmark includes decimax",
+    "Only three data points are given as text; the \"6X\" upper bound and the division results are read from SVG charts",
+    "Measured on decimax 0.2.0; the crate is now 0.3.0, with 172 downloads",
+    "The README's own explanation: \"the performance gain isn't so much because this crate is fast, but because rust_decimal is slow\""
+  ],
+  "tradeoffs": [
+    "Division is slower than rust_decimal in some cases",
+    "Young crate with little adoption"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/README.md",
+      "quote": "Much faster. This crate is 2X ~ 6X faster than `rust_decimal` at `+`, `-` and `*` operations. While the `/` is complex, with both faster and slower cases."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/README.md",
+      "quote": "I suspect the performance gain isn’t so much because this crate is fast, but because `rust_decimal` is slow."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "- `pure:decimax` is stable and even faster (4X faster at AMD, 3ns vs 12ns)."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "Before the jump it's about 2X faster than `rust_decimal` (8 ns vs 16 ns at AMD CPU)"
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "Before the jump, it's stable and 2X faster (6 ns vs 12 ns as AMD CPU) than `rust_decimal`."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "Before the jump, `decimax` is stable but much slower than `rust_decimal`."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "But it's slower in `/`."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "The decimal in `rust_decimal` is 128-bit signed."
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "- Rust: `cargo 1.93.0 (083ac5135 2025-12-15)`"
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "- `rust_decimal`: `1.40.0`"
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "- `decimax`: `0.2.0`"
+    },
+    {
+      "url": "https://github.com/WuBingzheng/decimax/blob/b46ebc26b3631a06d811e165b6a11269772520a8/benches/README.md",
+      "quote": "- Ubuntu 22.04 @AMD EPYC 9754"
+    }
+  ],
+  "checked": "2026-12-08"
+}

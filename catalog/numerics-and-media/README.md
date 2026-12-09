@@ -106,8 +106,11 @@
 |---|---|:-:|---|
 | [**malachite (arbitrary-precision integers)**](big-numbers/mhogrefe-malachite.md) | Pure-Rust port of GMP and FLINT algorithms; 2.4x to 22x faster than num-bigint 0.5 in an independent benchmark, and ahead of GMP via rug on large inputs. | A | ✅ Holds up |
 | [**rug (GMP big integers through Rust bindings)**](big-numbers/gitlab-com-tspiteri-rug.md) | Safe Rust API over GMP; 2.4x to 11x faster than num-bigint 0.5 in an independent benchmark, and the fastest library at factoring-sized numbers. | A | ✅ Holds up |
+| [**ancdec (anchored decimals with separate integer and fraction fields)**](big-numbers/ktg0413-ancdec.md) | Decimals with separate integer and fraction fields in four widths; the 19+19-digit type is 1.05x-1.4x faster than rust_decimal on arithmetic, slower on rem and parse. | A | 🟡 Holds up in part |
 | [**dashu (dashu-int arbitrary-precision integers)**](big-numbers/cmpute-dashu.md) | Pure-Rust, permissively licensed big integers (the ibig successor); 1.2x to 1.9x faster than num-bigint 0.5 on million-digit inputs, level with it below that. | A | 🟡 Holds up in part |
+| [**decimax (fixed-size floating-point decimals, formerly lean-decimal)**](big-numbers/wubingzheng-decimax.md) | Fixed-size floating-point decimals packed into one integer; 2x-4x faster than rust_decimal on add and multiply in its author's benchmark, slower on some divisions. | A | 🟡 Holds up in part |
 | [**fastnum (fixed-width decimals)**](big-numbers/neogenie-fastnum.md) | Copyable fixed-width decimals (64 to 512+ bits); 1.4x to 145x faster than heap-allocated bigdecimal, but slower than rust_decimal in independent tests. | B | 🟡 Holds up in part |
+| [**fixed_num (Dec19x19 fixed-point decimal)**](big-numbers/wdanilo-fixed-num.md) | i128 fixed-point decimal with 19 integer and 19 fraction digits; 6x-40x faster than rust_decimal on add, compare and sum, but slower to multiply, divide and parse. | B | 🟡 Holds up in part |
 | [**ibig (pure-Rust big integers, 0.3.6)**](big-numbers/tczajka-ibig.md) | Pure-Rust big integers whose large lead over num-bigint 0.4 is gone: num-bigint 0.5 now matches or beats ibig 0.3.6 on its author's own benchmark. | A | ❌ Doesn't hold up |
 
 ## [Audio](audio/README.md)
@@ -155,6 +158,44 @@
 | [**earcut (Rust port of mapbox/earcut)**](computational-geometry/georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
 | [**i_overlay (polygon boolean operations)**](computational-geometry/ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |
 | [**i_triangle (sweep-line polygon triangulation)**](computational-geometry/ishape-rust-itriangle.md) | O(n log n) sweep-line triangulator; 11-49x faster than earcut.hpp on 16k-point polygons, slower than it below a few hundred points. | A | 🟡 Holds up in part |
+
+## [Geospatial formats and algorithms](geospatial/README.md)
+
+**The default:** GEOS, PROJ, GDAL and H3 C/C++ libraries through bindings (tippecanoe for vector tiling).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fast-mvt (Mapbox Vector Tile reader and writer)**](geospatial/nyurik-fast-mvt.md) | Integer-only MVT reader and writer; 10.8x faster decoding than mvt-reader and 5.4x faster encoding than the mvt crate in its author's benchmark. | A | ✅ Holds up |
+| [**manby (tippecanoe-compatible vector tiler)**](geospatial/birkskyum-manby.md) | Drop-in tippecanoe replacement that makes the same vector tiles 10x to 20x faster, mostly by parallelizing the whole pyramid. | A | ✅ Holds up |
+| [**h3o (pure-Rust H3)**](geospatial/hydroniumlabs-h3o.md) | From-scratch Rust rewrite of Uber's H3 hexagonal grid; faster than the C library in 862 of 911 author benchmarks, from a few percent to 55x. | C | ✅ Holds up |
+| [**geo (pure-Rust algorithms vs GEOS)**](geospatial/georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |
+| [**geozero (FlatGeobuf and GeoPackage readers vs GDAL)**](geospatial/georust-geozero.md) | Zero-copy geometry streaming between formats; FlatGeobuf read through it was 2.9x to 6.8x faster than GDAL reading Shapefiles in 2020, but on the same GeoPackage the lead was 1.08x to 4.35x. | C | 🟡 Holds up in part |
+| [**geographiclib-rs (pure-Rust geodesics)**](geospatial/georust-geographiclib-rs.md) | Pure-Rust port of GeographicLib's geodesic solver; 2% to 20% slower than the C library in its own benchmark, so not a speed pick. | C | ❌ Doesn't hold up |
+
+## [Bioinformatics formats and algorithms](bioinformatics/README.md)
+
+**The default:** The established C/C++ tools: htslib/samtools, kseq/seqtk, BWA/minimap2, parasail/ksw2, FastANI/Mash, Kraken2.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**block-aligner (adaptive SIMD sequence alignment)**](bioinformatics/daniel-liu-c0deb0t-block-aligner.md) | Adaptive block-based SIMD aligner for sequences and PSSMs; about 9-12x faster than Parasail on proteins in its paper, at the cost of occasional suboptimal scores. | C | ✅ Holds up |
+| [**skani (average nucleotide identity)**](bioinformatics/bluenote-1577-skani.md) | ANI and aligned fraction for genomes and MAGs via sparse k-mer chaining; over 20x faster than FastANI in its Nature Methods paper, and about as fast as Mash on diverse all-to-all runs. | C | ✅ Holds up |
+| [**sylph (metagenome profiling)**](bioinformatics/bluenote-1577-sylph.md) | Species-level metagenome profiler built on k-mer sketches and a Poisson containment-ANI model; over 50x faster than Kraken2, MetaPhlAn4 and mOTUs3 in its paper, with less memory. | C | ✅ Holds up |
+| [**rasusa (random read subsampling)**](bioinformatics/mbhall88-rasusa.md) | Random subsampling of FASTQ/FASTA reads (by coverage, bases, count or fraction) and of alignments; as fast as seqtk sample on paired short reads, with coverage-based targets seqtk lacks. | C | 🟡 Holds up in part |
+
+## [Procedural noise](procedural-noise/README.md)
+
+**The default:** noise-rs (the noise crate).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastnoise2 (Rust bindings to the C++ FastNoise2 SIMD library)**](procedural-noise/lemonzyy-fastnoise2-rs.md) | Safe Rust wrapper for the C++ FastNoise2 SIMD node-graph noise library; 2.4x-14x faster than noise-rs in a third-party fBm benchmark. | B | ✅ Holds up |
+| [**simdnoise (SIMD Simplex and Cellular noise)**](procedural-noise/verpeteren-rust-simd-noise.md) | SIMD block generator for Simplex and Cellular noise with runtime CPU detection; 4.2x-7.6x faster than noise-rs in a third-party benchmark. | B | ✅ Holds up |
+| [**quick-noise (SIMD grid and batch noise)**](procedural-noise/alysara-quick-noise.md) | SIMD Perlin, Value, Simplex and Cellular noise; 4x-19x faster than noise-rs per arbitrary point and 32x-257x on uniform grids, in its author's benchmark. | C | ✅ Holds up |
+| [**libnoise (Rust noise library inspired by libnoise for C++)**](procedural-noise/cookiephone-libnoise-rs.md) | Generator-combinator noise library (1D-4D, f64); 1.6x-12x faster than noise-rs in noiz's book but on par or slower in quick-noise's fBm table. | B | 🟡 Holds up in part |
+| [**noise-functions (static-table noise functions)**](procedural-noise/bluurryy-noise-functions.md) | Lightweight f32 noise functions with static hashing; 2x-5x faster than noise-rs on 2D Perlin, Value and Cellular, slower on 3D Simplex, in a third-party benchmark. | B | 🟡 Holds up in part |
+| [**noiz (configurable noise for Bevy)**](procedural-noise/elliottjpierce-noiz.md) | Composable, no_std noise library for Bevy; its own book shows 1.2x-11x over noise-rs, an independent fBm benchmark roughly parity. | B | 🟡 Holds up in part |
+| [**fastnoise-lite (Rust port of FastNoise Lite)**](procedural-noise/auburn-fastnoiselite.md) | Rust port of the portable FastNoise Lite library; not faster than noise-rs overall in two third-party benchmarks. | B | ❌ Doesn't hold up |
 
 ## [2D graphics and font rendering](graphics-and-fonts/README.md)
 
