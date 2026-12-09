@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/casci-lab/schematodes",
+  "name": "schematodes (exact two-symbol schema symmetry computation for CANA, Python package in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "CANA 0.1.2's symmetry computation (Python/Cython), the previous implementation in the CANA Boolean-network package",
+  "verdict": "confirm",
+  "verdict_reason": "In Bioinformatics, the CANA 1.0.0 paper reports that the new Rust/PyO3 schematodes backend finished every symmetry computation in its random ensemble in under 10 s, at least 10x faster than CANA 0.1.2 for 87% of random k = 5 functions and at least 100x for 44%, while being exact where the old sampling heuristic produced wrong schemata in 53% of random functions. The speedup comes from a new exact algorithm as much as from Rust, and highly symmetric functions gain less than 10x; numbers are given only as a scatter plot and these percentages.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the CPU is named and code is public, but per-function times are only plotted and the toolchain is not stated.",
+  "claimed_speedup": "≥10x faster than CANA v0.1.2 in 87% and ≥100x in 44% of random k = 5 functions; whole random ensemble in under 10 s",
+  "workload": "Computing two-symbol schemata (input permutation symmetries) of random Boolean functions and the Cell Collective regulatory functions.",
+  "metric": "time per function",
+  "hardware": "3.9 GHz Intel Core i5",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+  "repo_url": "https://github.com/CASCI-lab/schematodes",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btaf461",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Python bindings via PyO3)",
+  "platforms": "Python wheels (PyPI)",
+  "install": "pip install schematodes (pulled in by CANA 1.0.0)",
+  "maintenance_status": "active (1.0.2; last commit 2026-12-03)",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "Rust/PyO3 schema-symmetry engine behind CANA 1.0: 10-100x+ faster than CANA 0.1.2 on most random functions, and exact instead of heuristic.",
+  "how_it_is_fast": "An exact algorithm enumerates the maximal sets of input configurations invariant under permutation directly in compiled Rust, instead of CANA 0.1.2's sampling of permutations in Python.",
+  "use_it_when": [
+    "Analysing canalization and symmetry of Boolean network models with CANA",
+    "You need exact two-symbol schemata rather than the old heuristic"
+  ],
+  "skip_it_when": [
+    "Highly symmetric functions, where the gain was under 10x"
+  ],
+  "caveats": [
+    "First-party benchmark; numbers only as percentages and a plot",
+    "Algorithmic change, not a like-for-like port"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": "algorithm is not heuristic, and is 100% accurate. It completed all computations in the random ensemble in under 10 s, and its speed is greatly improved for most functions ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": "faster in 87% and"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": "in 44% of random"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": "functions tested). Functions with"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": "v0.1.2 heuristic algorithm produces incorrect two-symbol schemata in 58 of the unique CC functions (12%) and in 53% of the randomly generated test ensemble."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": ". Benchmarks were run on a 3.9 GHz Intel core i5 CPU."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12512137/fullTextXML",
+      "quote": "group actions as discussed in the Supporting Materials. We identify the maximal sets of input configurations that are invariant under such permutations using a new exact algorithm implemented in Rust as a Python package"
+    }
+  ],
+  "checked": "2026-12-09"
+}

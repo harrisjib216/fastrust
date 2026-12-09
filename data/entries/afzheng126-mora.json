@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/afzheng126/mora",
+  "name": "Mora (abundance-aware metagenomic read re-assignment for similar strains)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Pathoscope2 (Python) read re-assignment, patched by the authors to run on large inputs (AugPatho2), on the same alignments and 8 threads; Kraken2 and Clark compared on accuracy",
+  "verdict": "confirm",
+  "verdict_reason": "In BMC Bioinformatics, with all tools on 8 threads of a c2-standard-60 VM and the same initial alignments, Mora was over 19 times faster than AugPatho2 on short reads (at about 3 times its RAM), at least four times faster with up to 10-fold less RAM on long reads, and more than 200 times faster on the ATCC mock community. Accuracy was close: AugPatho2 had a slight edge on short-read species and genus scores, Mora on strain-level calls. The baseline is a re-assigner the authors had to modify to run at all, and Mora's re-assignment algorithm differs from Pathoscope2's EM; Kraken2 and Clark remain faster end to end because Mora needs an aligner first.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; VM type, thread count and data repository are stated, but per-run times are in tables and the Rust toolchain is not given.",
+  "claimed_speedup": "8 threads, same alignments: over 19 times faster than AugPatho2 on short reads (3 times more RAM); at least four times faster and up to 10 fold less RAM on long reads; more than 200 times faster on the ATCC mock community",
+  "workload": "Re-assigning simulated short and long reads and the ATCC MSA-1003 mock community, aligned by Pufferfish, Bowtie2 or minimap2 to 478-genome and 6,487-genome RefSeq references.",
+  "metric": "time (wall clock) and peak memory",
+  "hardware": "Google Cloud c2-standard-60 VM; 8 threads per tool",
+  "os": "",
+  "toolchain": "Rust > 1.60.0",
+  "benchmark_date": "2024",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+  "repo_url": "https://github.com/AfZheng126/MORA",
+  "docs_url": "https://doi.org/10.1186/s12859-024-05768-9",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (build from source)",
+  "install": "cargo build --release (from a clone; install.sh also builds the Snakemake pipeline)",
+  "maintenance_status": "active (last commit 2026-06-19)",
+  "stars": null,
+  "last_commit": "2026-06-19",
+  "one_liner": "Rust metagenomic read re-assigner: 19x faster than Pathoscope2 on short reads and over 200x on a mock community at 8 threads, with better strain-level calls.",
+  "how_it_is_fast": "Abundances are estimated once (Agamemnon-style) and reads are then placed greedily by priority class, a variant of the weapon-target assignment problem, instead of Pathoscope2's iterative EM over all alignments in Python.",
+  "use_it_when": [
+    "Separating very similar strains after aligning reads to a strain-level reference",
+    "You already have SAM/BAM alignments and want a fast re-assignment step"
+  ],
+  "skip_it_when": [
+    "Species- or genus-level profiling, where Kraken2 was faster end to end and more accurate"
+  ],
+  "caveats": [
+    "First-party benchmark",
+    "The baseline is Pathoscope2 patched by the authors to run on large data",
+    "Times exclude the initial alignment that Mora requires"
+  ],
+  "tradeoffs": [
+    "About 3 times AugPatho2's RAM on short reads"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": ", Mora was over 19 times faster than AugPatho2, while only having a 3 times increase in RAM usage."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": "shows that Mora performs at least four times faster and uses up to 10 fold less RAM compared to AugPatho2 on long reads."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": ", Mora is more than 200 times faster than AugPatho2 while using around 10 times less RAM."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": "All algorithms were run with 8 threads on a Google cloud virtual machine instance of type c2-standard-60"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": "Both Mora and AugPatho2 were able to improve the scores of the initial aligner, though AugPatho2 appears to have a slight systematic edge"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": "Though the speed of the full pipeline is slower than Kraken2 and Clark and has lower scores at the species and genus level, it makes up for it this with higher F1 scores at the strain level on all types of reads, especially on reads from similar strains."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11035124/fullTextXML",
+      "quote": "The software requires Rust >1.60.0 and has been tested on Linux environments."
+    }
+  ],
+  "checked": "2026-12-09"
+}

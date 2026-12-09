@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/ebedthan/xgt",
+  "name": "xgt (command-line client for the GTDB API)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "curl + jq scripts (and Python + requests) paging through the GTDB REST API",
+  "verdict": "downgrade",
+  "verdict_reason": "In GigaScience, hyperfine runs on a laptop over residential broadband show xgt fastest on every query size: for a 14-page query, 1.50 s median against 6.41 s for curl + jq (4.27x), which the authors attribute to per-page process invocation overhead; for a 53-page query medians were 5.3 s for xgt, 13.1 s for Python and 25.2 s for curl + jq, but network jitter pushed the coefficient of variation over 100% and the authors themselves say those numbers are workflow efficiency rather than computational benchmarks. The task is network-bound, so the gain is from avoiding a process per page and handling pagination, not from Rust computation.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; hyperfine settings, the GTDB release and the CPU are stated and an article repository is public, but timings depend on a home internet connection.",
+  "claimed_speedup": "14 API pages: 1.50 versus 6.41 s for curl + jq (4.27x faster); 53 pages: 5.3 s vs 13.1 s (Python) and 25.2 s (curl + jq), dominated by network jitter",
+  "workload": "Fetching every genome of a GTDB genus (search --id) through the paginated GTDB REST API, three genus sizes, 10 timed runs after 3 warmups.",
+  "metric": "time (median wall clock)",
+  "hardware": "Intel Core i7-8650U laptop on residential broadband",
+  "os": "",
+  "toolchain": "hyperfine 1.20.0; Rust edition 2021 (MSRV 1.85 at publication)",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+  "repo_url": "https://github.com/Ebedthan/xgt",
+  "docs_url": "https://doi.org/10.1093/gigascience/giag086",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows (self-contained binary)",
+  "install": "cargo install --git https://github.com/Ebedthan/xgt",
+  "maintenance_status": "active (1.3.0; last commit 2026-12-02)",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Rust GTDB API client: 4.27x faster than a curl + jq loop on a 14-page query, but the task is network-bound and timings are noisy.",
+  "how_it_is_fast": "One process pages through the API with a reused HTTP connection, retries and typed JSON parsing, instead of spawning curl and jq for every page.",
+  "use_it_when": [
+    "Scripted, reproducible GTDB lookups, batch searches or cross-release taxonomy diffs"
+  ],
+  "skip_it_when": [
+    "One-off small queries, where network latency dominates whatever client you use"
+  ],
+  "caveats": [
+    "Network-bound benchmark on residential broadband; large-query timings had over 100% coefficient of variation",
+    "Baseline is a shell loop, not a dedicated GTDB client"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+      "quote": ", 14 API pages), the median completion time was 1.50 versus 6.41 s for"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+      "quote": "(4.27x faster), reflecting per-page process invocation overhead. For the large query ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+      "quote": ", 53 pages), network jitter dominated; the median times of 5.3, 13.1, and 25.2 s for"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+      "quote": ", respectively, should be interpreted as real-world workflow efficiency rather than isolated computational benchmarks ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+      "quote": "Values are mean, median, and standard deviation over 10 runs (3 warmup runs; GTDB release R232, residential broadband, Intel Core i7-8650 U)."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13505384/fullTextXML",
+      "quote": "Here, we present xgt, an open-source command-line tool written in Rust ["
+    }
+  ],
+  "checked": "2026-12-09"
+}
