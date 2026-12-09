@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/pledgeandgrow/pledgepack",
+  "name": "Pledgepack (Rust + Zig JavaScript bundler and dev server)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "Vite, the default JavaScript dev server and bundler (also Webpack and Turbopack, named in the package description)",
+  "verdict": "reject",
+  "verdict_reason": "The npm package description still says 'Like Vite, Webpack, or Turbopack — but faster', but the project's own benchmark document retracts the only comparative numbers it ever published (such as 'cold start ~45ms vs Vite's ~320ms' and 'HMR latency ~8ms') as not produced by any benchmark tooling in the codebase. A comparative harness against esbuild, rolldown, rspack and vite now exists in bench/, but no results from it are published, so no speed claim stands.",
+  "evidence_tier": "D",
+  "tier_reason": "The only numbers are ones the authors have withdrawn as fabricated; the harness exists but has no published results.",
+  "claimed_speedup": "Package description: 'Like Vite, Webpack, or Turbopack — but faster'; retracted earlier numbers: 'cold start ~45ms vs Vite's ~320ms', 'HMR latency ~8ms'.",
+  "workload": "None published. The bench/ harness builds a synthetic TypeScript project of N tiny modules (300 and 2,000) with each tool and records cold/warm build time, output size and correctness.",
+  "metric": "build time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-09-15",
+  "benchmark_url": "https://github.com/pledgeandgrow/pledgepack/blob/bc77f11f9b8508f53c1dfedaf10990c7bdeb21a2/docs/BENCHMARK.md",
+  "repo_url": "https://github.com/pledgeandgrow/pledgepack",
+  "docs_url": "https://www.npmjs.com/package/pledgepack",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Oxc, Lightning CSS, Axum) with Zig for file I/O and import scanning",
+  "platforms": "Native binary distributed through npm",
+  "install": "npm install pledgepack",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-25",
+  "one_liner": "A Rust+Zig bundler described as faster than Vite, Webpack and Turbopack, whose only published comparison was withdrawn by its authors as fabricated.",
+  "how_it_is_fast": "Design only, unmeasured: a native binary with no Node.js startup, Oxc for parsing and transforms, Zig SIMD import scanning and batched file I/O, an arena-allocated module graph and content-hash (blake3) caching.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You are choosing it for speed: there are no valid published comparisons with Vite, esbuild, rolldown or rspack",
+    "You need a mature bundler: the project's own readiness log records a CLI that segfaulted on every invocation until 2026-09-15"
+  ],
+  "caveats": [
+    "Earlier comparative numbers were removed as not produced by any benchmark in the codebase",
+    "bench/ can compare it with esbuild, rolldown, rspack and vite, but no results are committed"
+  ],
+  "tradeoffs": [
+    "Young project with Rust and Zig native components"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pledgeandgrow/pledgepack/blob/bc77f11f9b8508f53c1dfedaf10990c7bdeb21a2/package.json",
+      "quote": "\"description\": \"A Rust+Zig bundler with incremental computation, JS plugins, and Rollup-quality output. Like Vite, Webpack, or Turbopack — but faster.\","
+    },
+    {
+      "url": "https://github.com/pledgeandgrow/pledgepack/blob/bc77f11f9b8508f53c1dfedaf10990c7bdeb21a2/docs/BENCHMARK.md",
+      "quote": "It presented specific, precise-looking comparative numbers\n> against Vite, Turbopack, esbuild, and webpack (e.g. \"cold start ~45ms vs\n> Vite's ~320ms\", \"HMR latency ~8ms\") formatted as measured results"
+    },
+    {
+      "url": "https://github.com/pledgeandgrow/pledgepack/blob/bc77f11f9b8508f53c1dfedaf10990c7bdeb21a2/docs/BENCHMARK.md",
+      "quote": "**These numbers were not produced by any benchmark tooling that\n> exists in this codebase.**"
+    },
+    {
+      "url": "https://github.com/pledgeandgrow/pledgepack/blob/bc77f11f9b8508f53c1dfedaf10990c7bdeb21a2/docs/BENCHMARK.md",
+      "quote": "None of these three currently compare against Vite, Turbopack, esbuild, or\nwebpack."
+    },
+    {
+      "url": "https://github.com/pledgeandgrow/pledgepack/blob/bc77f11f9b8508f53c1dfedaf10990c7bdeb21a2/bench/README.md",
+      "quote": "Runs the same synthetic project through pledgepack, esbuild, rolldown, rspack and\nvite, and reports **speed**, **output size** and **output quality**."
+    }
+  ],
+  "checked": "2026-12-09"
+}

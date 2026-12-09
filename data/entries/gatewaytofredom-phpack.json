@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/gatewaytofredom/phpack",
+  "name": "phpack (Rust HPACK encoder/decoder, drop-in for Python's hpack)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "hpack (pure Python, used by h2/httpx/hypercorn; version not stated)",
+  "verdict": "confirm",
+  "verdict_reason": "A modest, plausible claim: 6.1x-7.4x faster encode+decode round trips than pure-Python hpack on x86-64 (5.2-5.6x on Apple M4), from a simple single-threaded loop over fixed header lists. No machine details or hpack version are given, and HPACK is usually a small share of an HTTP/2 request's cost.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is public but the x86-64 CPU, Python and hpack versions are not stated.",
+  "claimed_speedup": "x86-64: 4 headers x 10k 89.65 ms vs 14.75 ms (6.08x); 10 headers x 5k 130.76 vs 17.65 ms (7.41x); 40 headers x 1k 99.21 vs 15.18 ms (6.54x); Apple M4: 5.21x-5.60x",
+  "workload": "Encoding and decoding fixed HTTP/2 header lists of 4, 10 and 40 headers in a loop",
+  "metric": "total time for the loop",
+  "hardware": "Unnamed x86-64 machine (AVX2); Apple M4",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gatewaytofredom/phpack/blob/cb3e9f2dda8456ce880a062956efae78cef5f3db/README.md#performance",
+  "repo_url": "https://github.com/gatewaytofredom/phpack",
+  "docs_url": "https://pypi.org/project/phpack/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, abi3)",
+  "platforms": "cp39-abi3 wheels for Linux, macOS and Windows",
+  "install": "pip install phpack",
+  "maintenance_status": "active (new, 0.1.0; last commit 2026-11-28)",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "HPACK header compression for Python's HTTP/2 stack in Rust, about 6-7x faster than the pure-Python hpack package.",
+  "how_it_is_fast": "Huffman coding, integer encoding and dynamic-table lookups run in Rust instead of Python loops over bytes and header tuples.",
+  "use_it_when": [
+    "HTTP/2 servers or clients in Python handling many small requests where header coding shows in profiles"
+  ],
+  "skip_it_when": [
+    "Header coding is a negligible share of request time, as in most applications"
+  ],
+  "caveats": [
+    "No hardware or library versions stated",
+    "Fixed header sets; real traffic hits the dynamic table differently"
+  ],
+  "tradeoffs": [
+    "Native dependency in an otherwise pure-Python HTTP/2 stack"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gatewaytofredom/phpack/blob/cb3e9f2dda8456ce880a062956efae78cef5f3db/README.md",
+      "quote": "delivering 6.1x–7.4x faster header encoding and decoding than pure-Python `hpack` with zero API changes"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/phpack/blob/cb3e9f2dda8456ce880a062956efae78cef5f3db/README.md",
+      "quote": "| Workload | `hpack` (x86-64) | `phpack` (x86-64 AVX2) | `phpack` (Apple M4 NEON) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/phpack/blob/cb3e9f2dda8456ce880a062956efae78cef5f3db/README.md",
+      "quote": "| Small (4 headers, 10k iters) | 89.65 ms | 14.75 ms (6.08x) | 11.53 ms (5.21x vs M4 `hpack`) |\n| Medium (10 headers, 5k iters) | 130.76 ms | 17.65 ms (7.41x) | 14.78 ms (5.24x vs M4 `hpack`) |\n| Large (40 headers, 1k iters) | 99.21 ms | 15.18 ms (6.54x) | 11.85 ms (5.60x vs M4 `hpack`) |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

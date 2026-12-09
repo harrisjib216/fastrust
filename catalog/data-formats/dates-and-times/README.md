@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**workclock (business-time arithmetic for Rust, Python and JavaScript)**](karthik-beta-workclock.md) | A Rust business-hours calculator that is 43-620x faster than businesstimedelta, but only 1-8x faster than a hand-written datetime loop. | A | ✅ Holds up |
 | [**datealgo (low-level Gregorian date and Unix time conversion algorithms)**](nakedible-datealgo-rs.md) | Neri-Schneider date algorithms as plain functions: 2-5x faster than chrono's and time's internal conversions in nanosecond micro-benchmarks. | C | ✅ Holds up |
 | [**fast-croniter (Rust drop-in replacement for Python croniter)**](akashpriyadarshii-fast-croniter.md) | A Rust reimplementation of croniter's API that iterates cron schedules 85-194x faster than the pure-Python original, with matching timestamps. | C | ✅ Holds up |
 | [**jiff (datetime parsing and printing)**](burntsushi-jiff.md) | Time-zone-aware datetime library whose own benchmarks parse about 3x and print 2.4x to 13x faster than chrono; chrono still wins some date arithmetic. | C | ✅ Holds up |

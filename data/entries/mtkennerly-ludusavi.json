@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/mtkennerly/ludusavi",
+  "name": "Ludusavi (PC game save backup)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GameSave Manager v3.1.512.0 (closed-source Windows backup tool for game saves)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports one side-by-side on the same machine: a full-system scan took 2 minutes in GameSave Manager against 10 seconds in Ludusavi, and the following backup 4 minutes 16 seconds against 4.5 seconds. The gap is large enough that it plausibly still holds, but it is a single run, added to the README in November 2022, against a closed tool version of that time, with no hardware, OS or backup settings given, and the two tools found different sets of games (257 vs 297).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party prose in the README with the competitor's version but no machine, storage, settings or method beyond 'same hardware and default settings'; one run.",
+  "claimed_speedup": "Whole-system scan: GameSave Manager 2 minutes vs Ludusavi 10 seconds (12x, derived from page data); backup right after: 4 minutes 16 seconds vs 4.5 seconds (about 57x, derived from page data). GSM found 257 games with 2.84 GB, Ludusavi 297 games with 2.95 GiB",
+  "workload": "Scan a Windows PC for game save data and then back it all up, each tool with default settings on the same hardware",
+  "metric": "time",
+  "hardware": "",
+  "os": "Windows (GameSave Manager is Windows-only)",
+  "toolchain": "GameSave Manager v3.1.512.0; Ludusavi version not stated (the comparison was added in November 2022)",
+  "benchmark_date": "2022-11-16",
+  "benchmark_url": "https://github.com/mtkennerly/ludusavi/blob/9917157d228085a8a9cf4ab73ed4237ab5a84f11/README.md#comparison-with-other-tools",
+  "repo_url": "https://github.com/mtkennerly/ludusavi",
+  "docs_url": "https://github.com/mtkennerly/ludusavi/tree/master/docs/help",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Windows, Linux and macOS (GUI and CLI); Steam Deck",
+  "install": "brew install ludusavi, cargo install ludusavi, winget, Flathub or a release binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Cross-platform game save backup tool with GUI and CLI; its README's 2022 run scanned in 10 s and backed up in 4.5 s where GameSave Manager took 2 min and 4 min 16 s.",
+  "how_it_is_fast": "Ludusavi checks only the save paths listed for each game in its manifest (sourced from PCGamingWiki) and scans and copies with Rayon worker threads; the README gives no detail of how GameSave Manager scans.",
+  "use_it_when": [
+    "Backing up save data for many PC games across Steam, GOG, Epic and other launchers, especially from scripts via its CLI",
+    "You need the same tool on Windows, Linux, macOS or a Steam Deck"
+  ],
+  "skip_it_when": [
+    "You rely on GameSave Manager's symlink feature, which Ludusavi does not support"
+  ],
+  "caveats": [
+    "One run, added to the README in November 2022 against GameSave Manager v3.1.512.0; both tools have changed since",
+    "No hardware, storage or backup settings stated; the tools found different game sets (257 vs 297)",
+    "First-party comparison against a closed-source competitor"
+  ],
+  "tradeoffs": [
+    "Coverage depends on the community manifest; games missing from it need custom entries"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mtkennerly/ludusavi/blob/9917157d228085a8a9cf4ab73ed4237ab5a84f11/README.md",
+      "quote": "* [GameSave Manager](https://www.gamesave-manager.com) (as of v3.1.512.0):\n  * Only supports Windows.\n  * Much slower than Ludusavi. On the same hardware and with default settings,\n    an initial scan of the whole system takes 2 minutes in GSM versus 10 seconds in Ludusavi.\n    Performing a backup immediately after that scan takes 4 minutes 16 seconds in GSM versus 4.5 seconds in Ludusavi.\n    In this test, GSM found 257 games with 2.84 GB, and Ludusavi found 297 games with 2.95 GiB."
+    },
+    {
+      "url": "https://github.com/mtkennerly/ludusavi/blob/9917157d228085a8a9cf4ab73ed4237ab5a84f11/README.md",
+      "quote": "  * Can create symlinks for games and game data.\n    Ludusavi does not support this."
+    },
+    {
+      "url": "https://github.com/mtkennerly/ludusavi/blob/9917157d228085a8a9cf4ab73ed4237ab5a84f11/README.md",
+      "quote": "This tool uses the [Ludusavi Manifest](https://github.com/mtkennerly/ludusavi-manifest)\nfor info on what to back up for each game."
+    }
+  ],
+  "checked": "2026-12-09"
+}

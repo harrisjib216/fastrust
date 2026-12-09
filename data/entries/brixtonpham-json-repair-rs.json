@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/brixtonpham/json-repair-rs",
+  "name": "json-repair-rs (Rust drop-in for Python's json_repair)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "json_repair 0.64.10 (pure Python)",
+  "verdict": "confirm",
+  "verdict_reason": "Speedups of 18.9x-44.6x on broken LLM-style JSON are consistent with moving json_repair's character-by-character Python parser into Rust, every timed workload asserts identical output, and upstream's core tests pass against it. The inputs are synthetic (a small tool call, a truncated 1,000-line payload from an upstream issue, a nested agent payload, a batch of 500 short outputs) and measured single-threaded.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark script is public, asserts output equality, and the README states json_repair 0.64.10, Python 3.14.10, an LTO release build and Apple Silicon arm64 (chip model not named).",
+  "claimed_speedup": "Small 238 B tool call: 86.0 us vs 2.6 us (32.8x); 116.1 KB truncated tool call: 37.28 ms vs 0.84 ms (44.6x); 110.8 KB nested payload: 31.84 ms vs 0.89 ms (35.8x); batch of 500 broken outputs: 14.85 ms vs 0.79 ms (18.9x)",
+  "workload": "repair_json and loads on malformed JSON resembling LLM outputs (truncation, single quotes, unquoted keys, trailing commas, code fences)",
+  "metric": "median latency",
+  "hardware": "Apple Silicon (Darwin arm64; model not stated)",
+  "os": "macOS",
+  "toolchain": "--release LTO build; Python 3.14.10",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/brixtonpham/json-repair-rs/blob/350cfd030febb9eb00d4d84800dce44cd06c8763/README.md",
+  "repo_url": "https://github.com/brixtonpham/json-repair-rs",
+  "docs_url": "https://pypi.org/project/json-repair-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, abi3)",
+  "platforms": "abi3 wheels for CPython 3.9-3.14",
+  "install": "pip install json-repair-rs",
+  "maintenance_status": "active (new, 0.1.0; last commit 2026-12-05)",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "json_repair's lenient JSON fixer rewritten in Rust with identical output, about 20-45x faster on broken LLM output.",
+  "how_it_is_fast": "The repairing parser is a linear-time Rust state machine; in string mode it parses and re-serializes entirely in Rust and returns one Python str, allocating no intermediate Python objects.",
+  "use_it_when": [
+    "Agent and tool-calling pipelines that repair many LLM JSON outputs per second"
+  ],
+  "skip_it_when": [
+    "Outputs are usually valid JSON: json.loads already succeeds fast",
+    "You use json_repair's schema= option (not implemented here)"
+  ],
+  "caveats": [
+    "Synthetic inputs; single-machine measurements"
+  ],
+  "tradeoffs": [
+    "schema= raises NotImplementedError to stay dependency-free"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/brixtonpham/json-repair-rs/blob/350cfd030febb9eb00d4d84800dce44cd06c8763/README.md",
+      "quote": "Measured against upstream `json_repair` v0.64.10 on Apple Silicon (`Darwin arm64`, Python 3.14.10, `--release` LTO build). Every workload asserts **exact output equality** before timing."
+    },
+    {
+      "url": "https://github.com/brixtonpham/json-repair-rs/blob/350cfd030febb9eb00d4d84800dce44cd06c8763/README.md",
+      "quote": "| Small LLM tool call (`repair_json`) | 238 B | 86.0 us | **2.6 us** | **32.8x** |"
+    },
+    {
+      "url": "https://github.com/brixtonpham/json-repair-rs/blob/350cfd030febb9eb00d4d84800dce44cd06c8763/README.md",
+      "quote": "| Issue #245: 1,000-line truncated tool call (`repair_json`) | 116.1 KB | 37.28 ms | **0.84 ms** | **44.6x** |\n| Large nested agent payload (`repair_json`) | 110.8 KB | 31.84 ms | **0.89 ms** | **35.8x** |"
+    },
+    {
+      "url": "https://github.com/brixtonpham/json-repair-rs/blob/350cfd030febb9eb00d4d84800dce44cd06c8763/README.md",
+      "quote": "| Batch of 500 mixed broken LLM outputs (`repair_json`) | 27.8 KB | 14.85 ms | **0.79 ms** | **18.9x** |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

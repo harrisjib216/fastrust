@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/mstute/sqlfp",
+  "name": "sqlfp (SQL normalization and fingerprinting for Python on sqlparser-rs)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "sqlglot (parse_one, replace literals, regenerate SQL; version not stated)",
+  "verdict": "confirm",
+  "verdict_reason": "The comparison does equivalent work on both sides: sqlglot parses each query, replaces literals and regenerates SQL, and sqlfp does the same with sqlparser-rs in Rust (plus hashing), over the project's test queries for five dialects. Timing whole processes with hyperfine adds Python start-up and the sqlglot import to both sides (the script imports sqlglot even for the sqlfp run), which if anything understates the gap. Only ratios are published, with no absolute times, machine or sqlglot version, and it is unknown whether sqlglot's optional Rust tokenizer was installed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; hyperfine commands and the script are public, but only rounded ratios are given, with no hardware or versions.",
+  "claimed_speedup": "hyperfine, 100 rounds of the test queries: oracle 21.75x, postgresql 16.49x, mysql 20.84x, sqlite 18.63x, mssql 17.62x, ORM-style long queries (all dialects) 20.44x",
+  "workload": "Normalizing (parse, replace literals, regenerate) the project's test SQL queries per dialect, 100 rounds per process",
+  "metric": "hyperfine whole-process wall time ratio",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+  "repo_url": "https://github.com/mstute/sqlfp",
+  "docs_url": "https://pypi.org/project/sqlfp/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, sqlparser-rs)",
+  "platforms": "abi3 wheels for CPython 3.8+",
+  "install": "pip install sqlfp",
+  "maintenance_status": "stale (0.1.4; last commit 2026-05-01)",
+  "stars": null,
+  "last_commit": "2026-05-01",
+  "one_liner": "Parses, de-literalizes and hashes SQL with sqlparser-rs for query fingerprinting, about 16-21x faster than doing the same with sqlglot.",
+  "how_it_is_fast": "Parsing uses sqlparser-rs, literal replacement is an AST visitor and the SHA-256 fingerprint is computed in Rust, instead of sqlglot's Python tokenizer, parser, transform and generator.",
+  "use_it_when": [
+    "Observability or query-log tooling that groups large volumes of SQL by normalized shape"
+  ],
+  "skip_it_when": [
+    "You need SQL transpilation or rich AST manipulation: use sqlglot",
+    "Your dialect's syntax is not covered by sqlparser-rs"
+  ],
+  "caveats": [
+    "Only ratios published; no machine or sqlglot version",
+    "Test-suite queries rather than production logs"
+  ],
+  "tradeoffs": [
+    "Output follows sqlparser-rs's printing, which differs from sqlglot's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+      "quote": "\"python benchs/bench_sqlfp_vs_sqlglot.py --engine sqlglot --dialect oracle --rounds 100\"\n21.75x"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+      "quote": "\"python benchs/bench_sqlfp_vs_sqlglot.py --engine sqlglot --dialect postgresql --rounds 100\"\n16.49x"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+      "quote": "\"python benchs/bench_sqlfp_vs_sqlglot.py --engine sqlglot --dialect mysql --rounds 100\"\n20.84x"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+      "quote": "\"python benchs/bench_sqlfp_vs_sqlglot.py --engine sqlglot --dialect sqlite --rounds 100\"\n18.63x"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+      "quote": "\"python benchs/bench_sqlfp_vs_sqlglot.py --engine sqlglot --dialect mssql --rounds 100\"\n17.62x"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/README.md",
+      "quote": "\"python benchs/bench_sqlfp_vs_sqlglot.py --engine sqlglot --dialect all --rounds 100 --orm\"\n20.44x"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/bench/bench_sqlfp_vs_sqlglot.py",
+      "quote": "expr = sqlglot.parse_one(q, read=dialect)\n                expr = expr.transform(replace_literals)\n                _ = expr.sql(dialect=dialect)"
+    },
+    {
+      "url": "https://github.com/mstute/sqlfp/blob/7ff32c6f1523bde883920b281169400807d29950/src/lib.rs",
+      "quote": "use sqlparser::parser::Parser;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

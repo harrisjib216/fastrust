@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/k092203/trust-bo",
+  "name": "TRust-BO (trust-region Bayesian optimization with an MLP-ensemble surrogate in Rust)",
+  "domain": "numerics-and-media",
+  "category": "optimization-solvers",
+  "baseline": "BoTorch TuRBO-1 (GP surrogate)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 5-10x wall-clock figures are measured on free synthetic functions (Ackley, Levy at 50-100D), so they time the optimizer's own overhead, and the gap comes mostly from swapping TuRBO's Gaussian-process surrogate for a 5-member MLP ensemble with cross-entropy search, not from Rust versus Python. The headline sentence attaches the speedup to noisy problems 'such as real CFD', where each evaluation costs far more than either optimizer and the speed tables do not apply; the CFD tables report solution quality only. No machine, thread settings or BoTorch version are given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark scripts are public, but the timing runs have no stated hardware, BoTorch version or thread configuration, and the CFD comparisons use 3 seeds.",
+  "claimed_speedup": "Wall-clock per run vs BoTorch TuRBO at budget 300: Ackley 50D 8.9×, Levy 50D 10.7×, Ackley 100D 5.7×, Levy 100D 5.7×; headline '5–10× faster'",
+  "workload": "Minimizing Ackley/Rastrigin/Levy at 50-100 dimensions with 100-500 evaluations; airfoil Cl/Cd optimization with NeuralFoil and SU2 RANS (quality only)",
+  "metric": "wall-clock time per optimization run; median best objective over seeds",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/k092203/trust-bo/blob/28016538ee8ad1f1e7cf88b6b070097a47d8dc1c/README.md#benchmarks",
+  "repo_url": "https://github.com/k092203/trust-bo",
+  "docs_url": "https://pypi.org/project/trust-bo/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, burn with ndarray backend)",
+  "platforms": "CPython wheels; CPU only",
+  "install": "pip install trust-bo",
+  "maintenance_status": "active (0.3.0; last commit 2026-07-16)",
+  "stars": null,
+  "last_commit": "2026-07-16",
+  "one_liner": "A CPU-only TuRBO variant with a neural-ensemble surrogate; its 5-10x speed over BoTorch is optimizer overhead on synthetic functions, from a different surrogate rather than from Rust.",
+  "how_it_is_fast": "Uses a bootstrap ensemble of five small MLPs trained in Rust (burn, ndarray backend) with warm-started weights and cross-entropy-method search inside the trust region, instead of fitting and optimizing an exact GP each round.",
+  "use_it_when": [
+    "High-dimensional (50D+) black-box problems with hundreds of evaluations on a CPU-only machine"
+  ],
+  "skip_it_when": [
+    "Expensive evaluations (CFD, experiments) where optimizer overhead is negligible: compare solution quality, not speed",
+    "Low-dimensional, smooth, small-budget problems, where the README itself recommends a GP method"
+  ],
+  "caveats": [
+    "Speed measured on free synthetic objectives",
+    "No hardware or BoTorch configuration stated",
+    "No SAASBO comparison"
+  ],
+  "tradeoffs": [
+    "Ensemble surrogate gives less calibrated uncertainty than a GP; small-budget losses (Rastrigin at budget 100)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/k092203/trust-bo/blob/28016538ee8ad1f1e7cf88b6b070097a47d8dc1c/README.md",
+      "quote": "on high-dimensional (≥50D) *or* noisy / constrained problems (such as real CFD), TRust-BO runs **5–10× faster than BoTorch TuRBO while reaching equal or better quality**."
+    },
+    {
+      "url": "https://github.com/k092203/trust-bo/blob/28016538ee8ad1f1e7cf88b6b070097a47d8dc1c/README.md",
+      "quote": "Ackley / Rastrigin / Levy at 50D and 100D, budget 100–500, `enable_phase2=True`. Lower is better. Quality = median best over seeds; speed = wall-clock per run."
+    },
+    {
+      "url": "https://github.com/k092203/trust-bo/blob/28016538ee8ad1f1e7cf88b6b070097a47d8dc1c/README.md",
+      "quote": "| Ackley 50D, b=300 | **5.96** | 7.25 | TRust | **8.9×** |\n| Levy 50D, b=300 | **152.4** | 194.5 | TRust | **10.7×** |\n| Ackley 100D, b=300 | **7.13** | 8.51 | TRust | **5.7×** |\n| Levy 100D, b=300 | **284.1** | 723.2 | TRust | **5.7×** |"
+    },
+    {
+      "url": "https://github.com/k092203/trust-bo/blob/28016538ee8ad1f1e7cf88b6b070097a47d8dc1c/README.md",
+      "quote": "Warm path   →  MLP Bootstrap Ensemble surrogate (5 members)\n             + Cross-Entropy Method (CEM) within Trust Region"
+    }
+  ],
+  "checked": "2026-12-09"
+}

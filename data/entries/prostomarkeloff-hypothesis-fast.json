@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/prostomarkeloff/hypothesis-fast",
+  "name": "hypothesis-fast (Hypothesis property-testing engine reimplemented in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Hypothesis (upstream hypothesis-python; its test suite is pinned at 6.152.9)",
+  "verdict": "confirm",
+  "verdict_reason": "Generation speedups (geometric mean 9.3x over 12 realistic strategies, 33-38x on the per-example overhead of trivial tests) fit the design: upstream draws every choice and runs its Conjecture machinery in Python, while this engine walks a compiled strategy tree in Rust. The end-to-end numbers are much smaller (2.9-5.0x on cattrs, attrs, bidict and hyperlink suites) and the README says so, explaining that test bodies still run in Python. Upstream's own test files pass against it. No benchmark scripts or hardware are published, so the figures cannot be re-run as given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; methodology is described (same interpreter, same tests and settings, fixed-time slices, geometric mean) but the benchmark code, machine and upstream version used for the run are not published, and generation figures are single runs.",
+  "claimed_speedup": "Generation: geometric mean 9.3×, range 3.8×–24.2× (e.g. email from_regex 917 vs 18,234 ex/s, 19.9×); trivial @given(st.integers()) 5,029 vs 166,428 ex/s (33×); end-to-end suites: cattrs 8.81s vs 2.05s (4.3×), attrs 0.76s vs 0.23s (3.3×), bidict 0.81s vs 0.28s (2.9×)",
+  "workload": "Generating examples for realistic strategies (regex emails/urls, nested builds, recursive JSON) and running real projects' Hypothesis test suites",
+  "metric": "examples per second (4 s fixed-time slice per strategy); suite wall time (pytest-fast --bench=4)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-06-14",
+  "benchmark_url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+  "repo_url": "https://github.com/prostomarkeloff/hypothesis-fast",
+  "docs_url": "https://pypi.org/project/hypothesis-fast/",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.11-3.14 on Linux and macOS (per its parity baselines)",
+  "install": "pip install hypothesis-fast",
+  "maintenance_status": "active (alpha, 0.0.4; last commit 2026-07-07)",
+  "stars": null,
+  "last_commit": "2026-07-07",
+  "one_liner": "A Rust Conjecture engine behind the Hypothesis API: about 9x faster example generation, 3-5x on whole test suites.",
+  "how_it_is_fast": "Each strategy is compiled into a typed node tree that Rust walks to emit the choice sequence, with sampling, the generate-and-shrink runner and the example database all native; only user map/filter/@composite callables and the test body run Python. The per-run test context is built once and reused across examples (~6 us per example vs ~200 us upstream).",
+  "use_it_when": [
+    "Property-test suites dominated by generation: regex fields, nested builds, recursive JSON",
+    "Many cheap @given tests where Hypothesis's per-example overhead dominates"
+  ],
+  "skip_it_when": [
+    "Test bodies dominate wall time: the end-to-end gain shrinks toward 1x",
+    "You depend on Hypothesis internals or plugins beyond the public API"
+  ],
+  "caveats": [
+    "No benchmark scripts, hardware or upstream version for the timed runs",
+    "Generation figures are single 4-second runs per strategy",
+    "End-to-end suites were timed with the author's pytest-fast runner"
+  ],
+  "tradeoffs": [
+    "Alpha (0.0.x) reimplementation; one of 15 surveyed projects was not a drop-in (needed live HTTP servers)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+      "quote": "**Speedup: geometric mean 9.3×, median 9.8×, range 3.8×–24.2×.**"
+    },
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+      "quote": "| email (`from_regex`) | 917 | 18,234 | **19.9×** | 0.280 |"
+    },
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+      "quote": "| `@given(st.integers())` | 5,029 ex/s | 166,428 ex/s | **33×** | 6.0 |"
+    },
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+      "quote": "| cattrs — 260 tests | 8.81s | 2.05s | **4.3×** |\n| hyperlink — 14 | 1.05s | 0.21s | **5.0×** |\n| attrs — 843 | 0.76s | 0.23s | **3.3×** |\n| bidict — 114 (stateful) | 0.81s | 0.28s | **2.9×** |"
+    },
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+      "quote": "Native Rust engine vs the real `hypothesis` package. Captured **2026-06-14**."
+    },
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/BENCHMARKS.md",
+      "quote": "Single run each (per-strategy fixed-time, 4 s/strategy); expect a few percent of run-to-run noise."
+    },
+    {
+      "url": "https://github.com/prostomarkeloff/hypothesis-fast/blob/3c2d2cc40e0e4cb64c48a33c10b3a7d7c4e87751/tests/hypothesis_compat/UPSTREAM_REF",
+      "quote": "hypothesis-python-6.152.9"
+    }
+  ],
+  "checked": "2026-12-09"
+}

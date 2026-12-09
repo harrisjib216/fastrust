@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/BioDisCo/pintrs",
+  "name": "pintrs (pint-compatible physical units library with a Rust core)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "pint 0.26.1",
+  "verdict": "confirm",
+  "verdict_reason": "The published timeit script supports 6-31x on everyday scalar operations and 2.3-19x on 1000-element NumPy quantities. The largest figure, 146.3x for Quantity('9.81 m/s**2'), mostly reflects pintrs caching parsed unit expressions (up to 512) while pint re-tokenizes the whole expression on each call; parsing a unit string with both sides cached is 6.0x.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark script is in the repository and the README states CPU, OS, Python, pint, NumPy and pintrs versions, the release build and the best-of-five method.",
+  "claimed_speedup": "Scalar: Quantity from string 0.46 us vs 66.86 us (146.3x), conversion km→m 0.28 vs 8.76 us (31.0x), multiply quantities 0.72 vs 6.02 us (8.4x), parse units 0.36 vs 2.14 us (6.0x); NumPy 1000 elements: sum 1.10 vs 20.82 us (19.0x), conversion 1.11 vs 9.40 us (8.5x), dBm→W 10.21 vs 23.12 us (2.3x)",
+  "workload": "10,000 repetitions of scalar quantity operations and 1000-element NumPy quantity operations with warm unit caches",
+  "metric": "best of five timeit runs, microseconds per operation",
+  "hardware": "Intel Core i5-12600K",
+  "os": "Linux x86_64",
+  "toolchain": "Python 3.13.5, pintrs 0.4.6 release build, NumPy 2.4.3",
+  "benchmark_date": "2026-09-15",
+  "benchmark_url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md#how-much-faster",
+  "repo_url": "https://github.com/BioDisCo/pintrs",
+  "docs_url": "https://pypi.org/project/pintrs/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels; NumPy optional",
+  "install": "pip install pintrs",
+  "maintenance_status": "active (0.4.7; last commit 2026-09-15)",
+  "stars": null,
+  "last_commit": "2026-09-15",
+  "one_liner": "A drop-in pint replacement whose quantity arithmetic and conversions run in Rust, roughly 6-30x faster per scalar operation.",
+  "how_it_is_fast": "Unit definitions, dimensional analysis and conversion factors live in a Rust registry with per-registry caches for parsed unit expressions and unit info; each operation is one native call instead of pint's Python-level UnitsContainer manipulation.",
+  "use_it_when": [
+    "Code doing many small unit-aware scalar operations in Python loops",
+    "Unit-heavy pipelines where pint's per-operation overhead dominates"
+  ],
+  "skip_it_when": [
+    "Work is on large arrays, where NumPy does the arithmetic either way",
+    "You rely on pint features or behaviours pintrs has not reproduced"
+  ],
+  "caveats": [
+    "The 146.3x string-parsing figure benefits from pintrs' unit-expression cache under a repeated input",
+    "Single machine, best-of-five timings"
+  ],
+  "tradeoffs": [
+    "Reimplementation: edge-case differences from pint are possible"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md",
+      "quote": "Measured on 2026-09-15 on an Intel Core i5-12600K (Linux x86_64), with Python 3.13.5, pintrs 0.4.6 built in release mode, pint 0.26.1, and NumPy 2.4.3. Results are the best of five runs of 10,000 operations with warm unit caches;"
+    },
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md",
+      "quote": "| Quantity from string (`\"9.81 m/s**2\"`) | 0.46 us | 66.86 us | **146.3x** |\n| Conversion (km → m) | 0.28 us | 8.76 us | **31.0x** |"
+    },
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md",
+      "quote": "| Multiply quantities | 0.72 us | 6.02 us | **8.4x** |\n| Parse units (`\"kg * m / s ** 2\"`) | 0.36 us | 2.14 us | **6.0x** |"
+    },
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md",
+      "quote": "| Conversion (m → km) | 1.11 us | 9.40 us | **8.5x** |\n| Sum | 1.10 us | 20.82 us | **19.0x** |"
+    },
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md",
+      "quote": "| Logarithmic conversion (dBm → W) | 10.21 us | 23.12 us | **2.3x** |"
+    },
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/README.md",
+      "quote": "**NumPy arrays (1000 float64 elements, created with `ureg.Quantity`):**"
+    },
+    {
+      "url": "https://github.com/BioDisCo/pintrs/blob/6e91920fddab7ed7ac6f8a71be7764b091b8ed12/src/registry.rs",
+      "quote": "if let Some(cached) = self.unit_expr_cache.get(expr) {\n            return Ok(cached.clone());\n        }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

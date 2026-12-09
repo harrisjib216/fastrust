@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/gatewaytofredom/pidna",
+  "name": "pidna (Rust drop-in replacement for Python's idna)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "idna (pure Python; version not stated)",
+  "verdict": "confirm",
+  "verdict_reason": "The benchmark is a simple single-threaded loop calling both libraries on the same domain with no result caching on either side, and the gains are plausible for moving idna's per-code-point Python validation into Rust: 49-68x on typical ASCII domains and 7-16x on Unicode ones. The 418x headline is one long synthetic domain (8 hyphenated labels), where idna's per-character checks scale worst. Hardware and idna version are not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is public, but the x86-64 machine, idna version and Python version are not given (an Apple M4 is named for the second column).",
+  "claimed_speedup": "x86-64: api.github.com 50k encodes 408.97 ms vs 6.02 ms (68.0x); UTS #46 ASCII 466.38 vs 9.54 ms (48.9x); 8-label ASCII domain 1501.13 vs 3.59 ms (418.1x); münchen.de UTS #46 243.33 vs 24.59 ms (9.9x); CJK 179.37 vs 10.93 ms (16.4x)",
+  "workload": "Encoding fixed ASCII, Unicode and CJK domain names in a loop of 20k-50k calls",
+  "metric": "median of 5 timed loops",
+  "hardware": "Unnamed x86-64 machine (AVX2); Apple M4",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gatewaytofredom/pidna/blob/98afdade0ef057e734d0ec005ed3a521b500406f/README.md#performance",
+  "repo_url": "https://github.com/gatewaytofredom/pidna",
+  "docs_url": "https://pypi.org/project/pidna/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, abi3)",
+  "platforms": "cp39-abi3 wheels for Linux, macOS and Windows",
+  "install": "pip install pidna",
+  "maintenance_status": "active (new, 0.1.0; last commit 2026-11-28)",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "IDNA 2008/UTS #46 encoding for Python in Rust, roughly 50x faster on ASCII domains and 10-16x on Unicode ones than the idna package.",
+  "how_it_is_fast": "Label validation, UTS #46 mapping and Punycode run in Rust with an all-ASCII fast path checked by SIMD (AVX2/SSE2/NEON), instead of idna's per-code-point Python checks and table lookups.",
+  "use_it_when": [
+    "Code that normalizes or validates many hostnames (crawlers, URL parsing, email handling)"
+  ],
+  "skip_it_when": [
+    "You encode a handful of domains: idna's tens of microseconds per call rarely matter"
+  ],
+  "caveats": [
+    "418x comes from one long synthetic domain",
+    "No hardware or idna version for the x86 numbers"
+  ],
+  "tradeoffs": [
+    "Reimplementation; differential fuzzing against idna is the main correctness check"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gatewaytofredom/pidna/blob/98afdade0ef057e734d0ec005ed3a521b500406f/README.md",
+      "quote": "up to 418x faster on ASCII domains and 10–16x faster on Unicode domains"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/pidna/blob/98afdade0ef057e734d0ec005ed3a521b500406f/README.md",
+      "quote": "| Workload | `idna` (x86-64) | `pidna` (x86-64 AVX2) | `pidna` (Apple M4 NEON) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/pidna/blob/98afdade0ef057e734d0ec005ed3a521b500406f/README.md",
+      "quote": "| Small ASCII (`api.github.com`, 50k) | 408.97 ms | 6.02 ms (**68.0x**) | 5.78 ms (**47.0x** vs M4 `idna`) |\n| Medium ASCII UTS #46 (`API.GitHub.COM`, 50k) | 466.38 ms | 9.54 ms (**48.9x**) | 8.81 ms (**31.3x** vs M4 `idna`) |\n| Long ASCII (8 labels, 20k) | 1501.13 ms | 3.59 ms (**418.1x**) | 3.45 ms (**286.2x** vs M4 `idna`) |\n| Unicode UTS #46 (`münchen.de`, 20k) | 243.33 ms | 24.59 ms (**9.9x**) | 18.94 ms (**7.0x** vs M4 `idna`) |\n| CJK (`例え.jp`, 20k) | 179.37 ms | 10.93 ms (**16.4x**) | 7.28 ms (**15.1x** vs M4 `idna`) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/pidna/blob/98afdade0ef057e734d0ec005ed3a521b500406f/benchmarks/bench.py",
+      "quote": "ASCII_LONG = \".\".join([\"sub-domain-label-01\"] * 8) + \".example.com\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

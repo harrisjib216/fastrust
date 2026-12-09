@@ -1,0 +1,104 @@
+{
+  "id": "https://github.com/kitojs/kito",
+  "name": "Kito (TypeScript web framework on a Rust hyper core)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "Express, the default Node.js web framework, and Fastify, Hono, Koa, Restify, TinyHTTP, Hapi and Elysia",
+  "verdict": "downgrade",
+  "verdict_reason": "The published hello-world run (282,020.9 req/s against Express's 9,914.66 and Fastify's 42,597.14 on Node, about 28x and 6.6x, derived from page data) does not exercise JavaScript request handling: Kito parses each handler's source with acorn, and a handler that only sends a constant, like the benchmark's ctx.res.send(\"hello world!\"), is compiled into a prebuilt Rust response that hyper serves without calling into JavaScript. That is why Node and Bun score the same (282,020.9 and 283,106.67). Real handlers with logic, context access or middleware take the normal JS-callback path, which was not measured.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness, cases and result JSON with the machine (i5-8600K, Linux) are in the repository, but it is a single hello-world route with no versions of the competing frameworks and no rustc version.",
+  "claimed_speedup": "bench/results/comparison-node.json (Node runtime, i5-8600K): kito 282020.9 req/s, fastify 42597.14, hono 37869.16, express 9914.66 ('-96.48%'); comparison-bun.json: kito 283106.67, elysia 149351.06, express 36992.17. About 28x Express and 6.6x Fastify on Node (derived from page data).",
+  "workload": "wrk with 100 threads and 100 keep-alive connections for 30 s against a single GET / route returning \"hello world!\" in each framework, client and server on the same machine; the config's pipelining: 10 is not passed to wrk.",
+  "metric": "throughput (requests per second)",
+  "hardware": "Intel Core i5-8600K @ 3.60GHz, 31 GB",
+  "os": "Linux 6.12.48 (Manjaro)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-node.json",
+  "repo_url": "https://github.com/kitojs/kito",
+  "docs_url": "https://www.npmjs.com/package/kitojs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (hyper, napi-rs) with a TypeScript API",
+  "platforms": "Node.js and Bun on platforms with prebuilt napi binaries",
+  "install": "npm install kitojs",
+  "maintenance_status": "active (alpha; last release 1.0.0-alpha.8, 2025-12-17)",
+  "stars": null,
+  "last_commit": "2026-01-03",
+  "one_liner": "A TypeScript web framework on a Rust hyper server whose 28x-over-Express hello-world benchmark is served from a precomputed Rust response without running the JavaScript handler.",
+  "how_it_is_fast": "HTTP parsing, routing and response writing run in hyper inside a napi addon. In addition, at route registration Kito parses each handler's source with acorn; handlers that only send a constant (or a simple parameter template) and have no middleware become a precomputed response in Rust, so those requests never cross into JavaScript.",
+  "use_it_when": [
+    "You serve many constant or template-only routes and want them answered entirely in Rust",
+    "You are prepared to measure your own handlers on an alpha framework"
+  ],
+  "skip_it_when": [
+    "You expect the published 28x to carry over to handlers with real logic: those call back into JavaScript and were not benchmarked",
+    "You need a mature middleware ecosystem (Express, Fastify)"
+  ],
+  "caveats": [
+    "The benchmarked handler is eligible for the static-response fast path, so the JS callback path is unmeasured",
+    "Single hello-world route; wrk client on the same 6-core machine with 100 threads",
+    "The config lists pipelining: 10, but the wrk command does not use it",
+    "No framework versions or date recorded with the results"
+  ],
+  "tradeoffs": [
+    "Native addon and an alpha API",
+    "Handler source analysis means behaviour depends on how a handler is written"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-node.json",
+      "quote": "\"cpu\": \"Intel(R) Core(TM) i5-8600K CPU @ 3.60GHz\",\n    \"memory\": \"31 GB\",\n    \"platform\": \"linux 6.12.48-1-MANJARO\""
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-node.json",
+      "quote": "\"framework\": \"kito\",\n      \"requests\": 282020.9,"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-node.json",
+      "quote": "\"framework\": \"fastify\",\n      \"requests\": 42597.14,"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-node.json",
+      "quote": "\"framework\": \"hono\",\n      \"requests\": 37869.16,"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-node.json",
+      "quote": "\"framework\": \"express\",\n      \"requests\": 9914.66,\n      \"latency\": 12.59,\n      \"throughput\": 2369781.76,\n      \"difference\": \"-96.48%\""
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-bun.json",
+      "quote": "\"framework\": \"kito\",\n      \"requests\": 283106.67,"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-bun.json",
+      "quote": "\"framework\": \"elysia\",\n      \"requests\": 149351.06,"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/results/comparison-bun.json",
+      "quote": "\"framework\": \"express\",\n      \"requests\": 36992.17,"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/cases/basic/kito.ts",
+      "quote": "app.get(\"/\", (ctx) => {\n    ctx.res.send(\"hello world!\");\n  });"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/packages/kitojs/src/server/server.ts",
+      "quote": "if (this.middlewares.length === 0 && routeMiddlewares.length === 0) {\n      staticResponse = analyzeHandler(finalHandler);\n    }"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/packages/kitojs/src/server/analyzer.ts",
+      "quote": "export function analyzeHandler(handler: Function): StaticResponseType {\n  const source = handler.toString();"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/packages/core/src/server/routes.rs",
+      "quote": "ResponseStrategy::FullStatic(response)"
+    },
+    {
+      "url": "https://github.com/kitojs/kito/blob/33b3c40ef365c3af396051b22bc89f0a2e7915c7/bench/utils/http.ts",
+      "quote": "const cmd = `wrk -t${connections} -c${connections} -d${duration}s -H \"Connection: keep-alive\" ${url}`;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

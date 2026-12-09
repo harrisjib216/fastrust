@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/gowthamkumar-nandakishore/jton",
+  "name": "JTON (JSON superset with a token-saving table syntax, Rust core for Python)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "Python's json module (stdlib); orjson also measured",
+  "verdict": "downgrade",
+  "verdict_reason": "On the standard nativejson-benchmark files loads is 1.5-2.1x faster than json.loads, but orjson, measured in the same tables, is faster than JTON on every parse and dump (JTON reaches 0.53-0.75x of orjson's parse throughput). On a 338 MB object-heavy file the stdlib parses faster than JTON (1.75 s vs 2.43 s). The dumps speedup is stated as 1.5-5.5x in the results file but 1.0-4.3x in the README. As a faster JSON library it is dominated by orjson; its real point is the Zen Grid format's token savings for LLM prompts.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark scripts and standard datasets are public with Python 3.13 and Rust 1.94 stated, but no machine is named ('this machine') and the two documents disagree on the dumps range.",
+  "claimed_speedup": "loads: canada.json 132 vs 63 MB/s (2.1×), citm_catalog 346 vs 184 MB/s (1.9×), twitter 227 vs 154 MB/s (1.5×); orjson 235/459/428 MB/s. 338.1 MB file: parse 2.43 s vs stdlib 1.75 s; dump 0.81 s vs 1.78 s (2.2×)",
+  "workload": "loads/dumps of canada.json, citm_catalog.json and twitter.json, and a 338 MB object-heavy JSON file",
+  "metric": "throughput (MB/s) and wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Python 3.13, Rust 1.94, pyo3 0.20",
+  "benchmark_date": "2026-03-27",
+  "benchmark_url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+  "repo_url": "https://github.com/gowthamkumar-nandakishore/jton",
+  "docs_url": "https://pypi.org/project/jton/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.10+ wheels (AVX2 SIMD path on x86)",
+  "install": "pip install jton",
+  "maintenance_status": "stale (1.0.3; last commit 2026-04-25)",
+  "stars": null,
+  "last_commit": "2026-04-25",
+  "one_liner": "A JSON-compatible parser with a compact table syntax for LLM prompts; about 2x faster than json.loads but slower than orjson.",
+  "how_it_is_fast": "A SIMD structural scan (AVX2/AVX-512) with lexical-core float parsing and ryu float formatting in Rust, building Python objects directly.",
+  "use_it_when": [
+    "You want the Zen Grid syntax to cut LLM prompt tokens for tabular data and also read plain JSON"
+  ],
+  "skip_it_when": [
+    "You only need fast JSON: orjson is faster at both loads and dumps",
+    "Very large object-heavy documents, where the stdlib parsed faster in its own test"
+  ],
+  "caveats": [
+    "Dumps speedup range differs between README (1.0-4.3x) and results file (1.5-5.5x)",
+    "No machine stated"
+  ],
+  "tradeoffs": [
+    "Non-standard format extensions; Zen Grid output is not JSON"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+      "quote": "| canada.json (2.25 MB, number-heavy) | **132 MB/s** | 63 MB/s | **2.1×** | 235 MB/s | 0.56× |\n| citm_catalog.json (1.78 MB, mixed) | **346 MB/s** | 184 MB/s | **1.9×** | 459 MB/s | 0.75× |\n| twitter.json (0.65 MB, string-heavy) | **227 MB/s** | 154 MB/s | **1.5×** | 428 MB/s | 0.53× |"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+      "quote": "| Parse / decode | 2.43 s (**138.9 MB/s**) | **1.75 s (193.5 MB/s)** | stdlib |\n| Dump / encode (`zen_grid=False`) | **0.81 s (126.5 MB/s)** | 1.78 s (57.3 MB/s) | **JTON** |"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+      "quote": "**Python**: 3.13 | **Rust**: 1.94 | **pyo3**: 0.20 (ABI3 forward compat)"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+      "quote": "### Large-file case study: `akbe_doc_classifier.json` (338.1 MB)"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+      "quote": "**Date**: March 27, 2026"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/BENCHMARK_RESULTS.md",
+      "quote": "> JTON JSON mode is **1.5–5.5× faster than stdlib** across all datasets."
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/README.md",
+      "quote": "- JTON `dumps` JSON mode is **1.0–4.3× faster** than stdlib"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/README.md",
+      "quote": "- orjson is faster on raw JSON; JTON's advantage is Zen Grid token reduction which orjson cannot provide"
+    },
+    {
+      "url": "https://github.com/gowthamkumar-nandakishore/jton/blob/08af2de3c59b738b5dd723dcd9411e53c589213d/README.md",
+      "quote": "| Dump / encode | 1.78 s (57.3 MB/s) | **0.81 s** (126.5 MB/s) | **JTON 2.2× faster** |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

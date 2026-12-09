@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/oberbichler/javapyn",
+  "name": "javapyn (Rust Solr javabin decoder for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Requesting Solr responses as JSON and parsing them with json.loads or orjson.loads",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2.0x headline for object output is against the stdlib json.loads. Against orjson, which the same table lists, javapyn.deserialize takes 0.3302 s vs 0.3540 s, about 1.07x (derived from page data). The 4.0x row (deserialize_arrow) returns a columnar pyarrow RecordBatch rather than Python dicts, so it is a different output. Each method is timed once on one in-memory buffer, with no repetition. The README's '2.3x smaller wire payload' does not match its own sizes (113.38 vs 71.42 MB is about 1.6x, derived from page data). The memory savings (395 vs 647 MB for orjson) are the more distinctive result.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the scripts are public and the machine is stated, but each method is timed in a single run and no raw output is committed.",
+  "claimed_speedup": "1_000_000 Solr movie records: json.loads 0.6539 s, orjson.loads 0.3540 s (1.8x), javapyn.deserialize 0.3302 s (2.0x), deserialize_arrow 0.1694 s (4.0x). vs orjson about 1.07x for Python objects (derived from page data). Streaming 20_000_000 records: 399,780 docs/sec as objects",
+  "workload": "Decoding a 1,000,000-document Solr select response held in memory (javabin 71.42 MB vs JSON 113.38 MB), and streaming 20,000,000 documents",
+  "metric": "wall time of a single decode; peak RSS",
+  "hardware": "Apple M1 Pro",
+  "os": "macOS",
+  "toolchain": "CPython 3.14",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/scripts/bench_huge_data.py",
+  "repo_url": "https://github.com/oberbichler/javapyn",
+  "docs_url": "https://pypi.org/project/javapyn/",
+  "license": "ISC",
+  "usability": "copyable",
+  "language": "Rust (PyO3, arrow C data interface)",
+  "platforms": "CPython 3.10+",
+  "install": "pip install javapyn",
+  "maintenance_status": "active (0.2.0; last commit 2026-08-17)",
+  "stars": null,
+  "last_commit": "2026-08-17",
+  "one_liner": "Rust decoder for Solr's binary javabin format; on par with orjson on JSON for dict output, with lower memory and a faster Arrow path.",
+  "how_it_is_fast": "It decodes Solr's compact javabin tag stream in Rust, either into Python objects or straight into Arrow columns without creating per-value Python objects, and can stream documents as network chunks arrive.",
+  "use_it_when": [
+    "You fetch large Solr result sets and want lower memory, streaming /export decoding, or Arrow/Polars output"
+  ],
+  "skip_it_when": [
+    "You only need Python dicts and already use orjson on wt=json: speed is about the same"
+  ],
+  "caveats": [
+    "Headline is vs stdlib json; vs orjson about 1.07x",
+    "Each method is timed in a single run",
+    "Wire-size ratio in the README is overstated"
+  ],
+  "tradeoffs": [
+    "Solr-specific binary format; needs wt=javabin on the request"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/README.md",
+      "quote": "We measured performance on a modern system (CPython 3.14, Apple Silicon M1 Pro). The benchmarks are fully reproducible using the scripts folder."
+    },
+    {
+      "url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/README.md",
+      "quote": "This benchmark parses 1_000_000 movie records (JSON = 113.38 MB, javabin = 71.42 MB, representing a 2.3x smaller wire payload):"
+    },
+    {
+      "url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/README.md",
+      "quote": "| json.loads (std-lib JSON)          |  0.6539 s  |    522.0 MB     | baseline speed                |\n| orjson.loads (Rust JSON)           |  0.3540 s  |    647.2 MB     | 1.8x faster                   |\n| javapyn.deserialize (Rust)         |  0.3302 s  |    395.0 MB     | 2.0x faster with 25% less RAM |\n| javapyn.deserialize_arrow (Polars) |  0.1694 s  |    100.2 MB     | 4.0x faster with 5x less RAM  |"
+    },
+    {
+      "url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/README.md",
+      "quote": "This benchmark stream-processes 20_000_000 movie records (ca. 1.43 GB javabin, equivalent to ca. 4.5 GB raw Solr JSON) on the fly."
+    },
+    {
+      "url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/README.md",
+      "quote": "| StreamDecoder (Objects)     |  50.03 s   |     399,780      | flat (~523 MB)  | Streaming Python dictionary structures     |"
+    },
+    {
+      "url": "https://github.com/oberbichler/javapyn/blob/c4da830927d1004143f389a3e052aa91b46c5432/scripts/bench_huge_data.py",
+      "quote": "start_time = time.perf_counter()\n    data_orjson = orjson.loads(json_bytes)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

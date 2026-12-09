@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/felixkrueger/trimgalore",
+  "name": "Trim Galore v2 (Rust rewrite of the adapter and quality trimmer)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Trim Galore v0.6.11 (Perl wrapper around Cutadapt 5.2, with pigz and igzip), as installed from bioconda in nf-core pipelines",
+  "verdict": "downgrade",
+  "verdict_reason": "On an 84M-read paired-end WGBS dataset, with hyperfine and committed raw data, the Rust v2.1.0-beta.7 binary was 8.26x faster single-threaded and 4.54x faster at the nf-core default of 8 cores than Perl Trim Galore + Cutadapt, using 5.9x to 13.5x less CPU. But the Rust runs wrote gzip level 1, about 75% larger output than the level-6 output of the Perl version; the shipped default is now level 2, which the authors measured at 14% more CPU on Linux x86-64 than level 1. The speedup is real but partly bought with output size, and was measured on a beta (the current release is 2.7.0).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but scripts/benchmark.sh reproduces the full matrix, all 20 hyperfine JSON files and logs are committed, the dataset is a public SRA run and the server (Intel Xeon 6975P-C) and tool versions are stated; the rustc version is not.",
+  "claimed_speedup": "84M paired-end reads (SRR24827373), Perl 0.6.11 vs Rust v2.1.0-beta.7: 1 core 2,717s vs 329s wall (8.26×), 4,437s vs 329s CPU (13.49×); 4 cores 409s vs 81s (5.06×); 8 cores 257s vs 57s (4.54×), CPU 2,972s vs 501s (5.93×); 16 cores 231s vs 61s (3.77×), CPU 3,100s vs 706s (4.39×).",
+  "workload": "Adapter auto-detection, adapter and quality trimming, pair validation and gzip output of an 84M-read paired-end whole-genome bisulfite-seq run (SRR24827373, about 4.4 GiB gzipped), at 1 to 24 cores",
+  "metric": "wall time and CPU time (user + system), hyperfine --warmup 1 --runs 10",
+  "hardware": "Intel Xeon 6975P-C server; laptop rerun of the Rust build on an Apple M1 Pro (10 cores, 32 GiB)",
+  "os": "",
+  "toolchain": "Rust v2.1.0-beta.7 release build (rustc version not stated); Perl Trim Galore 0.6.11 with Cutadapt 5.2, pigz and igzip",
+  "benchmark_date": "2026-04-29",
+  "benchmark_url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+  "repo_url": "https://github.com/felixkrueger/trimgalore",
+  "docs_url": "https://www.trimgalore.com/",
+  "license": "GPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (single static binary; Homebrew, bioconda, Cargo, Docker)",
+  "install": "brew install trim-galore (or conda install -c bioconda trim-galore, cargo install trim-galore)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "Single-binary Rust rewrite of Trim Galore; 4.5x faster and 5.9x less CPU than Perl Trim Galore + Cutadapt at 8 cores, measured with lighter gzip output.",
+  "how_it_is_fast": "Adapter detection, trimming, filtering and compression run in one pass in one process with a worker pool (N workers, 2 decompressors, a batcher and a writer), instead of Perl driving Cutadapt and pigz as separate pipelined processes; a Myers bit-parallel prefilter skips the scalar alignment when no adapter match is possible, and records are written with one buffered write each.",
+  "use_it_when": [
+    "You run Trim Galore in nf-core or similar pipelines and pay for CPU-hours: the same flags and output names carry over",
+    "You want deterministic thread counts instead of Cutadapt and pigz subprocess fan-out"
+  ],
+  "skip_it_when": [
+    "You need gzip output as small as the Perl version's level-6 files without extra CPU; raise --compression and expect some of the gap to close",
+    "You rely on one of the documented deliberate departures from Perl 0.6.x behaviour"
+  ],
+  "caveats": [
+    "Rust runs used gzip level 1, whose output is about 75% larger than the level-6 output of the Perl/gzip default; the current default level 2 costs 14% more CPU than level 1 on Linux x86-64",
+    "Measured on v2.1.0-beta.7; later releases (2.7.0 now) were not rerun on the same matrix",
+    "Gains flatten past 8 cores because gzip output I/O to the disk overlay becomes the bottleneck",
+    "The Perl comparison was not rerun on the M1 Pro laptop"
+  ],
+  "tradeoffs": [
+    "Larger .fq.gz files at the default compression level unless --compression or --clumpify is used"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "| 1 | 2,717s | 329s | **8.26×** | 4,437s | 329s | **13.49×** |\n| 4 | 409s | 81s | **5.06×** | 2,927s | 389s | **7.52×** |\n| 8 | 257s | 57s | **4.54×** | 2,972s | 501s | **5.93×** |\n| 16 | 231s | 61s | **3.77×** | 3,100s | 706s | **4.39×** |"
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "84M paired-end reads — Buckberry et al. 2023 [`SRR24827373`](https://www.ncbi.nlm.nih.gov/sra/?term=SRR24827373)"
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "### Trim Galore v0.6.11 (Perl 5 + Cutadapt 5.2 + igzip + pigz)"
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "## Server benchmark: Intel Xeon 6975P-C (dockyard-oxy-0)"
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "The v2.1.0-beta.7 numbers above were measured at gzip level 1, whose `.fq.gz` output is roughly 75% larger than gzip-level-6 output (the older Perl/`gzip(1)` default). The default output level is 2."
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "Relative to level 1 it costs 3% more CPU on Apple M-series and 14% more CPU (18% more wall time at `--cores 2`) on Linux x86-64"
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "Tested with `hyperfine --warmup 1 --runs 10` per condition."
+    },
+    {
+      "url": "https://github.com/FelixKrueger/TrimGalore/blob/76c0da7e2ee2c01cf8d0b05f2f84acd821fa96ce/docs/src/content/docs/performance/benchmarks.md",
+      "quote": "**Myers' bit-parallel adapter alignment prefilter** (beta.7)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

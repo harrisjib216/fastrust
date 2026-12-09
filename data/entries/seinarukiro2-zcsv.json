@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/Seinarukiro2/zcsv",
+  "name": "zcsv (Rust CSV reader/writer with a csv-module-like API)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "Python's standard-library csv module (C implementation)",
+  "verdict": "downgrade",
+  "verdict_reason": "'Same API, 4-6x faster' compares unlike work. zcsv's reader yields one reused cursor object whose fields become Python strings only when accessed, while csv.reader builds a fresh list of str for every row; rows must be copied with snapshot() or to_list() to be kept, so it is not the same API. No benchmark script is published, so it is unknown whether the timed loop touched every field. The writer, which does comparable work, is 1.4x faster.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with machine and Python version but no benchmark code, data or description of what each loop does with the rows.",
+  "claimed_speedup": "100,000 rows: reader() 10 cols 0.080s vs 0.018s (4.4x), 50 cols 0.335s vs 0.073s (4.6x); DictReader() 50 cols 0.491s vs 0.082s (6.0x); writer() 1.4x",
+  "workload": "Reading and writing a 100,000-row CSV with 10 or 50 columns",
+  "metric": "wall time",
+  "hardware": "Apple Silicon M4",
+  "os": "macOS",
+  "toolchain": "Python 3.13",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Seinarukiro2/zcsv/blob/d2f24a1dabcf67201f4fbbc436ff0740b8a7ebb4/README.md#benchmarks",
+  "repo_url": "https://github.com/Seinarukiro2/zcsv",
+  "docs_url": "https://pypi.org/project/zcsv/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.9+ wheels",
+  "install": "pip install zcsv",
+  "maintenance_status": "stale (0.2.1; last commit 2026-04-05)",
+  "stars": null,
+  "last_commit": "2026-04-05",
+  "one_liner": "A Rust CSV reader for Python whose 4-6x over the csv module comes largely from lazy, reused row objects; writing is 1.4x faster.",
+  "how_it_is_fast": "The file is parsed into one shared byte buffer and the reader hands back a single reused cursor that creates Python strings only for fields that are accessed, avoiding a list and per-field str objects for every row.",
+  "use_it_when": [
+    "Scanning large CSVs where only a few columns of each row are read"
+  ],
+  "skip_it_when": [
+    "Code that stores rows or passes them on: rows must be snapshotted, which gives back much of the saving",
+    "You need a proven drop-in: cursor reuse changes semantics"
+  ],
+  "caveats": [
+    "No benchmark code; unclear whether timed loops accessed fields",
+    "'Same API' is not exact: rows are reused cursors"
+  ],
+  "tradeoffs": [
+    "Lazy cursor semantics differ from csv.reader's independent lists"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Seinarukiro2/zcsv/blob/d2f24a1dabcf67201f4fbbc436ff0740b8a7ebb4/README.md",
+      "quote": "`import zcsv as csv` — same API, 4-6x faster."
+    },
+    {
+      "url": "https://github.com/Seinarukiro2/zcsv/blob/d2f24a1dabcf67201f4fbbc436ff0740b8a7ebb4/README.md",
+      "quote": "100,000 rows, Python 3.13, Apple Silicon M4:"
+    },
+    {
+      "url": "https://github.com/Seinarukiro2/zcsv/blob/d2f24a1dabcf67201f4fbbc436ff0740b8a7ebb4/README.md",
+      "quote": "| `reader()` 10 cols | 0.080s | 0.018s | **4.4x** |\n| `reader()` 50 cols | 0.335s | 0.073s | **4.6x** |\n| `DictReader()` 10 cols | 0.124s | 0.025s | **5.0x** |\n| `DictReader()` 50 cols | 0.491s | 0.082s | **6.0x** |\n| `writer()` 10 cols | 0.160s | 0.112s | **1.4x** |"
+    },
+    {
+      "url": "https://github.com/Seinarukiro2/zcsv/blob/d2f24a1dabcf67201f4fbbc436ff0740b8a7ebb4/README.md",
+      "quote": "**Storing rows:** The cursor reuses the same object. To collect rows, use `snapshot()`:"
+    },
+    {
+      "url": "https://github.com/Seinarukiro2/zcsv/blob/d2f24a1dabcf67201f4fbbc436ff0740b8a7ebb4/README.md",
+      "quote": "name = row[0]          # lazy — creates Python string only now"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/sebastian-schuler/spatial-rules",
+  "name": "spatial-rules (Rust spatial rules engine for Node/Bun, WASM and Python)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "turf.js (pure-JavaScript geometry with JSTS relate), the default JavaScript geo library; Shapely 2.x/GEOS for the Python binding",
+  "verdict": "confirm",
+  "verdict_reason": "Against turf.js doing the same check, with matched counts asserted equal, the addon took 18.5 ms vs 1.11 s for 1,000 candidates against 30 rules (~60x) and 1.9 s vs 14.4 s on real country boundaries (~7.6x); against the strongest hand-written JavaScript (rbush index + turf) the gap shrinks to ~2.8x, and turf wins tiny queries. The README also reports that Shapely/GEOS beats the engine (~4.5x on the core batch), so the claim is scoped to JavaScript and holds as stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark code and a deterministic seeded dataset are in the repository and methodology is documented in detail, but the README does not state the CPU, and runtime versions are given only for some runs.",
+  "claimed_speedup": "README vs turf.js: 1,000 candidates × 30 rules 1.11 s vs 18.5 ms (~60×); 300 rules naive scan 5.2 s vs 5.6 ms (~940×); rbush index + turf 15.7 ms vs 5.6 ms (~2.8×); 20,000 rules 61.8 ms vs 5.6 ms (11×); full HTTP query 182 ms vs 22.3 ms (~8×); 5,000 candidates on real country boundaries 14.4 s vs 1.9 s (~7.6×). Versus Shapely/GEOS core batch ~3 ms vs ~13 ms (Shapely ~4.5×).",
+  "workload": "Batch query of candidate GeoJSON footprints against an R*-tree-indexed ruleset (parse, spatial predicate, where filter, result mask) on a deterministic seeded dataset of country-scale MultiPolygons, plus a 258-country real-boundary set (546k vertices).",
+  "metric": "time per batch",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/sebastian-schuler/spatial-rules/blob/d9c9f2fde5400523f2fae7e20614bb525a471106/README.md",
+  "repo_url": "https://github.com/sebastian-schuler/spatial-rules",
+  "docs_url": "https://www.npmjs.com/package/spatial-rules",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (geo, rstar) with Node/Bun native addon, WebAssembly and PyO3 bindings",
+  "platforms": "Node.js and Bun (native addon), Deno/browsers/edge (WASM), Python",
+  "install": "npm install spatial-rules",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-17",
+  "one_liner": "A Rust spatial rules engine that evaluates geometry batches about 8-60x faster than turf.js (2.8x faster than an rbush+turf hand-rolled index), while Shapely/GEOS stays faster in Python.",
+  "how_it_is_fast": "Each rule's geometry is prepared once per ruleset and reused across all candidates and requests (about 31x on its own), and rules are indexed in an R*-tree, so cost stays flat as rules grow; turf's JSTS relate rebuilds geometry graphs per pair in JavaScript.",
+  "use_it_when": [
+    "You match many candidate geometries against a fixed set of zones or rules in JavaScript",
+    "Rulesets are large (hundreds to tens of thousands of polygons)"
+  ],
+  "skip_it_when": [
+    "Your queries are tiny (a few candidates), where the ~5 ms per-call parse and FFI floor loses to turf",
+    "You are in Python: Shapely/GEOS was faster in the project's own measurements"
+  ],
+  "caveats": [
+    "CPU not stated in the README",
+    "Synthetic seeded dataset for most rows; one real-boundary row"
+  ],
+  "tradeoffs": [
+    "Native addon or WASM instead of pure JavaScript",
+    "Per-call GeoJSON parse and boundary cost"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sebastian-schuler/spatial-rules/blob/d9c9f2fde5400523f2fae7e20614bb525a471106/README.md",
+      "quote": "| 1,000 candidates × 30 rules (core batch) | 1.11 s | 18.5 ms | **~60×** |\n| 300 rules × 1,000 candidates, naive scan | 5.2 s | 5.6 ms | **~940×** |\n| 300 rules, strongest JS answer (rbush index + turf) | 15.7 ms | 5.6 ms | ~2.8× |\n| 1,000 candidates × 20,000 rules | 61.8 ms | 5.6 ms | 11× |\n| Full query over HTTP (`where` + exclusions) | 182 ms | 22.3 ms | ~8× |\n| 5,000 candidates, real country boundaries | 14.4 s | 1.9 s | ~7.6× |"
+    },
+    {
+      "url": "https://github.com/sebastian-schuler/spatial-rules/blob/d9c9f2fde5400523f2fae7e20614bb525a471106/README.md",
+      "quote": "| 1,000 candidates × 30 rules (core batch) | ~3 ms | ~13 ms | **Shapely ~4.5×** |"
+    },
+    {
+      "url": "https://github.com/sebastian-schuler/spatial-rules/blob/d9c9f2fde5400523f2fae7e20614bb525a471106/README.md",
+      "quote": "Turf only comes out ahead on a tiny query: 20 candidates clustered on one\ncountry, where its bbox fast-reject beats the addon's ~5 ms per-call floor\n(parse + FFI)."
+    },
+    {
+      "url": "https://github.com/sebastian-schuler/spatial-rules/blob/d9c9f2fde5400523f2fae7e20614bb525a471106/README.md",
+      "quote": "Across real data (258 countries, 546k\nvertices) per-query cost is independent of rule complexity for the same reason."
+    },
+    {
+      "url": "https://github.com/sebastian-schuler/spatial-rules/blob/d9c9f2fde5400523f2fae7e20614bb525a471106/docs/benchmarks.md",
+      "quote": "that work across every footprint and every request — a ~31× speedup on its own"
+    }
+  ],
+  "checked": "2026-12-09"
+}

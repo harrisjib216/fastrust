@@ -44,6 +44,7 @@
 |---|---|:-:|---|
 | [**httpxr (httpx-compatible HTTP client with a Rust transport)**](http-clients/bmsuisse-httpxr.md) | A port of httpx's API onto a Rust networking, TLS and compression stack, two to three times faster than httpx for sequential requests and much faster under concurrency. | C | ✅ Holds up |
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
+| [**http_tls (Rust BoringSSL browser-impersonating HTTP client for Python)**](http-clients/real-coder-xd-http-tls.md) | Browser-impersonating Rust HTTP client; its 1.2-2.4x over curl_cffi comes from a handful of live-internet requests, and its 21x parse figure is against BeautifulSoup's pure-Python parser. | C | 🟡 Holds up in part |
 | [**impit for Node.js (browser-impersonating HTTP client in Rust, against got-scraping and undici)**](http-clients/apify-impit.md) | Apify's reqwest/rustls client that impersonates browser TLS and HTTP/2 fingerprints; faster than got-scraping, slower than plain undici. | C | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](http-clients/algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |
 
@@ -56,6 +57,7 @@
 | [**Frostwork (one-pass CSS/XPath extraction for Scrapy)**](web-scraping/scrapy-frostwork.md) | Scrapy project's streaming HTML extractor that answers a page's selectors in one pass without building a tree; 13.9x faster than Parsel per page on a private production corpus. | C | ✅ Holds up |
 | [**kumo (async web crawling framework)**](web-scraping/wihlarkop-kumo.md) | Scrapy-style async crawler in Rust: 69x Scrapy and 3x Colly on a 0.08 s mock run, 4-31% faster on a real site, less memory. | A | 🟡 Holds up in part |
 | [**servo-fetch (headless page fetcher and extractor on the Servo engine)**](web-scraping/konippi-servo-fetch.md) | Single-binary JS-rendering page fetcher built on Servo; 2.4x to 2.8x faster than Node.js Playwright per fetch, but on par with chrome-headless-shell invoked directly. | A | 🟡 Holds up in part |
+| [**Obscura (headless browser engine for scraping and AI agents)**](web-scraping/h4ckf0r0day-obscura.md) | Rust headless browser on V8; 9-16x faster than cold headless Chrome on small test pages, but about 2.5x slower at the median on 98 live sites, with 3x less memory. | C | 🟡 Holds up in part |
 
 ## [Protocol Buffers and RPC](protobuf-and-rpc/README.md)
 
@@ -315,6 +317,7 @@
 | [**ztunnel (Istio ambient mode's node proxy)**](proxies/istio-ztunnel.md) | Istio's Rust per-node mTLS proxy; ambient mode added a twelfth of the Envoy sidecars' p99 latency in an independent test, but it only handles L4. | B | ✅ Holds up |
 | [**rws (rust-web-server: static files, reverse proxy, automatic HTTPS)**](proxies/bohdaq-rust-web-server.md) | Single-binary Rust web server and reverse proxy that served 2.6x to 5.2x Caddy's requests per second in its own CI benchmark, roughly matching nginx. | C | ✅ Holds up |
 | [**Ferron 3 (web server and reverse proxy)**](proxies/ferronweb-ferron.md) | Rust web server whose own benchmarks show 1.5x NGINX on tiny files and cached pages, while its chart data has NGINX 1.8x faster as a reverse proxy. | A | 🟡 Holds up in part |
+| [**meow-rs (Rust implementation of the mihomo / Clash Meta proxy kernel)**](proxies/meow-rs-meow-rs.md) | Rust rewrite of the mihomo (Clash Meta) proxy kernel; 7x smaller binary and 3x less RSS than Go mihomo, better tail latency and DNS QPS, throughput at parity or 11% behind. | A | 🟡 Holds up in part |
 | [**Pingora (Cloudflare's proxy framework)**](proxies/cloudflare-pingora.md) | Cloudflare's Rust proxy framework; cut CPU 70% vs its NGINX/Lua service, but a third-party one-core test puts it at 0.62x stock NGINX on plain HTTP/1.1. | A | 🟡 Holds up in part |
 | [**Aralez (Pingora-based reverse proxy)**](proxies/sadoyan-aralez.md) | Pingora-based Rust reverse proxy whose README chart beats NGINX, while its own fuller benchmark has NGINX ahead 1.7-1.9x until NGINX starts failing. | C | 🟡 Holds up in part |
 | [**binserve (static web server)**](proxies/mufeedvh-binserve.md) | Rust static web server that tied tuned NGINX and beat untuned NGINX 1.7x in its author's 2022 laptop wrk run. | C | 🟡 Holds up in part |

@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/akiomik/mado",
+  "name": "mado (Markdown linter)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "markdownlint (mdl, Ruby), markdownlint-cli and markdownlint-cli2 (Node.js)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's 49-60x comes from the author's hyperfine run of February 2025 on about 1,500 GitLab docs files (0.129 s vs 6.381 to 7.817 s). An independent February 2026 benchmark by the rumdl project on the Rust Book (478 files) measured mado at 77 ms against 2.2 s for markdownlint-cli2 and 2.7 s for markdownlint-cli, about 29x to 35x (derived from page data): the speedup holds, at a smaller multiple on a smaller corpus.",
+  "evidence_tier": "B",
+  "tier_reason": "The headline numbers are first-party (public hyperfine script and dataset, M1 Max stated, rustc and tool versions not), and an independent benchmark published by another linter's authors reproduces a speedup of the same order.",
+  "claimed_speedup": "README: 'Approx. 49-60x faster' than markdownlint; linting ~1,500 GitLab Markdown files: mado 0.129 s, markdownlint-cli 6.381 s, markdownlint (Ruby) 6.609 s, markdownlint-cli2 7.817 s. Independent (rumdl project, Rust Book, 478 files): mado 77 ms, markdownlint-cli2 2.2 s, markdownlint-cli 2.7 s, i.e. 29x and 35x (derived from page data).",
+  "workload": "One lint run over a directory of Markdown files with matching rule configurations: the GitLab documentation tree (about 1,500 files) in the README; the Rust Book (478 files) in the independent run",
+  "metric": "wall time per run (hyperfine mean)",
+  "hardware": "MacBook Pro (2021, M1 Max) for the README run; not stated for the independent run",
+  "os": "macOS (README run)",
+  "toolchain": "cargo build --locked --release; rustc version not stated",
+  "benchmark_date": "2025-02",
+  "benchmark_url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+  "repo_url": "https://github.com/akiomik/mado",
+  "docs_url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux and Windows (Homebrew, Nix, Scoop, WinGet, Cargo)",
+  "install": "brew install mado (or cargo install mado)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-05",
+  "one_liner": "Markdown linter implementing most markdownlint rules; 49-60x faster than markdownlint and markdownlint-cli/cli2 in the author's run, about 29-35x in an independent one.",
+  "how_it_is_fast": "A compiled binary that parses each file once with comrak into an AST and runs all rules over it in parallel across files, against Node.js and Ruby linters that pay interpreter startup and run rules in a single dynamic-language process.",
+  "use_it_when": [
+    "You lint large Markdown documentation trees in CI or pre-commit hooks and the markdownlint rule set (MD001 to MD0xx) is what you want",
+    "You want a single static binary with no Node.js or Ruby runtime"
+  ],
+  "skip_it_when": [
+    "You rely on markdownlint rules mado lacks or marks unstable (MD003, MD007, MD020, MD027, MD032 among them) or on markdownlint-cli2 plugins and custom rules",
+    "You need automatic fixes; rumdl, also in Rust, implements all 53 rules and fixes them"
+  ],
+  "caveats": [
+    "The 49-60x numbers date from February 2025 and the markdownlint versions then; the README chart has not been rerun since",
+    "The ratio depends on corpus size: on the 478-file Rust Book an independent run measured about 29x to 35x",
+    "The README says mado's output still differs from mdl on the same files, partly from rule disagreements, so the tools do not do identical work"
+  ],
+  "tradeoffs": [
+    "Fewer rules and options than markdownlint, and no auto-fix",
+    "A separate config format (mado.toml) from markdownlint's .markdownlint.json/.mdlrc"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+      "quote": "Approx. **49-60x faster** than existing linters"
+    },
+    {
+      "url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+      "quote": "x-axis [\"mado (rust)\", \"markdownlint-cli (node.js)\", \"markdownlint (ruby)\", \"markdownlint-cli2 (node.js)\"]"
+    },
+    {
+      "url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+      "quote": "bar [0.129, 6.381, 6.609, 7.817]"
+    },
+    {
+      "url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+      "quote": "title \"Linting ~1,500 Markdown files (Lower is faster)\""
+    },
+    {
+      "url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+      "quote": "This benchmark was conducted on a MacBook Pro (2021, M1 Max)"
+    },
+    {
+      "url": "https://github.com/akiomik/mado/blob/fa8fca7837f235efe5ed1472b237c8f56d72c2b0/README.md",
+      "quote": "That diff is not expected to be empty."
+    },
+    {
+      "url": "https://github.com/rvben/rumdl/blob/73309ec4f5dc4a9676f0b0f9ecab2ce8cb7ce714/docs/benchmarks.md",
+      "quote": "| **mado**              | Lint   | 77 ms  | 0.4x              |"
+    },
+    {
+      "url": "https://github.com/rvben/rumdl/blob/73309ec4f5dc4a9676f0b0f9ecab2ce8cb7ce714/docs/benchmarks.md",
+      "quote": "In the February 2026 Rust Book cold-start benchmark, rumdl checked 478 Markdown files in 217\nms. The same run measured markdownlint-cli2 at 2.2 s and markdownlint-cli at 2.7 s."
+    }
+  ],
+  "checked": "2026-12-09"
+}

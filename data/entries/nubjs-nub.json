@@ -1,0 +1,117 @@
+{
+  "id": "https://github.com/nubjs/nub",
+  "name": "Nub (script runner and bin runner: nub run, nubx)",
+  "domain": "tooling",
+  "category": "build-systems",
+  "baseline": "npm run / pnpm run for package.json scripts and npx / pnpm exec for local binaries; Node's built-in node --run (Node 22+) and bun as faster alternatives",
+  "verdict": "downgrade",
+  "verdict_reason": "Against npm and pnpm the dispatch numbers hold in the authors' committed hyperfine runs (nub run 15.8 ms vs npm run 327 ms and pnpm run 366 ms), but that gap is the Node.js bootstrap the JavaScript runners pay. Node's own node --run, the built-in default since Node 22, measured 30.9 ms in the same run, so nub is about 2x faster than it, not 22x to 30x; the docs say nub 'matches its speed'. bun run (12 ms) and bun x (10.6 ms) were slightly faster than nub in the same harness. The README headline '24x faster pnpm run' also disagrees with its own table (30x vs pnpm, 22x vs npm).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the hyperfine harnesses and raw JSON results are in the repository, but the hardware is given only as macOS and the rustc and Node versions of the runs are not recorded in the README.",
+  "claimed_speedup": "Script dispatch (warm, 50 runs, macOS): nub run 14.7 ms, npm run 329.9 ms (22x), pnpm run 442.7 ms (30x); docs add node --run 32.2 ms (2.2x). Local bin: nubx esbuild --version 11 ms vs pnpm exec 191 ms (17x) and npx 226 ms (19x); committed hyperfine JSON for the node --run comparison, converted to ms (derived from page data): nub run 15.8, node --run 30.9, npm run 327, pnpm run 366, so nub run is 1.96x faster than node --run; committed bin-runner JSON converted to ms (derived from page data): nub exec 11.6, bun x 10.6, pnpm exec 175, npm exec 201.",
+  "workload": "Dispatching a no-op package.json script (body: true) in a temporary no-dependency project, and running a pure-shell local node_modules/.bin binary that exits 0, so only the runner's lookup and startup are timed",
+  "metric": "wall time per invocation (hyperfine mean)",
+  "hardware": "a Mac (model not stated)",
+  "os": "macOS",
+  "toolchain": "cargo build --release -p nub-cli (MSRV 1.95; rustc version of the run not stated)",
+  "benchmark_date": "2026-06-17",
+  "benchmark_url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/README.md",
+  "repo_url": "https://github.com/nubjs/nub",
+  "docs_url": "https://nubjs.com/docs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux and Windows",
+  "install": "brew install nub (or curl -fsSL https://nubjs.com/install.sh | bash)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust front end for Node.js projects whose script and bin runners dispatch in about 15 ms, 20-30x faster than npm run/npx and pnpm, but only about 2x faster than Node's built-in node --run.",
+  "how_it_is_fast": "nub run and nubx are a native binary that reads package.json, sets up PATH and the npm_* environment and execs the script or binary directly, without first booting a Node.js process to run the npm or pnpm CLI (npx and pnpm effectively start Node twice).",
+  "use_it_when": [
+    "You run many short package.json scripts or local bins (hooks, task loops, agent tool calls) where 300+ ms of npm/pnpm startup per call adds up",
+    "You need pre/post hooks, workspace filters or npm_* environment variables that node --run does not provide"
+  ],
+  "skip_it_when": [
+    "Your scripts are long-running builds or tests, where a few hundred milliseconds of dispatch is noise",
+    "node --run already covers your scripts (no lifecycle hooks or workspaces): it is within about 15 ms of nub",
+    "You already use bun, whose run and x commands were as fast or faster in the same harness"
+  ],
+  "caveats": [
+    "Only runner overhead is measured, with no-op scripts and a shell-script bin; real script time is unchanged",
+    "The README's 24x headline for pnpm run does not match its own table (30x)",
+    "Run-to-run variation is large: another committed run measured npm run at 130 ms and pnpm run at 174 ms, under half the README's figures",
+    "Machine and Node, npm and pnpm versions are not stated alongside the README tables"
+  ],
+  "tradeoffs": [
+    "Another tool in the chain that reimplements npm/pnpm script semantics, so edge cases can differ from the runner a project was written for",
+    "The install command, runtime augmentation and Node version management come bundled with the runner"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/README.md",
+      "quote": "nub run dev              # 24× faster pnpm run"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/README.md",
+      "quote": "| `nub run` | 14.7 ms | — |\n| `npm run` | 329.9 ms | 22× |\n| `pnpm run` | 442.7 ms | 30× |"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/README.md",
+      "quote": "> script dispatch · warm · 50 runs · macOS"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/README.md",
+      "quote": "| `nubx esbuild --version` | 11 ms | — |\n| `pnpm exec esbuild --version` | 191 ms | 17× |\n| `npx esbuild --version` | 226 ms | 19× |"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/docs/content/docs/run.mdx",
+      "quote": "{ cmd: 'node --run', ms: 32.2, ratio: 2.2 },"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/docs/content/docs/faq.mdx",
+      "quote": "The `nub run` command matches its speed in the"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/script-runner/results/script-runner-vs-node-true-20260617-161804.json",
+      "quote": "\"command\": \"nub run\",\n      \"mean\": 0.015790446886666667,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/script-runner/results/script-runner-vs-node-true-20260617-161804.json",
+      "quote": "\"command\": \"node --run\",\n      \"mean\": 0.03093150395333333,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/script-runner/results/script-runner-vs-node-true-20260617-161804.json",
+      "quote": "\"command\": \"npm run\",\n      \"mean\": 0.3272164830866666,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/script-runner/results/script-runner-vs-node-true-20260617-161804.json",
+      "quote": "\"command\": \"pnpm run\",\n      \"mean\": 0.3664549247533334,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/bin-runner/results/bin-runner-pure-20260617-102251.json",
+      "quote": "\"command\": \"nub exec\",\n      \"mean\": 0.011560362420000003,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/bin-runner/results/bin-runner-pure-20260617-102251.json",
+      "quote": "\"command\": \"bun x\",\n      \"mean\": 0.010605354100000002,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/bin-runner/results/bin-runner-pure-20260617-102251.json",
+      "quote": "\"command\": \"pnpm exec\",\n      \"mean\": 0.17545535236000007,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/bin-runner/results/bin-runner-pure-20260617-102251.json",
+      "quote": "\"command\": \"npm exec\",\n      \"mean\": 0.20118434158000006,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/script-runner/results/script-runner-pure-20260617-102224.json",
+      "quote": "\"command\": \"npm run\",\n      \"mean\": 0.13014513085999999,"
+    },
+    {
+      "url": "https://github.com/nubjs/nub/blob/29c3358be9f7382037bff1f14aee2cebffee0778/tests/bench/script-runner/results/script-runner-pure-20260617-102224.json",
+      "quote": "\"command\": \"pnpm run\",\n      \"mean\": 0.17408368342,"
+    }
+  ],
+  "checked": "2026-12-09"
+}
