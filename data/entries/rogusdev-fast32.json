@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/rogusdev/fast32",
+  "name": "fast32 (base32/base64 for integers, UUIDs and bytes)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "crockford 1.2 for integer base32, data-encoding 2.5 for raw bytes, base32 0.4",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports only percentage ranges 'on my machine': 65-100%+ faster than crockford decoding u64s, 15-50%+ faster encoding, and 35-40% faster than data-encoding on raw bytes. The comparison benches are in the repository, but no results, machine or toolchain are published, so the size of the gain cannot be checked.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party directional percentages without numbers, hardware or date.",
+  "claimed_speedup": "65-100%+ faster than crockford decoding u64s, 15-50%+ encoding; 35-40% faster than data-encoding on raw bytes; the older base-thirty-two crate about 3x slower",
+  "workload": "Encoding and decoding u64 values and byte arrays (cmp/benches/comparisons.rs)",
+  "metric": "time (percentages only)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/rogusdev/fast32/blob/4503ede3603c7b57d8f3fcb91551e609ac805e47/README.md",
+  "repo_url": "https://github.com/rogusdev/fast32",
+  "docs_url": "https://docs.rs/fast32",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add fast32",
+  "maintenance_status": "active (last commit 2025-10-10)",
+  "stars": null,
+  "last_commit": "2025-10-10",
+  "one_liner": "Integer-aware Crockford base32/base64 claiming 15-100% over crockford and data-encoding, without published numbers.",
+  "how_it_is_fast": "Encodes integers directly as numbers rather than as byte arrays, with fixed small sizes known up front.",
+  "use_it_when": [
+    "Short, readable base32 identifiers for u64/u128/UUID values"
+  ],
+  "skip_it_when": [
+    "You need a measured speed advantage; none is published"
+  ],
+  "caveats": [
+    "Percent ranges only, from the author's machine",
+    "No hardware, toolchain or date"
+  ],
+  "tradeoffs": [
+    "Integer encoding differs from RFC 4648 byte encoding of the same value"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rogusdev/fast32/blob/4503ede3603c7b57d8f3fcb91551e609ac805e47/README.md",
+      "quote": "about 65-100%+ faster than the closest [alternative](https://github.com/archer884/crockford) for decoding u64s, and ~15-50%+ faster for encoding u64s"
+    },
+    {
+      "url": "https://github.com/rogusdev/fast32/blob/4503ede3603c7b57d8f3fcb91551e609ac805e47/README.md",
+      "quote": "It is also ~35-40% faster on decoding and encoding raw bytes vs the closest [other alternative](https://github.com/ia0/data-encoding)"
+    },
+    {
+      "url": "https://github.com/rogusdev/fast32/blob/4503ede3603c7b57d8f3fcb91551e609ac805e47/README.md",
+      "quote": "that is generally about 3x slower than this crate"
+    }
+  ],
+  "checked": "2026-12-09"
+}
