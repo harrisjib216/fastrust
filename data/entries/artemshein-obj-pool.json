@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/artemshein/obj-pool",
+  "name": "obj-pool",
+  "domain": "concurrency-and-runtime",
+  "category": "object-pools",
+  "baseline": "slab 0.4",
+  "verdict": "confirm",
+  "verdict_reason": "In the project's criterion comparison, inserting into a pre-sized pool took 37-54% less time than slab and remove-plus-reinsert 38-52% less, while get and iteration were ties. The README attributes this to 4-byte free-list links, but with usize payloads as benchmarked both entry types are 16 bytes, so the cause is more likely the simpler insert path; the numbers themselves are first-party on one unnamed Apple machine.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark in the repo (benches/comparison.rs) on Apple M-series with the model and rustc version not stated.",
+  "claimed_speedup": "Insert: 95.5 µs vs 206 µs at 100 000 (obj-pool −54%), −37% at 100; remove + reinsert: 132 ns vs 254 ns at 100 (−48%), 147 µs vs 237 µs at 100 000 (−38%); get and iterate: tie (46.5 µs vs 50.3 µs, −8%, at 100 000 for get)",
+  "workload": "Inserting N usize values into a pool created with capacity N; reading all slots; removing and reinserting; iterating with about a third of slots vacant; N from 100 to 100 000",
+  "metric": "median time per operation over the collection (criterion)",
+  "hardware": "Apple M-series (aarch64), model not stated",
+  "os": "",
+  "toolchain": "optimized build (cargo bench); rustc version not stated",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+  "repo_url": "https://github.com/artemshein/obj-pool",
+  "docs_url": "https://docs.rs/obj-pool",
+  "license": "Apache-2.0 OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add obj-pool",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-10",
+  "one_liner": "Typed object arena with 4-byte NonZeroU32 handles; inserts and slot reuse take roughly half slab's time in its own benchmark, with reads and iteration tied.",
+  "how_it_is_fast": "Slots are a Vec of occupied or vacant entries with a u32 free list; ObjId is a NonZeroU32 so Option<ObjId> stays 4 bytes, and release builds skip the debug-mode cross-pool masking.",
+  "use_it_when": [
+    "You build graphs or trees with index handles and insert or recycle slots often",
+    "You want 4-byte handles where Option<handle> has no overhead"
+  ],
+  "skip_it_when": [
+    "You need more than about 4 billion live slots (u32 ids)",
+    "Your workload is mostly lookups and iteration, where it ties with slab"
+  ],
+  "caveats": [
+    "The README's cache-footprint explanation does not hold for the benchmarked usize payloads, where both entry types are the same size",
+    "One unnamed Apple machine, no rustc version"
+  ],
+  "tradeoffs": [
+    "32-bit ids cap pool size",
+    "Debug builds mix a per-pool offset into ids"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "Measured on Apple M-series (aarch64), optimized build (`cargo bench`)."
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 100 | 122 ns | 194 ns | **obj-pool −37%** |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 100 000 | 95.5 µs | 206 µs | **obj-pool −54%** |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 100 000 | 46.5 µs | 50.3 µs | **obj-pool −8%** |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 100 | 132 ns | 254 ns | **obj-pool −48%** |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 1 000 | 1.05 µs | 2.21 µs | **obj-pool −52%** |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 100 000 | 147 µs | 237 µs | **obj-pool −38%** |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/README.md",
+      "quote": "| 100 000 | 47.3 µs | 47.0 µs | tie |"
+    },
+    {
+      "url": "https://github.com/artemshein/obj-pool/blob/c35bbff2c4d99055ce9ce2cffe45e2b64154f1bf/benches/comparison.rs",
+      "quote": "let mut slab = Slab::with_capacity(n);\n                for i in 0..n {\n                    slab.insert(i);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

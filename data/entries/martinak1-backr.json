@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/martinak1/backr",
+  "name": "backr (regex-filtered backup copier)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "cp -r and rsync -r",
+  "verdict": "downgrade",
+  "verdict_reason": "Copying 41 GB between two remote locations, single-threaded backr 0.2.2 took 22:58 against 33:50 for cp -r and 32:15 for rsync -r, and 16:36 with 7 threads. The author calls the setup very loosely controlled; it is one network-bound run from 2018, and the threaded figures compare parallel copying with single-stream cp and rsync.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, one run timed with time, with CPU, OS and rustc stated but no published harness; the author asks readers to take it with a grain of salt.",
+  "claimed_speedup": "41GB remote-to-remote copy: cp -r 33:50 (~1.21 GB/min), rsync -r 32:15 (~1.27), backr 0.2.2 22:58 (~1.78), backr -apt 3 20:26 (~2), backr -apt 7 16:36 (~2.49)",
+  "workload": "Copying 41 GB of user data from a remote location to a remote destination",
+  "metric": "wall time and GB/min",
+  "hardware": "Intel Core i7-4770 @ 3.9GHz",
+  "os": "Fedora 28 (kernel 4.16.14-300.fc28.x86_64)",
+  "toolchain": "rustc 1.26.2 (594fb253c 2018-06-01)",
+  "benchmark_date": "2018-06",
+  "benchmark_url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+  "repo_url": "https://github.com/martinak1/backr",
+  "docs_url": null,
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (tested on Fedora)",
+  "install": "cargo install backr",
+  "maintenance_status": "abandoned (last commit 2018-11-16)",
+  "stars": null,
+  "last_commit": "2018-11-16",
+  "one_liner": "Backup copier that selects files by regex and copies with several threads; one loosely controlled 2018 run copied 41 GB about 1.5x faster than cp -r or rsync single-threaded and 2x with 7 threads.",
+  "how_it_is_fast": "Walks the source and copies matching files with a configurable number of worker threads, keeping more transfers in flight than a single cp or rsync stream.",
+  "use_it_when": [
+    "A one-off multi-threaded copy of regex-selected files where you will verify the result yourself"
+  ],
+  "skip_it_when": [
+    "You need incremental sync, checksums or permission handling: rsync does these, backr listed them as to-do",
+    "Production backups: unmaintained since 2018"
+  ],
+  "caveats": [
+    "Single run between remote locations, so network conditions dominate",
+    "Threaded backr is compared with single-stream cp and rsync rather than with parallel rsync or similar"
+  ],
+  "tradeoffs": [
+    "No incremental updates or hash checking at the time of the benchmark"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "`cp -r`             33:50       ~1.21"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "`rsync -r`          32:15       ~1.27"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "`backr (0.2.2)      22:58       ~1.78"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "`backr -apt 3`      20:26       ~2"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "`backr -apt 7`      16:36       ~2.49"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "This test was conducted by using the `time` command to measure the run time\nof each program as it copied 41GB of data from a remote location to a\nremote destination. Take the results with a grain of salt as the test is\nvery simple and was performed in a very loosely controlled environment."
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "Cpu: i7-4770 @ 3.9GHz"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "OS: Fedora 28 4.16.14-300.fc28.x86_64"
+    },
+    {
+      "url": "https://static.crates.io/readmes/backr/backr-0.5.0.html",
+      "quote": "Rust ver: rustc 1.26.2 (594fb253c 2018-06-01)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

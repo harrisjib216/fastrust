@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/peter-bertok/float_fast_print",
+  "name": "float_fast_print (early Ryu port)",
+  "domain": "data-formats",
+  "category": "numbers-to-and-from-text",
+  "baseline": "std's Display and Debug formatting of f32 (write! with {} and {:?}); also the dtoa crate",
+  "verdict": "downgrade",
+  "verdict_reason": "25 ns against 109 ns for std's {} and 45 ns for dtoa is a single hard-coded subnormal f32 (-28215.12291248e-43), which std's Display writes out as a long fixed-point string, so the outputs differ in length; no f64 figures were published. The crate stopped in July 2018, and the ryu crate became the maintained Ryu implementation used by serde_json.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party nightly libtest benchmarks in the repo; machine and rustc version not stated.",
+  "claimed_speedup": "f32: write_f32_shortest 25 ns/iter vs std format 109 ns, std debug 108 ns, dtoa 45 ns",
+  "workload": "Formatting one fixed f32 value (-28215.12291248e-43) into a reused Vec<u8>",
+  "metric": "ns/iter (libtest bench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (#![feature(test)])",
+  "benchmark_date": "2018-07",
+  "benchmark_url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/README.md",
+  "repo_url": "https://github.com/peter-bertok/float_fast_print",
+  "docs_url": "https://docs.rs/float_fast_print",
+  "license": "Apache-2.0 OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add float_fast_print",
+  "maintenance_status": "abandoned (last commit 2018-07-31)",
+  "stars": null,
+  "last_commit": "2018-07-31",
+  "one_liner": "Safe-Rust port of Ryu shortest float printing, about 4x faster than std's f32 formatting on its one benchmark value; superseded by the ryu crate.",
+  "how_it_is_fast": "Ryu computes the shortest round-tripping decimal digits with fixed-width integer arithmetic and small lookup tables, without the bignum fallback of std's Grisu/Dragon formatting.",
+  "use_it_when": [
+    "You need shortest round-trip f32 printing in safe Rust and accept an unmaintained crate (otherwise use ryu)"
+  ],
+  "skip_it_when": [
+    "Any new code: use the maintained ryu crate instead",
+    "You need std's exact Display output (fixed-point rather than shortest form)"
+  ],
+  "caveats": [
+    "One constant subnormal input; std's {} renders it as a long fixed-point string",
+    "Only f32 timings published; 2018 nightly"
+  ],
+  "tradeoffs": [
+    "Unmaintained since 2018"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/README.md",
+      "quote": "test tests::bench_dtoa               ... bench:          45 ns/iter (+/- 1)"
+    },
+    {
+      "url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/README.md",
+      "quote": "test tests::bench_f32_debug          ... bench:         108 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/README.md",
+      "quote": "test tests::bench_f32_format         ... bench:         109 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/README.md",
+      "quote": "test tests::bench_write_f32_shortest ... bench:          25 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/tests/benchmarks.rs",
+      "quote": "let x: f32 = -28215.12291248e-43;"
+    },
+    {
+      "url": "https://github.com/peter-bertok/float_fast_print/blob/6bb467250096f008c354de08c69f3325d9d03e0a/tests/benchmarks.rs",
+      "quote": "write!(&mut buffer, \"{}\", x);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

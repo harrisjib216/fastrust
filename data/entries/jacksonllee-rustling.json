@@ -1,0 +1,120 @@
+{
+  "id": "https://github.com/jacksonllee/rustling",
+  "name": "Rustling (computational linguistics for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "NLTK (nltk.lm, PerceptronTagger), wordseg 0.0.5, pylangacq 0.19.1, hmmlearn 0.3.3, pympi-ling 1.70.2 and conllu 6.0.0",
+  "verdict": "confirm",
+  "verdict_reason": "The project's own table shows Rustling ahead of each pure-Python package on nearly every task (2x to 107x), and it reports the one loss, HMM prediction at 0.9x against hmmlearn's compiled code. No hardware, timings or Python version are published, only ratios.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark scripts and data loaders are public, but the page gives only rounded speedup ratios with no machine, Python version or raw times.",
+  "claimed_speedup": "Language models: fit 11x, score 2x, generate 86--107x vs NLTK; POS tagging: training 5x, tagging 17x vs NLTK; word segmentation 9x vs wordseg; HMM fit 14x, predict 0.9x, score 5x vs hmmlearn; CHAT parsing 7x-11x vs pylangacq; ELAN 4x-17x and TextGrid 3x-8x vs pympi-ling; CoNLL-U 15x vs conllu",
+  "workload": "Training and inference on the HKCanCor Cantonese corpus (~10K tagged sentences) for tagging, segmentation, HMM and language models; parsing CHAT, ELAN/TextGrid (CantoMap) and CoNLL-U (UD English-EWT) files.",
+  "metric": "speedup ratio (time)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Release build via maturin develop --release",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+  "repo_url": "https://github.com/jacksonllee/rustling",
+  "docs_url": "https://docs.rustling.io/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with PyO3 bindings",
+  "platforms": "Python wheels (PyPI and conda-forge); Rust crate",
+  "install": "pip install rustling",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust-backed Python library for n-gram models, HMMs, word segmentation, POS tagging and CHAT/ELAN/CoNLL-U parsing, 2x to 107x faster than NLTK and the usual pure-Python packages in its own benchmarks.",
+  "how_it_is_fast": "Model training, decoding and file parsing run in compiled Rust over native data structures, with Python only passing data in and out.",
+  "use_it_when": [
+    "You train n-gram language models or perceptron taggers with NLTK and wait on them",
+    "You parse large CHILDES/TalkBank CHAT, ELAN or CoNLL-U collections in Python"
+  ],
+  "skip_it_when": [
+    "You mainly decode with HMMs: prediction measured 0.9x against hmmlearn"
+  ],
+  "caveats": [
+    "Only rounded ratios are published; no hardware, Python version or absolute times",
+    "Comparisons are against pure-Python packages; hmmlearn, the one with compiled internals, is matched or beaten narrowly"
+  ],
+  "tradeoffs": [
+    "API differs from NLTK and the other packages; not a drop-in replacement"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "Benchmarked against Python implementations from NLTK, wordseg (v0.0.5),\npylangacq (v0.19.1), hmmlearn (v0.3.3), pympi-ling (v1.70.2), and conllu (v6.0.0)."
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **Language Models** | Fit | **11x** | NLTK |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Score | **2x** | NLTK |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Generate | **86--107x** | NLTK |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **Word Segmentation** | LongestStringMatching | **9x** | wordseg |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **POS Tagging** | Training | **5x** | NLTK |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Tagging | **17x** | NLTK |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **HMM** | Fit | **14x** | hmmlearn |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Predict | **0.9x** | hmmlearn |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Score | **5x** | hmmlearn |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Reading from strings | **7x** | pylangacq |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Parsing utterances | **11x** | pylangacq |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **ELAN Parsing** | Parse single file | **4x** | pympi-ling |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Parse all files | **17x** | pympi-ling |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **TextGrid Parsing** | Parse single file | **3x** | pympi-ling |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "|  | Parse all files | **8x** | pympi-ling |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "| **CoNLL-U Parsing** | Parse from strings | **15x** | conllu |"
+    },
+    {
+      "url": "https://github.com/jacksonllee/rustling/blob/10b497d9ae4eab9706cec6003b6b2ca4353135fa/benchmarks/README.md",
+      "quote": "Most benchmarks use the **HKCanCor** corpus (~10K Cantonese sentences with POS tags)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

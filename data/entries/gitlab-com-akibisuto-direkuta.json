@@ -1,0 +1,81 @@
+{
+  "id": "https://gitlab.com/akibisuto/direkuta",
+  "name": "Direkuta (REST web framework on Hyper)",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "Raw Hyper (the base for today's default axum), plus Actix, Gotham, Shio and Warp",
+  "verdict": "reject",
+  "verdict_reason": "The crate is described as 'A fast REST focused web framework', but its own wrk hello-world table has it at 25,436 requests/s, below the plain Hyper server it wraps (26,540) and less than half of Actix (55,152) and Warp (71,377). It is a thin layer that costs about 4% (derived) rather than a speedup.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party wrk runs with the CPU and each framework's commit stated; rustc version not given.",
+  "claimed_speedup": "Hello world, wrk -t10 -c400 -d30s: Direkuta 25436.42 req/s vs Hyper 26540.04, Actix 55151.73, Warp 71377.15, Shio 35017.76, Gotham 24155.22",
+  "workload": "Each framework's hello-world example in release mode, wrk with 10 threads and 400 connections for 30 s",
+  "metric": "requests per second, latency",
+  "hardware": "Intel i3 8100 @ 3.60GHz",
+  "os": "",
+  "toolchain": "release build",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+  "repo_url": "https://gitlab.com/akibisuto/direkuta",
+  "docs_url": "https://docs.rs/direkuta",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any (Hyper 0.12)",
+  "install": "cargo add direkuta",
+  "maintenance_status": "abandoned (last commit 2018-10-16)",
+  "stars": null,
+  "last_commit": "2018-10-16",
+  "one_liner": "Small REST framework over Hyper 0.12 billed as fast; its own benchmark puts it slightly below raw Hyper and at under half of Actix and Warp.",
+  "how_it_is_fast": "It is not faster: routing, state and middleware are layered over Hyper's service, adding a small cost per request.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want speed: raw Hyper, Actix and Warp all beat it in its own table",
+    "Any new project: unmaintained since 2018 on Hyper 0.12"
+  ],
+  "caveats": [
+    "Hello-world only; 2018 versions of every framework"
+  ],
+  "tradeoffs": [
+    "Unmaintained"
+  ],
+  "evidence": [
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "| **Hyper**       | 26540.04       | 2.23MB         | 7.77ms    |"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "| **Direkuta**    | 25436.42       | 2.13MB         | 8.13ms    |"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "| **Actix**       | 55151.73       | 6.78MB         | 3.71ms    |"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "| **Gotham**      | 24155.22       | 4.45MB         | 8.63ms    |"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "| **Shio**        | 35017.76       | 2.97MB         | 11.38ms   |"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "| **Warp**        | 71377.15       | 6.06MB         | 4.80ms    |"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "Each test was ran with the server's 'hello world' example, compile to release, and ran on a Intel i3 8100 @ 3.60GHz."
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/BENCHMARK.md",
+      "quote": "$ wrk -t10 -c400 -d30s http://0.0.0.0:3000/ --latency"
+    },
+    {
+      "url": "https://gitlab.com/akibisuto/direkuta/-/raw/191845ef93bee7bce623ac6213a62323b09f5901/Cargo.toml",
+      "quote": "description = \"A fast REST focused web framework\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
