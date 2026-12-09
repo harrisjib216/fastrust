@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/abemedia/stagelint",
+  "name": "stagelint (run linters and formatters on staged git files)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "pre-commit 4.6.2 and lint-staged 17.3.0, the standard staged-file hook runners (also Lefthook 2.1.10 and nano-staged 1.0.2)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's table bears out the 5 to 30 times: against pre-commit and lint-staged stagelint takes 15-19 ms where they take 437-486 ms on fully staged files, and 30-76 ms against 525-672 ms with partially staged files, ratios of about 8x to 30x (derived from page data); the smallest gap, 5.6x, is against nano-staged with 100 partially staged files. These are framework overheads measured with a no-op task, and the README says itself that next to a formatter taking two seconds the difference is noise.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but bench/run.sh drives hyperfine over pinned competitor versions (npm lockfile and uv lockfile) on a generated 1,000-file repository, and the README states the machine. OS and run date are not stated beyond the commit that added the table.",
+  "claimed_speedup": "10 staged files, fully / partially staged: stagelint 15ms / 30ms vs pre-commit 450ms / 525ms and lint-staged 437ms / 530ms (Lefthook 152ms / 373ms, nano-staged 224ms / 311ms). 100 staged files: stagelint 19ms / 76ms vs pre-commit 486ms / 612ms and lint-staged 455ms / 672ms (Lefthook 163ms / 537ms, nano-staged 249ms / 425ms). README: 5 to 30 times faster. Range 5.6x (nano-staged, 100 partial) to 30x (pre-commit, 10 full) (derived from page data)",
+  "workload": "A generated 1,000-file git repository with 10 or 100 files staged, either fully or partially staged, running a no-op task through each tool's pre-commit path",
+  "metric": "wall time per run (hyperfine, 1 warm-up, 10 runs)",
+  "hardware": "2019 MacBook Pro, Intel Core i9-9880H",
+  "os": "",
+  "toolchain": "stagelint built with cargo build --release; pre-commit 4.6.2, lint-staged 17.3.0, Lefthook 2.1.10, nano-staged 1.0.2; hyperfine",
+  "benchmark_date": "2026-08-26",
+  "benchmark_url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/README.md",
+  "repo_url": "https://github.com/abemedia/stagelint",
+  "docs_url": "https://stagelint.dev",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux and Windows (single binary; also distributed through npm and PyPI)",
+  "install": "npm install --save-dev @stagelint/stagelint, pipx install stagelint, cargo install stagelint, Homebrew, or a prebuilt binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Staged-file hook runner in Rust with three-way merge of partial stages; 15-76 ms of overhead against pre-commit's and lint-staged's 0.44-0.67 s.",
+  "how_it_is_fast": "A single native binary with no Node or Python interpreter to start, which is most of the 0.4-0.5 s the other runners spend on a no-op commit. Independent globs run in parallel, and partially staged files are handled by stashing unstaged edits and three-way merging rather than by a full stash-and-restore cycle through git.",
+  "use_it_when": [
+    "Commits are frequent and the hooks are fast formatters, so the runner's own startup is a noticeable share of commit time",
+    "You stage partial files and want formatter output merged rather than the commit aborted",
+    "A polyglot repository where depending on Node (lint-staged) or Python (pre-commit) for hooks is unwelcome"
+  ],
+  "skip_it_when": [
+    "Your hooks take seconds (type checkers, test suites); the README itself calls the difference noise next to a two-second formatter",
+    "You rely on pre-commit's hook repository ecosystem and managed hook environments, which stagelint does not replicate"
+  ],
+  "caveats": [
+    "No-op task: the table measures runner overhead, not hook work",
+    "One machine (a 2019 Intel MacBook Pro); OS and run date not stated"
+  ],
+  "tradeoffs": [
+    "Configuration format follows lint-staged, so migrating from pre-commit means rewriting hook definitions"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/README.md",
+      "quote": "Each cell is `fully staged / partially staged`, measured on a 1,000-file repository with a no-op\ntask, on a 2019 MacBook Pro (Intel Core i9-9880H)."
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/README.md",
+      "quote": "| Staged files | stagelint   | Lefthook      | nano-staged   | lint-staged   | pre-commit    |"
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/README.md",
+      "quote": "| 10           | 15ms / 30ms | 152ms / 373ms | 224ms / 311ms | 437ms / 530ms | 450ms / 525ms |\n| 100          | 19ms / 76ms | 163ms / 537ms | 249ms / 425ms | 455ms / 672ms | 486ms / 612ms |"
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/README.md",
+      "quote": "On a commit where prettier takes two seconds this is noise; it matters\non small commits and fast formatters, which is most of them."
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/README.md",
+      "quote": "it is [5 to 30 times faster](#benchmarks) than pre-commit, lint-staged,\n  Lefthook and nano-staged."
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/bench/pyproject.toml",
+      "quote": "dependencies = [\"pre-commit==4.6.2\"]"
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/bench/package.json",
+      "quote": "\"lefthook\": \"2.1.10\",\n    \"lint-staged\": \"17.3.0\",\n    \"nano-staged\": \"1.0.2\""
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/bench/run.sh",
+      "quote": "--warmup 1 --runs \"$RUNS\""
+    },
+    {
+      "url": "https://github.com/abemedia/stagelint/blob/cd2babcd67eabc2cb2872ff2f343efcd93c738c4/bench/run.sh",
+      "quote": "RUNS=${RUNS:-10}\nREPO_FILES=1000"
+    }
+  ],
+  "checked": "2026-12-09"
+}

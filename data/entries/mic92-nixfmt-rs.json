@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/Mic92/nixfmt-rs",
+  "name": "nixfmt-rs (Rust port of the official Nix formatter nixfmt)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "nixfmt 1.2.0 (the official Haskell formatter), alone and as nixfmt-tree (treefmt driving nixfmt)",
+  "verdict": "confirm",
+  "verdict_reason": "The README table times --check over a full nixpkgs checkout (42 942 .nix files) on an AMD EPYC 7713P: 1.68 s for nixfmt-rs against 38.89 s for nixfmt-tree, 23.2x. The gap is not just parallelism: user time is 9.34 s vs 216.2 s, also about 23x (derived from page data), and on a single 12k-line file, where no tree walk or parallelism is involved, it is 36.8 ms vs 762.7 ms (20.7x). The output is claimed byte-identical to nixfmt v1.2.0 across nixpkgs, so the comparison is like for like. scripts/bench.sh reproduces it with hyperfine against nixfmt and nixfmt-tree built from the flake's pinned nixpkgs, and copies the tree to a temp dir that is reset before every run.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but a public, pinned and self-contained hyperfine script (nix develop -c scripts/bench.sh), stated CPU and tool versions, and a fixed corpus from flake.lock.",
+  "claimed_speedup": "Full nixpkgs --check: 1.68 s vs 38.89 s for nixfmt-tree (23.2×); single all-packages.nix: 36.8 ms vs 762.7 ms (20.7×)",
+  "workload": "nixfmt --check over a full nixpkgs checkout (42 942 .nix files), and over the single ~12k-line all-packages.nix",
+  "metric": "wall time (hyperfine), plus user time for the tree run",
+  "hardware": "AMD EPYC 7713P 64-core",
+  "os": "",
+  "toolchain": "nixfmt 1.2.0, treefmt 2.5.0, treefmt runs with --no-cache; hyperfine",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/README.md#benchmarks",
+  "repo_url": "https://github.com/Mic92/nixfmt-rs",
+  "docs_url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/scripts/bench.sh",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (static binaries, nixpkgs, cargo); WebAssembly build",
+  "install": "cargo install nixfmt_rs (binary: nixfmt), or nix run github:Mic92/nixfmt-rs",
+  "maintenance_status": "active (0.5.3; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Drop-in nixfmt replacement with byte-identical output that checks all of nixpkgs about 23x faster than nixfmt-tree.",
+  "how_it_is_fast": "A native Rust parser and pretty-printer replace the Haskell implementation, and the CLI walks the tree itself; per-file throughput alone is about 20x higher, as the single-file run shows.",
+  "use_it_when": [
+    "You format or check Nix code in CI or pre-commit hooks, especially large trees like nixpkgs",
+    "You want to embed a Nix formatter as a Rust library or in the browser via WebAssembly"
+  ],
+  "skip_it_when": [
+    "You need a nixfmt version newer than the one nixfmt-rs tracks (verified against v1.2.0)"
+  ],
+  "caveats": [
+    "First-party numbers on one machine; OS not stated",
+    "Compatibility is verified against nixfmt v1.2.0; later upstream style changes need porting"
+  ],
+  "tradeoffs": [
+    "A second implementation of the formatting rules that must track upstream nixfmt"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/README.md",
+      "quote": "`--check` over a full nixpkgs checkout (42 942 `.nix` files), AMD EPYC\n7713P 64-core, nixfmt 1.2.0, treefmt 2.5.0."
+    },
+    {
+      "url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/README.md",
+      "quote": "| `nixfmt-rs --check .`             | **1.68 s** | 9.34 s    | 1.00×        |"
+    },
+    {
+      "url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/README.md",
+      "quote": "| `nixfmt-tree` (treefmt + Haskell) | 38.89 s    | 216.2 s   | 23.2×        |"
+    },
+    {
+      "url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/README.md",
+      "quote": "Single large file (`all-packages.nix`, ~12 k lines): 36.8 ms vs 762.7 ms\n(20.7×)."
+    },
+    {
+      "url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/README.md",
+      "quote": "Verified byte-for-byte against `nixfmt` v1.2.0 across all of\n  nixpkgs; swap the binary and nothing in your tree reformats."
+    },
+    {
+      "url": "https://github.com/Mic92/nixfmt-rs/blob/c97319fbcf7201b12ee84a7380bc4d5aa03635ca/scripts/bench.sh",
+      "quote": "hyperfine --warmup 3 --runs 15 -N \\\n  -n nixfmt-hs \"$HS --check $BIG\" \\\n  -n nixfmt-rs \"$RS --check $BIG\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

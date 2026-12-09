@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/spglib/moyo",
+  "name": "moyo (crystal symmetry finder in Rust; Python binding moyopy)",
+  "domain": "numerics-and-media",
+  "category": "computational-chemistry",
+  "baseline": "Spglib (Python package, spglib 2.7.0 in the benchmark lockfile), the standard crystal symmetry library",
+  "verdict": "confirm",
+  "verdict_reason": "bench/mp/mp.py times spglib.get_symmetry_dataset against moyopy.MoyoDataset on every Materials Project structure from matbench-discovery at seven symprec values from 1e-4 to 1e-1, timing only the call with perf_counter. The notebook's summary is total spglib time over total moyopy time, stated as '~4x faster than spglib on average', and moyopy returns the same space group for 98% of structures. The committed scatter plot shows that this is an aggregate: spglib calls cluster from about 0.1 ms to 30 ms and moyopy from about 0.02 ms to 3 ms, with moyopy far ahead on the slow structures and a sizeable share of fast structures where moyopy takes longer than spglib (read from chart). The notebook outputs are stripped, so the 4x figure cannot be re-derived from the repo, and the machine is not stated.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; public script and dataset, but the result is a scatter plot plus one sentence, with no hardware, versions at run time or numeric outputs.",
+  "claimed_speedup": "'moyopy is ~4x faster than spglib on average' (ratio of total time over the Materials Project set); 'Several times faster symmetry detection than Spglib'",
+  "workload": "Space-group detection for all Materials Project computed structure entries (matbench-discovery) at symprec 1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2 and 1e-1",
+  "metric": "sum of per-call wall time (perf_counter) across all structures and tolerances",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Python; spglib 2.7.0 and moyopy (editable) per bench/uv.lock",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/bench/mp/analysis.ipynb",
+  "repo_url": "https://github.com/spglib/moyo",
+  "docs_url": "https://spglib.github.io/moyo/python/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust; bindings for Python, C, Fortran and JavaScript/WebAssembly",
+  "platforms": "Any cargo target; PyPI wheels (moyopy); npm (@spglib/moyo-wasm)",
+  "install": "pip install moyopy, or cargo add moyo",
+  "maintenance_status": "active (0.22.3; last commit 2026-12-07)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "A Rust crystal symmetry finder from the Spglib organisation that is about 4x faster than Spglib in total over the Materials Project set, with 98% space-group agreement.",
+  "how_it_is_fast": "A fresh Rust implementation of symmetry search and standardization; its advantage is concentrated on the structures where Spglib is slowest.",
+  "use_it_when": [
+    "You run symmetry detection over large structure databases or in high-throughput workflows",
+    "You want the same finder from Rust, Python, C, Fortran or the browser"
+  ],
+  "skip_it_when": [
+    "You need Spglib's exact conventions, including its layer-group conventions, which moyo deliberately does not keep",
+    "Your structures are small and simple, where per-call times are similar or Spglib is faster"
+  ],
+  "caveats": [
+    "Aggregate 4x; many individual structures are slower than with Spglib",
+    "Machine not stated; numeric outputs not committed",
+    "2% of structures get a different space group at some tolerance"
+  ],
+  "tradeoffs": [
+    "Different conventions and stricter input checks than Spglib in places"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/README.md",
+      "quote": "Several times faster symmetry detection than Spglib for Materials Project dataset"
+    },
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/bench/mp/analysis.ipynb",
+      "quote": "moyopy is ~4x faster than spglib on average."
+    },
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/bench/mp/analysis.ipynb",
+      "quote": "df[\\\"time_spglib\\\"].sum() / df[\\\"time_moyopy\\\"].sum()"
+    },
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/bench/mp/analysis.ipynb",
+      "quote": "moyopy gives the same group number for 98% of Materials Project structures."
+    },
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/bench/mp/mp.py",
+      "quote": "SYMPREC_LIST = [1e-4, 3e-4, 1e-3, 3e-3, 1e-2, 3e-2, 1e-1]"
+    },
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/bench/mp/mp.py",
+      "quote": "start = perf_counter()\n                    spglib_dataset = get_symmetry_dataset(spglib_cell, symprec=symprec)\n                    time_spglib = perf_counter() - start"
+    },
+    {
+      "url": "https://github.com/spglib/moyo/blob/546887c81e602730485b89fc207a6324e18e8d8c/docs/layer_architecture.md",
+      "quote": "moyo deliberately does **not** preserve its layer-group conventions"
+    }
+  ],
+  "checked": "2026-12-09"
+}

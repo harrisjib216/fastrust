@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/TheForgotten69/RimStack",
+  "name": "RimStack (native RimWorld mod manager)",
+  "domain": "tooling",
+  "category": "file-managers",
+  "baseline": "RimSort 1.15.0, the widely used community RimWorld mod manager",
+  "verdict": "downgrade",
+  "verdict_reason": "On one install of 1,853 mods (101 active), the README reports the mod list on screen in 0.2 s for RimStack versus 7.0 s for RimSort, 'about 35 times faster', with the window itself up in 0.27 s vs 0.65 s (2.4x, derived from page data). The two sides are timed differently: RimSort's figure is the average of three runs read from its own log lines, while RimStack's is a single number from an internal timer started in main() (mods_shown_ms). RimStack also keeps a per-mod facts cache on disk (mod-facts.json, keyed by folder stamps), and the README does not say whether the 0.2 s is a first start or a warm one. The machine is not named. A large gap is plausible for a native app against a Python/Qt one, but 35x rests on one unpaired measurement.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, single install, unnamed machine, and different timing methods for the two tools.",
+  "claimed_speedup": "Mod list on screen 0.2 s vs 7.0 s for RimSort 1.15.0 ('About 35 times faster'); window up 0.27 s vs 0.65 s",
+  "workload": "Launch to mod list on screen with 1,853 installed and 101 active RimWorld mods",
+  "metric": "seconds from launch to mod list shown (RimSort: mean of three runs from its logs; RimStack: internal timer)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/TheForgotten69/RimStack/blob/f87c00b2c09dd0a262c737de2f8ec8c8476ac9c8/README.md#fast-for-real",
+  "repo_url": "https://github.com/TheForgotten69/RimStack",
+  "docs_url": "https://theforgotten69.github.io/RimStack/",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust (GPUI)",
+  "platforms": "Windows, macOS, Linux (release downloads)",
+  "install": "Download a release from GitHub, or the nixpkgs rimstack package",
+  "maintenance_status": "active (1.2.1; last commit 2026-12-07)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "A native RimWorld mod manager that shows a 1,853-mod list in 0.2 s against 7.0 s for RimSort, measured by different methods on one install.",
+  "how_it_is_fast": "A native Rust (GPUI) app that keeps per-mod facts on disk keyed by folder stamps, so unchanged mods are not re-analysed, and does heavier scans with rayon; RimSort is a Python application.",
+  "use_it_when": [
+    "You manage large RimWorld mod lists and RimSort's startup or refresh is slow for you"
+  ],
+  "skip_it_when": [
+    "You rely on RimSort features or sorting rules that RimStack does not implement"
+  ],
+  "caveats": [
+    "Different timers for the two tools; RimStack's figure is not averaged",
+    "Cold vs warm cache not stated; machine not named"
+  ],
+  "tradeoffs": [
+    "Its own sorting approach (reads mod contents) rather than RimSort's community rules"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/TheForgotten69/RimStack/blob/f87c00b2c09dd0a262c737de2f8ec8c8476ac9c8/README.md",
+      "quote": "Same machine, same install (1,853 mods, 101 active), launch to mod list on screen:"
+    },
+    {
+      "url": "https://github.com/TheForgotten69/RimStack/blob/f87c00b2c09dd0a262c737de2f8ec8c8476ac9c8/README.md",
+      "quote": "| Mod list on screen | **0.2 s** | 7.0 s |\n| Window up | **0.27 s** | 0.65 s |"
+    },
+    {
+      "url": "https://github.com/TheForgotten69/RimStack/blob/f87c00b2c09dd0a262c737de2f8ec8c8476ac9c8/README.md",
+      "quote": "About 35 times faster to your mod list. RimSort's numbers are the average of three runs, from launch until it logs that its window started and that its lists are filled. RimStack's come from its own timer from process start (it prints `mods_shown_ms`)."
+    },
+    {
+      "url": "https://github.com/TheForgotten69/RimStack/blob/f87c00b2c09dd0a262c737de2f8ec8c8476ac9c8/crates/core/src/kept/mod_facts.rs",
+      "quote": "//! `mod-facts.json`: `{\"format\":N,\"game\":\"1.6\",\"mods\":{\"<mod folder>\":{\"stamp\":{…},\"facts\":{…}}}}`,"
+    },
+    {
+      "url": "https://github.com/TheForgotten69/RimStack/blob/f87c00b2c09dd0a262c737de2f8ec8c8476ac9c8/crates/app/src/main.rs",
+      "quote": "STARTED.get_or_init(Instant::now);"
+    }
+  ],
+  "checked": "2026-12-09"
+}
