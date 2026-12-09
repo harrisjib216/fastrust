@@ -67,6 +67,7 @@
 | [**eddie (edit distance and Jaro metrics)**](string-similarity/thaumant-eddie.md) | Edit-distance crate that beat strsim 0.9 by 1.2x to 12x in 2019; strsim has since rewritten its slowest metric and eddie has not been touched since 2020. | C | 🟡 Holds up in part |
 | [**jaro_winkler**](string-similarity/joshuaclayton-jaro-winkler.md) | Byte-based Jaro-Winkler that measured 2.3x to 5.7x faster than strsim 0.10 in 2022; it returns different scores from strsim 0.11 and the table predates both crates' rewrites. | C | 🟡 Holds up in part |
 | [**norm (fzf v1/v2 ports)**](string-similarity/nomad-norm.md) | Rust ports of fzf's v1 and v2 matching algorithms; 3.9x to 9.3x faster than fuzzy-matcher in its author's benchmark, but level with nucleo on a real completion list. | C | 🟡 Holds up in part |
+| [**symspell_rs (SymSpell spelling correction and bit-parallel OSA distance)**](string-similarity/wolfgarbe-symspell-rs.md) | Rust SymSpell from its original author; its bounded bit-parallel OSA distance is about 11x faster than strsim's osa_distance on misspelled words, though not like for like. | C | 🟡 Holds up in part |
 | [**rapidfuzz (bit-parallel string distances)**](string-similarity/rapidfuzz-rapidfuzz-rs.md) | Rust port of the RapidFuzz C++ string-metric library; its charts show Levenshtein, OSA and Jaro 5x to 16x faster than strsim 0.10 on 126-character strings. | D | 🟡 Holds up in part |
 
 ## [Ropes and text buffers](ropes/README.md)
@@ -104,3 +105,18 @@
 | [**infino (BM25 search over Parquet)**](full-text-search/infino-ai-infino.md) | Rust search library storing BM25 and vector indexes inside Parquet files; 1.9x to 2.4x faster than Lucene 10.6 on top-k in its own run of the search-benchmark-game. | A | ✅ Holds up |
 | [**Quickwit (log search engine on object storage)**](full-text-search/quickwit-oss-quickwit.md) | Log search engine on tantivy that searches straight from object storage; far faster than Loki on keyword search in its own test, level with Elasticsearch on ClickBench. | B | 🟡 Holds up in part |
 | [**tantivy (full-text search library)**](full-text-search/quickwit-oss-tantivy.md) | Lucene-style full-text search library in Rust; its README claims 2x faster than Lucene, but the current runs of its own benchmark have Lucene 10 ahead on top-k. | A | ❌ Doesn't hold up |
+
+## [Language detection, tokenization, spelling and hyphenation](nlp-text/README.md)
+
+**The default:** CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Vaporetto (pointwise Japanese tokenizer)**](nlp-text/daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
+| [**Whichlang (16-language detector)**](nlp-text/quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
+| [**hypher (Typst's hyphenation)**](nlp-text/typst-hypher.md) | Typst's hyphenator with patterns compiled into finite automata: about 2x faster per word than the hyphenation crate on an M1, with no pattern-loading step. | C | ✅ Holds up |
+| [**jieba-rs (Chinese word segmentation)**](nlp-text/messense-jieba-rs.md) | Rust port of the jieba Chinese segmenter: about 10x Python jieba through its Python binding in 2020, ahead of cppjieba in 2019, and 2.4x faster again since. | C | ✅ Holds up |
+| [**Spellbook (Hunspell-compatible spellchecker)**](nlp-text/helix-editor-spellbook.md) | Rust rewrite of Nuspell that reads Hunspell dictionaries; checks words 1.5x to 15.6x faster than Hunspell in its author's en_US benchmark. | C | ✅ Holds up |
+| [**ZSpell (affix-expanding Hunspell-format spellchecker)**](nlp-text/pluots-zspell.md) | Spellchecker that expands Hunspell affixes into hash sets at load: 4x to 27x faster checks than Hunspell on en_US, at 25x the memory and no compound support. | B | 🟡 Holds up in part |
+| [**Lingua (accuracy-focused language detection)**](nlp-text/pemistahl-lingua-rs.md) | Language detector built for accuracy on short text; its own benchmarks put it 21x to 131x slower than CLD2 single-threaded, and faster only than pure-Python detectors. | C | 🟡 Holds up in part |
+| [**Whatlang (trigram language detection)**](nlp-text/greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |
