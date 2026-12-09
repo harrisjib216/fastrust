@@ -76,19 +76,28 @@ fn readings(url: &str, cache: &Path, token: Option<&str>, agent: &ureq::Agent) -
         }
     };
 
-    let mut texts = vec![body.clone()];
+    Ok(texts_of(&body).iter().map(|text| normalize(text)).collect())
+}
+
+/// The un-normalized readings of a page body: as served, with entities decoded (quotes are decoded too, so a
+/// raw Markdown table holding `&nbsp;` can only match this way), tag-stripped for HTML, and JSON string values.
+fn texts_of(body: &str) -> Vec<String> {
+    let mut texts = vec![body.to_string()];
+    if body.contains('&') {
+        texts.push(decode_entities(body));
+    }
     let lower = body.to_ascii_lowercase();
     if lower.contains("<html") || lower.contains("</div>") {
-        let without_code = remove_blocks(&remove_blocks(&body, "script"), "style");
+        let without_code = remove_blocks(&remove_blocks(body, "script"), "style");
         texts.push(decode_entities(&strip_tags(&without_code, "")));
         texts.push(decode_entities(&strip_tags(&without_code, " ")));
     }
-    if let Ok(json) = serde_json::from_str::<serde_json::Value>(&body) {
+    if let Ok(json) = serde_json::from_str::<serde_json::Value>(body) {
         let mut found = Vec::new();
         strings(&json, &mut found);
         texts.push(found.join("\n"));
     }
-    Ok(texts.iter().map(|text| normalize(text)).collect())
+    texts
 }
 
 /// GitHub pages are read from their raw source, which is where the text a quote was copied from lives.
@@ -246,5 +255,12 @@ mod tests {
         let without = remove_blocks(&remove_blocks(page, "script"), "style");
         assert_eq!(normalize(&strip_tags(&without, "")), "2.4x faster");
         assert_eq!(normalize(&strip_tags(&without, " ")), "2.4 x faster");
+    }
+
+    #[test]
+    fn markdown_entities_are_decoded_for_matching() {
+        let body = "| `vart` | **83.2&nbsp;ns**<br><sup>(12.0M/s)</sup> |";
+        let quote = normalize(&decode_entities("**83.2&nbsp;ns**<br><sup>(12.0M/s)</sup>"));
+        assert!(texts_of(body).iter().any(|text| normalize(text).contains(&quote)));
     }
 }
