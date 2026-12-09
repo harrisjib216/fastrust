@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**GreptimeDB (observability database for metrics, logs and traces)**](greptimeteam-greptimedb.md) | Rust database for metrics, logs and traces on object storage; about 2x faster than Elasticsearch on JSONBench, but no longer first and behind ClickHouse. | B | 🟡 Holds up in part |
+| [**Parseable (observability data lake for logs, metrics and traces)**](parseablehq-parseable.md) | Rust observability store that writes logs to Parquet on object storage and queries them with DataFusion; 2-3x faster than Elasticsearch on ClickBench, but well behind ClickHouse. | B | 🟡 Holds up in part |
 | [**Feldera (incremental SQL engine)**](feldera-feldera.md) | Rust engine that keeps SQL views up to date incrementally; its 2024 Nexmark run beat Flink 1.15 on 18 of 19 queries, 2.2x by geometric mean and up to 6.2x. | C | 🟡 Holds up in part |
 | [**Materialize (incrementally maintained SQL views)**](materializeinc-materialize.md) | Postgres-compatible Rust engine that keeps SQL views incrementally up to date; its 2024 test answered one complex view hundreds of times faster than an Aurora replica recomputing it. | C | 🟡 Holds up in part |
 | [**RisingWave (streaming database)**](risingwavelabs-risingwave.md) | Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases. | C | 🟡 Holds up in part |

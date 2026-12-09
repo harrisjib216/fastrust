@@ -1,0 +1,15 @@
+# Static site generators and docs builders
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md)</sub>
+
+**The default:** Hugo, Jekyll or Docusaurus.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**seite (static site generator)**](seite-sh-seite.md) | Rust static site generator that built 100-10,000 pages 1.8x-2.1x faster than Hugo and tied or edged Zola in its own November 2026 macOS run. | A | ✅ Holds up |
+| [**Docusaurus Faster (Rspack, SWC and Lightning CSS build for Docusaurus)**](facebook-docusaurus-faster.md) | Opt-in Docusaurus build on Rspack, SWC and Lightning CSS; 3x-4x faster cold builds on the Docusaurus team's own sites, about 2x in one independent CI report. | C | ✅ Holds up |
+| [**Zola (static site generator)**](getzola-zola.md) | Single-binary Rust static site generator; 1.6x-1.9x faster than Hugo 0.169 from 100 to 10,000 pages in a 2026 third-party run, not the 4x often quoted. | A | 🟡 Holds up in part |
+| [**Rspress (Rspack-based docs site generator)**](web-infra-dev-rspress.md) | React/MDX docs site generator built on Rspack; ties Docusaurus 3.10 on production builds in an independent 500-page test, with a dev server about 2.5x quicker to first page. | B | 🟡 Holds up in part |
+| [**Blades (static site generator)**](grego-blades.md) | Minimal Rust static site generator with Mustache templates; about 20x faster than Hugo and Zola in its author's 2022 harness, but only on a site of a few pages. | C | 🟡 Holds up in part |
+| [**Zensical (successor to Material for MkDocs)**](zensical-zensical.md) | Rust-and-Python successor to Material for MkDocs claiming 4-5x faster rebuilds; its makers say first builds can be slower than MkDocs, and publish no timings. | D | 🟡 Holds up in part |
+| [**Rustyll (Jekyll-compatible static site generator)**](betterwebinit-rustyll.md) | Jekyll-compatible static site generator in Rust whose '10-100x faster than Jekyll' table has no method, hardware or benchmark code behind it. | D | ❌ Doesn't hold up |
