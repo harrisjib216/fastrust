@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs",
+  "name": "acatrack-pdf-parser-rs (VTU exam-result PDF parser in Rust for Python)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "The project's earlier sequential Python parser (library not named)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 38.4x figure (21.78 minutes vs 34.06 seconds over 1,308 PDFs) compares a multi-threaded Rayon engine against a single-threaded Python parser. The README does not name the Python library, the core count or the machine, and the PDFs are private university result sheets. Part of the gap is just parallelism, and the tool only parses one specific results layout, so the number says little about general PDF extraction.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party totals on a private dataset; no script, unnamed baseline, no hardware or thread count.",
+  "claimed_speedup": "21.78 minutes vs 34.06 seconds for 1,308 PDFs (38.4x); 0.9992 s vs 0.0260 s per PDF; 71.5% lower RAM",
+  "workload": "Extracting student records and marks from 1,308 university provisional-result PDFs",
+  "metric": "Total parsing time and memory delta",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs/blob/a6f5a83e1647177968cb59cd60526c75dc631566/README.md",
+  "repo_url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs",
+  "docs_url": "https://pypi.org/project/acatrack-pdf-parser-rs/",
+  "license": "MIT",
+  "usability": "reference",
+  "language": "Rust (PyO3/maturin, Rayon, pdfsink-rs)",
+  "platforms": "PyPI wheels",
+  "install": "pip install acatrack-pdf-parser-rs",
+  "maintenance_status": "stale (0.1.1; last commit 2026-05-27)",
+  "stars": null,
+  "last_commit": "2026-05-27",
+  "one_liner": "Parallel Rust parser for one university's exam-result PDF layout; 38.4x vs an unnamed sequential Python parser on private data.",
+  "how_it_is_fast": "Rust table extraction via pdfsink-rs, run across PDFs in parallel with Rayon and without the GIL, instead of a one-at-a-time Python loop.",
+  "use_it_when": [
+    "You parse VTU-style provisional result PDFs in bulk"
+  ],
+  "skip_it_when": [
+    "You need general PDF text or table extraction: the parser targets one document layout"
+  ],
+  "caveats": [
+    "Parallel Rust vs sequential Python",
+    "Baseline library unnamed; private dataset"
+  ],
+  "tradeoffs": [
+    "Narrow, layout-specific parsing logic"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs/blob/a6f5a83e1647177968cb59cd60526c75dc631566/README.md",
+      "quote": "| **Total Parsing Duration** | `21.78` minutes | **`34.06` seconds (~0.57 min)** | **`38.4x` Faster** 🚀 |"
+    },
+    {
+      "url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs/blob/a6f5a83e1647177968cb59cd60526c75dc631566/README.md",
+      "quote": "| **Speed per PDF** | `0.9992` seconds | **`0.0260` seconds** | **`38.4x` Faster** 🚀 |"
+    },
+    {
+      "url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs/blob/a6f5a83e1647177968cb59cd60526c75dc631566/README.md",
+      "quote": "| **Memory Net Impact** | `+268.48` MB | **`+76.43` MB** | **`71.5%` Lower RAM** 📉 |"
+    },
+    {
+      "url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs/blob/a6f5a83e1647177968cb59cd60526c75dc631566/README.md",
+      "quote": "Tested over **1,308 PDFs** (across 4 ZIP upload requests) containing freshman provisional university results:"
+    },
+    {
+      "url": "https://github.com/chetanuchiha16/acatrack-pdf-parser-rs/blob/a6f5a83e1647177968cb59cd60526c75dc631566/README.md",
+      "quote": "runs **38.4x faster** than traditional sequential Python parsers."
+    }
+  ],
+  "checked": "2026-12-09"
+}

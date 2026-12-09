@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/risboo6909/fast-statistics",
+  "name": "fast-statistics (Rust version of Python's statistics module)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Python's built-in statistics module (Python 3.6)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2018 numbers hold up for the functions where the standard library does exact arithmetic: stdev 38.9 msec vs 3.3 sec and harmonic_mean 40.3 msec vs 1.18 sec on a million floats. Medians are 2-13x faster, and mode is slower (151 msec vs 134 msec). But the speed partly comes from dropping the standard library's exact Fraction-based summation in favour of plain f64, and the README says so. The baseline is Python 3.6, the package's only release dates from 2018, and the build pulls PyO3 from git master. The README's \"almost 10 times\" fits only some functions.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party timeit results with the CPU named and a public script, but no Python or Rust versions beyond the 3.6 build path; numbers are from 2018.",
+  "claimed_speedup": "stdev 38.9 msec vs 3.3 sec; harmonic_mean 40.3 msec vs 1.18 sec; median (heterogeneous) 49.7 msec vs 636 msec; median (homogeneous) 58.6 msec vs 137 msec; mode_int 151 msec vs 134 msec for statistics.mode (slower); README: almost 10 times faster",
+  "workload": "Statistics over a 1,000,000-element Python list",
+  "metric": "timeit best of 3, msec per loop",
+  "hardware": "Intel Core i7-4600U @ 2.10GHz",
+  "os": "",
+  "toolchain": "Python 3.6",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/tests/benchmarks.sh",
+  "repo_url": "https://github.com/risboo6909/fast-statistics",
+  "docs_url": "https://pypi.org/project/fast-statistics/",
+  "license": "MIT",
+  "usability": "reference",
+  "language": "Rust (rust-cpython/PyO3)",
+  "platforms": "PyPI 0.2.0 (2018), Linux",
+  "install": "pip install fast-statistics",
+  "maintenance_status": "abandoned (single release 0.2.0, last commit 2018-11-02)",
+  "stars": null,
+  "last_commit": "2018-11-02",
+  "one_liner": "2018 Rust rewrite of Python's statistics functions using f64 math; much faster stdev/harmonic_mean, slower mode, unmaintained.",
+  "how_it_is_fast": "Converts the list to native i64/f64 once and computes in compiled loops (with quickselect and a parallel sort for medians), skipping the standard library's exact Fraction arithmetic.",
+  "use_it_when": [
+    "Never for new code: use NumPy or a maintained library instead"
+  ],
+  "skip_it_when": [
+    "You need exact results on big ints, Decimals or Fractions",
+    "You need a maintained package for modern Python"
+  ],
+  "caveats": [
+    "Baseline is Python 3.6's statistics module",
+    "No releases since 2018; depends on PyO3 from git"
+  ],
+  "tradeoffs": [
+    "f64 summation loses the standard library's exactness on mixed-magnitude data"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "fast_stat.stdev 10 loops, best of 3: 38.9 msec per loop\nstatistics.stdev 10 loops, best of 3: 3.3 sec per loop"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "fast_stat.harmonic_mean 10 loops, best of 3: 40.3 msec per loop\nstatistics.harmonic_mean 10 loops, best of 3: 1.18 sec per loop"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "fast_stat.median 10 loops, best of 3: 49.7 msec per loop\nstatistics.median 10 loops, best of 3: 636 msec per loop"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "fast_stat.median 10 loops, best of 3: 58.6 msec per loop\nstatistics.median 10 loops, best of 3: 137 msec per loop"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "fast_stat.mode_int 10 loops, best of 3: 151 msec per loop"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "statistics.mode 10 loops, best of 3: 134 msec per loop"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "Intel(R) Core(TM) i7-4600U CPU @ 2.10GHz"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "works almost 10 times faster."
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/README.md",
+      "quote": "I didn't implement such a behaviour in the first version of fast-statistics"
+    },
+    {
+      "url": "https://github.com/risboo6909/fast-statistics/blob/e9c014f3832f5045f9c75318c621b3efcfde258e/tests/benchmarks.sh",
+      "quote": "PYTHONPATH=../build/lib.linux-x86_64-3.6/"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/brokensource/rustbin",
+  "name": "Rustbin (rustup and cargo/rustc shims packaged for pip)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "A Python [project.scripts] console-script launcher",
+  "verdict": "confirm",
+  "verdict_reason": "The hyperfine runs show the Rust shim adding about 0.6 ms (31.2 ms through .venv/bin/cargo vs 30.6 ms calling rustup directly, derived) with pinned CPU, warmup and 100 runs. The ~105 ms figure for a Python console-script launcher is stated but not measured on the page, so the size of the saving rests on that unmeasured number. A Python entry point does pay interpreter startup on every call, so the direction is credible.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with the full command line, but no hardware stated and no measurement of the Python-script baseline.",
+  "claimed_speedup": "Less than a millisecond shim overhead vs ~105ms for a python script; 31.2 ms through the shim vs 30.6 ms direct (about 0.6 ms overhead, derived from page data)",
+  "workload": "Launching cargo through the venv shim vs calling rustup directly",
+  "metric": "Wall time per invocation (hyperfine mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "hyperfine -w 50 -r 100 -N, pinned with taskset",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/brokensource/rustbin/blob/3bc7f605190ffbd702ff9d5911d3593345a14626/readme.md",
+  "repo_url": "https://github.com/brokensource/rustbin",
+  "docs_url": "https://pypi.org/project/rustbin/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "PyPI wheels bundling rustup for supported targets",
+  "install": "pip install rustbin",
+  "maintenance_status": "active (1.0.0; last commit 2026-11-12)",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "Ships rustup and its cargo/rustc proxies as a Python package, launched by a tiny Rust exec shim instead of Python console-script wrappers.",
+  "how_it_is_fast": "Each proxy is a small compiled binary that sets RUSTUP_FORCE_ARG0 and exec()s the bundled rustup-init, so no Python interpreter starts on each cargo/rustc call.",
+  "use_it_when": [
+    "You want a Rust toolchain installed via pip/uv in a venv and call cargo/rustc often (e.g. in build scripts)"
+  ],
+  "skip_it_when": [
+    "rustup is already installed system-wide",
+    "Your platform has no prebuilt wheel: the source build ships without rustup or shims"
+  ],
+  "caveats": [
+    "The ~105 ms Python-launcher figure is not measured on the page"
+  ],
+  "tradeoffs": [
+    "Large wheels that bundle rustup per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/brokensource/rustbin/blob/3bc7f605190ffbd702ff9d5911d3593345a14626/readme.md",
+      "quote": "> ✅ Less than a millisecond overhead, compared to ~105ms for a python script"
+    },
+    {
+      "url": "https://github.com/brokensource/rustbin/blob/3bc7f605190ffbd702ff9d5911d3593345a14626/readme.md",
+      "quote": "$ RUSTUP_FORCE_ARG0=cargo hyperfine /bin/rustup\n  Time (mean ± σ):      30.6 ms ±   0.8 ms"
+    },
+    {
+      "url": "https://github.com/brokensource/rustbin/blob/3bc7f605190ffbd702ff9d5911d3593345a14626/readme.md",
+      "quote": "$ hyperfine .venv/bin/cargo\n  Time (mean ± σ):      31.2 ms ±   0.4 ms"
+    },
+    {
+      "url": "https://github.com/brokensource/rustbin/blob/3bc7f605190ffbd702ff9d5911d3593345a14626/readme.md",
+      "quote": "nice -20 taskset -c 2 hyperfine -w 50 -r 100 -N (command)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

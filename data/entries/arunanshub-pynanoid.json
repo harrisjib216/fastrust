@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/arunanshub/pynanoid",
+  "name": "PyNanoID (NanoID generator in Rust for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The package's own pure-Python NanoID implementation (same algorithm as the nanoid PyPI package)",
+  "verdict": "confirm",
+  "verdict_reason": "The README says 2-3x faster, and the checked-in pytest-benchmark chart shows a much bigger gap at size 300: median 682 ns for the Rust generate() against 20,108 ns for the Python fallback (about 29x, derived). The non-secure variants are 952 ns vs 15,920 ns. The baseline is the project's own Python port, not the popular nanoid package itself, and IDs are 300 characters rather than the default 21. At the default size, per-call overhead weighs more and the gap is probably closer to the README's 2-3x. Generating an ID takes microseconds either way, so this only matters for bulk generation.",
+  "evidence_tier": "D",
+  "tier_reason": "The numbers appear only in a checked-in chart (SVG tooltips) made with a public pytest-benchmark script; no hardware, Python version or date is given.",
+  "claimed_speedup": "README: 2-3 times faster; chart medians at size 300: 682 ns (Rust generate) vs 20108 ns (Python generate), 952 ns vs 15919 ns for non-secure; about 29x for the secure path (derived from page data)",
+  "workload": "Generating one 300-character NanoID per call with the default alphabet",
+  "metric": "Median time per call (ns)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/tests/benchmark.py",
+  "repo_url": "https://github.com/arunanshub/pynanoid",
+  "docs_url": "https://pypi.org/project/pynanoid/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3/maturin)",
+  "platforms": "PyPI abi3 wheels (Python 3.10+)",
+  "install": "pip install pynanoid",
+  "maintenance_status": "active (last commit 2026-11-20)",
+  "stars": null,
+  "last_commit": "2026-11-20",
+  "one_liner": "NanoID generator implemented in Rust for Python; drop-in generate()/non_secure_generate() with a pure-Python fallback.",
+  "how_it_is_fast": "Random bytes are drawn in a batch from rand's thread-local CSPRNG and masked into the alphabet in a compiled loop, instead of a per-character Python loop over os.urandom output.",
+  "use_it_when": [
+    "You generate large numbers of NanoIDs in Python and per-ID cost shows up in profiles"
+  ],
+  "skip_it_when": [
+    "You generate a handful of IDs per request: either version takes microseconds"
+  ],
+  "caveats": [
+    "Baseline is the project's own Python port, not the nanoid package",
+    "Benchmark uses 300-character IDs, not the default 21",
+    "README's 2-3x and the chart's ~29x disagree"
+  ],
+  "tradeoffs": [
+    "Secure mode uses rand's userspace CSPRNG (seeded from the OS) rather than calling os.urandom for each ID"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/README.md",
+      "quote": "- **Fast.** 2-3 times faster than Python based generator."
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/assets/benchmark.svg",
+      "quote": "<text x=\"96.75961538461537\" y=\"297.0\""
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/assets/benchmark.svg",
+      "quote": "test_rust_generate[300]"
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/assets/benchmark.svg",
+      "quote": "Min: 610.9999 Q1-1.5IQR: 641.9996 Q1: 672.0001 Median: 682.0001"
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/assets/benchmark.svg",
+      "quote": "Min: 870.9999 Q1-1.5IQR: 871.9999 Q1: 931.9997 Median: 952.0004"
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/assets/benchmark.svg",
+      "quote": "Min: 15158.0002 Q1-1.5IQR: 15569.0000 Q1: 15839.9998 Median: 15919.9999"
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/assets/benchmark.svg",
+      "quote": "Min: 19596.9997 Q1-1.5IQR: 19716.9998 Q1: 20018.0002 Median: 20108.0002"
+    },
+    {
+      "url": "https://github.com/arunanshub/pynanoid/blob/f8a71d3630dc5812a2df5f4d42977fba69b2544d/tests/benchmark.py",
+      "quote": "@pytest.mark.parametrize(\"size\", [300])"
+    }
+  ],
+  "checked": "2026-12-09"
+}

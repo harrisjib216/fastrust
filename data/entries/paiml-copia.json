@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/paiml/copia",
+  "name": "copia (pure-Rust rsync-style delta sync library and CLI)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "rsync --no-whole-file, run as a subprocess on one local file",
+  "verdict": "reject",
+  "verdict_reason": "The 0.1.0 README's 'up to 800x faster than rsync' compares an in-process library call against launching the rsync binary: rsync takes 41.81 to 55.75 ms in every row, including 1 KB files, which is process start-up, while copia's 1 KB sync takes 0.05 ms. The project's own benchmark prints that rsync times include about 40 ms of spawn overhead and points to the criterion benches for a fair comparison of the algorithm, and when the files differ entirely the two take 43.51 and 41.83 ms (1.0x). The current README no longer makes a speed claim.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table from a harness in the repository, with no machine, rsync version or OS stated, and a method that measures process start-up rather than synchronization.",
+  "claimed_speedup": "copia 0.1.0 README (rsync ms vs copia ms): 1KB identical 43.39 vs 0.05 ('792x faster'); 1KB modified 43.39 vs 0.12 (353x); 1MB modified 43.32 vs 4.54 (9x); 10MB identical 55.75 vs 3.21 (17x); 10MB modified 43.62 vs 40.74 (1.1x); 10MB completely different 43.51 vs 41.83 (1.0x parity); 'Overall: copia is 4.3x FASTER than rsync'",
+  "workload": "Single-file delta sync of 1 KB to 10 MB files (identical, modified or completely different), rsync launched as a process against copia's sync_files in-process",
+  "metric": "Mean milliseconds per sync",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://docs.rs/crate/copia/0.1.0/source/README.md",
+  "repo_url": "https://github.com/paiml/copia",
+  "docs_url": "https://docs.rs/copia",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and other Unix-likes (SSH push/pull for remote trees)",
+  "install": "cargo add copia (library), or cargo install copia",
+  "maintenance_status": "active (0.3.0; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Pure-Rust rsync-style delta engine; its old 800x-faster-than-rsync claim times rsync's ~40 ms process start-up against an in-process call.",
+  "how_it_is_fast": "It implements rsync's rolling weak checksum with BLAKE3 strong hashes and async I/O, but the headline gaps come from not launching a process: called as a library, a 1 KB sync costs microseconds while starting rsync costs tens of milliseconds.",
+  "use_it_when": [
+    "You want rsync's delta algorithm inside a Rust program without shelling out to rsync or linking librsync"
+  ],
+  "skip_it_when": [
+    "You need rsync's wire protocol or interoperability with rsync daemons",
+    "You are choosing a command-line tool on speed: no like-for-like comparison of the CLIs is published"
+  ],
+  "caveats": [
+    "rsync's times are roughly constant at 42-56 ms across 1 KB to 10 MB, i.e. dominated by start-up",
+    "When the files differ entirely, copia and rsync are at parity (43.51 vs 41.83 ms)",
+    "No machine, rsync version or date given; the current README dropped the claim"
+  ],
+  "tradeoffs": [
+    "A young project whose scope moved from a delta library to a distributed sync tool"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/copia/0.1.0/source/README.md",
+      "quote": "**Pure Rust rsync-style file synchronization - up to 800x faster than rsync**"
+    },
+    {
+      "url": "https://docs.rs/crate/copia/0.1.0/source/README.md",
+      "quote": "│ 1KB identical              │      43.39 │       0.05 │   ⚡ 792x faster │\n│ 1KB modified               │      43.39 │       0.12 │   ⚡ 353x faster │\n│ 100KB identical            │      41.81 │       0.16 │   ⚡ 258x faster │"
+    },
+    {
+      "url": "https://docs.rs/crate/copia/0.1.0/source/README.md",
+      "quote": "│ 1MB modified               │      43.32 │       4.54 │     ⚡ 9x faster │\n│ 10MB identical             │      55.75 │       3.21 │    ⚡ 17x faster │\n│ 10MB modified              │      43.62 │      40.74 │     ✓ 1.1x faster│\n│ 10MB completely different  │      43.51 │      41.83 │     ✓ 1.0x parity│"
+    },
+    {
+      "url": "https://docs.rs/crate/copia/0.1.0/source/README.md",
+      "quote": "★ Overall: copia is 4.3x FASTER than rsync ★"
+    },
+    {
+      "url": "https://github.com/paiml/copia/blob/291e698fe1a9ac8827d9a6d356310e0ea95f23af/benches/rsync_comparison.rs",
+      "quote": "let _ = Command::new(\"rsync\")\n                .arg(\"--no-whole-file\")"
+    },
+    {
+      "url": "https://github.com/paiml/copia/blob/291e698fe1a9ac8827d9a6d356310e0ea95f23af/benches/rsync_comparison.rs",
+      "quote": "println!(\"Note: rsync times include process spawn overhead (~40ms on this system).\");"
+    },
+    {
+      "url": "https://github.com/paiml/copia/blob/291e698fe1a9ac8827d9a6d356310e0ea95f23af/benches/rsync_comparison.rs",
+      "quote": "\"      For a more fair comparison of the algorithm itself, see the criterion benches.\""
+    },
+    {
+      "url": "https://github.com/paiml/copia/blob/291e698fe1a9ac8827d9a6d356310e0ea95f23af/README.md",
+      "quote": "A sovereign, pure-Rust rsync replacement and distributed file-sync tool"
+    }
+  ],
+  "checked": "2026-12-09"
+}

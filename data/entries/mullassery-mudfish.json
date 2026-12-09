@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/mullassery/mudfish",
+  "name": "MudFish (polite web crawler in Rust with Python bindings)",
+  "domain": "server-and-networking",
+  "category": "web-scraping",
+  "baseline": "Scrapy 2.13.4",
+  "verdict": "downgrade",
+  "verdict_reason": "The only speed claim is one sentence: ~1.3x faster than Scrapy 2.13.4 on one live site at equal scope. No timings, page counts, settings or script are published, and the document the README points to for details has no benchmark. On a live site, crawl time depends mostly on network latency and politeness limits (MudFish defaults to 2 req/s per host), so a single run says little. The project's own audit notes call 1.3x vs Scrapy a weak differentiator.",
+  "evidence_tier": "D",
+  "tier_reason": "Single first-party sentence; no data, script, hardware or repeat runs.",
+  "claimed_speedup": "~1.3x faster than Scrapy 2.13.4 on the same live site at equal scope",
+  "workload": "Crawling one live website to equal depth/scope",
+  "metric": "Crawl wall time (unstated)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mullassery/mudfish/blob/0c9ea3024a3a25a7c6835cd9f0277cebb7fa3a27/README.md",
+  "repo_url": "https://github.com/mullassery/mudfish",
+  "docs_url": "https://pypi.org/project/mudfish/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with PyO3 bindings)",
+  "platforms": "Rust crates/CLI and PyPI package",
+  "install": "pip install mudfish",
+  "maintenance_status": "active (PyPI 0.2.6; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust HTTP crawler with robots.txt, per-host rate limits and SSRF guards; claims ~1.3x faster than Scrapy on one live site, with no data published.",
+  "how_it_is_fast": "Async Rust fetching and HTML parsing in one native process instead of Twisted plus Python parsing callbacks.",
+  "use_it_when": [
+    "You want a polite, SSRF-guarded crawler callable from Rust or Python without a browser"
+  ],
+  "skip_it_when": [
+    "You need Scrapy's ecosystem (Items, pipelines, sitemaps, middlewares)",
+    "Speed is the reason: politeness limits and network latency dominate crawl time"
+  ],
+  "caveats": [
+    "Benchmark data and script not in the repository"
+  ],
+  "tradeoffs": [
+    "Much smaller feature set than Scrapy (no schema extraction or sitemap ingestion)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mullassery/mudfish/blob/0c9ea3024a3a25a7c6835cd9f0277cebb7fa3a27/README.md",
+      "quote": "In a head-to-head benchmark against Scrapy 2.13.4 on the same live site it was ~1.3x faster at equal scope."
+    },
+    {
+      "url": "https://github.com/mullassery/mudfish/blob/0c9ea3024a3a25a7c6835cd9f0277cebb7fa3a27/README.md",
+      "quote": "a per-host token bucket (2 req/s sustained, burst 2 by default)"
+    },
+    {
+      "url": "https://github.com/mullassery/mudfish/blob/0c9ea3024a3a25a7c6835cd9f0277cebb7fa3a27/docs/internal/AUDIT_FINDINGS.md",
+      "quote": "1.3x vs Scrapy is a weak differentiator"
+    }
+  ],
+  "checked": "2026-12-09"
+}

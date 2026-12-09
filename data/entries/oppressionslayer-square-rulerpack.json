@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/oppressionslayer/square-rulerpack",
+  "name": "square-rulerpack (SIQS integer factoring with a Rust engine for Python)",
+  "domain": "numerics-and-media",
+  "category": "computer-algebra",
+  "baseline": "sympy.factorint (Pollard rho, p-1 and ECM)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's table does show the Rust extension factoring a 60-digit balanced semiprime in 0.80 s against 116.6 s for sympy.factorint (about 146x, derived) on an i9-11900H. But most of that gap is the algorithm, not Rust: sympy.factorint has no quadratic sieve, and the author's own pure-Python port of the same SIQS already takes 14.8 s. Rust over that Python port is 18x at 60 digits. The project has no comparison with the dedicated factoring tools (YAFU, msieve, PARI/GP) whose parameter tables it reuses. The README is also inconsistent about whether its timings used one worker or 8 threads.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party timings with the CPU, thread count and exact inputs, and the code is public, but no compiler, Python or sympy versions are given and each number is a single run.",
+  "claimed_speedup": "60-digit semiprime: 0.80 s (Rust extension) vs 14.8 s (Python port) vs 116.6 s (sympy.factorint); 50-digit: 0.06 s vs 0.33 s vs 8.8 s; 40-digit: 0.01 s vs 0.27 s vs 7.8 s; about 146x over sympy at 60 digits (derived from page data)",
+  "workload": "Factoring random balanced semiprimes of 40-80 digits",
+  "metric": "Wall time per factorization",
+  "hardware": "Intel Core i9-11900H (8 cores), 8 threads",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+  "repo_url": "https://github.com/oppressionslayer/square-rulerpack",
+  "docs_url": "https://pypi.org/project/square-rulerpack/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 extension) with a pure-Python/numba port",
+  "platforms": "PyPI (Linux, macOS, Windows wheels for the native extra)",
+  "install": "pip install 'square-rulerpack[native]'",
+  "maintenance_status": "active (0.2.0; last commit 2026-11-14)",
+  "stars": null,
+  "last_commit": "2026-11-14",
+  "one_liner": "Self-initialising quadratic sieve with a Rust engine for Python; factors 60-digit semiprimes in under a second where sympy.factorint takes minutes.",
+  "how_it_is_fast": "Uses a quadratic sieve with double large primes and block Lanczos, which scales with the size of n rather than of the smallest factor, and runs the sieve in Rayon-parallel Rust.",
+  "use_it_when": [
+    "You need to factor 40-100 digit balanced semiprimes from Python, e.g. as a sympy factor_cache hook"
+  ],
+  "skip_it_when": [
+    "You can call YAFU, msieve or PARI/GP directly: no comparison with them is published",
+    "Numbers have a small factor: sympy's ECM handles those fine"
+  ],
+  "caveats": [
+    "The gain over sympy is mostly algorithmic (no QS in sympy.factorint)",
+    "The linked square-rulerpack-rs repository contains only a LICENSE file",
+    "README says both 8 threads and workers=1 for the same table"
+  ],
+  "tradeoffs": [
+    "Native wheels needed for the fast path; the pure-Python fallback is 30-60x slower per polynomial"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "| 60-digit semiprime, two random 30-digit primes | 0.80 s | 14.8 s | 116.6 s |"
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "| 50-digit semiprime, two random 25-digit primes | 0.06 s | 0.33 s | 8.8 s |"
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "| 40-digit semiprime, two random 20-digit primes | 0.01 s | 0.27 s | 7.8 s |"
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "Measured on an i9-11900H (8 cores), 8 threads, quiet machine:"
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "`sympy.factorint` has Pollard rho, p−1 and ECM but no quadratic sieve"
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "using the workers=1 acheive theabove results"
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack/blob/e6a8f14e67768cc7ccca97a4e486bb38371cdee5/README.md",
+      "quote": "Python is roughly 30–60× slower than the Rust engine per polynomial."
+    },
+    {
+      "url": "https://github.com/oppressionslayer/square-rulerpack-py/blob/c75965ff8b63c993edc181f65dd61191d37ba743/README.md",
+      "quote": "where sympy's own `qs` had not finished after 15 minutes on the same machine."
+    }
+  ],
+  "checked": "2026-12-09"
+}
