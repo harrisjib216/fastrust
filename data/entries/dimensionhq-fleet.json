@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/dimensionhq/fleet",
+  "name": "Fleet (cargo build wrapper)",
+  "domain": "tooling",
+  "category": "compile-times",
+  "baseline": "cargo build with default settings",
+  "verdict": "reject",
+  "verdict_reason": "The README's 'up-to 5x faster than with cargo' has no benchmark behind it anywhere in the repository: no project, machine, timings or method. Fleet itself writes a .cargo/config.toml that turns on sccache, lld (or zld on macOS), the nightly-only -Zshare-generics and very high codegen-units, settings anyone can apply directly; the project has been inactive since April 2023 and requires nightly rustc.",
+  "evidence_tier": "D",
+  "tier_reason": "A single first-party sentence with no published measurement.",
+  "claimed_speedup": "README: 'Compiling with Fleet is up-to 5x faster than with `cargo`' (no measurements published)",
+  "workload": "Not stated. The tool generates a Cargo configuration (rustc wrapper sccache, lld or zld linker flags, -Zshare-generics=y, codegen-units 512 for dev and 256 for release, incremental on for dev) and then runs cargo.",
+  "metric": "build time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly rustc required (per src/main.rs); version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/README.md",
+  "repo_url": "https://github.com/dimensionhq/fleet",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (nightly Rust)",
+  "install": "cargo install --git https://github.com/dimensionhq/fleet fleet-rs (the get.fleet.rs installer is the README's other route)",
+  "maintenance_status": "abandoned (last commit April 2023; version 1.0.0-beta badge, crate 0.0.8)",
+  "stars": null,
+  "last_commit": "2023-04-14",
+  "one_liner": "A cargo wrapper that claims builds 'up-to 5x faster' by configuring sccache, lld/zld and share-generics for you; no benchmark backs the number and the project has been inactive since 2023.",
+  "how_it_is_fast": "It does not change the compiler: it writes a .cargo/config.toml that caches compilation with sccache, links with lld (zld on macOS), shares generic instantiations across crates with -Zshare-generics=y on nightly, and raises codegen-units to 512 (dev) and 256 (release) for more parallel code generation.",
+  "use_it_when": [
+    "Never as a dependency today; read its generated config as a checklist of build-speed settings to apply yourself"
+  ],
+  "skip_it_when": [
+    "Any current project: lld is already the default linker on x86_64 Linux in recent stable Rust, zld is deprecated, and -Zshare-generics needs nightly",
+    "Release builds: codegen-units = 256 trades runtime performance for compile speed"
+  ],
+  "caveats": [
+    "No published benchmark: the 5x figure has no workload, machine or method",
+    "Inactive since April 2023; the settings it applies have since been absorbed into, or superseded by, the default toolchain",
+    "Requires nightly rustc"
+  ],
+  "tradeoffs": [
+    "Release profile with codegen-units = 256 and incremental off generates slower code than Cargo's default of 16 units",
+    "sccache and alternative linkers must be installed separately"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/README.md",
+      "quote": "[Fleet](https://fleet.rs) is a blazing fast build tool for Rust. Compiling with Fleet is up-to 5x faster than with `cargo`."
+    },
+    {
+      "url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/README.md",
+      "quote": "Fleet works by optimizing your builds using existing tooling available in the Rust ecosystem, including seamlessly integrating sccache, lld, zld, ramdisks (for those using WSL or HDD's) et al."
+    },
+    {
+      "url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/src/core/config/cargo.rs",
+      "quote": "String::from(\"-Clink-arg=-fuse-ld=lld\"),\n                    String::from(\"-Zshare-generics=y\"),"
+    },
+    {
+      "url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/src/core/config/cargo.rs",
+      "quote": "codegen_units: 256,"
+    },
+    {
+      "url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/src/core/config/cargo.rs",
+      "quote": "codegen_units: 512,"
+    },
+    {
+      "url": "https://github.com/dimensionhq/fleet/blob/97c5bd2d92021b7f06cd18cb3d7f5ce38d29b4ae/src/main.rs",
+      "quote": "//! Note: As of now fleet only supports rustc nightly"
+    }
+  ],
+  "checked": "2026-12-08"
+}
