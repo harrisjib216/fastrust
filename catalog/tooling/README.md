@@ -81,6 +81,28 @@
 | [**sd (sed-style find and replace)**](cli-tools/chmln-sd.md) | Find and replace with Rust regex syntax; much faster than sed on regex replacements, but in its new line-by-line default no faster than sed on a plain literal. | C | 🟡 Holds up in part |
 | [**uutils coreutils (Rust Coreutils)**](cli-tools/uutils-coreutils.md) | Rust reimplementation of GNU coreutils; a handful of utilities (sort, join, base32/base64, cut on large inputs) measure 1.2x to 3.7x faster than GNU, others are level or slower. | C | 🟡 Holds up in part |
 
+## [Version control](version-control/README.md)
+
+**The default:** git (C) and libgit2 (through git2).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**gitoxide (gix, pure-Rust Git: pack resolution, checkout, status)**](version-control/gitoxidelabs-gitoxide.md) | Pure-Rust Git implementation whose parallel pack resolution and checkout beat Git by 1.6x to 3.3x on many cores in its own 2026 runs, at near parity on one thread. | C | ✅ Holds up |
+| [**Mercurial's Rust extensions (hg-core, Rust status, rhg)**](version-control/foss-heptapod-net-mercurial-mercurial-devel.md) | The Rust core of Mercurial made hg status about 3x faster on large working copies in its developers' 2020 measurements, and update from an empty working copy up to 4x faster in 2024. | C | ✅ Holds up |
+| [**gitui (terminal UI for Git)**](version-control/gitui-org-gitui.md) | Rust terminal Git client whose README claims it loaded the Linux history 2.4x faster than lazygit and in 15x less memory, from a single May 2020 run. | C | 🟡 Holds up in part |
+| [**gix (gitoxide's library) as a replacement for git2/libgit2**](version-control/gitoxidelabs-gitoxide-gix-vs-git2.md) | Pure-Rust Git library that sped up every tool ported to it from git2, typically by about 25%; the 40x-plus headline gains came from changing what the tools did, not from the swap alone. | C | 🟡 Holds up in part |
+
+## [Terminals, editors and shells](terminals-and-editors/README.md)
+
+**The default:** The platform's default terminal (xterm or GNOME Terminal, Terminal.app, conhost or Windows Terminal), tmux, VS Code or Vim, bash or zsh with a native prompt, and fzf.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Alacritty (GPU-rendered terminal emulator)**](terminals-and-editors/alacritty-alacritty.md) | OpenGL terminal emulator that sinks output several times faster than most default terminals, but in independent tests its keypress latency was no better than xterm, Terminal.app or conhost. | B | 🟡 Holds up in part |
+| [**skim (sk, fuzzy finder)**](terminals-and-editors/skim-rs-skim.md) | Rust fzf alternative; in its own runs it was 1.9x to 4x faster than fzf 0.70 at 10M to 100M lines, but tied at 100K and slower at 1M. | C | 🟡 Holds up in part |
+| [**Zed (code editor)**](terminals-and-editors/zed-industries-zed.md) | Native Rust editor claiming sub-second startup and sub-10 ms typing latency vs VS Code, with no published method; an independent Typometer run found it no faster than Sublime Text. | D | 🟡 Holds up in part |
+| [**starship (cross-shell prompt)**](terminals-and-editors/starship-starship.md) | Cross-shell prompt billed as blazing-fast; in zsh-bench it added 35 ms per command in a git repo, 7x a plain vcs_info prompt and 19x powerlevel10k. | B | ❌ Doesn't hold up |
+
 ## [Lightweight dependencies for faster builds](lightweight-dependencies/README.md)
 
 **The default:** syn (with quote and proc-macro2) for proc macros, clap for command-line parsing.

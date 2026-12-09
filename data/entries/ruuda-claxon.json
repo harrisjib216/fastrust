@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/ruuda/claxon",
+  "name": "Claxon (pure-Rust FLAC decoder)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "libFLAC 1.3.2, the reference implementation, through its flac -d command-line decoder",
+  "verdict": "downgrade",
+  "verdict_reason": "Claxon claims only to be similar in speed to libFLAC, and its one published measurement has it 10% slower (1.10 ± 0.01 of libFLAC's time decoding five files to WAV). So it is not faster than the default. The figure is from August 2018, on Rust 1.26 and libFLAC 1.3.2, and has not been re-run since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The script that produced the number is in the repository and the build flags are stated, but the five 'real-world' files came from the author's own collection and the CPU is given only as a Skylake i7.",
+  "claimed_speedup": "Decode time normalized to libFLAC 1.3.2: Claxon 1.10 ± 0.01, libFLAC 1.00 ± 0.01 (11 runs, five files); README: \"Its performance is similar to the reference decoder\"; Claxon decodes at about 0.91x libFLAC's speed (derived from page data)",
+  "workload": "Decoding five real-world FLAC files to WAV with Claxon's decode example and with flac -d, alternating, 11 rounds, CPU governor set to performance.",
+  "metric": "wall time relative to libFLAC (mean ± propagated standard deviation, lower is faster)",
+  "hardware": "Intel Skylake Core i7 (model not stated)",
+  "os": "",
+  "toolchain": "Rust 1.26.0, RUSTFLAGS=\"-C target-cpu=native -C codegen-units=1 -g\"; libFLAC 1.3.2 (build not stated)",
+  "benchmark_date": "2018-08-31",
+  "benchmark_url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/readme.md",
+  "repo_url": "https://github.com/ruuda/claxon",
+  "docs_url": "https://docs.rs/claxon",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; pure Rust with no SIMD intrinsics",
+  "install": "cargo add claxon",
+  "maintenance_status": "stale (last release 0.4.3 in August 2020; last code change October 2022, last commit a contribution-policy update in December 2025)",
+  "stars": null,
+  "last_commit": "2025-12-03",
+  "one_liner": "Pure-Rust FLAC decoder that claims libFLAC-like speed; its 2018 measurement has it 10% slower than libFLAC 1.3.2.",
+  "how_it_is_fast": "Claxon is written in high-level Rust shaped so that LLVM can generate tight code, rather than libFLAC's hand-vectorized C. Its speed tracks the compiler: the README's earlier table had Claxon at 1.13 of libFLAC's time, and the author credits the LLVM upgrade in Rust 1.25 for the move to 1.10. Building with more than one codegen unit costs as much as 45%.",
+  "use_it_when": [
+    "You want a small, fuzzed, pure-Rust FLAC decoder with no C dependency and can accept about 10% more decode time than libFLAC",
+    "You need to verify or analyse FLAC streams in Rust where decode throughput is not the bottleneck"
+  ],
+  "skip_it_when": [
+    "You want a decoder faster than libFLAC: Claxon has never published one",
+    "You build with Cargo's default codegen units and cannot set codegen-units=1, which the README says can cost up to 45%",
+    "You need a maintained crate: the last release was in 2020"
+  ],
+  "caveats": [
+    "The only measurement is from August 2018, on Rust 1.26.0 against libFLAC 1.3.2; both compilers and libFLAC (now 1.5) have changed since",
+    "The five test files are whatever was in the author's testsamples/extra directory and are not identified; the decode example used for timing only accepts 16-bit stereo files, so 24-bit and mono decoding were not measured",
+    "Compiled with target-cpu=native; a portable build may differ",
+    "Both sides write WAV files to disk, but through different code (the flac tool, and Claxon's example using hound), so the timing includes I/O and WAV writing",
+    "No independent measurement found"
+  ],
+  "tradeoffs": [
+    "Decode only, no encoding",
+    "No seeking API",
+    "Samples are always returned as i32"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/readme.md",
+      "quote": "Claxon is a FLAC decoder written in pure Rust. It has been fuzzed and verified against the reference decoder for correctness. Its performance is similar to the reference decoder."
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/readme.md",
+      "quote": "These are the times to decode 5 real-world FLAC files to wav, average and standard deviation of 11 runs, normalized to version 1.3.2 of the [reference implementation][ref-flac]. Measurements were done on a Skylake i7. Claxon was compiled with Rust 1.26.0."
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/readme.md",
+      "quote": "| Claxon  | 1.10 ± 0.01      |"
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/readme.md",
+      "quote": "| libflac | 1.00 ± 0.01      |"
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/readme.md",
+      "quote": "Note that for decent performance, Claxon should be compiled with `-C codegen-units=1` on Rust ≥ 1.24.0. Not passing this `RUSTFLAG` can cause as much as a 45% increase in running time."
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/895e62594ec3021215f064e3d49e9e2df2c7d370/readme.md",
+      "quote": "| Claxon  | 1.13 ± 0.03      |"
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/tools/benchmark_against_libflac.sh",
+      "quote": "export RUSTFLAGS=\"-C target-cpu=native -C codegen-units=1 -g\""
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/tools/benchmark_against_libflac.sh",
+      "quote": "flac -d testsamples/extra/*.flac 2> /dev/null"
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/testsamples/readme.md",
+      "quote": "The benchmark script will also use these files for benchmarking."
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/examples/decode.rs",
+      "quote": "assert!(reader.streaminfo().bits_per_sample == 16);"
+    },
+    {
+      "url": "https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/changelog.md",
+      "quote": "Samples are now always `i32`. This is both simpler and faster."
+    }
+  ],
+  "checked": "2026-12-08"
+}
