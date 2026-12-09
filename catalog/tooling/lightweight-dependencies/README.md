@@ -1,0 +1,13 @@
+# Lightweight dependencies for faster builds
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md)</sub>
+
+**The default:** syn (with quote and proc-macro2) for proc macros, clap for command-line parsing.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**myn (minimal proc-macro parser)**](parasyte-myn.md) | Tiny parser for #[derive] macros on structs and enums; a derive built on it compiles cold about 3.3x faster than the same derive on syn. | A | ✅ Holds up |
+| [**lexopt (minimal argument parser)**](blyxxyz-lexopt.md) | One-file, dependency-free argument lexer; a small app builds cold in 329ms against 3s with clap, at the cost of writing your own help and validation. | B | ✅ Holds up |
+| [**unsynn (combinator parser for proc macros)**](crates-io-crates-unsynn.md) | Parser-combinator library for proc macros that parses only what you declare; a test macro built cold 2.2x faster than on syn and rebuilt 1.46x faster. | B | ✅ Holds up |
+| [**venial (lightweight declaration parser for proc macros)**](poignardazur-venial.md) | Declaration-only parser for derive macros; cut a clean miniserde check by about 30% against syn, but its own author now recommends it only for niche cases. | C | 🟡 Holds up in part |
+| [**watt (proc macros precompiled to WebAssembly)**](dtolnay-watt.md) | Runtime for proc macros shipped as precompiled WebAssembly, so users skip compiling the macro and syn; the speed claim is an unmeasured estimate. | D | 🟡 Holds up in part |

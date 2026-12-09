@@ -33,6 +33,7 @@
 | [**Incremental compilation (default in dev builds since Rust 1.24)**](compile-times/rustc-incremental-default.md) | rustc reuses cached work from the last build of a crate; a no-change rebuild took 10-22% of a full one in 2016 tests. Default in dev since 1.24, off in CI since 1.99. | B | 🟡 Holds up in part |
 | [**Parallel rustc front end (-Z threads)**](compile-times/rustc-parallel-front-end.md) | Nightly option that runs rustc's parsing, type checking and borrow checking on several threads; up to 50% faster builds. | B | 🟡 Holds up in part |
 | [**rustc_codegen_cranelift (Cranelift codegen backend)**](compile-times/rust-lang-rustc-codegen-cranelift.md) | Nightly-only codegen backend that compiles debug builds 5-20% faster than LLVM by generating less optimized code. | B | 🟡 Holds up in part |
+| [**Bevy dynamic_linking feature**](compile-times/bevyengine-bevy-dynamic-linking.md) | Cargo feature that links Bevy as a shared library during development so a rebuild doesn't relink the engine; Bevy calls it its biggest compile-time win but has no current numbers. | D | 🟡 Holds up in part |
 
 ## [Build settings for faster binaries](runtime-build-settings/README.md)
 
@@ -54,6 +55,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**cargo-nextest (test runner)**](test-runners-and-caching/nextest-rs-nextest.md) | Test runner that runs every test in its own process from one global pool; 1.4x-3.4x faster than cargo test on nine real projects. | A | ✅ Holds up |
+| [**cargo-chef (Docker layer caching for dependencies)**](test-runners-and-caching/lukemathwalker-cargo-chef.md) | Cargo subcommand that builds only your dependencies from a recipe file so Docker caches them in their own layer; measured 5x faster Docker builds when only your code changes. | B | ✅ Holds up |
 | [**Merged doctests in the Rust 2024 edition (Rust 1.85)**](test-runners-and-caching/rustc-rustdoc-merged-doctests.md) | Since Rust 1.85, rustdoc builds a 2024-edition crate's doctests into one executable instead of one per example, cutting doctest time 3x to 39x in its author's runs. | B | ✅ Holds up |
 | [**sccache (shared compilation cache)**](test-runners-and-caching/mozilla-sccache.md) | Compiler-output cache that wraps rustc; helps clean CI builds of dependencies but cannot cache binaries, proc macros or incremental crates. | D | 🟡 Holds up in part |
 
@@ -65,6 +67,7 @@
 |---|---|:-:|---|
 | [**cargo-llvm-cov (code coverage)**](developer-tools/taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
 | [**typos (source-code spell checker)**](developer-tools/crate-ci-typos.md) | Source-code spell checker in Rust; its own 2021 shootout ran about 5x-6x faster than codespell on the Linux and ripgrep trees, 2.8x-3.5x on one thread. | C | 🟡 Holds up in part |
+| [**uv (Python package installer and project manager)**](developer-tools/astral-sh-uv.md) | Rust replacement for pip, pip-tools and virtualenv; 80-115x faster with a warm cache but 8-10x without one in Astral's own launch benchmark. | C | 🟡 Holds up in part |
 
 ## [Command-line tools](cli-tools/README.md)
 
@@ -78,6 +81,34 @@
 | [**sd (sed-style find and replace)**](cli-tools/chmln-sd.md) | Find and replace with Rust regex syntax; much faster than sed on regex replacements, but in its new line-by-line default no faster than sed on a plain literal. | C | 🟡 Holds up in part |
 | [**uutils coreutils (Rust Coreutils)**](cli-tools/uutils-coreutils.md) | Rust reimplementation of GNU coreutils; a handful of utilities (sort, join, base32/base64, cut on large inputs) measure 1.2x to 3.7x faster than GNU, others are level or slower. | C | 🟡 Holds up in part |
 
+## [Lightweight dependencies for faster builds](lightweight-dependencies/README.md)
+
+**The default:** syn (with quote and proc-macro2) for proc macros, clap for command-line parsing.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**myn (minimal proc-macro parser)**](lightweight-dependencies/parasyte-myn.md) | Tiny parser for #[derive] macros on structs and enums; a derive built on it compiles cold about 3.3x faster than the same derive on syn. | A | ✅ Holds up |
+| [**lexopt (minimal argument parser)**](lightweight-dependencies/blyxxyz-lexopt.md) | One-file, dependency-free argument lexer; a small app builds cold in 329ms against 3s with clap, at the cost of writing your own help and validation. | B | ✅ Holds up |
+| [**unsynn (combinator parser for proc macros)**](lightweight-dependencies/crates-io-crates-unsynn.md) | Parser-combinator library for proc macros that parses only what you declare; a test macro built cold 2.2x faster than on syn and rebuilt 1.46x faster. | B | ✅ Holds up |
+| [**venial (lightweight declaration parser for proc macros)**](lightweight-dependencies/poignardazur-venial.md) | Declaration-only parser for derive macros; cut a clean miniserde check by about 30% against syn, but its own author now recommends it only for niche cases. | C | 🟡 Holds up in part |
+| [**watt (proc macros precompiled to WebAssembly)**](lightweight-dependencies/dtolnay-watt.md) | Runtime for proc macros shipped as precompiled WebAssembly, so users skip compiling the macro and syn; the speed claim is an unmeasured estimate. | D | 🟡 Holds up in part |
+
+## [Rust-powered Python packages](python-extensions/README.md)
+
+**The default:** The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**css-inline (CSS inliner for HTML email, Python package)**](python-extensions/stranger6667-css-inline.md) | Rust-backed CSS inliner for HTML email; 16x-38x faster than premailer on emails and 993x on a large page, in its own reproducible benchmark. | A | ✅ Holds up |
+| [**Granian (Python HTTP server for ASGI, WSGI and RSGI apps)**](python-extensions/emmett-framework-granian.md) | Rust HTTP server for Python web apps; 2.5x Uvicorn and 13.7x Gunicorn on small responses in its own benchmark, 1.2x-1.4x Uvicorn in TechEmpower. | A | ✅ Holds up |
+| [**orjson (JSON for Python)**](python-extensions/ijl-orjson.md) | Rust-implemented JSON library for Python; about 11-14x faster than the standard json module at serializing and 2-6x at parsing in its own tables, 6.8x and 2.0x in an independent run. | B | ✅ Holds up |
+| [**rtoml (TOML for Python)**](python-extensions/samuelcolvin-rtoml.md) | Rust-backed TOML library for Python; independently about 4x faster than the standard library's tomllib at loading, and the fastest dumper measured. | B | ✅ Holds up |
+| [**jsonschema-rs (JSON Schema validator, Python package)**](python-extensions/stranger6667-jsonschema-python.md) | Python bindings to the Rust jsonschema crate; hundreds of times faster than the pure-Python jsonschema on real API documents in its own benchmark. | C | ✅ Holds up |
+| [**nh3 (HTML sanitizer for Python, ammonia bindings)**](python-extensions/messense-nh3.md) | Python bindings to the Rust ammonia HTML sanitizer; about 20x faster than bleach on one page in its README. | C | ✅ Holds up |
+| [**ormsgpack (MessagePack for Python)**](python-extensions/ormsgpack-ormsgpack.md) | orjson-derived MessagePack library for Python; independently 2.5x faster than msgpack at packing but about even at unpacking. | B | 🟡 Holds up in part |
+| [**pydantic-core (Pydantic V2's validation and serialization core)**](python-extensions/pydantic-pydantic-core.md) | The Rust core behind Pydantic V2; an independent benchmark has it about 6x faster than Pydantic V1, not the 17x its README states. | B | 🟡 Holds up in part |
+| [**Robyn (Python web framework with a Rust runtime)**](python-extensions/sparckles-robyn.md) | Python web framework on a Rust HTTP runtime; 3.5x FastAPI in the TechEmpower round it cites, 1.3x on plaintext and slightly slower on JSON in the next one. | B | 🟡 Holds up in part |
+
 ## [Language tooling (parsers, compilers, formatters, bundlers)](language-tooling/README.md)
 
 **The default:** swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve).
@@ -88,7 +119,14 @@
 | [**oxc_minifier (JavaScript minifier)**](language-tooling/oxc-project-oxc-minifier.md) | Oxc's JavaScript minifier; an independent benchmark ran it 3.4x-4.7x faster than swc's minifier on 12 real bundles with output within about 1.7% of swc's size. | B | ✅ Holds up |
 | [**ruff_python_parser (hand-written Python parser)**](language-tooling/astral-sh-ruff-parser.md) | Ruff's hand-written recursive descent Python parser; 2.2x-2.4x faster than the LALRPOP parser derived from RustPython's that it replaced, and now used by RustPython too. | C | ✅ Holds up |
 | [**oxc_parser (JavaScript and TypeScript parser)**](language-tooling/oxc-project-oxc-parser.md) | Arena-allocated JavaScript/TypeScript parser from the oxc project; about 2.7x-2.8x faster than swc_ecma_parser in its own November 2026 run, but slower than SWC's rewrite, SWC Next. | A | 🟡 Holds up in part |
+| [**Oxlint (oxc's JavaScript/TypeScript linter)**](language-tooling/oxc-project-oxc-linter.md) | Rust JavaScript/TypeScript linter from the oxc project; 60x-118x faster than single-threaded ESLint on VS Code in its own 2025 run, 17x per core, and 8x-12x with type-aware rules. | A | 🟡 Holds up in part |
+| [**Parcel v3 (bundler with a Rust core, alpha)**](language-tooling/parcel-bundler-parcel.md) | Zero-config bundler whose v3 alpha moves the core to Rust; 9x-20x faster cold builds than webpack with SWC in an independent December 2026 run, with larger output. | A | 🟡 Holds up in part |
+| [**Rspack (webpack-compatible bundler)**](language-tooling/web-infra-dev-rspack.md) | Rust bundler with webpack's configuration and plugin API; 3.9x-8.9x faster cold builds than webpack 5 (with SWC) and up to 29x faster HMR in its team's December 2026 run. | A | 🟡 Holds up in part |
 | [**Lightning CSS (CSS parser, transformer and minifier)**](language-tooling/parcel-bundler-lightningcss.md) | CSS parser, transformer and minifier in Rust (formerly @parcel/css); an independent 2022 run minified 12 stylesheets 44x faster than cssnano and 4.4x faster than esbuild. | B | 🟡 Holds up in part |
+| [**SWC (JavaScript/TypeScript compiler, against Babel)**](language-tooling/swc-project-swc.md) | Rust JavaScript/TypeScript compiler used by Next.js, Rspack, Parcel and Deno; an independent run had it 6x-12x faster than Babel on one thread, not the 20x swc.rs claims. | B | 🟡 Holds up in part |
 | [**oxc_resolver (Node.js module resolution)**](language-tooling/oxc-project-oxc-resolver.md) | Rust port of webpack's enhanced-resolve; its synchronous call ran 7.6x faster than enhanced-resolve in oxc's current CI run, down from the 30x still quoted, and its async API was slower. | C | 🟡 Holds up in part |
 | [**oxc_transformer (TypeScript/JSX transform and lowering)**](language-tooling/oxc-project-oxc-transformer.md) | Oxc's TypeScript/JSX transformer and syntax lowering; its May 2025 Rust benchmark ran parse-transform-print 3.4x-4.2x faster than swc on one thread. | C | 🟡 Holds up in part |
 | [**Rolldown (JavaScript bundler)**](language-tooling/rolldown-rolldown.md) | Rust bundler with Rollup's API, built on Oxc; its homepage claims about 25x over Rollup, but its own CI no longer measures Rollup and shows it only 1.1x-1.3x faster than esbuild. | C | 🟡 Holds up in part |
+| [**Tailwind CSS v4 engine (Oxide scanner in Rust, with Lightning CSS)**](language-tooling/tailwindlabs-tailwindcss-oxide.md) | Tailwind CSS v4's rewritten engine, with its source scanner (Oxide) in Rust and Lightning CSS for transforms; 3.78x faster full builds than v3.4 in Tailwind's own table, not the 5x of the headline. | C | 🟡 Holds up in part |
+| [**Turbopack (Next.js's Rust bundler)**](language-tooling/vercel-next-js-turbopack.md) | Incremental Rust bundler built into Next.js; launched as '700x faster than webpack', now claimed by Vercel at 2x-5x for builds and up to 10x for Fast Refresh, on private apps only. | C | 🟡 Holds up in part |
+| [**Farm (Rust web build tool)**](language-tooling/farm-fe-farm.md) | Rust web build tool with Vite-compatible plugins; its '20x faster than webpack, 10x faster than Vite' failed an independent 2026 run: builds 1x-2.9x faster than webpack, slower than Vite 8. | A | ❌ Doesn't hold up |

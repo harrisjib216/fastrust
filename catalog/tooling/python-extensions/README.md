@@ -1,0 +1,17 @@
+# Rust-powered Python packages
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md)</sub>
+
+**The default:** The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**css-inline (CSS inliner for HTML email, Python package)**](stranger6667-css-inline.md) | Rust-backed CSS inliner for HTML email; 16x-38x faster than premailer on emails and 993x on a large page, in its own reproducible benchmark. | A | ✅ Holds up |
+| [**Granian (Python HTTP server for ASGI, WSGI and RSGI apps)**](emmett-framework-granian.md) | Rust HTTP server for Python web apps; 2.5x Uvicorn and 13.7x Gunicorn on small responses in its own benchmark, 1.2x-1.4x Uvicorn in TechEmpower. | A | ✅ Holds up |
+| [**orjson (JSON for Python)**](ijl-orjson.md) | Rust-implemented JSON library for Python; about 11-14x faster than the standard json module at serializing and 2-6x at parsing in its own tables, 6.8x and 2.0x in an independent run. | B | ✅ Holds up |
+| [**rtoml (TOML for Python)**](samuelcolvin-rtoml.md) | Rust-backed TOML library for Python; independently about 4x faster than the standard library's tomllib at loading, and the fastest dumper measured. | B | ✅ Holds up |
+| [**jsonschema-rs (JSON Schema validator, Python package)**](stranger6667-jsonschema-python.md) | Python bindings to the Rust jsonschema crate; hundreds of times faster than the pure-Python jsonschema on real API documents in its own benchmark. | C | ✅ Holds up |
+| [**nh3 (HTML sanitizer for Python, ammonia bindings)**](messense-nh3.md) | Python bindings to the Rust ammonia HTML sanitizer; about 20x faster than bleach on one page in its README. | C | ✅ Holds up |
+| [**ormsgpack (MessagePack for Python)**](ormsgpack-ormsgpack.md) | orjson-derived MessagePack library for Python; independently 2.5x faster than msgpack at packing but about even at unpacking. | B | 🟡 Holds up in part |
+| [**pydantic-core (Pydantic V2's validation and serialization core)**](pydantic-pydantic-core.md) | The Rust core behind Pydantic V2; an independent benchmark has it about 6x faster than Pydantic V1, not the 17x its README states. | B | 🟡 Holds up in part |
+| [**Robyn (Python web framework with a Rust runtime)**](sparckles-robyn.md) | Python web framework on a Rust HTTP runtime; 3.5x FastAPI in the TechEmpower round it cites, 1.3x on plaintext and slightly slower on JSON in the next one. | B | 🟡 Holds up in part |
