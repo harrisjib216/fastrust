@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/betoalien/pardox",
+  "name": "PardoX (closed-source Rust DataFrame engine with Python, Node.js and PHP SDKs)",
+  "domain": "storage",
+  "category": "query-engines",
+  "baseline": "pandas for CSV reading and column arithmetic; psycopg2 and pymysql for database writes",
+  "verdict": "reject",
+  "verdict_reason": "The table is four approximate ('~') timings with no hardware, versions or code: the reproduction-scripts and notebooks folders the README links do not exist on the master branch, and the repository holds only prebuilt binaries, not the Rust source. The 30x PostgreSQL figure compares COPY with psycopg2 row inserts rather than psycopg2's own COPY, and Polars and DuckDB, the realistic fast defaults, are not measured.",
+  "evidence_tier": "D",
+  "tier_reason": "Rounded first-party numbers with nothing to reproduce them: no scripts, no hardware or versions, no engine source.",
+  "claimed_speedup": "Read CSV (1 GB): pandas ~4.2s vs ~0.8s (5×); column multiply (1M rows): pandas ~0.15s vs ~0.02s (7.5×); PostgreSQL write (50k rows): psycopg2 ~18s vs ~0.6s via COPY (30×); MySQL write (50k rows): pymysql ~22s vs ~3s (7×); .prdx to PostgreSQL 150M rows in ~490s",
+  "workload": "Not published beyond the row labels",
+  "metric": "wall time (lower is better)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/betoalien/pardox/blob/622c9ff2c908988bd787e618e499c8dbba321a4d/README.md",
+  "repo_url": "https://github.com/betoalien/pardox",
+  "docs_url": "https://pardox.io",
+  "license": "MIT",
+  "usability": "mixed",
+  "language": "Rust (prebuilt shared libraries; source not published) called through FFI from Python, Node.js (koffi) and PHP",
+  "platforms": "Linux x64, macOS (Intel and Apple Silicon), Windows x64",
+  "install": "npm install @pardox/pardox or pip install pardox",
+  "maintenance_status": "active (npm 0.3.4; last commit 2026-07-21)",
+  "stars": null,
+  "last_commit": "2026-07-21",
+  "one_liner": "DataFrame engine shipped as prebuilt Rust binaries for Python, Node and PHP, with 5-30x claims against pandas and Python database drivers that have no scripts, hardware or source behind them.",
+  "how_it_is_fast": "Per the README: data is loaded into memory-mapped Rust buffers the host language only holds a pointer to, column arithmetic uses SIMD across threads, and database writes use bulk paths such as PostgreSQL COPY.",
+  "use_it_when": [
+    "Not recommended on this evidence; Polars or DuckDB offer the same single-node model with source and published benchmarks"
+  ],
+  "skip_it_when": [
+    "You need to audit or build the engine: only binaries are published",
+    "You compare against pandas with a bulk-loading database path already in place"
+  ],
+  "caveats": [
+    "No benchmark code: README links to 'python files' and 'notebooks' folders that are absent on master",
+    "The repository contains SDK wrappers and prebuilt .so/.dll/.dylib files; the Rust source is not public, so the MIT license covers what is shipped",
+    "psycopg2 ~18s for 50k rows implies row-by-row inserts, not psycopg2's COPY support",
+    "No comparison with Polars, DuckDB or a JavaScript dataframe library despite the Node package"
+  ],
+  "tradeoffs": [
+    "Closed native binaries loaded through FFI",
+    "A custom .prdx file format"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/betoalien/pardox/blob/622c9ff2c908988bd787e618e499c8dbba321a4d/README.md",
+      "quote": "A **Rust core** — 181 C-ABI exports across 5 crates — powers identical SDKs in **Python, Node.js, and PHP**"
+    },
+    {
+      "url": "https://github.com/betoalien/pardox/blob/622c9ff2c908988bd787e618e499c8dbba321a4d/README.md",
+      "quote": "Measured against standard Python tooling on the same hardware. Reproduction scripts live in [`/python files`](https://github.com/betoalien/PardoX/tree/master/python%20files)."
+    },
+    {
+      "url": "https://github.com/betoalien/pardox/blob/622c9ff2c908988bd787e618e499c8dbba321a4d/README.md",
+      "quote": "| Read CSV (1 GB) | pandas ~4.2s | ~0.8s | **5×** |\n| Column multiply (1M rows) | pandas ~0.15s | ~0.02s | **7.5×** |\n| PostgreSQL write (50k rows) | psycopg2 ~18s | ~0.6s via `COPY` | **30×** |\n| MySQL write (50k rows) | pymysql ~22s | ~3s (batch) | **7×** |\n| `.prdx` → PostgreSQL (150M rows) | — | ~490s (~306k rows/s) | streaming, O(block) RAM |"
+    },
+    {
+      "url": "https://github.com/betoalien/pardox/blob/622c9ff2c908988bd787e618e499c8dbba321a4d/README.md",
+      "quote": "| **Polars** | Fast single-node DataFrames | Excellent overlap; PardoX adds native multi-DB I/O, `.prdx` format, and a multi-language (Py/JS/PHP) core |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

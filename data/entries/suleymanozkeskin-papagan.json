@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/suleymanozkeskin/papagan",
+  "name": "papagan (Rust language detector for 10 languages with Node.js and Python bindings)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "Python language detectors py3langid, langdetect and lingua-language-detector (all languages enabled); no JavaScript detector is measured",
+  "verdict": "downgrade",
+  "verdict_reason": "The per-token rates are reproducible and papagan is 1.5-211x faster per token than the three Python detectors in a serial loop, but the comparison is uneven: papagan recognises 10 languages while the competitors run with their full models (dozens of languages), and their accuracy is not measured on the same fixtures. The npm package, the lead distribution, has no JavaScript baseline at all.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark scripts and data fetchers are in the repository and the date is given, but the CPU model, Python and Node versions and competitor versions are not stated.",
+  "claimed_speedup": "Darwin arm64, 8 cores, 2026-04-22, median of 7 sweeps, serial loop in ns per token on Tatoeba sentences / Leipzig paragraphs: papagan via Python 949 / 923; py3langid 6 442 / 1 395; langdetect 200 526 / 15 570; lingua (all langs) 106 613 / 30 893; papagan via Node 1 438 / 1 057 (batch 866 / 354). Accuracy on its 10 languages: Tatoeba 99.42 %, FLORES-200 devtest 99.86 %",
+  "workload": "Detecting the language of 5,000 Tatoeba sentences (35k tokens) and Leipzig news paragraphs (87k tokens) one call at a time, and in one batch call",
+  "metric": "nanoseconds per token (lower is better)",
+  "hardware": "Darwin arm64, 8 cores (CPU model not stated)",
+  "os": "macOS",
+  "toolchain": "Release build with all-langs; PyO3 0.28 and napi-rs 3 bindings",
+  "benchmark_date": "2026-04-22",
+  "benchmark_url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md",
+  "repo_url": "https://github.com/suleymanozkeskin/papagan",
+  "docs_url": "https://www.npmjs.com/package/papagan",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust, with PyO3 and napi-rs bindings",
+  "platforms": "Rust crate, CPython 3.10+ abi3 wheels, Node.js and Bun native addon",
+  "install": "npm install papagan, pip install papagan, or cargo add papagan",
+  "maintenance_status": "active (0.1.7 released 2026-04-22)",
+  "stars": null,
+  "last_commit": "2026-04-22",
+  "one_liner": "Rust language detector for 10 languages, 1.5-211x faster per token than Python detectors that cover far more languages, with no JavaScript baseline for its npm package.",
+  "how_it_is_fast": "Each token is looked up by binary search in a compile-time table of the top 3k words per enabled language (rank-weighted priors); only misses fall back to character-trigram models stored as compile-time perfect hashes. With 10 languages the tables are small, and batch calls fan out across cores with rayon.",
+  "use_it_when": [
+    "Your inputs are only in its 10 languages (de, en, es, fr, it, nl, pl, pt, ru, tr) and you detect at high volume",
+    "You want the same detector from Rust, Python and Node"
+  ],
+  "skip_it_when": [
+    "Inputs can be in other languages: it cannot return them",
+    "You need a measured comparison in Node: franc, cld and eld are not benchmarked"
+  ],
+  "caveats": [
+    "Competitors run with all their languages; restricting lingua to the same 10 languages would change its speed and accuracy",
+    "Competitor accuracy on the same fixtures is not reported",
+    "lingua-language-detector's Python package is itself a Rust extension",
+    "The Tatoeba fixture is close to papagan's OpenSubtitles training data"
+  ],
+  "tradeoffs": [
+    "Language set fixed at compile time; binaries of 3.3-10.5 MB depending on dictionary tier"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md",
+      "quote": "Measured on Darwin arm64, 2026-04-22, all-langs release build, 8 cores. Median of 7 full-sweep iterations per cell."
+    },
+    {
+      "url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md",
+      "quote": "| Python | papagan | 35k | 222 KB | **32.94** | **949** | **9.67** | **279** | — |\n| Python | papagan | 87k | 620 KB | **79.94** | **923** | **23.74** | **274** | — |\n| Python | py3langid | 35k | 222 KB | 223.59 | 6 442 | — | — | — |\n| Python | py3langid | 87k | 620 KB | 120.81 | 1 395 | — | — | — |\n| Python | langdetect | 35k | 222 KB | 6 959.25 | 200 526 | — | — | — |\n| Python | langdetect | 87k | 620 KB | 1 348.72 | 15 570 | — | — | — |\n| Python | lingua (all langs) | 35k | 222 KB | 3 700.01 | 106 613 | — | — | — |\n| Python | lingua (all langs) | 87k | 620 KB | 2 675.98 | 30 893 | — | — | — |\n| Node | papagan | 35k | 222 KB | **49.90** | **1 438** | **30.06** | **866** | 27.17 |\n| Node | papagan | 87k | 620 KB | **91.58** | **1 057** | **30.65** | **354** | 28.21 |"
+    },
+    {
+      "url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md",
+      "quote": "Competitor libraries don't have batch APIs, so their batch columns are empty; the comparison is on `Loop (ns/tok)`."
+    },
+    {
+      "url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md",
+      "quote": "Tatoeba: **4,971 / 5,000 (99.42 %)**.  FLORES-200 devtest: **10,106 / 10,120 (99.86 %)**."
+    },
+    {
+      "url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md",
+      "quote": "Training corpus: [hermitdave/FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles 2018, MIT licensed)."
+    },
+    {
+      "url": "https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/papagan-py/bench/matrix.py",
+      "quote": "    detector = LanguageDetectorBuilder.from_all_languages().build()"
+    }
+  ],
+  "checked": "2026-12-09"
+}

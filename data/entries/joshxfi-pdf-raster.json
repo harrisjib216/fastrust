@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/joshxfi/pdf-raster",
+  "name": "pdf-raster (PDFium in a Rust napi-rs addon for PDF-to-image in Node.js and Bun, against pdfjs-dist)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "pdfjs-dist 5.x (Mozilla pdf.js) rendering through @napi-rs/canvas or node-canvas, the usual JavaScript route to rasterise PDFs in Node",
+  "verdict": "downgrade",
+  "verdict_reason": "The measured gap over pdf.js is large and reproducible from the repository (12.7-25.5x per page at 300 DPI), but the renderer doing the work is PDFium, Chromium's C++ engine; the Rust layer is a napi-rs wrapper that schedules pages and encodes images. Against this category's default (PDFium, MuPDF or Poppler used directly) it adds no rendering speed, and its PNGs are 2.5x larger than pdf.js's because of a faster compression setting.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, with the benchmark harness and fixture generator in the repository and the machine, OS and runtime version stated.",
+  "claimed_speedup": "Apple M4, macOS 27, Bun 1.4.2, 300 DPI letter pages to PNG, one conversion at a time: text-20.pdf 10.08 ms/page vs 176.93 (pdfjs-dist + @napi-rs/canvas) and 256.88 (pdfjs-dist + node-canvas), 17.6x and 25.5x less total time; mixed-10.pdf 17.13 vs 218.30 and 299.05 ms/page, 12.7x and 17.5x. 0.2.0 vs 0.1.0 on text-20.pdf: PNG 28.3 to 97.4 pages/s, JPEG 14.1 to 59.7, WebP 36.8 to 96.1",
+  "workload": "Rendering two generated PDFs (20 text pages; 10 pages alternating text and a 1200x900 image) at 300 DPI (2550x3300 pixels) to PNG",
+  "metric": "milliseconds per page and total conversion time (lower is better)",
+  "hardware": "Apple M4 (4 performance and 6 efficiency cores, 24 GB)",
+  "os": "macOS 27",
+  "toolchain": "Bun 1.4.2; napi-rs 3, pdfium-render 0.8.37 with a bundled PDFium build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+  "repo_url": "https://github.com/joshxfi/pdf-raster",
+  "docs_url": "https://pdf-raster.omsimos.com",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (napi-rs) wrapping PDFium (C++)",
+  "platforms": "Node.js 24+ and Bun on macOS, Linux (glibc and musl) and Windows, x64 and arm64; server only (no browsers or edge runtimes)",
+  "install": "npm install pdf-raster (published earlier as @omsimos/pdf-raster 0.1.x)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-07",
+  "one_liner": "Node/Bun addon that rasterises PDFs with PDFium through a Rust napi-rs layer, 12.7-25.5x faster per page than pdfjs-dist with a canvas backend, a gain that comes from PDFium rather than Rust.",
+  "how_it_is_fast": "PDFium (C++) renders each page natively instead of pdf.js interpreting the PDF in JavaScript and drawing through a canvas shim. The Rust layer serialises access to PDFium (not thread-safe) and encodes pages to PNG, JPEG or WebP in parallel outside the PDFium lock with fast encoder settings.",
+  "use_it_when": [
+    "A Node or Bun server rasterises PDFs (thumbnails, previews, OCR input) with pdfjs-dist today"
+  ],
+  "skip_it_when": [
+    "You render in the browser or an edge runtime: native addon only",
+    "You already shell out to pdftoppm/MuPDF or use another PDFium binding; the renderer is the same class of engine",
+    "Output size matters more than speed and you need PNG: use WebP, or recompress"
+  ],
+  "caveats": [
+    "The speedup is PDFium vs pdf.js; the Rust code is binding and encoding glue",
+    "PNG output is about 2.5x larger than pdf.js's (58.9 MB vs 23.4 MB for 20 pages), so encode work differs",
+    "Measured under Bun; the package requires Node 24+ or Bun",
+    "Single machine, first-party, synthetic fixtures"
+  ],
+  "tradeoffs": [
+    "Ships a PDFium binary per platform",
+    "PDFium is serialised behind a lock, so concurrent calls scale only through parallel encoding (97.4 to 105.8 pages/s with 4 calls)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "pdf-raster runs PDFium, the PDF engine from Chromium, inside a native addon\nwritten in Rust with napi-rs."
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "Measured on an Apple M4 (4 performance and 6 efficiency cores, 24 GB), macOS\n27, Bun 1.4.2, rendering at 300 DPI (2550 × 3300 pixels per page) to PNG, one conversion at a time."
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "| pdf-raster                   | 10.08            | 17.13             |                          |\n| pdfjs-dist + @napi-rs/canvas | 176.93           | 218.30            | 17.6x / 12.7x slower     |\n| pdfjs-dist + node-canvas     | 256.88           | 299.05            | 25.5x / 17.5x slower     |"
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "| PNG    | 97.4             | 105.8           |"
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "> pdf-raster compresses PNGs with a fast setting, so its PNG files are about\n> 2.5 times larger than the ones pdfjs-dist writes (58.9 MB against 23.4 MB for\n> the 20 pages of `text-20.pdf`)."
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "Compared with the published 0.1.0 on the same machine, 0.2.0 raised\nthroughput on `text-20.pdf` from 28.3 to 97.4 pages per second for PNG, 14.1\nto 59.7 for JPEG and 36.8 to 96.1 for WebP."
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/README.md",
+      "quote": "- Concurrent `convert()` calls are safe. PDFium is not thread-safe, so pages"
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/core/Cargo.toml",
+      "quote": "pdfium-render = { version = \"0.8.37\", features = [\"sync\"] }"
+    },
+    {
+      "url": "https://github.com/joshxfi/pdf-raster/blob/710863321aad9bab2ff2641052f59329441107f5/benchmark/package.json",
+      "quote": "\"pdfjs-dist\": \"^5.4.149\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
