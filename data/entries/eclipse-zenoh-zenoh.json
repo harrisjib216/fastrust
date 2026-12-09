@@ -1,0 +1,158 @@
+{
+  "id": "https://github.com/eclipse-zenoh/zenoh",
+  "name": "Zenoh (pub/sub/query protocol and router)",
+  "domain": "concurrency-and-runtime",
+  "category": "ipc-and-middleware",
+  "baseline": "DDS, the ROS 2 default (Eclipse Cyclone DDS, eProsima Fast DDS); also MQTT (Mosquitto 2.0.15) and Kafka 3.2.1 brokers",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline study (NTU, published on zenoh.io) holds up against MQTT and Kafka and shows 2x Cyclone DDS's single-machine throughput, but DDS had lower latency on one machine there. Two independent studies are mixed: in a peer-reviewed ROS 2 comparison Cyclone DDS had lower latency than Zenoh on Ethernet at every message size but one (a tie at 64 KB), while Zenoh did better on Wi-Fi and 4G; an automotive study found Fast DDS 6.5x faster than Zenoh for small one-to-one messages, but Zenoh faster at discovery and more robust at high data rates.",
+  "evidence_tier": "B",
+  "tier_reason": "The NTU team is a Zenoh user, not its developer, and states machines, versions and settings, with benchmark code in Zenoh's performance-test project; its results were published on zenoh.io and arXiv (no journal). The TIERS study is independent and peer-reviewed (J Intell Robot Syst, 2024); the RWTH study is independent with the testbed stated. None gives a rustc version.",
+  "claimed_speedup": "NTU (Zenoh 0.7.0-rc vs Cyclone DDS, Mosquitto, Kafka; Ryzen 7 5800X, one machine): at 8-byte payloads Zenoh peer mode has '~2x' DDS's throughput and '65x and 130x' Kafka's and MQTT's; peak 67 Gbps vs about 26 Gpbs for DDS. 64-byte latency in µs, one machine / two machines: Zenoh P2P 10 / 16, Cyclone DDS 8 / 37, MQTT 27 / 45, Kafka 73 / 81. TIERS (ROS 2 hosts bridged over Zenoh, mean latency in ms): over Ethernet, Array1k 1.29 for Cyclone DDS vs 1.98 for Zenoh-TCP and Array1m 19.28 vs 32.88; over Wi-Fi, Array1k 51.40 vs 14.82, and at Array1m DDS delivered nothing while Zenoh averaged 5960.16. RWTH (Intel NUCs, 1 Gbit Ethernet), one-to-one IMU messages: Fast DDS 0.487 ms vs Zenoh 3.170 ms; discovery 11.631 ms for Zenoh vs 51.624 ms for Fast DDS. Zenoh's latency is 1.25x Cyclone DDS's on one machine and 0.43x across two in the NTU test, 1.5x and 1.7x over Ethernet in the TIERS test, and 6.5x Fast DDS's in the RWTH test (derived from page data).",
+  "workload": "NTU: back-to-back publish throughput from 8 B to 512 MB and 64-byte ping-pong latency (half the median round trip), on one machine and across two over 100 GbE; Zenoh in peer and routed mode. TIERS: ROS 2 performance_test at 10 Hz, 1 KB to 2 MB arrays and point clouds, between two hosts over Ethernet, Wi-Fi and 4G, Cyclone DDS inside each host and Zenoh or MQTT between hosts. RWTH: IMU, camera and lidar messages across one to four NUCs in several topologies.",
+  "metric": "throughput and latency",
+  "hardware": "NTU: AMD Ryzen 7 5800X fixed at 4.0 GHz, 32 GiB, 100 Gb Ethernet. TIERS: Ryzen 7 5800H and Core i3-1215U hosts, Core i7-9700K broker. RWTH: Intel NUCs with Core i5-7260U, 1 Gbit Ethernet",
+  "os": "Ubuntu 20.04 (NTU 20.04.3 LTS)",
+  "toolchain": "NTU: Zenoh 0.7.0-rc, reliability BestEffort for latency; rustc not stated",
+  "benchmark_date": "2023-03",
+  "benchmark_url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+  "repo_url": "https://github.com/eclipse-zenoh/zenoh",
+  "docs_url": "https://docs.rs/zenoh",
+  "license": "EPL-2.0 OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (zenoh-c, zenoh-cpp, Python, Kotlin bindings; zenoh-pico in C for microcontrollers)",
+  "platforms": "Linux, macOS, Windows; zenoh-pico for embedded targets",
+  "install": "cargo add zenoh",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Pub/sub and query protocol with peer, client and router modes; well ahead of MQTT and Kafka, ahead of DDS on throughput and lossy links, behind DDS on latency over wired Ethernet.",
+  "how_it_is_fast": "A compact wire protocol with small per-message headers, batching of small messages into one frame, and peer-to-peer sessions that skip a broker; the Rust implementation runs on Tokio. Reliability is handled per hop over TCP or QUIC instead of DDS's RTPS acknowledgments, which helps on lossy wireless links but adds latency compared with DDS over UDP on a clean wire.",
+  "use_it_when": [
+    "Robots or vehicles talk over Wi-Fi, 4G or across sites, where the TIERS study found Zenoh's latency and delivery better than DDS",
+    "You are replacing MQTT or Kafka for device-to-device messaging and want peer-to-peer or routed topologies",
+    "High data rates across several hosts, where the RWTH study found Fast DDS dropping messages and Zenoh still delivering"
+  ],
+  "skip_it_when": [
+    "The lowest latency on a wired LAN or a single host matters most: Cyclone DDS was lower in the NTU single-machine test and on Ethernet in the TIERS test, and Fast DDS in the RWTH one-to-one test",
+    "You need DDS QoS policies; the RWTH authors found Zenoh's reliable setting did not change transmission behaviour"
+  ],
+  "caveats": [
+    "The NTU numbers are from Zenoh 0.7.0-rc in 2023; Zenoh has been substantially reworked through 1.x since then, and no newer independent comparison was found.",
+    "The NTU blog was hosted by the Zenoh project and uses Zenoh's own performance-test programs; its prose swaps the MQTT and Kafka latencies (the table says Kafka 73 µs, MQTT 27 µs).",
+    "NTU's best latency figure (5 µs) is zenoh-pico, the C implementation using UDP multicast, not the Rust crate.",
+    "In the TIERS study ROS 2 still used Cyclone DDS inside each host and Zenoh only between hosts (through a bridge), so its Zenoh numbers include a DDS hop; the Zenoh version is not stated.",
+    "The RWTH study measured Zenoh through its C++ API; its code was to be released on acceptance."
+  ],
+  "tradeoffs": [
+    "Higher memory and CPU use than Fast DDS in the RWTH measurements.",
+    "Not wire-compatible with DDS; ROS 2 needs rmw_zenoh or a bridge."
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/abs/2303.09419",
+      "quote": "The results show that Zenoh outperforms the others with impressive performance numbers."
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "This instalment features a blog contributed by a team of researchers from the prestigious National Taiwan University (NTU) ."
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "CPU AMD Ryzen 7 5800X running at a fixed frequency of 4.0 GHz"
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "For Zenoh, the test programs use version 0.7.0-rc"
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "Eclipse Mosquitto version 2.0.15"
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "the official broker 3.2.1"
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "Zenoh peer mode achieves ~2x higher performance compared to that of DDS and 65x and 130x for Kafka and MQTT at the payload size of 8 bytes."
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "The peer mode Zenoh P2P can reach up to 67 Gbps. For DDS, the highest throughput achieved is about 26 Gpbs."
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "The tested payload size is fixed at 64 bytes"
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "Kafka 73 81 MQTT 27 45 Cyclone DDS 8 37 Zenoh brokered 21 41 Zenoh P2P 10 16 Zenoh-pico 5 13"
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "MQTT and Kafka have a latency of 73 µs and 27 µs, respectively."
+    },
+    {
+      "url": "https://zenoh.io/blog/2023-03-21-zenoh-vs-mqtt-kafka-dds/",
+      "quote": "One noticeable thing is that Cyclone DDS performed the best in the latency tests of the single-machine scenario, due to its use of the UDP multicast transport mechanism."
+    },
+    {
+      "url": "https://arxiv.org/abs/2309.07496",
+      "quote": "Our results show that CycloneDDS performs better under Ethernet while Zenoh performs better under Wi-Fi and 4G."
+    },
+    {
+      "url": "https://arxiv.org/abs/2309.07496",
+      "quote": "J Intell Robot Syst 110, 162 (2024)"
+    },
+    {
+      "url": "https://arxiv.org/html/2309.07496v4",
+      "quote": "Notably, the RMW is DDS in all experiments."
+    },
+    {
+      "url": "https://arxiv.org/html/2309.07496v4",
+      "quote": "Mean latency (ms) with Ethernet ROS Message CycloneDDS Zenoh-TCP Zenoh-broker MQTT-nobroker MQTT-broker Array1k 1.29 1.98 1.78 89.74 91.01"
+    },
+    {
+      "url": "https://arxiv.org/html/2309.07496v4",
+      "quote": "Array1m 19.28 32.88 42.69 136.60 5545.04"
+    },
+    {
+      "url": "https://arxiv.org/html/2309.07496v4",
+      "quote": "Mean latency with Wi-Fi ROS Message CycloneDDS Zenoh-TCP Zenoh-broker MQTT-nobroker MQTT-broker Array1k 51.40 14.82 12.58 92.93 173.62"
+    },
+    {
+      "url": "https://arxiv.org/html/2309.07496v4",
+      "quote": "Array1m - 5960.16 7599.04 20950.00 -"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "each equipped with an Intel Core i5-7260U processor, 8 GB of DDR4 RAM, and an M.2 SSD, interconnected through a central switch using 1 Gbit full-duplex Ethernet."
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "FastDDS generally outperforms Zenoh and vSomeIP with a mean of 0.487 ms"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "compared to 3.170 ms"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "Zenoh completes discovery and message transmission in 11.631 ms"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "while FastDDS requires 51.624 ms"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "Zenoh performs at least as well or better than FastDDS in both best-effort and reliable configurations."
+    },
+    {
+      "url": "https://arxiv.org/html/2505.02734v2",
+      "quote": "Zenoh’s reliable configuration currently functions only as a decorator without affecting transmission behavior"
+    }
+  ],
+  "checked": "2026-12-08"
+}
