@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/kade-robertson/simplify-polyline",
+  "name": "simplify-polyline (Douglas-Peucker and radial-distance simplification)",
+  "domain": "numerics-and-media",
+  "category": "computational-geometry",
+  "baseline": "simplify-js, the JavaScript library it ports (JavaScript engine and version not stated)",
+  "verdict": "confirm",
+  "verdict_reason": "The port ran 2.7x to 3.4x faster than simplify-js on all eight cases of the README's table, on 1,118-point and 73,752-point lines. It was not compared with geo's Simplify, the Rust default for this job.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; CPU and OS stated and the Rust benchmark is in the repository, but the JavaScript side has no benchmark code, engine or version in the repository, and no rustc version is given.",
+  "claimed_speedup": "1118 points, low quality, tolerance 1: 16.584 μs vs 52.907 μs; high quality, tolerance 1: 26.989 μs vs 85.653 μs; 73752 points, low quality, tolerance 1: 82.251 μs vs 273.075 μs; high quality, tolerance 1: 1933.700 μs vs 5376.344 μs; high quality, tolerance 5: 1458.900 μs vs 3921.569 μs. Across the eight rows that is 2.7x to 3.4x faster than simplify-js (derived from page data).",
+  "workload": "Simplifying two fixture polylines (1,118 and 73,752 points) with Douglas-Peucker, preceded by a radial-distance pass (low quality) or not (high quality), at tolerances 1 and 5",
+  "metric": "time per simplification (μs)",
+  "hardware": "AMD Ryzen 7 5800X",
+  "os": "Pop!_OS 22.04",
+  "toolchain": "cargo bench (rustc version not stated); JavaScript runtime not stated",
+  "benchmark_date": "2022-10",
+  "benchmark_url": "https://github.com/kade-robertson/simplify-polyline/blob/84bb612b6436278ca83d3cec792e364d8b4c99a7/README.md",
+  "repo_url": "https://github.com/kade-robertson/simplify-polyline",
+  "docs_url": "https://docs.rs/simplify-polyline",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; MSRV 1.60; generic over point dimension and number type",
+  "install": "cargo add simplify-polyline",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2023-10-15",
+  "one_liner": "Rust port of simplify-js (radial distance plus Douglas-Peucker); 2.7x to 3.4x faster than the JavaScript original on the README's eight cases.",
+  "how_it_is_fast": "The same algorithm as simplify-js compiled to native code over plain structs of numbers, without JavaScript's object property access, boxing of numbers or JIT warm-up.",
+  "use_it_when": [
+    "You are moving a simplify-js pipeline (map tiles, GPS traces) to Rust and want the same output",
+    "You need polyline simplification on generic point types with few dependencies"
+  ],
+  "skip_it_when": [
+    "You already use geo: its Simplify and SimplifyVw traits do the same job and were not benchmarked here",
+    "You need topology-preserving simplification, which neither library provides"
+  ],
+  "caveats": [
+    "The baseline is the JavaScript original, not a Rust default; how simplify-js was timed (engine, warm-up) is not documented",
+    "2022 numbers on one machine; no rustc version"
+  ],
+  "tradeoffs": [
+    "Not maintained since 2023",
+    "Douglas-Peucker can produce self-intersections, as in simplify-js"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kade-robertson/simplify-polyline/blob/84bb612b6436278ca83d3cec792e364d8b4c99a7/README.md",
+      "quote": "Measurements taken with an AMD Ryzen 7 5800x, in Pop!\\_OS 22.04."
+    },
+    {
+      "url": "https://github.com/kade-robertson/simplify-polyline/blob/84bb612b6436278ca83d3cec792e364d8b4c99a7/README.md",
+      "quote": "| 1118 Points, Low Quality, Tolerance 1   |         16.584 μs |   52.907 μs |\n| 1118 Points, High Quality, Tolerance 1  |         26.989 μs |   85.653 μs |\n| 1118 Points, Low Quality, Tolerance 5   |          3.987 μs |   12.840 μs |\n| 1118 Points, High Quality, Tolerance 5  |         19.497 μs |   57.901 μs |\n| 73752 Points, Low Quality, Tolerance 1  |         82.251 μs |  273.075 μs |\n| 73752 Points, High Quality, Tolerance 1 |       1933.700 μs | 5376.344 μs |\n| 73752 Points, Low Quality, Tolerance 5  |         54.150 μs |  181.554 μs |\n| 73752 Points, High Quality, Tolerance 5 |       1458.900 μs | 3921.569 μs |"
+    },
+    {
+      "url": "https://github.com/kade-robertson/simplify-polyline/blob/84bb612b6436278ca83d3cec792e364d8b4c99a7/README.md",
+      "quote": "A Rust port of the Javascript [simplify-js](https://github.com/mourner/simplify-js) library."
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/brave/adblock-rust",
+  "name": "adblock-rust (Brave's network ad-blocking engine)",
+  "domain": "numerics-and-media",
+  "category": "browser-engines",
+  "baseline": "Brave's previous ad-block engine: C++ with a Bloom filter over request fragments, as shipped in Brave in mid-2019",
+  "verdict": "confirm",
+  "verdict_reason": "Brave measured the Rust rewrite at 69x lower average matching time than its C++ engine on 242,945 real requests with EasyList and EasyPrivacy (5.7 μs per request, 4.6 μs through the browser API) and then shipped it. The gain comes from a new token-bucketing algorithm rather than from the language.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post with the hardware, dataset and library version (0.1.21) stated and Criterion benchmarks in the repository, but the old engine's absolute times appear only in a chart and no toolchain is given.",
+  "claimed_speedup": "The new algorithm with an optimised rule set is 69x faster on average than the current (C++) engine; with EasyList + EasyPrivacy it spends 5.7 μs per request on average, and 4.6 μs through the browser-integrated API.",
+  "workload": "Classifying the 242,945 requests (top 500 sites, up to 3 pages each) from the Cliqz/Ghostery ad-blocker performance study against EasyList and EasyPrivacy (more than 55,000 network rules)",
+  "metric": "average matching time per request (μs)",
+  "hardware": "2018 MacBook Pro, 2.6 GHz Intel Core i7, 32 GB RAM",
+  "os": "",
+  "toolchain": "adblock-rust 0.1.21, Criterion (rustc version not stated)",
+  "benchmark_date": "2019-06-26",
+  "benchmark_url": "https://brave.com/blog/improved-ad-blocker-performance/",
+  "repo_url": "https://github.com/brave/adblock-rust",
+  "docs_url": "https://docs.rs/adblock",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Native or WASM; Rust crate, npm package (adblock-rs) and community Python bindings",
+  "install": "cargo add adblock",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-24",
+  "one_liner": "Brave's Rust ad-block engine (ABP and uBlock syntax); 69x faster on average than the C++ engine it replaced in 2019, 5.7 μs per request with EasyList+EasyPrivacy.",
+  "how_it_is_fast": "Each rule is reduced to hashed alphanumeric tokens and filed under its least common token; a request URL is tokenized the same way and only the rules in its tokens' buckets are checked, as in uBlock Origin and Ghostery. The old engine's Bloom filter only helped for the requests that should pass, and 39% of requests were blocked.",
+  "use_it_when": [
+    "You need ABP/uBlock-syntax network filtering in a browser, proxy, crawler or research tool",
+    "You can hand the engine the request's hostname and party information from your own URL parsing, which saved another 20% in Brave"
+  ],
+  "skip_it_when": [
+    "You call it per request from Node.js: the post found Node's native-call overhead large enough to put it in the same ballpark as Cliqz's JavaScript blocker",
+    "You only need a handful of host rules, where a hash set of domains is simpler"
+  ],
+  "caveats": [
+    "2019 measurements of version 0.1.21 against an engine that no longer exists; the old engine's absolute times are only in a chart",
+    "The 69x combines a new algorithm with an optimised rule set, so it is not a C++-versus-Rust comparison",
+    "First-party, one laptop"
+  ],
+  "tradeoffs": [
+    "Building the token index costs memory and start-up time; Brave later added serialization of the compiled engine",
+    "Cosmetic filtering and resource replacement need browser integration beyond request matching"
+  ],
+  "evidence": [
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "Even though Brave’s ad-blocker was already implemented in heavily optimized C++ handling requests with sub-millisecond overhead, we found that we can further optimise it for a 69x average improvement."
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "It used the Bloom Filter data structure that tracks fragments of requests that may match and quickly rule out any that are clean."
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "The new algorithm with optimised set of rules is 69x faster on average than the current engine."
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "For the popular filter list combination of EasyList and EasyPrivacy it achieves class-leading performance of spending only 5.7μs on average per request."
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "cutting average request processing time down to 4.6μs."
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "For performance measurements in this study we used a 2018 MacBook Pro laptop with 2.6 GHz Intel Core i7 CPU and 32GB RAM."
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "All the benchmarks were performed on the adblock-rust library version 0.1.21"
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "including 242,945 requests across 500 popular websites"
+    },
+    {
+      "url": "https://brave.com/blog/improved-ad-blocker-performance/",
+      "quote": "Out of the 242,944 requests, 39% were blocked when using the popular combination of EasyList and EasyPrivacy."
+    }
+  ],
+  "checked": "2026-12-08"
+}

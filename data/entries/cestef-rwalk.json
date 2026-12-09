@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/cestef/rwalk",
+  "name": "rwalk (web directory scanner)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "ffuf (Go) and dirsearch (Python), each with 100 threads; gobuster, the category default, was not measured",
+  "verdict": "downgrade",
+  "verdict_reason": "rwalk was 3.5x faster than dirsearch, but against ffuf the gap is 2.406 s vs 2.552 s (1.06x) with overlapping error bars, a tie within noise on a scan run over WiFi against a public test server. gobuster was not in the comparison.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the hyperfine task is in braise.toml and the machine and target are stated, but the ffuf and dirsearch versions are not, and the run goes over a WiFi link to a public host.",
+  "claimed_speedup": "hyperfine, 10 runs, 100 threads, common.txt against http://ffuf.me/cd/basic from a 2023 MacBook Pro (M3 Pro) on a 10 Gbps connection via WiFi: rwalk 2.406 ± 0.094 s, ffuf 2.552 ± 0.181 s (relative 1.06 ± 0.09), dirsearch 8.528 ± 0.149 s (relative 3.54 ± 0.15)",
+  "workload": "Brute-forcing paths from SecLists' common.txt wordlist against ffuf's public practice target http://ffuf.me/cd/basic",
+  "metric": "time (mean of 10 runs)",
+  "hardware": "2023 MacBook Pro, Apple M3 Pro; 10 Gbps connection via WiFi",
+  "os": "macOS",
+  "toolchain": "hyperfine; rwalk 0.3.15 release build; ffuf and dirsearch versions not stated",
+  "benchmark_date": "2024-02",
+  "benchmark_url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/README.md",
+  "repo_url": "https://github.com/cestef/rwalk",
+  "docs_url": "https://rwalk.cstef.dev",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (CLI)",
+  "install": "cargo install rwalk",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-05-16",
+  "one_liner": "Async Rust web path brute-forcer; 3.5x faster than dirsearch, but level with ffuf (2.41 s vs 2.55 s, within error) in its own benchmark.",
+  "how_it_is_fast": "Requests are issued concurrently from a Tokio runtime with a reqwest client across the configured number of tasks (100 here), so throughput is bounded by the network and target rather than by the client; dirsearch is a Python tool.",
+  "use_it_when": [
+    "You want a Rust-native ffuf-style scanner built for recursive scans with large wordlists",
+    "Replacing dirsearch, which was 3.5x slower in the same run"
+  ],
+  "skip_it_when": [
+    "You already use ffuf or gobuster for speed: the measured difference with ffuf is within noise",
+    "You need results that reflect your network: scan speed is dominated by the target and link, not the client"
+  ],
+  "caveats": [
+    "Network-bound benchmark over WiFi against a public server; the README itself says to take the results with a grain of salt",
+    "No versions for ffuf or dirsearch, and gobuster, the most common default, was not measured",
+    "Numbers date from February 2024 (rwalk 0.3.15); the scanner has been reworked through 0.9 since"
+  ],
+  "tradeoffs": [
+    "A smaller user base and wordlist/plugin ecosystem than ffuf or gobuster",
+    "Aggressive concurrency can trip rate limits or WAFs on real targets"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/README.md",
+      "quote": "The following benchmarks were run on a 2023 MacBook Pro with an M3 Pro chip on a 10 Gbps connection via WiFi. The target was [http://ffuf.me/cd/basic](http://ffuf.me/cd/basic) and the wordlist was [common.txt]"
+    },
+    {
+      "url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/README.md",
+      "quote": "Each tool was run `10` times with `100` threads. The results are below:"
+    },
+    {
+      "url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/README.md",
+      "quote": "| `rwalk`     | 2.406 ± 0.094 |   2.273 |   2.539 |        1.00 |\n| `dirsearch` | 8.528 ± 0.149 |   8.278 |   8.743 | 3.54 ± 0.15 |\n| `ffuf`      | 2.552 ± 0.181 |   2.380 |   3.005 | 1.06 ± 0.09 |"
+    },
+    {
+      "url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/README.md",
+      "quote": "Please take these results with a grain of salt."
+    },
+    {
+      "url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/braise.toml",
+      "quote": "Run the benchmarks against ffuf and dirsearch"
+    },
+    {
+      "url": "https://github.com/cestef/rwalk/blob/40922cd3b125d9cce0b7bb171b8d221dacb46a14/Cargo.toml",
+      "quote": "tokio = { version = \"1.37.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

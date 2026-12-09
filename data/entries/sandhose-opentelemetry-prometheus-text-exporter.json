@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter",
+  "name": "opentelemetry-prometheus-text-exporter",
+  "domain": "server-and-networking",
+  "category": "metrics",
+  "baseline": "opentelemetry-prometheus, the OpenTelemetry exporter that goes through the prometheus 0.14 crate's Registry and TextEncoder",
+  "verdict": "confirm",
+  "verdict_reason": "The one published comparison run serialized 500 counter time series in 243.40 µs against 607.38 µs for opentelemetry-prometheus (2.5x), matching the low end of the README's 2.5-3x claim; the 3x end and other metric types are not shown.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison benchmark is public (benches/comparison.rs) and one example Criterion output is published, but no CPU, OS or rustc version.",
+  "claimed_speedup": "500 counter time series (25 metrics × 20 label sets): 243.40 µs vs 607.38 µs, or 2.0534 Melem/s vs 823.88 Kelem/s. The README claims ~2.5-3x faster with ~2.0-2.5 million time series per second.",
+  "workload": "Serializing 25 counter metrics × 20 label combinations (500 time series) to the Prometheus text format, written to a discarding writer",
+  "metric": "time per export (µs) and throughput (time series/s)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo bench --bench comparison (Criterion; rustc version not stated)",
+  "benchmark_date": "2025-08",
+  "benchmark_url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter/blob/69f480dd1f6d10c0bfd96cced079dd2b2cc79901/benches/comparison.md",
+  "repo_url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter",
+  "docs_url": "https://docs.rs/opentelemetry-prometheus-text-exporter",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add opentelemetry-prometheus-text-exporter",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-09",
+  "one_liner": "OpenTelemetry metrics exporter that writes Prometheus text directly; 2.5x faster than opentelemetry-prometheus on 500 counter series in its one published run.",
+  "how_it_is_fast": "It streams OpenTelemetry metric data straight into the text exposition format in a single pass, borrowing names and labels with Cow<str>, instead of converting everything into a prometheus Registry of metric-family structs and then encoding them.",
+  "use_it_when": [
+    "A service instrumented with OpenTelemetry exposes a Prometheus scrape endpoint with many series, and export cost shows up in profiles",
+    "You want the Prometheus text format from OpenTelemetry without depending on the prometheus crate"
+  ],
+  "skip_it_when": [
+    "You export over OTLP rather than through Prometheus scraping",
+    "You need the protobuf exposition format or prometheus-crate integration that the existing exporter provides"
+  ],
+  "caveats": [
+    "One example run, counters only, with no hardware stated; the 3x upper bound is not backed by published output",
+    "The comparison measures serialization only, not collection or HTTP serving"
+  ],
+  "tradeoffs": [
+    "Text exposition format only",
+    "A small single-maintainer crate rather than part of opentelemetry-rust"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter/blob/69f480dd1f6d10c0bfd96cced079dd2b2cc79901/README.md",
+      "quote": "- **High Performance**: ~2.5-3x faster than existing implementations with ~2.0-2.5 million time series per second throughput"
+    },
+    {
+      "url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter/blob/69f480dd1f6d10c0bfd96cced079dd2b2cc79901/benches/comparison.md",
+      "quote": "- **Workload**: 25 metrics × 20 cardinality = 500 time series"
+    },
+    {
+      "url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter/blob/69f480dd1f6d10c0bfd96cced079dd2b2cc79901/benches/comparison.md",
+      "quote": "implementation_comparison/new_implementation\n                        time:   [242.84 µs 243.40 µs 245.63 µs]\n                        thrpt:  [2.0366 Melem/s 2.0534 Melem/s 2.0587 Melem/s]\nimplementation_comparison/existing_implementation\n                        time:   [607.03 µs 607.38 µs 608.81 µs]\n                        thrpt:  [821.42 Kelem/s 823.88 Kelem/s 824.34 Kelem/s]"
+    },
+    {
+      "url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter/blob/69f480dd1f6d10c0bfd96cced079dd2b2cc79901/benches/comparison.md",
+      "quote": "- **Registry-based**: Uses Prometheus registry and text encoder"
+    },
+    {
+      "url": "https://github.com/sandhose/opentelemetry-prometheus-text-exporter/blob/69f480dd1f6d10c0bfd96cced079dd2b2cc79901/README.md",
+      "quote": "# Compare against opentelemetry-prometheus\ncargo bench --bench comparison"
+    }
+  ],
+  "checked": "2026-12-08"
+}

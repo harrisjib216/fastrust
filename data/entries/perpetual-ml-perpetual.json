@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/perpetual-ml/perpetual",
+  "name": "Perpetual (PerpetualBooster, tuning-free gradient boosting)",
+  "domain": "numerics-and-media",
+  "category": "ml-training",
+  "baseline": "LightGBM tuned with a 100-trial Optuna search (5-fold cross-validation per trial); AutoGluon 1.2 best-quality preset",
+  "verdict": "downgrade",
+  "verdict_reason": "The 72x-405x wall-time speedups compare one PerpetualBooster fit with a 100-trial Optuna search that runs 5-fold cross-validation per trial, about 500 LightGBM fits, at equal accuracy: the saving is skipped hyperparameter search, not faster training. Against AutoGluon the training budgets were matched (465 vs 464 and 3747.0 vs 3699.2 average), and inference was 5.1x faster on regression and 1.1x on classification.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Optuna/LightGBM and Perpetual scripts and an automlbenchmark fork are public, but no hardware, library versions (beyond AutoGluon 1.2) or units are given in the README.",
+  "claimed_speedup": "California Housing, PerpetualBooster vs Optuna-tuned LightGBM at equal test MSE: budget 0.76 vs 50 estimators, 72x wall and 326x CPU time; 0.85 vs 100, 113x and 613x; 1.15 vs 200, 405x and 1985x. Pumpkin Seeds: 91x wall and 184x CPU at AUC 0.944 vs 0.945. AutoGluon v1.2 on 10 OpenML regression and 10 classification tasks: average training 465 vs 464 and 3747.0 vs 3699.2, average inference 3.9 vs 19.7 and 34.0 vs 39.0, 'inferring 5.1x faster' and '1.1x faster'",
+  "workload": "Training to equal accuracy on California Housing (regression) and Pumpkin Seeds (classification) against a 100-trial Optuna TPE search with 5-fold CV per trial; and the largest OpenML regression and classification tasks in the AutoML benchmark against AutoGluon",
+  "metric": "time (wall and CPU)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Python package (Rust core); Optuna with LightGBM; AutoGluon v1.2 best-quality preset",
+  "benchmark_date": "2026-02",
+  "benchmark_url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+  "repo_url": "https://github.com/perpetual-ml/perpetual",
+  "docs_url": "https://docs.rs/perpetual",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust crate, Python (PyPI, conda-forge) and R packages",
+  "install": "cargo add perpetual, or pip install perpetual",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Gradient boosting that needs no hyperparameter search; one fit matched a 100-trial Optuna-tuned LightGBM 72x-405x faster in wall time, by skipping the search.",
+  "how_it_is_fast": "Instead of tuning learning rate, depth and tree count, PerpetualBooster takes a single budget parameter and relies on what the README calls a generalization algorithm to stop growing the model before it overfits, so one training run replaces the many cross-validated fits of a hyperparameter search. The core is Rust with zero-copy input from Polars/Arrow.",
+  "use_it_when": [
+    "Tabular models where you would otherwise run a hyperparameter search over LightGBM or XGBoost",
+    "You want an AutoML-like result with a single knob and lower inference latency than an AutoGluon ensemble"
+  ],
+  "skip_it_when": [
+    "You already have tuned hyperparameters: a single LightGBM fit is not what was compared, and no per-fit speed numbers are published",
+    "You depend on LightGBM- or XGBoost-specific features and integrations"
+  ],
+  "caveats": [
+    "The LightGBM comparison counts the whole Optuna search (100 trials x 5-fold CV) against one Perpetual fit",
+    "No hardware, Python or LightGBM versions, and no units for the AutoGluon durations in the README",
+    "AutoGluon training time was matched by design, and three AutoGluon runs hit out-of-memory and count as Perpetual wins in the summary (a tie on colon, 0.997 AUC each, also counts as a win)"
+  ],
+  "tradeoffs": [
+    "Less direct control over model complexity than a tuned GBM",
+    "A younger library with a much smaller user base than LightGBM or XGBoost"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "Hyperparameter optimization usually takes 100 iterations with plain GBM algorithms. PerpetualBooster achieves the same accuracy in a single run. Thus, it achieves up to 100x speed-up at the same accuracy with different `budget` levels and with different datasets."
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "| 0.76             | 50                    | 0.201         | 0.201        | 72x                | 326x              |\n| 0.85             | 100                   | 0.196         | 0.196        | 113x               | 613x              |\n| 1.15             | 200                   | 0.190         | 0.190        | 405x               | 1985x             |"
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "| 1.0              | 100                   | 0.944              | 0.945             | 91x                | 184x              |"
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "PerpetualBooster is a GBM but behaves like AutoML so it is benchmarked also against AutoGluon (v1.2, best quality preset)"
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "| average                                                                             | 465                         | 3.9                          | -                   | 464                         | 19.7                         | -                  |"
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "PerpetualBooster outperformed AutoGluon on 8 out of 10 regression tasks, training equally fast and inferring 5.1x faster."
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "| average                                                                            | 3747.0                      | 34.0                         | -                  | 3699.2                      | 39.0                         | -             |"
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/README.md",
+      "quote": "PerpetualBooster outperformed AutoGluon on 10 out of 10 classification tasks, training equally fast and inferring 1.1x faster."
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/package-python/examples/benchmark_lgbm.py",
+      "quote": "n_trials = 100"
+    },
+    {
+      "url": "https://github.com/perpetual-ml/perpetual/blob/c167f4f635294f5776b7933c95c70e67c604adb4/package-python/examples/benchmark_lgbm.py",
+      "quote": "cv=5,"
+    }
+  ],
+  "checked": "2026-12-08"
+}
