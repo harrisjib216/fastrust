@@ -39,6 +39,7 @@
     {"slug": "object-pools", "title": "Object pools and concurrent slabs", "default": "Mutex<Vec<T>> / Mutex<Slab<T>>, or plain allocation"},
     {"slug": "wasm-runtimes", "title": "WebAssembly runtimes", "default": "Wasmtime (Cranelift compiler)"},
     {"slug": "embedded-scripting", "title": "Embedded scripting", "default": "mlua with Lua 5.4/5.5 (rlua is now a deprecated wrapper around mlua)"},
+    {"slug": "language-runtimes", "title": "Language interpreters and VMs", "default": "The reference implementation (CPython, CRuby, V8, PUC Lua)"},
     {"slug": "async-utilities", "title": "Async combinators", "default": "The futures crate (FuturesUnordered, join_all, buffer_unordered)"},
     {"slug": "clocks-and-timers", "title": "Clocks and timers", "default": "std::time::Instant::now (clock_gettime(CLOCK_MONOTONIC) through the vDSO on Linux)"},
     {"slug": "allocators", "title": "Memory allocators", "default": "The system allocator (glibc malloc, musl malloc, or the macOS allocator)"}]},
