@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/alphaville/optimization-engine",
+  "name": "Optimization Engine (OpEn, embedded nonconvex optimization solver)",
+  "domain": "numerics-and-media",
+  "category": "optimization-solvers",
+  "baseline": "IPOPT (interior-point, C++) and SciPy's SLSQP, given the same auto-generated cost and gradient code",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2020 paper backs its speed claim with one worked example in text and one plotted MPC run. On a 5-variable nonconvex test problem, OpEn's augmented-Lagrangian formulation solved in 1.4 ms (3.5 ms with the penalty formulation) where IPOPT took 8.2 ms and SLSQP 15.3 ms, and in the obstacle-avoidance MPC example the per-step times are only shown in a figure. No hardware, versions or solver tolerances for IPOPT are given, and first-order PANOC solvers like OpEn reach lower accuracy than interior-point methods, so the times are not at matched solution quality. The direction is plausible for small embedded problems, but the evidence is thin and six years old.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, a single text example plus a chart, with no hardware, software versions or baseline settings stated.",
+  "claimed_speedup": "Small nonconvex test problem: OpEn 1.4 ms (augmented Lagrangian) or 3.5 ms (penalty) vs IPOPT 8.2 ms and SLSQP 15.3 ms; NMPC obstacle-avoidance example faster than both per the paper's figure",
+  "workload": "A 5-variable parametric nonconvex problem with a norm-ball constraint and nonlinear constraints solved for one parameter value; nonlinear MPC of an autonomous ground vehicle avoiding obstacles (closed-loop per-step solve times).",
+  "metric": "time (solve time per problem)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-03",
+  "benchmark_url": "https://arxiv.org/html/2003.00292v1",
+  "repo_url": "https://github.com/alphaville/optimization-engine",
+  "docs_url": "https://alphaville.github.io/optimization-engine/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust solver, with a Python (opengen) and MATLAB code generator",
+  "platforms": "Any Rust target including ARM Cortex-A; C/C++ bindings, TCP server",
+  "install": "cargo add optimization_engine, or pip install opengen to generate solvers",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-03-31",
+  "one_liner": "Rust PANOC-based solver for embedded nonconvex optimization; 1.4 ms vs IPOPT's 8.2 ms on one small example in its 2020 paper, without hardware or matched accuracy.",
+  "how_it_is_fast": "PANOC uses only gradient evaluations and projections with quasi-Newton (L-BFGS) directions, wrapped in penalty and augmented-Lagrangian outer loops, so each iteration is a few vector operations with no linear system solves or QP subproblems, and the generated code allocates nothing at run time.",
+  "use_it_when": [
+    "Embedded nonlinear MPC or estimation with small problems and tight real-time budgets",
+    "You want generated, allocation-free solver code callable from Rust, C or ROS"
+  ],
+  "skip_it_when": [
+    "You need high-accuracy solutions or large sparse problems, where interior-point solvers like IPOPT are more robust",
+    "Convex QPs, where OSQP or Clarabel are the better fit"
+  ],
+  "caveats": [
+    "First-party, 2020 numbers from a single example and a chart",
+    "No hardware or IPOPT/SciPy settings stated; accuracy is not matched across solvers"
+  ],
+  "tradeoffs": [
+    "First-order methods converge slowly on ill-conditioned problems",
+    "Constraints must admit cheap projections or be handled by penalty/ALM outer loops"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2003.00292v1",
+      "quote": "The formulation based on the augmented Lagrangian method ran in 1.4"
+    },
+    {
+      "url": "https://arxiv.org/html/2003.00292v1",
+      "quote": "the formulation with the penalty method led to 7 outer iterations, 647 inner iterations in total and executed in 3.5"
+    },
+    {
+      "url": "https://arxiv.org/html/2003.00292v1",
+      "quote": "IPOPT solves the same problem in 8.2"
+    },
+    {
+      "url": "https://arxiv.org/html/2003.00292v1",
+      "quote": "scipy ’s SQP solver, SLSQP, which is based on ( Kraft, 1988 ) , in 15.3"
+    },
+    {
+      "url": "https://arxiv.org/html/2003.00292v1",
+      "quote": "OpEn outperforms significantly the interior point solver IPOPT and the SQP solver of Python’s package scipy , SLSQP, as illustrated in Figure 4 . All software make use of the same auto-generated code to evaluate the cost function"
+    },
+    {
+      "url": "https://github.com/alphaville/optimization-engine/blob/e243d0992ba0b091287199ed8b4d3bc9a63fcf35/README.md",
+      "quote": "Optimization Engine (OpEn) is a solver for Fast & Accurate Embedded Optimization for next-generation Robotics and Autonomous Systems."
+    }
+  ],
+  "checked": "2026-12-09"
+}

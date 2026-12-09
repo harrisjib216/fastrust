@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/rathaROG/laprust",
+  "name": "laprust (Jonker-Volgenant linear assignment solver for NumPy)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "SciPy 1.17.1 scipy.optimize.linear_sum_assignment (C++), called with the ordinary rectangular matrix for required assignment and a capped cost matrix for optional (rejectable) assignment",
+  "verdict": "confirm",
+  "verdict_reason": "The paper's campaign is unusually careful: complete Python calls (conversion, workspace, solve, output) timed over 302 cases in four Windows/Linux and Python 3.11/3.14 environments, with losses and ties reported. The Rust solver beats SciPy by more than 3% on all 102 required cases and on 163-165 of 166 optional ones, with median ratios of 3.67-4.66x (required) and 4.72-5.23x (optional) per environment. The gain shrinks in real pipelines: in pedestrian tracking, Centroid tracker updates keep a smaller advantage and SORT updates stay near parity, and some batch configurations lose to SciPy. The package and the paper share an author.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the paper names the CPU, core pinning, power settings, OS/Python environments and every package version, reports losses, and publishes the benchmark campaign in a separate repository.",
+  "claimed_speedup": "Median SciPy/laprust complete-call time ratio per environment: 3.67 to 4.66 for required assignment and 4.72 to 5.23 for optional assignment; more than 3% faster on all 102 required cases and on 163-165 of 166 optional cases. Tracking pipelines: SORT tracker updates near parity",
+  "workload": "Dense rectangular and square linear assignment problems over a size and sparsity sweep (302 cases, five inputs, three rounds each), called from Python with NumPy arrays; plus pedestrian (MOT) and microscopy cell-tracking pipelines with prepared detections.",
+  "metric": "time (median complete-call latency ratio vs SciPy)",
+  "hardware": "Intel Core i9-13900KS, single thread pinned to a performance core",
+  "os": "Windows and Linux (Balanced power scheme / powersave governor)",
+  "toolchain": "Python 3.11 and 3.14; laprust/lapcpp 1.2.0, LAPX 0.13.0, SciPy 1.17.1",
+  "benchmark_date": "2026-10",
+  "benchmark_url": "https://arxiv.org/html/2610.35948v3",
+  "repo_url": "https://github.com/rathaROG/laprust",
+  "docs_url": "https://github.com/rathaROG/laprust/blob/main/docs/api.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core with a NumPy/Cython Python API",
+  "platforms": "Python 3.9+ wheels for Windows, Linux and macOS",
+  "install": "pip install laprust",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-08",
+  "one_liner": "Rust Jonker-Volgenant assignment solver for Python; median 3.7-5.2x faster complete calls than SciPy's linear_sum_assignment, though tracking pipelines gain far less.",
+  "how_it_is_fast": "Solves rectangular and rejectable (cost-limited) assignment directly with Jonker-Volgenant initialization, column reduction and shortest augmenting paths, instead of padding to a square or capped matrix; reuses workspaces across calls and keeps float64 working arithmetic.",
+  "use_it_when": [
+    "Many dense assignment solves from Python (tracking, matching) where solver time dominates",
+    "Rectangular problems with an unmatched-pair cost, which SciPy needs an expanded or capped matrix for"
+  ],
+  "skip_it_when": [
+    "Assignment is a small part of the pipeline: SORT tracker updates stayed near parity",
+    "Very sparse problems, where a sparse matcher can be the better baseline"
+  ],
+  "caveats": [
+    "First-party study (package author wrote the paper)",
+    "Medians per environment, not pooled; one machine",
+    "Different tie-breaking can change chosen pairs relative to SciPy"
+  ],
+  "tradeoffs": [
+    "A native extension with a different API from SciPy's (lapjv-style return values)"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "Against the matching compact SciPy reference, all three native implementations exceed a 3% advantage on all 102 required cases; JVRUST and JVCPP do so on 163–165 and 163–166 of 166 optional cases, respectively."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "Across the four separately summarized environments, JVRUST’s median ratio ranges from 3.67 3.67 to 4.66 4.66 for required assignment and 4.72 4.72 to 5.23 5.23 for optional assignment. These are medians over the selected cases within each environment, not pooled estimates."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "The required reference is ordinary rectangular SciPy; the optional reference is capped SciPy throughout the campaign."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "Primary timings cover complete calls: input conversion and representation construction where required, allocation/workspace handling, solving and pair output."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "Each native method has four update wins and four practical ties in each environment: Centroid gains attenuate relative to replay, while SORT updates remain near parity."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "These losses prevent interpreting a batch API or retained workspace as an unconditional speedup."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "Both operating-system records identify an Intel Core i9-13900KS. The launcher verifies that logical CPUs 0, 2, 4 and 6 belong to four distinct performance cores; single-threaded work uses CPU 0. Windows records the Balanced power scheme and Linux the powersave governor."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "A campaign evaluates laprust/lapcpp 1.2.0 and LAPX 0.13.0 in four Windows/Linux and Python environments."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.35948v3",
+      "quote": "SciPy 1.17.0 manual. Experiments use version 1.17.1."
+    },
+    {
+      "url": "https://github.com/rathaROG/laprust/blob/8ba2798ac23f6cecd7d7b55d1424a24df2e31250/README.md",
+      "quote": "laprust solves rectangular problems directly. With a finite `cost_limit`, it\nhandles unmatched rows and columns implicitly. Neither operation allocates an\nexpanded square cost matrix."
+    }
+  ],
+  "checked": "2026-12-09"
+}

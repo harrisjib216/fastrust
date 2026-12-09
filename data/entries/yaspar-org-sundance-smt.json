@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/yaspar-org/Sundance-SMT",
+  "name": "Sundance (proof-producing SMT solver for program verification)",
+  "domain": "numerics-and-media",
+  "category": "sat-and-smt-solvers",
+  "baseline": "Z3 5.3.0 (with and without proof production) with each verifier's own options, cvc5 1.4.2 in its developers' recommended configuration, and Alt-Ergo 2.4.3",
+  "verdict": "downgrade",
+  "verdict_reason": "The speed claim is narrow. Within a 1 s budget Sundance solved 70.3% and 75.4% of the Verus development and held-out queries, ahead of Z3 with proofs (67.5%, 62.1%), cvc5 (64.4%, 60.7%) and Alt-Ergo, and the paper says it is faster than every solver except Z3 without proofs at short budgets. But the default Z3, without proofs, solves 99.8% of both sets, and at 60 s Sundance (83.0%, 90.2%) trails cvc5 and Z3 with proofs. The fair framing is a small (26-38x fewer lines than Z3/cvc5), always-proof-producing solver that is competitive with other proof-producing solvers on easy queries, not a faster replacement for Z3. The authors note the benchmarks are biased towards Z3, since the verifiers' encodings were tuned for it.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The paper states the EC2 instance, solver versions and options, timeouts and benchmark sources, but not the Rust toolchain, and Sundance's own benchmark scripts are not described.",
+  "claimed_speedup": "Solved within 1 s (Verus development / held-out): Sundance 70.3% / 75.4% vs Z3 with proofs 67.5% / 62.1%, cvc5 64.4% / 60.7%, Alt-Ergo 60.2% / 54.1%. Within 60 s: Sundance 83.0% / 90.2% vs cvc5 88.4% / 95.3%, Z3 with proofs 91.8% / 97.7%, Alt-Ergo 79.8% / 82.8%; Z3 without proofs 99.8%",
+  "workload": "SMT queries from Verus (development and held-out sets), Dafny and F* (Mariposa suite), 21,531 queries in total; 60 s timeout, only unsat answers counted, 150 queries in parallel.",
+  "metric": "share of queries solved within a time budget",
+  "hardware": "AWS EC2 m7i.48xlarge (2x Intel Xeon Platinum 8488C, 192 hardware threads, 743 GB RAM)",
+  "os": "",
+  "toolchain": "Z3 5.3.0, cvc5 1.4.2 (git 282d5e0), Alt-Ergo 2.4.3; Rust toolchain not stated",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://arxiv.org/html/2611.05668v1",
+  "repo_url": "https://github.com/yaspar-org/Sundance-SMT",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (CaDiCaL SAT solver; optional Z3 arithmetic backend)",
+  "platforms": "Any platform with Rust and a C++ compiler for CaDiCaL",
+  "install": "Build from source with cargo (git submodules); not published on crates.io",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Small Rust SMT solver that always emits proofs; beats proof-producing Z3 and cvc5 at 1 s budgets on Verus queries, but default Z3 solves 99.8% to its 90%.",
+  "how_it_is_fast": "Does minimal preprocessing before handing the Boolean structure to CaDiCaL, with congruence closure, linear arithmetic, datatypes and pattern-based quantifier instantiation as theory modules; this favours the many easy queries that verifiers issue, at the cost of Z3's mature instantiation heuristics on hard ones.",
+  "use_it_when": [
+    "You need checkable proofs (eDRAT) for every unsat answer from a verifier backend",
+    "Research on co-designing verifiers and solvers with a small, modular codebase"
+  ],
+  "skip_it_when": [
+    "You just need the most queries solved: Z3 without proofs solved 99.8%",
+    "Queries using bit-vectors, nonlinear arithmetic or strings, which Sundance does not support"
+  ],
+  "caveats": [
+    "First-party evaluation; benchmarks come from Z3-tuned verifiers",
+    "The short-budget lead is over proof-producing configurations only"
+  ],
+  "tradeoffs": [
+    "Always produces proofs, which costs time compared with a non-proof solver",
+    "Narrower theory support than Z3 or cvc5"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2611.05668v1",
+      "quote": "At short time budgets, Sundance is faster than every solver except Z3 without proofs. Within 1 s, it solves 70.3% of the development set and 75.4% of the held-out set, compared with 67.5% and 62.1% for Z3 with proofs, 64.4% and 60.7% for cvc5, and 60.2% and 54.1% for Alt-Ergo."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.05668v1",
+      "quote": "Within 60 s, Sundance solves 83.0% of the development set, compared with 88.4% for cvc5, 91.8% for Z3 with proofs, and 79.8% for Alt-Ergo; on the held-out set, the corresponding numbers are 90.2%, 95.3%, 97.7%, and 82.8%. Z3 without proofs solves 99.8% of both sets."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.05668v1",
+      "quote": "Z3 without proofs solves nearly every query, which is expected: each query comes from a project that was already verified with Z3, so Z3 solves it by construction."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.05668v1",
+      "quote": "On 21,531 queries from Verus, Dafny, and F ⋆ , Sundance is comparable to existing solvers, with 26–38 × \\times fewer lines of code than Z3 and cvc5."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.05668v1",
+      "quote": "All experiments run on an AWS EC2 m7i.48xlarge instance (2 × \\times Intel Xeon Platinum 8488C, 192 hardware threads, 743 GB RAM), with 150 queries solved in parallel. Each query has a 60 s wall-clock timeout, and counts as solved only if the solver returns unsat ."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.05668v1",
+      "quote": "We compare against Z3 5.3.0 [ 35 ] , cvc5 1.4.2 (git 282d5e0 ) [ 7 ] , and Alt-Ergo 2.4.3 [ 26 ] ."
+    },
+    {
+      "url": "https://github.com/yaspar-org/Sundance-SMT/blob/83cf0c37ce3fe68f6e49981bce00f584c65cd744/README.md",
+      "quote": "An SMT solver for program verification with support for uninterpreted functions, linear integer arithmetic, and\nquantifier instantiation."
+    }
+  ],
+  "checked": "2026-12-09"
+}
