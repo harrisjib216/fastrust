@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/mnmal-ai/holomap",
+  "name": "holomap (deterministic UMAP)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "umap-learn (Python, Numba), the reference UMAP implementation",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports ~4.6 s for holomap against ~28 s for umap-learn on 1,000 points in 50 dimensions on the same machine (about 6x), with matching trustworthiness. Only the Rust side has a published harness (a single timed fit_transform on pseudo-random data); the umap-learn timing has no script, no machine and no indication of whether it includes Numba's first-call compilation, which at 1,000 points can be most of the run. The project itself says speed is not its point, and its exact O(N^2) kNN and serial SGD scale worse than umap-learn's approximate, parallel pipeline.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, approximate figures; the holomap side is a public example, the umap-learn side is unpublished, and no hardware or versions for the timing are given.",
+  "claimed_speedup": "Wall-clock at 1k x 50-d points: ~4.6 s release-mode (holomap) vs umap-learn's ~28 s on the same machine; trustworthiness (k=15) blobs 0.954 vs 0.955 and swiss roll 0.991 vs 0.990. Version 0.3.0 made holomap ~1.35x slower than 0.2.0.",
+  "workload": "One fit_transform call with holomap's default parameters and seed 42 on 1,000 pseudo-random points in 50 dimensions; umap-learn run on the same data and parameters per the README.",
+  "metric": "wall-clock time for one embedding",
+  "hardware": "",
+  "os": "",
+  "toolchain": "release build; rust-toolchain tracks stable; umap-learn version not stated for the timing (fixtures use 0.5.12)",
+  "benchmark_date": "2026-10",
+  "benchmark_url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+  "repo_url": "https://github.com/mnmal-ai/holomap",
+  "docs_url": "https://docs.rs/holomap",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows and wasm32 (pure Rust, no BLAS or LAPACK); MSRV 1.93",
+  "install": "cargo add holomap",
+  "maintenance_status": "active (0.4.1 released 2026-12-08; first release June 2026)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness.",
+  "how_it_is_fast": "A compiled, allocation-light pipeline with no interpreter or JIT start-up: exact brute-force kNN with per-row quickselect, a merge-style fuzzy simplicial set over sorted CSR edges, Lanczos spectral initialization, and a single seeded serial SGD loop. Its speed advantage on small inputs comes from avoiding Python and Numba overhead rather than from a faster algorithm.",
+  "use_it_when": [
+    "You need UMAP embeddings that are byte-identical run to run, for regression tests or reproducible research",
+    "Small to medium datasets (the README's envelope is up to about 50,000 points) embedded from Rust or WASM without a Python runtime"
+  ],
+  "skip_it_when": [
+    "Large datasets: exact kNN is O(N^2 d) and the SGD is single-threaded",
+    "Throughput matters more than reproducibility: the project says its defining feature is not speed"
+  ],
+  "caveats": [
+    "No script or machine is published for the umap-learn timing, and it is not stated whether Numba compilation is included",
+    "Approximate figures (~4.6 s, ~28 s) from a single dataset of 1,000 pseudo-random points",
+    "The holomap figure has moved between releases (~3 s before 0.3.0, ~4.5 s on 0.3.0), and 0.3.0's switch to the libm crate cost ~1.35x throughput"
+  ],
+  "tradeoffs": [
+    "Determinism costs speed: transcendentals go through the pure-Rust libm crate instead of glibc's vectorized versions, and there is a single serial random stream",
+    "Exact kNN limits scale; past about 50,000 points you must supply your own kNN through fit_transform_with_knn"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+      "quote": "Measured (k=15 trustworthiness, same data, same params): blobs 0.954 vs\numap-learn's 0.955; swiss roll 0.991 vs 0.990. Wall-clock at 1k×50-d points:\n~4.6 s release-mode vs umap-learn's ~28 s on the same machine (was ~3 s before 0.3.0; ~4.5 s on 0.3.0"
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+      "quote": "`holomap` does that for your data: UMAP-class dimensionality reduction whose defining feature is not speed — it's the contract."
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+      "quote": "And it costs throughput: ~1.35× slower on the shipped 1000×50-d bench, measured on the *non*-AVX2 host, so treat that as a lower bound."
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+      "quote": "The trade for exactness is scale: brute-force kNN is O(N²·d), so the honest ceiling is **≤ ~50k points**."
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+      "quote": "- Serial seeded SGD (single PCG64 stream — *all* pipeline randomness lives in one place)"
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/README.md",
+      "quote": "| M1 | exact kNN + fuzzy simplicial set | stage intermediates match `umap-learn` 0.5.12 on fixtures | ✅ |"
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/examples/bench.rs",
+      "quote": "// 1k points, 50-d — deterministic pseudo-random data"
+    },
+    {
+      "url": "https://github.com/mnmal-ai/holomap/blob/b1815f54fdf0ba63ebeb1defabf0a870ecfb8dc3/examples/bench.rs",
+      "quote": "let emb = Holomap::builder(42).fit_transform(&data, d).unwrap();"
+    }
+  ],
+  "checked": "2026-12-08"
+}

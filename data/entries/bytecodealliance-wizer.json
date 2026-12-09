@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/bytecodealliance/wizer",
+  "name": "Wizer (WebAssembly pre-initializer)",
+  "domain": "concurrency-and-runtime",
+  "category": "wasm-runtimes",
+  "baseline": "Instantiating the same Wasm module in Wasmtime and running its initialization (regex compilation, YAML parsing) at startup",
+  "verdict": "downgrade",
+  "verdict_reason": "In the author's two Criterion benchmarks from December 2020, snapshotting the initialized state cut instantiate-plus-first-call time from 98.297 ms to 16.385 ms (6.00x) for a user-agent parser that builds a RegexSet from a YAML file, and from 248.85 us to 183.99 us (1.35x) for a single small regex. The gain is the initialization work removed, so it scales with how much work a module does before it is ready; the numbers are on Wasmtime 0.21 with no machine stated, and the benchmarks were removed when development moved into Wasmtime.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion harness and both module pairs were in the repository at the time, but no hardware or rustc version is given and the benchmark sources no longer exist at the README's links.",
+  "claimed_speedup": "regex: 248.85 us without Wizer vs 183.99 us with Wizer (1.35x faster); UAP (user-agent parsing): 98.297 ms vs 16.385 ms (6.00x faster).",
+  "workload": "Criterion: instantiate a module in Wasmtime 0.21 with WASI and call its run function once. The control module runs its initializer on that call (compile the regex ^1\\d*$, or parse the uap-core regexes.yaml and build a RegexSet); the Wizer module was snapshotted after the initializer ran.",
+  "metric": "time per instantiate-and-first-call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Wasmtime 0.21.0, criterion 0.3.3; rustc not stated",
+  "benchmark_date": "2020-12",
+  "benchmark_url": "https://github.com/bytecodealliance/wizer/blob/61301504fd49c18ddd61c672231f6b280f6c37db/README.md",
+  "repo_url": "https://github.com/bytecodealliance/wizer",
+  "docs_url": "https://docs.rs/wizer",
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any WebAssembly module that exports an initialization function and imports no globals, tables or memories; the tool runs wherever Wasmtime does",
+  "install": "cargo install wizer --all-features (now also wasmtime wizer)",
+  "maintenance_status": "active (development moved into the Wasmtime repository in October 2025; `wasmtime wizer` replaces the standalone CLI)",
+  "stars": null,
+  "last_commit": "2026-03-10",
+  "one_liner": "Snapshots a Wasm module after its initialization function runs, so startup skips that work; 1.35x to 6x faster instantiation in its two 2020 benchmarks.",
+  "how_it_is_fast": "Wizer instantiates the module, calls its wizer.initialize export, and writes the resulting linear memory and globals back out as data segments of a new module. Instantiating the new module just copies those segments in, so work such as parsing and regex compilation is done once at build time instead of on every cold start.",
+  "use_it_when": [
+    "A Wasm module does substantial deterministic setup (parsing embedded data, compiling regexes, building tables) on every instantiation, for example per-request instances in serverless or edge runtimes",
+    "Cold-start latency matters more than module size"
+  ],
+  "skip_it_when": [
+    "Initialization is cheap: the single-regex case gained only 1.35x",
+    "The module is shipped over the network and its size matters: the snapshot can grow the Data section",
+    "The module imports globals, tables or memories, or relies on reference types, which Wizer does not support"
+  ],
+  "caveats": [
+    "Both benchmarks are from December 2020 on Wasmtime 0.21; instantiation in Wasmtime has changed a great deal since (copy-on-write memory images, pooling allocation)",
+    "Only two author-chosen workloads, with no hardware stated",
+    "The README still links benches/ directories that were deleted when the source of truth moved to Wasmtime"
+  ],
+  "tradeoffs": [
+    "Larger modules, since initialized heap state becomes data segments",
+    "Initialization must be deterministic and must not depend on the runtime environment, because it runs at build time"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/61301504fd49c18ddd61c672231f6b280f6c37db/README.md",
+      "quote": "initial benchmarking shows between 1.35 to 6.00 times faster instantiation and\ninitialization with Wizer, depending on the workload:"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/61301504fd49c18ddd61c672231f6b280f6c37db/README.md",
+      "quote": "| [`regex`][regex-bench] | 248.85 us     | 183.99 us  | **1.35x faster** |"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/61301504fd49c18ddd61c672231f6b280f6c37db/README.md",
+      "quote": "| [UAP][uap-bench]       | 98.297 ms     | 16.385 ms  | **6.00x faster** |"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/61301504fd49c18ddd61c672231f6b280f6c37db/README.md",
+      "quote": "Not every program will see an improvement to instantiation and start up\nlatency. For example, Wizer will often increase the size of the Wasm module's\n`Data` section, which could negatively impact network transfer times on the\nWeb."
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/61301504fd49c18ddd61c672231f6b280f6c37db/README.md",
+      "quote": "> **Note**: Development of Wizer has moved upstream into the [Wasmtime\n> repository](https://github.com/bytecodealliance/wasmtime)."
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/benches/uap.rs",
+      "quote": "let instance = linker.instantiate(module).unwrap();"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/benches/uap.rs",
+      "quote": "group.bench_function(\"control\", |b| {"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/benches/uap-bench/src/lib.rs",
+      "quote": "let uap_yaml = include_str!(\"../uap-core/regexes.yaml\");"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/benches/uap-bench/src/lib.rs",
+      "quote": "#[cfg(not(feature = \"wizer\"))]\n    init();"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/benches/regex-bench/src/lib.rs",
+      "quote": "REGEX = Some(Regex::new(r\"^1\\d*$\").unwrap());"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/Cargo.toml",
+      "quote": "wasmtime = \"0.21.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/oliver-giersch/async-unsync",
+  "name": "async-unsync (thread-local async channels)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "tokio::sync::mpsc bounded and unbounded channels (tokio 1.36)",
+  "verdict": "confirm",
+  "verdict_reason": "In the author's port of Tokio's uncontended channel benchmark, sending and then receiving 5,000 messages took 51,252 ns against 340,491 ns for Tokio's bounded mpsc and 17,753 ns against 215,017 ns for the unbounded one at version 0.3.0, so the README's 'up to 10x' is borne out (6.6x and 12.1x). The test has one task and no contention, which is the only setting the crate supports: its channels are not Send.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark source is in the repository (cargo +nightly bench --features=bench), but no hardware, OS or rustc version is given.",
+  "claimed_speedup": "Version 0.3.0: bounded 51,252 ns/iter vs 340,491 ns/iter for tokio's mpsc channel; unbounded 17,753 ns/iter vs 215,017 ns/iter. Version 0.2.0: bounded 185,203 vs 422,937 ns/iter, unbounded 29,767 vs 280,363 ns/iter. About 6.6x (bounded) and 12.1x (unbounded) at 0.3.0 (derived from page data).",
+  "workload": "libtest bench ported from Tokio's suite: inside block_on on a 6-worker multi-thread Tokio runtime, one task sends 5,000 usize values into a channel of capacity 1,000,000 (or unbounded) and then receives all of them.",
+  "metric": "ns per iteration (5,000 sends + 5,000 receives)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (libtest bench); tokio 1.36",
+  "benchmark_date": "2024-03",
+  "benchmark_url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/BENCHMARK.md",
+  "repo_url": "https://github.com/oliver-giersch/async-unsync",
+  "docs_url": "https://docs.rs/async-unsync",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc; runtime-agnostic",
+  "install": "cargo add async-unsync",
+  "maintenance_status": "stale (last commit and release 0.3.0 on 2024-03-12)",
+  "stars": null,
+  "last_commit": "2024-03-12",
+  "one_liner": "Single-threaded async channels and semaphores with tokio::sync's API; 6-12x faster than Tokio's mpsc when sender and receiver share a task or thread.",
+  "how_it_is_fast": "The channel state lives in a RefCell-like cell instead of behind atomics and a semaphore, so a send or receive is a plain queue push or pop plus, when needed, waking one stored Waker. There are no atomic read-modify-writes, no cross-thread memory ordering and no cooperative-scheduling budget bookkeeping.",
+  "use_it_when": [
+    "Producer and consumer always run on the same thread, for example inside a LocalSet, a current-thread runtime or a single-threaded executor",
+    "Channel operations are hot enough for synchronization overhead to show up in a profile"
+  ],
+  "skip_it_when": [
+    "The two ends may run on different threads or be moved between worker threads: the types are not Send, so this is a compile error, not a slowdown",
+    "Contended multi-producer workloads, which the benchmark does not cover"
+  ],
+  "caveats": [
+    "Only the uncontended, single-task case is benchmarked; the Tokio channels are paying for thread safety that this test never exercises",
+    "No hardware or compiler is stated, and the latest numbers are from March 2024 against tokio 1.36",
+    "The ratio varies a lot between versions of the crate (bounded 2.3x at 0.2.0, 6.6x at 0.3.0)"
+  ],
+  "tradeoffs": [
+    "!Send handles restrict it to thread-local tasks",
+    "API mirrors tokio::sync but is a separate implementation, so behaviour such as fairness and closing semantics should be checked rather than assumed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/README.md",
+      "quote": "By restricting their use to single-threaded/thread-local tasks only, the\nsynchronization overhead can be entirely avoided, resulting in up to 10x faster\nchannel operations."
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/BENCHMARK.md",
+      "quote": "To benchmark the `bounded` and `unbounded` channel performance in comparison\nwith `tokio`'s (synchronized) `mpsc` channels using benchmarks ported from\n`tokio`'s own benchmark suite run:"
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/BENCHMARK.md",
+      "quote": "Version `0.2.0`:\n\n```\nrunning 4 tests\ntest uncontented_bounded_sync     ... bench:     422,937 ns/iter (+/- 21,798)\ntest uncontented_bounded_unsync   ... bench:     185,203 ns/iter (+/- 2,090)\ntest uncontented_unbounded_sync   ... bench:     280,363 ns/iter (+/- 3,565)\ntest uncontented_unbounded_unsync ... bench:      29,767 ns/iter (+/- 205)"
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/BENCHMARK.md",
+      "quote": "Version `0.3.0`:\n\n```\nrunning 4 tests\ntest uncontented_bounded_sync     ... bench:     340,491 ns/iter (+/- 16,329)\ntest uncontented_bounded_unsync   ... bench:      51,252 ns/iter (+/- 1,413)\ntest uncontented_unbounded_sync   ... bench:     215,017 ns/iter (+/- 11,349)\ntest uncontented_unbounded_unsync ... bench:      17,753 ns/iter (+/- 847)"
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/benches/tokio.rs",
+      "quote": "tokio::runtime::Builder::new_multi_thread().worker_threads(6).build().unwrap()"
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/benches/tokio.rs",
+      "quote": "let (tx, mut rx) = tokio::sync::mpsc::channel::<usize>(1_000_000);\n\n            for i in 0..5000 {\n                tx.send(i).await.unwrap();\n            }"
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/benches/tokio.rs",
+      "quote": "let (tx, mut rx) = async_unsync::bounded::channel::<usize>(1_000_000).into_split();"
+    },
+    {
+      "url": "https://github.com/oliver-giersch/async-unsync/blob/744913d00159f4b591677f737a345791e0eba011/Cargo.toml",
+      "quote": "version = \"1.36.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
