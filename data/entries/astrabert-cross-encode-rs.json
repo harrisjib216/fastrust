@@ -1,0 +1,128 @@
+{
+  "id": "https://github.com/astrabert/cross-encode-rs",
+  "name": "cross-encode-rs (cross-encoder reranking)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "Python fastembed (TextCrossEncoder) and sentence-transformers CrossEncoder with its ONNX backend pinned to the CPU execution provider, all three on onnxruntime with the same models",
+  "verdict": "confirm",
+  "verdict_reason": "The claim is modest and the numbers back it: about 1.1x faster than both Python libraries at the median on a small MiniLM reranker (1.4x at p99) and 1.3x to 1.5x on the larger Jina reranker, with the raw latency summaries in the repository. The post itself says model load time is no faster and that the language is not the main factor, since all three spend their time in onnxruntime.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: the crate's author benchmarks it on Qdrant's blog. The benchmark binary, Python script, model load script and raw results are public and the machine is stated, but no rustc version or Python package versions beyond ranges are given and there is no independent run.",
+  "claimed_speedup": "Blog: only 1.1x faster at the median on a small reranking model, about 1.4x on a larger model. MiniLM (Xenova/ms-marco-MiniLM-L-6-v2), per request of about 30 pairs: p50 25.4345 ms vs fastembed 27.45 ms and sentence-transformers 28.73 ms; p99 36 ms vs 49 ms and 51 ms. Jina (jina-reranker-v2-base-multilingual): p50 131 ms vs 189 ms and 191 ms, 1.3 to 1.5x faster at every percentile except the slowest request (581 ms vs fastembed's 480 ms). Model load (session creation): fastembed 33.5 ms vs cross-encode-rs 37.6 ms. Server load test, 10,000 requests: Axum server 295.90 req/s vs FastAPI with fastembed 261.17 and with sentence-transformers 115.94. MiniLM p50 1.08x and 1.13x, Jina p50 1.44x and 1.46x, server 1.13x and 2.55x (derived from page data)",
+  "workload": "Rerank each query of mteb/scidocs-reranking (test split, 3,978 queries) by scoring its positive and negative documents together, about 30 query-document pairs per request, on two cross-encoders; per-request and per-document latency percentiles. Model load times ONNX session creation only, 11 warmup and 41 measured runs. The server test fires 1,000 and 10,000 concurrent POST /rerank requests from a Go client at an Axum server and at FastAPI servers wrapping each Python library.",
+  "metric": "latency",
+  "hardware": "MacBook M4 Max, 48 GB RAM, all 14 CPU cores (ARM)",
+  "os": "macOS",
+  "toolchain": "cross-encode-rs 0.4.1 on ort 2.0.0-rc.13 and tokenizers 1.0.0-rc.2; rustc version and release profile not stated; Python fastembed>=0.7 and sentence-transformers[onnx]>=5,<6",
+  "benchmark_date": "2026-09-25",
+  "benchmark_url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+  "repo_url": "https://github.com/AstraBert/cross-encode-rs",
+  "docs_url": "https://docs.rs/cross-encode-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (on ONNX Runtime through ort)",
+  "platforms": "Wherever ort's ONNX Runtime builds run; measured on aarch64 macOS",
+  "install": "cargo add cross-encode-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-25",
+  "one_liner": "Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one.",
+  "how_it_is_fast": "All three libraries run the same onnxruntime engine, so the gain comes from how inputs reach it: cross-encode-rs tokenizes every pair in one batched pass with the tokenizers 1.0 release candidate, sorts documents by token length and runs batches of similar length so less work is spent on padding, and adds no Python interpreter or GIL around the call.",
+  "use_it_when": [
+    "You serve a cross-encoder reranker as its own service and want to drop Python: the Axum server sustained 13% more requests per second than a FastAPI server on fastembed.",
+    "Your reranker is base-sized or larger and requests carry tens of documents of varying length, where length-sorted batching gave 1.3x to 1.5x."
+  ],
+  "skip_it_when": [
+    "Reranking runs inside an existing Python pipeline with a small model: the median gain on MiniLM was about 8% to 13%, and the quickest requests were faster in Python.",
+    "Cold-start time matters more than steady-state latency: session creation was 4.1 ms slower than fastembed on MiniLM; only the Python interpreter start-up (about 134 ms) favours the Rust binary."
+  ],
+  "caveats": [
+    "First-party: the crate's author wrote the benchmark and the blog post.",
+    "sentence-transformers was switched from its default PyTorch backend to ONNX on the CPU provider; the post notes Optimum otherwise picked CoreML and took 213 ms at p50.",
+    "One Apple Silicon machine; no x86 or GPU results.",
+    "In the server test the FastAPI sentence-transformers server timed out on 219 of 10,000 requests, so that 2.55x mostly measures the Python serving setup rather than inference."
+  ],
+  "tradeoffs": [
+    "Depends on the tokenizers 1.0 release candidate and an ort release candidate.",
+    "Smaller surface than fastembed: cross-encoders only, no embedding or sparse models."
+  ],
+  "evidence": [
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "We rewrote cross-encoder inference in Rust, benchmarked it against Python, and on a small reranking model it came out only 1.1x faster at the median."
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "where it does pull ahead (about 1.4x on a larger model), and where it does not (model load time)"
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "On MiniLM, the three libraries stay within 1.5x of each other at every percentile: at p99, a request takes 36 ms with cross-encode-rs, 49 ms with fastembed, and 51 ms with sentence-transformers."
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "On the larger Jina model, cross-encode-rs is 1.3 to 1.5x faster than both Python libraries from min to p99 (131 ms versus 189 ms and 191 ms at p50). Only the single slowest request goes to fastembed: 480 ms, against 581 ms for cross-encode-rs and 585 ms for sentence-transformers."
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "fastembed creates the MiniLM session in 33.5 ms on average, 4.1 ms faster than cross-encode-rs at 37.6 ms."
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "When we timed the whole process instead, fastembed took about 134 ms longer than cross-encode-rs on both models"
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "All benchmarks ran on a MacBook M4 Max with 48 GB of RAM, using all 14 CPU cores."
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "On macOS, Optimum otherwise picks CoreML first: in our first run, that put its MiniLM p50 at 213 ms per request, against 29 ms on the CPU provider."
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "Each library got 11 warmup runs and 41 measured runs per model"
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "using the mteb/scidocs-reranking dataset ( test split, about 3.98K queries)"
+    },
+    {
+      "url": "https://qdrant.tech/blog/oxidizing-cross-encoders/",
+      "quote": "(30 query-document pairs per query, on average)"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/crates/benchmarks/results/xenova/cross-encode-rs.txt",
+      "quote": "Per-request latency (3978 entries)\n  min: 16.626792ms\n  p50: 25.4345ms"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/crates/benchmarks/results/xenova/fastembed-py.txt",
+      "quote": "Per-request latency (3978 entries)\n  min: 13.79ms\n  p50: 27.45ms"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/crates/benchmarks/results/xenova/sentence-transformers-py.txt",
+      "quote": "Per-request latency (3978 entries)\n  min: 13.71ms\n  p50: 28.73ms"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/load-test/results/cross-encode-rs/1.txt",
+      "quote": "Total requests: 10000\nSuccessful requests: 10000\nFailed requests: 0\nSuccess rate: 100.00%\nAverage response time: 3195.19 ms\nTotal test duration: 33.794937173s\nRequests per second: 295.90"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/load-test/results/fastembed/1.txt",
+      "quote": "Requests per second: 261.17"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/load-test/results/sentence-transformers/1.txt",
+      "quote": "Total requests: 10000\nSuccessful requests: 9781\nFailed requests: 219\nSuccess rate: 97.81%\nAverage response time: 8498.02 ms\nTotal test duration: 1m26.254723331s\nRequests per second: 115.94"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/crates/cross-encode-rs/Cargo.toml",
+      "quote": "ort = \"2.0.0-rc.13\"\ntokenizers = { version = \"1.0.0-rc.2\", default-features = false, features = [] }"
+    },
+    {
+      "url": "https://github.com/AstraBert/cross-encode-rs/blob/1cf1826288784e6a6b4ff8c3f0c85da56f63fecb/scripts/benchmark-python.py",
+      "quote": "#   \"fastembed>=0.7\",\n#   \"sentence-transformers[onnx]>=5,<6\","
+    }
+  ],
+  "checked": "2026-12-08"
+}
