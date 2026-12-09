@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/mlichvar/rsntp",
+  "name": "rsntp (multi-threaded NTP server front end)",
+  "domain": "server-and-networking",
+  "category": "network-daemons",
+  "baseline": "chronyd 4.1 serving NTP itself, run as one to four instances sharing the server port because chronyd's server is single-threaded",
+  "verdict": "confirm",
+  "verdict_reason": "The README says rsntp keeps answering at higher request rates than chronyd before it drops packets, and that its throughput stays steadier as load rises. The ntpperf chart supports this. Read off the chart, one rsntp thread levels off near 600 kpps while one chronyd instance swings between about 200 and 400 kpps. With two, rsntp keeps pace up to about 800 kpps, and chronyd falls back in steps from about 500 kpps. Both need four threads or instances to reach the 1 Gb/s line rate of about 1100k packets per second, with rsntp close at three. The measurement is first-party, but its author also maintains chrony, so the baseline was set up with care. The numbers are chart readings from a single 2021 run.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, chart only: the CPU, NIC, chronyd version and the ntpperf tool are stated, but the README gives no response rates in text, no kernel, Rust version or ntpperf command line, and no raw data.",
+  "claimed_speedup": "Directional, from a chart: rsntp \"starts dropping packets at a higher rate than chronyd\" at equal thread or instance counts, and \"4 threads/instances are needed\" by both to saturate a 1 Gb/s link (\"about 1100k per second\" NTP requests and responses), with rsntp at 3 threads \"very close to it\"",
+  "workload": "ntpperf sending NTP client requests at increasing rates over a 1 Gb/s link to rsntp with 1-4 IPv4 threads (mirroring a local chronyd) or to 1-4 chronyd instances sharing the server port; response rate plotted against request rate.",
+  "metric": "NTP responses per second (kpps) at a given request rate, and the rate at which packets start to drop",
+  "hardware": "Intel E3-1220 v6 (4 cores), Intel I350 1 Gb/s NIC",
+  "os": "Linux (version not stated)",
+  "toolchain": "chronyd 4.1; ntpperf; Rust version not stated",
+  "benchmark_date": "2021-08",
+  "benchmark_url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+  "repo_url": "https://github.com/mlichvar/rsntp",
+  "docs_url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+  "license": "GPL-2.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and other Unix-like systems with a local chronyd or ntpd to mirror",
+  "install": "Build from source with cargo build --release (not on crates.io; the crates.io package named rsntp is an unrelated SNTP client library), then point a local chronyd at 127.0.0.1:11123",
+  "maintenance_status": "stale (about 500 lines, labelled experimental; occasional small fixes, the last in 2026-09)",
+  "stars": null,
+  "last_commit": "2026-09-23",
+  "one_liner": "Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets.",
+  "how_it_is_fast": "rsntp only answers client requests. It periodically copies the time state from a real NTP daemon on localhost, then serves timestamps from several threads, each with its own socket, so one server spreads across all cores. chronyd answers from a single thread, so using more cores means running several chronyd instances that share the port.",
+  "use_it_when": [
+    "You run a public or very busy NTP server where request rate, not clock quality, is the limit, and chronyd is dropping packets",
+    "You want one process to use every core instead of running several chronyd instances on the same port"
+  ],
+  "skip_it_when": [
+    "Your server answers ordinary request rates: chronyd alone is far below its limit and is the full, maintained daemon",
+    "You need NTS, symmetric-key authentication, interleaved mode or hardware timestamping on the served packets: rsntp's 500-line server has none of these",
+    "You want a standalone NTP daemon: rsntp has no clock discipline of its own and needs chronyd or ntpd behind it"
+  ],
+  "caveats": [
+    "The comparison is a chart from August 2021 against chronyd 4.1. No rates are given in text, and the figures in the verdict are read off the image",
+    "On this 4-core machine both servers reached the 1 Gb/s line rate with four threads or instances, so the gain is at the per-core level, not in peak throughput",
+    "First-party, though by the person who also maintains chrony, the baseline",
+    "The project is labelled experimental and has had few changes since 2022"
+  ],
+  "tradeoffs": [
+    "Adds a second daemon and a localhost NTP hop between chronyd and clients",
+    "Served time can lag the real daemon's state by up to its update interval"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "+rsntp+ is an experimental high-performance NTP server written in Rust. It does\nnot implement a full NTP client and relies on another NTP client and server to\nbe running on the system instead."
+    },
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "It periodically updates its state to mirror\nthe real NTP client/server and uses multiple threads to serve the current\nsystem time."
+    },
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "The following graphs compare the +rsntp+ performance with +chronyd+ (version\n4.1), as measured by https://github.com/mlichvar/ntpperf[+ntpperf+]. The tests\nran on a Linux machine with an Intel E3-1220 v6 CPU (4 cores) and a 1Gb/s Intel\nI350 network card. The maximum rate of NTP requests and responses at the 1Gb/s\nspeed is about 1100k per second."
+    },
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "The graphs show that with +rsntp+ the server starts dropping packets at a\nhigher rate than +chronyd+ and its performance is more stable as the rate of\nrequests is increasing."
+    },
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "+chronyd+ does not use multiple threads as a server. It\nneeds to be started in multiple instances sharing the server port in order to\nutilize multiple CPU cores. It starts dropping packets at a lower rate and the\nresponse rate is jumping up and down as the request rate is changing."
+    },
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "With both\nimplementations 4 threads/instances are needed on this system to fully saturate\nthe 1Gb/s link without any packets dropped, but +rsntp+ with 3 threads is very\nclose to it."
+    },
+    {
+      "url": "https://github.com/mlichvar/rsntp/blob/94aa33348707f44bd668b13b9f98d6afce4eb339/README.adoc",
+      "quote": "By default, +rsntp+ uses one thread for IPv4 and another for IPv6. In order to\nget the best performance, it's necessary to increase the number of threads\nusing the +--ipv4-threads+ and +--ipv6-threads+ options to correspond to the\nnumber of CPU cores available on the system."
+    }
+  ],
+  "checked": "2026-12-08"
+}

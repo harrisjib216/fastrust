@@ -1,0 +1,149 @@
+{
+  "id": "https://github.com/osrg/rustybgp",
+  "name": "RustyBGP (multi-threaded BGP daemon)",
+  "domain": "server-and-networking",
+  "category": "network-daemons",
+  "baseline": "The single-threaded open-source BGP daemons BIRD and FRRouting (bgpd; 7.5.1 and 8.0), with OpenBGPD 7.1 and GoBGP also in the tests",
+  "verdict": "downgrade",
+  "verdict_reason": "The old README called RustyBGP \"much faster\" than other open-source BGP stacks, linking an independent bgperf test. That test, from October 2021, supports the claim for its own scenario. Playing back full internet tables to 100 neighbors with bgpdump2, RustyBGP finished more than 5 times faster than BIRD and FRRouting, and it handled 500 neighbors when the others stalled at 150-300. The same tester's earlier and other runs do not support a general lead. In August 2021 RustyBGP was 18 s against 9-10 s for FRRouting at 100 neighbors, more than 10x slower in a many-neighbor test, and slowest with internet routes, never finishing at 30 or more neighbors. That was before its author fixed it in September 2021. Even afterwards it was no faster with GoBGP as the route generator, sometimes stopped answering the tester's stats queries and failed most often with 5-second hold timers. The lead comes from using all the cores, and it shows only in very large full-table loads on many-core machines. All of this is from 2021, and the code has been heavily reworked since.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent: a network engineer's blog series using his public bgperf fork, with hardware, stack versions (except BIRD's) and test shapes stated. Most numbers are in charts; text gives the ratios and a few timings. Runs are few, and the tester calls the posts lab notes.",
+  "claimed_speedup": "Old README: \"much faster\" than other OSS implementations. Independent bgperf, October 2021, 100 neighbors with 800K prefixes each: RustyBGP \"> 5 times faster\" than BIRD, FRRouting and OpenBGPD; in the detailed run it \"completes in 160 seconds, while OpenBGPD completes in 1407s, almost 9 times faster\"; at 500 neighbors it \"finishes in about 1700 seconds\". Same tester, August 2021, before RustyBGP's fixes: \"18s compared to 9-10s\" for FRRouting at 100 neighbors with 10K prefixes, and \"> an order of magnitude slower than FRRouting\" with 1000 prefixes and many neighbors",
+  "workload": "bgperf driving a target BGP daemon in Docker: testers (ExaBGP, BIRD, GoBGP or bgpdump2 replaying RouteViews MRT dumps) announce routes from 10 to 1750 neighbors, and the clock stops when a GoBGP monitor has received every prefix and the target has all routes from every neighbor. The headline test plays a full table of about 800K internet prefixes to each of 100 neighbors.",
+  "metric": "elapsed time to full convergence (seconds), plus target CPU and memory",
+  "hardware": "AMD 3950 (32 cores, 64 GB RAM); EC2 m5.24xlarge (96 vCPU, 384 GB); EC2 m5z (48 vCPU, 192 GB)",
+  "os": "Linux (Docker containers; distribution not stated)",
+  "toolchain": "FRRouting 7.5.1 and 8.0, OpenBGPD 7.1, BIRD (version not stated), RustyBGP master as of 2021-09-11 for the later runs; bgperf with bgpdump2, GoBGP, BIRD and ExaBGP testers",
+  "benchmark_date": "2021-10-25",
+  "benchmark_url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+  "repo_url": "https://github.com/osrg/rustybgp",
+  "docs_url": "https://github.com/osrg/rustybgp/blob/34925722b46ebc0a052fde81a356849410cc7ed8/README.md",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux only (installs routes directly into the kernel FIB); nightly binaries for x86_64 and aarch64",
+  "install": "Nightly release binary or cargo build --release; takes a GoBGP configuration file and is managed with the GoBGP CLI over the same gRPC API",
+  "maintenance_status": "active (heavy development in 2026; nightly builds only, no stable release)",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "Multi-threaded Rust BGP daemon that converged full tables from 100 neighbors over 5x faster than BIRD or FRRouting in an independent 2021 test, but lost in that tester's smaller or earlier runs.",
+  "how_it_is_fast": "BIRD, FRRouting's bgpd and OpenBGPD process updates on essentially one core. RustyBGP runs peers and table work across all cores on Tokio, so with hundreds of neighbors each sending a full table it can use the whole machine. When the load is too small to keep many cores busy, or the tester is the bottleneck, that advantage disappears.",
+  "use_it_when": [
+    "You run a route server or route reflector with hundreds of full-table peers on a many-core machine, and convergence time after a restart matters",
+    "You already manage GoBGP through its gRPC API or CLI and want a drop-in daemon that uses more cores"
+  ],
+  "skip_it_when": [
+    "You have a handful of peers or small tables: in the independent tests RustyBGP was no faster, and sometimes slower, than FRRouting or BIRD there",
+    "You need a mature, widely deployed routing stack: the tester hit stalls, unresponsive stats queries and hold-timer failures, and RustyBGP ships only nightly builds",
+    "You need FRRouting's full suite (OSPF, IS-IS, Zebra integration) or platforms other than Linux"
+  ],
+  "caveats": [
+    "All independent numbers are from August 2021 to February 2022; RustyBGP has been heavily reworked since, and no newer comparison has been published",
+    "The same tester's results swung from slowest to fastest within two months, after RustyBGP's author fixed what the first posts exposed, so a single run is a weak guide",
+    "Most results are charts; the tester describes the posts as lab notes and reports bgperf's own limits affecting results",
+    "The tester could not reproduce the larger leads RustyBGP's author had posted, and said their methods differ"
+  ],
+  "tradeoffs": [
+    "Uses most of the machine's CPU while converging, where the single-threaded daemons leave cores free",
+    "Supports most but not all GoBGP features, and none of FRRouting's other routing protocols"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/osrg/rustybgp/blob/471849e098dc6ea516e44fe3c6219d23a8a70ad1/README.md",
+      "quote": "RustyBGP is [much faster](https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/) than other OSS implementations. One reason of the high performance is that RustyBGP is designed to exploit multicore processors."
+    },
+    {
+      "url": "https://github.com/osrg/rustybgp/blob/34925722b46ebc0a052fde81a356849410cc7ed8/README.md",
+      "quote": "RustyBGP is a BGP implementation written in Rust, designed for high performance on multicore systems."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "For the first I’m using different hardware: home computer with 64 GB RAM, EC2 M5.24xlarge 24 with 96 cores and 384 GB RAM, and EC2 M5z with 48 cores and 192 GB RAM."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "The baseline is 100 neighbors with 800K prefixes each."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "All four stacks can all handle this load. Second, RustyBGP is > 5 times faster. That’s pretty amazing. FRRouting is a little bit faster than BIRD, and OpenBGPD is the slowest."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "On the other hand, RustyBGP completes in 160 seconds, while OpenBGPD completes in 1407s, almost 9 times faster."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "These are pretty much as expected since the first three can only take advantage of the single core."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "At 500, it finishes in about 1700 seconds, which is not that much longer than the other three took to do 100 neighbors."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "After a while, in some of the tests RustyBGP stops responding to that data, which completely freaks out bgperf and it fails."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bgp-perf5-1000-internet-neighbors/",
+      "quote": "BIRD succeeds at 200 neighbors, and fails at 300."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/followup-measuring-BGP-stacks/",
+      "quote": "The first set of results we’ll look at are from my AMD 3950 32 core machine with 64 GB RAM."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/followup-measuring-BGP-stacks/",
+      "quote": "While harder to see, BIRD and RustyBGP at 100 neighbors are considerably slower than the two FRRoutings, 18s compared to 9-10s."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/followup-measuring-BGP-stacks/",
+      "quote": "We’ll start with 10K prefixes. It iterates through 10, 30, 50, and then 100 neighbors."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/followup-measuring-BGP-stacks/",
+      "quote": "1000 Prefixes, Many Neighbors"
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/followup-measuring-BGP-stacks/",
+      "quote": "RustyBGP also is > an order of magnitude slower than FRRouting."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/followup-measuring-BGP-stacks/",
+      "quote": "This time I’m using FRRouting 7.5.1 from dockerhub container and FRRouting 8.0 that bgperf compiled from github"
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/comparing-open-source-bgp-internet-routes/",
+      "quote": "RustyBGP and GoBGP are the slowest, also RustyBGP, GoBGP, and OpenBGPD don’t have results for 30, 40, or 50 neighbors."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/comparing-open-source-bgp-internet-routes/",
+      "quote": "The other big issue is that my results are not at all the same as the results from the creator of RustyBGP."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bird-on-bird-bgp-perf-episode4/",
+      "quote": "Also, Fujita Tomonori updated RustyBGP based on the results I found and improved it’s performance."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bird-on-bird-bgp-perf-episode4/",
+      "quote": "These tests use the same versions of NOSes as before except for RustyBGP. It’s using the latest as of 2021-09-11."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bird-on-bird-bgp-perf-episode4/",
+      "quote": "Yep, RustyBGP is considerably better than before and now the fastest in this test."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bird-on-bird-bgp-perf-episode4/",
+      "quote": "RustyBGP isn’t faster than the others in this test, but is faster than it was last post."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/bird-on-bird-bgp-perf-episode4/",
+      "quote": "I think RustyBGP has the most problems with the hold timer set to 5 seconds."
+    },
+    {
+      "url": "https://elegantnetwork.github.io/posts/BGP-commercial-stacks/",
+      "quote": "Juniper isn’t faster than RustyBGP when using multi-threading."
+    }
+  ],
+  "checked": "2026-12-08"
+}
