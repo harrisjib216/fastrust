@@ -185,6 +185,7 @@
     {"slug": "fuzzing", "title": "Fuzzing", "default": "cargo-fuzz (libFuzzer through libfuzzer-sys)"},
     {"slug": "benchmark-harnesses", "title": "Benchmark harnesses", "default": "Criterion.rs"},
     {"slug": "load-testing", "title": "HTTP load testing", "default": "wrk, k6 or Locust"},
+    {"slug": "database-load-testing", "title": "Database load and stress testing", "default": "The database's own stress tool (cassandra-stress, pgbench) or YCSB / NoSQLBench"},
     {"slug": "security-tools", "title": "Security scanning and forensics", "default": "nmap, gobuster, gitleaks, YARA or python-evtx, per task"},
     {"slug": "disassemblers", "title": "Disassemblers and instruction decoders", "default": "Capstone (C) through the capstone crate bindings"},
     {"slug": "lightweight-dependencies", "title": "Lightweight dependencies for faster builds", "default": "syn (with quote and proc-macro2) for proc macros, clap for command-line parsing"},
