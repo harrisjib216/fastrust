@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/Himasnhu-AT/frm",
+  "name": "frm / fast_delete (parallel file deletion, against rm -rf)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "rm -rf on the same directory",
+  "verdict": "reject",
+  "verdict_reason": "The crate's description promises 'Faster file deletion', but the README's evidence is one timing of each tool deleting 1,687 files: 0.285 s for rm -rf and 0.276 s for frm, a 3% difference from single runs, which is within run-to-run noise for a filesystem operation. The repository's hyperfine script writes to performance.md, but that file is empty, and the crate has seen a single 0.0.1 release in December 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; a hyperfine script and data generator exist, but the published figure is a single unrepeated timing with no hardware or filesystem stated.",
+  "claimed_speedup": "rm -rf 0m0.285s vs frm 0m0.276s; frm summary: 1687/1687 files, 267.32ms",
+  "workload": "Deleting a generated directory of 1,687 files in 9 directories",
+  "metric": "wall time (single run)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Himasnhu-AT/frm/blob/e3392f955a37e5f1bbb15a735802cfe3cf9a5505/Readme.md",
+  "repo_url": "https://github.com/Himasnhu-AT/frm",
+  "docs_url": "https://docs.rs/crate/fast_delete",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS",
+  "install": "cargo install fast_delete",
+  "maintenance_status": "stale (single release 2024-12-10; last commit 2024-12-11)",
+  "stars": null,
+  "last_commit": "2024-12-11",
+  "one_liner": "'Faster' rm -rf alternative whose only published evidence is 0.276 s vs 0.285 s from single runs on 1,687 files.",
+  "how_it_is_fast": "Walks the tree with walkdir and deletes files from a thread pool, then removes the directories.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Anywhere rm -rf works; no measured advantage"
+  ],
+  "caveats": [
+    "Single unrepeated timings",
+    "Tiny workload"
+  ],
+  "tradeoffs": [
+    "Progress bar output; fewer safety checks than rm"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Himasnhu-AT/frm/blob/e3392f955a37e5f1bbb15a735802cfe3cf9a5505/Cargo.toml",
+      "quote": "description = \"Faster file deletion written in Rust, alternative to rm\""
+    },
+    {
+      "url": "https://github.com/Himasnhu-AT/frm/blob/e3392f955a37e5f1bbb15a735802cfe3cf9a5505/Readme.md",
+      "quote": "| rm -rf  | 0m0.285s |\n| frm     | 0m0.276s |"
+    },
+    {
+      "url": "https://github.com/Himasnhu-AT/frm/blob/e3392f955a37e5f1bbb15a735802cfe3cf9a5505/Readme.md",
+      "quote": "Files processed: 1687/1687\nDirectories removed: 9\nTime taken: 267.32ms"
+    },
+    {
+      "url": "https://github.com/Himasnhu-AT/frm/blob/e3392f955a37e5f1bbb15a735802cfe3cf9a5505/bench.sh",
+      "quote": "hyperfine --export-markdown performance.md \\"
+    }
+  ],
+  "checked": "2026-12-09"
+}

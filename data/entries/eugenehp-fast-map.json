@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/eugenehp/fast-map",
+  "name": "fast-umap (GPU parametric UMAP, against umap-rs)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "umap-rs 0.4.5 (classical CPU UMAP) fed by a k-NN graph that the benchmark computes itself",
+  "verdict": "reject",
+  "verdict_reason": "The 'up to 4.7x faster than umap-rs' rows (7.32 s vs 34.10 s at 20,000 x 100) do not compare like with like. fast-umap trains for 50 epochs on the GPU while umap-rs runs 200, and the umap-rs total includes a k-NN step that the benchmark file writes itself: a single-threaded loop that computes every pairwise distance and fully sorts each row, O(n^2 log n), which umap-rs does not ship. That hand-written k-NN, not umap-rs, is what grows with n. On the author's own table umap-rs is faster up to 5,000 samples (0.08 s vs 0.84 s at 500 x 50), and no embedding-quality comparison is given for the fewer, parametric epochs.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison program (examples/crate_comparison.rs) is public and the machine is named, but the baseline pipeline is the author's and there is no quality metric.",
+  "claimed_speedup": "Total time, fast-umap vs umap-rs: 500 × 50 0.84s vs 0.08s; 5 000 × 100 6.75s vs 2.31s; 10 000 × 100 5.93s vs 8.68s (1.5×); 20 000 × 100 7.32s vs 34.10s (4.7×)",
+  "workload": "Random data of 500-20,000 samples by 50-100 features embedded to 2 dimensions with 15 neighbours; total time including data preparation, k-NN, fit and extraction",
+  "metric": "wall time",
+  "hardware": "Apple M3 Max",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/README.md",
+  "repo_url": "https://github.com/eugenehp/fast-map",
+  "docs_url": "https://docs.rs/fast-umap",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "WGPU (Metal/Vulkan/DX12), MLX on Apple Silicon, or CPU through burn",
+  "install": "cargo add fast-umap",
+  "maintenance_status": "active (last commit 2026-10-23)",
+  "stars": null,
+  "last_commit": "2026-10-23",
+  "one_liner": "GPU parametric UMAP whose '4.7x faster than umap-rs' pits 50 GPU epochs against 200 CPU epochs plus a naive k-NN written into the benchmark.",
+  "how_it_is_fast": "Trains a small neural network on the GPU (burn/CubeCL) with a sparse edge-sampled UMAP loss, approximate NN-Descent k-NN for large inputs, and batched negative sampling.",
+  "use_it_when": [
+    "You need a parametric UMAP that can transform new points, and have a GPU"
+  ],
+  "skip_it_when": [
+    "Datasets under about 10,000 samples, where umap-rs was faster in the author's own table",
+    "You need results matching classical UMAP embeddings"
+  ],
+  "caveats": [
+    "Epoch counts differ (50 vs 200)",
+    "The umap-rs side includes a single-threaded brute-force k-NN written in the benchmark",
+    "No embedding-quality comparison"
+  ],
+  "tradeoffs": [
+    "Parametric UMAP optimises a different objective than classical SGD UMAP"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/README.md",
+      "quote": "- **Up to 4.7× faster** than [umap-rs](https://crates.io/crates/umap-rs) on"
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/README.md",
+      "quote": "Benchmarked on Apple M3 Max. Both crates receive identical random data.\nfast-umap runs 50 epochs (parametric, GPU); umap-rs runs 200 epochs\n(classical SGD, CPU). Total time includes data prep + KNN + fit + extract."
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/README.md",
+      "quote": "| 500 × 50 | 0.84s | 0.08s | 0.10× *(umap-rs faster)* |"
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/README.md",
+      "quote": "| 5 000 × 100 | 6.75s | 2.31s | 0.34× *(umap-rs faster)* |\n| **10 000 × 100** | **5.93s** | **8.68s** | **1.5× faster** 🚀 |\n| **20 000 × 100** | **7.32s** | **34.10s** | **4.7× faster** 🚀 |"
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/examples/crate_comparison.rs",
+      "quote": "const FAST_UMAP_EPOCHS: usize = 50;\nconst UMAP_RS_EPOCHS: usize = 200; // classical UMAP uses more epochs by convention"
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/examples/crate_comparison.rs",
+      "quote": "// ─── Brute-force KNN (needed for umap-rs) ────────────────────────────────────"
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/examples/crate_comparison.rs",
+      "quote": "distances.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap());"
+    },
+    {
+      "url": "https://github.com/eugenehp/fast-map/blob/e5aa4f851e40d591d32f3818279ca935e5d93986/examples/crate_comparison.rs",
+      "quote": "let (knn_indices, knn_dists) = compute_knn(&data, sc.n_neighbors);"
+    }
+  ],
+  "checked": "2026-12-09"
+}
