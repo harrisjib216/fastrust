@@ -157,6 +157,7 @@
 |---|---|:-:|---|
 | [**Gnirehtet relay server (Rust rewrite of the Java reverse-tethering relay)**](vpns-and-tunnels/genymobile-gnirehtet.md) | Genymobile's reverse-tethering relay rewritten from Java to Rust: same throughput with 4x less CPU time and under 3 MB of memory instead of 86 MB. | C | ✅ Holds up |
 | [**Phantun (UDP over fake-TCP obfuscator)**](vpns-and-tunnels/dndx-phantun.md) | Rust UDP-over-fake-TCP obfuscator that delivered 1.7-3.1x udp2raw's throughput in its author's 2022 AWS test, using more cores to do it. | C | ✅ Holds up |
+| [**Rusty Penguin (TCP/UDP tunnel over WebSocket)**](vpns-and-tunnels/myzhang1029-penguin-rs.md) | Rust rewrite of the chisel WebSocket tunnel that pushed 29.2 Gbit/s over loopback against chisel's 6.07 (15.4 vs 5.00 with TLS) in the author's iperf3 test. | C | ✅ Holds up |
 | [**tun-rs (TUN/TAP interfaces)**](vpns-and-tunnels/tun-rs-tun-rs.md) | Cross-platform TUN/TAP library with Linux GSO/GRO offload; 1.04x to 1.51x faster than a matched Go forwarder; the 2.3x pits its dual-threaded mode against single-threaded Go. | A | 🟡 Holds up in part |
 | [**rathole (NAT-traversal reverse tunnel)**](vpns-and-tunnels/rathole-org-rathole.md) | Rust frp alternative for exposing services behind NAT; its 2021 loopback test beat frp 0.38 4.4x on TCP, a 2025 third-party run 1.8x, both CPU-bound. | B | 🟡 Holds up in part |
 | [**BoringTun (Cloudflare's userspace WireGuard)**](vpns-and-tunnels/cloudflare-boringtun.md) | Cloudflare's Rust userspace WireGuard; it never published speed numbers, and the one independent iperf3 test put it at half of wireguard-go's throughput. | B | ❌ Doesn't hold up |
@@ -172,6 +173,15 @@
 | [**rsntp (multi-threaded NTP server front end)**](network-daemons/mlichvar-rsntp.md) | Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets. | D | ✅ Holds up |
 | [**RustyBGP (multi-threaded BGP daemon)**](network-daemons/osrg-rustybgp.md) | Multi-threaded Rust BGP daemon that converged full tables from 100 neighbors over 5x faster than BIRD or FRRouting in an independent 2021 test, but lost in that tester's smaller or earlier runs. | B | 🟡 Holds up in part |
 | [**Numa (recursive DNS resolver)**](network-daemons/razvandimescu-numa.md) | A single-binary DNS resolver with ad blocking, local names, DoH/DoT and recursive DNSSEC; on its author's cold benchmark it beats Unbound's p99 (538 vs 748 ms) but loses the median by about 4%. | C | 🟡 Holds up in part |
+
+## [Embedded TCP/IP stacks](embedded-tcp-ip/README.md)
+
+**The default:** lwIP (C), usually under FreeRTOS or ESP-IDF.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**smoltcp (no_std TCP/IP stack, against lwIP on microcontrollers)**](embedded-tcp-ip/smoltcp-rs-smoltcp.md) | no_std, heap-free TCP/IP stack; used 4.4x less networking RAM than lwIP in one MCU firmware study but 73 KiB more static RAM in an ESP-IDF port. | B | 🟡 Holds up in part |
+| [**esp-smoltcp (smoltcp as an ESP-IDF component with an lwIP socket shim)**](embedded-tcp-ip/datanoisetv-esp-smoltcp.md) | Swaps ESP-IDF's lwIP for Rust smoltcp behind the BSD-socket API; reached 91 Mbit/s on 100 Mbit Ethernet but uses more flash and static RAM, and lwIP wasn't measured alongside. | C | 🟡 Holds up in part |
 
 ## [Identity and directory servers](identity-and-auth/README.md)
 
@@ -254,12 +264,14 @@
 |---|---|:-:|---|
 | [**linkerd2-proxy (Linkerd's sidecar proxy)**](proxies/linkerd-linkerd2-proxy.md) | Linkerd's Rust sidecar proxy; adds a fraction of the latency, CPU and memory of Istio's Envoy sidecar, though sidecarless Istio Ambient beat it in an independent test. | B | ✅ Holds up |
 | [**ztunnel (Istio ambient mode's node proxy)**](proxies/istio-ztunnel.md) | Istio's Rust per-node mTLS proxy; ambient mode added a twelfth of the Envoy sidecars' p99 latency in an independent test, but it only handles L4. | B | ✅ Holds up |
+| [**rws (rust-web-server: static files, reverse proxy, automatic HTTPS)**](proxies/bohdaq-rust-web-server.md) | Single-binary Rust web server and reverse proxy that served 2.6x to 5.2x Caddy's requests per second in its own CI benchmark, roughly matching nginx. | C | ✅ Holds up |
 | [**Ferron 3 (web server and reverse proxy)**](proxies/ferronweb-ferron.md) | Rust web server whose own benchmarks show 1.5x NGINX on tiny files and cached pages, while its chart data has NGINX 1.8x faster as a reverse proxy. | A | 🟡 Holds up in part |
 | [**Pingora (Cloudflare's proxy framework)**](proxies/cloudflare-pingora.md) | Cloudflare's Rust proxy framework; cut CPU 70% vs its NGINX/Lua service, but a third-party one-core test puts it at 0.62x stock NGINX on plain HTTP/1.1. | A | 🟡 Holds up in part |
 | [**Aralez (Pingora-based reverse proxy)**](proxies/sadoyan-aralez.md) | Pingora-based Rust reverse proxy whose README chart beats NGINX, while its own fuller benchmark has NGINX ahead 1.7-1.9x until NGINX starts failing. | C | 🟡 Holds up in part |
 | [**binserve (static web server)**](proxies/mufeedvh-binserve.md) | Rust static web server that tied tuned NGINX and beat untuned NGINX 1.7x in its author's 2022 laptop wrk run. | C | 🟡 Holds up in part |
 | [**Cblt (static file server and reverse proxy, against Nginx)**](proxies/evgenyigumnov-cblt.md) | Tokio web server whose '10x faster than Nginx' is one ApacheBench run in Docker on Windows; on a 5 MB file it ties Nginx. | C | 🟡 Holds up in part |
 | [**Rivet Guard (gateway, against Traefik)**](proxies/rivet-gg-rivet-guard.md) | Rivet's Rust gateway that replaced Traefik; its 2,000x is how fast new routes go live, gained by lazy lookups instead of config polling. | C | 🟡 Holds up in part |
+| [**tokio-splice (splice(2) bidirectional copy)**](proxies/hanaasagi-tokio-splice.md) | Linux splice(2)-based replacement for tokio::io::copy_bidirectional that pushed 2.0 GB/s vs 1.2 GB/s through a test proxy, now superseded by tokio-splice2. | C | 🟡 Holds up in part |
 | [**rpxy (HTTP reverse proxy)**](proxies/junkurihara-rust-rpxy.md) | Rust HTTP reverse proxy whose "30-60% faster than NGINX" claim was withdrawn by its author in 2026 as an artifact of Docker Desktop on macOS. | C | ❌ Doesn't hold up |
 
 ## [LLM gateways and routers](llm-gateways/README.md)

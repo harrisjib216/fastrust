@@ -16,6 +16,7 @@
 | [**vek (generic 2D-4D game math)**](linear-algebra/yoanlcq-vek.md) | Generic 2D-4D math for game engines; 1.2-4x faster than nalgebra on 4x4 determinant, inverse, multiply and transforms in mathbench, even elsewhere. | A | 🟡 Holds up in part |
 | [**faer (dense linear algebra)**](linear-algebra/sarah-quinones-faer-rs.md) | Pure-Rust dense linear algebra; 5-13x faster than nalgebra on large decompositions, about even on matmul and slower on tiny matrices. | C | 🟡 Holds up in part |
 | [**iter_num_tools (linspace and numeric range iterators)**](linear-algebra/conradludgate-iter-num-tools.md) | linspace/logspace/arange iterators for floats that beat itertools-num by about 1.8x but are level with a hand-written std map. | C | 🟡 Holds up in part |
+| [**micro_ndarray (minimal n-dimensional array)**](linear-algebra/tudbut-micro-ndarray.md) | Dependency-free n-dimensional array that is slower than ndarray in 2D to 4D and only wins in 7D against ndarray's dynamic-dimension path with a different loop body. | C | 🟡 Holds up in part |
 | [**numeris**](linear-algebra/ssmichael1-numeris.md) | no_std numerics library whose small-matrix QR, SVD and eigendecompositions beat nalgebra by 1.5-2.5x, while nalgebra keeps the edge on matmul, LU and Cholesky. | C | 🟡 Holds up in part |
 | [**cgmath (computer graphics math)**](linear-algebra/rustgd-cgmath.md) | Graphics math library with 2D-4D types; 17x faster than nalgebra on 4x4 determinant but 1.8-3.2x slower on 3x3 and transform ops in mathbench. | A | ❌ Doesn't hold up |
 
@@ -85,6 +86,7 @@
 |---|---|:-:|---|
 | [**FaultScope (stabilizer simulator for quantum error correction)**](quantum-simulation/yuguoshao-faultscope.md) | Rust stabilizer simulator for quantum error correction; in its paper 1.7x faster than Stim on large random Clifford circuits and 1.9-3.3x on noisy surface codes, and the only one to finish d=100. | A | ✅ Holds up |
 | [**Cqlib (quantum computing SDK with a Rust core)**](quantum-simulation/cq-lib-cqlib.md) | Rust-core quantum SDK; 26x faster gradients than Qiskit's ReverseEstimatorGradient and 3.2x PennyLane up to 12 qubits, but PennyLane wins at 14-16 qubits. | C | 🟡 Holds up in part |
+| [**fusion-blossom (parallel MWPM decoder for quantum error correction)**](quantum-simulation/yuewuo-fusion-blossom.md) | Exact MWPM decoder that splits the decoding graph across threads, reaching 95 ns per defect on 64 threads, though its authors say single-threaded PyMatching V2 is 5x to 20x faster. | C | 🟡 Holds up in part |
 | [**LogosQ (quantum circuit simulation library)**](quantum-simulation/zazabap-logosq.md) | Rust quantum simulator whose 120-900x QFT wins come from swapping the circuit for an FFT or MPS shortcut; on VQE it is 2-5x faster than Qiskit and only on par with Yao.jl and Q#. | C | 🟡 Holds up in part |
 
 ## [Quantum circuit compilers and transpilers](quantum-compilation/README.md)
@@ -115,8 +117,18 @@
 |---|---|:-:|---|
 | [**SEUIF97 (IAPWS-IF97 water and steam properties)**](scientific-simulation/thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](scientific-simulation/juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
+| [**ramu_rs (Rust re-implementation of the Ramulator DRAM simulator)**](scientific-simulation/shenjiangqiu-ramu-rs.md) | Early Rust port of the Ramulator DRAM simulator that its author timed at 13 s against Ramulator's 156 s on one DDR4 read trace. | C | 🟡 Holds up in part |
 | [**Posidonius (N-body code with tidal effects)**](scientific-simulation/marblestation-posidonius.md) | Rust N-body code for tidal evolution of planetary systems; its 2017 paper reports it six times faster than the Fortran Mercury-T it reimplements, with no published timings. | D | 🟡 Holds up in part |
 | [**QArray (constant-capacitance quantum-dot array simulator, Rust and JAX cores)**](scientific-simulation/b-vanstraaten-qarray.md) | Quantum-dot charge-stability simulator with Rust and JAX cores; an order of magnitude or more faster than brute-force constant-capacitance solving, mostly thanks to its algorithm. | D | 🟡 Holds up in part |
+| [**ten-minute-physics-rs (Rust/WASM ports of the Ten Minute Physics demos)**](scientific-simulation/lucas-schuermann-ten-minute-physics-rs.md) | Rust/WebAssembly ports of Matthias Müller's Ten Minute Physics demos, which the author says often run about 3x faster than the JavaScript originals in Chrome. | D | 🟡 Holds up in part |
+
+## [Detector readout and raw-data verification](detector-readout/README.md)
+
+**The default:** The experiment's own decoders (for ALICE ITS: rawdata-parser and the Python decode.py).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fastPASTA (ALICE detector raw-data verifier)**](detector-readout/gitlab-cern-ch-mkonig-fastpasta.md) | Rust verifier for ALICE detector readout data, about 8x faster than rawdata-parser and 480x faster than decode.py on RDH checks. | C | ✅ Holds up |
 
 ## [SIMD](simd/README.md)
 
@@ -155,6 +167,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**cqt-rs (constant-Q transform)**](fft-and-dsp/f0rty-tw0-cqt-rs.md) | Multi-rate constant-Q transform: 1.7 ms vs librosa's 18.0 ms on a 30 s signal on one core, and ahead of essentia and other Rust CQT crates. | A | ✅ Holds up |
+| [**idsp (fixed- and floating-point IIR biquads and DSP for microcontrollers)**](fft-and-dsp/quartiq-idsp.md) | no_std DSP crate with fixed-point biquads at ~9-11 cycles/sample on Cortex-M7; its own benchmark shows f32 ties or trails the biquad crate. | A | 🟡 Holds up in part |
 | [**RustFFT**](fft-and-dsp/ejmahler-rustfft.md) | Pure-Rust FFT of any length; beat a non-SIMD FFTW build on Apple Silicon at large sizes, but there is no published comparison with a SIMD FFTW. | B | 🟡 Holds up in part |
 | [**Fluxion (differentiable audio DSP runtime: IIR/FIR filters)**](fft-and-dsp/matteospanio-fluxion.md) | Rust audio DSP runtime for differentiable IIR/FIR filters; 9-41x torchaudio and 1.1-1.7x torchfx on multi-threaded CPU filtering, but slower to train on CPU and only ties SoX on files. | C | 🟡 Holds up in part |
 | [**microfft (no_std FFT for microcontrollers)**](fft-and-dsp/gitlab-com-teskje-microfft-rs.md) | Allocation-free, table-driven radix-2 FFT for microcontrollers; fewer cycles than the Fourier crate on a Cortex-M4, by 8.5x at 4 points and 1.08x at 512. | C | 🟡 Holds up in part |
@@ -186,6 +199,7 @@
 | [**tiktoken (OpenAI's BPE tokenizer, Rust core)**](ml-inference/openai-tiktoken.md) | OpenAI's BPE tokenizer; independently about 3.2x HF tokenizers 0.23 on one thread, the low end of its 3-6x claim, and well behind the tokenizers 1.0 release candidate. | B | 🟡 Holds up in part |
 | [**tokie (BPE, WordPiece, SentencePiece and Unigram tokenizer)**](ml-inference/feyninc-tokie.md) | Tokenizer for Hugging Face tokenizer.json models claiming up to 190x; independently 2.5-3x HF tokenizers 0.23 on fresh text, with a fast decoder. | B | 🟡 Holds up in part |
 | [**wordchipper (byte-level BPE tokenizer for OpenAI-style vocabularies)**](ml-inference/zspacelabs-wordchipper.md) | BPE tokenizer for OpenAI-style vocabularies; independently about 6x HF tokenizers 0.23 per thread, with ids that differed on 4 of 16 cells. | B | 🟡 Holds up in part |
+| [**Ariel-ML (IREE-compiled TinyML inference on Ariel OS, multicore)**](ml-inference/ariel-os-ariel-ml.md) | TinyML pipeline that runs IREE-compiled models on Ariel OS; 2.6x faster than RIOT-ML on a dual-core RP2040, but via IREE and the second core, with 2-4x the RAM and flash. | C | 🟡 Holds up in part |
 | [**fastboundlessbpe (BoundlessBPE and SuperBPE tokenizer training and inference)**](ml-inference/kensho-technologies-fastboundlessbpe.md) | Rust trainer and tokenizer for BoundlessBPE/SuperBPE superword tokenization; trains on 1 GB in about 10 minutes instead of the original's 4.7 CPU days, though Rust itself contributes only about 3-4x. | C | 🟡 Holds up in part |
 | [**ffsvm**](ml-inference/ralfbiedert-ffsvm-rust.md) | Classifier for libSVM-trained models, reported 2.5-14x faster than libSVM on dense models, from 2018 measurements on a 2015 laptop. | C | 🟡 Holds up in part |
 | [**gline-rs (GLiNER inference)**](ml-inference/fbilhaut-gline-rs.md) | Rust GLiNER zero-shot NER runtime on ONNX Runtime, measured about 4x faster than the Python reference on one CPU run. | C | 🟡 Holds up in part |
@@ -198,6 +212,7 @@
 | [**ModelExpress (model-weight and kernel-cache transfer for vLLM and SGLang)**](ml-inference/ai-dynamo-modelexpress.md) | Copies model weights GPU-to-GPU from a running replica; 48x vs a cold Hugging Face download but 6.4x vs local storage, and only 1.1x on time-to-ready unless kernel caches are also moved. | C | 🟡 Holds up in part |
 | [**PegaInfer (Rust and CUDA LLM serving engine)**](ml-inference/pegainfer-project-pegainfer.md) | A Rust and CUDA LLM server with no Python runtime that starts in 3 s instead of vLLM's 70 s and uses a fifth of its host memory, and serves Qwen3-4B with lower latency than vLLM 0.24 under heavy load. | C | 🟡 Holds up in part |
 | [**rs-bpe (Python BPE tokenizer)**](ml-inference/gweidart-rs-bpe.md) | Python bindings for a backtracking BPE tokenizer; about 2.2x faster than tiktoken on large text, with a 15.1x small-text headline that measures call overhead. | C | 🟡 Holds up in part |
+| [**rust-bert (text-generation pipelines)**](ml-inference/guillaume-be-rust-bert.md) | Rust port of Hugging Face Transformers pipelines on libtorch; its 2021 benchmark ran beam-search and sampled text generation 1.6x to 4x faster than the Python library, but simple pipelines no faster. | C | 🟡 Holds up in part |
 | [**safetensors (tensor file format and loader)**](ml-inference/huggingface-safetensors.md) | Pickle-free tensor format with a Rust loader that memory-maps weights; loaded GPT-2 76.6x faster than torch.load on CPU and 2.1x on GPU in 2022. | C | 🟡 Holds up in part |
 | [**sinter (Rust + Metal 4 LLM inference server for Apple Silicon, against mlx-lm)**](ml-inference/srbryers-sinter.md) | Metal 4 megakernel LLM server for Apple Silicon whose base decode beat mlx-lm by 2.2x-5.5x depending on which of its README's mlx-lm figures you take; the 7x-16x headlines add speculative decoding. | C | 🟡 Holds up in part |
 | [**splintr (BPE, SentencePiece, Unigram and WordPiece tokenizer)**](ml-inference/ml-rust-splintr.md) | Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on heavily repeated text that its chunk cache absorbs; no independent check. | C | 🟡 Holds up in part |
@@ -334,6 +349,7 @@
 | [**moxcms (ICC color management)**](images/awxkee-moxcms.md) | Pure-Rust ICC color management that its author measured 3x-7x faster than Little CMS, on a benchmark that mostly gives lcms2 a different destination profile and is no longer published. | C | 🟡 Holds up in part |
 | [**mozjpeg-rs (safe Rust port of the mozjpeg encoder)**](images/imazen-mozjpeg-rs.md) | Safe Rust mozjpeg encoder with byte-identical output; 6% faster than C with trellis on one synthetic image, 4.6x slower without it. | C | 🟡 Holds up in part |
 | [**mtpng (multithreaded PNG encoder)**](images/bvibber-mtpng.md) | Parallel PNG encoder; in 2018 it beat libpng 1.5x on one x86 thread and much more with many, but lost single-threaded on 32-bit ARM and was never compared with the png crate. | C | 🟡 Holds up in part |
+| [**picture (image buffers, views and processing)**](images/vxpm-picture.md) | Image buffer and view crate that matched image 0.24 on three of five benchmarks and ran about 2x faster on pixel diffing and Lanczos upsampling. | C | 🟡 Holds up in part |
 | [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | C | 🟡 Holds up in part |
 | [**zenjpeg (JPEG decoder and jpegli-style encoder)**](images/imazen-zenjpeg.md) | Pure-Rust JPEG codec descended from jpegli; decodes within 6% of libjpeg-turbo on baseline files and 1.35x faster on progressive ones. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
@@ -412,6 +428,7 @@
 | [**rusty-opus (pure-Rust Opus encoder, fork of opus-rs)**](audio/remade-with-rust-rusty-opus.md) | Pure-Rust Opus codec forked from opus-rs; its CELT encoder is 1.5-1.8x libopus's speed, but its own benchmarks contradict each other on speech. | C | 🟡 Holds up in part |
 | [**Symphonia (pure-Rust audio decoding)**](audio/pdeljanov-symphonia.md) | Pure-Rust audio demuxing and decoding; faster than FFmpeg on FLAC, ALAC and MP1/MP2 in its author's 2023 run, slower on AAC and Vorbis. | C | 🟡 Holds up in part |
 | [**WaveRs (WAV reader and writer)**](audio/jmg049-wavers.md) | A WAV reader and writer whose own benchmark reads 16-bit files about 60x faster than hound but writes them about 2.8x slower. | C | 🟡 Holds up in part |
+| [**Hearth (Discord audio streaming server)**](audio/hearth-industries-hearth.md) | Rust alternative to the Java LavaLink audio server for Discord bots, claimed to use 30x less memory but slightly more CPU, with no figures published. | D | 🟡 Holds up in part |
 | [**espeak-ng-rs (pure-Rust port of eSpeak NG)**](audio/eugenehp-espeak-ng-rs.md) | A pure-Rust port of the eSpeak NG speech synthesizer whose '9,000x faster' claim is a comparison with launching the C program in a subprocess, and does not match its own benchmark report. | D | ❌ Doesn't hold up |
 
 ## [Video codecs](video/README.md)
@@ -451,6 +468,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**d3_geo_voronoi_rs (spherical Delaunay/Voronoi, port of d3-geo-voronoi)**](computational-geometry/martinfrances107-rust-d3-geo-voronoi.md) | Rust port of d3-geo-voronoi whose WebAssembly demo rendered the 600-point spherical Delaunay workload in 8.165 ms against 16 ms for the JavaScript original. | C | ✅ Holds up |
 | [**simplify-polyline (Douglas-Peucker and radial-distance simplification)**](computational-geometry/kade-robertson-simplify-polyline.md) | Rust port of simplify-js (radial distance plus Douglas-Peucker); 2.7x to 3.4x faster than the JavaScript original on the README's eight cases. | C | ✅ Holds up |
 | [**earcut (Rust port of mapbox/earcut)**](computational-geometry/georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
 | [**i_overlay (polygon boolean operations)**](computational-geometry/ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |
@@ -502,6 +520,7 @@
 | [**grepq (regex filtering of FASTQ files)**](bioinformatics/rbfinch-grepq.md) | Rust FASTQ regex filter; on an 874 MB file 15x faster than seqkit grep, 18.6x than ripgrep and about 1800x than grep, 4.4x ripgrep on 104 GB, but no faster than ripgrep on large gzip input. | A | ✅ Holds up |
 | [**happy-eval (variant-call benchmarking, against hap.py with vcfeval)**](bioinformatics/thomasvangurp-happy-eval-rs.md) | Single-binary replacement for hap.py with vcfeval-style haplotype matching: chr21 benchmarks in 1-3 s instead of 24-142 s, with matching TP/FN counts. | A | ✅ Holds up |
 | [**Kun-peng (block-partitioned metagenomic read classification, Kraken2-compatible)**](bioinformatics/eric9n-kun-peng.md) | Kraken2-compatible Rust classifier: 4.73x faster than Kraken2 in full-memory mode, or Kraken2's speed in about a tenth of the memory, on the same 10-thread node. | A | ✅ Holds up |
+| [**lightmotif (SIMD position weight matrix scanning)**](bioinformatics/althonos-lightmotif.md) | SIMD motif scanner with position weight matrices; about 93x faster than rust-bio's PSSM at finding the best hit in a 10 kb sequence. | A | ✅ Holds up |
 | [**mafsmith (Rust reimplementation of vcf2maf)**](bioinformatics/nf-osi-mafsmith.md) | Rust vcf2maf with field-for-field identical output: 47.6x faster than vcf2maf.pl on one core and 79.4x on 16 cores for pre-annotated VCFs. | A | ✅ Holds up |
 | [**RastQC (FastQC-compatible sequencing read QC)**](bioinformatics/huang-lab-rastqc.md) | Rust FastQC replacement: 2.9x faster than the C++ Falco on one core and 1.8-3.2x faster than FastQC, with matching module calls. | A | ✅ Holds up |
 | [**rsx (RAD-seq sex-determination toolkit)**](bioinformatics/haozeke-rsx-rs.md) | Rust drop-in for RADSex (C++) sex-marker workflows; 8.38x geometric-mean speedup over 56 paired runs, but only 2.77x on the heavy FASTQ step and far higher RSS. | A | ✅ Holds up |

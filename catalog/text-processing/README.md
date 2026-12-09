@@ -87,6 +87,7 @@
 | [**glob-match**](glob-and-path-matching/devongovett-glob-match.md) | Allocation-free glob matcher that interprets the pattern in place; beats globset only when globset recompiles each pattern, and is 2-4x slower than a compiled globset matcher. | B | 🟡 Holds up in part |
 | [**@rust-gear/glob (file globbing for Node.js, against fast-glob)**](glob-and-path-matching/rust-gear-project-rust-gear-glob.md) | Rust glob for Node.js (globset matching and a rayon-parallel directory walk) whose globSync ran 2.4x-2.9x faster than fast-glob's sync API and 1.3x-1.6x faster than its async API on a 50k-file tree. | C | 🟡 Holds up in part |
 | [**fast-glob (glob matching without a compile step)**](glob-and-path-matching/oxc-project-fast-glob.md) | Glob matcher with no compile step, from the oxc project; hundreds of times faster than compiling a globset per call, but not faster than a globset matcher compiled once. | C | 🟡 Holds up in part |
+| [**wildflower (wildcard * and ? matching)**](glob-and-path-matching/cassaundra-wildflower.md) | Small no_std wildcard matcher (* and ?) that matched in 7 to 104 ns against 416 to 494 ns for 2023 wildmatch and 832 to 2,222 ns for glob in its own benchmark. | C | 🟡 Holds up in part |
 | [**wildmatch (? and * wildcard matching)**](glob-and-path-matching/becheran-wildmatch.md) | A dependency-free ? and * wildcard matcher, 2.5-4.6x faster than glob at matching a string; its 20-50x lead over regex comes from benchmarking regex with its perf features off. | C | 🟡 Holds up in part |
 
 ## [String similarity and fuzzy matching](string-similarity/README.md)
@@ -131,6 +132,7 @@
 | [**y-octo (Yjs-compatible CRDT)**](crdts/toeverything-y-octo.md) | Thread-safe Rust CRDT binary-compatible with Yjs, up to 75x faster than yrs on trace replay and ahead of it on every measured workload. | A | ✅ Holds up |
 | [**diamond-types (Eg-walker text CRDT)**](crdts/josephg-diamond-types.md) | Plain-text CRDT built on Eg-walker; replayed a real editing trace 2.6x faster than Automerge 2 and 19x faster than yrs through WASM, far from its 5000x headline. | B | 🟡 Holds up in part |
 | [**Loro (CRDT library)**](crdts/loro-dev-loro.md) | CRDT library for text, lists, maps and trees that replayed a real editing trace 9.3x faster than yrs and 1.25x faster than Automerge 2 through WASM, but lost some tests. | B | 🟡 Holds up in part |
+| [**crdt-richtext (Peritext + Fugue rich-text CRDT)**](crdts/loro-dev-crdt-richtext.md) | Experimental Rust rich-text CRDT (Peritext on Fugue) that applied a real editing trace 4.7x faster than automerge-wasm and 133x faster than ywasm in 2023; superseded by Loro. | C | 🟡 Holds up in part |
 
 ## [Full-text search](full-text-search/README.md)
 
