@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/bevyengine/bevy#dynamic_linking",
+  "name": "Bevy dynamic_linking feature",
+  "domain": "tooling",
+  "category": "compile-times",
+  "baseline": "Bevy statically linked into the game binary (the default), so every rebuild relinks the whole engine",
+  "verdict": "downgrade",
+  "verdict_reason": "Bevy's setup guide calls it \"the most impactful compilation time decrease\", but the only published measurements are from 2020: a release-notes chart with no values printed and a drop from ~6 seconds to ~0.6 seconds that came from dynamically linking app plugins on macOS without LLD, before the feature existed. The mechanism is sound; the size of the win on current Bevy, linkers and toolchains is unmeasured.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the Bevy 0.4 comparison is a chart without printed values, and the only number in text is a 2020 anecdote for a related mechanism.",
+  "claimed_speedup": "Release notes of the version that added the feature: \"significantly reduces iterative compile times\" for a change to the 3d_scene example, shown only in a chart. Earlier, before the feature existed: iterative compile times from ~6 seconds to ~0.6 seconds by dynamically linking app plugins on a 2013 MacBook Pro without LLD",
+  "workload": "Rebuild after a small change to an example (3d_scene in the 0.4 chart), with the fast-compiles configuration (LLD, nightly, generic sharing) in both cases.",
+  "metric": "build time (iterative rebuild)",
+  "hardware": "2013 MacBook Pro for the 0.1 anecdote; not stated for the 0.4 chart",
+  "os": "macOS for the 0.1 anecdote",
+  "toolchain": "Nightly rustc with LLD and share-generics (the 2020 \"fast compiles\" config) for the 0.4 chart; no LLD for the 0.1 anecdote",
+  "benchmark_date": "2020-12",
+  "benchmark_url": "https://bevy.org/news/bevy-0-4/",
+  "repo_url": "https://github.com/bevyengine/bevy",
+  "docs_url": "https://bevy.org/learn/quick-start/getting-started/setup/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows desktop development builds; not for web or release builds",
+  "install": "cargo run --features bevy/dynamic_linking, or cargo add bevy -F dynamic_linking",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Cargo feature that links Bevy as a shared library during development so a rebuild doesn't relink the engine; Bevy calls it its biggest compile-time win but has no current numbers.",
+  "how_it_is_fast": "With the feature on, the bevy_dylib crate builds the engine as a dylib once. A rebuild after editing game code then links the small game binary against that library instead of statically linking all of Bevy and its dependencies into the executable again, which is most of the work in an iterative rebuild of a small game.",
+  "use_it_when": [
+    "Iterating on a Bevy game in debug builds on Linux, macOS or Windows",
+    "Your platform's linker is slow, so relinking the engine dominates rebuilds"
+  ],
+  "skip_it_when": [
+    "Release builds: you would have to ship libbevy_dylib alongside the game, some optimizations are lost and the game can get bigger",
+    "Web (wasm) targets",
+    "Already using a fast linker such as mold; Bevy's guide notes, unsourced, that disabling dynamic_linking may improve mold's performance"
+  ],
+  "caveats": [
+    "No published numbers for any Bevy release after 0.4 (December 2020); linkers have since become much faster (lld is the default on x86_64 Linux, mold and wild exist)",
+    "The ~6 s to ~0.6 s figure predates the feature and measured dynamically linked app plugins, not the engine as a dylib",
+    "Only iterative rebuilds benefit; clean builds are not faster"
+  ],
+  "tradeoffs": [
+    "Must be turned off for shipped builds",
+    "On Windows it needs the recommended dependency optimizations or the build fails with \"too many exported symbols\"; cargo test --doc needs rustc's target libdir on PATH",
+    "Generic code is still monomorphized into the game crate"
+  ],
+  "evidence": [
+    {
+      "url": "https://bevy.org/learn/quick-start/getting-started/setup/",
+      "quote": "This is the most impactful compilation time decrease! You can compile bevy as dynamic library, preventing it from having to be statically linked each time you rebuild your project."
+    },
+    {
+      "url": "https://bevy.org/learn/quick-start/getting-started/setup/",
+      "quote": "Shipping your game with dynamic linking enabled is not recommended because it requires you to include libbevy_dylib alongside your game, it prevents certain optimizations, and can increase the size of your game."
+    },
+    {
+      "url": "https://bevy.org/learn/quick-start/getting-started/setup/",
+      "quote": "Disabling bevy/dynamic_linking may improve Mold's performance."
+    },
+    {
+      "url": "https://bevy.org/news/bevy-0-4/",
+      "quote": "discovered that you can force Bevy to dynamically link."
+    },
+    {
+      "url": "https://bevy.org/news/bevy-0-4/",
+      "quote": "This significantly reduces iterative compile times. Check out how long it takes to compile a change made to the 3d_scene.rs example with the Fast Compiles Config and dynamic linking:"
+    },
+    {
+      "url": "https://bevy.org/news/introducing-bevy/",
+      "quote": "On my 2013 MacBook Pro running MacOS (with no LLD), I was able to drop iterative Bevy compile times from ~6 seconds to ~0.6 seconds by dynamically linking app plugins."
+    }
+  ],
+  "checked": "2026-12-08"
+}

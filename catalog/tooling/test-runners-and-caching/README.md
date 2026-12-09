@@ -7,5 +7,6 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**cargo-nextest (test runner)**](nextest-rs-nextest.md) | Test runner that runs every test in its own process from one global pool; 1.4x-3.4x faster than cargo test on nine real projects. | A | ✅ Holds up |
+| [**cargo-chef (Docker layer caching for dependencies)**](lukemathwalker-cargo-chef.md) | Cargo subcommand that builds only your dependencies from a recipe file so Docker caches them in their own layer; measured 5x faster Docker builds when only your code changes. | B | ✅ Holds up |
 | [**Merged doctests in the Rust 2024 edition (Rust 1.85)**](rustc-rustdoc-merged-doctests.md) | Since Rust 1.85, rustdoc builds a 2024-edition crate's doctests into one executable instead of one per example, cutting doctest time 3x to 39x in its author's runs. | B | ✅ Holds up |
 | [**sccache (shared compilation cache)**](mozilla-sccache.md) | Compiler-output cache that wraps rustc; helps clean CI builds of dependencies but cannot cache binaries, proc macros or incremental crates. | D | 🟡 Holds up in part |

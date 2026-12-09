@@ -8,9 +8,12 @@
 |---|---|:-:|---|
 | [**actix-web 4**](actix-actix-web.md) | Mature Rust web framework that beats default-config axum 1.1-2.6x on small-request benchmarks; the lead shrinks to ~15% once a database is involved. | A | 🟡 Holds up in part |
 | [**hyper (raw server, without axum)**](hyperium-hyper.md) | Serving straight from hyper beats axum 1.4-3.5x on trivial handlers, but the gap is 6% on JSON and reverses on TechEmpower fortunes. | A | 🟡 Holds up in part |
+| [**hyperlane**](hyperlane-dev-hyperlane.md) | Tokio-based web framework with its own HTTP stack that beats default axum 1.2x on a three-route hello-world benchmark, the only independent numbers published for it. | A | 🟡 Holds up in part |
 | [**may_minihttp (HTTP/1.1 server on stackful coroutines)**](xudong-huang-may-minihttp.md) | Minimal HTTP/1.1 server on the may coroutine runtime; tops TechEmpower plaintext but leads axum by only 14-19% on JSON and fortunes. | A | 🟡 Holds up in part |
 | [**ntex (web framework, actix-web fork)**](ntex-rs-ntex.md) | actix-style web framework that beats default-config axum 1.3-2.2x on HttpArena but is within 2-9% of thread-per-core axum on TechEmpower. | A | 🟡 Holds up in part |
+| [**ohkami**](ohkami-rs-ohkami.md) | Runtime-agnostic Rust web framework with its own HTTP/1 stack that beats default axum 1.2-1.3x on trivial routing but trailed it on TechEmpower's database tests. | A | 🟡 Holds up in part |
 | [**xitca-web (HTTP library and web framework)**](hfqr-xitca-web.md) | Rust web framework with its own HTTP stack; ahead of axum on pipelined plaintext in TechEmpower, level on JSON and fortunes. | A | 🟡 Holds up in part |
 | [**Rocket 0.5**](rwf2-rocket.md) | Macro-driven Rust web framework that lists speed as a focus but trails axum 1.4x to 1.8x on ordinary requests in HttpArena and the-benchmarker, and 5x or more in TechEmpower. | A | ❌ Doesn't hold up |
 | [**Salvo**](salvo-rs-salvo.md) | Feature-rich Rust web framework on hyper whose README claims top-tier speed, but it trails axum in three public benchmarks, from 13% to 4.6x behind. | A | ❌ Doesn't hold up |
+| [**viz**](crates-io-crates-viz.md) | Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker. | A | ❌ Doesn't hold up |
 | [**warp**](seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |

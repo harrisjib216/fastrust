@@ -1,0 +1,192 @@
+{
+  "id": "https://crates.io/crates/viz",
+  "name": "viz",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "axum on hyper and Tokio: TechEmpower Round 23 entries (axum 0.7.9, one current-thread runtime per core), Round 22 entries (axum 0.6.16, default multi-threaded runtime for plaintext and JSON) and the-benchmarker/web-frameworks December 2026 run (axum 0.8, default multi-threaded runtime)",
+  "verdict": "reject",
+  "verdict_reason": "viz calls itself fast, and it is as fast as axum but not faster: both are thin layers over hyper and Tokio. It is within 1% of axum on the-benchmarker's routing test and on TechEmpower Round 23 plaintext, 3-7% ahead on Round 22 plaintext and JSON, and 1-5% behind on fortunes in both rounds. Its 0.33x on Round 23 JSON comes from running Tokio's default multi-threaded runtime against axum's tuned one-runtime-per-core setup, not from the framework.",
+  "evidence_tier": "A",
+  "tier_reason": "Two public benchmarks with published implementation code, stated toolchains and hardware, neither run by viz's authors: TechEmpower Rounds 22 and 23, and the-benchmarker/web-frameworks.",
+  "claimed_speedup": "TechEmpower Round 23 peak total requests per 15 s, viz vs axum: plaintext 185323360 vs 185884960, JSON 13273760 vs 40646919, fortunes (viz-pg vs axum-pg) 15901587 vs 16713989 (1.00x, 0.33x, 0.95x) (ratios derived from page data); TechEmpower Round 22, viz vs axum: plaintext 61288256 vs 57504288, JSON 12003293 vs 11657647, fortunes (viz-pg vs axum-pg) 6489087 vs 6584951 (1.07x, 1.03x, 0.99x) (ratios derived from page data); the-benchmarker/web-frameworks, mean req/s over three routes at 256 connections, viz vs axum: 153119.76333333334 vs 151353.64 (1.01x) (ratios derived from page data)",
+  "workload": "TechEmpower Framework Benchmarks: plaintext (\"Hello, World!\" with HTTP/1.1 pipelining), JSON (one small object per request at 16 to 512 connections) and fortunes (12 Postgres rows, add one, sort, render an escaped HTML template); peak requests per second across concurrency levels, 15-second runs. the-benchmarker: GET /, GET /user/:id and POST /user over keep-alive with a closed-loop load generator (zrk --closed), 15 seconds per route, averaged over the three routes.",
+  "metric": "throughput",
+  "hardware": "TechEmpower Round 23: Intel Xeon Gold 6330 @ 2.00GHz (56 cores) servers with 40 Gbps Ethernet (separate server, database and load-generator machines). Round 22: Intel Xeon Gold 5120 @ 2.20GHz (28 HT cores), 10-gigabit Ethernet. the-benchmarker: one AMD Ryzen 7 5700U (16 threads) running server and load generator on disjoint cores, the server using about 4 cores.",
+  "os": "Linux, in Docker",
+  "toolchain": "Round 23: viz 0.10 and axum 0.7.9 on rust:1.83 with RUSTFLAGS=\"-C target-cpu=native\"; viz's plaintext/JSON binary uses #[tokio::main], its viz-pg binary and all of axum's use one current-thread runtime per core. Round 22: viz 0.4 on rust:1.72 and axum 0.6.16 on rust:1.67, both #[tokio::main] for plaintext and JSON and thread-per-core for Postgres. the-benchmarker: viz 0.11 and axum 0.8, both #[tokio::main], rust:1.100, lto, panic=abort, codegen-units 1.",
+  "benchmark_date": "2026-12",
+  "benchmark_url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/viz",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo add viz",
+  "maintenance_status": "unknown (the GitHub repository crates.io lists, viz-rs/viz, is not public as of 2026-12-08; last release 0.11.0 on 2025-11-17)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker.",
+  "how_it_is_fast": "viz is a thin handler-and-middleware layer over hyper's server with a radix-tree router (path-tree), the same hyper and Tokio stack axum uses, so its throughput is set by hyper and by how the Tokio runtime is configured rather than by the framework.",
+  "use_it_when": [
+    "You prefer viz's handler and middleware API and accept axum-level performance."
+  ],
+  "skip_it_when": [
+    "You are choosing it for speed: axum on the same hyper and Tokio stack matches it.",
+    "You need an actively maintained project with a public repository; the GitHub repository it lists is no longer public."
+  ],
+  "caveats": [
+    "TechEmpower implementations are written and tuned by each framework's community, so they show a ceiling, not what a default application gets.",
+    "Round 23 JSON is not like for like: viz's entry runs Tokio's default multi-threaded runtime, axum's runs one current-thread runtime per core. Fortunes is like for like (both thread-per-core on tokio-postgres) and Round 22 plaintext and JSON are too (both #[tokio::main]); there viz is within 1-7% of axum.",
+    "The plaintext test uses HTTP pipelining, which real clients rarely use. TechEmpower requests per second are derived from totalRequests over the 15-second duration; Round 23 (run 2025-01-30) is the latest official round.",
+    "Round 23 tested viz 0.10 and Round 22 viz 0.4; the-benchmarker tested the current 0.11.",
+    "the-benchmarker runs server and load generator on one laptop-class CPU, and its benchmark only routes three trivial endpoints."
+  ],
+  "tradeoffs": [
+    "Much smaller ecosystem and user base than axum.",
+    "With the repository no longer public, there is no public place for issues, fixes or security reports."
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/viz/latest",
+      "quote": "Fast, robust, flexible, lightweight web framework for Rust"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"viz\": [ { \"latencyAvg\": \"220.55us\", \"latencyStdev\": \"130.44us\", \"latencyMax\": \"3.39ms\", \"totalRequests\": 144374096, \"startTime\": 1738289863, \"endTime\": 1738289878 }, { \"latencyAvg\": \"819.70us\", \"latencyStdev\": \"526.81us\", \"latencyMax\": \"6.01ms\", \"totalRequests\": 185323360"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"axum\": [ { \"latencyAvg\": \"188.83us\", \"latencyStdev\": \"134.69us\", \"latencyMax\": \"19.43ms\", \"totalRequests\": 170630176, \"startTime\": 1738792996, \"endTime\": 1738793011 }, { \"latencyAvg\": \"756.90us\", \"latencyStdev\": \"487.97us\", \"latencyMax\": \"26.12ms\", \"totalRequests\": 185884960"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"viz\": [ { \"latencyAvg\": \"541.50us\", \"latencyStdev\": \"149.22us\", \"latencyMax\": \"1.18ms\", \"totalRequests\": 439577, \"startTime\": 1738289730, \"endTime\": 1738289745 }, { \"latencyAvg\": \"512.31us\", \"latencyStdev\": \"167.28us\", \"latencyMax\": \"1.52ms\", \"totalRequests\": 929393, \"startTime\": 1738289747, \"endTime\": 1738289762 }, { \"latencyAvg\": \"502.28us\", \"latencyStdev\": \"178.36us\", \"latencyMax\": \"1.50ms\", \"totalRequests\": 1661507, \"startTime\": 1738289764, \"endTime\": 1738289779 }, { \"latencyAvg\": \"562.47us\", \"latencyStdev\": \"215.19us\", \"latencyMax\": \"2.16ms\", \"totalRequests\": 2952510, \"startTime\": 1738289781, \"endTime\": 1738289796 }, { \"latencyAvg\": \"734.72us\", \"latencyStdev\": \"335.22us\", \"latencyMax\": \"3.20ms\", \"totalRequests\": 4556275, \"startTime\": 1738289798, \"endTime\": 1738289814 }, { \"latencyAvg\": \"581.58us\", \"latencyStdev\": \"300.95us\", \"latencyMax\": \"3.74ms\", \"totalRequests\": 13273760"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"axum\": [ { \"latencyAvg\": \"571.66us\", \"latencyStdev\": \"177.18us\", \"latencyMax\": \"1.15ms\", \"totalRequests\": 417065, \"startTime\": 1738792863, \"endTime\": 1738792878 }, { \"latencyAvg\": \"522.36us\", \"latencyStdev\": \"200.74us\", \"latencyMax\": \"1.29ms\", \"totalRequests\": 911833, \"startTime\": 1738792880, \"endTime\": 1738792895 }, { \"latencyAvg\": \"53.42us\", \"latencyStdev\": \"19.10us\", \"latencyMax\": \"1.61ms\", \"totalRequests\": 15515683, \"startTime\": 1738792897, \"endTime\": 1738792912 }, { \"latencyAvg\": \"72.21us\", \"latencyStdev\": \"28.67us\", \"latencyMax\": \"803.00us\", \"totalRequests\": 22667610, \"startTime\": 1738792914, \"endTime\": 1738792929 }, { \"latencyAvg\": \"111.81us\", \"latencyStdev\": \"54.12us\", \"latencyMax\": \"4.05ms\", \"totalRequests\": 29435027, \"startTime\": 1738792931, \"endTime\": 1738792947 }, { \"latencyAvg\": \"181.12us\", \"latencyStdev\": \"85.73us\", \"latencyMax\": \"5.79ms\", \"totalRequests\": 40646919"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"viz-pg\": [ { \"latencyAvg\": \"1.30ms\", \"latencyStdev\": \"201.91us\", \"latencyMax\": \"2.07ms\", \"totalRequests\": 183355, \"startTime\": 1738288807, \"endTime\": 1738288822 }, { \"latencyAvg\": \"1.24ms\", \"latencyStdev\": \"237.70us\", \"latencyMax\": \"2.23ms\", \"totalRequests\": 384287, \"startTime\": 1738288824, \"endTime\": 1738288839 }, { \"latencyAvg\": \"1.18ms\", \"latencyStdev\": \"291.48us\", \"latencyMax\": \"2.52ms\", \"totalRequests\": 709664, \"startTime\": 1738288841, \"endTime\": 1738288856 }, { \"latencyAvg\": \"391.99us\", \"latencyStdev\": \"231.84us\", \"latencyMax\": \"3.09ms\", \"totalRequests\": 4341187, \"startTime\": 1738288858, \"endTime\": 1738288873 }, { \"latencyAvg\": \"292.55us\", \"latencyStdev\": \"103.33us\", \"latencyMax\": \"2.08ms\", \"totalRequests\": 11474601, \"startTime\": 1738288875, \"endTime\": 1738288891 }, { \"latencyAvg\": \"477.15us\", \"latencyStdev\": \"152.83us\", \"latencyMax\": \"3.98ms\", \"totalRequests\": 15901587"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"axum-pg\": [ { \"latencyAvg\": \"1.33ms\", \"latencyStdev\": \"180.99us\", \"latencyMax\": \"2.07ms\", \"totalRequests\": 179234, \"startTime\": 1738790959, \"endTime\": 1738790974 }, { \"latencyAvg\": \"1.31ms\", \"latencyStdev\": \"233.59us\", \"latencyMax\": \"2.35ms\", \"totalRequests\": 365430, \"startTime\": 1738790976, \"endTime\": 1738790991 }, { \"latencyAvg\": \"1.14ms\", \"latencyStdev\": \"293.02us\", \"latencyMax\": \"2.68ms\", \"totalRequests\": 732332, \"startTime\": 1738790993, \"endTime\": 1738791008 }, { \"latencyAvg\": \"242.48us\", \"latencyStdev\": \"127.75us\", \"latencyMax\": \"3.13ms\", \"totalRequests\": 7005207, \"startTime\": 1738791010, \"endTime\": 1738791025 }, { \"latencyAvg\": \"280.38us\", \"latencyStdev\": \"97.57us\", \"latencyMax\": \"2.09ms\", \"totalRequests\": 11975238, \"startTime\": 1738791027, \"endTime\": 1738791042 }, { \"latencyAvg\": \"453.73us\", \"latencyStdev\": \"142.02us\", \"latencyMax\": \"3.81ms\", \"totalRequests\": 16713989"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"name\": \"Continuous Benchmarking Run 2025-01-30 18:47:41\""
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round23/ph.json",
+      "quote": "\"duration\": 15, \"rawData\": {"
+    },
+    {
+      "url": "https://www.techempower.com/blog/2025/03/17/framework-benchmarks-round-23/",
+      "quote": "Intel Xeon Gold 6330 CPU @ 2.00GHz (56 cores)"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/523534bb61450e3522d775a749ad060753e26e3a/frameworks/Rust/viz/Cargo.toml",
+      "quote": "viz = \"0.10\""
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/523534bb61450e3522d775a749ad060753e26e3a/frameworks/Rust/viz/src/main.rs",
+      "quote": "#[tokio::main] async fn main() -> Result<()> { let app = Router::new() .get(\"/plaintext\", plaintext) .get(\"/json\", json);"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/523534bb61450e3522d775a749ad060753e26e3a/frameworks/Rust/viz/src/main_pg.rs",
+      "quote": "let rt = tokio::runtime::Builder::new_current_thread()"
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/523534bb61450e3522d775a749ad060753e26e3a/frameworks/Rust/axum/src/server.rs",
+      "quote": "Start a single-threaded tokio runtime on multiple threads."
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"viz\": [ { \"latencyAvg\": \"598.93us\", \"latencyStdev\": \"342.09us\", \"latencyMax\": \"14.60ms\", \"totalRequests\": 59496240, \"startTime\": 1697556546, \"endTime\": 1697556561 }, { \"latencyAvg\": \"2.78ms\", \"latencyStdev\": \"2.01ms\", \"latencyMax\": \"31.63ms\", \"totalRequests\": 61288256"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"axum\": [ { \"latencyAvg\": \"637.44us\", \"latencyStdev\": \"364.39us\", \"latencyMax\": \"13.47ms\", \"totalRequests\": 56247808, \"startTime\": 1697063215, \"endTime\": 1697063230 }, { \"latencyAvg\": \"2.97ms\", \"latencyStdev\": \"2.17ms\", \"latencyMax\": \"27.48ms\", \"totalRequests\": 57504288"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"viz\": [ { \"latencyAvg\": \"137.34us\", \"latencyStdev\": \"22.08us\", \"latencyMax\": \"402.00us\", \"totalRequests\": 1683192, \"startTime\": 1697556413, \"endTime\": 1697556428 }, { \"latencyAvg\": \"151.22us\", \"latencyStdev\": \"28.11us\", \"latencyMax\": \"1.06ms\", \"totalRequests\": 2695982, \"startTime\": 1697556430, \"endTime\": 1697556445 }, { \"latencyAvg\": \"250.37us\", \"latencyStdev\": \"65.78us\", \"latencyMax\": \"1.88ms\", \"totalRequests\": 3304726, \"startTime\": 1697556447, \"endTime\": 1697556462 }, { \"latencyAvg\": \"420.22us\", \"latencyStdev\": \"131.85us\", \"latencyMax\": \"2.44ms\", \"totalRequests\": 3973168, \"startTime\": 1697556464, \"endTime\": 1697556479 }, { \"latencyAvg\": \"439.19us\", \"latencyStdev\": \"157.39us\", \"latencyMax\": \"8.57ms\", \"totalRequests\": 8540459, \"startTime\": 1697556481, \"endTime\": 1697556496 }, { \"latencyAvg\": \"622.23us\", \"latencyStdev\": \"180.58us\", \"latencyMax\": \"20.38ms\", \"totalRequests\": 12003293"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"axum\": [ { \"latencyAvg\": \"142.47us\", \"latencyStdev\": \"29.12us\", \"latencyMax\": \"3.07ms\", \"totalRequests\": 1626056, \"startTime\": 1697063082, \"endTime\": 1697063097 }, { \"latencyAvg\": \"156.53us\", \"latencyStdev\": \"29.25us\", \"latencyMax\": \"1.95ms\", \"totalRequests\": 2605570, \"startTime\": 1697063099, \"endTime\": 1697063114 }, { \"latencyAvg\": \"251.76us\", \"latencyStdev\": \"64.42us\", \"latencyMax\": \"1.91ms\", \"totalRequests\": 3286364, \"startTime\": 1697063116, \"endTime\": 1697063131 }, { \"latencyAvg\": \"417.03us\", \"latencyStdev\": \"130.45us\", \"latencyMax\": \"2.32ms\", \"totalRequests\": 4002174, \"startTime\": 1697063133, \"endTime\": 1697063148 }, { \"latencyAvg\": \"414.57us\", \"latencyStdev\": \"146.85us\", \"latencyMax\": \"10.55ms\", \"totalRequests\": 9038101, \"startTime\": 1697063150, \"endTime\": 1697063165 }, { \"latencyAvg\": \"641.72us\", \"latencyStdev\": \"180.33us\", \"latencyMax\": \"20.93ms\", \"totalRequests\": 11657647"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"viz-pg\": [ { \"latencyAvg\": \"372.78us\", \"latencyStdev\": \"25.24us\", \"latencyMax\": \"0.98ms\", \"totalRequests\": 634953, \"startTime\": 1697557924, \"endTime\": 1697557940 }, { \"latencyAvg\": \"343.89us\", \"latencyStdev\": \"50.85us\", \"latencyMax\": \"1.27ms\", \"totalRequests\": 1199004, \"startTime\": 1697557942, \"endTime\": 1697557957 }, { \"latencyAvg\": \"295.06us\", \"latencyStdev\": \"45.28us\", \"latencyMax\": \"4.41ms\", \"totalRequests\": 2807377, \"startTime\": 1697557959, \"endTime\": 1697557974 }, { \"latencyAvg\": \"364.65us\", \"latencyStdev\": \"108.78us\", \"latencyMax\": \"15.22ms\", \"totalRequests\": 4586260, \"startTime\": 1697557976, \"endTime\": 1697557991 }, { \"latencyAvg\": \"645.25us\", \"latencyStdev\": \"274.64us\", \"latencyMax\": \"18.72ms\", \"totalRequests\": 5884506, \"startTime\": 1697557993, \"endTime\": 1697558008 }, { \"latencyAvg\": \"1.17ms\", \"latencyStdev\": \"428.84us\", \"latencyMax\": \"21.31ms\", \"totalRequests\": 6489087"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"axum-pg\": [ { \"latencyAvg\": \"376.88us\", \"latencyStdev\": \"33.82us\", \"latencyMax\": \"7.12ms\", \"totalRequests\": 628321, \"startTime\": 1697066808, \"endTime\": 1697066823 }, { \"latencyAvg\": \"387.59us\", \"latencyStdev\": \"46.55us\", \"latencyMax\": \"4.64ms\", \"totalRequests\": 1067318, \"startTime\": 1697066825, \"endTime\": 1697066840 }, { \"latencyAvg\": \"283.61us\", \"latencyStdev\": \"45.98us\", \"latencyMax\": \"8.30ms\", \"totalRequests\": 2919629, \"startTime\": 1697066842, \"endTime\": 1697066858 }, { \"latencyAvg\": \"361.78us\", \"latencyStdev\": \"93.99us\", \"latencyMax\": \"14.66ms\", \"totalRequests\": 4621832, \"startTime\": 1697066860, \"endTime\": 1697066875 }, { \"latencyAvg\": \"644.32us\", \"latencyStdev\": \"302.43us\", \"latencyMax\": \"16.78ms\", \"totalRequests\": 5912472, \"startTime\": 1697066877, \"endTime\": 1697066892 }, { \"latencyAvg\": \"1.16ms\", \"latencyStdev\": \"405.47us\", \"latencyMax\": \"21.06ms\", \"totalRequests\": 6584951"
+    },
+    {
+      "url": "https://www.techempower.com/benchmarks/results/round22/ph.json",
+      "quote": "\"name\": \"Continuous Benchmarking Run 2023-10-11 08:00:48\""
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/viz/Cargo.toml",
+      "quote": "viz = \"0.4\""
+    },
+    {
+      "url": "https://github.com/TechEmpower/FrameworkBenchmarks/blob/625684fcc442767af013de2dfd1fc90dd73f1744/frameworks/Rust/axum/Cargo.toml",
+      "quote": "axum = { version = \"0.6.16\""
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "{ \"id\": 425, \"version\": 0.11, \"label\": \"viz\","
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"total_requests_per_s\", \"value\": 153119.76333333334, \"framework_id\": 425 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"server_cpu_saturation\", \"value\": 0.9746, \"framework_id\": 425 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "{ \"id\": 395, \"version\": 0.8, \"label\": \"axum\","
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"total_requests_per_s\", \"value\": 151353.64, \"framework_id\": 395 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "{ \"level\": 256, \"label\": \"server_cpu_saturation\", \"value\": 0.9742, \"framework_id\": 395 }"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "\"updated_at\": \"2026-12-08 07:19:31 UTC\""
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/data.json",
+      "quote": "\"cpu_name\": \"AMD Ryzen 7 5700U with Radeon Graphics\""
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/README.md",
+      "quote": "The default v1 benchmark runs all three routes for 15 seconds each using `zrk --closed` and keep-alive"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/rust/Dockerfile",
+      "quote": "FROM rust:1.100-slim AS build"
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/rust/viz/Cargo.toml",
+      "quote": "viz = \"0.11\""
+    },
+    {
+      "url": "https://github.com/the-benchmarker/web-frameworks/blob/d181375cda5b959c40df26bc4fc29da09a824b8b/rust/axum/src/main.rs",
+      "quote": "axum::serve(listener, router.into_make_service())"
+    }
+  ],
+  "checked": "2026-12-08"
+}

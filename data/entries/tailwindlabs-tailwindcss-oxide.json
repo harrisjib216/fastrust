@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/tailwindlabs/tailwindcss#oxide",
+  "name": "Tailwind CSS v4 engine (Oxide scanner in Rust, with Lightning CSS)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Tailwind CSS v3.4, whose engine is JavaScript on PostCSS",
+  "verdict": "downgrade",
+  "verdict_reason": "The v4.0 announcement (January 2025) headlines full builds up to 5x faster and incremental builds over 100x faster, but its own table for the Catalyst UI kit shows 3.78x for a full build (378ms to 100ms), 8.8x for an incremental rebuild that adds CSS, and 182x only for rebuilds that need no new CSS, where v4 mostly skips work. The March 2024 alpha post had claimed up to 10x (960ms to 105ms on the Tailwind website). All numbers are Tailwind's own, with no hardware or harness, and only part of the engine is Rust.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog posts from Tailwind Labs giving medians on their own projects, with no machine, Node.js version or benchmark code.",
+  "claimed_speedup": "Median build times on Catalyst, v3.4 vs v4.0: Full build 378ms 100ms 3.78x; Incremental rebuild with new CSS 44ms 5ms 8.8x; Incremental rebuild with no new CSS 35ms 192µs 182x. Headline: full builds are up to 5x faster, and incremental builds are over 100x faster. v4 alpha (March 2024): Up to 10x faster, the Tailwind CSS website in 105ms instead of 960ms and Catalyst in 55ms instead of 341ms; its own CSS parser over 2x as fast as PostCSS",
+  "workload": "Generating the CSS for Tailwind Labs' Catalyst UI kit (and, in the alpha post, the tailwindcss.com website): a full build, and incremental rebuilds after a source change with and without new utility classes",
+  "metric": "median build time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Tailwind CSS v3.4 vs v4.0",
+  "benchmark_date": "2025-01-22",
+  "benchmark_url": "https://tailwindcss.com/blog/tailwindcss-v4",
+  "repo_url": "https://github.com/tailwindlabs/tailwindcss",
+  "docs_url": "https://tailwindcss.com/blog/tailwindcss-v4",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust and TypeScript",
+  "platforms": "npm packages (tailwindcss, @tailwindcss/vite, @tailwindcss/postcss, @tailwindcss/cli) with prebuilt Oxide binaries for Linux, macOS, Windows, FreeBSD and Android, plus a WebAssembly fallback",
+  "install": "npm install tailwindcss @tailwindcss/vite (or @tailwindcss/postcss or @tailwindcss/cli)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Tailwind CSS v4's rewritten engine, with its source scanner (Oxide) in Rust and Lightning CSS for transforms; 3.78x faster full builds than v3.4 in Tailwind's own table, not the 5x of the headline.",
+  "how_it_is_fast": "The Oxide crate walks the project and extracts candidate class names from source files in parallel with rayon, using hand-written byte-level extractors instead of v3's regular expressions in JavaScript. The core that turns candidates into CSS stays in TypeScript but uses a purpose-built CSS parser and data structures instead of PostCSS (over 2x faster, by the alpha post), and Lightning CSS handles nesting, prefixes and minification. Incremental rebuilds cache generated utilities, so a change that introduces no new class does almost no work, which is where the 182x figure comes from.",
+  "use_it_when": [
+    "Upgrading a Tailwind v3 project, where builds get faster as a side effect of the upgrade",
+    "Watch mode in large projects, where most edits reuse classes already generated"
+  ],
+  "skip_it_when": [
+    "You need v3's JavaScript configuration and plugin behaviour unchanged; v4 moves configuration into CSS and drops some v3 features",
+    "You must support older browsers: v4 targets modern browsers with cascade layers and @property"
+  ],
+  "caveats": [
+    "First-party numbers with no hardware, harness or run count stated",
+    "The headline ('up to 5x', 'over 100x') exceeds the published table for full builds (3.78x) and for rebuilds that add CSS (8.8x)",
+    "The alpha and final posts disagree for the same project: Catalyst 341ms to 55ms (6.2x) in March 2024, 378ms to 100ms (3.78x) in January 2025 (derived from page data)",
+    "The speed-up comes from a rewrite of the whole engine, much of it still TypeScript, so it is not a Rust-versus-JavaScript comparison of the same algorithm"
+  ],
+  "tradeoffs": [
+    "Native binaries per platform for the scanner and Lightning CSS, with a WebAssembly fallback",
+    "Breaking changes from v3 in configuration and some utilities"
+  ],
+  "evidence": [
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4",
+      "quote": "New high-performance engine — where full builds are up to 5x faster, and incremental builds are over 100x faster — and measured in microseconds."
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4",
+      "quote": "When benchmarking it on our own projects, we've found full rebuilds to be over 3.5x faster, and incremental builds to be over 8x faster."
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4",
+      "quote": "v3.4 v4.0 Improvement Full build 378ms 100ms 3.78x Incremental rebuild with new CSS 44ms 5ms 8.8x Incremental rebuild with no new CSS 35ms 192µs 182x"
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4",
+      "quote": "January 22, 2025"
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4-alpha",
+      "quote": "Up to 10x faster — we can do a full build of the Tailwind CSS website in 105ms instead of 960ms, or our Catalyst UI kit in 55ms instead of 341ms."
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4-alpha",
+      "quote": "Rust where it counts — we've migrated some of the most expensive and parallelizable parts of the framework to Rust, while keeping the core of the framework in TypeScript for extensibility."
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4-alpha",
+      "quote": "making parsing over 2x as fast for us as it was with PostCSS."
+    },
+    {
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4-alpha",
+      "quote": "March 6, 2024"
+    },
+    {
+      "url": "https://github.com/tailwindlabs/tailwindcss/blob/ca814191bda1d89d736dd67e66df3cf04832e9d1/crates/oxide/Cargo.toml",
+      "quote": "name = \"tailwindcss-oxide\""
+    },
+    {
+      "url": "https://github.com/tailwindlabs/tailwindcss/blob/ca814191bda1d89d736dd67e66df3cf04832e9d1/crates/oxide/Cargo.toml",
+      "quote": "rayon = \"1.10.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
