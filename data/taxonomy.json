@@ -53,7 +53,8 @@
     {"slug": "diffing", "title": "Diffing", "default": "The similar crate"},
     {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"},
     {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"},
-    {"slug": "nlp-text", "title": "Language detection, tokenization, spelling and hyphenation", "default": "CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate"}]},
+    {"slug": "nlp-text", "title": "Language detection, tokenization, spelling and hyphenation", "default": "CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate"},
+    {"slug": "syntax-highlighting", "title": "Syntax highlighting", "default": "Pygments, TextMate grammars in the editor, or tree-sitter highlight"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},
