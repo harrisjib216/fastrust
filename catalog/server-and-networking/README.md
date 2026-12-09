@@ -29,6 +29,7 @@
 | [**viz**](web-frameworks/crates-io-crates-viz.md) | Small web framework on hyper and Tokio that benchmarks level with axum, not faster, in TechEmpower and the-benchmarker. | A | ❌ Doesn't hold up |
 | [**warp**](web-frameworks/seanmonstar-warp.md) | Filter-based Rust web framework on hyper that promises warp speeds but benchmarks level with axum on the same stack (+3%, +2%) and 2.7x behind on pipelined plaintext. | A | ❌ Doesn't hold up |
 | [**Axeon (Express-style web framework, against axum)**](web-frameworks/axeon-rs-axeon.md) | Express-style Rust web framework that beats Express 4-5x but runs 6-10% below axum and actix-web on the same benchmark. | C | ❌ Doesn't hold up |
+| [**Direkuta (REST web framework on Hyper)**](web-frameworks/gitlab-com-akibisuto-direkuta.md) | Small REST framework over Hyper 0.12 billed as fast; its own benchmark puts it slightly below raw Hyper and at under half of Actix and Warp. | C | ❌ Doesn't hold up |
 | [**gonzales (DFA HTTP router from darpi)**](web-frameworks/rust-darpi-darpi-gonzales.md) | DFA-based HTTP router that edged out matchit in 2021 and is now about 1.7x slower than current matchit. | C | ❌ Doesn't hold up |
 | [**routerify (router and middleware for hyper)**](web-frameworks/routerify-routerify.md) | A hyper 0.14 router that matched bare hyper in its own 2021 hello-world benchmark; no axum comparison, and the project stopped before hyper 1.0. | C | ❌ Doesn't hold up |
 
@@ -39,6 +40,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
+| [**impit for Node.js (browser-impersonating HTTP client in Rust, against got-scraping and undici)**](http-clients/apify-impit.md) | Apify's reqwest/rustls client that impersonates browser TLS and HTTP/2 fingerprints; faster than got-scraping, slower than plain undici. | C | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](http-clients/algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |
 
 ## [Web crawling and scraping frameworks](web-scraping/README.md)

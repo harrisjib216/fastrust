@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**obj-pool**](artemshein-obj-pool.md) | Typed object arena with 4-byte NonZeroU32 handles; inserts and slot reuse take roughly half slab's time in its own benchmark, with reads and iteration tied. | C | ✅ Holds up |
 | [**poolshark (thread-local and global object pools)**](estokes-poolshark.md) | Object pools that hand back cleared Vec, String and HashMap allocations; the thread-local pool was up to 6.7x faster than allocating fresh in its report. | C | ✅ Holds up |
 | [**sharded-slab (lock-free concurrent slab and pool)**](hawkw-sharded-slab.md) | Lock-free sharded slab and object pool; beats a locked Slab under contention in charts only, and lost to plain allocation and Mutex<Vec<T>> when objects cross threads in a competitor's runs. | B | 🟡 Holds up in part |
 | [**buffer_sv2 (Stratum V2 BufferPool)**](stratum-mining-stratum-buffer-sv2.md) | Thread-safe pool of reusable byte buffers from the Stratum V2 stack; 4x faster than allocating per message when buffers cross threads, 1.4x single-threaded (2021 numbers). | C | 🟡 Holds up in part |

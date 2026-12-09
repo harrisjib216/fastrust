@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/neplextech/vectorizer",
+  "name": "@neplex/vectorizer (VTracer raster-to-SVG for Node.js, against imagetracerjs and potrace)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "imagetracerjs (pure-JavaScript color tracer) and the potrace npm package (JavaScript port of Potrace)",
+  "verdict": "confirm",
+  "verdict_reason": "On the repository's sample image the Rust VTracer binding traced in 530 µs against 2.41 ms for imagetracerjs and 3.59 ms for potrace, the 4.54x and 6.78x the summary reports.",
+  "evidence_tier": "A",
+  "tier_reason": "mitata output with CPU, Node.js version and OS stated and the benchmark script in the repository; first-party, one small sample image.",
+  "claimed_speedup": "Intel Core i7-14700K, Node 24.14.1 on Windows: raw sync vectorize 529.82 µs/iter against imagetracerjs 2.41 ms/iter and potrace trace 3.59 ms/iter, reported as 4.54x faster than imagetracerjs and 6.78x faster than potrace trace",
+  "workload": "Vectorizing the repository's benchmark/data/sample.png (decoded to raw pixels for the raw and imagetracerjs runs)",
+  "metric": "time per iteration (mitata)",
+  "hardware": "Intel Core i7-14700K (~5.32 GHz)",
+  "os": "Windows (x64-win32)",
+  "toolchain": "Node.js 24.14.1; visioncortex 0.8.10 through napi-rs 3",
+  "benchmark_date": "2026-05-31",
+  "benchmark_url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+  "repo_url": "https://github.com/neplextech/vectorizer",
+  "docs_url": "https://www.npmjs.com/package/@neplex/vectorizer",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) with a WASI build for browsers (synchronous APIs in a Web Worker)",
+  "install": "npm install @neplex/vectorizer",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-17",
+  "one_liner": "VTracer's Rust raster-to-SVG tracer for Node.js, 4.5x faster than imagetracerjs and 6.8x faster than potrace on the project's sample image.",
+  "how_it_is_fast": "VTracer (the visioncortex crate) clusters colors hierarchically and fits curves to cluster outlines in one O(n) pass in Rust, and the raw-pixel API skips PNG decoding. imagetracerjs scans each palette layer for paths in JavaScript, and potrace builds and optimizes Bezier paths for a thresholded bitmap in JavaScript.",
+  "use_it_when": [
+    "You convert raster images or icons to SVG in Node.js and are on imagetracerjs or potrace",
+    "You need color tracing, which potrace doesn't do"
+  ],
+  "skip_it_when": [
+    "You need Potrace's exact monochrome output",
+    "You can't ship a native addon"
+  ],
+  "caveats": [
+    "One small sample image; timings on large photos are not given",
+    "potrace produces a monochrome trace, so its row is not the same work",
+    "First-party run on one Windows machine"
+  ],
+  "tradeoffs": [
+    "Output SVGs are large; the README recommends optimizing them",
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+      "quote": "Node.js library to convert raster images to svg using [VTracer](https://github.com/visioncortex/vtracer), with time complexity of `O(n)`."
+    },
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+      "quote": "clk: ~5.32 GHz\ncpu: Intel(R) Core(TM) i7-14700K\nruntime: node 24.14.1 (x64-win32)"
+    },
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+      "quote": "@neplex/vectorizer raw sync         529.82 µs/iter 533.70 µs"
+    },
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+      "quote": "imagetracerjs                         2.41 ms/iter   2.42 ms"
+    },
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+      "quote": "potrace trace                         3.59 ms/iter   4.45 ms"
+    },
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/README.md",
+      "quote": "4.54x faster than imagetracerjs\n   6.78x faster than potrace trace"
+    },
+    {
+      "url": "https://github.com/neplextech/vectorizer/blob/880a9e443051e518c256146e9c7d61109584a85c/Cargo.toml",
+      "quote": "visioncortex = \"0.8.10\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

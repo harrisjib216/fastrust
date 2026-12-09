@@ -12,6 +12,7 @@
 | [**std::sync::Mutex and RwLock (futex-based, Rust 1.62)**](locks/std-sync-mutex.md) | Since Rust 1.62 std's Mutex, RwLock and Condvar on Linux are futex-based; the Mutex ran 2-4x faster than the pthread one it replaced in lock-bench. | B | ✅ Holds up |
 | [**atomic-time (AtomicDuration, AtomicInstant, AtomicSystemTime)**](locks/al8n-atomic-time.md) | Atomic Duration, Instant and SystemTime on 128-bit atomics; loads 2x to 4x faster than std's RwLock alone and hundreds of times faster beside other readers. | C | ✅ Holds up |
 | [**spin (spin::Mutex)**](locks/codeberg-org-zesterer-spin.md) | Spin-based Mutex, RwLock and Once for no_std; with std available it trails std's futex Mutex under contention and ties or wins only when idle. | B | 🟡 Holds up in part |
+| [**crossbeam-arccell (epoch-based updatable Arc)**](locks/k3d3-crossbeam-arccell.md) | Read-mostly updatable Arc on crossbeam-epoch: loads 3x faster than std RwLock uncontended, updates 18x slower, and every release is yanked. | C | 🟡 Holds up in part |
 | [**genswap (generation-tracked cached reads over ArcSwap)**](locks/temporalxyz-genswap.md) | Per-reader cached Arc with a generation counter on top of ArcSwap; its 5-1600x is measured against load_full(), not against ArcSwap's own Cache, which does the same thing. | C | 🟡 Holds up in part |
 | [**hazarc (wait-free AtomicArc with hazard-pointer-style slots)**](locks/wyfo-hazarc.md) | Wait-free atomically swappable Arc that loaded 2.5x and stored 8.2x faster than arc-swap on an Apple M3, but loaded slightly slower than arc-swap on a Ryzen 5800X. | C | 🟡 Holds up in part |
 | [**rw_lease (single-atomic reader-writer lease)**](locks/irrustible-rw-lease.md) | Reader-writer lease packed into one atomic word; its 2020 macOS numbers beat std's then-boxed locks on creation and uncontended reads but lost to std::Mutex under contention. | C | 🟡 Holds up in part |
@@ -228,6 +229,7 @@
 | [**smol**](async-runtimes/smol-rs-smol.md) | Small async runtime from the smol-rs crates; 2.5-3.6x lower ping-pong latency than Tokio's multi-threaded runtime at high message rates in third-party tests, no gain at low rates. | B | 🟡 Holds up in part |
 | [**async-std**](async-runtimes/async-rs-async-std.md) | Discontinued std-like async runtime whose 2019 launch microbenchmarks showed up to 1.95x faster task spawning than Tokio. | C | 🟡 Holds up in part |
 | [**Dtact**](async-runtimes/apich-organization-dtact.md) | Stackful-fiber async runtime; spawns batches of tasks 2.6-6.3x faster than Tokio in its own microbenchmarks, but yields about 4.4x slower. | C | 🟡 Holds up in part |
+| [**rust-coroutines (coroutines crate: stackful coroutines with libc syscall hooks)**](async-runtimes/losfair-rust-coroutines.md) | Stackful coroutines that hook blocking libc calls so std::net code runs as green threads; in its own 2018 benchmark it matched futures/tokio, 1.6x faster than a thread per connection. | C | 🟡 Holds up in part |
 | [**Tokio multi-threaded scheduler rewrite (2019)**](async-runtimes/tokio-rs-tokio-scheduler-2019.md) | Tokio's 2019 scheduler rewrite, the basis of its multi-threaded runtime since 0.2; 12x on one microbenchmark, 34% on a Hyper server. | C | 🟡 Holds up in part |
 
 ## [Data parallelism](parallelism/README.md)
@@ -279,6 +281,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**obj-pool**](object-pools/artemshein-obj-pool.md) | Typed object arena with 4-byte NonZeroU32 handles; inserts and slot reuse take roughly half slab's time in its own benchmark, with reads and iteration tied. | C | ✅ Holds up |
 | [**poolshark (thread-local and global object pools)**](object-pools/estokes-poolshark.md) | Object pools that hand back cleared Vec, String and HashMap allocations; the thread-local pool was up to 6.7x faster than allocating fresh in its report. | C | ✅ Holds up |
 | [**sharded-slab (lock-free concurrent slab and pool)**](object-pools/hawkw-sharded-slab.md) | Lock-free sharded slab and object pool; beats a locked Slab under contention in charts only, and lost to plain allocation and Mutex<Vec<T>> when objects cross threads in a competitor's runs. | B | 🟡 Holds up in part |
 | [**buffer_sv2 (Stratum V2 BufferPool)**](object-pools/stratum-mining-stratum-buffer-sv2.md) | Thread-safe pool of reusable byte buffers from the Stratum V2 stack; 4x faster than allocating per message when buffers cross threads, 1.4x single-threaded (2021 numbers). | C | 🟡 Holds up in part |

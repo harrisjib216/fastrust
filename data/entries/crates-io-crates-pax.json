@@ -1,0 +1,84 @@
+{
+  "id": "https://crates.io/crates/pax",
+  "name": "Pax (JavaScript bundler)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "browserify (also fuse-box)",
+  "verdict": "downgrade",
+  "verdict_reason": "On the author's larger project pax bundled in 0.037 s against browserify's 2.385 s, and 0.046 s against 3.142 s with source maps. Pax gets there by not parsing most of the source and implementing only module resolution, so it is not doing browserify's job in full; single runs from 2018 on an unstated machine, and the repository and every release are gone.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single time runs on unnamed projects and machine; the code is no longer available.",
+  "claimed_speedup": "Larger project: px 0m0.037s vs browserify 0m2.385s; with source maps 0m0.046s vs 0m3.142s; small example 0m0.010s vs browserify 0m0.225s and fuse-box 0m0.373s",
+  "workload": "Bundling a small example and an unnamed larger CommonJS project, with and without source maps",
+  "metric": "wall time (time real)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+  "repo_url": null,
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like systems",
+  "install": "Not installable: every crates.io version is yanked",
+  "maintenance_status": "abandoned (repository gone; all versions yanked; last release 0.4.0 on 2018-09-01)",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Minimal parallel JavaScript bundler that bundled a project in 37 ms against browserify's 2.4 s by skipping most parsing; withdrawn since.",
+  "how_it_is_fast": "Resolves dependencies in parallel and only scans enough of each file to find require and import statements, emitting the concatenated bundle without transforming or fully parsing the code.",
+  "use_it_when": [
+    "You still have a pax binary and want near-instant development bundles of CommonJS or ES modules, using a full bundler for releases"
+  ],
+  "skip_it_when": [
+    "Any use: the code and releases are gone",
+    "You need transforms, tree shaking or minification"
+  ],
+  "caveats": [
+    "Single runs on an unnamed project; browserify is no longer a typical default",
+    "Pax does far less work than browserify"
+  ],
+  "tradeoffs": [
+    "Development-only bundles; the README suggests a full bundler for releases"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "# on a larger project\n> time browserify src/main.js >browserify.js\nreal    0m2.385s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "> time px src/main.js >bundle.js\nreal    0m0.037s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "> time browserify -d src/main.js -o bundle.js\nreal    0m3.142s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "> time px src/main.js bundle.js\nreal    0m0.046s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "> time browserify index.js >browserify.js\nreal    0m0.225s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "> time node fuse-box.js\nreal    0m0.373s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "> time px index.js >bundle.js\nreal    0m0.010s"
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "It doesn’t even bother parsing most of your source code."
+    },
+    {
+      "url": "https://static.crates.io/readmes/pax/pax-0.4.0.html",
+      "quote": "Use your super-cool, magical, slow-as-molasses bundler for releases, when you don’t care how long it takes to run."
+    }
+  ],
+  "checked": "2026-12-09"
+}

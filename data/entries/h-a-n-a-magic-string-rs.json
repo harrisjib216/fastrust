@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/h-a-n-a/magic-string-rs",
+  "name": "@napi-rs/magic-string (magic-string-rs, Rust port of MagicString for Node.js)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "magic-string (Rich Harris's pure-JavaScript string editor with source maps), the version current in 2021-2022",
+  "verdict": "downgrade",
+  "verdict_reason": "The Rust port about doubles throughput on plain edits (overwrite, prepend/append, banner + toString), but loses on what bundlers lean on most: high-resolution source maps run at about half magic-string's speed and decoded maps are level, which the README attributes to the overhead of reproducing the API across Node-API.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benny output with the Apple M1 machine stated; no Node.js version, and the numbers are from 2022.",
+  "claimed_speedup": "Apple M1 MacBook Pro, ops/s against magic-string: overwrite 483 950 vs 238 584; prepend|append 561 981 vs 290 244; add banner#toString 483 586 vs 301 467; generateMap.toUrl 243 019 vs 182 161; but generateMapHires 90 780 vs 177 783, generateMapHires.toString 95 510 vs 157 685 and generateDecodedMap 229 899 vs 233 702. That is 1.6x to 2.0x on edits and 0.5x to 0.6x on hires source maps (derived from page data)",
+  "workload": "benny suites of single MagicString operations on a small source string, each with the JS library and the Rust port",
+  "metric": "operations per second (benny)",
+  "hardware": "MacBook Pro (MacBookPro17,1), Apple M1, 8 cores, 16 GB",
+  "os": "macOS",
+  "toolchain": "Node.js version not stated; @napi-rs/magic-string 0.3.x",
+  "benchmark_date": "2022-11-07",
+  "benchmark_url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+  "repo_url": "https://github.com/h-a-n-a/magic-string-rs",
+  "docs_url": "https://www.npmjs.com/package/@napi-rs/magic-string",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs); WebAssembly not supported; also a Rust crate (magic_string)",
+  "install": "npm install @napi-rs/magic-string",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2023-06-28",
+  "one_liner": "A Rust port of MagicString for Node.js that is 1.6x to 2x faster on string edits and about 2x slower on high-resolution source maps.",
+  "how_it_is_fast": "Edits are recorded as chunks in Rust and the string is rebuilt natively, so edit-heavy operations avoid JavaScript string concatenation. Source maps have to be built in Rust and then handed back across Node-API as JavaScript objects or strings; the README says that reproducing the generateMap API in Node carries a huge overhead, which is why hires maps come out slower.",
+  "use_it_when": [
+    "You do many edits and toString() calls without generating high-resolution source maps"
+  ],
+  "skip_it_when": [
+    "You generate hires source maps, as bundlers and Vite plugins do: magic-string was about 2x faster there",
+    "You need move, indent, clone, slice or snip, which the port doesn't implement",
+    "You need a maintained dependency: the last npm release is from December 2021"
+  ],
+  "caveats": [
+    "Measured against the magic-string of 2021-2022; magic-string has had many releases and performance work since",
+    "No Node.js version; microbenchmarks on a tiny input",
+    "Several MagicString APIs are missing, so it isn't a drop-in replacement"
+  ],
+  "tradeoffs": [
+    "A native addon per platform and no browser build",
+    "An incomplete API surface"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "MagicString port for Node and modern browsers, also, for rust, of course."
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Model Name:\tMacBook Pro\nModel Identifier:\tMacBookPro17,1\nChip:\tApple M1"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"overwrite\" suite...\nProgress: 100%\n\n  MagicString:\n    238 584 ops/s, ±0.34%   | slowest, 50.7% slower\n\n  MagicStringRust:\n    483 950 ops/s, ±2.13%   | fastest"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"prepend|append\" suite...\nProgress: 100%\n\n  MagicString:\n    290 244 ops/s, ±1.35%   | slowest, 48.35% slower\n\n  MagicStringRust:\n    561 981 ops/s, ±6.71%   | fastest"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"add banner#toString\" suite...\nProgress: 100%\n\n  MagicString:\n    301 467 ops/s, ±0.29%   | slowest, 37.66% slower\n\n  MagicStringRust:\n    483 586 ops/s, ±5.50%   | fastest"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"add banner#generateDecodedMap\" suite...\nProgress: 100%\n\n  MagicString:\n    233 702 ops/s, ±0.76%   | fastest\n\n  MagicStringRust:\n    229 899 ops/s, ±2.68%   | slowest, 1.63% slower"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"add banner#generateMapHires\" suite...\nProgress: 100%\n\n  MagicString:\n    177 783 ops/s, ±1.84%   | fastest\n\n  MagicStringRust:\n    90 780 ops/s, ±1.00%    | slowest, 48.94% slower"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"add banner#generateMapHires.toString\" suite...\nProgress: 100%\n\n  MagicString:\n    157 685 ops/s, ±0.18%   | fastest\n\n  MagicStringRust:\n    95 510 ops/s, ±1.00%    | slowest, 39.43% slower"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "Running \"add banner#generateMap.toUrl\" suite...\nProgress: 100%\n\n  MagicString:\n    182 161 ops/s, ±0.65%   | slowest, 25.04% slower\n\n  MagicStringRust:\n    243 019 ops/s, ±0.98%   | fastest"
+    },
+    {
+      "url": "https://github.com/h-a-n-a/magic-string-rs/blob/ed8e9933c3f69967ad8f991c7d8930e083e38fb9/README.md",
+      "quote": "generateMap: Note that there is a huge overhead for rust for implementing the same API in Node"
+    }
+  ],
+  "checked": "2026-12-09"
+}

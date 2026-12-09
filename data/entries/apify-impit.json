@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/apify/impit",
+  "name": "impit for Node.js (browser-impersonating HTTP client in Rust, against got-scraping and undici)",
+  "domain": "server-and-networking",
+  "category": "http-clients",
+  "baseline": "got-scraping (Apify's Node.js TLS impersonation client) for impersonation, and undici, Node.js's built-in HTTP client, without it",
+  "verdict": "downgrade",
+  "verdict_reason": "Apify's own comparison puts impit ahead of the impersonating clients it replaces (1.26x got-scraping), but at 0.58x of undici's request rate: a Rust client behind Node-API is slower per request than Node's pure-JavaScript client when no browser fingerprint is needed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark with the harness in the repository and a date, but only 'linux-x64' for hardware and unpinned client versions (each run measures the latest release).",
+  "claimed_speedup": "linux-x64, 2026-12-01, median of 11 runs of 2000 sequential requests to a local HTTP/2 server: impit 2162 req/s against got-scraping 1719, cycletls 397 and undici (no impersonation) 3702; that is 1.26x got-scraping but 0.58x undici (derived from page data)",
+  "workload": "2000 sequential requests over one warm HTTP/2 connection to a local Node.js server returning 1 KiB JSON",
+  "metric": "requests per second (median of 11 runs)",
+  "hardware": "linux-x64 (CPU not stated)",
+  "os": "Linux",
+  "toolchain": "Latest published release of each client at run time; impit's Node.js package via napi-rs",
+  "benchmark_date": "2026-12-01",
+  "benchmark_url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/README.md",
+  "repo_url": "https://github.com/apify/impit",
+  "docs_url": "https://www.npmjs.com/package/impit",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust crate, Node.js addon and Python wheels",
+  "install": "npm install impit",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Apify's reqwest/rustls client that impersonates browser TLS and HTTP/2 fingerprints; faster than got-scraping, slower than plain undici.",
+  "how_it_is_fast": "impit does HTTP and TLS in Rust on reqwest, rustls and tokio, with browser fingerprints applied at the TLS and HTTP/2 layers, rather than shaping Node's own TLS stack from JavaScript as got-scraping does or driving a Go subprocess as cycletls does. Each request still crosses Node-API and builds a response object on the way back, which on small sequential requests is plausibly why undici, running entirely in JavaScript, stays ahead.",
+  "use_it_when": [
+    "You scrape sites that fingerprint TLS or HTTP/2 and need browser impersonation from Node.js",
+    "You are on got-scraping or cycletls and want more requests per second and more browser profiles"
+  ],
+  "skip_it_when": [
+    "You don't need impersonation: undici (fetch) did 1.7x the requests per second",
+    "Install size matters: 10.8 MB against undici's 2.2 MB in the same table"
+  ],
+  "caveats": [
+    "Sequential single-client requests to localhost isolate per-request overhead; concurrent or network-bound workloads may rank differently",
+    "Client versions are not pinned, so the table changes as releases ship",
+    "No CPU model is given"
+  ],
+  "tradeoffs": [
+    "A native addon per platform and a larger install",
+    "Impersonation profiles must be kept current as browsers change"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/README.md",
+      "quote": "It is built on top of `reqwest`, `rustls` and `tokio` and supports HTTP/1.1, HTTP/2, and HTTP/3."
+    },
+    {
+      "url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/README.md",
+      "quote": "Median of 11 runs of 2000 sequential requests to a local HTTP/2 server, 1 KiB JSON responses over one warm connection."
+    },
+    {
+      "url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/README.md",
+      "quote": "| **`impit`** | 2162 | 10.8 MB | 21 | Rust |\n| [`got-scraping`](https://github.com/apify/got-scraping) | 1719 | 3.6 MB | 3 | Node.js TLS |\n| [`cycletls`](https://github.com/Danny-Dasilva/CycleTLS) | 397 | 133.0 MB | raw JA3 | Go subprocess |\n| `undici` (no impersonation) | 3702 | 2.2 MB | — | Node.js |"
+    },
+    {
+      "url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/README.md",
+      "quote": "Measured by [`benchmarks/`](benchmarks) on linux-x64, 2026-12-01. Rerun it on your own hardware."
+    },
+    {
+      "url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/benchmarks/README.md",
+      "quote": "Nothing is pinned and no\nlockfile is committed, so every run measures the latest published release of each client, `impit`\nincluded."
+    },
+    {
+      "url": "https://github.com/apify/impit/blob/2e39c2e1ef69f9ab7ad13ecf5e211380fc985730/benchmarks/README.md",
+      "quote": "Sequential single-client traffic isolates per-request client\noverhead, which is what differs between these libraries."
+    }
+  ],
+  "checked": "2026-12-09"
+}

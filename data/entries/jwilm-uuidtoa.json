@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/jwilm/uuidtoa",
+  "name": "uuidtoa (hyphenated UUID printing to io::Write)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "The uuid crate's fmt::Display for Hyphenated in uuid 0.5/0.6 (2018), through format!(\"{}\", uuid.hyphenated())",
+  "verdict": "reject",
+  "verdict_reason": "The 2018 README measured write_lower at 45 ns/iter against 522 ns/iter for format!(\"{}\", uuid.hyphenated()) on uuid 0.5/0.6, about 11.6x (derived from page data). That gap no longer exists to be won: uuid 1.x formats a hyphenated UUID with the same per-nibble loop into a stack [u8; 36] and exposes Hyphenated::encode_lower for allocation-free writes, and uuidtoa pins uuid <= 0.6, so it cannot be used with any current uuid.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest numbers from a nightly #[bench]; the code is public but no CPU, OS or rustc version is given, and the run is from April 2018.",
+  "claimed_speedup": "bench_lower (uuidtoa write_lower into a Vec with capacity 36) 45 ns/iter vs bench_fmt (format!(\"{}\", uuid.hyphenated())) 522 ns/iter; README says approximately 10x. That is 11.6x (derived from page data). Context today: simd-benches (AMD EPYC 7763, 2024) timed the uuid crate's own hyphenated formatting at 28.923 ns",
+  "workload": "Formatting one fixed UUID (e098d1f6-7e49-4c34-99f6-e9c6cef8fcce) as a lower-case hyphenated string per iteration, each iteration allocating its output buffer",
+  "metric": "time (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly Rust with the bench feature (version not stated)",
+  "benchmark_date": "2018-04",
+  "benchmark_url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/README.md",
+  "repo_url": "https://github.com/jwilm/uuidtoa",
+  "docs_url": "https://docs.rs/uuidtoa",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; requires uuid 0.5 or 0.6",
+  "install": "cargo add uuidtoa",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2018-04-15",
+  "one_liner": "2018 crate that printed hyphenated UUIDs about 10x faster than uuid 0.6's Display; uuid 1.x now does the same itself, and uuidtoa only works with uuid <= 0.6.",
+  "how_it_is_fast": "It writes the 36 output bytes directly: each byte's two nibbles are mapped to ASCII hex with a small branch and stored into a stack [u8; 36] with hyphens at fixed offsets, then written with one write_all. The uuid 0.6 Display it was compared with went through the core::fmt machinery a piece at a time.",
+  "use_it_when": [
+    "You are stuck on uuid 0.5 or 0.6 and format UUIDs in a hot loop"
+  ],
+  "skip_it_when": [
+    "You use uuid 1.x: call uuid.hyphenated().encode_lower(&mut buf) for the same allocation-free path, or Display, which now uses the same stack-buffer formatting"
+  ],
+  "caveats": [
+    "The baseline is uuid 0.5/0.6 from 2018; uuid's formatter has been rewritten since and the comparison has not been rerun",
+    "Uses mem::uninitialized() for its [u8; 36] buffer, which is deprecated and undefined behaviour for integer arrays under today's rules",
+    "Both sides allocate per iteration (a Vec with capacity 36 against format!'s String), so the measured gap is mostly formatting overhead, not allocation"
+  ],
+  "tradeoffs": [
+    "Only io::Write sinks, not fmt::Write; no simple, URN or braced formats"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/README.md",
+      "quote": "This performs approximately 10x better than the equivalent `fmt::Display` impl\nfrom the _uuid_ crate."
+    },
+    {
+      "url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/README.md",
+      "quote": "test benches::bench_fmt   ... bench:         522 ns/iter (+/- 6)\ntest benches::bench_lower ... bench:          45 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/src/lib.rs",
+      "quote": "let buf = format!(\"{}\", uuid.hyphenated());"
+    },
+    {
+      "url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/src/lib.rs",
+      "quote": "let mut buf: Vec<u8> = Vec::with_capacity(36);\n            write_lower(&mut buf, &uuid).unwrap();\n            black_box(buf);"
+    },
+    {
+      "url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/src/lib.rs",
+      "quote": "let mut buf: [u8; 36] = unsafe { mem::uninitialized() };"
+    },
+    {
+      "url": "https://github.com/jwilm/uuidtoa/blob/9fabea8c4cc8fb3a51719457317a7b344cb136f7/Cargo.toml",
+      "quote": "uuid = \">= 0.5, <= 0.6\""
+    },
+    {
+      "url": "https://github.com/uuid-rs/uuid/blob/a6f3723917bc8b40fb740b5a6177514682e24b80/src/fmt.rs",
+      "quote": "const fn format_hyphenated(src: &[u8; 16], upper: bool) -> [u8; 36] {"
+    },
+    {
+      "url": "https://github.com/uuid-rs/uuid/blob/a6f3723917bc8b40fb740b5a6177514682e24b80/src/fmt.rs",
+      "quote": "pub fn encode_lower<'buf>(&self, buffer: &'buf mut [u8]) -> &'buf mut str {\n        encode_hyphenated(self.0.as_bytes(), buffer, false)"
+    },
+    {
+      "url": "https://github.com/uuid-rs/uuid/blob/a6f3723917bc8b40fb740b5a6177514682e24b80/Cargo.toml",
+      "quote": "version = \"1.29.3\""
+    },
+    {
+      "url": "https://docs.rs/uuid/1.29.3/uuid/fmt/struct.Hyphenated.html",
+      "quote": "This is slightly more efficient than using the formatting infrastructure as it avoids virtual calls, and may avoid double buffering."
+    },
+    {
+      "url": "https://nugine.github.io/simd-benches/",
+      "quote": "uuid-format (ns) dynamic simple hyphenated uuid-simd/auto 19.084 22.809 uuid/fallback 26.190 28.923"
+    },
+    {
+      "url": "https://nugine.github.io/simd-benches/",
+      "quote": "model name : AMD EPYC 7763 64-Core Processor"
+    },
+    {
+      "url": "https://nugine.github.io/simd-benches/",
+      "quote": "Benchmark Results 2024-07-07T01:27:22Z"
+    }
+  ],
+  "checked": "2026-12-09"
+}

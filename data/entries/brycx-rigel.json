@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/brycx/rigel",
+  "name": "rigel (HMAC-SHA512)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "RustCrypto hmac with sha2 (also ring and orion)",
+  "verdict": "reject",
+  "verdict_reason": "In August 2018 rigel's key-setup precomputation made one-shot HMAC-SHA512 2,093 ns against RustCrypto's 2,727 ns. The author then upstreamed the idea into RustCrypto hmac 0.6.3 and ring adopted similar changes; on the same laptop in January 2019 RustCrypto took 2,168 ns against rigel's 2,077 ns and ring 1,463 ns. Every rigel release is now yanked.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest benchmarks with the laptop stated; no rustc version; the author documents the default catching up.",
+  "claimed_speedup": "Old benchmarks (from 09-08-2018): rigel_one_shot 2,093 ns/iter vs RustCrypto 2,727 ns and ring 3,357 ns; new benchmarks (from 31-01-2019): rigel_one_shot 2,077 ns vs RustCrypto 2,168 ns, orion 2,207 ns, ring 1,463 ns",
+  "workload": "HMAC-SHA512 with a fresh key and a single message (key setup plus one input), one-shot API",
+  "metric": "ns/iter (libtest bench)",
+  "hardware": "MacBook Air, 1.6 GHz Intel Core i5, 4 GB",
+  "os": "macOS",
+  "toolchain": "Rust nightly",
+  "benchmark_date": "2019-01-31",
+  "benchmark_url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+  "repo_url": "https://github.com/brycx/rigel",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "no_std targets; nightly Rust",
+  "install": "Not installable: every crates.io version is yanked",
+  "maintenance_status": "abandoned (last commit 2019-02-01; all versions yanked)",
+  "stars": null,
+  "last_commit": "2019-02-01",
+  "one_liner": "Minimal HMAC-SHA512 whose 2018 key-setup trick beat RustCrypto by about 23%, until the same trick was upstreamed into the hmac crate and the gap shrank to about 4%.",
+  "how_it_is_fast": "Builds K XOR ipad directly in one fixed array pre-filled with 0x36 and derives K XOR opad from it with a single XOR by 0x6A, avoiding separate padding and allocation steps during key setup.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Any use: releases are yanked and RustCrypto hmac includes the optimization",
+    "You reuse a key for many messages: the author says RustCrypto, ring and orion outperform rigel there"
+  ],
+  "caveats": [
+    "Benchmarks focus on key setup with one message per key",
+    "No audit; author marks it use at own risk"
+  ],
+  "tradeoffs": [
+    "Required nightly Rust"
+  ],
+  "evidence": [
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "The old benchmarks (from 09-08-2018) were as follows:"
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "The new benchmarks (from 31-01-2019) are as follows:"
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "test RustCrypto ... bench: 2,727 ns/iter (+/- 91)"
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "test rigel_one_shot ... bench: 2,093 ns/iter (+/- 42)"
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "test ring ... bench: 3,357 ns/iter (+/- 96)"
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "I’ve integrated some of the key setup ideas into RustCrypto, which made it into the 0.6.3 release of the hmac crate."
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "they are focused on benchmarking the key setup steps of HMAC"
+    },
+    {
+      "url": "https://hybridkey.me/2018/08/06/hmac-and-precomputation-optimization.html",
+      "quote": "RustCrypto, ring, and orion will outperform rigel on that matter."
+    },
+    {
+      "url": "https://github.com/brycx/rigel/blob/edbf38b53a387fe5b3ed0e435c3811206109c079/README.md",
+      "quote": "test RustCrypto     ... bench:       2,168 ns/iter (+/- 141)"
+    },
+    {
+      "url": "https://github.com/brycx/rigel/blob/edbf38b53a387fe5b3ed0e435c3811206109c079/README.md",
+      "quote": "test orion          ... bench:       2,207 ns/iter (+/- 52)"
+    },
+    {
+      "url": "https://github.com/brycx/rigel/blob/edbf38b53a387fe5b3ed0e435c3811206109c079/README.md",
+      "quote": "test rigel_one_shot ... bench:       2,077 ns/iter (+/- 53)"
+    },
+    {
+      "url": "https://github.com/brycx/rigel/blob/edbf38b53a387fe5b3ed0e435c3811206109c079/README.md",
+      "quote": "test ring           ... bench:       1,463 ns/iter (+/- 37)"
+    },
+    {
+      "url": "https://github.com/brycx/rigel/blob/edbf38b53a387fe5b3ed0e435c3811206109c079/README.md",
+      "quote": "This was benchmarked on a MacBook Air 1,6 GHz Intel Core i5, 4GB."
+    }
+  ],
+  "checked": "2026-12-09"
+}

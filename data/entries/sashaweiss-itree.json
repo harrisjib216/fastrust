@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/sashaweiss/itree",
+  "name": "itree (interactive tree)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "tree (the C directory-listing utility)",
+  "verdict": "confirm",
+  "verdict_reason": "Listing a whole home directory, itree in tree-emulation mode took 3.511 s against tree's 15.005 s, and 2.953 s to show its UI; on a small repository the gap is 0.031 s against 0.043 s. tree's home-directory time had a standard deviation of 4.891 s, so the headline ratio is loose, but the direction is clear.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with the method described; machine, OS and versions not stated.",
+  "claimed_speedup": "From $HOME: itree --no-interact 3.511s vs tree 15.005s ± 4.891s (about 4.3x, derived from page data); itree to UI 2.953s; in the repo: 0.031s vs 0.043s; ripgrep's walk alone 1.373s",
+  "workload": "Walking and printing a directory tree with ignore rules off (--no-ignore --no-exclude), from the author's home directory and from the itree repository; output shown",
+  "metric": "wall time (hyperfine mean ± σ, at least 10 runs)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+  "repo_url": "https://github.com/sashaweiss/itree",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like terminals (Homebrew formula for macOS)",
+  "install": "cargo install itree",
+  "maintenance_status": "abandoned (last commit 2018-09-06)",
+  "stars": null,
+  "last_commit": "2018-09-06",
+  "one_liner": "Interactive, foldable tree viewer built on ripgrep's ignore walker, about 4x faster than tree over a large home directory.",
+  "how_it_is_fast": "Uses the ignore crate's parallel directory walker from ripgrep instead of tree's single-threaded readdir and sort.",
+  "use_it_when": [
+    "You browse large directory trees interactively and want gitignore-aware folding"
+  ],
+  "skip_it_when": [
+    "You need tree's output formats (-h sizes, HTML, JSON) in scripts"
+  ],
+  "caveats": [
+    "tree's home-directory run varied by ±4.891 s around 15.005 s",
+    "No machine or tree version given; 2018 measurements"
+  ],
+  "tradeoffs": [
+    "Unmaintained since 2018",
+    "An interactive TUI, not a drop-in tree replacement"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+      "quote": "| `itree --no-ignore --no-exclude --quiet` | **2.953s** ± 0.070s | **0.012s** ± 0.002s |"
+    },
+    {
+      "url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+      "quote": "| `itree --no-ignore --no-exclude --no-interact` | 3.511s ± 0.043s | 0.031s ± 0.010s |"
+    },
+    {
+      "url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+      "quote": "| `tree` | 15.005s ± 4.891s | 0.043s ± 0.014s |"
+    },
+    {
+      "url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+      "quote": "| `rg --no-ignore --files --quiet` | 1.373s ± 0.051s | 0.010s ± 0.014s |"
+    },
+    {
+      "url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+      "quote": "$ hyperfine --warmup 2 <CMD> --show-output"
+    },
+    {
+      "url": "https://github.com/sashaweiss/itree/blob/4bea57f0cf4d6fceb5d5939dda1d17be0ca68391/README.md",
+      "quote": "Results shown are the mean and standard deviation reported by `hyperfine`. Each is the result of at least 10 measurements."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/veldsla/faimm",
+  "name": "faimm (mmap indexed FASTA)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "bedtools nuc and rust-bio's IndexedReader",
+  "verdict": "confirm",
+  "verdict_reason": "For GC content over 231,410 exome target regions on GRCh38, the author reports about 0.7 s against 0.9 s for bedtools nuc and 1.3 s for rust-bio running the same counting code. A modest, plausible gain from reading a memory-mapped file instead of a buffered reader; the timing code is not published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, approximate single figures with warm cache; no harness, hardware or versions.",
+  "claimed_speedup": "GC content of 231_410 exome regions on GRCh38: about 0.7 seconds vs bedtools nuc 0.9s and rust-bio 1.3s",
+  "workload": "Computing GC content of the target regions of an exome (231,410 regions) on the human reference GRCh38, warm page cache",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/veldsla/faimm/blob/70f01cb7d4ce759aad337a8092d79437d5831730/README.md",
+  "repo_url": "https://github.com/veldsla/faimm",
+  "docs_url": "https://docs.rs/faimm/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with mmap (memmap2); Rust >= 1.64",
+  "install": "cargo add faimm",
+  "maintenance_status": "stale (last commit 2025-10-21)",
+  "stars": null,
+  "last_commit": "2025-10-21",
+  "one_liner": "Random access to .fai-indexed FASTA through a memory-mapped file, about 1.9x faster than rust-bio and slightly faster than bedtools nuc for exome GC counting.",
+  "how_it_is_fast": "Maps the whole FASTA and computes byte offsets from the .fai index, so a region view reads straight from the page cache with no internal buffer or copy; the reader is immutable and can be shared across threads.",
+  "use_it_when": [
+    "You do many random region lookups on a genome-sized indexed FASTA"
+  ],
+  "skip_it_when": [
+    "You need IUPAC validation: bytes outside 64..128 are silently skipped",
+    "You need record-based access without a .fai index"
+  ],
+  "caveats": [
+    "Approximate figures with no published harness or machine",
+    "bedtools nuc computes more than GC; the author calls it probably a more sound implementation"
+  ],
+  "tradeoffs": [
+    "Relies on a valid .fai index and does not validate the FASTA"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/veldsla/faimm/blob/70f01cb7d4ce759aad337a8092d79437d5831730/README.md",
+      "quote": "Calculating the GC content of target regions of an exome (231_410 regions) on\nthe Human reference (GRCh38) takes about 0.7 seconds (warm cache), slightly\nfaster than bedtools nuc (0.9s probably a more sound implementation) and\nrust-bio (1.3s same implementation as example)"
+    },
+    {
+      "url": "https://github.com/veldsla/faimm/blob/70f01cb7d4ce759aad337a8092d79437d5831730/README.md",
+      "quote": "The parser uses a simple ASCII mask for allowable characters (64..128), does\nnot apply any IUPAC conversion or validation."
+    },
+    {
+      "url": "https://github.com/veldsla/faimm/blob/70f01cb7d4ce759aad337a8092d79437d5831730/README.md",
+      "quote": "Requires Rust >=1.64"
+    }
+  ],
+  "checked": "2026-12-09"
+}
