@@ -21,7 +21,7 @@
   "license": "MIT",
   "usability": "copyable",
   "language": "Rust",
-  "platforms": "Linux, macOS and Windows binaries; Homebrew, Arch Linux extra, cargo install",
+  "platforms": "Linux, macOS and Windows binaries; Homebrew, Scoop, Arch Linux extra, cargo install",
   "install": "brew install hl (or cargo install --locked --git https://github.com/pamburus/hl.git, or a release binary)",
   "maintenance_status": "active",
   "stars": null,

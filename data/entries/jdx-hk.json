@@ -22,7 +22,7 @@
   "usability": "copyable",
   "language": "Rust",
   "platforms": "Linux, macOS and Windows",
-  "install": "brew install hk, mise use hk, or cargo install hk",
+  "install": "mise use hk, brew install hk, or cargo install hk --locked",
   "maintenance_status": "active",
   "stars": null,
   "last_commit": "2026-12-08",
