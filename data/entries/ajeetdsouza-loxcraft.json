@@ -1,0 +1,131 @@
+{
+  "id": "https://github.com/ajeetdsouza/loxcraft",
+  "name": "loxcraft (Lox bytecode VM)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "clox, the C bytecode VM from Crafting Interpreters (the reference Lox implementation); jlox, the book's Java tree-walking interpreter, also measured",
+  "verdict": "downgrade",
+  "verdict_reason": "Against clox, the reference VM it reimplements, loxcraft wins only 3 of 12 benchmarks (equality_1, equality_2, instantiation) and is up to 1.7x slower on property- and method-heavy ones (properties 10.05s vs 5.98s, zoo 10.67s vs 6.18s). It is faster than the Java tree-walker jlox on every benchmark, by 1.3x to 9.4x.",
+  "evidence_tier": "A",
+  "tier_reason": "The benchmark scripts are in the repository and the README states the machine, OS, rustc version and the C and Java toolchains used for clox and jlox. First-party.",
+  "claimed_speedup": "loxcraft vs clox vs jlox (seconds, lower is better): binary_tree 8.29s vs 8.13s vs 26.41s; equality_1 7.17s vs 7.73s vs 10.01s; equality_2 8.39s vs 9.66s vs 14.30s; fib 10.90s vs 10.09s vs 21.89s; instantiation 10.83s vs 12.84s vs 14.24s; invocation 9.93s vs 8.93s vs 15.77s; method_call 11.01s vs 9.12s vs 62.03s; properties 10.05s vs 5.98s vs 69.77s; string_equality_1 7.76s vs 7.66s vs 34.08s; string_equality_2 10.78s vs 10.52s vs 36.25s; trees 9.97s vs 8.72s vs 72.87s; zoo 10.67s vs 6.18s vs 100.10s",
+  "workload": "The Crafting Interpreters Lox benchmark suite (12 programs: tree building, equality, fib, instantiation, invocation, method calls, field access, string equality, a zoo of objects)",
+  "metric": "wall time per benchmark program",
+  "hardware": "Apple MacBook Pro 16-inch (2021), M1 Pro, 16 GiB RAM",
+  "os": "macOS Ventura 13.2",
+  "toolchain": "Rust 1.66.1 (loxcraft); Apple Clang 14.0.0 (clox); Oracle JDK 19.0.2 (jlox)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+  "repo_url": "https://github.com/ajeetdsouza/loxcraft",
+  "docs_url": "https://docs.rs/loxcraft",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Native CLI on Linux, macOS and Windows; WebAssembly playground in the browser",
+  "install": "cargo install loxcraft --locked",
+  "maintenance_status": "active (last commit 2026-07-04)",
+  "stars": null,
+  "last_commit": "2026-07-04",
+  "one_liner": "Lox bytecode compiler and garbage-collected VM in Rust, with an LSP and a WebAssembly playground; roughly on par with the C reference VM clox on half its benchmarks, slower on the object-heavy ones.",
+  "how_it_is_fast": "A single-pass bytecode compiler and stack VM in the style of clox, with a mark-sweep garbage collector, instead of jlox's AST-walking interpreter on the JVM.",
+  "use_it_when": [
+    "You want a Lox implementation with editor tooling (LSP, tree-sitter highlighting) and a browser playground",
+    "Learning how to write a bytecode VM in Rust; it tracks clox's design closely"
+  ],
+  "skip_it_when": [
+    "You need the fastest Lox VM: clox is faster on 9 of the 12 suite programs and up to 1.7x faster on field and method access"
+  ],
+  "caveats": [
+    "No benchmark date; Rust 1.66.1 and macOS Ventura 13.2 place the run in early 2023, and the numbers have not been updated since",
+    "One run per benchmark is reported, with no spread",
+    "Maintainer-run, on a single laptop"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "Time taken to execute the [benchmark suite](https://github.com/ajeetdsouza/loxcraft/tree/main/res/benchmarks) (lower is better):"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| Benchmark         | loxcraft | clox   | jlox    |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| binary_tree       | 8.29s    | 8.13s  | 26.41s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| equality_1        | 7.17s    | 7.73s  | 10.01s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| equality_2        | 8.39s    | 9.66s  | 14.30s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| fib               | 10.90s   | 10.09s | 21.89s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| instantiation     | 10.83s   | 12.84s | 14.24s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| invocation        | 9.93s    | 8.93s  | 15.77s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| method_call       | 11.01s   | 9.12s  | 62.03s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| properties        | 10.05s   | 5.98s  | 69.77s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| string_equality_1 | 7.76s    | 7.66s  | 34.08s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| string_equality_2 | 10.78s   | 10.52s | 36.25s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| trees             | 9.97s    | 8.72s  | 72.87s  |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "| zoo               | 10.67s   | 6.18s  | 100.10s |"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- Device: Apple MacBook Pro (16-inch, 2021)"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- Processor: M1 Pro"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- OS: macOS Ventura 13.2"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- Rust: 1.66.1"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- Apple Clang: 14.0.0"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- Oracle JDK: 19.0.2"
+    },
+    {
+      "url": "https://github.com/ajeetdsouza/loxcraft/blob/cca3c84cff3f81a862852b1c186e26062d4521b6/README.md",
+      "quote": "- [x] Bytecode compiler + garbage collected runtime"
+    }
+  ],
+  "checked": "2026-12-09"
+}
