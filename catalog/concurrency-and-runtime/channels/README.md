@@ -6,10 +6,12 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**splaycast (stream broadcast for many subscribers)**](momentohq-splaycast.md) | A Stream broadcast built for huge subscriber counts: 12.27 ms vs 43.6 ms for tokio::sync::broadcast at 16,384 subscribers, from Momento, with tokio still better below ~128. | C | ✅ Holds up |
 | [**std::sync::mpsc (crossbeam-channel implementation, Rust 1.67)**](std-sync-mpsc.md) | Since Rust 1.67 std::sync::mpsc wraps a copy of crossbeam-channel, closing most of the gap that made crossbeam the default recommendation. | D | ✅ Holds up |
 | [**crossfire (lock-free async and blocking channels)**](frostyplanet-crossfire-rs.md) | Lock-free channels for async and blocking code; 5-15x Tokio mpsc's throughput in its author's runs, ahead of crossbeam on bounded but not unbounded channels. | A | 🟡 Holds up in part |
 | [**tachyonix (async bounded MPSC channel)**](asynchronics-tachyonix.md) | Async bounded MPSC channel that moved 1.6-2.4x as many messages as tokio::sync::mpsc in its author's 2022 benchmark; behind futures::mpsc only at capacity 1. | A | 🟡 Holds up in part |
 | [**thingbuf (async MPSC channel)**](hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
+| [**cynosure (RingBuf SPSC queue)**](git-zk2u-com-zk2u-cynosure.md) | Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max. | C | 🟡 Holds up in part |
 | [**disruptor (LMAX Disruptor port)**](nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**crossbeam-channel**](crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |

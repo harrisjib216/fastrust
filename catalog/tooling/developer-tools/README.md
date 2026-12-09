@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
 | [**fnm (Fast Node Manager)**](schniz-fnm.md) | Rust Node.js version manager; independent runs put its shell start-up and version switching 26x-51x faster than nvm's, though it installed Node.js slower. | B | ✅ Holds up |
+| [**inferno (flame graph stack collapsers)**](jonhoo-inferno.md) | A Rust port of the FlameGraph toolkit whose stack collapsers run ~20x faster than Brendan Gregg's Perl stackcollapse scripts, by its own hyperfine comparison. | C | ✅ Holds up |
 | [**rattler (rattler_solve, the resolvo-based conda solver)**](conda-rattler.md) | Rust crates for conda packages whose solver is now conda's default; on par with libsolv in prefix.dev's 2023 micro-benchmarks and 2.5x faster than libmamba on a large update in conda's CI. | C | ✅ Holds up |
 | [**aube (Node.js package manager)**](aubepkg-aube.md) | Rust Node.js package manager; its 4x over pnpm uses a global store pnpm leaves off, like-for-like it is 1.5x, and it ties Bun cold. 32x faster than npm warm. | A | 🟡 Holds up in part |
 | [**cargo-llvm-cov (code coverage)**](taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |

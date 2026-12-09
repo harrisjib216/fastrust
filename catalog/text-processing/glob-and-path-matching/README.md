@@ -7,4 +7,6 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**zlob (SIMD glob and file walker, Zig with Rust bindings)**](dmtrkovalenko-zlob.md) | Zig glob and file-walking library with a Rust crate; 2.0x to 3.4x faster than the glob crate on a Linux kernel tree and 3.3x faster than walkdir for a plain walk. | C | ✅ Holds up |
+| [**glob-match**](devongovett-glob-match.md) | Allocation-free glob matcher that interprets the pattern in place; beats globset only when globset recompiles each pattern, and is 2-4x slower than a compiled globset matcher. | B | 🟡 Holds up in part |
 | [**fast-glob (glob matching without a compile step)**](oxc-project-fast-glob.md) | Glob matcher with no compile step, from the oxc project; hundreds of times faster than compiling a globset per call, but not faster than a globset matcher compiled once. | C | 🟡 Holds up in part |
+| [**wildmatch (? and * wildcard matching)**](becheran-wildmatch.md) | A dependency-free ? and * wildcard matcher, 2.5-4.6x faster than glob at matching a string; its 20-50x lead over regex comes from benchmarking regex with its perf features off. | C | 🟡 Holds up in part |
