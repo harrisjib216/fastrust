@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/gauge-sh/tach",
+  "name": "Tach (Rust-backed import and AST analysis for Python dependency checks)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Tach's earlier Python implementation, which called CPython's ast.parse (the C parser, which converts every AST node into a Python object) and walked the result in Python",
+  "verdict": "downgrade",
+  "verdict_reason": "The post was listed in This Week in Rust as \"Parsing Python ASTs 20x Faster with Rust\", but the page now (retitled \"Python extensions should be lazy\") reports 8.7 s to 530 ms, a 16x speedup, for the cumulative AST-dependent code on one ~500k-line codebase. The gain is real but comes from not materializing a Python AST at all rather than from a faster parser, and it is a single first-party measurement.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post by Gauge's CTO with one before/after timing and Valgrind counts; no benchmark code, hardware, Python or rustc version is given.",
+  "claimed_speedup": "Cumulative runtime of the AST-dependent code on a codebase of about 500k LoC: 8.7s before, 530ms after, \"a 16x speedup\"; ast.parse calls alone had taken around 8 seconds. malloc calls fell from almost 60M to ~7M and garbage collection, previously 35% of cycles, disappeared. The headline listed in This Week in Rust said 20x.",
+  "workload": "Tach's dependency/interface checks over a Python codebase of about 500,000 lines: parsing every file and running the AST-dependent analysis",
+  "metric": "time (cumulative runtime of the AST-dependent code), plus malloc call counts from Valgrind",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-02",
+  "benchmark_url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+  "repo_url": "https://github.com/gauge-sh/tach",
+  "docs_url": "https://docs.gauge.sh",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 extension, parsing with ruff_python_parser) with a Python CLI",
+  "platforms": "Python wheels from PyPI for Linux, macOS and Windows",
+  "install": "pip install tach",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-30",
+  "one_liner": "Python dependency/interface checker whose AST work runs in a Rust extension; its authors measured 8.7 s to 530 ms (16x) against their ast.parse-based Python version.",
+  "how_it_is_fast": "CPython's ast.parse is C, but it converts the whole tree into Python objects (PyAST_mod2obj), which on 500k lines meant about 60 million mallocs and heavy garbage collection. Tach parses in Rust (now with ruff's parser), keeps the tree in compact Rust structs, runs the analysis there and returns only the results to Python.",
+  "use_it_when": [
+    "You enforce import boundaries or module interfaces in a large Python monorepo and want checks fast enough for pre-commit or CI",
+    "As a pattern: Python tooling that parses many files and only needs summary results back benefits from keeping the AST on the Rust side"
+  ],
+  "skip_it_when": [
+    "Your tool needs to hand the full AST back to Python code, which reintroduces the object-creation cost",
+    "Small codebases, where ast.parse time is already negligible"
+  ],
+  "caveats": [
+    "The headline number changed: This Week in Rust (June 2024) listed the post as \"Parsing Python ASTs 20x Faster with Rust\"; the URL now redirects to a page dated Feb 4, 2025 that reports 16x",
+    "One codebase and one before/after measurement; no hardware, Python version or variance reported",
+    "The baseline is Tach's own earlier Python code (ast.parse plus Python-side traversal), not a tuned alternative such as a lazily converted AST"
+  ],
+  "tradeoffs": [
+    "A compiled extension: platform wheels or a Rust toolchain are needed to install",
+    "Analysis logic lives in Rust, so extending it needs Rust rather than Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+      "quote": "On a codebase with about 500k LoC, these calls alone took around 8 seconds!"
+    },
+    {
+      "url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+      "quote": "After the rewrite, the cumulative runtime of the relevant code went from 8.7s to 530ms (a 16x speedup)."
+    },
+    {
+      "url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+      "quote": "While the original version made almost 60M malloc calls and spent 35% of its cycles on garbage collection, the new implementation shows no significant GC activity and makes only ~7M malloc calls."
+    },
+    {
+      "url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+      "quote": "I moved all of the AST-dependent operations into a Rust extension. This avoided the need to build a Python-compatible AST entirely, and instead kept all the data in compact Rust structs."
+    },
+    {
+      "url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+      "quote": "PyAST_mod2obj translates the entire AST immediately"
+    },
+    {
+      "url": "https://www.gauge.sh/blog/python-extensions-should-be-lazy",
+      "quote": "Feb 4, 2025"
+    },
+    {
+      "url": "https://github.com/rust-lang/this-week-in-rust/blob/5f43d653794949a41bfee4aa247fcd6f9068547b/content/2024-06-19-this-week-in-rust.md",
+      "quote": "[Parsing Python ASTs 20x Faster with Rust](https://www.gauge.sh/blog/parsing-python-asts-20x-faster-with-rust)"
+    },
+    {
+      "url": "https://github.com/gauge-sh/tach/blob/7c27c8162f42e13cd961706abadab879be8e498a/README.md",
+      "quote": "Tach is a Python tool to enforce dependencies and interfaces, written in Rust."
+    },
+    {
+      "url": "https://github.com/gauge-sh/tach/blob/7c27c8162f42e13cd961706abadab879be8e498a/Cargo.toml",
+      "quote": "ruff_python_parser = { git = \"https://github.com/astral-sh/ruff.git\", package = \"ruff_python_parser\", tag = \"0.16.7\" }"
+    }
+  ],
+  "checked": "2026-12-09"
+}
