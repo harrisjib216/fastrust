@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/bytecodealliance/lucet",
+  "name": "Lucet (Fastly's ahead-of-time WebAssembly compiler and runtime)",
+  "domain": "concurrency-and-runtime",
+  "category": "wasm-runtimes",
+  "baseline": "Chromium's V8 instantiating JavaScript or WebAssembly (Fastly's comparison); today, Wasmtime with its pooling allocator",
+  "verdict": "reject",
+  "verdict_reason": "Fastly's 2019 launch post said Lucet instantiates modules in under 50 microseconds against about 5 milliseconds for V8, but gave no benchmark, and Lucet has since reached end-of-life. Its team moved to Wasmtime in mid-2020 and added Lucet's distinguishing features (ahead-of-time compilation, a pooling userfaultfd-based allocator) there, so the default runtime now covers what Lucet was faster at.",
+  "evidence_tier": "D",
+  "tier_reason": "Round numbers in a launch announcement, with no benchmark code, workload, hardware or V8 configuration; the project is archived.",
+  "claimed_speedup": "\"lucet can instantiate webassembly modules in under 50 microseconds, with just a few kilobytes of memory overhead. by comparison, chromium's v8 engine takes about 5 milliseconds, and tens of megabytes of memory overhead\", about 100x (derived from page data)",
+  "workload": "Instantiating a WebAssembly module per HTTP request at the edge (tens of thousands of instances in one process)",
+  "metric": "latency (instantiation time) and memory overhead",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Cranelift-based AOT compiler (2019)",
+  "benchmark_date": "2019-03",
+  "benchmark_url": "https://www.fastly.com/blog/announcing-lucet-fastly-native-webassembly-compiler-runtime",
+  "repo_url": "https://github.com/bytecodealliance/lucet",
+  "docs_url": null,
+  "license": "Apache-2.0 WITH LLVM-exception",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86_64 Linux (macOS support was experimental)",
+  "install": "None recommended: the README tells users to move to Wasmtime",
+  "maintenance_status": "abandoned (end-of-life; last commit March 2022)",
+  "stars": null,
+  "last_commit": "2022-03-23",
+  "one_liner": "Fastly's AOT WebAssembly runtime claimed under 50 µs instantiation versus about 5 ms for V8; it is end-of-life and its tricks now live in Wasmtime.",
+  "how_it_is_fast": "Modules were compiled ahead of time to native shared objects with Cranelift, so instantiation only mapped precompiled code and set up a small, pre-reserved linear memory region rather than parsing and JIT-compiling; the runtime itself stayed small. Wasmtime later added the same AOT and pooling-allocator approach.",
+  "use_it_when": [
+    "Studying the design history of per-request WebAssembly instantiation; for new work use Wasmtime"
+  ],
+  "skip_it_when": [
+    "Any new deployment: Lucet is end-of-life and unmaintained"
+  ],
+  "caveats": [
+    "The 50 µs vs 5 ms comparison is from an announcement, not a published benchmark",
+    "V8 instantiating a JavaScript or WebAssembly program in a browser engine is not a like-for-like comparison with an embedded AOT runtime"
+  ],
+  "tradeoffs": [
+    "Ahead-of-time compilation only: modules had to be compiled to native code before deployment"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.fastly.com/blog/announcing-lucet-fastly-native-webassembly-compiler-runtime",
+      "quote": "Lucet can instantiate WebAssembly modules in under 50 microseconds, with just a few kilobytes of memory overhead. By comparison, Chromium's V8 engine takes about 5 milliseconds, and tens of megabytes of memory overhead, to instantiate JavaScript or WebAssembly programs"
+    },
+    {
+      "url": "https://www.fastly.com/blog/announcing-lucet-fastly-native-webassembly-compiler-runtime",
+      "quote": "Lucet is designed for ahead-of-time (AOT) compilation of WebAssembly to native code"
+    },
+    {
+      "url": "https://www.fastly.com/blog/announcing-lucet-fastly-native-webassembly-compiler-runtime",
+      "quote": "March 28, 2019"
+    },
+    {
+      "url": "https://github.com/bytecodealliance/lucet/blob/d0b358c5b4177f6d7382ef4e88e688bca19b4b8d/README.md",
+      "quote": "Lucet has reached end-of-life, and maintence has ceased. All Lucet users should transition to [Wasmtime][wasmtime]."
+    },
+    {
+      "url": "https://github.com/bytecodealliance/lucet/blob/d0b358c5b4177f6d7382ef4e88e688bca19b4b8d/README.md",
+      "quote": "In mid-2020, the Lucet team switched focus to working on the [Wasmtime][wasmtime] engine. We have added all of the features to Wasmtime which previously only Lucet had, such as ahead-of-time (AOT) compilation and a pooling userfaultfd-based memory allocator."
+    }
+  ],
+  "checked": "2026-12-09"
+}

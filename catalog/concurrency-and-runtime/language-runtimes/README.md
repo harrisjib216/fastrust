@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
+| [**YJIT (CRuby's JIT compiler, written in Rust)**](ruby-ruby-yjit.md) | CRuby's Rust-written JIT: about 92% faster than the interpreter on Shopify's benchmarks and 15% faster on its production storefronts, at a memory cost. | B | ✅ Holds up |
 | [**Bun 1.4 (the Rust port of Bun)**](oven-sh-bun.md) | Bun's JavaScript runtime and toolkit, ported from Zig to Rust in v1.4; 2-5% faster on HTTP and build benchmarks than the last Zig release, and no longer leaks memory across repeated builds. | C | ✅ Holds up |
 | [**monoruby (Ruby VM and JIT compiler)**](sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
 | [**Raven (Uxn virtual machine, against the uxnemu reference)**](mkeeter-raven.md) | Uxn VM in safe Rust that beats the C reference emulator by 12-23%, with assembly backends 1.6-1.8x faster on AArch64. | C | ✅ Holds up |

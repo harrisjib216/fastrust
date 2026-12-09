@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/TheQuantumPhysicist/thash",
+  "name": "thash (hashing CLI, against coreutils sha256sum and friends)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU coreutils sha256sum, sha512sum, sha1sum and b2sum reading the same 1 GB file from a pipe",
+  "verdict": "confirm",
+  "verdict_reason": "With hyperfine on a 1 GB random file piped through cat, thash beat the coreutils tools on every algorithm shown: SHA-256 670.7 ms vs 2.928 s (4.4x), SHA-1 652.3 ms vs 1.247 s (1.9x), SHA-512 1.653 s vs 2.114 s (1.3x) and BLAKE2b 970.0 ms vs 1.060 s (1.1x) (ratios derived from page data). The SHA-256 and SHA-1 gaps are far larger than SHA-512's, which fits the sha2/sha1 crates using the CPU's SHA extensions at run time while coreutils built without OpenSSL uses portable C; the author also reports thash slower than md5sum on Linux. Hardware and coreutils version are not given, and the tool has not been updated since October 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; full hyperfine commands and outputs are shown, but no CPU, OS version, coreutils version or rustc version.",
+  "claimed_speedup": "1 GB file via cat pipe: sha256 670.7 ms vs 2.928 s; sha512 1.653 s vs 2.114 s; blake2b 970.0 ms vs 1.060 s; sha1 652.3 ms vs 1.247 s; md5 slower than md5sum (no figure)",
+  "workload": "Hashing a 1 GB file of random bytes read from stdin (cat random-file.bin | tool)",
+  "metric": "mean wall time (hyperfine, 10 runs)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+  "repo_url": "https://github.com/TheQuantumPhysicist/thash",
+  "docs_url": "https://docs.rs/crate/thash",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install thash",
+  "maintenance_status": "stale (last commit 2024-10-04)",
+  "stars": null,
+  "last_commit": "2024-10-04",
+  "one_liner": "One CLI for many hash algorithms; 4.4x faster than coreutils sha256sum on 1 GB, likely via SHA extensions, but slower than md5sum.",
+  "how_it_is_fast": "Uses the RustCrypto sha1/sha2/blake2 crates, which select SHA-NI or ARMv8 SHA instructions at run time, and BLAKE3 with SIMD.",
+  "use_it_when": [
+    "Hashing large files with SHA-256 or SHA-1 on CPUs with SHA extensions",
+    "You want one tool for many algorithms and output formats"
+  ],
+  "skip_it_when": [
+    "MD5, where the author found thash slower on Linux",
+    "Your sha256sum already links OpenSSL"
+  ],
+  "caveats": [
+    "No hardware or coreutils version stated",
+    "Input piped through cat",
+    "Not updated since October 2024"
+  ],
+  "tradeoffs": [
+    "Flags differ from the XXXsum tools beyond the defaults"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "`thash` beats all regular tools, like `sha256`, `b2sum`, etc, in performance. On Mac, the performance of `thash` is even better than shown below, and is faster for everything. However, `md5` is the only exception we found, where `thash` is slower on Linux."
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "dd if=/dev/random of=random-file.bin bs=1M count=1024"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "$ hyperfine \"cat random-file.bin | thash -a sha256\"\nBenchmark 1: cat random-file.bin | thash -a sha256\n  Time (mean ± σ):     670.7 ms ±   9.0 ms"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "$ hyperfine \"cat random-file.bin | sha256sum\"\nBenchmark 1: cat random-file.bin | sha256sum\n  Time (mean ± σ):      2.928 s ±  0.050 s"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "Benchmark 1: cat random-file.bin | thash -a sha512\n  Time (mean ± σ):      1.653 s ±  0.053 s"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "Benchmark 1: cat random-file.bin | sha512sum\n  Time (mean ± σ):      2.114 s ±  0.018 s"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "Benchmark 1: cat random-file.bin | thash -a blake2b\n  Time (mean ± σ):     970.0 ms ±  18.7 ms"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "Benchmark 1: cat random-file.bin | b2sum\n  Time (mean ± σ):      1.060 s ±  0.020 s"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "Benchmark 1: cat random-file.bin | thash -a sha1\n  Time (mean ± σ):     652.3 ms ±   7.3 ms"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/README.md",
+      "quote": "Benchmark 1: cat random-file.bin | sha1sum\n  Time (mean ± σ):      1.247 s ±  0.029 s"
+    },
+    {
+      "url": "https://github.com/TheQuantumPhysicist/thash/blob/043832b8969102f47f394f8fd55356546d1bc544/Cargo.toml",
+      "quote": "sha2 = \"0.10\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

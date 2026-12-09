@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/datadog/datadog-static-analyzer",
+  "name": "datadog-static-analyzer (Datadog's Rust rewrite of the Codiga static analyzer)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Datadog's previous static analyzer in Java (from the Codiga acquisition), running rules through GraalVM's JavaScript engine",
+  "verdict": "downgrade",
+  "verdict_reason": "Datadog reports the Rust rewrite tripled performance (average analysis time per repository down by a factor of three) and cut memory tenfold. That is plausible, but it is a single internal number with no data, and the rewrite also changed the stack: Rust was chosen to get full tree-sitter support (pattern queries the Java binding lacked), and the JavaScript rule runtime moved from GraalVM to deno_core on V8. The gain cannot be attributed to the language.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post; \"internal tests\" with no repositories, hardware, versions or raw timings published, though the analyzer itself is open source and runnable.",
+  "claimed_speedup": "\"the migration tripled our performance and resulted in a tenfold reduction in memory usage\"; \"on average, analysis time for a repository had been reduced by a factor of three\"",
+  "workload": "Static analysis of customer repositories (Python, JavaScript and TypeScript rules at the time) in CI",
+  "metric": "time (analysis time per repository) and memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-05",
+  "benchmark_url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+  "repo_url": "https://github.com/DataDog/datadog-static-analyzer",
+  "docs_url": "https://docs.datadoghq.com/static_analysis",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (tree-sitter parsing, rules in JavaScript run on deno_core/V8)",
+  "platforms": "Linux, macOS and Windows binaries from the releases page",
+  "install": "brew install datadog-static-analyzer, or download a release binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "Datadog's static analyzer rewritten from Java to Rust; Datadog reports 3x faster analysis and 10x less memory, alongside a parser and JS-runtime swap.",
+  "how_it_is_fast": "A single native binary parses source with tree-sitter and uses tree-sitter's pattern queries to find candidate nodes before running JavaScript rules in an embedded V8 (deno_core), instead of a JVM process with GraalVM running the rules. No JVM startup also helps in CI, where it no longer has to be installed on every run.",
+  "use_it_when": [
+    "You run Datadog Code Analysis or want a standalone multi-language static analyzer binary in CI without a JVM"
+  ],
+  "skip_it_when": [
+    "You are looking for evidence that Rust itself makes analyzers 3x faster: the parser, query engine and JS runtime all changed in the same rewrite"
+  ],
+  "caveats": [
+    "One averaged number from internal tests; no benchmark repositories, hardware or versions",
+    "The post says the tree-sitter core libraries are implemented in Rust; tree-sitter's runtime is C, with Rust bindings",
+    "The migration swapped GraalVM for deno_core/V8 at the same time, so the language and runtime effects are mixed"
+  ],
+  "tradeoffs": [
+    "Rules are still JavaScript executed in an embedded V8, so rule-heavy analysis keeps a JS runtime cost"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "We observed that the migration tripled our performance and resulted in a tenfold reduction in memory usage"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "internal tests showed that after migrating, on average, analysis time for a repository had been reduced by a factor of three"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "Published May 23, 2024"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "Codiga's static analyzer was written in Java and supported code analysis for Python, JavaScript, and TypeScript"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "it did not support Tree-sitter pattern matching , which is mandatory for optimizing the speed of the analyzer.) The Tree-sitter core libraries are implemented in Rust"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "The JavaScript execution layer was implemented using the polyglot features of GraalVM"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "For the JavaScript runtime used to execute the code for static analysis rules, we migrated from GraalVM to deno"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/how-we-migrated-our-static-analyzer-from-java-to-rust/",
+      "quote": "does not need the JVM to run, which reduces setup time on every commit"
+    },
+    {
+      "url": "https://github.com/DataDog/datadog-static-analyzer/blob/9fc07f1bffb12d394939ff052c81d2caf5ee2831/README.md",
+      "quote": "datadog-static-analyzer is the static analyzer engine for Datadog [static analysis](https://www.datadoghq.com/code-analysis/)."
+    },
+    {
+      "url": "https://github.com/DataDog/datadog-static-analyzer/blob/9fc07f1bffb12d394939ff052c81d2caf5ee2831/README.md",
+      "quote": "brew install datadog-static-analyzer"
+    }
+  ],
+  "checked": "2026-12-09"
+}

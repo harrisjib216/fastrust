@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**changeforest (random-forest multiple change point detection)**](mlondschien-changeforest.md) | Rust random-forest change point detector for Python and R; 2.6 s where R's ecp takes 5356 s on a 13,611-observation data set, and the most accurate method in its study. | C | ✅ Holds up |
 | [**infomeasure-rs (information-theoretic measures and estimators)**](codeberg-org-cbueth-infomeasure-rs.md) | Rust port of the infomeasure entropy/MI/transfer-entropy estimators; single-threaded it averages 9.3x faster than the Python reference and 3.7-34.5x faster than JIDT per measure. | C | ✅ Holds up |
 | [**PALB (exact least-absolute-deviations line fitting, Rust with Python API)**](sv-97-piecewise-affine-lower-bounding.md) | Exact L1 line fitting in Rust: half the real-data problems within 1.8x of the best time, where CPLEX needs 15.89x and R's L1pack 66.35x, with identical objectives. | C | ✅ Holds up |
 | [**lme-rs (mixed-effects models in Rust, against R lme4 and Julia MixedModels.jl)**](x4g4p3x-lme-rs.md) | Rust mixed-effects models with lme4-style formulas; beats lme4 on small textbook fits but trails Julia's MixedModels.jl on larger crossed and nested designs. | C | 🟡 Holds up in part |

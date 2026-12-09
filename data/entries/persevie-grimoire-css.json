@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/persevie/grimoire-css",
+  "name": "Grimoire CSS (utility CSS generator, against Tailwind CSS v4)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Tailwind CSS v4 (@tailwindcss/cli 4.0.9+) invoked through npx with minification",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '5.0x faster' (2.10s vs 10.58s for 400,000+ classes in 100,000 HTML files) comes from a Python harness that runs Grimoire once over all ten generated projects with 10 parallel jobs, but launches Tailwind ten times in a row as `npx @tailwindcss/cli ... -m`, one process per project, summing their times; each Tailwind run pays npx resolution and Node start-up, and the projects are never built in parallel. The newest result file committed with the harness shows 2.49 s vs 9.34 s, 3.76x, rather than the README's 5.0x. The two tools also generate CSS from different class syntaxes, so outputs differ (5.05 MB vs 5.66 MB).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the generator, harness and result files are public and the machine (12-core Apple Silicon, 32 GB) is recorded, but the invocation of the baseline is structurally unfavourable.",
+  "claimed_speedup": "README: Build Time 2.10s vs 10.58s (5.0x faster), Class Processing Speed 190,684 cls/s vs 37,824 cls/s; latest committed result file: Build Time 2.49 s vs 9.34 s (3.76x)",
+  "workload": "Building CSS for 10 generated projects totalling 100,000 HTML files and 400,006 unique utility classes",
+  "metric": "total build wall time, CPU time and memory (psutil sampling)",
+  "hardware": "Apple Silicon, 12 cores, 32 GB",
+  "os": "macOS (Darwin 25.2.0)",
+  "toolchain": "Tailwind @tailwindcss/cli ^4.0.9 via npx",
+  "benchmark_date": "2025-12-27",
+  "benchmark_url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/README.md",
+  "repo_url": "https://github.com/persevie/grimoire-css",
+  "docs_url": "https://docs.rs/grimoire_css",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; npm package and Rust crate",
+  "install": "cargo install grimoire_css",
+  "maintenance_status": "active (last commit 2026-09-17)",
+  "stars": null,
+  "last_commit": "2026-09-17",
+  "one_liner": "Rust CSS engine whose '5x faster than Tailwind v4' runs itself once with 10 jobs against ten serial npx Tailwind launches; 3.76x in its latest result.",
+  "how_it_is_fast": "A native binary scans all sources in one process with parallel jobs and compiles its spell syntax straight to CSS without a PostCSS or Node pipeline.",
+  "use_it_when": [
+    "You've adopted Grimoire's spell syntax and want a single native binary build"
+  ],
+  "skip_it_when": [
+    "Comparing with Tailwind in a single-process, single-project build, which the benchmark did not measure"
+  ],
+  "caveats": [
+    "Tailwind launched once per project through npx, serially",
+    "README figure differs from the latest committed result",
+    "Different input syntaxes and outputs"
+  ],
+  "tradeoffs": [
+    "Not Tailwind-compatible class names; migration needed"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/README.md",
+      "quote": "| **Build Time**             | 2.10s         | 10.58s       | **5.0x faster**         |"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/README.md",
+      "quote": "| **Class Processing Speed** | 190,684 cls/s | 37,824 cls/s | **5.0x faster**         |"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/README.md",
+      "quote": "When compared to the latest version of Tailwind CSS (v4.x) processing the same workload of 400,000+ classes across 100,000 files"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/benchmark/core/metrics_collector.py",
+      "quote": "cmd = [\"npx\", \"@tailwindcss/cli\",\n                       \"-c\", \"tailwind.config.js\",\n                       \"-i\", \"./input.css\",\n                       \"-o\", f\"../../{output_file}\",\n                       \"-m\"]"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/benchmark/core/metrics_collector.py",
+      "quote": "for project_dir in project_dirs:"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/benchmark/core/metrics_collector.py",
+      "quote": "cmd = [self.executable, \"build\"]"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/benchmark/results/result_20251227_012514.txt",
+      "quote": "GRIMOIRE_CSS_JOBS: 10"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/benchmark/results/result_20251227_012514.txt",
+      "quote": "Build Time        | 2.49 s             | 9.34 s             | 6.85 s            | 3.76x"
+    },
+    {
+      "url": "https://github.com/persevie/grimoire-css/blob/5d5137985266467458f225249115bf069de7379d/benchmark/results/result_20251227_012514.txt",
+      "quote": "Output Size: 5.66 MB"
+    }
+  ],
+  "checked": "2026-12-09"
+}

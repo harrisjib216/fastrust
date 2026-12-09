@@ -1,0 +1,64 @@
+{
+  "id": "https://codeberg.org/krisvanrens/memo-cache-rs",
+  "name": "MemoCache (fixed-size memoization cache, against HashMap and BTreeMap)",
+  "domain": "storage",
+  "category": "caches",
+  "baseline": "std HashMap with its default SipHash hasher, and BTreeMap, holding the same resident keys",
+  "verdict": "confirm",
+  "verdict_reason": "For lookups of resident keys, MemoCache took 2.0 ns at 8 entries and 3.4 ns at 16 against a flat 10 ns for HashMap and 3.4-4.7 ns for BTreeMap, so it is fastest up to about 16-32 entries; at 64 and 128 entries its linear scan is slower than both (14 ns and 30 ns vs 10 ns). The README states this crossover itself, and the advantage over HashMap is partly the cost of std's default SipHash, so a map with a faster hasher would narrow it. Its real selling point is bounded memory with LFU eviction rather than raw speed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmarks are public, but the machine is described only as one x86-64 test machine and the figures are rounded indicative numbers.",
+  "claimed_speedup": "Per lookup, MemoCache vs HashMap vs BTreeMap: size 8 2.0 ns vs 10 ns vs 3.4 ns; 16 3.4 ns vs 10 ns vs 4.7 ns; 64 14 ns vs 10 ns vs 6.9 ns; 128 30 ns vs 10 ns vs 8.5 ns",
+  "workload": "Hit-path lookups with all keys resident, cache sizes 8-128",
+  "metric": "time per lookup (Criterion)",
+  "hardware": "One x86-64 machine (unspecified)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://codeberg.org/krisvanrens/memo-cache-rs/raw/commit/d7c2001a169348069de82b4b353ee0abf7db458d/README.md",
+  "repo_url": "https://codeberg.org/krisvanrens/memo-cache-rs",
+  "docs_url": "https://docs.rs/memo-cache",
+  "license": "Apache-2.0 OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, including no_std",
+  "install": "cargo add memo-cache",
+  "maintenance_status": "active (last commit 2026-07-20)",
+  "stars": null,
+  "last_commit": "2026-07-20",
+  "one_liner": "Fixed-size no_std memoization cache: lookups beat SipHash HashMap up to about 16-32 entries, then its linear scan loses.",
+  "how_it_is_fast": "Keeps entries in a preallocated array and finds keys by linear scan, which for a handful of entries is cheaper than hashing the key; hot keys drift toward the front.",
+  "use_it_when": [
+    "Memoizing a pure function with a small, bounded working set, including in no_std code"
+  ],
+  "skip_it_when": [
+    "Caches of more than about 32 entries, where HashMap and BTreeMap were faster",
+    "Working sets larger than the capacity, where eviction forces recomputation"
+  ],
+  "caveats": [
+    "Rounded numbers from one unnamed machine",
+    "Baseline HashMap uses the default SipHash hasher"
+  ],
+  "tradeoffs": [
+    "Bounded memory and approximate LFU eviction instead of keeping everything"
+  ],
+  "evidence": [
+    {
+      "url": "https://codeberg.org/krisvanrens/memo-cache-rs/raw/commit/d7c2001a169348069de82b4b353ee0abf7db458d/README.md",
+      "quote": "Indicative numbers from the included benchmarks (per lookup, all keys resident, one x86-64 test machine):"
+    },
+    {
+      "url": "https://codeberg.org/krisvanrens/memo-cache-rs/raw/commit/d7c2001a169348069de82b4b353ee0abf7db458d/README.md",
+      "quote": "| 8          | 2.0 ns      | 10 ns     | 3.4 ns     |\n| 16         | 3.4 ns      | 10 ns     | 4.7 ns     |\n| 32         | 6.4 ns      | 10 ns     | 5.8 ns     |\n| 64         | 14 ns       | 10 ns     | 6.9 ns     |\n| 128        | 30 ns       | 10 ns     | 8.5 ns     |"
+    },
+    {
+      "url": "https://codeberg.org/krisvanrens/memo-cache-rs/raw/commit/d7c2001a169348069de82b4b353ee0abf7db458d/README.md",
+      "quote": "- Up to roughly 16-32 elements, `MemoCache` lookups are the fastest of the three; beyond that, the linear scan loses to both `HashMap` and `BTreeMap`."
+    },
+    {
+      "url": "https://codeberg.org/krisvanrens/memo-cache-rs/raw/commit/d7c2001a169348069de82b4b353ee0abf7db458d/benches/memo_cache.rs",
+      "quote": "let mut cache = HashMap::new();"
+    }
+  ],
+  "checked": "2026-12-09"
+}

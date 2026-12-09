@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/byu-magicc/veloxity",
+  "name": "Veloxity (Rust UAV flight-control firmware for ROSflight)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded",
+  "baseline": "The ROSflight C/C++ firmware it was modelled on, on the same STM32H743 Pixracer Pro flight controller",
+  "verdict": "downgrade",
+  "verdict_reason": "The paper claims functional parity with improved performance. The measured improvement is modest and mixed. On a 400 Hz command-echo test over USB serial, mean round-trip time drops from 0.974 to 0.738 ms (about 24%) and the maximum from 5.733 to 3.415 ms, but the minimum and 99th percentile are slightly higher. ROSflight's worst delays (up to 88 ms) came from 417 duplicate echoes that Veloxity does not produce. The flash image is 0.79% smaller. Flight tracking is comparable to ROSflight and PX4 rather than faster.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; hardware and test protocol are stated and the code is public, but there is no toolchain or build-flag detail and only one test run per firmware.",
+  "claimed_speedup": "Command-echo round trip at 400 Hz (ms, ROSflight vs Veloxity): mean 0.974 vs 0.738 (approximately 24%), max 5.733 vs 3.415, 95th pct 1.713 vs 1.646, but min 0.162 vs 0.176 and 99th pct 1.814 vs 1.887; 417 duplicate echoes and 5 missing responses for ROSflight vs 0. Raw flash image 415,640 vs 412,352 bytes (0.79% smaller)",
+  "workload": "A Raspberry Pi 5 companion computer publishes 71,999 offboard commands at 400 Hz over USB serial (921,600 baud) for 180 s and times each firmware echo; release-build flash footprint; software-in-the-loop and outdoor waypoint following.",
+  "metric": "latency",
+  "hardware": "Pixracer Pro flight controller (STM32H743) with a Raspberry Pi 5 companion computer",
+  "os": "Bare-metal firmware; ROS 2 on the companion",
+  "toolchain": "",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://arxiv.org/html/2610.41053v2",
+  "repo_url": "https://github.com/byu-magicc/veloxity",
+  "docs_url": "https://magicc.byu.edu/veloxity/",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (no_std firmware)",
+  "platforms": "STM32H743-based flight controllers (Pixracer Pro); software-in-the-loop on Linux",
+  "install": "Build and flash from a clone of the repository",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-08",
+  "one_liner": "Rust rewrite of the ROSflight UAV firmware; same flash size and tracking, with about 24% lower mean command round-trip time but slightly worse minimum and 99th-percentile latency.",
+  "how_it_is_fast": "A memory-safe Rust firmware that prioritises high-rate IMU processing and control on the same microcontroller; the latency gain is mostly the absence of ROSflight's duplicate and delayed echoes rather than faster computation.",
+  "use_it_when": [
+    "You run ROSflight/ROScopter research stacks and want memory-safe firmware on the same hardware",
+    "You need the same flash budget as the C/C++ firmware"
+  ],
+  "skip_it_when": [
+    "You need PX4 or ArduPilot's feature set",
+    "You expect a control-loop speedup: tracking performance is comparable, not better"
+  ],
+  "caveats": [
+    "First-party evaluation of one 180 s echo run per firmware",
+    "PX4 and ROSflight flight data come from an earlier study, not a side-by-side flight",
+    "Minimum and 99th-percentile latency are slightly worse"
+  ],
+  "tradeoffs": [
+    "Deliberately limited feature set compared with PX4 or ArduPilot"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "Veloxity lowers the mean round-trip time from 0.974 ms to 0.738 ms (approximately 24%), and also lowers the maximum and 95th percentiles. Minimum and 99th percentile delays remain slightly higher."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "Firmware Mean Min Max 95th pct. 99th pct. ROSflight 0.974 0.162 5.733 1.713 1.814 Veloxity 0.738 0.176 3.415 1.646 1.887"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "The ROSflight firmware failed to echo five commands, and returned 417 duplicate echoes (which all arrived after 7.5 ms). Those duplicates account for the ROSflight firmware's large delays reaching up to 88.059 ms."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "measurement rosflight veloxity published commands 71,999 71,999 missing responses 5 0 duplicate echoes 417 0"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "Measurement ROSflight Veloxity Raw flash image 415,640 412,352 Read-only code/data 271,336 396,672 Veloxity's raw flash image is 3,288 bytes (0.79%) smaller than the ROSflight firmware baseline"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "We repeat the command-echo test from the ROSflight 2.0 hardware evaluation [ 20 ] with both firmwares running on the same Pixracer Pro and Raspberry Pi 5 hardware. The companion computer publishes offboard commands at 400 Hz through rosflight_io"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.41053v2",
+      "quote": "These results show that Veloxity brings Rust's memory-safety protections to the flight-control core with tracking performance comparable to the ROSflight firmware counterpart and to PX4."
+    }
+  ],
+  "checked": "2026-12-09"
+}

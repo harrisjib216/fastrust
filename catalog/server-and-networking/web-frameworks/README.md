@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**Oxidize (Rust routes inside a Symfony app)**](dziulatex-oxidize.md) | An experimental bridge for moving Symfony routes to Rust, inside the PHP request or in an axum server in front of php-fpm: 6-21x on CPU- and memory-heavy endpoints, nothing on trivial ones. | A | ✅ Holds up |
 | [**matchit (radix-tree URL router)**](ibraheemdev-matchit.md) | Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark. | C | ✅ Holds up |
+| [**PostHog feature-flags service (Rust rewrite of the Django flag endpoints)**](posthog-posthog-feature-flags.md) | PostHog's feature-flag endpoints moved from Django to Rust: p99 latency 10.6x lower for evaluation and p50 10x lower for local-evaluation polling, on far fewer pods. | C | ✅ Holds up |
 | [**actix-web 4**](actix-actix-web.md) | Mature Rust web framework that beats default-config axum 1.1-2.6x on small-request benchmarks; the lead shrinks to ~15% once a database is involved. | A | 🟡 Holds up in part |
 | [**hyper (raw server, without axum)**](hyperium-hyper.md) | Serving straight from hyper beats axum 1.4-3.5x on trivial handlers, but the gap is 6% on JSON and reverses on TechEmpower fortunes. | A | 🟡 Holds up in part |
 | [**hyperlane**](hyperlane-dev-hyperlane.md) | Tokio-based web framework with its own HTTP stack that beats default axum 1.2x on a three-route hello-world benchmark, the only independent numbers published for it. | A | 🟡 Holds up in part |

@@ -1,0 +1,116 @@
+{
+  "id": "https://github.com/ruby/ruby#yjit",
+  "name": "YJIT (CRuby's JIT compiler, written in Rust)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "The CRuby bytecode interpreter (YJIT disabled), same Ruby version",
+  "verdict": "confirm",
+  "verdict_reason": "Shopify reports YJIT 3.4 about 92% faster than the CRuby interpreter on its headline benchmarks and 15% faster on its Storefront Renderer in production (Ruby 3.3), and several unrelated companies reported 2.8% to 40% production speedups. Rust is the implementation language, not the reason: the speed comes from lazy basic block versioning, and the 2022 port from C to Rust was about maintainability.",
+  "evidence_tier": "B",
+  "tier_reason": "The benchmarks (yjit-bench, now ruby-bench) are public and the 3.4 comparison names the CPU (Xeon Platinum 8488c), and production speedups from Discourse, Lobsters and others are independent of Shopify; but the headline 92% figure is a summary of a dashboard, and production numbers are traffic-dependent.",
+  "claimed_speedup": "Benchmarks: \"yjit 3.4 is ~92% faster than the interpreter across the headline benchmarks we track\", and YJIT 3.4 is 5-7% faster than YJIT 3.3.6. Production: Ruby 3.3 YJIT is 15% faster than the Ruby 3.3 interpreter on Shopify's Storefront Renderer; other reported production speedups: Discourse 15.8-19.6%, Lobsters 26%, CompanyCam 20-40%, GMO Pepabo 18%, Timee 10%, STORES 6.5-7.5%, MedPeer 2.8%. Memory: turning YJIT on in Ruby 3.3 raised memory use 21% on average.",
+  "workload": "yjit-bench headline benchmarks (larger Ruby programs such as Rails apps) on x86-64; production request latency on Shopify's Storefront Renderer (over 220 gems) and other companies' Rails apps",
+  "metric": "throughput / request latency",
+  "hardware": "x86-64 benchmarking server (Xeon Platinum 8488c for the YJIT 3.4 vs 3.3.6 comparison); production fleets for the latency numbers",
+  "os": "Linux",
+  "toolchain": "Ruby 3.3 and 3.4 (YJIT built with rustc >= 1.58)",
+  "benchmark_date": "2025-01",
+  "benchmark_url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+  "repo_url": "https://github.com/ruby/ruby",
+  "docs_url": "https://github.com/ruby/ruby/blob/master/doc/jit/yjit.md",
+  "license": "Ruby OR BSD-2-Clause",
+  "usability": "copyable",
+  "language": "Rust (inside the C codebase of CRuby)",
+  "platforms": "macOS, Linux and BSD on x86-64 and arm64, and Windows (mswin) on x64 and arm64",
+  "install": "Build Ruby 3.2+ with rustc available, then run with ruby --yjit or RUBY_YJIT_ENABLE=1 (or RubyVM::YJIT.enable at runtime)",
+  "maintenance_status": "active (Shopify's newer ZJIT, also in Rust, ships alongside it)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "CRuby's Rust-written JIT: about 92% faster than the interpreter on Shopify's benchmarks and 15% faster on its production storefronts, at a memory cost.",
+  "how_it_is_fast": "YJIT lazily compiles Ruby bytecode with basic block versioning: it generates machine code for a block only when it is reached and specializes it on the types actually seen there, so type checks are hoisted and dynamic dispatch is inlined. It keeps per-block context metadata, which is the main memory cost. None of this depends on Rust; YJIT was first written in C and ported in 2022.",
+  "use_it_when": [
+    "Ruby 3.2+ applications with CPU-bound Ruby code, especially Rails apps, where production users report roughly 3-40% lower latency",
+    "You can afford extra memory per process (tunable with --yjit-mem-size)"
+  ],
+  "skip_it_when": [
+    "Memory-constrained processes: YJIT 3.3 added 21% memory on average in Shopify's benchmarks",
+    "Workloads dominated by I/O or C extensions, where there is little Ruby code to compile",
+    "Short-lived scripts that exit before compiled code pays off"
+  ],
+  "caveats": [
+    "The 92% headline is against the interpreter on Shopify's own benchmark suite; Shopify itself warns that interpreter regressions can make YJIT look better",
+    "Production comparisons are dashboards that vary with traffic, and Shopify calls its 2025 one \"not a very scientific comparison\"",
+    "ZJIT, Shopify's newer Rust JIT, was reported \"probably as fast as or faster than\" YJIT in October 2026 based only on redacted Grafana charts"
+  ],
+  "tradeoffs": [
+    "Higher memory use for compiled code and metadata",
+    "Building CRuby with YJIT requires a Rust toolchain"
+  ],
+  "evidence": [
+    {
+      "url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+      "quote": "YJIT 3.4 is ~92% faster than the interpreter across the headline benchmarks we track"
+    },
+    {
+      "url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+      "quote": "if we only compare YJIT's performance against that of the interpreter, and the interpreter slows down without anyone noticing, it will make YJIT look better"
+    },
+    {
+      "url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+      "quote": "YJIT 3.4 is 5-7% faster on our benchmarks than YJIT 3.3.6"
+    },
+    {
+      "url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+      "quote": "The graph below shows a comparison of YJIT 3.4's performance against YJIT 3.3.6 on an x86-64 machine (Xeon Platinum 8488C) on our largest benchmarks"
+    },
+    {
+      "url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+      "quote": "turning on YJIT with Ruby 3.3 increases memory usage by 21% on average"
+    },
+    {
+      "url": "https://railsatscale.com/2025-01-10-yjit-3-4-even-faster-and-more-memory-efficient/",
+      "quote": "this is not a very scientific comparison"
+    },
+    {
+      "url": "https://railsatscale.com/2023-09-18-ruby-3-3-s-yjit-runs-shopify-s-production-code-15-faster/",
+      "quote": "Ruby 3.3 YJIT is 15% faster than the Ruby 3.3 interpreter"
+    },
+    {
+      "url": "https://railsatscale.com/2023-09-18-ruby-3-3-s-yjit-runs-shopify-s-production-code-15-faster/",
+      "quote": "Discourse: 15.8-19.6% speedup Lobsters: 26% speedup CompanyCam: 20-40% speedup GMO Pepabo: 18% speedup (in Japanese) Timee: 10% speedup (in Japanese) STORES: 6.5-7.5% speedup (in Japanese) MedPeer: 2.8% speedup"
+    },
+    {
+      "url": "https://railsatscale.com/2023-09-18-ruby-3-3-s-yjit-runs-shopify-s-production-code-15-faster/",
+      "quote": "Depends on over 220 Ruby gems"
+    },
+    {
+      "url": "https://shopify.engineering/porting-yjit-ruby-compiler-to-rust",
+      "quote": "porting YJIT from C to Rust"
+    },
+    {
+      "url": "https://shopify.engineering/porting-yjit-ruby-compiler-to-rust",
+      "quote": "It took us three months to complete the port of YJIT from C to Rust"
+    },
+    {
+      "url": "https://railsatscale.com/2026-10-09-zjit-is-now-as-fast-as-yjit/",
+      "quote": "ZJIT is probably as fast as or faster than YJIT"
+    },
+    {
+      "url": "https://railsatscale.com/2026-10-09-zjit-is-now-as-fast-as-yjit/",
+      "quote": "The absolute numbers on the Y-axis have been redacted"
+    },
+    {
+      "url": "https://github.com/ruby/ruby/blob/0f08009ac550cf3e2d4c6de4b8eca0bf98b5e829/doc/jit/yjit.md",
+      "quote": "It lazily compiles code using a Basic Block Versioning (BBV) architecture."
+    },
+    {
+      "url": "https://github.com/ruby/ruby/blob/0f08009ac550cf3e2d4c6de4b8eca0bf98b5e829/doc/jit/yjit.md",
+      "quote": "YJIT is currently supported for macOS, Linux and BSD on x86-64 and arm64/aarch64 CPUs, and for Windows (mswin) on x64 and arm64 CPUs."
+    },
+    {
+      "url": "https://github.com/ruby/ruby/blob/0f08009ac550cf3e2d4c6de4b8eca0bf98b5e829/yjit/Cargo.toml",
+      "quote": "rust-version = \"1.58.0\" # Minimally supported rust version"
+    }
+  ],
+  "checked": "2026-12-09"
+}

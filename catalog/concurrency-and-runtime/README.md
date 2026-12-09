@@ -116,6 +116,7 @@
 | [**RTIC (Real-Time Interrupt-driven Concurrency)**](embedded/rtic-rs-rtic.md) | Interrupt-driven, preemptive concurrency framework for Cortex-M and RISC-V; in a 2022 test it had about 4x lower interrupt-to-task latency than FreeRTOS/C and 3x lower than Embassy. | B | ✅ Holds up |
 | [**defmt (deferred-formatting logging for microcontrollers)**](embedded/knurling-rs-defmt.md) | Logging that sends interned format-string IDs and raw arguments and formats on the host; per its authors, about 8.7x less flash than core::fmt for a panic and 37% fewer instructions per log line. | C | ✅ Holds up |
 | [**Embassy (async executor and HALs for microcontrollers)**](embedded/embassy-rs-embassy.md) | Async/await executor and HALs for microcontrollers; beat FreeRTOS/C on interrupt latency, flash and RAM in one 2022 test, though FreeRTOS switched tasks faster and RTIC beat both. | B | 🟡 Holds up in part |
+| [**Veloxity (Rust UAV flight-control firmware for ROSflight)**](embedded/byu-magicc-veloxity.md) | Rust rewrite of the ROSflight UAV firmware; same flash size and tracking, with about 24% lower mean command round-trip time but slightly worse minimum and 99th-percentile latency. | C | 🟡 Holds up in part |
 
 ## [Virtual machine monitors and container runtimes](virtualization-and-containers/README.md)
 
@@ -131,6 +132,7 @@
 | [**Firecracker (microVM monitor)**](virtualization-and-containers/firecracker-microvm-firecracker.md) | AWS's Rust microVM monitor: about 3MB of VMM overhead vs QEMU's 131MB and a faster boot, but an independent study found slower teardown erasing most of the gain. | B | 🟡 Holds up in part |
 | [**Hyperlight (micro-VM sandboxes for function execution)**](virtualization-and-containers/hyperlight-dev-hyperlight.md) | Microsoft's embeddable micro-VM manager: 1-2 ms per VM for no-OS guests first-party; independently, a warm Python start 5.9x faster than docker run but slower than plain python3. | B | 🟡 Holds up in part |
 | [**youki (OCI container runtime)**](virtualization-and-containers/youki-dev-youki.md) | Rust OCI runtime that halves runc's create-to-delete time in its own README, but only edged runc by about 6% through containerd in an independent test. | B | 🟡 Holds up in part |
+| [**docker-repack (re-layered zstd Docker images, against the original images)**](virtualization-and-containers/orf-docker-repack.md) | Repacks Docker images into deduplicated zstd layers; image copies are 3-8x faster, measured as skopeo downloads without unpacking. | C | 🟡 Holds up in part |
 | [**Quark (secure container runtime with its own guest kernel and VMM)**](virtualization-and-containers/quarkcontainer-quark.md) | Rust secure container runtime (own guest kernel and VMM); 2.4-4.1x Kata's Redis throughput in its paper, but only with its RDMA networking against Kata over TCP. | C | 🟡 Holds up in part |
 | [**runwasi (containerd shims for Wasm workloads)**](virtualization-and-containers/containerd-runwasi.md) | containerd shims that run Wasm modules in-process; ran 1,000 hello-world tasks at 3.9x the rate of runc containers running wasmtime, in one first-party run. | C | 🟡 Holds up in part |
 | [**Clone (KVM VMM with copy-on-write VM fork)**](virtualization-and-containers/unixshells-clone.md) | A 25K-line Rust KVM VMM that forks warm template VMs in under 20 ms with shared copy-on-write memory; its speed comparisons cite other VMMs' docs, and Firecracker's snapshot restore is as fast. | D | 🟡 Holds up in part |
@@ -142,7 +144,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**LLRT (Low Latency Runtime, AWS Labs' JavaScript runtime for Lambda)**](serverless/awslabs-llrt.md) | AWS Labs' QuickJS-based JavaScript runtime for Lambda in Rust: cold starts around 10x faster than Node.js for small functions, at the cost of a JIT and Node.js compatibility. | B | ✅ Holds up |
 | [**Rust runtime for AWS Lambda (lambda_runtime, cold start)**](serverless/awslabs-aws-lambda-rust-runtime.md) | Rust on Lambda's provided.al2023 runtime spent about 21 ms in the cold-start init phase in an independent daily benchmark, against 79 ms for Python 3.13 and 146 ms for Node.js 22. | B | ✅ Holds up |
+| [**Datadog Lambda Extension, next generation (Bottlecap, in Rust)**](serverless/datadog-datadog-lambda-extension.md) | Datadog's Lambda extension rewritten in Rust: cold-start overhead down from about 450 ms to 50-70 ms and memory down 40% against the Go agent-based version. | C | ✅ Holds up |
 | [**lambroute (Python Lambda API router with a Rust core)**](serverless/happy-chandru-raju-lambroute.md) | FastAPI-style router for Python Lambda functions; cold-starts in 28.5 ms vs 58.9 ms for Powertools and 177 ms for FastAPI + Mangum, mostly from importing less. | C | ✅ Holds up |
 
 ## [Operating-system kernels and drivers](kernels-and-drivers/README.md)
@@ -237,6 +241,7 @@
 | [**Wasmer (Cranelift, Singlepass and LLVM backends)**](wasm-runtimes/wasmerio-wasmer.md) | Wasm runtime with three backends: ties Wasmtime when both use Cranelift, while Singlepass compiles 10x faster but runs 2.3x to 3.6x slower. | A | 🟡 Holds up in part |
 | [**Pulley (Wasmtime's portable bytecode interpreter)**](wasm-runtimes/bytecodealliance-wasmtime-pulley.md) | Wasmtime's portable interpreter: runs where Cranelift has no backend, but executes 16x-21x slower than Cranelift and 2.2x-2.9x slower than Wasmi, and starts up as slowly as Cranelift. | B | 🟡 Holds up in part |
 | [**Wizer (WebAssembly pre-initializer)**](wasm-runtimes/bytecodealliance-wizer.md) | Snapshots a Wasm module after its initialization function runs, so startup skips that work; 1.35x to 6x faster instantiation in its two 2020 benchmarks. | C | 🟡 Holds up in part |
+| [**Lucet (Fastly's ahead-of-time WebAssembly compiler and runtime)**](wasm-runtimes/bytecodealliance-lucet.md) | Fastly's AOT WebAssembly runtime claimed under 50 µs instantiation versus about 5 ms for V8; it is end-of-life and its tricks now live in Wasmtime. | D | ❌ Doesn't hold up |
 
 ## [Embedded scripting](embedded-scripting/README.md)
 
@@ -263,6 +268,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](language-runtimes/longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
+| [**YJIT (CRuby's JIT compiler, written in Rust)**](language-runtimes/ruby-ruby-yjit.md) | CRuby's Rust-written JIT: about 92% faster than the interpreter on Shopify's benchmarks and 15% faster on its production storefronts, at a memory cost. | B | ✅ Holds up |
 | [**Bun 1.4 (the Rust port of Bun)**](language-runtimes/oven-sh-bun.md) | Bun's JavaScript runtime and toolkit, ported from Zig to Rust in v1.4; 2-5% faster on HTTP and build benchmarks than the last Zig release, and no longer leaks memory across repeated builds. | C | ✅ Holds up |
 | [**monoruby (Ruby VM and JIT compiler)**](language-runtimes/sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
 | [**Raven (Uxn virtual machine, against the uxnemu reference)**](language-runtimes/mkeeter-raven.md) | Uxn VM in safe Rust that beats the C reference emulator by 12-23%, with assembly backends 1.6-1.8x faster on AArch64. | C | ✅ Holds up |
@@ -299,6 +305,7 @@
 | [**smalloc (global allocator)**](allocators/zooko-smalloc.md) | A 406-line Rust memory allocator that cut simd-json and rebar benchmark time 18-27% versus the system allocator, in the same band as mimalloc and rpmalloc. | A | ✅ Holds up |
 | [**snmalloc-rs (snmalloc global allocator)**](allocators/microsoft-snmalloc.md) | Rust bindings for Microsoft's message-passing allocator; 7.2x faster than glibc on cross-thread frees and 4-18% faster on real programs. | A | ✅ Holds up |
 | [**stumpalo (bump allocator)**](allocators/codeberg-org-414owen-stumpalo.md) | A bump allocator with a six-instruction fast path; about 3.3x faster than bumpalo on fixed-size allocations, at parity on runtime-length slices and strings. | A | ✅ Holds up |
+| [**Columnation (columnar arena for owned Rust types, against cloning into a Vec)**](allocators/frankmcsherry-columnation.md) | Arena that stores owned Strings and Vecs in a few big regions; refilling it is 7-23x faster than cloning nested records into a Vec. | C | ✅ Holds up |
 | [**talc (no_std and WebAssembly allocator)**](allocators/sfbdragon-talc.md) | no_std and WebAssembly allocator; 2.4x the allocation throughput of Rust's default wasm allocator, dlmalloc, in its own benchmark, at about a quarter of the code size. | C | ✅ Holds up |
 | [**bump-scope (bump arena with scopes)**](allocators/bluurryy-bump-scope.md) | Bump arena with scopes and checkpoints; matches bumpalo or saves a few instructions per allocation, up to 3.4x fewer when the layout isn't known at compile time. | A | 🟡 Holds up in part |
 | [**rpmalloc (rpmalloc-rs global allocator)**](allocators/embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |
@@ -306,4 +313,5 @@
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
 | [**blink-alloc (bump arena allocator)**](allocators/zakarumych-blink-alloc.md) | Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce. | C | 🟡 Holds up in part |
 | [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |
+| [**RingAl (ring buffer allocator, against Vec<u8> on the system allocator)**](allocators/bmuddha-ringal.md) | Ring-buffer allocator for short-lived byte buffers; 1.3-2.8x faster than Vec<u8> in unpublished, pre-0.3 benchmarks on macOS. | C | 🟡 Holds up in part |
 | [**elfmalloc (allocators-rs)**](allocators/ezrosent-allocators-rs.md) | A 2017 pure-Rust multi-threaded malloc charted against jemalloc and ptmalloc2 under WSL; chart-only results, and it no longer builds on any current compiler. | D | ❌ Doesn't hold up |

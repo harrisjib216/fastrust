@@ -153,6 +153,7 @@
 | [**Diesel (sync ORM and query builder)**](sql-drivers/diesel-rs-diesel.md) | Rust ORM with compile-time checked queries; loads 10,000-row results 1.2x to 1.4x faster than sqlx, ties it on single rows. | A | 🟡 Holds up in part |
 | [**tokio-postgres (async PostgreSQL driver)**](sql-drivers/rust-postgres-rust-postgres.md) | Async PostgreSQL driver; 1.5x to 1.9x faster than sqlx on 10,000-row results, slower on one-row queries in the same suite. | A | 🟡 Holds up in part |
 | [**zero-mysql (sync and async MySQL client)**](sql-drivers/elbaro-zero-mysql.md) | Young MySQL client with sync and async APIs; 1.5x to 1.6x faster than sqlx on 10,000-row selects in Diesel's suite, but level with the mysql crate. | A | 🟡 Holds up in part |
+| [**Prisma query engine (the native Rust engine behind Prisma Client 2-6)**](sql-drivers/prisma-prisma-engines-query-engine.md) | Prisma's native Rust query engine lost to a TypeScript executor with a Wasm-compiled planner: up to 3.4x slower on large results because of cross-language serialization, so Prisma removed it. | C | 🟡 Holds up in part |
 
 ## [Connection pools](connection-pools/README.md)
 
@@ -186,6 +187,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fliplru (two-generation LRU cache with a sizing signal)**](caches/ddalton-fliplru.md) | Two-generation LRU: 2.2x faster puts and 1.2x faster gets than the lru crate, but a lower hit ratio at equal memory. | A | ✅ Holds up |
+| [**MemoCache (fixed-size memoization cache, against HashMap and BTreeMap)**](caches/codeberg-org-krisvanrens-memo-cache-rs.md) | Fixed-size no_std memoization cache: lookups beat SipHash HashMap up to about 16-32 entries, then its linear scan loses. | C | ✅ Holds up |
 | [**quick_cache (S3-FIFO concurrent cache)**](caches/arthurprs-quick-cache.md) | Sharded S3-FIFO cache: up to 5.5x the hit ratio of Mutex<LRU> at similar per-op cost, about 4x faster than Mini Moka. | C | ✅ Holds up |
 | [**cachebox (in-memory caches, Python package)**](caches/awolverp-cachebox.md) | Rust-backed LRU/LFU/TTL caches and memoizing decorators for Python; 1.4-10.5x faster per operation than cachetools in its benchmark, short of the claimed 10-50x. | A | 🟡 Holds up in part |
 | [**schnellru (LRU map on one hash table)**](caches/koute-schnellru.md) | LRU map built into one hashbrown table; 1.06x-1.43x faster than the lru crate in a third-party run, short of the README's 'up to 2x'. | A | 🟡 Holds up in part |
@@ -193,6 +195,7 @@
 | [**TinyUFO (Pingora's S3-FIFO + TinyLFU concurrent cache)**](caches/cloudflare-pingora-tinyufo.md) | Lock-free S3-FIFO + TinyLFU cache: 21x a Mutex<lru> on contended reads of 100 keys, but slower than Mutex<LRU> on every eviction-heavy trace. | B | 🟡 Holds up in part |
 | [**lazy-lru (LRU cache with lazy eviction)**](caches/behzadnouri-lazy-lru.md) | LRU cache that lets itself grow to 2x capacity and evicts in batches: about 1.3x faster gets and 1.6x faster puts than the lru crate in its own benchmark. | C | 🟡 Holds up in part |
 | [**stretto (Rust port of Ristretto)**](caches/al8n-stretto.md) | TinyLFU cache ported from Go's Ristretto; wins hit ratio only on small caches over skewed keys, and 0.8 measured broken. | C | 🟡 Holds up in part |
+| [**local_lru (thread-local LRU cache, against moka)**](caches/a-agmon-locallru.md) | Per-thread LRU cache claimed 'nearly twice as fast as moka', but each thread has a private cache while moka shares one; chart only. | D | 🟡 Holds up in part |
 
 ## [Files and directories](files-and-directories/README.md)
 

@@ -7,4 +7,5 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**FaultScope (stabilizer simulator for quantum error correction)**](yuguoshao-faultscope.md) | Rust stabilizer simulator for quantum error correction; in its paper 1.7x faster than Stim on large random Clifford circuits and 1.9-3.3x on noisy surface codes, and the only one to finish d=100. | A | ✅ Holds up |
+| [**Cqlib (quantum computing SDK with a Rust core)**](cq-lib-cqlib.md) | Rust-core quantum SDK; 26x faster gradients than Qiskit's ReverseEstimatorGradient and 3.2x PennyLane up to 12 qubits, but PennyLane wins at 14-16 qubits. | C | 🟡 Holds up in part |
 | [**LogosQ (quantum circuit simulation library)**](zazabap-logosq.md) | Rust quantum simulator whose 120-900x QFT wins come from swapping the circuit for an FFT or MPS shortcut; on VQE it is 2-5x faster than Qiskit and only on par with Yao.jl and Q#. | C | 🟡 Holds up in part |

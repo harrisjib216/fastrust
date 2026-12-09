@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/sebastienrousseau/staticweaver",
+  "name": "StaticWeaver (templating engine, against Tera, MiniJinja and Askama)",
+  "domain": "server-and-networking",
+  "category": "templates",
+  "baseline": "Tera, the default runtime template engine, plus MiniJinja and compiled Askama, on the same workloads",
+  "verdict": "reject",
+  "verdict_reason": "The crate describes itself as a 'Small, safe, fast templating engine' and headlines 'Tera-tier templating', but its own Criterion table has Tera faster on six of seven workloads, by 1.3-5.5x (e.g. each_1000 557 µs vs 171 µs, if_chain 2.51 µs vs 455 ns); the only win is HTML-escape-heavy rendering (26.2 µs vs 77.8 µs, the README's 'Beats Tera 3.0×') (ratios derived from page data). The 'Wins or ties Minijinja on 4/7' line counts results 4-8% slower as ties, and loops and conditionals are 2.5-3.8x slower than MiniJinja. It is not faster than the default.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; Criterion harness and settings are stated, hardware only as Apple M-series.",
+  "claimed_speedup": "simple_sub 497 ns vs Tera 388 ns; each_1000 557 µs vs 171 µs (MiniJinja 184 µs); if_chain 2.51 µs vs 455 ns; escape_heavy 26.2 µs vs Tera 77.8 µs (Beats Tera 3.0×)",
+  "workload": "Rendering seven template micro-benchmarks: single and 32 substitutions, a 10 KB escape-heavy body, loops of 100 and 1,000 items, nested conditionals and a filter chain",
+  "metric": "time per render (Criterion)",
+  "hardware": "Apple M-series",
+  "os": "macOS",
+  "toolchain": "Rust stable",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/sebastienrousseau/staticweaver/blob/82d2269f5435af96bc5acab2e417df261e29a6a4/README.md",
+  "repo_url": "https://github.com/sebastienrousseau/staticweaver",
+  "docs_url": "https://docs.rs/staticweaver",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; core builds for no_std + alloc",
+  "install": "cargo add staticweaver",
+  "maintenance_status": "active (last commit 2026-12-06)",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Templating engine billed as 'fast' and 'Tera-tier' that its own benchmarks show slower than Tera on 6 of 7 workloads.",
+  "how_it_is_fast": "Interprets parsed templates at run time with an entity-aware scalar escape fast path; no compile-time code generation.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Rendering speed matters: Tera, MiniJinja or Askama were faster on loops and conditionals in its own table"
+  ],
+  "caveats": [
+    "Wins only on escape-heavy rendering",
+    "Hardware given only as Apple M-series"
+  ],
+  "tradeoffs": [
+    "Mustache-compatible syntax with Tera-style expressions; zero unsafe code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sebastienrousseau/staticweaver/blob/82d2269f5435af96bc5acab2e417df261e29a6a4/crates/staticweaver/Cargo.toml",
+      "quote": "Small, safe, fast templating engine for Rust."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/staticweaver/blob/82d2269f5435af96bc5acab2e417df261e29a6a4/README.md",
+      "quote": "Benchmarked on Apple M-series, Rust stable. All libraries compiled with `--release` via Criterion (2 s warm-up + 5 s measurement)."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/staticweaver/blob/82d2269f5435af96bc5acab2e417df261e29a6a4/README.md",
+      "quote": "| Workload | staticweaver | Tera | Minijinja | Askama |\n| :--- | ---: | ---: | ---: | ---: |\n| `simple_sub` (1 tag) | **497 ns** | 388 ns | 591 ns | 95 ns |\n| `many_sub_32` (32 tags) | **12.85 µs** | 5.96 µs | 14.40 µs | 973 ns |\n| `escape_heavy` (10 KB body, 5% metachar) | 26.2 µs† | 77.8 µs | 24.3 µs | 23.2 µs |\n| `each_100` | 58.3 µs | 17.8 µs | 23.6 µs | 5.24 µs |\n| `each_1000` | 557 µs | 171 µs | 184 µs | 51.9 µs |\n| `if_chain` (nested conditionals) | 2.51 µs | 455 ns | 656 ns | 25.4 ns |\n| `filter_chain` (`trim \\| upper`) | **1.03 µs** | 620 ns | 988 ns | 198 ns |"
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/staticweaver/blob/82d2269f5435af96bc5acab2e417df261e29a6a4/README.md",
+      "quote": "**Wins or ties Minijinja on 4/7 workloads.** Beats Tera 3.0× on `escape_heavy`."
+    },
+    {
+      "url": "https://github.com/sebastienrousseau/staticweaver/blob/82d2269f5435af96bc5acab2e417df261e29a6a4/README.md",
+      "quote": "Tera-tier templating in bytes."
+    }
+  ],
+  "checked": "2026-12-09"
+}

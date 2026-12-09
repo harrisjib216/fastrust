@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/b-vanstraaten/qarray",
+  "name": "QArray (constant-capacitance quantum-dot array simulator, Rust and JAX cores)",
+  "domain": "numerics-and-media",
+  "category": "scientific-simulation",
+  "baseline": "Brute-force ground-state search of the constant capacitance model, as implemented in earlier quantum-dot simulators (re-implemented by the authors in Python, Rust and JAX for the comparison)",
+  "verdict": "downgrade",
+  "verdict_reason": "QArray's speed over the field's brute-force approach comes from a new algorithm: it considers only the charge states neighbouring the continuous minimum (at least 243x fewer states for five dots), plus an optional threshold approximation. Against brute force the Rust and JAX cores are at least an order of magnitude faster beyond five dots, but the timings are only in figures. On CPU the Rust core performs about the same as the JAX core for open arrays and is better only for closed ones. The fastest result, a 16-dot diagram in under a second, comes from JAX on a GPU, not from Rust.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, and the comparison numbers are only in plots; the text gives directional ratios. The CPU and GPU are named.",
+  "claimed_speedup": "Default algorithm vs brute force: at least one order of magnitude faster beyond five dots (chart only); the algorithm considers at least 243 times fewer charge states for a five-dot, five-charge array; Rust and JAX approximately equal on CPU for open arrays; 16-dot 100 × 100 diagram in under a second with JAX on GPU",
+  "workload": "Compute ground-state charge configurations over 100x100 randomly chosen gate-voltage configurations for open and closed arrays of increasing dot count with random capacitance matrices.",
+  "metric": "time",
+  "hardware": "Apple M1 Pro (CPU) and NVIDIA GTX 1080 Ti (GPU)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-04",
+  "benchmark_url": "https://arxiv.org/html/2404.04994v1",
+  "repo_url": "https://github.com/b-vanstraaten/qarray",
+  "docs_url": "https://qarray.readthedocs.io/en/latest/",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Python front end with a Rust core (qarray-rust-core, PyO3/Rayon) and a JAX core",
+  "platforms": "Python wheels for Linux, macOS and Windows; GPU via JAX",
+  "install": "pip install qarray",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-01-19",
+  "one_liner": "Quantum-dot charge-stability simulator with Rust and JAX cores; an order of magnitude or more faster than brute-force constant-capacitance solving, mostly thanks to its algorithm.",
+  "how_it_is_fast": "Instead of enumerating all (n_max+1)^n_dot charge states, it solves the continuous relaxation with OSQP and evaluates only neighbouring integer states; the Rust core parallelises over voltage pixels with Rayon and memoises discrete-state evaluations.",
+  "use_it_when": [
+    "You simulate charge stability diagrams of arrays with more than four or five dots",
+    "You generate large training datasets or run digital twins of quantum-dot devices"
+  ],
+  "skip_it_when": [
+    "Very small arrays, where brute force is already fast",
+    "You need effects beyond the constant capacitance model"
+  ],
+  "caveats": [
+    "First-party; runtimes only in figures",
+    "Baseline is the authors' own brute-force implementation",
+    "The speedup is algorithmic; Rust is not faster than the JAX core on CPU for open arrays"
+  ],
+  "tradeoffs": [
+    "The thresholded variant trades exactness for speed"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2404.04994v1",
+      "quote": "Compared to the brute force method, for arrays with more than five dots, the Rust and JAX implementations of the default algorithm are at least one order of magnitude faster and gain more time advantage as the number of dots increases."
+    },
+    {
+      "url": "https://arxiv.org/html/2404.04994v1",
+      "quote": "For example, our default algorithm, in the case of a five-dot array containing five charges, reduces the number of change states considered by at least 243 243 times compared to a brute-force approach."
+    },
+    {
+      "url": "https://arxiv.org/html/2404.04994v1",
+      "quote": "On the CPU, our Rust and JAX cores demonstrate approximately equal performances for open dot arrays. However, for closed dot arrays, the Rust core leverages optimisations that confer enhanced performance in the simulation of large arrays. Nevertheless, the advantage of these optimisations is eclipsed by the raw computational power harnessed by the JAX core when executed on the GPU."
+    },
+    {
+      "url": "https://arxiv.org/html/2404.04994v1",
+      "quote": "The GPU-accelerated JAX algorithm can compute the charge stability diagram of a 16-dot array featuring 100 × 100 100\\times 100 gate voltage pixels in less than a second for both open and closed configurations."
+    },
+    {
+      "url": "https://arxiv.org/html/2404.04994v1",
+      "quote": "executed on both the CPU within the Apple M1 Pro system on chip (SoC) and an NVIDIA GTX 1080Ti GPU (Fig. 4 (a-b))."
+    },
+    {
+      "url": "https://arxiv.org/html/2404.04994v1",
+      "quote": "the problem of computing the lowest energy charge configuration in a brute force manner, as implemented in Refs. [ 8 , 2 ] , scales with"
+    }
+  ],
+  "checked": "2026-12-09"
+}

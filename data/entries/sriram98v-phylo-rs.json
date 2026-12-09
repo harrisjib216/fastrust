@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/sriram98v/phylo-rs",
+  "name": "Phylo-rs (phylogenetic tree library, crate phylo)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "DendroPy and TreeSwift (Python), the common scriptable tree libraries; Gotree (Go), Genesis and CompactTree (C++), ape (R) and the phylotree crate also timed",
+  "verdict": "downgrade",
+  "verdict_reason": "The BMC Bioinformatics paper reports, single-threaded on an i7-10700K, a near 100x speedup over all compared libraries in tree traversals and LCA queries and about 10x in Robinson-Foulds distance, NNI and contraction, with DendroPy and TreeSwift unable to read trees past 50K-100K taxa. The comparison is loose, though: each library was timed with its own language's timer, and ape and Gotree with the system time utility, which for a command-line tool like Gotree includes process start-up and tree parsing, so the 100x over Gotree on NNI is not like for like. Gotree was also 10 times faster than Phylo-rs at simulating Yule trees. Against the Python libraries the gap is real.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; CPU, OS and single-thread setting are stated and benchmarks live in the repository, but timing methods differ per library and the results are given only as plots plus rounded multipliers.",
+  "claimed_speedup": "Single thread: near 100x speedup in tree traversals and LCA retrieval, 10x in Robinson-Foulds distance, NNI and tree contraction; 10x over Dendropy and phylotree for RF distance; but slower than gotree by a factor of 10 at Yule tree simulation",
+  "workload": "Tree traversal, LCA, Robinson-Foulds distance, NNI, contraction and Yule simulation on random trees of 200 to 10,000 taxa; newick parsing memory up to 100K+ taxa.",
+  "metric": "time per operation and memory",
+  "hardware": "Intel Core i7-10700K @ 3.80GHz, single thread",
+  "os": "Arch Linux (kernel 6.6.28-2-lts)",
+  "toolchain": "",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+  "repo_url": "https://github.com/sriram98v/phylo-rs",
+  "docs_url": "https://docs.rs/phylo",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, including WebAssembly",
+  "install": "cargo add phylo",
+  "maintenance_status": "active (6.0.0; last commit 2026-08-08)",
+  "stars": null,
+  "last_commit": "2026-08-08",
+  "one_liner": "Rust phylogenetics library: about 100x faster tree traversal and 10x faster RF distance than DendroPy and peers, though Gotree simulates trees 10x faster.",
+  "how_it_is_fast": "Trees are stored in flat, index-addressed node arenas with optional fxhash maps and bit-vector clade sets, so traversals and bipartition comparisons are cache-friendly loops without Python object overhead; rayon iterators and SIMD bit operations are optional.",
+  "use_it_when": [
+    "Pairwise RF distances or traversals over thousands of large trees, e.g. MCMC tree samples",
+    "Trees too deep for DendroPy or TreeSwift (past the Python recursion limit)"
+  ],
+  "skip_it_when": [
+    "Simulating Yule trees, where Gotree was 10x faster"
+  ],
+  "caveats": [
+    "First-party benchmark with a different timer per library; command-line tools were timed with the system time utility",
+    "Numbers are read from plots and rounded to orders of magnitude"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "Each comparison was performed on an Intel(R) Core(TM) i7-10700K 3.80GHz CPU running Arch Linux v6.6.28-2-lts and was executed on a single thread."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "Phylo-rs shows a near 100x speedup in tree traversals and least common ancestor retrievals, and a 10x speedup in computing the Robinson-Foulds distance, Nearest Neighbor Interchange, and tree contraction"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "Phylo-rs achieves a 10x speedup compared to Dendropy and phylotree in computing the RF distance between trees."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "In the simulation of Yule trees, Phylo-rs maintains a similar runtime to that of phylotree, but is still slower than gotree by a factor of 10. Phylo-rs shows a 100x speedup in performing an NNI operation on a tree compared to gotree."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "The runtimes for each algorithm were recorded internally using the respective programming language time utilities;"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "], the system time utility for ape ["
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12309125/fullTextXML",
+      "quote": "Notably, Treeswift and Dendropy cannot read trees with over 50K and 100K taxa, respectively, as these trees exceed the Python depth recursion limit and were excluded from the analysis."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/databio/gtars",
+  "name": "gtars-tokenizers (genomic interval tokenization)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "bedtools and BEDOPS interval overlap (C++), with bedtk (C) as the fastest existing tool",
+  "verdict": "confirm",
+  "verdict_reason": "The paper's benchmark maps 10k, 100k and 1M query regions onto a universe of more than a million intervals. The Rust tokenizer is about 2-3x faster than bedtools and BEDOPS and on par with bedtk, so it matches the fastest C tool rather than beating it. The numbers come only from a figure, with no hardware, versions or raw timings.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, and the runtimes are only in a figure; the text gives a directional 2-3x range with no machine or tool versions.",
+  "claimed_speedup": "Around 2- 3x faster than bedtools and bedops for universes with >1 million intervals, comparable to bedtk, across 1m, 100k and 10k query regions",
+  "workload": "Assign query genomic intervals (1M, 100k and 10k regions) to overlapping regions of a fixed universe of more than one million intervals, with the BITS and AIList overlap methods.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-11",
+  "benchmark_url": "https://arxiv.org/html/2511.01555v1",
+  "repo_url": "https://github.com/databio/gtars",
+  "docs_url": "https://docs.rs/gtars-tokenizers",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with Python, R, WebAssembly and CLI bindings",
+  "platforms": "Linux, macOS, Windows; Python wheels (gtars), R package, wasm",
+  "install": "pip install gtars (Rust: cargo add gtars-tokenizers)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-20",
+  "one_liner": "Rust genomic-interval tokenizer with Hugging Face-style APIs; about 2-3x faster than bedtools/BEDOPS on million-interval universes and on par with bedtk.",
+  "how_it_is_fast": "The universe is indexed once in memory (binary interval search tree or augmented interval list) and queries are answered in-process, instead of general-purpose interval tools that read and sort BED files per invocation.",
+  "use_it_when": [
+    "You tokenize genomic intervals against a fixed universe for machine learning in Python or R",
+    "You want in-memory overlap queries without shelling out to bedtools"
+  ],
+  "skip_it_when": [
+    "You already use bedtk for raw overlap speed: the paper shows parity",
+    "You need general interval arithmetic beyond overlap-to-universe assignment"
+  ],
+  "caveats": [
+    "First-party benchmark, numbers only in a figure",
+    "No hardware or tool versions stated",
+    "bedtools and BEDOPS are general-purpose CLI tools; part of the gap is file I/O and process overhead"
+  ],
+  "tradeoffs": [
+    "Specialised to universe-based tokenization rather than general interval operations"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2511.01555v1",
+      "quote": "For large universes with >1 million intervals (like those used in genomic interval machine learning), gtars-tokenizers is around 2- 3x faster than bedtools and bedops , while being comparable to bedtk . This pattern holds across different query sizes (1M, 100k, and 10k regions)"
+    },
+    {
+      "url": "https://arxiv.org/html/2511.01555v1",
+      "quote": "We compare gtars/tokenizers to bedtools , bedops , and bedtk . These tools focus on general-purpose genomic interval arithmetic and are not optimized for machine learning applications."
+    },
+    {
+      "url": "https://arxiv.org/html/2511.01555v1",
+      "quote": "gtars/bits , which uses binary interval tree search (BITS) 21 , and gtars/alist , which uses an augmented interval list (AIList) 13 . Both methods are implemented in Rust for performance and memory efficiency."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/BQXBQX/rnrm",
+  "name": "rust-nrm (npm registry switcher, against nrm)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "nrm, the Node.js npm registry manager, run as a subprocess",
+  "verdict": "downgrade",
+  "verdict_reason": "The table's 97.6-99.9% reductions (e.g. ls 137.92 µs vs 108.57 ms) compare two different things: the nrm side spawns the real nrm CLI, paying Node.js start-up and reading the user's registry file, while the rust-nrm side calls the CommandExecutor in-process against a mock store holding one registry, never starting a process or touching the user's configuration. A native binary should still beat a Node CLI that mostly measures interpreter start-up, but these figures leave out rust-nrm's own process start and file I/O, so the size of the gap is not measured. The project has had no commits since December 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; both Criterion benches are public, but they measure different scopes and no hardware or nrm version is stated.",
+  "claimed_speedup": "ls 108.57 ms vs 137.92 µs; use 105.46 ms vs 2.0982 ms; add 108.76 ms vs 2.6138 ms; remove 97.447 ms vs 379.37 µs (nrm vs rust-nrm means)",
+  "workload": "ls, use, add and remove registry commands; nrm as a spawned process, rust-nrm as an in-process call with a mock store",
+  "metric": "time per command (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/BQXBQX/rnrm/blob/8aa3fa3b5e95377e6a787cc8ce862a7caa5d9bb9/README.md",
+  "repo_url": "https://github.com/BQXBQX/rnrm",
+  "docs_url": "https://docs.rs/rust-nrm",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows",
+  "install": "cargo install rust-nrm",
+  "maintenance_status": "stale (last commit 2024-12-04)",
+  "stars": null,
+  "last_commit": "2024-12-04",
+  "one_liner": "Native nrm replacement whose 98-99.9% faster table times nrm as a Node process but rust-nrm as an in-process call on a mock store.",
+  "how_it_is_fast": "A compiled binary avoids starting Node.js; the measured figures additionally skip process start and config-file I/O.",
+  "use_it_when": [
+    "Switching npm registries often from scripts, where Node start-up for each call adds up"
+  ],
+  "skip_it_when": [
+    "You need nrm features beyond ls/use/add/remove/test"
+  ],
+  "caveats": [
+    "Benchmarks measure different scopes on the two sides",
+    "Unmaintained since December 2024"
+  ],
+  "tradeoffs": [
+    "Separate config handling from nrm"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/BQXBQX/rnrm/blob/8aa3fa3b5e95377e6a787cc8ce862a7caa5d9bb9/README.md",
+      "quote": "| `ls`     | 106.27 ms, 108.57 ms, 110.87 ms | 136.21 µs, 137.92 µs, 139.85 µs | -99.87% (rust-nrm is faster) |\n| `use`    | 102.87 ms, 105.46 ms, 108.01 ms | 1.9379 ms, 2.0982 ms, 2.2669 ms | -98.02% (rust-nrm is faster) |\n| `add`    | 106.83 ms, 108.76 ms, 110.57 ms | 2.4322 ms, 2.6138 ms, 2.7835 ms | -97.60% (rust-nrm is faster) |\n| `remove` | 95.288 ms, 97.447 ms, 99.657 ms | 369.44 µs, 379.37 µs, 390.45 µs | -99.61% (rust-nrm is faster) |"
+    },
+    {
+      "url": "https://github.com/BQXBQX/rnrm/blob/8aa3fa3b5e95377e6a787cc8ce862a7caa5d9bb9/benches/nrm_benchmark.rs",
+      "quote": "let mut cmd = Command::new(\"nrm\");"
+    },
+    {
+      "url": "https://github.com/BQXBQX/rnrm/blob/8aa3fa3b5e95377e6a787cc8ce862a7caa5d9bb9/benches/rnrm_benchmark.rs",
+      "quote": "// Create a mock store\n            let mut store = Store {\n                registries: std::collections::HashMap::new(),\n            };"
+    },
+    {
+      "url": "https://github.com/BQXBQX/rnrm/blob/8aa3fa3b5e95377e6a787cc8ce862a7caa5d9bb9/benches/rnrm_benchmark.rs",
+      "quote": "let mut executor = CommandExecutor::new(store);\n                executor.execute(Commands::Ls).await;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

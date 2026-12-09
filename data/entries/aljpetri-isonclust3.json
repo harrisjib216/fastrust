@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/aljpetri/isonclust3",
+  "name": "isONclust3 (de novo clustering of long transcriptome reads into gene families)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "isONclust (Python), the original tool it replaces; also isONclust2 (C++ prototype), RATTLE and GeLuster",
+  "verdict": "confirm",
+  "verdict_reason": "In Bioinformatics, single-threaded isONclust3 had the lowest runtime on every dataset and was 10-100x faster than isONclust, RATTLE and GeLuster run on one core each. With the other tools given eight cores against isONclust3's one, it was still 5-20x faster on large datasets such as ALZ, and it was the only tool that could cluster the 37-million-read HG002 Revio set within 256 GB. Clustering quality was equal or slightly better. The speedup comes mostly from a new algorithm (dynamic minimizer cluster representations, no pairwise alignment) rather than the language. The C++ isONclust2 is about as fast on ONT data but uses far more memory.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the CPU type, OS, core counts and time limits are stated and the code is public, but per-dataset runtimes are only in figures and the Rust toolchain is not given.",
+  "claimed_speedup": "10–100 times faster than isONclust, RATTLE and GeLuster on large datasets (all on one core); 5–20 times faster than those tools on eight cores while isONclust3 uses one",
+  "workload": "Clustering eight PacBio and ONT cDNA datasets (0.5 to 37 million reads, including HG002 Revio) into gene families, with a 120 h and 256 GB limit.",
+  "metric": "time (wall clock) and peak memory",
+  "hardware": "Two 10-core Intel Xeon V4 CPUs per node, 128 or 256 GB RAM",
+  "os": "CentOS 7",
+  "toolchain": "",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+  "repo_url": "https://github.com/aljpetri/isONclust3",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btaf207",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (cargo)",
+  "install": "cargo install isONclust3",
+  "maintenance_status": "active (0.3.0; last commit 2025-12-15)",
+  "stars": null,
+  "last_commit": "2025-12-15",
+  "one_liner": "Rust successor to the Python isONclust: single-threaded, 10-100x faster than isONclust and other long-read clusterers, and the only one to finish a 37M-read Revio set.",
+  "how_it_is_fast": "Each cluster is represented by a growing set of high-confidence minimizers (weighted by base qualities) instead of one representative read, so reads are assigned by seed lookup with no pairwise alignment; an iterative merge step fixes over-splitting.",
+  "use_it_when": [
+    "Clustering large Iso-Seq or ONT cDNA runs into gene families before isONcorrect/isONform or de novo transcript analysis",
+    "isONclust or RATTLE run out of time or memory"
+  ],
+  "skip_it_when": [
+    "You need multithreading: isONclust3 is single-threaded"
+  ],
+  "caveats": [
+    "First-party benchmark; per-dataset times are in figures only",
+    "Speed comes mainly from a new algorithm, not from reimplementing isONclust",
+    "The isONclust2 C++ prototype is comparable in runtime on ONT data"
+  ],
+  "tradeoffs": [
+    "All reads are held in RAM",
+    "Similar or slightly more memory than GeLuster on most datasets"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "We show that isONclust3 yields results with higher or comparable quality to state-of-the-art algorithms but is 10–100 times faster on large datasets."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "We ran isONclust3 with one core and all other algorithms with one and eight cores."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "IsONclust3 consistently has the lowest runtime and is 10 to 100 times faster than isONclust, RATTLE, and GeLuster on individual datasets."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "When the other algorithms are run with eight cores, isONclust3 is still 5–20 times faster for larger, challenging datasets such as ALZ."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "IsONclust2 is comparable to the runtime of isONclust3 on the ONT datasets, but its memory usage exceeded the memory usage of any other tool we benchmarked."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "We used a CentOS 7, with two 10-core Intel Xeon V4 CPUs each."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12057813/fullTextXML",
+      "quote": "The isONclust3 algorithm is written in the Rust programming language and is available via"
+    }
+  ],
+  "checked": "2026-12-09"
+}

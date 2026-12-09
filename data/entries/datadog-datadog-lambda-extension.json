@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/datadog/datadog-lambda-extension",
+  "name": "Datadog Lambda Extension, next generation (Bottlecap, in Rust)",
+  "domain": "concurrency-and-runtime",
+  "category": "serverless",
+  "baseline": "Datadog's first-generation Lambda extension, built on the Go Datadog Agent",
+  "verdict": "confirm",
+  "verdict_reason": "Datadog measured the extension's cold-start overhead falling from about 450 ms to 70 ms (82%), memory from 128 MiB to 77 MiB and the binary from 55 MB to 7 MB after the Rust rewrite, and the README now ships it as the default (v88+ supports only it). The comparison is against a repurposed full Datadog Agent, so much of the win is from building a small purpose-built program rather than from Rust; Datadog's own announcement gives a different after-figure (about 50 ms).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog posts with dashboard numbers; the extension is open source, but the benchmark functions, runtimes and memory sizes are not published.",
+  "claimed_speedup": "Cold-start overhead: \"from approximately 450 ms to 70 ms\" (\"an 82 percent cold start performance improvement\"); the launch announcement says \"from around 450ms to approximately 50ms\". Memory \"from 128 mib to 77 mib\" (\"almost 40 percent\"); binary size \"from 55 mb down to 7 mb\". The Go extension's tuned floor was \"around 450-500 ms of additional cold start latency\"",
+  "workload": "AWS Lambda functions with the Datadog extension layer collecting metrics, traces and logs; overhead added to cold-start init and memory",
+  "metric": "latency (cold-start overhead), memory, binary size",
+  "hardware": "AWS Lambda",
+  "os": "Amazon Linux (Lambda)",
+  "toolchain": "",
+  "benchmark_date": "2025-04",
+  "benchmark_url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+  "repo_url": "https://github.com/DataDog/datadog-lambda-extension",
+  "docs_url": "https://docs.datadoghq.com/serverless/libraries_integrations/extension",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (bottlecap)",
+  "platforms": "AWS Lambda on x86_64 and arm64",
+  "install": "Add the Datadog-Extension Lambda layer (v88+ is Rust-only; v67 to v87 can opt out with DD_EXTENSION_VERSION=compatibility)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Datadog's Lambda extension rewritten in Rust: cold-start overhead down from about 450 ms to 50-70 ms and memory down 40% against the Go agent-based version.",
+  "how_it_is_fast": "The old extension was the general Datadog Agent (designed for hosts and clusters) trimmed down; Bottlecap is a small single-purpose Rust binary that starts quickly, does not run a garbage collector, and flushes telemetry after the invocation response where possible so the function is not held up. Every PR was benchmarked against cold-start overhead.",
+  "use_it_when": [
+    "You run Datadog on AWS Lambda and cold-start latency or memory headroom matters (it is the default from v88)"
+  ],
+  "skip_it_when": [
+    "You need a feature the next-generation extension does not support yet; it fails over to the legacy extension in versions that still bundle it",
+    "You want evidence for Rust over Go in general: the baseline was a repurposed full agent, not an equivalent Go rewrite"
+  ],
+  "caveats": [
+    "Two different after-figures (70 ms in the engineering post, about 50 ms in the announcement) and no published benchmark setup",
+    "The rewrite also changed architecture (purpose-built, fewer features, flush strategies), so Go vs Rust is not isolated"
+  ],
+  "tradeoffs": [
+    "Feature parity with the agent-based extension took time; incompatible configurations triggered a fallback to the legacy extension during rollout"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "cutting cold starts by 82 percent, reducing memory usage by 40 percent, and shrinking the binary size from 55 MB to just 7 MB"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "We found our direct cold start impact dropped dramatically from approximately 450 ms to 70 ms when compared with our first-generation Lambda extension. This meant that we realized an 82 percent cold start performance improvement"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "We were also able reduce our memory impact by almost 40 percent, dropping from 128 MiB to 77 MiB"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "we reduced our size impact from 55 MB down to 7 MB"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "we found the performance floor to still be around 450-500 ms of additional cold start latency"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "Initially, the Datadog Lambda Extension was built on top of our existing Datadog Agent , which is designed to collect resources for multiple hosts, pods, or even entire clusters"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "Published Apr 9, 2025"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/engineering/datadog-lambda-extension-rust/",
+      "quote": "Every PR would be benchmarked"
+    },
+    {
+      "url": "https://www.datadoghq.com/blog/datadog-next-gen-lambda-extension/",
+      "quote": "we improved our average cold start time from around 450ms to approximately 50ms"
+    },
+    {
+      "url": "https://github.com/DataDog/datadog-lambda-extension/blob/babb69196d4d78b44dcdfea318e957d5b8d70683/README.md",
+      "quote": "This new extension is packaged alongside our existing extension, yet offers substantially faster cold starts as well as lower resource consumption."
+    },
+    {
+      "url": "https://github.com/DataDog/datadog-lambda-extension/blob/babb69196d4d78b44dcdfea318e957d5b8d70683/README.md",
+      "quote": "`v88+` only supports the next-generation Lambda Extension."
+    }
+  ],
+  "checked": "2026-12-09"
+}

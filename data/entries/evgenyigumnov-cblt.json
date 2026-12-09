@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/evgenyigumnov/cblt",
+  "name": "Cblt (static file server and reverse proxy, against Nginx)",
+  "domain": "server-and-networking",
+  "category": "proxies",
+  "baseline": "nginx:latest Docker image (1.27.2 in the article) with its stock configuration, serving the same files",
+  "verdict": "downgrade",
+  "verdict_reason": "'10 times faster than Nginx for small content' rests on one ApacheBench run of 3,000 requests at 1,000 concurrent connections for a 23 KB image, where the median request took 179 ms on Cblt and 1209 ms on Nginx. Both servers ran in Docker on a Windows laptop (the article's transcripts are from MINGW64), with Nginx left at the image's default configuration and no repetitions; a 1.2 s median for a 23 KB file says more about that setup than about Nginx. In the same author's 5 MB test, Cblt was slightly slower than Nginx (median 1956 vs 1941 ms) and slower than Caddy.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Dockerfiles and ab commands are published, but there is one run per server, no hardware details and no tuning of the baseline.",
+  "claimed_speedup": "23 KB file, ab -c 1000 -n 3000, latency percentiles in ms: 50% 179 vs 1209, 100% 200 vs 2146; 5 MB file, ab -c 100 -n 300: 50% 1956 (Cblt) vs 1941 (Nginx) vs 1768 (Caddy)",
+  "workload": "ApacheBench against a 23 KB and a 5 MB PNG served from each server running in Docker on the same host",
+  "metric": "request latency percentiles (ms)",
+  "hardware": "Lenovo laptop (unspecified)",
+  "os": "Windows (Docker; MINGW64 shell)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/README.md",
+  "repo_url": "https://github.com/evgenyigumnov/cblt",
+  "docs_url": "https://docs.rs/cblt",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; Docker image",
+  "install": "cargo install cblt",
+  "maintenance_status": "stale (last commit 2025-06-04)",
+  "stars": null,
+  "last_commit": "2025-06-04",
+  "one_liner": "Tokio web server whose '10x faster than Nginx' is one ApacheBench run in Docker on Windows; on a 5 MB file it ties Nginx.",
+  "how_it_is_fast": "Async Tokio server with a simple Caddyfile-like config; no specific mechanism is documented for the small-file gap.",
+  "use_it_when": [
+    "A small Rust static server or reverse proxy with Caddy-style config and Docker-label routing"
+  ],
+  "skip_it_when": [
+    "You want measured throughput gains over a tuned Nginx or Caddy"
+  ],
+  "caveats": [
+    "Single ab run per server",
+    "Docker Desktop on Windows",
+    "Nginx stock config",
+    "Large-file test shows parity"
+  ],
+  "tradeoffs": [
+    "Much smaller feature set and user base than Nginx"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/README.md",
+      "quote": "**10 times faster than Nginx for small content under 100KB**"
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/README.md",
+      "quote": "Do test with Apache Benchmark (ab) for 3000 requests with 1000 concurrent connections. Download 23kb image from 127.0.0.1/logo.png"
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/README.md",
+      "quote": "| Percent | Cblt | Nginx |\n|---------|------|-------|\n| 50%     | 179 | 1209  |\n| 75%     | 194 | 1655  |\n| 100%    | 200 | 2146  |"
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/article-en.md",
+      "quote": "| Percent | Cblt | Nginx | Caddy |\n|---------|------|-------|-------|\n| 50%     | 1956 | 1941  | 1768  |\n| 75%     | 2101 | 2065  | 1849  |\n| 100%    | 2711 | 2360  | 2270  |"
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/article-en.md",
+      "quote": "I conducted a test with Apache Benchmark (ab) for 300 requests with 100 concurrent connections. Loading an image sized 5 MB from example.com/logo_huge.png."
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/article-en.md",
+      "quote": "igumn@lenovo MINGW64 ~/cblt/benchmark/nginx (main)"
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/article-en.md",
+      "quote": "Server Software:        nginx/1.27.2"
+    },
+    {
+      "url": "https://github.com/evgenyigumnov/cblt/blob/7e5bac6eadb4bc2fd03b21345d2a552b508900b6/benchmark/nginx/Dockerfile",
+      "quote": "FROM nginx:latest"
+    }
+  ],
+  "checked": "2026-12-09"
+}

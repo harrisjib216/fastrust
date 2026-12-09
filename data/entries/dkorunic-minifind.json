@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/dkorunic/minifind",
+  "name": "minifind (find reimplementation, against GNU find)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU find listing every entry of the same tree, run as a subprocess",
+  "verdict": "confirm",
+  "verdict_reason": "Walking a Linux kernel checkout (100,871 entries) with a warm page cache, minifind took 26.702 ms against GNU find's 92.998 ms over 100 Criterion samples on a 4-core/8-thread Xeon, about 3.5x, with both tools spawned as subprocesses and their output captured. The README attributes most of the gap to parallel traversal (GNU find is single-threaded) and says it shrinks toward parity on 1-2 cores and on a cold cache; it does not compare against fd or other parallel walkers.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Criterion harness (benches/walk.rs) clones the dataset itself and is public, and the CPU, dataset and cache state are stated; the find version and rustc version are not.",
+  "claimed_speedup": "Linux kernel tree, warm cache: minifind 26.702 ms vs find 92.998 ms (about 3.5× faster)",
+  "workload": "Listing all 100,871 entries (6,201 directories) of a shallow Linux kernel clone with default options, warm page cache",
+  "metric": "time per run (Criterion, 100 samples, including process start)",
+  "hardware": "Intel Xeon E5-1630 v3 @ 3.70 GHz (4 cores / 8 threads), 48 GB RAM",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/README.md",
+  "repo_url": "https://github.com/dkorunic/minifind",
+  "docs_url": "https://docs.rs/crate/minifind",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, BSD, Windows",
+  "install": "cargo install minifind",
+  "maintenance_status": "active (last commit 2026-10-10)",
+  "stars": null,
+  "last_commit": "2026-10-10",
+  "one_liner": "Minimal parallel find: lists a warm Linux kernel tree 3.5x faster than GNU find on 8 threads, mostly from parallelism.",
+  "how_it_is_fast": "A work-stealing walker with one worker per core reads directories with raw getdents64, filters on d_type without extra stat calls, and streams batched output to a dedicated writer thread; uses mimalloc.",
+  "use_it_when": [
+    "Scripted listings of large warm directory trees on multi-core machines",
+    "You want find-like flags without fd's gitignore semantics"
+  ],
+  "skip_it_when": [
+    "Single-core hosts or cold-cache spinning disks, where the README expects near parity",
+    "You need find's full expression language (-exec, boolean operators)"
+  ],
+  "caveats": [
+    "Most of the gain is parallelism",
+    "Warm cache only",
+    "No comparison with fd"
+  ],
+  "tradeoffs": [
+    "Output order is not deterministic across runs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/README.md",
+      "quote": "Hardware: 4-core / 8-thread Intel Xeon E5-1630 v3 @ 3.70 GHz, 48 GB RAM."
+    },
+    {
+      "url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/README.md",
+      "quote": "over a shallow clone of the mainline Linux kernel tree (100,871 entries across\n6,201 directories, ~2.1 GB) with a warm page cache. Both `minifind` (defaults)\nand GNU `find` run as subprocesses, so each pays process-startup cost; output\nis discarded for both. 100 samples each:"
+    },
+    {
+      "url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/README.md",
+      "quote": "walk_linux_kernel/minifind   time: [26.634 ms 26.702 ms 26.779 ms]\nwalk_linux_kernel/find       time: [92.463 ms 92.998 ms 93.565 ms]"
+    },
+    {
+      "url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/README.md",
+      "quote": "So `minifind` walks the tree in **~26.7 ms vs ~93.0 ms — about 3.5× faster**"
+    },
+    {
+      "url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/README.md",
+      "quote": "GNU `find` walks on a single thread; `minifind`\n  fans out across all cores with its own work-stealing walker (one worker per\n  core, minus one thread reserved for output), overlapping directory reads. On\n  this 8-thread machine that accounts for most of the gap — the advantage\n  scales with core count and shrinks toward parity on a 1–2 core host."
+    },
+    {
+      "url": "https://github.com/dkorunic/minifind/blob/57aa7099945cc3e920217bcba7b0bda7cd8ba66d/benches/walk.rs",
+      "quote": "Command::new(\"find\").arg(root).output().expect(\"failed to spawn find\");"
+    }
+  ],
+  "checked": "2026-12-09"
+}

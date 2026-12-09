@@ -6,8 +6,10 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**EventCV (event-camera processing library)**](eventlab-team-eventcv.md) | Rust-backed Python library for event cameras; builds frame representations 2.8-3.7x faster than Tonic or evlib and decodes files 1.1-3.2x faster than the best reader per format. | C | ✅ Holds up |
 | [**visloc-rs (structure from motion and visual SLAM in Rust)**](rsasaki0109-visloc-rs.md) | A pure-Rust structure-from-motion and SLAM stack whose COLMAP-port mapper maps the ETH3D DSLR scenes about 7x faster than COLMAP 4.2 on the same matches, at the same accuracy. | C | ✅ Holds up |
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
 | [**Faint Light (plate solver)**](fschuindt-faint-light.md) | Rust plate solver serving astrometry.net's Nova API from the same index files; 32x faster than astrometry.net as installed, about 6x faster than its solver alone. | C | 🟡 Holds up in part |
+| [**fast_morphology (image erosion/dilation, against OpenCV)**](awxkee-fast-morphology.md) | Pure-Rust morphology with arbitrary structuring elements; 3-7.5x faster than IPP-less OpenCV on large kernels, slower on x86 at 9x9. | C | 🟡 Holds up in part |
 | [**Vidformer (drop-in cv2 video rendering accelerator)**](ixlab-vidformer.md) | A cv2-compatible shim that records an OpenCV video script and renders it in a parallel Rust engine; its paper shows 2-3x faster full renders and playback that starts in under half a second. | C | 🟡 Holds up in part |
 | [**RustO! (pure-Rust OCR on PaddleOCR models, against Python PaddleOCR)**](byrizki-rusto-rs.md) | Pure-Rust OCR on PaddleOCR models: far smaller binary and memory, but with the same model its published latency is 1.8x Python PaddleOCR's. | C | ❌ Doesn't hold up |

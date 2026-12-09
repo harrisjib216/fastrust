@@ -209,6 +209,7 @@
 | [**winnow (parser combinators)**](parsers-and-csv/winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
 | [**woothee (user-agent parser)**](parsers-and-csv/woothee-woothee-rust.md) | Rust port of Project Woothee's rule-based user-agent parser; its bench is about 185x faster than uaparser per parse, but woothee extracts far less. | C | 🟡 Holds up in part |
 | [**xmloxide (pure-Rust libxml2 reimplementation)**](parsers-and-csv/jonwiggins-xmloxide.md) | Memory-safe Rust rewrite of libxml2; parses at roughly libxml2's speed (3-13% slower on most documents) and serializes 1.5x-2.4x faster. | C | 🟡 Holds up in part |
+| [**edit-xml (editable XML DOM, against minidom, roxmltree and xmltree)**](parsers-and-csv/wyatt-herkamp-edit-xml.md) | Editable XML tree forked from xml-doc; its README speed table is xml-doc's 2021 numbers relabelled, where roxmltree was already as fast or faster. | D | 🟡 Holds up in part |
 | [**rtf-parser (RTF lexer and parser)**](parsers-and-csv/d0rianb-rtf-parser.md) | Dependency-free RTF 1.9 lexer and parser; a 2024 quick test had it lex and parse a 500 kB file in 7 ms vs 13 ms for rtf-grimoire's lexer alone. | D | 🟡 Holds up in part |
 
 ## [Dates and times](dates-and-times/README.md)

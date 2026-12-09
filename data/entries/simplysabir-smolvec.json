@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/simplysabir/smolvec",
+  "name": "SmolVec (small-vector optimisation, against Vec)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "std Vec<T> created with Vec::new() inside the timed loop",
+  "verdict": "downgrade",
+  "verdict_reason": "The '23 times faster than std::Vec' push figure and the '22 times' pop figure come from a Criterion loop that builds a fresh vector and pushes four integers per iteration. SmolVec keeps up to 16 elements inline, so its side never allocates while Vec::new() pays one malloc and free per iteration: the ratio is the cost of a heap allocation, which any small-vector type (smallvec, arrayvec, tinyvec) or a reused Vec avoids just as well, and none was compared. The README publishes only the rounded ratios, says Vec wins once collections grow to 1,000 elements, and the crate has had no commits since October 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is in the repository, but no timings, hardware or toolchain are published, only rounded ratios.",
+  "claimed_speedup": "'about 23 times faster than std::Vec for small push operations', 'about 22 times faster ... for small pop operations'; Vec faster at 1000+ elements",
+  "workload": "Creating a vector and pushing (or pushing then popping) 4 integers per iteration; pushing 1,000 integers",
+  "metric": "time per iteration (Criterion)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/simplysabir/smolvec/blob/c1badcfd88b8099072f52f11d4214bf7177f8046/README.md",
+  "repo_url": "https://github.com/simplysabir/smolvec",
+  "docs_url": "https://docs.rs/smolvec",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add smolvec",
+  "maintenance_status": "stale (last commit 2024-10-13)",
+  "stars": null,
+  "last_commit": "2024-10-13",
+  "one_liner": "Small-vector type whose '23x faster than Vec' is one avoided heap allocation per 4-element vector; no comparison with smallvec.",
+  "how_it_is_fast": "Stores up to 16 elements inline in a MaybeUninit array and only moves to the heap on growth, so short-lived small vectors never call the allocator.",
+  "use_it_when": [
+    "Many short-lived vectors of at most 16 elements on a hot path"
+  ],
+  "skip_it_when": [
+    "You can use smallvec, arrayvec or tinyvec, which are mature and widely audited",
+    "Collections that grow large, where the README says Vec is faster"
+  ],
+  "caveats": [
+    "Measures allocation avoidance, not push or pop speed",
+    "No numbers beyond rounded ratios",
+    "Unmaintained since 2024"
+  ],
+  "tradeoffs": [
+    "Larger stack footprint (16 inline slots) than Vec"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/simplysabir/smolvec/blob/c1badcfd88b8099072f52f11d4214bf7177f8046/README.md",
+      "quote": "- SmolVec is about 23 times faster than `std::Vec` for small push operations\n- SmolVec is about 22 times faster than `std::Vec` for small pop operations\n- For larger collections (1000+ elements), `std::Vec` outperforms SmolVec in push operations"
+    },
+    {
+      "url": "https://github.com/simplysabir/smolvec/blob/c1badcfd88b8099072f52f11d4214bf7177f8046/benches/smolvec_bench.rs",
+      "quote": "c.bench_function(\"push_std_vec\", |b| {\n        b.iter(|| {\n            let mut vec = Vec::new();\n            for i in 0..4 {\n                vec.push(black_box(i));"
+    },
+    {
+      "url": "https://github.com/simplysabir/smolvec/blob/c1badcfd88b8099072f52f11d4214bf7177f8046/src/lib.rs",
+      "quote": "const INLINE_CAPACITY: usize = 16;"
+    }
+  ],
+  "checked": "2026-12-09"
+}
