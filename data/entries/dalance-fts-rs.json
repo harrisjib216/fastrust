@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/dalance/fts-rs",
+  "name": "fts",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "walkdir::WalkDir (0.1.5 at the time) and a recursive std::fs::read_dir",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only numbers date from the crate's first commit in March 2016 and compare against walkdir 0.1.5; walkdir has been rewritten since (the repository's own bench now uses walkdir 2) and the README was never re-measured, so the 2.2x gap is unconfirmed for current versions.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README with libtest output and public benchmark code; the CPU, disk, OS and compiler are not stated.",
+  "claimed_speedup": "Counting files under /usr: fts_walkdir 315,114,126 ns/iter vs walkdir 688,884,058 and recursive read_dir 575,856,224 ns/iter; with metadata: 480,089,245 vs 904,379,691 (walkdir) and 790,838,218 (read_dir). About 2.2x faster than walkdir without metadata and 1.9x with it (derived from page data).",
+  "workload": "Walking /usr recursively and counting regular files, optionally summing their sizes through metadata()",
+  "metric": "time per walk (ns/iter)",
+  "hardware": "",
+  "os": "Unix (libc fts); exact OS not stated",
+  "toolchain": "Rust nightly (#![feature(test)]); version not stated",
+  "benchmark_date": "2016-03",
+  "benchmark_url": "https://github.com/dalance/fts-rs/blob/0d072eb9d9d1765479078090deb59611e4d580b6/README.md",
+  "repo_url": "https://github.com/dalance/fts-rs",
+  "docs_url": "https://docs.rs/fts",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (bindings to libc fts)",
+  "platforms": "Unix-like systems with fts(3) in libc; not Windows",
+  "install": "cargo add fts",
+  "maintenance_status": "stale (last commit 2023-12-12)",
+  "stars": null,
+  "last_commit": "2023-12-12",
+  "one_liner": "A directory walker over libc's fts(3); its 2016 README measured it 2.2x faster than walkdir 0.1.5 when walking /usr.",
+  "how_it_is_fast": "It hands the traversal to the C library's fts_open/fts_read instead of opening each directory by full path from Rust, and with no_metadata() passes FTS_NOSTAT so fts can skip the per-entry stat call.",
+  "use_it_when": [
+    "Unix-only tools that walk very large trees and where you have benchmarked fts against current walkdir or jwalk on your file system"
+  ],
+  "skip_it_when": [
+    "You need Windows support",
+    "You want parallel traversal; jwalk or ignore's parallel walker scale across cores",
+    "You rely on walkdir's filtering, sorting and symlink-loop handling"
+  ],
+  "caveats": [
+    "The numbers were added in the crate's first commit (2016-03-16) against walkdir 0.1.5 and have not been updated; the current bench file uses walkdir 2",
+    "One directory (/usr) on an unstated machine and file system; results depend heavily on the page cache",
+    "The read_dir baseline is a hand-written recursive function in the bench, not a library"
+  ],
+  "tradeoffs": [
+    "unsafe FFI to libc; Unix only",
+    "A smaller API than walkdir"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dalance/fts-rs/blob/0d072eb9d9d1765479078090deb59611e4d580b6/README.md",
+      "quote": "`fts_walkdir` is this library, `readdir` is `std::fs:read_dir`, `walkdir` is [walkdir::WalkDir](https://github.com/BurntSushi/walkdir)."
+    },
+    {
+      "url": "https://github.com/dalance/fts-rs/blob/0d072eb9d9d1765479078090deb59611e4d580b6/README.md",
+      "quote": "test fts_walkdir          ... bench: 315,114,126 ns/iter (+/- 8,478,709)\ntest fts_walkdir_metadata ... bench: 480,089,245 ns/iter (+/- 11,478,335)\ntest readdir              ... bench: 575,856,224 ns/iter (+/- 15,021,486)\ntest readdir_metadata     ... bench: 790,838,218 ns/iter (+/- 12,780,010)\ntest walkdir              ... bench: 688,884,058 ns/iter (+/- 8,023,838)\ntest walkdir_metadata     ... bench: 904,379,691 ns/iter (+/- 10,212,776)"
+    },
+    {
+      "url": "https://github.com/dalance/fts-rs/blob/ec63c414ee15e499dba68664d772d34d77bf23cd/Cargo.toml",
+      "quote": "walkdir        = \"0.1.5\""
+    },
+    {
+      "url": "https://github.com/dalance/fts-rs/blob/0d072eb9d9d1765479078090deb59611e4d580b6/benches/fts.rs",
+      "quote": "fts::walkdir::WalkDir::new(fts::walkdir::WalkDirConf::new(\"/usr\").no_metadata())"
+    },
+    {
+      "url": "https://github.com/dalance/fts-rs/blob/0d072eb9d9d1765479078090deb59611e4d580b6/Cargo.toml",
+      "quote": "walkdir        = \"2\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

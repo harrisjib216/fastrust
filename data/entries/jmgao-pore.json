@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/jmgao/pore",
+  "name": "pore",
+  "domain": "tooling",
+  "category": "version-control",
+  "baseline": "Google's repo tool (Python) for managing Android's multi-repository checkouts",
+  "verdict": "downgrade",
+  "verdict_reason": "The linked recording backs the status claim (0.62 s vs 8.1 s, about 13x, on an NDK checkout), but it is one run of one command on one tree; sync is not measured, and the one-minute fresh checkout comes from always using a local mirror, which repo can also do with --reference.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README plus the author's terminal recording with shell time output; the machine, tree size and versions are not stated.",
+  "claimed_speedup": "README: tree-wide operations such as status and sync are up to 10 times faster, and a fresh checkout takes on the order of one minute instead of tens of minutes. Recording: pore status 0.624 and 0.625 s total vs repo status 8.122 and 8.063 s. About 13x for status (derived from page data).",
+  "workload": "repo/pore status on an Android NDK checkout, clean and with three touched files",
+  "metric": "wall-clock time (shell time total)",
+  "hardware": "",
+  "os": "GNU/Linux (recording metadata)",
+  "toolchain": "",
+  "benchmark_date": "2019",
+  "benchmark_url": "https://asciinema.org/a/2kSTE803umfAQQR9SR7GP8rCc",
+  "repo_url": "https://github.com/jmgao/pore",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (CI matrix); used mainly on Linux for AOSP",
+  "install": "cargo install pore",
+  "maintenance_status": "stale (last commit 2025-05-06)",
+  "stars": null,
+  "last_commit": "2025-05-06",
+  "one_liner": "A Rust reimplementation of Android's repo tool; the author's recording shows status about 13x faster than repo on an NDK tree.",
+  "how_it_is_fast": "It works on the projects of a tree in parallel (one job per CPU by default) and computes status in-process with libgit2 (git2 statuses) rather than running git commands project by project from Python; it also keeps a shared mirror so new checkouts fetch objects locally.",
+  "use_it_when": [
+    "You work in Android or other repo-managed multi-repository trees and status or sync latency is a bottleneck"
+  ],
+  "skip_it_when": [
+    "You depend on repo features or hooks that pore does not implement",
+    "Your team's tooling assumes repo's exact on-disk layout"
+  ],
+  "caveats": [
+    "Only status is shown in the recording; the sync and checkout claims have no published measurement",
+    "The fresh-checkout comparison is mirror versus no mirror; repo with --reference narrows it",
+    "Single recording on an unstated machine; repo's user time is near zero because its work runs in child processes, so only the total is comparable"
+  ],
+  "tradeoffs": [
+    "A reimplementation that can lag repo's behaviour and manifest features",
+    "Keeps a mirror of every project on disk (~/.pore by default)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jmgao/pore/blob/348909bd539e3a007e4775da2f82d81e012c209f/README.md",
+      "quote": "with a focus on performance. Tree-wide operations such as `status` and `sync` are up to [10 times faster](https://asciinema.org/a/2kSTE803umfAQQR9SR7GP8rCc) in pore."
+    },
+    {
+      "url": "https://github.com/jmgao/pore/blob/348909bd539e3a007e4775da2f82d81e012c209f/README.md",
+      "quote": "a fresh checkout of a new tree takes on the order of one minute, instead of tens of minutes."
+    },
+    {
+      "url": "https://asciinema.org/a/2kSTE803umfAQQR9SR7GP8rCc.txt",
+      "quote": "pore status  0.78s user 0.84s system 260% cpu 0.624 total"
+    },
+    {
+      "url": "https://asciinema.org/a/2kSTE803umfAQQR9SR7GP8rCc.txt",
+      "quote": "pore status  0.79s user 0.86s system 264% cpu 0.625 total"
+    },
+    {
+      "url": "https://asciinema.org/a/2kSTE803umfAQQR9SR7GP8rCc.txt",
+      "quote": "repo status  0.05s user 0.00s system 0% cpu 8.122 total"
+    },
+    {
+      "url": "https://asciinema.org/a/2kSTE803umfAQQR9SR7GP8rCc.txt",
+      "quote": "repo status  0.04s user 0.02s system 0% cpu 8.063 total"
+    }
+  ],
+  "checked": "2026-12-09"
+}
