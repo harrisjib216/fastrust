@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/rreverser/cow-utils-rs",
+  "name": "cow-utils (allocation-avoiding str::replace and case conversion)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "std's str::replace, which always allocates and returns a new String",
+  "verdict": "confirm",
+  "verdict_reason": "On a 40-character string, cow_replace took 54.00 ns against 98.78 ns for str::replace when nothing matched, and 290.27 against 408.59 ns when every character was deleted; when every character was replaced it was 1% slower (1,000.70 vs 985.99 ns). That matches the claim, which is only about skipping the copy when nothing changes, but it is one 2020 measurement on an unstated machine.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is in the repository, but the README gives no hardware or rustc version and the table dates from February 2020.",
+  "claimed_speedup": "\"a\".repeat(40), str::replace vs cow_replace: (\"a\", \"\") 408.59 vs 290.27 ns (-29%); (\"b\", \"c\") 98.78 vs 54.00 ns (-45%); (\"a\", \"b\") 985.99 vs 1,000.70 ns (+1%)",
+  "workload": "Replacing in a 40-character string of 'a': deleting every character, a pattern that never matches, and replacing every character",
+  "metric": "time per call (ns)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020-02-16",
+  "benchmark_url": "https://github.com/rreverser/cow-utils-rs/blob/7a6709e4e53b50566ac3d8f6252e340b58ad6a76/README.md",
+  "repo_url": "https://github.com/rreverser/cow-utils-rs",
+  "docs_url": "https://docs.rs/cow-utils",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add cow-utils",
+  "maintenance_status": "finished (last commit and release 0.1.3 on 2023-09-26; small, complete API)",
+  "stars": null,
+  "last_commit": "2023-09-26",
+  "one_liner": "Cow-returning versions of str::replace and the case conversions; in its 2020 benchmark a replace that matched nothing took 54 ns instead of 99 ns.",
+  "how_it_is_fast": "cow_replace searches first and returns Cow::Borrowed with the original slice when the pattern does not occur, so no String is allocated or copied; the case-conversion variants likewise return the input when it is already in the target case.",
+  "use_it_when": [
+    "Most of your replace or to_lowercase calls change nothing, for example normalizing input that is usually already clean",
+    "You process many short strings in a hot loop where an allocation per call shows up"
+  ],
+  "skip_it_when": [
+    "Most calls do change the string: then it is about the same speed as std (1% slower in the benchmark)",
+    "You need an owned String anyway, so the Cow is converted straight back"
+  ],
+  "caveats": [
+    "A single 40-byte input on unstated hardware with a 2020 compiler",
+    "Only replace was benchmarked in the README; the to_lowercase benchmark added in 2023 has no published results"
+  ],
+  "tradeoffs": [
+    "Callers handle a Cow<str> instead of a String"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rreverser/cow-utils-rs/blob/7a6709e4e53b50566ac3d8f6252e340b58ad6a76/README.md",
+      "quote": "| (\"a\", \"\")  | 408.59        | 290.27            | -29            |\n| (\"b\", \"c\") | 98.78         | 54.00             | -45            |\n| (\"a\", \"b\") | 985.99        | 1,000.70          | +1             |"
+    },
+    {
+      "url": "https://github.com/rreverser/cow-utils-rs/blob/7a6709e4e53b50566ac3d8f6252e340b58ad6a76/README.md",
+      "quote": "The actual results will vary depending on the inputs, but here is a taster based on `\"a\".repeat(40)` as an input and various modes (nothing matched, everything matched and replaced, everything matched from the start and deleted):"
+    },
+    {
+      "url": "https://github.com/rreverser/cow-utils-rs/blob/7a6709e4e53b50566ac3d8f6252e340b58ad6a76/README.md",
+      "quote": "This crate provides a helper trait `CowUtils` with drop-in variants of\nsuch methods, which behave in the same way, but avoid extra copies and\nallocations when no modification is necessary."
+    },
+    {
+      "url": "https://github.com/rreverser/cow-utils-rs/blob/7a6709e4e53b50566ac3d8f6252e340b58ad6a76/benches/benchmark.rs",
+      "quote": "for params in &[(\"a\", \"\"), (\"b\", \"c\"), (\"a\", \"b\")] {"
+    }
+  ],
+  "checked": "2026-12-08"
+}

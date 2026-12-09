@@ -12,6 +12,7 @@
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](documents/tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](documents/jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
 | [**Extractous (document text extraction)**](documents/yobix-ai-extractous.md) | Text and metadata extraction through a Rust core and a GraalVM-compiled Apache Tika; about 18x faster than Python unstructured on ten PDFs, 1.7x to 4.3x faster than PyPDF2. | A | 🟡 Holds up in part |
+| [**anydoc (office documents to Markdown)**](documents/firecrawl-anydoc.md) | Rust converter from fourteen office formats to Markdown; a 4.4 ms median per document against 102-135 ms for pandoc and markitdown, measured over different document subsets. | C | 🟡 Holds up in part |
 | [**Formualizer (spreadsheet formula engine)**](documents/psu3d0-formualizer.md) | Rust xlsx formula engine that loads and calculates workbooks in about a fifth of LibreOffice Calc's time, mostly by grouping copied formulas and indexing lookups; slower on sheets of unique formulas. | C | 🟡 Holds up in part |
 | [**office_oxide (Office document text extraction)**](documents/yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
@@ -34,7 +35,9 @@
 | [**json-deserializer (borrowing JSON parser)**](json/jorgecarleitao-json-deserializer.md) | Safe JSON parser into a borrowing Value; 2.3x faster than serde_json's owned Value on string arrays, 1.2x to 1.6x on other shapes, in 2022. | C | 🟡 Holds up in part |
 | [**jsonbb (binary JSON value representation)**](json/risingwavelabs-jsonbb.md) | RisingWave's flat binary JSON value: parses 2.3x faster than serde_json's Value and copies subtrees 23x faster, but serializes and compares no faster, in 2023 benchmarks. | C | 🟡 Holds up in part |
 | [**justjson**](json/khonsulabs-justjson.md) | Borrowing JSON Value parser without serde; 1.1x-1.4x faster than serde_json::Value on one small document in 2023. | C | 🟡 Holds up in part |
+| [**scan_json and RJiter (streaming JSON transformation)**](json/olpa-streaming-json.md) | Streaming JSON parser (RJiter) and callback transformer (scan_json); 2.5x less CPU than a serde_json converter and 14x less than boto3, but similar wall time on an I/O-bound run. | C | 🟡 Holds up in part |
 | [**json-rust (json crate, DOM parser)**](json/maciejhirsz-json-rust.md) | Untyped JSON DOM crate that beat serde_json's Value in a 2021 run but not serde_json struct parsing; unmaintained since 2020. | A | ❌ Doesn't hold up |
+| [**json-five (JSON5 parser)**](json/spyoungtech-json-five-rs.md) | Round-tripping JSON5 parser that was 3x to 20x faster than json5 0.4.1, but the rewritten json5 1.x now parses about 2.1x faster than it. | C | ❌ Doesn't hold up |
 
 ## [Binary serialization](binary-serialization/README.md)
 
@@ -127,6 +130,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](parsers-and-csv/yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
+| [**nodejs-semver (npm-compatible SemVer)**](parsers-and-csv/cijiugechu-nodejs-semver.md) | npm-style semver version and range parser for Rust package tooling; 2x to 25x faster than the node-semver crate it forked from, and 1.2x to 2.5x faster than vlt's semantic-versions. | A | ✅ Holds up |
 | [**Uppsala**](parsers-and-csv/kushaldas-uppsala.md) | Zero-dependency pure-Rust XML parser with DOM, XPath 1.0 and XSD 1.1 validation that parses 8x to 16x faster than libxml2 in its own harness. | A | ✅ Holds up |
 | [**ada-url (Rust bindings to the Ada C++ URL parser)**](parsers-and-csv/ada-url-rust.md) | Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate. | C | ✅ Holds up |
 | [**bitter (bit reader)**](parsers-and-csv/nickbabcock-bitter.md) | Bit reader 2x to 19x faster than bitstream-io and bitreader on small reads; only bitbuffer keeps up, and it wins at 57 to 63 bits. | C | ✅ Holds up |
@@ -136,6 +140,7 @@
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](parsers-and-csv/tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
+| [**simdxml**](parsers-and-csv/simdxml-simdxml.md) | SIMD XML parser that builds a flat structural index with XPath 1.0; up to 4x faster than quick-xml on attribute-heavy files, near parity on text-heavy ones. | C | 🟡 Holds up in part |
 | [**winnow (parser combinators)**](parsers-and-csv/winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
 | [**xmloxide (pure-Rust libxml2 reimplementation)**](parsers-and-csv/jonwiggins-xmloxide.md) | Memory-safe Rust rewrite of libxml2; parses at roughly libxml2's speed (3-13% slower on most documents) and serializes 1.5x-2.4x faster. | C | 🟡 Holds up in part |
 
@@ -170,6 +175,7 @@
 | [**lol_html (streaming HTML rewriter)**](html-and-markdown/cloudflare-lol-html.md) | Cloudflare's spec-following streaming HTML rewriter; a 2022 third-party run had it 4x-7.9x faster than html5ever's tokenizer with nothing to rewrite. | B | 🟡 Holds up in part |
 | [**html-to-markdown-rs (Kreuzberg/Xberg HTML to Markdown converter)**](html-and-markdown/xberg-io-html-to-markdown.md) | Rust rewrite of a markdownify-derived Python converter; much faster than its Python v1 and than Turndown, but several times slower than mdream in mdream's benchmark. | C | 🟡 Holds up in part |
 | [**mdream (HTML to Markdown, Rust engine)**](html-and-markdown/harlan-zw-mdream.md) | HTML-to-Markdown converter with a single-pass Rust engine; 6x to 10x faster than htmd and html2md in its own tables, but the "fastest" claim skips fast_html2md. | C | 🟡 Holds up in part |
+| [**scrape-rs (scrape-core)**](html-and-markdown/bug-ops-scrape-rs.md) | HTML parsing and CSS-selector library for Rust, Python and Node; claims 2-3x faster parsing than Rust parsers, but only its Python comparisons come with code. | C | 🟡 Holds up in part |
 | [**tl (non-spec-compliant HTML DOM parser)**](html-and-markdown/y21-tl.md) | Zero-copy HTML DOM parser that built a tree about 10x faster than html5ever tokenized the same page in its author's 2022 run, by not following the HTML spec. | C | 🟡 Holds up in part |
 | [**rushdown (CommonMark/GFM parser and renderer)**](html-and-markdown/yuin-rushdown.md) | goldmark's author's extensible Markdown parser; its README shows it beating pulldown-cmark, but the pulldown-cmark timing also includes a comrak render. | C | ❌ Doesn't hold up |
 

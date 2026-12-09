@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/bug-ops/scrape-rs",
+  "name": "scrape-rs (scrape-core)",
+  "domain": "data-formats",
+  "category": "html-and-markdown",
+  "baseline": "scraper and select.rs in Rust; BeautifulSoup4 and lxml in Python; Cheerio in Node.js",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's tables claim 2.7-3.1x faster parsing than unnamed 'Rust competitors' and 2.7x less memory than scraper, but the repository's benchmark only times scrape-rs itself, so the Rust comparison can't be reproduced; the BeautifulSoup gaps (tens to 40,000x) compare a Rust library against pure-Python parsing. The same README also says '8x faster parsing than BeautifulSoup4', which disagrees with its own 20-80x table.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party tables with no hardware, toolchain or date; Python and Node comparison scripts are in the repository but no Rust-competitor benchmark is.",
+  "claimed_speedup": "Parse 100 KB 2.96 ms vs 8.2-9.1 ms for Rust competitors (2.8-3.1x) and 28.2-31.4 ms for Python; parse 1 MB 15.5 ms vs 42-48 ms; find('.class') 20 ns vs BeautifulSoup4 797 µs; peak RSS on 100MB HTML 145 MB vs scraper 389 MB and BeautifulSoup4 3200 MB",
+  "workload": "Parsing generated HTML documents of 1 KB to 1 MB and running find/select queries; peak memory on a 100 MB document",
+  "metric": "time and peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+  "repo_url": "https://github.com/bug-ops/scrape-rs",
+  "docs_url": "https://docs.rs/scrape-core",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (bindings for Python, Node.js and WASM)",
+  "platforms": "portable; SIMD on SSE4.2, AVX2, NEON and WASM SIMD",
+  "install": "cargo add scrape-core (pip install scrape-rs / npm for the bindings)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "HTML parsing and CSS-selector library for Rust, Python and Node; claims 2-3x faster parsing than Rust parsers, but only its Python comparisons come with code.",
+  "how_it_is_fast": "An arena-backed DOM built by an html5ever-based parser, SIMD byte scanning for class and attribute matching, and fast paths for tag-only, class-only and ID-only selectors.",
+  "use_it_when": [
+    "You are replacing BeautifulSoup or Cheerio and want a native parser with the same API across languages",
+    "Your queries are simple class, ID or tag selectors over many documents"
+  ],
+  "skip_it_when": [
+    "You are choosing between Rust HTML parsers on speed alone: run your own comparison against scraper, since none is published"
+  ],
+  "caveats": [
+    "The 'Rust competitors' in the parse table are not named, and the comparison benchmark in the repository does not include scraper or select.rs",
+    "No hardware, compiler or date; the README links a performance guide (docs/src/performance/benchmarks.md) that is not in the repository at this commit",
+    "The README states both '8x faster parsing than BeautifulSoup4' and 20-80x in its own table"
+  ],
+  "tradeoffs": [
+    "Builds a full DOM; the streaming parser is a separate API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "| 100 KB | **2.96 ms** | 8.2-9.1 ms (2.8-3.1x slower) | 28.2-31.4 ms (9.5-10.6x slower) | 64.8 ms (22x slower) |"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "| 1 MB | **15.5 ms** | 42-48 ms (2.7-3.1x slower) | 1031-1247 ms (66-80x slower) | 2100 ms (135x slower) |"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "| `find(\".class\")` | 20 ns | 797 µs | **40,000x** |"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "| scrape-rs | **145 MB** | 1x baseline |"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "| scraper | 389 MB | 2.7x |"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "| BeautifulSoup4 | 3200 MB | 22x |"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "<summary><strong>Memory efficiency (Peak RSS on 100MB HTML)</strong></summary>"
+    },
+    {
+      "url": "https://github.com/bug-ops/scrape-rs/blob/36c9bbf78f290d69320b79ec986c44bc32eb1f53/README.md",
+      "quote": "**Fast** — 8x faster parsing than BeautifulSoup4, 2x faster than Cheerio, with 100-7000x query speedups"
+    }
+  ],
+  "checked": "2026-12-08"
+}

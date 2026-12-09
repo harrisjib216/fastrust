@@ -29,6 +29,7 @@
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
     {"slug": "concurrent-queues", "title": "Concurrent and work-stealing queues", "default": "Mutex<VecDeque<T>>, or crossbeam-queue (SegQueue/ArrayQueue) and crossbeam-deque"},
     {"slug": "memory-reclamation", "title": "Memory reclamation for lock-free structures", "default": "crossbeam-epoch"},
+    {"slug": "atomics-and-counters", "title": "Atomics and concurrent counters", "default": "A single AtomicUsize/AtomicU64 updated with fetch_add"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
     {"slug": "ipc-and-middleware", "title": "Inter-process communication and messaging middleware", "default": "Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics"},
     {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},
@@ -103,11 +104,14 @@
     {"slug": "llm-gateways", "title": "LLM gateways and routers", "default": "LiteLLM proxy (Python)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
+    {"slug": "differential-equations", "title": "Differential equations", "default": "SUNDIALS CVODE/IDA through bindings, or SciPy solve_ivp"},
+    {"slug": "computer-algebra", "title": "Computer algebra", "default": "Mathematica or SymPy; FLINT for polynomial arithmetic and FORM for large expressions"},
     {"slug": "simd", "title": "SIMD", "default": "Scalar loops left to LLVM's auto-vectorizer"},
     {"slug": "math-functions", "title": "Elementary math functions", "default": "std's f32/f64 methods, which call the platform libm"},
     {"slug": "fft-and-dsp", "title": "FFT and signal processing", "default": "RustFFT for pure Rust, or FFTW3 through the fftw crate bindings"},
     {"slug": "ml-inference", "title": "ML inference and tokenizers", "default": "Hugging Face tokenizers 0.23 for tokenization; onnxruntime through ort or PyTorch through tch for inference; llama.cpp for quantized LLMs"},
     {"slug": "ml-training", "title": "Model training (gradient boosting and AutoML)", "default": "LightGBM or XGBoost tuned with Optuna; AutoGluon for AutoML"},
+    {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "computer-vision", "title": "Computer vision and OCR", "default": "OpenCV, Pillow or Tesseract"},
@@ -145,5 +149,7 @@
     {"slug": "dynamic-dispatch", "title": "Dynamic dispatch", "default": "Box<dyn Trait> / &dyn Trait trait objects"},
     {"slug": "python-extensions", "title": "Rust-powered Python packages", "default": "The Python standard library module, or the common pure-Python or C package for the job (json, msgpack, tomllib, uvicorn/gunicorn, bleach, jsonschema)"},
     {"slug": "ffi-bindings", "title": "FFI binding generators", "default": "UniFFI for Swift/Kotlin/Python, wasm-bindgen for JavaScript"},
+    {"slug": "dynamic-loading", "title": "Dynamic loading", "default": "glibc dlopen/dlsym, usually through libloading"},
+    {"slug": "error-handling", "title": "Error handling and error context", "default": "anyhow or eyre with std::backtrace::Backtrace captured under RUST_BACKTRACE=1, or the backtrace crate"},
     {"slug": "language-tooling", "title": "Language tooling (parsers, compilers, formatters, bundlers)", "default": "swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve)"}]}
 ]

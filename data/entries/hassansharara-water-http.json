@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/hassansharara/water_http",
+  "name": "water_http",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "actix-web and xitca-web (axum, the usual default, is not in the comparison)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README shows about 780k req/s against 620k for xitca-web and 340k for actix-web, but as rounded bars from 'local benchmarks' with no hardware, route, payload, connection count or competitor configuration, and the repository's benchmark folders only hold generic wrk/autocannon instructions. 'Faster than anything else in the Rust ecosystem' is not shown, and its TechEmpower results are not yet published.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party rounded figures in ASCII bar charts, with no machine, workload or competitor setup described.",
+  "claimed_speedup": "~780 k/s vs xitca-web ~620 k/s and actix-web ~340 k/s; average latency 0.21 ms vs 0.29 ms and 0.84 ms",
+  "workload": "Unspecified HTTP endpoint under wrk/hey load on one machine",
+  "metric": "requests per second and average latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/HassanSharara/water_http/blob/a429f4fdada8eb1edb95d86bac9e0db772419118/README.md",
+  "repo_url": "https://github.com/HassanSharara/water_http",
+  "docs_url": "https://docs.rs/water_http",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (io_uring backend optional), other Tokio targets",
+  "install": "cargo add water_http",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Macro-driven HTTP/1 and HTTP/2 framework claiming 2.3x actix-web's throughput, from rounded local numbers with no setup described.",
+  "how_it_is_fast": "Requests are parsed by slicing reused per-connection buffers, headers and query parameters live in stack-allocated const-generic arrays, and it can run thread-per-core with CPU pinning or on io_uring.",
+  "use_it_when": [
+    "You are writing a throughput-bound HTTP service and will benchmark it yourself against your current framework"
+  ],
+  "skip_it_when": [
+    "You need a large middleware ecosystem: axum and actix-web have far more",
+    "You need evidence before switching: none beyond the README bars is published"
+  ],
+  "caveats": [
+    "No hardware, OS, route, payload, concurrency or competitor configuration is given",
+    "axum, the common default, is not compared",
+    "The README says it is merged into TechEmpower but official round numbers are not yet published"
+  ],
+  "tradeoffs": [
+    "Fixed-size stack header and query storage set limits at compile time",
+    "Smaller ecosystem than the mainstream frameworks"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/HassanSharara/water_http/blob/a429f4fdada8eb1edb95d86bac9e0db772419118/README.md",
+      "quote": "Results from local benchmarks using `wrk` and `hey` under sustained concurrent load on the same hardware."
+    },
+    {
+      "url": "https://github.com/HassanSharara/water_http/blob/a429f4fdada8eb1edb95d86bac9e0db772419118/README.md",
+      "quote": "water_http  ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓  ~780 k/s\nxitca-web   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░  ~620 k/s\nactix-web   ▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░  ~340 k/s"
+    },
+    {
+      "url": "https://github.com/HassanSharara/water_http/blob/a429f4fdada8eb1edb95d86bac9e0db772419118/README.md",
+      "quote": "water_http  ▓▓▓▓░░░░░░░░░░░░░░░░░░░░░░░░  0.21 ms\nxitca-web   ▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░░░░░  0.29 ms\nactix-web   ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░  0.84 ms"
+    },
+    {
+      "url": "https://github.com/HassanSharara/water_http/blob/a429f4fdada8eb1edb95d86bac9e0db772419118/README.md",
+      "quote": "**water_http is officially merged into TechEmpower Framework Benchmarks.** Official round numbers will be published soon."
+    }
+  ],
+  "checked": "2026-12-08"
+}

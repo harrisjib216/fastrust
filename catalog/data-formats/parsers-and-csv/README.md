@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fluent-uri (RFC 3986/3987 URI and IRI parser)**](yescallop-fluent-uri-rs.md) | A zero-copy RFC 3986/3987 URI parser that parses and normalizes the top-100 URL list 1.75x faster than the url crate in its author's benchmark, though slower than ada-url. | A | ✅ Holds up |
+| [**nodejs-semver (npm-compatible SemVer)**](cijiugechu-nodejs-semver.md) | npm-style semver version and range parser for Rust package tooling; 2x to 25x faster than the node-semver crate it forked from, and 1.2x to 2.5x faster than vlt's semantic-versions. | A | ✅ Holds up |
 | [**Uppsala**](kushaldas-uppsala.md) | Zero-dependency pure-Rust XML parser with DOM, XPath 1.0 and XSD 1.1 validation that parses 8x to 16x faster than libxml2 in its own harness. | A | ✅ Holds up |
 | [**ada-url (Rust bindings to the Ada C++ URL parser)**](ada-url-rust.md) | Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate. | C | ✅ Holds up |
 | [**bitter (bit reader)**](nickbabcock-bitter.md) | Bit reader 2x to 19x faster than bitstream-io and bitreader on small reads; only bitbuffer keeps up, and it wins at 57 to 63 bits. | C | ✅ Holds up |
@@ -16,5 +17,6 @@
 | [**chumsky (parser combinators)**](codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
+| [**simdxml**](simdxml-simdxml.md) | SIMD XML parser that builds a flat structural index with XPath 1.0; up to 4x faster than quick-xml on attribute-heavy files, near parity on text-heavy ones. | C | 🟡 Holds up in part |
 | [**winnow (parser combinators)**](winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
 | [**xmloxide (pure-Rust libxml2 reimplementation)**](jonwiggins-xmloxide.md) | Memory-safe Rust rewrite of libxml2; parses at roughly libxml2's speed (3-13% slower on most documents) and serializes 1.5x-2.4x faster. | C | 🟡 Holds up in part |

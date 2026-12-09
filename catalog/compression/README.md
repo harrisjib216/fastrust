@@ -11,6 +11,7 @@
 | [**gzp (parallel gzip compression)**](deflate-and-gzip/sstadick-gzp.md) | Parallel gzip, zlib, deflate and Snappy writer built on flate2; about 15x faster gzip compression on 16 threads than on one, with standard gzip output. | A | ✅ Holds up |
 | [**zlib-rs (flate2 zlib-rs backend)**](deflate-and-gzip/trifectatechfoundation-zlib-rs.md) | Rust port of zlib-ng as a flate2 backend; inflates about 1.3x and deflates 1.9x to 2.6x faster than flate2's default miniz_oxide. | A | ✅ Holds up |
 | [**fdeflate (safe-Rust inflate, PNG-tuned)**](deflate-and-gzip/image-rs-fdeflate.md) | Safe-Rust deflate decoder from image-rs; inflated 1.5x to 1.6x faster than miniz_oxide in a flate2 prototype. | A | 🟡 Holds up in part |
+| [**noflate (no_std sans-io DEFLATE/zlib/gzip)**](deflate-and-gzip/sile-noflate.md) | Dependency-free, no_std, safe-Rust DEFLATE/zlib/gzip codec; decodes 1.9x to 2.5x faster than flate2 (miniz_oxide), but encodes slower than flate2 on newer CPUs and on small inputs. | A | 🟡 Holds up in part |
 | [**zlib-ng via flate2 (libz-ng-sys backend)**](deflate-and-gzip/rust-lang-libz-sys-zlib-ng.md) | flate2's zlib-ng C backend: level-6 deflate 2.1x to 2.7x faster than miniz_oxide; inflate gains are small to none. | A | 🟡 Holds up in part |
 | [**libdeflater (libdeflate bindings)**](deflate-and-gzip/libdeflater-libdeflater.md) | Bindings to libdeflate for whole-buffer gzip/zlib; 2019 README shows 2-3x over flate2's old C miniz default. | C | 🟡 Holds up in part |
 | [**zune-inflate (DEFLATE/zlib/gzip decoder)**](deflate-and-gzip/etemesi254-zune-image-zune-inflate.md) | Pure-Rust whole-buffer inflate modelled on libdeflate: about 1.85x faster than flate2/miniz_oxide on zlib data, level on gzip, and 1.5x to 2.5x slower than libdeflate. | C | 🟡 Holds up in part |
@@ -22,11 +23,13 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**bzip2-turbo (BZip2 codec translated from 7-Zip)**](other-codecs/scryer-media-bzip2-turbo.md) | BZip2 codec translated from 7-Zip with the bzip2 crate's API; 1.5-1.8x faster encoding and 1.25-1.3x faster decoding on one thread, and it scales across threads. | A | ✅ Holds up |
 | [**bzip2 0.6 (libbz2-rs-sys Rust backend)**](other-codecs/trifectatechfoundation-bzip2-rs.md) | bzip2 crate 0.6 swapped C libbzip2 for a Rust port: 10-15% fewer cycles to compress, 4-10% fewer to decompress. | C | ✅ Holds up |
 | [**fast_rsync (pure-Rust librsync, MD4 format)**](other-codecs/dropbox-fast-rsync.md) | Pure-Rust librsync (MD4 format) whose SIMD signature calculation was 5.5x faster than the C library; deltas were only about 10% faster. | C | ✅ Holds up |
 | [**pbz2 (parallel bzip2)**](other-codecs/soof-golan-pbz2.md) | A pure-Rust bzip2 compressor and decompressor whose single-core compression is 2.2-2.4x the speed of the reference bzip2 and whose all-core speed beats lbzip2 by 1.3-1.8x. | C | ✅ Holds up |
 | [**snap (pure-Rust Snappy)**](other-codecs/burntsushi-rust-snappy.md) | Pure-Rust Snappy with raw and frame formats; measured within about 10% of C++ Snappy either way on x86_64. | C | ✅ Holds up |
 | [**lz4_flex (pure-Rust LZ4)**](other-codecs/pseitz-lz4-flex.md) | Pure-Rust LZ4 that matches the C library when unsafe features are on; the default safe build is up to 20% slower than C. | A | 🟡 Holds up in part |
+| [**mbrotli (safe-Rust Brotli encoder and decoder)**](other-codecs/m-compressors-mbrotli.md) | Safe-Rust Brotli port; in its own sweep it decodes about 4.5x and encodes about 2.3x faster than the brotli crate at q5, and edges past Google's C library on large inputs. | A | 🟡 Holds up in part |
 | [**lz4rip (safe-Rust LZ4, derived from lz4_flex)**](other-codecs/paddor-lz4rip.md) | Safe-Rust LZ4 forked from lz4_flex; its own table shows compression 1.15x faster than C lz4 for 8% larger output, not the 1.5-1.6x its README headline claims. | C | 🟡 Holds up in part |
 | [**zrip (pure-Rust zstd codec, levels -7 to 4)**](other-codecs/paddor-zrip.md) | Safe pure-Rust zstd for levels -7 to 4; its charts put it level with C zstd, not ahead, and about 4x faster than ruzstd. | D | 🟡 Holds up in part |
 | [**lz-fear (safe pure-Rust LZ4)**](other-codecs/main-rust-lz-fear.md) | Safe pure-Rust LZ4 whose "as fast as C" decompression measured 5.7x to 7.5x slower than C lz4 in lz4_flex's benchmark. | A | ❌ Doesn't hold up |
@@ -40,6 +43,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**rarpar (RAR extraction and PAR2/PAR3 repair CLI, with the par2-rs and reedsolomon-rs crates)**](archives/scryer-media-rarpar.md) | RAR extractor and PAR2/PAR3 repair tool; 1.3x to 3.1x faster than UnRAR and 1.4x to 3.1x faster than par2cmdline-turbo on heavy repairs across ten machines, with a few PAR2 shapes still slower. | A | ✅ Holds up |
 | [**sevenz-turbo (7z archive reader and writer; fork of sevenz-rust2)**](archives/scryer-media-sevenz-turbo.md) | Performance fork of sevenz-rust2: 1.5x to 3.1x faster than it, LZMA2 decode at 7-Zip parity, with C, assembly and unsafe code. | A | ✅ Holds up |
 | [**rawzip (zip archive reader and writer)**](archives/nickbabcock-rawzip.md) | Zero-dependency zip archive reader and writer; 9x faster than the zip crate at reading 100,000 tiny entries and 5.3x at writing, in its author's benchmark. | C | 🟡 Holds up in part |
 

@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/sile/noflate",
+  "name": "noflate (no_std sans-io DEFLATE/zlib/gzip)",
+  "domain": "compression",
+  "category": "deflate-and-gzip",
+  "baseline": "flate2 1.x with its default miniz_oxide backend at Compression::default(), through write::DeflateEncoder and read::DeflateDecoder",
+  "verdict": "downgrade",
+  "verdict_reason": "Decoding holds up: about 1.9x to 2.5x flate2's throughput on 1 MiB of English text on all three runner types. Encoding does not: noflate is ~1.2x faster on EPYC 7763 but ~0.8x and ~0.6x of flate2 on EPYC 9V74 and Apple M1, 3-5x slower near 1 KiB, and its CRC-32 is ~5x slower than crc32fast on x86_64. The README states all of this itself.",
+  "evidence_tier": "A",
+  "tier_reason": "Public benchmark examples in the repo and a GitHub Actions workflow, rustc 1.95.0 --release, runner CPUs named, medians over 40 workflow runs with best-of-30 per run; first-party.",
+  "claimed_speedup": "DEFLATE on 1 MiB English text, MB/s, noflate vs flate2: decode 6652 vs 3557 (EPYC 7763), 7080 vs 3485 (EPYC 9V74), 7395 vs 2977 (M1); encode 427 vs 363, 390 vs 498, 600 vs 994. The README summarises decode as about 1.9× on EPYC 7763, 2.0× on EPYC 9V74 and 2.5× on macOS, encode as ~1.2× faster on EPYC 7763 but ~0.8× and ~0.6× on the others, 3–5× slower than flate2 near 1 KiB inputs, and CRC-32 at ~5× slower than crc32fast on x86_64 (2256 vs 12172 MB/s on EPYC 7763).",
+  "workload": "One-shot DEFLATE compress and decompress of 1 MiB of English text (plus 1 KiB, 64 KiB, zeros and random inputs in the full matrix), both libraries in the same binary; decode input is flate2's compressed output; CRC-32 and Adler-32 of 1 MiB",
+  "metric": "throughput (MB/s; encode of raw input, decode of decompressed output)",
+  "hardware": "GitHub Actions runners: AMD EPYC 7763 (Zen 3) and EPYC 9V74 (Zen 4) 4-vCPU Azure VMs; Apple M1 Virtual (3 vCPU)",
+  "os": "ubuntu-latest and macos-latest GitHub runners",
+  "toolchain": "rustc 1.95.0, --release, BENCH_REPEATS=30 (cargo run --release --example bench)",
+  "benchmark_date": "2026-04",
+  "benchmark_url": "https://github.com/sile/noflate/blob/594302ab6b7f41f3ab7fbeb032b63969a0c35b7a/README.md",
+  "repo_url": "https://github.com/sile/noflate",
+  "docs_url": "https://docs.rs/noflate",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc; #![forbid(unsafe_code)]; MSRV 1.88",
+  "install": "cargo add noflate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-06",
+  "one_liner": "Dependency-free, no_std, safe-Rust DEFLATE/zlib/gzip codec; decodes 1.9x to 2.5x faster than flate2 (miniz_oxide), but encodes slower than flate2 on newer CPUs and on small inputs.",
+  "how_it_is_fast": "A sans-io decoder written for throughput on long inputs, with no I/O adapter layer; the comparison runs flate2 through its Read/Write adapters. The encoder spends more effort on length-limited Huffman tables, which helps ratio on short text but not speed.",
+  "use_it_when": [
+    "You decompress large DEFLATE/gzip/zlib payloads and want a dependency-free, no_std, forbid(unsafe) codec",
+    "You need sans-io streaming or WebSocket permessage-deflate without pulling in flate2"
+  ],
+  "skip_it_when": [
+    "Compression speed matters on modern x86 or Apple silicon, where flate2 encoded faster",
+    "You compress many small (around 1 KiB) messages, where noflate was 3 to 5 times slower",
+    "You need fast CRC-32: noflate's portable CRC is about 5x slower than crc32fast"
+  ],
+  "caveats": [
+    "The README calls the numbers rough indicators only; shared CI runners vary and the pool mixes CPU SKUs",
+    "Only flate2's default miniz_oxide backend was compared, not the zlib-rs or zlib-ng backends",
+    "Benchmarked at commit 7ef5eec (April 2026); the crate is 0.1.x"
+  ],
+  "tradeoffs": [
+    "No SIMD or CPU-specific intrinsics, by design, so checksums lag hardware-accelerated crates",
+    "Young crate with a small user base compared with flate2"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sile/noflate/blob/594302ab6b7f41f3ab7fbeb032b63969a0c35b7a/README.md",
+      "quote": "- Commit: [`7ef5eec`](https://github.com/sile/noflate/commit/7ef5eec)\n- Source: GitHub Actions, standard runners\n  - `ubuntu-latest`: AMD EPYC 7763 (Milan, Zen 3) or 9V74 (Genoa, Zen 4); rarely Intel Xeon Platinum 8370C (Ice Lake) — 4 vCPU x86_64 Azure VMs; the runner pool mixes SKUs\n  - `macos-latest`: Apple M1 Virtual (3 vCPU, arm64)\n- Toolchain: `rustc 1.95.0`, `--release`\n- Methodology: `BENCH_REPEATS=30` per run (best-of reported); aggregated across 40 workflow runs by median within each CPU SKU (23× EPYC 7763, 15× EPYC 9V74, 40× M1; 2× Intel Xeon runs omitted — too few samples). Median rather than best-of across runs because runner load varies and best-of would cherry-pick lucky-fast instances. Encode throughput is of the raw input; decode throughput is of the decompressed output."
+    },
+    {
+      "url": "https://github.com/sile/noflate/blob/594302ab6b7f41f3ab7fbeb032b63969a0c35b7a/README.md",
+      "quote": "**DEFLATE, 1 MiB English text** (MB/s):\n\n| platform                    | noflate enc | flate2 enc | noflate dec | flate2 dec |\n|-----------------------------|------------:|-----------:|------------:|-----------:|\n| ubuntu — EPYC 7763 (Zen 3)  |         427 |        363 |        6652 |       3557 |\n| ubuntu — EPYC 9V74 (Zen 4)  |         390 |        498 |        7080 |       3485 |\n| macos — M1 (Virtual)        |         600 |        994 |        7395 |       2977 |"
+    },
+    {
+      "url": "https://github.com/sile/noflate/blob/594302ab6b7f41f3ab7fbeb032b63969a0c35b7a/README.md",
+      "quote": "**Checksums of 1 MiB** (MB/s):\n\n| platform                    | noflate CRC-32 | crc32fast | noflate Adler-32 | adler32 crate |\n|-----------------------------|---------------:|----------:|-----------------:|--------------:|\n| ubuntu — EPYC 7763 (Zen 3)  |           2256 |     12172 |             3037 |          3007 |"
+    },
+    {
+      "url": "https://github.com/sile/noflate/blob/594302ab6b7f41f3ab7fbeb032b63969a0c35b7a/README.md",
+      "quote": "- The DEFLATE **decoder** is consistently faster than `flate2` on text — about 1.9× on EPYC 7763, 2.0× on EPYC 9V74, and 2.5× on macOS for the 1 MiB case. Random data also favours noflate. See the raw workflow logs for the full matrix.\n- The DEFLATE **encoder** picture is CPU-dependent: on EPYC 7763 noflate is ~1.2× faster than `flate2` on 1 MiB English text, but on the newer EPYC 9V74 (~0.8×) and on macOS M1 (~0.6×) it's slower — `flate2`'s 1 MiB encode benefits more from newer ISAs than noflate does. Per-call setup cost dominates near 1 KiB inputs (3–5× slower than `flate2` across all SKUs).\n- **Adler-32** matches the `adler32` crate on every runner (within ~5 %).\n- **CRC-32** is ~5× slower than `crc32fast`'s PCLMULQDQ path on x86_64 and ~2.6× slower on macOS M1 — the price of staying portable, safe (`#![forbid(unsafe_code)]`), and free of CPU-specific intrinsics."
+    },
+    {
+      "url": "https://github.com/sile/noflate/blob/594302ab6b7f41f3ab7fbeb032b63969a0c35b7a/examples/bench.rs",
+      "quote": "let mut e = flate2::write::DeflateEncoder::new(Vec::new(), flate2::Compression::default());"
+    }
+  ],
+  "checked": "2026-12-08"
+}

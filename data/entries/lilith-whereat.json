@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/lilith/whereat",
+  "name": "whereat (error location tracking)",
+  "domain": "tooling",
+  "category": "error-handling",
+  "baseline": "Capturing a stack trace for each error with the backtrace crate (and anyhow or panic + catch_unwind with RUST_BACKTRACE=1)",
+  "verdict": "downgrade",
+  "verdict_reason": "The gap over the backtrace crate is real (1.2 ms vs 119 ms for 10k ten-frame errors), but the README headline says 150x while the benchmark page says 100x, and the two record different things: whereat stores only the file:line:col of each call site that calls .at(), with no stack walk or symbol resolution. In the project's own 100%-error table anyhow (which captures a backtrace only with RUST_BACKTRACE=1) was faster than whereat's one-frame case, 463µs vs 525µs.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benches in the repo with reproduce commands; the machine is only described as Linux x86_64 under WSL2 and the Rust version as 1.85+.",
+  "claimed_speedup": "Same-depth comparison, 10 frames, 10k iterations: whereat .at() 1.2ms vs panic + catch_unwind 27ms vs backtrace crate 119ms (labelled 100x faster than backtrace). Per error creation: whereat 18ns with 1 frame, 67ns with 10 frames; with RUST_BACKTRACE=1, anyhow 2,500ns and backtrace crate 6,300ns. Benchmark table, 10,000 String errors: whereat_outer_1fr 525µs vs backtrace 61,611µs, anyhow 463µs. The README headline is 150x faster than backtrace.",
+  "workload": "Nested-loop error propagation through 3 or 10 call levels with errors on 5% or 100% of 10,000 iterations, with Copy and heap-allocated String error types",
+  "metric": "time per batch and per error (criterion)",
+  "hardware": "Linux x86_64 machine under WSL2 (CPU not stated)",
+  "os": "Linux (WSL2)",
+  "toolchain": "Rust 1.85+ (edition 2024), cargo bench",
+  "benchmark_date": "2026-01-18",
+  "benchmark_url": "https://github.com/lilith/whereat/blob/c314de57e550df625dbb3274bf4356f22656a54b/PERFORMANCE.md",
+  "repo_url": "https://github.com/lilith/whereat",
+  "docs_url": "https://docs.rs/whereat",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc; MSRV 1.85",
+  "install": "cargo add whereat",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "Error wrapper that records #[track_caller] locations as errors propagate; about 100x cheaper than capturing a backtrace per error, but it records call sites, not a stack trace.",
+  "how_it_is_fast": "#[track_caller] puts each call site's file:line:col into the binary as static data, so recording a frame pushes one &'static Location pointer into a 4-slot inline vector inside a boxed trace; nothing walks the stack or reads DWARF, and the Ok path does no work.",
+  "use_it_when": [
+    "Errors are frequent (parsing, validation, network retries) and you want to know where they came from in production without enabling RUST_BACKTRACE",
+    "You want no_std-friendly error locations with a pointer-sized overhead on the error type"
+  ],
+  "skip_it_when": [
+    "You need full stack traces through code you don't annotate (dependencies, panics), which only a real backtrace gives",
+    "Errors are rare: backtrace capture cost then doesn't matter and anyhow/eyre are the established choice"
+  ],
+  "caveats": [
+    "Headline 150x in the README vs 100x on the performance page for the same comparison",
+    "Apples to oranges: whereat records only frames where .at() is called; the backtrace crate walks and resolves the whole stack",
+    "In the project's 100% error table anyhow (463µs) beat whereat_outer_1fr (525µs); anyhow only captures a backtrace when RUST_BACKTRACE=1",
+    "CPU and exact rustc version not recorded (the benchmark page leaves placeholders for them)"
+  ],
+  "tradeoffs": [
+    "Every propagation site needs an explicit .at() call to be recorded",
+    "One heap allocation per error for the trace box"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lilith/whereat/blob/c314de57e550df625dbb3274bf4356f22656a54b/README.md",
+      "quote": "**150x faster than `backtrace`**, zero overhead on the Ok path, ~18ns per frame on error."
+    },
+    {
+      "url": "https://github.com/lilith/whereat/blob/c314de57e550df625dbb3274bf4356f22656a54b/PERFORMANCE.md",
+      "quote": "Ok path (no error)      █ <1ns            ← ZERO overhead on success\nplain enum error        █ <1ns\nwhereat (1 frame)       ███ 18ns          ← file:line:col captured\nwhereat (3 frames)      ███ 19ns\nwhereat (10 frames)     ██████████ 67ns\n\nWith RUST_BACKTRACE=1:\nanyhow                  █████████████████████████████████████████████████ 2,500ns\nbacktrace crate         ████████████████████████████████████████████████████████████████████████████████████████████████████ 6,300ns\npanic + catch_unwind    ██████████████████████████ 1,300ns"
+    },
+    {
+      "url": "https://github.com/lilith/whereat/blob/c314de57e550df625dbb3274bf4356f22656a54b/PERFORMANCE.md",
+      "quote": "**Same-depth comparison (10 frames, 10k iterations):**\n\n```text\nwhereat .at()           █ 1.2ms           ← 100x faster than backtrace\npanic + catch_unwind    ██████████████████████ 27ms\nbacktrace crate         ████████████████████████████████████████████████████████████████████████████████████████████████████ 119ms\n```\n\n*anyhow/panic only capture backtraces when `RUST_BACKTRACE=1`. whereat always captures location.*\n\n*Linux x86_64 (WSL2), 2026-01-18. Run `cargo bench --bench overhead` and `cargo bench --bench nested_loops \"fair_10fr\"` to reproduce.*"
+    },
+    {
+      "url": "https://github.com/lilith/whereat/blob/c314de57e550df625dbb3274bf4356f22656a54b/docs/BENCHMARK.md",
+      "quote": "### 100% Error Rate (10,000 errors)\n\n| Method | Time | vs baseline | Per-error |\n|--------|------|-------------|-----------|\n| plain_enum | 360µs | 1.00x | 36ns |\n| thiserror | 361µs | 1.00x | 36ns |\n| whereat_0_frames | 360µs | 1.00x | 36ns |\n| whereat_outer_1fr | 525µs | 1.46x | 52.5ns |\n| whereat_inner_3fr | 612µs | 1.70x | 61.2ns |\n| anyhow | 463µs | 1.29x | 46.3ns |\n| backtrace | 61,611µs | 171x | 6.2µs |\n| panic_unwind | 12,984µs | 36x | 1.3µs |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

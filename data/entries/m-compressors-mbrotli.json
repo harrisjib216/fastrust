@@ -1,0 +1,112 @@
+{
+  "id": "https://github.com/m-compressors/mbrotli",
+  "name": "mbrotli (safe-Rust Brotli encoder and decoder)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "The brotli crate 9.0.0 (Dropbox's rust-brotli) and Google's C Brotli 1.2.0",
+  "verdict": "downgrade",
+  "verdict_reason": "Against the brotli crate the lead is large: in the project's 2026-10-30 sweep rust-brotli decompressed at 0.445x to 0.584x of C's speed where mbrotli ran at 2.547x to 3.461x, and compressed at 0.090x to 0.839x of C where mbrotli ran at 1.004x to 4.323x. The headline 2.588x-over-C decode figure, though, is a median that weights empty and 44-byte inputs equally with megabyte ones and times construction and allocation; on the 211 MB Silesia corpus in lzbench, mbrotli decompressed 22-31% faster than C and compressed 0-54% faster, and C was faster at level 2.",
+  "evidence_tier": "A",
+  "tier_reason": "Criterion harness in the repository with reproduction commands, rustc 1.99.1 and GCC 15.2 stated, an environment file with source hashes, and the CPU named; a second run used the independent lzbench harness. Both are first-party runs on a two-vCPU KVM guest.",
+  "claimed_speedup": "Decompression, median speed relative to C over 8 corpora: mbrotli 2.588× (per-quality 2.547× to 3.461×), rust-brotli 0.446× at q0, 0.574× at q5, 0.584× at q11. Compression: mbrotli 1.099× C overall; per quality mbrotli 1.349× / 1.017× / 1.493× and rust-brotli 0.090× / 0.442× / 0.834× at q0 / q5 / q11. lzbench on silesia.tar: compress -5 78.2 vs 71.1 MB/s, -2 186 vs 197 MB/s, -11 1.23 vs 0.80 MB/s; decompress 713 vs 587 MB/s (-11), 862 vs 662 MB/s (-8), 585 vs 452 MB/s (-0). That puts mbrotli about 4.5x faster than rust-brotli at decoding q5 streams and 2.3x faster at q5 encoding (derived from page data)",
+  "workload": "Project sweep: one-shot compression and decompression of 8 inputs (empty, 44-byte text, Alice in Wonderland, 1 MiB cyclic text, 64 KiB structured binary, random 64 KiB and 1 MiB, 1 MiB of 'a') at qualities 0 to 11, window 22, construction and allocation timed. lzbench: the 211 MB Silesia corpus, one thread",
+  "metric": "speed relative to C Brotli (median of per-dataset ratios); MB/s in lzbench",
+  "hardware": "AMD Ryzen 9 7950X (two KVM vCPUs, process pinned to one)",
+  "os": "Linux (Ubuntu kernel 7.0)",
+  "toolchain": "rustc 1.99.1 and GCC 15.2, ordinary release defaults with runtime SIMD dispatch, no target-cpu; lzbench run with gcc 15.2 and -march=native",
+  "benchmark_date": "2026-10-30",
+  "benchmark_url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md",
+  "repo_url": "https://github.com/m-compressors/mbrotli",
+  "docs_url": "https://docs.rs/mbrotli",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target, MSRV 1.89; no_std with alloc; SIMD through fearless_simd",
+  "install": "cargo add mbrotli",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Safe-Rust Brotli port; in its own sweep it decodes about 4.5x and encodes about 2.3x faster than the brotli crate at q5, and edges past Google's C library on large inputs.",
+  "how_it_is_fast": "A line-by-line port of Google's encoder kept byte-compatible with C, plus a new decoder; SIMD paths go through fearless_simd with runtime dispatch, workspaces can be reused between payloads, and the APIs write straight into caller buffers instead of through the 4 KiB I/O adapters rust-brotli uses.",
+  "use_it_when": [
+    "You compress or decompress Brotli in Rust today with the brotli crate and want a safe, faster replacement",
+    "You serve many small Brotli payloads and can reuse an encoder or decoder workspace between them"
+  ],
+  "skip_it_when": [
+    "You need the brotli crate's exact API or its C-compatible FFI surface: mbrotli is format-compatible, not API-compatible",
+    "Your inputs are tiny text at mid qualities, where the project measured mbrotli 11-24% slower than C at decoding"
+  ],
+  "caveats": [
+    "The 2.588x and 1.099x headlines are medians that weight empty and 44-byte inputs the same as 1 MiB inputs, and include codec construction and allocation; the large-file lzbench run shows a 1.22x to 1.31x decode lead over C",
+    "Measured on a 0.5.19 working tree that the environment file says was uncommitted",
+    "Both runs are first-party on a two-vCPU virtual machine, one sweep each, with a fixed implementation order",
+    "Decoder budgets are unlimited by default, so untrusted input needs explicit limits"
+  ],
+  "tradeoffs": [
+    "A different API from the brotli crate, so switching is a code change, not a Cargo.toml rename",
+    "Experimental formats (Shared Brotli framing, serialized dictionaries) sit behind a feature whose API may change in patch releases"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/README.md",
+      "quote": "Across 96 corpus/quality pairs, mbrotli's median compression speed is **1.099×**\nGoogle C Brotli, with lower mean latency in **67/96** cases."
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/README.md",
+      "quote": "Across 96 corpus/quality pairs, mbrotli's median decompression speed is **2.588× C**\nand **1.006× Burli**; per-quality medians against C range from **2.547× to 3.461×**."
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/README.md",
+      "quote": "Both charts were recorded on 2026-10-30 on an AMD Ryzen 9 7950X VDS under Linux, with\nwindow 22 and cold serial APIs: construction, allocation, the codec call and disposal\nare all timed. Each bar is the median of eight equally weighted per-dataset ratios,\nincluding empty and tiny inputs."
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/README.md",
+      "quote": "| -11   |   **1.23 MB/s**  |       0.80 MB/s |       **713 MB/s** |          587 MB/s | 23.83 (brotli 23.82) |\n| -8    |   **21.8 MB/s**  |       15.5 MB/s |       **862 MB/s** |          662 MB/s | 26.96 |\n| -5    |   **78.2 MB/s**  |       71.1 MB/s |       **788 MB/s** |          601 MB/s | 28.10 |\n| -2    |        186 MB/s  |    **197 MB/s** |       **703 MB/s** |          542 MB/s | 32.12 |\n| -0    |    **549 MB/s**  |        531 MB/s |       **585 MB/s** |          452 MB/s | 37.02 |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/README.md",
+      "quote": "decompression **22–31% faster** at every\nlevel."
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md",
+      "quote": "| [q0](decoders/q0.md) | 1.000× | 3.059× | 0.446× | 2.873× | 1.036× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md",
+      "quote": "| [q5](decoders/q5.md) | 1.000× | 2.572× | 0.574× | 2.555× | 0.982× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md",
+      "quote": "| [q11](decoders/q11.md) | 1.000× | 2.847× | 0.584× | 2.662× | 1.067× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md",
+      "quote": "mbrotli remains 3–8% slower than C on Alice at source qualities other than q10\n(14% at q8) and 11–24% slower on tiny text at q5–q9, where fixed setup cost\ndominates a 44-byte output."
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoder-comparison.md",
+      "quote": "| [q0](encoders/q0.md) | 1.000× | 1.349× | 0.090× | 0.100× | 2.011× | 1.000× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoder-comparison.md",
+      "quote": "| [q5](encoders/q5.md) | 1.000× | 1.017× | 0.442× | 0.355× | 0.942× | 1.000× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoder-comparison.md",
+      "quote": "| [q9](encoders/q9.md) | 1.000× | 4.323× | 0.828× | 1.681× | — | 1.000× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoder-comparison.md",
+      "quote": "| [q11](encoders/q11.md) | 1.000× | 1.493× | 0.834× | 0.906× | — | 1.000× |"
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoder-comparison.md",
+      "quote": "Rust 1.99.1 and GCC 15.2 used ordinary\nrelease defaults, with runtime backend selection and no profiling or native-CPU\nflags."
+    },
+    {
+      "url": "https://github.com/m-compressors/mbrotli/blob/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoder-comparison-environment.json",
+      "quote": "\"mbrotli\": \"0.5.19 (uncommitted working tree)\",\n    \"rust-brotli\": \"9.0.0\","
+    }
+  ],
+  "checked": "2026-12-08"
+}

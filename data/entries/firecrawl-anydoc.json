@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/firecrawl/anydoc",
+  "name": "anydoc (office documents to Markdown)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "Microsoft markitdown and pandoc (the usual document-to-Markdown converters), plus LibreOffice headless, unstructured, docling and mammoth; versions not stated",
+  "verdict": "downgrade",
+  "verdict_reason": "anydoc's 4.4 ms median per document is far below markitdown's 134.8 ms and pandoc's 102.1 ms, but each median is taken over a different subset of the corpus (each tool only converts the formats it supports), each document was converted once, and pandoc and LibreOffice are timed with process spawn while anydoc is not. The direction is credible; the size of the gap is not a like-for-like measurement.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The harness is in the repository and the machine is stated, but the 100-document corpus is not redistributable, competitor versions and the Rust toolchain are not given, and timings are single warm runs.",
+  "claimed_speedup": "Median time to convert one document: anydoc 4.4 ms (14/14 formats) vs markitdown 134.8 ms (6/14), pandoc 102.1 ms (5/14), mammoth 52.5 ms (docx only), docling 513.6 ms, unstructured 572.9 ms and LibreOffice 1129.5 ms; about 31x faster than markitdown and 23x faster than pandoc (derived from page data). Judged quality score 81 vs 65 (markitdown) and 56 (pandoc).",
+  "workload": "100 real-world office documents in fourteen formats (doc, docx, docm, xls, xlsx, xlsm, ppt, pptx, odt, ods, odp, rtf, epub, csv; no PDF), each converted to Markdown once, warm",
+  "metric": "median wall time per document (ms); LLM-judged quality score",
+  "hardware": "AMD Ryzen 9 9950X3D, 64 GB DDR5-6400",
+  "os": "Windows 11",
+  "toolchain": "cargo build --release --example convert (rustc version not stated)",
+  "benchmark_date": "2026-08",
+  "benchmark_url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/README.md",
+  "repo_url": "https://github.com/firecrawl/anydoc",
+  "docs_url": "https://docs.rs/anydoc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; npm and PyPI packages are also published",
+  "install": "cargo add anydoc",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-18",
+  "one_liner": "Rust converter from fourteen office formats to Markdown; a 4.4 ms median per document against 102-135 ms for pandoc and markitdown, measured over different document subsets.",
+  "how_it_is_fast": "Parses OOXML, OLE, ODF, RTF and EPUB natively in one Rust process and writes Markdown directly, without the Python interpreter and intermediate object models of markitdown or the HTML round-trip and process start-up of the LibreOffice and pandoc pipelines.",
+  "use_it_when": [
+    "You feed a mixed stream of office documents into an indexing or LLM pipeline and conversion time or Python dependencies matter",
+    "You need legacy binary formats (doc, xls, ppt) without installing LibreOffice"
+  ],
+  "skip_it_when": [
+    "Your documents are PDFs, which this benchmark leaves out",
+    "You need pandoc's breadth of output formats rather than Markdown"
+  ],
+  "caveats": [
+    "Each tool's median is over only the documents in the formats it supports, so the medians cover different files",
+    "pandoc and LibreOffice timings include process spawn; anydoc's comes from the time its CLI reports, which excludes it",
+    "Published numbers use one warm conversion per document (--iters 1), and competitor versions are not pinned",
+    "Quality scores come from an LLM judge, and the prose gives mammoth's score as 69 while the table shows 70",
+    "The corpus is private, so the numbers cannot be reproduced exactly"
+  ],
+  "tradeoffs": [
+    "Markdown is the only output; layout and styling beyond structure are dropped",
+    "A young project compared with pandoc and LibreOffice's long-tested import filters"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/README.md",
+      "quote": "anydoc is measured against six other converters on 100 real-world documents spanning fourteen formats. Scores run from 0 to 100, higher is better; speed is the median time to convert one document."
+    },
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/README.md",
+      "quote": "| anydoc       | **14/14** | **4.4**   | 94          | **81** | **87**       | **79**    | **78**     | **81**      |\n| libreoffice  | 12/14     | 1129.5    | 87          | 40     | 59           | 42        | 40         | 24          |\n| unstructured | 8/14      | 572.9     | 58          | 63     | 76           | 59        | 51         | 63          |\n| markitdown   | 6/14      | 134.8     | 33          | 65     | 78           | 66        | 60         | 52          |\n| pandoc       | 5/14      | 102.1     | 34          | 56     | 74           | 57        | 56         | 38          |\n| docling      | 4/14      | 513.6     | 21          | 57     | 60           | 60        | 57         | 51          |\n| mammoth      | 1/14      | 52.5      | 8           | 70     | 84           | 71        | 75         | 51          |"
+    },
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/README.md",
+      "quote": "Speed is one warm conversion per document on a Ryzen 9 9950X3D (Windows 11, 64 GB DDR5-6400). anydoc and the Python libraries are timed with process spawn excluded; the CLI tools include it, since that is how they are used."
+    },
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/README.md",
+      "quote": "the corpus is not redistributable and is not in the repo."
+    },
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/README.md",
+      "quote": "(mammoth's 69 is docx alone, while anydoc's 81 spans all fourteen)"
+    },
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/bench/README.md",
+      "quote": "Office, text, and presentation documents; PDFs are out of scope."
+    },
+    {
+      "url": "https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/bench/README.md",
+      "quote": "the published numbers use `--iters 1`,\n  one warm conversion per document."
+    }
+  ],
+  "checked": "2026-12-08"
+}

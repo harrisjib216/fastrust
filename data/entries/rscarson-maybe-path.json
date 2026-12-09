@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/rscarson/maybe-path",
+  "name": "maybe_path (const-constructible Path wrapper)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "std::borrow::Cow<'_, Path> holding a borrowed Path",
+  "verdict": "downgrade",
+  "verdict_reason": "The read-only MaybePath read in 798.20 ps against 1.5002 ns for Cow<Path> and cloned in 811.02 ps against 2.3745 ns, but it is a borrowed, Copy-like type compared with an enum that can own. MaybePathBuf, the type actually meant to replace Cow<Path>, matched it on reads (1.5958 vs 1.6596 ns), was slower to clone (3.8059 vs 3.2304 ns) and faster over 1,000 reads (2.1066 vs 3.2081 µs). The differences are a nanosecond or less per operation.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion benchmarks in the repository (benches/vs_cow.rs), but no hardware, rustc version or date beyond the commit, and the timings are sub-nanosecond microbenchmarks.",
+  "claimed_speedup": "MaybePath vs Cow<Path>: read 798.20 ps vs 1.5002 ns, clone 811.02 ps vs 2.3745 ns. MaybePathBuf vs Cow<Path>: read 1.5958 ns vs 1.6596 ns, clone 3.8059 ns vs 3.2304 ns, AsRef x1000 2.1066 µs vs 3.2081 µs",
+  "workload": "Criterion microbenchmarks: dereferencing to &Path, cloning, and reading 1,000 paths into a Vec, for a short relative path",
+  "metric": "time per operation",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-12",
+  "benchmark_url": "https://github.com/rscarson/maybe-path/blob/5f6e56b8b2cc4bc724f53634f5ac775a234cf384/README.md",
+  "repo_url": "https://github.com/rscarson/maybe-path",
+  "docs_url": "https://docs.rs/maybe_path",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add maybe_path",
+  "maintenance_status": "stale (last code change 2024-12; dependency bumps to 2025-04)",
+  "stars": null,
+  "last_commit": "2025-04-06",
+  "one_liner": "A Path wrapper that can be built in a const; its Cow<Path> replacement runs within a nanosecond of Cow either way, and the faster read-only type cannot own data.",
+  "how_it_is_fast": "MaybePath stores a pointer, length and one-byte discriminant in a union rather than an enum, so dereferencing to Path is a field read without a match; this mostly matters because it lets a Path be built in a const or static, which Path::new cannot.",
+  "use_it_when": [
+    "You need Path constants or statics built at compile time"
+  ],
+  "skip_it_when": [
+    "You want speed: Cow<Path> is within a nanosecond for reads and faster to clone than MaybePathBuf",
+    "You need owned, mutable paths, which MaybePath does not hold"
+  ],
+  "caveats": [
+    "The MaybePath rows compare a borrow-only type with Cow, which can also own",
+    "Sub-nanosecond Criterion results are close to measurement overhead and depend on inlining",
+    "No hardware or toolchain given"
+  ],
+  "tradeoffs": [
+    "A union with unchecked accessors (as_path_unchecked, as_str_unchecked) inside",
+    "Another type to thread through APIs instead of &Path or Cow<Path>"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rscarson/maybe-path/blob/5f6e56b8b2cc4bc724f53634f5ac775a234cf384/README.md",
+      "quote": "Benchmarks show that `MaybePath` is faster than `Cow<Path>` for most operations:  \n- Read: `798.20 ps` vs `1.5002 ns`\n- Clone: `811.02 ps` vs `2.3745 ns`"
+    },
+    {
+      "url": "https://github.com/rscarson/maybe-path/blob/5f6e56b8b2cc4bc724f53634f5ac775a234cf384/README.md",
+      "quote": "- Read: `1.5958 ns` vs `1.6596 ns`\n- Clone: `3.8059 ns` vs `3.2304 ns`\n- AsRef x1000: `2.1066 µs` vs `3.2081 µs`"
+    },
+    {
+      "url": "https://github.com/rscarson/maybe-path/blob/5f6e56b8b2cc4bc724f53634f5ac775a234cf384/README.md",
+      "quote": "A Near-Zero-Overhead read-only `Path` wrapper that can also hold a `str`.  \nThe primary usecase is static initialization of a `Path` at compile-time."
+    },
+    {
+      "url": "https://github.com/rscarson/maybe-path/blob/5f6e56b8b2cc4bc724f53634f5ac775a234cf384/README.md",
+      "quote": "This implementation uses a union internally, since this method yields significant performance gains over using an enum."
+    },
+    {
+      "url": "https://github.com/rscarson/maybe-path/blob/5f6e56b8b2cc4bc724f53634f5ac775a234cf384/benches/vs_cow.rs",
+      "quote": "fn cow_path_read_many<'a>(paths: &'a Vec<Cow<'a, Path>>) -> Vec<&'a Path> {"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/simdxml/simdxml",
+  "name": "simdxml",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "quick-xml and roxmltree for parsing in Rust; pugixml (C++) and xmllint (libxml2) for XPath queries",
+  "verdict": "downgrade",
+  "verdict_reason": "On attribute-heavy XML it parses 4.0x faster than quick-xml and about 18x faster than roxmltree, but on a 195 MB PubMed file single-threaded it is only 1.1x faster than quick-xml, and the README says pugixml still wins count() and contains() queries. The parse comparison sets an index-building parser against quick-xml's event stream.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; machines are named and the bench scripts and Criterion harness are in the repository, but no rustc version, flags or dates are given.",
+  "claimed_speedup": "Parse: attr-heavy 1 MB 216µs vs quick-xml 859µs and roxmltree 3,909µs (4.0x); PubMed 195 MB 136ms vs quick-xml 153ms (1.1x); Tiger SVG 69 KB 20µs vs 31µs (1.6x). End-to-end XPath on M4 Max: DBLP 5.1 GB 3.2s vs pugixml 8.3s (2.6x); attribute-heavy XML on Ryzen 9 3950X 14.7ms vs pugixml 38.8ms and xmllint 257.7ms",
+  "workload": "Parsing real-world XML files (PubMed, patents, SVG, synthetic attribute-heavy records) and running XPath queries over them",
+  "metric": "time",
+  "hardware": "Apple M4 Max (NEON); AMD Ryzen 9 3950X (AVX2)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+  "repo_url": "https://github.com/simdxml/simdxml",
+  "docs_url": "https://docs.rs/simdxml",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; SIMD on x86 (AVX2) and ARM (NEON)",
+  "install": "cargo add simdxml (or cargo install simdxml-cli for the sxq tool)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-03-28",
+  "one_liner": "SIMD XML parser that builds a flat structural index with XPath 1.0; up to 4x faster than quick-xml on attribute-heavy files, near parity on text-heavy ones.",
+  "how_it_is_fast": "simdjson-style structural indexing: SIMD passes classify tags, quotes and attributes in bulk into flat arrays instead of a node-per-element DOM, and large files are mmap'd and parsed in parallel.",
+  "use_it_when": [
+    "You run XPath queries over large or attribute-dense XML files",
+    "You want a queryable index rather than a streaming event reader"
+  ],
+  "skip_it_when": [
+    "Your XML is text-heavy and you only stream through it once: quick-xml was within 1.1x on PubMed",
+    "Your queries are count() or contains() aggregations, which pugixml won in the README"
+  ],
+  "caveats": [
+    "First-party; no rustc version, build flags or date for the numbers",
+    "quick-xml is a streaming event reader and roxmltree a read-only DOM, so the parse comparison is not like for like"
+  ],
+  "tradeoffs": [
+    "Builds and keeps a structural index in memory instead of streaming",
+    "Fewer features than a full DOM library for editing XML"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "Benchmarked on Apple M4 Max (NEON) and AMD Ryzen 9 3950X (AVX2)."
+    },
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "| DBLP 5.1 GB (`//article`) | 3.2s | 8.3s | — | **2.6x** |"
+    },
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "| sxq | 14.7ms | — | | pugixml | 38.8ms | 2.6x slower | | xmllint | 257.7ms | 17.5x slower |"
+    },
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "| PubMed 195 MB (1 thread) | 136ms | 153ms | — | **1.1x** |"
+    },
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "| Attr-heavy 1 MB | 216µs | 859µs | 3,909µs | **4.0x** |"
+    },
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "| Tiger SVG 69 KB | 20µs | 31µs | 153µs | **1.6x** |"
+    },
+    {
+      "url": "https://github.com/simdxml/simdxml/blob/539577043c27e537c2cf9e5a38e5e10d844e83b0/README.md",
+      "quote": "pugixml wins on scalar aggregation queries (`count()`) and text predicates (`contains()`) where its single-pass DOM build has lower overhead."
+    }
+  ],
+  "checked": "2026-12-08"
+}

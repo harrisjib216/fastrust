@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/alex09x/mitts",
+  "name": "Mitts (Rust build system with a shared build cache)",
+  "domain": "tooling",
+  "category": "test-runners-and-caching",
+  "baseline": "Plain cargo build, and cargo with sccache 0.17.0, on the same projects and worktrees",
+  "verdict": "confirm",
+  "verdict_reason": "For repeat builds the numbers hold across 100 projects on three machines: 12 worktrees of the median project in 3.8 s vs 32 s with cargo and 31 s with sccache, and branch hops and no-op builds 11x to 23x faster than cargo. The README is upfront that cargo wins cold builds with an empty cache (71 of 100 projects) and is close on single-file edits.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party study with a published method and per-project results (mittsbuild.com/the-hundred), three named machines, medians of 3 repeats with parity checks; the rustc version is not given in the README.",
+  "claimed_speedup": "Median project on macOS (M2 Ultra), cargo / cargo + sccache / Mitts: 12 worktrees 32 s / 31 s / 3.8 s; a second clean worktree 1.7 s / 1.6 s / 79 ms; a branch hop 627 ms / 209 ms / 27 ms; a build with nothing changed 100 ms / 41 ms / 9 ms. Cold build with an empty cache 1.7 s with cargo vs 2.0 s with Mitts (cargo first on 71 of 100); edit one file 364 ms / 596 ms / 315 ms (Mitts first on 49 of 71 against cargo). Totals for 12 parallel worktrees of every project: 76 min / 73 min / 13 min on macOS, 60 min / 52 min / 9 min on Linux x86_64 (Ryzen 9 9950X), 78 min / 76 min / 22 min on Linux aarch64.",
+  "workload": "100 open-source Rust projects (90 on Linux x86_64), each built in 12 worktrees on 4 commits, plus second-worktree, branch-hop, no-op, single-file-edit, cold-cache and 10-commit-replay scenarios",
+  "metric": "wall-clock build time (median project and totals), rustc runs, disk written",
+  "hardware": "Apple M2 Ultra (APFS); AMD Ryzen 9 9950X (XFS); a Linux aarch64 machine (XFS)",
+  "os": "macOS; Linux x86_64; Linux aarch64",
+  "toolchain": "Mitts 0.3.17, cargo, sccache 0.17.0 (rustc version not stated)",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/alex09x/mitts/blob/a690e28bdfd1be06a101e9b2a408f56f2d4260ec/README.md",
+  "repo_url": "https://github.com/alex09x/mitts",
+  "docs_url": "https://mittsbuild.com",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (x86-64, ARM64, RISC-V 64), macOS on Apple silicon, Windows x86-64 MSVC",
+  "install": "curl -fsSL https://mittsbuild.com/install.sh | sh (or cargo install mitts)",
+  "maintenance_status": "active (pre-release)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Cargo-compatible Rust build system with a machine-wide content-addressed cache; 12 worktrees of the median project build in 3.8 s vs 32 s with cargo, though cold builds are slower.",
+  "how_it_is_fast": "Mitts plans the workspace itself and calls rustc directly; every compile action is keyed by a hash of all its inputs and its output is stored once in a machine-wide immutable store, then restored into any worktree, branch or project that needs the same unit instead of being recompiled.",
+  "use_it_when": [
+    "You keep many worktrees or switch branches often (including parallel AI-agent worktrees) and keep rebuilding the same dependencies",
+    "Several projects on one machine share most of their dependency graph"
+  ],
+  "skip_it_when": [
+    "You build once from a clean, empty cache (typical ephemeral CI without cache restore): cargo was faster on most projects",
+    "Your edit-compile loop is inside one large crate, where cargo's incremental compilation won by up to 8.6 s on x86_64",
+    "You need a remote or team cache, which Mitts doesn't have yet"
+  ],
+  "caveats": [
+    "First-party study; the tool is pre-release",
+    "Ten projects are missing from the x86_64 run with no recorded cause",
+    "Measured with Mitts 0.3.17; the current release is 0.5.x, and sharing workspace crates now needs MITTS_SHARE_WORKSPACE_CRATES=1",
+    "Some units are never cached (cdylib, dylib, staticlib, untracked env! reads)"
+  ],
+  "tradeoffs": [
+    "A second build tool beside Cargo, with its own semantics for proc macros that read files (they must be declared)",
+    "Hashing inputs and filling the store makes the first cold build slower"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alex09x/mitts/blob/a690e28bdfd1be06a101e9b2a408f56f2d4260ec/README.md",
+      "quote": "Measured with Mitts `0.3.17` across **100 open-source Rust projects** on macOS (Apple M2 Ultra, APFS) and Linux ARM64 (XFS), and **90** on Linux x86_64 (AMD Ryzen 9 9950X, XFS), against plain `cargo` and `cargo` with `sccache` (`0.17.0`). Every reading is the median of 3 repeats with diagnostic, exit-code and test-result parity checked; all measured projects stay in the totals (`0`, `7` and `0` runs flagged noisy), and no figure exceeds the measurement: baselines are truncated and Mitts is rounded up ([ROADMAP M8](https://github.com/alex09x/mitts/blob/main/ROADMAP.md)). The full study, every project and the method are on [mittsbuild.com/the-hundred](https://mittsbuild.com/the-hundred/). Mitts then stored the projects' own crates in the shared store too; since 0.5.8 that takes `MITTS_SHARE_WORKSPACE_CRATES=1`."
+    },
+    {
+      "url": "https://github.com/alex09x/mitts/blob/a690e28bdfd1be06a101e9b2a408f56f2d4260ec/README.md",
+      "quote": "Each row is the build time of the median project (every tool's own median over the projects, linear scale per row), with the number of projects on which Mitts finished first beside it. On macOS the median project builds its 12 worktrees in **32 s** with `cargo`, **31 s** with `cargo` + `sccache` and **3.8 s** with Mitts. With a warm local store, a second clean worktree takes **1.7 s**, **1.6 s** and **79 ms**; a branch hop **627 ms**, **209 ms** and **27 ms**; a build with nothing changed **100 ms**, **41 ms** and **9 ms**. Mitts is first on 99–100 of 100 projects in those four scenarios (71 of 71 for the second worktree)."
+    },
+    {
+      "url": "https://github.com/alex09x/mitts/blob/a690e28bdfd1be06a101e9b2a408f56f2d4260ec/README.md",
+      "quote": "- **Cold build, empty cache.** Plain `cargo` finishes first on 71 of 100 macOS projects (60 of 90 on Linux x86_64, 77 of 100 on Linux aarch64), by up to 6.2 s on the largest ones, because Mitts hashes inputs and fills an empty store. The median project takes **1.7 s** with `cargo` and **2.0 s** with Mitts. Mitts is ahead of a cold `sccache` (**2.4 s**, Mitts first on 86 of 100).\n- **Edit one file.** The median project takes **364 ms** with `cargo`, **596 ms** with `sccache` and **315 ms** with Mitts, and Mitts is first on 49 of 71 projects against `cargo`. `cargo` is first on the other 22 (21 of 64 on x86_64, 29 of 71 on aarch64), by up to 2.6 s on macOS and 8.6 s on x86_64, because it reuses `rustc` incremental compilation inside a large crate while Mitts caches whole crate units.\n- **Replay of 10 commits** (not in the chart): split, Mitts first on 58 of 100 projects on macOS with close medians (**5.6 s** with `cargo`, **5.8 s** with Mitts)."
+    },
+    {
+      "url": "https://github.com/alex09x/mitts/blob/a690e28bdfd1be06a101e9b2a408f56f2d4260ec/README.md",
+      "quote": "Building **12 parallel worktrees** on 4 commits across all projects, totals per machine:\n\n| Machine | Time: `cargo` / `sccache` / Mitts | `rustc` runs: `cargo` / Mitts | Disk written: `cargo` / Mitts |\n|---|---|---|---|\n| macOS, APFS, M2 Ultra (100 projects) | 76 min / 73 min / **13 min** | 90,961 / **6,905** | 641 GB / **112 GB** |\n| Linux x86_64, XFS, Ryzen 9 9950X (90 projects) | 60 min / 52 min / **9 min** | 75,049 / **6,162** | 651 GB / **106 GB** |\n| Linux aarch64, XFS (100 projects) | 78 min / 76 min / **22 min** | 90,544 / **7,348** | 743 GB / **121 GB** |"
+    },
+    {
+      "url": "https://github.com/alex09x/mitts/blob/a690e28bdfd1be06a101e9b2a408f56f2d4260ec/README.md",
+      "quote": "CPU time on macOS drops from **20.3 h** (`cargo`) and **8.0 h** (`sccache`) to **2.7 h**. The x86_64 machine measured 90 projects, not 100: ten projects are missing from that run (similar, smallvec, smol, syntect, tealdeer, tera, textwrap, tokei, tower-http, xh), and the cause is not recorded."
+    }
+  ],
+  "checked": "2026-12-08"
+}

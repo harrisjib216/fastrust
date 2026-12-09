@@ -12,3 +12,4 @@
 | [**turborand (wyrand PRNG)**](bluefinger-turborand.md) | wyrand PRNG with its own trait API: 3.3x faster than rand's StdRng per u64 and 10x on byte fills, but no faster than SmallRng per u64 on an M1 Max. | B | 🟡 Holds up in part |
 | [**fast-uuid-v7 (UUID v7 generation)**](marcomq-fast-uuid-v7.md) | UUID v7 from a thread-local SmallRng: 180x faster than uuid's default OS-RNG now_v7, 8x with uuid's fast-rng, and without its ordering guarantee. | C | 🟡 Holds up in part |
 | [**frand (non-cryptographic PRNG)**](engusmaze-frand.md) | Tiny non-cryptographic PRNG (a 64-bit counter plus a multiply-xorshift mix); its 6x-7x claim is against ThreadRng, while vs SmallRng it is 1.5x-3.4x faster. | C | 🟡 Holds up in part |
+| [**zipf (Zipf-distributed random numbers)**](jonhoo-rust-zipf.md) | Deprecated bounded Zipf sampler (rejection-inversion); its 2018 bench beat a NumPy RandomKit binding, but its author now recommends rand_distr::Zipf. | C | ❌ Doesn't hold up |

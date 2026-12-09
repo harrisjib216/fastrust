@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/cessen/tenthash",
+  "name": "TentHash (160-bit non-cryptographic fingerprint hash)",
+  "domain": "crypto-and-hashing",
+  "category": "checksums-and-fast-hashes",
+  "baseline": "SHA2-256 (and Blake2b/Blake3) used as content fingerprints where cryptographic security isn't needed",
+  "verdict": "confirm",
+  "verdict_reason": "At 9.0 GB/s it is about 4.7x SHA2-256 and 3.5x Blake3 (SSE4 build) in the same SMHasher3 run, which is the comparison it claims. It does not try to beat fast non-cryptographic hashes: xxHash3-128 ran at 56.4 GB/s, and Blake3's official build reaches up to 7 GB/s, which narrows the gap.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, measured with the public SMHasher3 tool on a named CPU, but it times SMHasher3's builds of each hash rather than the Rust crate, and no compiler flags are given.",
+  "claimed_speedup": "Single-threaded data throughput in SMHasher3 on an AMD Ryzen 5 7640U: TentHash 9.0 GB/s vs SHA2-256 1.9 GB/s, Blake2b 1.0 GB/s and Blake3 (SSE4) 2.6 GB/s; non-cryptographic xxHash3 (128-bit) 56.4 GB/s and Murmur3 (x64 128-bit) 9.1 GB/s. The README notes the official Blake3 can reach up to 7 GB/sec. TentHash is 4.7x SHA2-256 and 3.5x the SSE4 Blake3 (derived from page data).",
+  "workload": "Bulk hashing throughput on large inputs (SMHasher3 speed test); small-input performance is excluded",
+  "metric": "throughput (GB/s, single thread)",
+  "hardware": "AMD Ryzen 5 7640U",
+  "os": "",
+  "toolchain": "SMHasher3 (C/C++ builds of each hash; Blake3 with SSE4 only)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/README.md",
+  "repo_url": "https://github.com/cessen/tenthash",
+  "docs_url": "https://docs.rs/tenthash",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std; portable code with no SIMD intrinsics",
+  "install": "cargo add tenthash",
+  "maintenance_status": "finished (spec frozen; last commit May 2025)",
+  "stars": null,
+  "last_commit": "2025-05-05",
+  "one_liner": "Simple, conservatively designed 160-bit non-cryptographic hash for data fingerprints; 9.0 GB/s vs 1.9 GB/s for SHA2-256, but far slower than xxHash3.",
+  "how_it_is_fast": "A small ARX-style state of four 64-bit lanes mixed per 256-bit block with full diffusion every block, so it needs no SIMD and far fewer rounds than a cryptographic hash, which must also resist deliberate attacks.",
+  "use_it_when": [
+    "You fingerprint or content-address data (deduplication, caches, change detection) where collisions must be negligible but nobody is attacking the hash",
+    "You want a hash simple enough to port to other languages with identical output"
+  ],
+  "skip_it_when": [
+    "Inputs can be adversarial (signatures, untrusted content addressing): use a cryptographic hash",
+    "You hash small keys for hash maps: TentHash is relatively slow on small inputs",
+    "Throughput is all that matters and 128-bit xxHash3 quality is acceptable"
+  ],
+  "caveats": [
+    "Measured on SMHasher3's builds, not this Rust crate (the author says a straightforward C implementation performs essentially identically)",
+    "Blake3 was SSE4-only in SMHasher3; the official build can reach up to 7 GB/sec",
+    "No date given for the measurements"
+  ],
+  "tradeoffs": [
+    "Not cryptographically secure",
+    "Slower than speed-focused non-cryptographic hashes, by design"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/README.md",
+      "quote": "Data throughput was measured single-threaded on an AMD Ryzen 5 7640U with [SMHasher3](https://gitlab.com/fwojcik/smhasher3)."
+    },
+    {
+      "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/README.md",
+      "quote": "| Name                  | Output size  | Data throughput[^2] | Blocks per full diffusion[^1] | Documented design rationale |\n|-----------------------|--------------|---------------------|-------------------------------|-----------------------------|\n| TentHash              | 160 bits[^3] | 9.0 GB/s            | 1 block                       | Yes                         |\n| -                     |              |                     |                               |                             |\n| xxHash3 (128-bit)     | 128 bits     | 56.4 GB/s           | Never[^4]                     | No                          |"
+    },
+    {
+      "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/README.md",
+      "quote": "| Murmur3 (x64 128-bit) | 128 bits     | 9.1 GB/s            | ~6 blocks                     | No                          |"
+    },
+    {
+      "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/README.md",
+      "quote": "| SHA2-256              | 256 bits     | 1.9 GB/s            | -                             | Yes                         |\n| Blake2b               | 256 bits     | 1.0 GB/s            | -                             | Yes                         |\n| Blake3 (SSE4)         | 256 bits     | 2.6 GB/s[^6]        | -                             | Yes                         |"
+    },
+    {
+      "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/README.md",
+      "quote": "[^6]: This is the speed of Blake3 in SMHasher3, which by default only builds it with SSE4.  The official implementation of Blake3 can reach up to 7 GB/sec, depending on build flags.  Those higher speeds are achieved via wider SIMD instructions and hand-written assembly."
+    },
+    {
+      "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/supplemental/benchmarks/README.md",
+      "quote": "TentHash is also benchmarked here with its main Rust implementation, but in TentHash's case that doesn't make much difference because a straightforward C implementation has essentially identical performance."
+    }
+  ],
+  "checked": "2026-12-08"
+}

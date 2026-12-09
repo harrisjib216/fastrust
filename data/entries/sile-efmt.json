@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/sile/efmt",
+  "name": "efmt (Erlang code formatter)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "erlfmt, the WhatsApp Erlang formatter written in Erlang (version not stated), on Erlang/OTP 24 with the JIT",
+  "verdict": "downgrade",
+  "verdict_reason": "The one published run formatted the 3,737 .erl files of OTP 24.1 in 5.84 s against erlfmt's 17.30 s (3.0x), using less than half the CPU time. It dates from November 2021, names no versions of either formatter and was run under WSL2; both tools have changed since, so treat it as directional.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single timing with the CPU, kernel and Erlang version stated and commands shown, but no efmt or erlfmt version and no repeats.",
+  "claimed_speedup": "Formatting all 3,737 .erl files in the OTP 24.1 source: erlfmt 17.30 s wall (97.73 s user) vs efmt --parallel 5.84 s wall (43.88 s user), 3.0x faster in wall time (derived from page data).",
+  "workload": "Formatting every *.erl file (3,737 files) in the otp_src_24.1 tarball, output discarded",
+  "metric": "wall time (s), user CPU time (s); one run",
+  "hardware": "11th Gen Intel Core i7-1185G7 @ 3.00GHz",
+  "os": "Linux 5.10.16.3-microsoft-standard-WSL2",
+  "toolchain": "Erlang/OTP 24 (erts-12.1, JIT) for erlfmt; efmt build not stated",
+  "benchmark_date": "2021-11",
+  "benchmark_url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+  "repo_url": "https://github.com/sile/efmt",
+  "docs_url": "https://docs.rs/efmt",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux x86_64 and arm64 (static musl) and Apple Silicon release binaries; other targets through cargo install",
+  "install": "cargo install efmt",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-30",
+  "one_liner": "Erlang code formatter written in Rust; formatted the OTP 24 source tree 3x faster than erlfmt in a 2021 run.",
+  "how_it_is_fast": "A native Rust parser and pretty-printer with no BEAM start-up, formatting files in parallel with --parallel; erlfmt runs on the BEAM and spent more than twice the CPU time on the same files.",
+  "use_it_when": [
+    "You format large Erlang code bases in CI or pre-commit hooks and erlfmt's run time matters",
+    "You want a formatter binary that does not need an Erlang installation"
+  ],
+  "skip_it_when": [
+    "Your code relies on parse transforms or macros from include files, which efmt does not process",
+    "Your project has standardized on erlfmt's style: the efmt author calls its style much different and recommends erlfmt to those who like that style"
+  ],
+  "caveats": [
+    "A single 2021 run under WSL2; neither formatter's version is given and both have released many versions since",
+    "efmt was run with --parallel; erlfmt's 97.73 s of user time on 17.30 s wall shows it also used several cores",
+    "efmt was pre-1.0 at the time and its README warns its style may still change"
+  ],
+  "tradeoffs": [
+    "Only UTF-8 files are supported",
+    "Macros defined in included files are expanded to dummy atoms rather than resolved"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "The following benchmark compares the time to format all \"*.erl\" files contained in the OTP-24 source distribution."
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "Linux TABLET-GC0A6KVD 5.10.16.3-microsoft-standard-WSL2"
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "model name      : 11th Gen Intel(R) Core(TM) i7-1185G7 @ 3.00GHz"
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "// Downloads OTP source code. There are 3,737 \"*.erl\" files."
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "// Erlang version: Erlang/OTP 24 [erts-12.1] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]"
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "// erlfmt: 17.30s\n$ time erlfmt (find . -name '*.erl') > /dev/null 2> /dev/null\n________________________________________________________\nExecuted in   17.30 secs\n   usr time   97.73 secs"
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "// efmt: 5.84s\n$ time efmt --parallel $(find . -name '*.erl') > /dev/null 2> /dev/null\n________________________________________________________\nExecuted in    5.84 secs\n   usr time   43.88 secs"
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "Perhaps some parts of the `efmt` style will change in future releases until it releases v1."
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "- Only supports UTF-8 files\n- Doesn't process parse transforms"
+    },
+    {
+      "url": "https://github.com/sile/efmt/blob/c9f68e8d326ae998832b6167aba99ab4dedc9f21/README.md",
+      "quote": "I think the formatting style of `efmt` is much different from `erlfmt`."
+    }
+  ],
+  "checked": "2026-12-08"
+}

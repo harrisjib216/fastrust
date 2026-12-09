@@ -29,6 +29,7 @@
 | [**thingbuf (async MPSC channel)**](channels/hawkw-thingbuf.md) | Lock-free bounded MPSC channel that reuses slot allocations; 1.8-2.3x faster than Tokio 1.14's mpsc in its own 2021 benchmark, but behind async-channel under contention. | A | 🟡 Holds up in part |
 | [**cynosure (RingBuf SPSC queue)**](channels/git-zk2u-com-zk2u-cynosure.md) | Thread-per-core primitives whose SPSC ring buffer beat std::mpsc 2.9x on latency and tokio's mpsc 6x across async threads on an M4 Max. | C | 🟡 Holds up in part |
 | [**disruptor (LMAX Disruptor port)**](channels/nicholassm-disruptor-rs.md) | Rust port of the LMAX Disruptor ring buffer; 2x to 8x crossbeam-channel's SPSC throughput in the author's busy-spin benchmark, the top end with batch publication. | C | 🟡 Holds up in part |
+| [**fibre (oneshot channels)**](channels/excsn-fibre.md) | Suite of sync/async SPSC, MPSC, SPMC, MPMC and oneshot channels; only its single-sender oneshot is shown beating tokio's, by about 1.3x. | C | 🟡 Holds up in part |
 | [**swap-buffer-queue**](channels/wyfo-swap-buffer-queue.md) | Buffering MPSC queue whose consumer takes the whole buffer at once; beat crossbeam-channel in four of five bounded tests on the author's fork of crossbeam's benchmark. | C | 🟡 Holds up in part |
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
@@ -52,6 +53,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**kovan (wait-free memory reclamation)**](memory-reclamation/vertexclique-kovan.md) | Wait-free safe memory reclamation for lock-free structures; pins 4.9x faster than crossbeam-epoch, but whole-structure workloads gain 1.07x to 1.5x. | C | 🟡 Holds up in part |
+
+## [Atomics and concurrent counters](atomics-and-counters/README.md)
+
+**The default:** A single AtomicUsize/AtomicU64 updated with fetch_add.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**fast-counter (sharded concurrent counter)**](atomics-and-counters/jackthomson2-fast-counter.md) | Sharded atomic counter; 59x faster than a single AtomicIsize when 16 threads increment it at once, no faster with one thread. | C | ✅ Holds up |
 
 ## [Thread pools](thread-pools/README.md)
 
@@ -139,6 +148,7 @@
 | [**chili (heartbeat-scheduled fork-join)**](parallelism/dragostis-chili.md) | Rust port of Spice's heartbeat fork-join; several times faster than rayon::join on very fine-grained recursion, the case rayon handles worst. | C | 🟡 Holds up in part |
 | [**orx-concurrent-iter (concurrent iterator over a generic Iterator)**](parallelism/orxfun-orx-concurrent-iter.md) | Thread-safe iterator that many threads pull from; chunked pulls ran 3x to 9x faster than rayon's par_bridge on the author's generic-iterator benchmark. | C | 🟡 Holds up in part |
 | [**orx-parallel (parallel iterators on concurrent iterators)**](parallelism/orxfun-orx-parallel.md) | Parallel iterators where workers pull chunks from a shared concurrent iterator; well ahead of rayon on early-exit and fallible pipelines, behind it on recursion and sorting. | C | 🟡 Holds up in part |
+| [**parallel_task**](parallelism/jravz-parallel-tasker.md) | Small work-stealing parallel-iterator crate that runs within a few percent of Rayon on uneven micro-jobs; a lighter alternative, not a faster one. | C | 🟡 Holds up in part |
 | [**rayon (work-stealing data parallelism)**](parallelism/rayon-rs-rayon.md) | Work-stealing parallel iterators and join; its published speedups are against sequential code, not against hand-split std::thread. | C | 🟡 Holds up in part |
 | [**Paralight (parallel iterators over indexed sources)**](parallelism/gendx-paralight.md) | Lightweight parallel iterators for slices, ranges and Vecs; its rayon comparison was run on the precursor inside the author's vote counter, not on the crate. | D | 🟡 Holds up in part |
 
@@ -160,6 +170,7 @@
 | [**sharded-slab (lock-free concurrent slab and pool)**](object-pools/hawkw-sharded-slab.md) | Lock-free sharded slab and object pool; beats a locked Slab under contention in charts only, and lost to plain allocation and Mutex<Vec<T>> when objects cross threads in a competitor's runs. | B | 🟡 Holds up in part |
 | [**lockfree-object-pool (LinearObjectPool)**](object-pools/evaillant-lockfree-object-pool.md) | Lock-free object pool of 32-slot pages; beats plain allocation and Mutex<Vec<T>> on creation and one-at-a-time hand-off, but was 9x slower than plain allocation with thousands of objects out. | C | 🟡 Holds up in part |
 | [**object-pool**](object-pools/cjp10-object-pool.md) | Object pool on a parking_lot Mutex<Vec<T>>; a 25 ns pull-and-return beats allocating a buffer by 1.7-3x below 16 MiB, but was 1.38x slower with many buffers out in a third-party run. | C | 🟡 Holds up in part |
+| [**refpool (pooled Box and Rc)**](object-pools/bodil-refpool.md) | Box and Rc replacements that recycle memory through a thread-local pool; claimed 2x faster than the system allocator on Linux and 5-6x on Windows, with no published numbers. | D | 🟡 Holds up in part |
 
 ## [WebAssembly runtimes](wasm-runtimes/README.md)
 

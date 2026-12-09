@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/rasesh2005/quickbloom",
+  "name": "quickbloom",
+  "domain": "collections",
+  "category": "probabilistic-filters",
+  "baseline": "fastbloom 0.9.0",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports inserts at 13.92 ns (blocked) and 15.75 ns (standard) against fastbloom 0.9.0's 18.45 and 18.77 ns, but the repository's benchmark does not include fastbloom (it isn't a dependency), only inserts are compared, and the 1M-bit filter for 1M items is far too small for a useful false-positive rate.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the machine is named but the fastbloom comparison code is not published, and there is no compiler or date.",
+  "claimed_speedup": "Insert 13.92 ns (blocked) and 15.75 ns (standard) vs fastbloom 0.9.0 18.45 ns (standard) and 18.77 ns (blocked)",
+  "workload": "Inserting 1M items into a 1M-bit filter with 7 hashes",
+  "metric": "time per insert",
+  "hardware": "Apple M3 Pro",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Rasesh2005/quickbloom/blob/12a2ad201b5b2d248c37928833bd5e430517396b/README.md",
+  "repo_url": "https://github.com/Rasesh2005/quickbloom",
+  "docs_url": "https://docs.rs/quickbloom",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable",
+  "install": "cargo add quickbloom",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-08",
+  "one_liner": "Bloom filter with cache-line-blocked and lock-free atomic variants; reports inserts about 25% faster than fastbloom 0.9, without publishing the comparison code.",
+  "how_it_is_fast": "The blocked variant keeps all of a key's bits in one cache line so an insert or lookup touches one line, hashing with ahash.",
+  "use_it_when": [
+    "You need a concurrent lock-free Bloom filter with persistence and scalable layers in one crate"
+  ],
+  "skip_it_when": [
+    "Speed is the reason: the comparison with fastbloom is unpublished, insert-only and against an old fastbloom version"
+  ],
+  "caveats": [
+    "fastbloom is not a dependency of the repository's benchmark, so the comparison can't be reproduced",
+    "Only inserts are compared; no lookup or false-positive-rate comparison",
+    "1M bits for 1M items with 7 hashes gives a very high false-positive rate, unlike a real configuration"
+  ],
+  "tradeoffs": [
+    "Blocked filters have a somewhat higher false-positive rate than standard ones at the same size"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Rasesh2005/quickbloom/blob/12a2ad201b5b2d248c37928833bd5e430517396b/README.md",
+      "quote": "Measurements taken on **Apple M3 Pro** (1M items, 1M bits, 7 hashes):"
+    },
+    {
+      "url": "https://github.com/Rasesh2005/quickbloom/blob/12a2ad201b5b2d248c37928833bd5e430517396b/README.md",
+      "quote": "| **quickbloom v0.2.0** | Blocked (Cache-Line) | **13.92 ns** |\n| **quickbloom v0.2.0** | Standard | **15.75 ns** |\n| `fastbloom v0.9.0` | Standard | 18.45 ns |\n| `fastbloom v0.9.0` | Blocked (512-bit) | 18.77 ns |"
+    },
+    {
+      "url": "https://github.com/Rasesh2005/quickbloom/blob/12a2ad201b5b2d248c37928833bd5e430517396b/Cargo.toml",
+      "quote": "[dev-dependencies]\nrand = \"0.8\"\ncriterion = \"0.4\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

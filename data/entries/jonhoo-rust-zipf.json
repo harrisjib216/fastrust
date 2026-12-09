@@ -1,0 +1,56 @@
+{
+  "id": "https://github.com/jonhoo/rust-zipf",
+  "name": "zipf (Zipf-distributed random numbers)",
+  "domain": "crypto-and-hashing",
+  "category": "random-numbers",
+  "baseline": "The randomkit crate (bindings to NumPy's fork of RandomKit) in 2018; today the default is rand_distr::Zipf",
+  "verdict": "reject",
+  "verdict_reason": "The author deprecated the crate in February 2025 and points users to rand_distr::Zipf, so it is no longer an alternative to the default. The only numbers are a 2018 nightly bench against a NumPy RandomKit binding, and the README's 'approximately twice as fast' doesn't match its own table (339 vs 68 ns/iter, about 5x).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo +nightly bench output from 2018 with no hardware or toolchain version.",
+  "claimed_speedup": "cargo +nightly bench: randomkit 339 ns/iter vs zipf 68 ns/iter, with thread_rng alone at 11 ns/iter; the README text says approximately twice as fast. The table itself shows 5.0x (derived from page data).",
+  "workload": "Drawing one bounded Zipf-distributed sample per iteration",
+  "metric": "time per sample (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo +nightly bench (libtest bench harness), 2018 nightly",
+  "benchmark_date": "2018-03",
+  "benchmark_url": "https://github.com/jonhoo/rust-zipf/blob/d4531e648cba356037a524f9b73b403f4dc8da34/README.md",
+  "repo_url": "https://github.com/jonhoo/rust-zipf",
+  "docs_url": "https://docs.rs/zipf",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add zipf (deprecated; use rand_distr::Zipf)",
+  "maintenance_status": "abandoned (deprecated in favour of rand_distr::Zipf, February 2025)",
+  "stars": null,
+  "last_commit": "2025-02-08",
+  "one_liner": "Deprecated bounded Zipf sampler (rejection-inversion); its 2018 bench beat a NumPy RandomKit binding, but its author now recommends rand_distr::Zipf.",
+  "how_it_is_fast": "A port of Apache Commons RNG's rejection-inversion sampler (Hörmann and Derflinger), which needs no table and few uniform draws per sample.",
+  "use_it_when": [
+    "Existing code depends on it and you cannot migrate yet"
+  ],
+  "skip_it_when": [
+    "New code: use rand_distr::Zipf, as the crate's own README says"
+  ],
+  "caveats": [
+    "Deprecated by its author",
+    "2018 nightly bench against a C binding; the README text (twice as fast) contradicts its table (about 5x)",
+    "No comparison with rand_distr::Zipf has been published"
+  ],
+  "tradeoffs": [
+    "No further fixes or rand version updates"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jonhoo/rust-zipf/blob/d4531e648cba356037a524f9b73b403f4dc8da34/README.md",
+      "quote": "> [!CAUTION]\n> This crate is deprecated. Prefer\n> [`rand_distr::Zipf`](https://docs.rs/rand_distr/latest/rand_distr/struct.Zipf.html)."
+    },
+    {
+      "url": "https://github.com/jonhoo/rust-zipf/blob/d4531e648cba356037a524f9b73b403f4dc8da34/README.md",
+      "quote": "Rust implementation of a fast, discrete, bounded,\n[Zipf-distributed](https://en.wikipedia.org/wiki/Zipf's_law) random\nnumber generator. Compared to the implementation provided by\n[`randomkit`](https://github.com/stygstra/rust-randomkit) (which binds\nto NumPy's fork of RandomKit), this crate is approximately twice as\nfast:\n\n```console\n$ cargo +nightly bench\ntest tests::bench_randomkit ... bench:         339 ns/iter (+/- 18)\ntest tests::bench_us        ... bench:          68 ns/iter (+/- 1)\ntest tests::bench_threadrng ... bench:          11 ns/iter (+/- 0)\n```"
+    }
+  ],
+  "checked": "2026-12-08"
+}
