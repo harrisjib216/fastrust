@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/stella/aho-corasick",
+  "name": "@stll/aho-corasick (BurntSushi's aho-corasick for Node.js and Bun, against pure-JS Aho-Corasick packages)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "The fastest of four pure JavaScript/TypeScript Aho-Corasick packages: modern-ahocorasick, ahocorasick, @monyone/aho-corasick and @tanishiking/aho-corasick",
+  "verdict": "confirm",
+  "verdict_reason": "On public corpora with match counts checked across libraries, the Rust binding beat the best pure-JS Aho-Corasick by 13x to 30x. The comparison leaves out RegExp alternation and indexOf loops, the built-in ways most JavaScript code does this.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party run from a checked-in harness on public corpora, with Bun and macOS versions stated but no CPU model, and Bun rather than Node.js.",
+  "claimed_speedup": "Bun 1.3.12 on macOS 26.4.1 (Darwin arm64): bible.txt (4.0 MB, 20 terms) 2.27 ms against 69.25 ms (30.5x); world192.txt (2.5 MB, 20 terms) 1.55 ms against 41.88 ms (26.9x); E.coli (4.6 MB, 16 codons) 0.83 ms against 11.00 ms (13.3x); single-pattern bible.txt 0.67 ms against 20.10 ms (29.9x)",
+  "workload": "Finding all non-overlapping matches of 16 to 20 patterns in Canterbury corpus files",
+  "metric": "time per search",
+  "hardware": "Apple Silicon Mac (Darwin arm64; model not stated)",
+  "os": "macOS 26.4.1",
+  "toolchain": "Bun 1.3.12; @stll/aho-corasick 2.x on napi-rs 3",
+  "benchmark_date": "2026-04-17",
+  "benchmark_url": "https://github.com/stella/aho-corasick/blob/69ed1e611bdff479bb00dd2dabe54b32aa2a9cf3/README.md",
+  "repo_url": "https://github.com/stella/aho-corasick",
+  "docs_url": "https://www.npmjs.com/package/@stll/aho-corasick",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js and Bun native addon; @stll/aho-corasick-wasm for browsers",
+  "install": "npm install @stll/aho-corasick",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-19",
+  "one_liner": "Node-API bindings to the aho-corasick crate behind ripgrep, 13x to 30x faster than the best pure-JavaScript Aho-Corasick packages.",
+  "how_it_is_fast": "BurntSushi's aho-corasick builds a DFA or contiguous NFA and, for small pattern sets like these, can search with SIMD prefilters (its packed Teddy searcher) that skip most of the haystack without stepping the automaton. The pure-JS packages walk a trie one character at a time with object or Map lookups.",
+  "use_it_when": [
+    "You search large texts for many fixed strings at once from Node.js or Bun",
+    "You are on one of the pure-JS Aho-Corasick packages"
+  ],
+  "skip_it_when": [
+    "You search short strings or a handful of patterns, where a single RegExp alternation or indexOf may be enough (not measured)",
+    "You need it in a browser without loading WebAssembly"
+  ],
+  "caveats": [
+    "The baseline is other Aho-Corasick libraries, not RegExp alternation or String.prototype.indexOf, which most code uses",
+    "Measured on Bun only; Node.js numbers are not given",
+    "No CPU model"
+  ],
+  "tradeoffs": [
+    "A native addon per platform; the browser build is a separate WebAssembly package",
+    "Strings cross the Node-API boundary, which costs on very small haystacks"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stella/aho-corasick/blob/69ed1e611bdff479bb00dd2dabe54b32aa2a9cf3/README.md",
+      "quote": "[NAPI-RS](https://napi.rs/) bindings to the Rust\n[aho-corasick](https://github.com/BurntSushi/aho-corasick)\ncrate for Node.js and Bun."
+    },
+    {
+      "url": "https://github.com/stella/aho-corasick/blob/69ed1e611bdff479bb00dd2dabe54b32aa2a9cf3/README.md",
+      "quote": "The harness compares multiple JS/TS implementations on\npublic corpora and verifies equal match counts across\nlibraries."
+    },
+    {
+      "url": "https://github.com/stella/aho-corasick/blob/69ed1e611bdff479bb00dd2dabe54b32aa2a9cf3/README.md",
+      "quote": "- runtime: Bun `1.3.12`\n- platform: macOS `26.4.1` (`Darwin arm64`)"
+    },
+    {
+      "url": "https://github.com/stella/aho-corasick/blob/69ed1e611bdff479bb00dd2dabe54b32aa2a9cf3/README.md",
+      "quote": "| `bible.txt`, `4.0 MB`, `20` terms    | `2.27 ms`            | `69.25 ms`                 | `30.5x`  |\n| `world192.txt`, `2.5 MB`, `20` terms | `1.55 ms`            | `41.88 ms`                 | `26.9x`  |\n| `E.coli`, `4.6 MB`, `16` codons      | `0.83 ms`            | `11.00 ms`                 | `13.3x`  |\n| `bible.txt`, single-pattern baseline | `0.67 ms`            | `20.10 ms`                 | `29.9x`  |"
+    },
+    {
+      "url": "https://github.com/stella/aho-corasick/blob/69ed1e611bdff479bb00dd2dabe54b32aa2a9cf3/README.md",
+      "quote": "- [modern-ahocorasick](https://www.npmjs.com/package/modern-ahocorasick) — pure JS, ESM/CJS\n- [ahocorasick](https://www.npmjs.com/package/ahocorasick) — pure JS\n- [@monyone/aho-corasick](https://www.npmjs.com/package/@monyone/aho-corasick) — pure TS\n- [@tanishiking/aho-corasick](https://www.npmjs.com/package/@tanishiking/aho-corasick) — pure TS"
+    }
+  ],
+  "checked": "2026-12-09"
+}

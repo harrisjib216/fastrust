@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/zhangyuang/node-ffi-rs",
+  "name": "ffi-rs (foreign function calls from Node.js in Rust, against ffi-napi)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "ffi-napi (node-ffi-napi, the N-API port of node-ffi with ref-napi)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's benny run shows ffi-rs completing about 157 times as many call rounds per second as ffi-napi, a gap large enough that the missing hardware details don't change the conclusion. It says nothing about koffi, the other maintained FFI for Node.js.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benny output with the script in the repository, but no hardware, OS or Node.js version.",
+  "claimed_speedup": "benny suite calling sum, concatenateStrings and atoi through each library: ffi-rs 318 467 ops/s against ffi-napi 2 028 ops/s, which the README reports as 99.24% slower; that is about 157x (derived from page data)",
+  "workload": "One round of three C calls (int sum, string concatenation, atoi) per operation",
+  "metric": "operations per second (benny)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-04-04",
+  "benchmark_url": "https://github.com/zhangyuang/node-ffi-rs/blob/d93e1748d68f5f688e9d57cb8efa8e4007ac29f4/README.md",
+  "repo_url": "https://github.com/zhangyuang/node-ffi-rs",
+  "docs_url": "https://www.npmjs.com/package/ffi-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon with prebuilt binaries for macOS, Linux (glibc and musl, x64, arm64, armv7), Windows and Android",
+  "install": "npm install ffi-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-09",
+  "one_liner": "A Rust (napi-rs + libffi) foreign function interface for Node.js that replaces the unmaintained ffi-napi and ran 157x more calls per second in its README benchmark.",
+  "how_it_is_fast": "Arguments are described with a flat DataType enum and converted in Rust before a libffi call, so each call is one Node-API crossing. ffi-napi builds every call through ref-napi type objects and JavaScript-side marshalling of Buffers, which costs far more than the C function itself for calls this small.",
+  "use_it_when": [
+    "You call into C or Rust shared libraries from Node.js and are on ffi-napi or node-ffi",
+    "You want FFI without writing a C++ addon"
+  ],
+  "skip_it_when": [
+    "You haven't compared it with koffi, which the README doesn't benchmark",
+    "You need the browser or a runtime without native addons"
+  ],
+  "caveats": [
+    "No hardware, OS or Node.js version is given, and the table was last updated in April 2024",
+    "The baseline ffi-napi is unmaintained; koffi, the other actively maintained option, isn't measured",
+    "One micro-workload of tiny calls"
+  ],
+  "tradeoffs": [
+    "Calls are described at runtime with DataType values rather than with declared signatures",
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/zhangyuang/node-ffi-rs/blob/d93e1748d68f5f688e9d57cb8efa8e4007ac29f4/README.md",
+      "quote": "is a high-performance module with small binary size written in Rust and N-API that provides FFI (Foreign Function Interface) features for Node.js."
+    },
+    {
+      "url": "https://github.com/zhangyuang/node-ffi-rs/blob/d93e1748d68f5f688e9d57cb8efa8e4007ac29f4/README.md",
+      "quote": "The node-ffi module has been unmaintained for several years and is no longer usable, so ffi-rs was developed to fill that void."
+    },
+    {
+      "url": "https://github.com/zhangyuang/node-ffi-rs/blob/d93e1748d68f5f688e9d57cb8efa8e4007ac29f4/README.md",
+      "quote": "ffi-napi:\n    2 028 ops/s, ±4.87%     | slowest, 99.24% slower\n\n  ffi-rs:\n    318 467 ops/s, ±0.17%   | fastest"
+    },
+    {
+      "url": "https://github.com/zhangyuang/node-ffi-rs/blob/d93e1748d68f5f688e9d57cb8efa8e4007ac29f4/bench/bench.js",
+      "quote": "'sum': ['int', ['int', 'int']],\n  concatenateStrings: ['string', ['string', 'string']],"
+    },
+    {
+      "url": "https://github.com/zhangyuang/node-ffi-rs/blob/d93e1748d68f5f688e9d57cb8efa8e4007ac29f4/Cargo.toml",
+      "quote": "libffi = { version = \"5.1.0\" }"
+    }
+  ],
+  "checked": "2026-12-09"
+}
