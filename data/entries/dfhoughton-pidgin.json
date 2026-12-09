@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/dfhoughton/pidgin",
+  "name": "pidgin (grammar-generated regexes)",
+  "domain": "text-processing",
+  "category": "regex",
+  "baseline": "A naive alternation regex (foo|bar|baz) compiled by the regex crate",
+  "verdict": "downgrade",
+  "verdict_reason": "Its 2018 README said the pidgin-optimized regex beat the naive alternation in every case; after the regex crate improved, the author rewrote the section (January 2023, regex 1.7.1): pidgin still wins for anchored (bounded) patterns, 1.0029 ms vs 7.3446 ms matching and 151.75 µs vs 1.3434 ms not matching, but loses badly when unanchored, 14.349 ms vs 159.93 µs and 17.577 ms vs 53.637 µs. The figures predate regex 1.9's engine rewrite and have not been rerun.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion suite in the repository; no hardware, OS or toolchain stated with the table.",
+  "claimed_speedup": "750-word alternation, bounded: match 1.0029 ms vs 7.3446 ms naive, non-match 151.75 µs vs 1.3434 ms; unbounded: match 14.349 ms vs 159.93 µs naive, non-match 17.577 ms vs 53.637 µs. About 7-9x faster bounded and 90-330x slower unbounded (derived from page data)",
+  "workload": "is_match over 750 matching and 750 non-matching random alphanumeric words against a 750-word alternation, anchored and unanchored",
+  "metric": "time (criterion mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "regex 1.7.1, criterion 0.4 (from Cargo.toml at the time)",
+  "benchmark_date": "2023-01",
+  "benchmark_url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+  "repo_url": "https://github.com/dfhoughton/pidgin",
+  "docs_url": "https://docs.rs/pidgin",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add pidgin",
+  "maintenance_status": "active (last commit 2026-11-21)",
+  "stars": null,
+  "last_commit": "2026-11-21",
+  "one_liner": "Grammar library whose trie-factored regexes are 7-9x faster than a naive anchored alternation but up to 330x slower unanchored, against regex 1.7.",
+  "how_it_is_fast": "Factors a word list into a trie-shaped pattern (foo|ba[rz]) so an anchored match never revisits alternatives; unanchored, the factored pattern defeats the regex crate's literal prefilters that the plain alternation gets.",
+  "use_it_when": [
+    "You match whole strings (\\A...\\z) against large word lists and want the grammar structure as well"
+  ],
+  "skip_it_when": [
+    "Searching for any of many words inside text: a plain alternation or aho-corasick is far faster",
+    "You only want speed: re-measure on current regex first"
+  ],
+  "caveats": [
+    "Numbers from regex 1.7.1 (January 2023); regex 1.9 replaced the matching engines",
+    "The original 2018 claim (faster in every case) was withdrawn by the author",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "Generated patterns are harder to read than a plain alternation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "|✓|✓|✓|**1.0029 ms**|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "| |✓|✓|7.3446 ms|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "|✓| |✓|**151.75 µs**|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "| | |✓|1.3434 ms|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "|✓|✓| |14.349 ms|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "| |✓| |**159.93 µs**|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "|✓| | |17.577 ms|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "| | | |**53.637 µs**|"
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/README.md",
+      "quote": "In the unbounded case, the naive regular expression performs better."
+    },
+    {
+      "url": "https://github.com/dfhoughton/pidgin/blob/691f8c8763666e6815f3feb9b0b626cd0012cf68/benches/regex_comparison.rs",
+      "quote": "LazyLock::new(|| WORDS.iter().take(750).cloned().collect::<Vec<_>>());"
+    }
+  ],
+  "checked": "2026-12-09"
+}
