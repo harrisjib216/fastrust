@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/hazae41/berith",
+  "name": "Berith (ed25519-dalek and X25519 compiled to WebAssembly for JavaScript)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "@noble/curves 0.7.0 (pure JavaScript); also node:crypto and supercop.wasm in the Node run",
+  "verdict": "downgrade",
+  "verdict_reason": "The 5.85x (Deno) and 7.06x (Node) wins are against @noble/curves 0.7.0, an early-2023 release, for a keygen+sign+verify round. In the same Node table the platform default, node:crypto, is faster when keys stay as KeyObjects (152.67 µs vs 281.68 µs, so Berith is 0.54x) and supercop.wasm is faster too (187.96 µs, 0.67x); Berith only beats node:crypto when keys are serialized to bytes (555.61 µs). The numbers date from Deno 1.30 and Node 18, and the package is now deprecated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; runnable bench scripts in the repository with CPU and runtime versions stated (Apple M1 Max, Deno 1.30.3, Node v18.12.1), but old baselines and no rustc version.",
+  "claimed_speedup": "Deno: berith (unserialized) 325.78 µs/iter vs @noble/curves 0.7.0 1.9 ms/iter, '5.85x faster'; Node: 281.68 µs vs noble 1.99 ms ('7.06x faster'), supercop.wasm 5.0.1 187.96 µs ('0.67x'), node:crypto unserialized 152.67 µs ('0.54x'), node:crypto serialized 555.61 µs ('1.97x faster').",
+  "workload": "One Ed25519 round per iteration for every library: generate a key pair, sign a random message and verify the signature (1,000 samples).",
+  "metric": "time per iteration (lower is better)",
+  "hardware": "Apple M1 Max",
+  "os": "macOS (aarch64-apple-darwin)",
+  "toolchain": "Deno 1.30.3; Node v18.12.1",
+  "benchmark_date": "2023",
+  "benchmark_url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+  "repo_url": "https://github.com/hazae41/berith",
+  "docs_url": "https://www.npmjs.com/package/@hazae41/berith",
+  "license": "Unlicense",
+  "usability": "copyable",
+  "language": "Rust (ed25519-dalek, x25519-dalek) compiled to WebAssembly with a TypeScript wrapper",
+  "platforms": "Browsers, Node.js and Deno (WebAssembly)",
+  "install": "npm i @hazae41/berith (deprecated; the author points to @hazae41/ed25519 and @hazae41/x25519)",
+  "maintenance_status": "abandoned (deprecated in favour of @hazae41/ed25519.wasm and @hazae41/x25519.wasm; last release 1.2.6 in 2023-10)",
+  "stars": null,
+  "last_commit": "2025-05-25",
+  "one_liner": "A WASM build of ed25519-dalek that beat 2023's @noble/curves 0.7.0 by about 6-7x but was slower than Node's built-in crypto and supercop.wasm in its own benchmark; now deprecated.",
+  "how_it_is_fast": "Curve arithmetic runs in compiled Rust (64-bit limbs in WebAssembly) instead of JavaScript BigInt arithmetic, and results stay in WASM memory slices unless serialized.",
+  "use_it_when": [
+    "You need Ed25519/X25519 in browsers or Deno without a native crypto API and cannot use the author's successor packages"
+  ],
+  "skip_it_when": [
+    "You run on Node.js: node:crypto Ed25519 was faster in the project's own table",
+    "You want a maintained package: it is deprecated in favour of the author's split ed25519/x25519 packages",
+    "You compare with a current @noble/curves, which has been sped up since 0.7.0"
+  ],
+  "caveats": [
+    "Baseline @noble/curves 0.7.0 is an early-2023 release",
+    "Deno 1.30.3 and Node 18 numbers from 2023"
+  ],
+  "tradeoffs": [
+    "WASM module to load and initialise",
+    "Keys and signatures live in WASM memory and must be freed or serialized"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "cpu: Apple M1 Max\nruntime: deno 1.30.3 (aarch64-apple-darwin)"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "@hazae41/berith (unserialized)  325.78 µs/iter"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "@noble/curves 0.7.0                1.9 ms/iter"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "5.85x faster than @noble/curves 0.7.0"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "cpu: Apple M1 Max\nruntime: node v18.12.1 (aarch64-apple-darwin)"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "│ @hazae41/berith (unserialized) │ '281.68 μs/iter' │"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "│      @noble/curves 0.7.0       │  '1.99 ms/iter'  │"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "│      supercop.wasm 5.0.1       │ '187.96 μs/iter' │"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "│   node:crypto (unserialized)   │ '152.67 μs/iter' │"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "│    node:crypto (serialized)    │ '555.61 μs/iter' │"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/README.md",
+      "quote": "- @hazae41/berith (unserialized) is 7.06x faster than @noble/curves 0.7.0\n- @hazae41/berith (unserialized) is 0.67x faster than supercop.wasm 5.0.1\n- @hazae41/berith (unserialized) is 0.54x faster than node:crypto (unserialized)\n- @hazae41/berith (unserialized) is 1.97x faster than node:crypto (serialized)"
+    },
+    {
+      "url": "https://github.com/hazae41/berith/blob/14dbd2db51fa5bcc4bfd21b7b7e115da32838f6a/src/node/bench/index.bench.ts",
+      "quote": "const keypair = crypto.generateKeyPairSync(\"ed25519\")"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/nexus-aissam/bun-argon2",
+  "name": "bun-argon2 (RustCrypto argon2 as a native addon for Bun and Node.js)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "the argon2 npm package 0.44 (the reference C implementation through node-gyp), run under Bun",
+  "verdict": "downgrade",
+  "verdict_reason": "The measured 1.33x (3.31 vs 4.40 ms to hash, 3.28 vs 4.35 ms to verify) is small, from one setting with 4 MB of memory, timeCost 2 and parallelism 1, far below the package's own 64 MB / 4-thread default where the memory-hard work dominates. It also leaves out Bun's built-in Bun.password (native Argon2id), the actual default on Bun, and @node-rs/argon2.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; benchmark script in the repository with machine and runtime stated (Apple M1 Pro, Bun 1.3.3), but a single low-cost parameter set and no repetition statistics.",
+  "claimed_speedup": "README (Apple M1 Pro, Bun 1.3.3, memoryCost=4096 KB, timeCost=2, parallelism=1): hash async 3.31 ms vs argon2 (npm) 4.40 ms, verify async 3.28 ms vs 4.35 ms, '1.33x faster'.",
+  "workload": "Argon2id hash and verify of a password with memoryCost 4096 KB, timeCost 2, parallelism 1, async API on both sides.",
+  "metric": "time per operation",
+  "hardware": "Apple M1 Pro",
+  "os": "macOS",
+  "toolchain": "Bun 1.3.3",
+  "benchmark_date": "2025-12",
+  "benchmark_url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/README.md",
+  "repo_url": "https://github.com/nexus-aissam/bun-argon2",
+  "docs_url": "https://www.npmjs.com/package/bun-argon2",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (RustCrypto argon2 0.5) with a napi addon and TypeScript API",
+  "platforms": "Bun and Node.js on platforms with prebuilt binaries",
+  "install": "bun add bun-argon2",
+  "maintenance_status": "active (single release 1.0.0 on 2025-12-06)",
+  "stars": null,
+  "last_commit": "2025-12-06",
+  "one_liner": "An Argon2 addon for Bun built on RustCrypto's argon2 that hashed 1.33x faster than the argon2 npm package at a low 4 MB cost setting.",
+  "how_it_is_fast": "Hashing runs in the RustCrypto argon2 crate inside a napi addon that loads cleanly under Bun, avoiding the node-gyp argon2 package's binding overhead there; at realistic memory costs both are bound by the same memory-hard algorithm.",
+  "use_it_when": [
+    "You need Argon2 on Bun with an argon2-npm-like API and the argon2 package's native build is a problem"
+  ],
+  "skip_it_when": [
+    "You are on Bun and Bun.password (built in) covers your needs",
+    "You expect a speedup at production cost parameters: only a 4 MB, single-lane setting was measured"
+  ],
+  "caveats": [
+    "One parameter set far below recommended production costs",
+    "Bun.password and @node-rs/argon2 not compared",
+    "No variance or iteration counts in the README"
+  ],
+  "tradeoffs": [
+    "Native addon with per-platform binaries"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/README.md",
+      "quote": "Tested on Apple M1 Pro with Bun 1.3.3:"
+    },
+    {
+      "url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/README.md",
+      "quote": "| Hash (async) | 3.31 ms | 4.40 ms | **1.33x faster** |"
+    },
+    {
+      "url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/README.md",
+      "quote": "| Verify (async) | 3.28 ms | 4.35 ms | **1.33x faster** |"
+    },
+    {
+      "url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/README.md",
+      "quote": "> Benchmark settings: memoryCost=4096 KB, timeCost=2, parallelism=1"
+    },
+    {
+      "url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/README.md",
+      "quote": "| `memoryCost` | `number` | `65536` | Memory usage in KB (64MB default) |"
+    },
+    {
+      "url": "https://github.com/nexus-aissam/bun-argon2/blob/196ae14d80c7a73fe107fee8fedb9eccdd842fd1/package.json",
+      "quote": "\"argon2\": \"^0.44.0\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

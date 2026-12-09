@@ -1,0 +1,54 @@
+{
+  "id": "https://github.com/levu304/excelrs",
+  "name": "excelrs (Rust port of exceljs for Node.js, calamine + quick-xml via napi-rs)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "exceljs, the usual pure-JavaScript XLSX library for Node.js",
+  "verdict": "reject",
+  "verdict_reason": "The README's '10–100× faster than exceljs for read/write' has no measurement behind it: the repository contains no benchmark code, results, workloads or machine details, and its own architecture review lists 'Benchmarks' (Criterion + vitest bench) as planned work. A native calamine reader plausibly beats exceljs on large files, but the stated range is unsupported.",
+  "evidence_tier": "D",
+  "tier_reason": "A bare range in the README with no published benchmark, code, workload or hardware.",
+  "claimed_speedup": "README: '10–100× faster than exceljs for read/write'",
+  "workload": "None published",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/levu304/excelrs/blob/a86f6daaa018505f0cdee268eea2b449b2ab345e/README.md",
+  "repo_url": "https://github.com/levu304/excelrs",
+  "docs_url": "https://www.npmjs.com/package/@levu304/excelrs",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (calamine reader, quick-xml writer) with napi-rs bindings and a TypeScript API",
+  "platforms": "Node.js with prebuilt napi binaries (glibc, musl, macOS, Windows, WASM fallback)",
+  "install": "npm install @levu304/excelrs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-07",
+  "one_liner": "An exceljs-compatible XLSX library for Node.js on a Rust core, advertised as 10-100x faster than exceljs with no benchmark published.",
+  "how_it_is_fast": "Reading goes through the calamine crate and writing through quick-xml in native code, instead of exceljs's JavaScript SAX parsing and object model; whether that wins once cells cross the napi boundary is unmeasured.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You are choosing it for speed without measuring your own workbooks: no comparison with exceljs is published"
+  ],
+  "caveats": [
+    "No benchmark code or results in the repository",
+    "Per-cell access crosses the napi boundary, which can erase native parsing gains for small or cell-by-cell workloads"
+  ],
+  "tradeoffs": [
+    "Native addon (about 17 MB on darwin-arm64 per the project's notes)",
+    "API mirrors exceljs but differs in places (images, column setters)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/levu304/excelrs/blob/a86f6daaa018505f0cdee268eea2b449b2ab345e/README.md",
+      "quote": "**10–100× faster** than exceljs for read/write, with a **drop-in compatible API**."
+    },
+    {
+      "url": "https://github.com/levu304/excelrs/blob/a86f6daaa018505f0cdee268eea2b449b2ab345e/docs/architecture-review.md",
+      "quote": "| Benchmarks | 2 days | Criterion + vitest bench |"
+    }
+  ],
+  "checked": "2026-12-09"
+}
