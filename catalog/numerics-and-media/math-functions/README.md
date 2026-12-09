@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**strength_reduce (division by a runtime-constant divisor via multiply and shift)**](ejmahler-strength-reduce.md) | Runtime-constant integer division by multiply and shift; independently 5.5x faster than hardware u64 division on a 2017 Intel, 2.2x when divisors vary. | B | ✅ Holds up |
 | [**fast-srgb8 (linear f32 to and from 8-bit sRGB)**](thomcc-fast-srgb8.md) | Table-driven linear-float/sRGB-u8 conversion that skips powf; 6.7x to about 50x faster than the naive formula in its own benchmarks, and spec-exact. | C | ✅ Holds up |
+| [**fastdiv (division by a runtime-constant divisor)**](kitegi-fastdiv.md) | Precomputes a multiplier for a divisor known only at run time so u32/u64 division and remainder run about 3x faster than the hardware divide on an i5-11400. | C | ✅ Holds up |
 | [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
 | [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
 | [**fast-powi**](mikem8891-fast-powi.md) | Integer powers through hard-coded shortest multiplication chains for i8/u8 exponents, about 10x faster than f64::powi with runtime exponents in the author's run. | C | 🟡 Holds up in part |

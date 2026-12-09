@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**SEUIF97 (IAPWS-IF97 water and steam properties)**](thermalogic-rustseuif97.md) | IAPWS-IF97 steam-table library that computes water properties 3-7x faster than CoolProp IF97. | C | ✅ Holds up |
+| [**lambert-bate**](jack-dinsmore-lambert-bate.md) | Universal-variables Lambert's-problem solver in Rust, 36 ms vs 2,700 ms for 10,000 solves against the pure-Python lamberthub 0.1. | C | 🟡 Holds up in part |
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
 | [**ramu_rs (Rust re-implementation of the Ramulator DRAM simulator)**](shenjiangqiu-ramu-rs.md) | Early Rust port of the Ramulator DRAM simulator that its author timed at 13 s against Ramulator's 156 s on one DDR4 read trace. | C | 🟡 Holds up in part |
 | [**Posidonius (N-body code with tidal effects)**](marblestation-posidonius.md) | Rust N-body code for tidal evolution of planetary systems; its 2017 paper reports it six times faster than the Fortran Mercury-T it reimplements, with no published timings. | D | 🟡 Holds up in part |

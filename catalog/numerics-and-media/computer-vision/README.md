@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**realtime_ndt_scan_matcher (TIER IV's Rust port of Autoware's NDT scan matcher)**](tier4-realtime-core.md) | ROS-free, no_std-capable Rust port of Autoware's NDT lidar scan matcher; 0.08x-0.77x the C++ kernel's worst-case align time and a 5x lower median on real on-map frames. | A | ✅ Holds up |
 | [**EventCV (event-camera processing library)**](eventlab-team-eventcv.md) | Rust-backed Python library for event cameras; builds frame representations 2.8-3.7x faster than Tonic or evlib and decodes files 1.1-3.2x faster than the best reader per format. | C | ✅ Holds up |
 | [**visloc-rs (structure from motion and visual SLAM in Rust)**](rsasaki0109-visloc-rs.md) | A pure-Rust structure-from-motion and SLAM stack whose COLMAP-port mapper maps the ETH3D DSLR scenes about 7x faster than COLMAP 4.2 on the same matches, at the same accuracy. | C | ✅ Holds up |
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
