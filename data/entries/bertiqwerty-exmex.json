@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/bertiqwerty/exmex",
+  "name": "exmex (math expression parser and evaluator)",
+  "domain": "concurrency-and-runtime",
+  "category": "embedded-scripting",
+  "baseline": "evalexpr 12.0.2 (the most used expression evaluator crate); earlier versions of the benchmark also compared meval and fasteval, both now unmaintained",
+  "verdict": "confirm",
+  "verdict_reason": "On the author's benchmark it evaluates parsed expressions 12x to 30x faster than evalexpr, which supports the evaluation-speed claim; the author also states, and the table shows, that parsing is slower (36.69 vs 21.92 µs for all four expressions). The evalexpr side sets three variables in a string-keyed HashMapContext before every evaluation, which is evalexpr's normal API but adds work exmex does not do.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion benchmark in a separate public repository with the run command and machine (MacBook Pro M1 Max) stated, but no rustc version, and it reports the best of several invocations rather than a distribution.",
+  "claimed_speedup": "Mean time of 5 evaluations, µs (evalexpr vs exmex f64): sin 3.26 vs 0.16, power 2.73 vs 0.19, nested 6.6 vs 0.56, compile 9.43 vs 0.31; exmex Val type 0.61 / 0.56 / 1.27 / 1.02. Parsing all four expressions: evalexpr 21.92 µs vs exmex 36.69 (27.40 uncompiled). Evaluation is 20x, 14x, 12x and 30x faster than evalexpr, and parsing 1.7x slower (derived from page data).",
+  "workload": "Parsing four arithmetic expressions with sin, powers and nesting in x, y, z, then evaluating each five times with increasing x",
+  "metric": "time (µs)",
+  "hardware": "MacBook Pro M1 Max",
+  "os": "macOS",
+  "toolchain": "cargo bench (criterion, sample size 10, best of several invocations)",
+  "benchmark_date": "2025-10",
+  "benchmark_url": "https://github.com/bertiqwerty/exmex-benchmarks/blob/b34b4e73697f37f6ba487adc9ede3658b573c4f7/README.md",
+  "repo_url": "https://github.com/bertiqwerty/exmex",
+  "docs_url": "https://docs.rs/exmex",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add exmex",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-05-23",
+  "one_liner": "Math expression parser and evaluator that evaluates parsed expressions 12x to 30x faster than evalexpr, at the cost of slower parsing.",
+  "how_it_is_fast": "Expressions are parsed into a flat array of nodes and operators with precedence resolved up front, constant subexpressions are folded at parse time (the compiled mode), and evaluation takes variables as a slice of f64 in a fixed order instead of looking them up by name in a map.",
+  "use_it_when": [
+    "You parse an expression once and evaluate it many times (plotting, fitting, user-defined formulas)",
+    "You need partial derivatives of user-provided expressions"
+  ],
+  "skip_it_when": [
+    "Expressions are parsed once and evaluated once: parsing is the slower part",
+    "You need a small scripting language with statements, strings and assignment: evalexpr or rhai"
+  ],
+  "caveats": [
+    "First-party; reports the minimum of several runs on one machine",
+    "evalexpr evaluation includes setting three variables in a HashMapContext with String keys per call",
+    "The parsing table's evalexpr link points to version 6.3.0 docs while the evaluation table names 12.0.2",
+    "fasteval and meval are only compared in older README versions"
+  ],
+  "tradeoffs": [
+    "Slower parsing than evalexpr",
+    "Variables are positional, sorted by name, rather than set in a context"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/3ef98341d5e7cd484c0c862498f8c19f384dba8e/README.md",
+      "quote": "Exmex is the fastest library for evaluating mathematical expressions I am aware of. The parsing speed on the other hand is slower than the one of many other libraries.\nBenchmarks can be found in [Exmex Benchmarks](https://github.com/bertiqwerty/exmex-benchmarks)."
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex-benchmarks/blob/b34b4e73697f37f6ba487adc9ede3658b573c4f7/README.md",
+      "quote": "The following table shows mean runtimes of 5-evaluation-runs with increasing `x`-values on a Macbook Pro M1 Max in micro-seconds, i.e., smaller means better. [Criterion](https://docs.rs/criterion/latest/criterion/index.html)-based benchmarks can be executed via\n```\ncargo bench --all-features --bench benchmark -- --noplot --sample-size 10 --nresamples 10\n```\nto compute the results. Reported is the best result over multiple invocations. More about taking the minimum run-time for benchmarking can be found below.\n\n## Results for Exmex 0.20.5\n\n|                                                               | sin      | power    | nested   | compile  | comment                                        |\n| ------------------------------------------------------------- | -------- | -------- | -------- | -------- | ---------------------------------------------- |\n| [Evalexpr 12.0.2](https://docs.rs/evalexpr/12.0.2/evalexpr/) | 3.26     | 2.73     | 6.6      | 9.43     | more than mathematical expressions             |\n| *[Exmex](https://docs.rs/exmex)* `f64`                        | **0.16** | **0.19** | **0.56** | **0.31** | can compute partial derivatives                |\n| *[Exmex uncompiled](https://docs.rs/exmex)* `f64`             | **0.16** | **0.19** | **0.56** | 0.64     | can compute partial derivatives                |\n| *[Exmex](https://docs.rs/exmex)* `Val`                        | 0.61     | 0.56     | 1.27     | 1.02     | multiple data types in one expression possible |\n\n\n|                                                      | all expressions |\n| ---------------------------------------------------- | --------------- |\n| [Evalexpr](https://docs.rs/evalexpr/6.3.0/evalexpr/) | 21.92           |\n| *[Exmex](https://docs.rs/exmex)* `f64`               | 36.69           |\n| *[Exmex uncompiled](https://docs.rs/exmex)* `f64`    | 27.40           |\n| *[Exmex](https://docs.rs/exmex)* `Val`               | 46.16           |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -28,8 +28,10 @@
 | [**serde_json_borrow (borrowed JSON Value)**](json/pseitz-serde-json-borrow.md) | A serde_json::Value replacement that borrows strings from the input and stores objects as vectors, parsing NDJSON 1.16x-2.48x faster than serde_json::Value. | A | ✅ Holds up |
 | [**simd-json (SIMD JSON parser with a serde-style API)**](json/simd-lite-simd-json.md) | Rust port of simdjson with serde support; in an independent benchmark it deserializes 1.2x-1.5x and serializes about 1.6x faster than serde_json. | A | ✅ Holds up |
 | [**json-escape-simd**](json/napi-rs-escape-simd-json-escape-simd.md) | sonic-rs's SIMD JSON string escaper as a standalone crate: 1.5-2.8x faster than serde_json::to_string on a &str on three of four tested machines. | C | ✅ Holds up |
+| [**typed-json (typed json! macro)**](json/conradludgate-typed-json.md) | A drop-in typed replacement for serde_json's json! macro that serializes a one-off document about 5x faster because it never builds a Value tree. | C | ✅ Holds up |
 | [**actson (push-based, non-blocking JSON parser)**](json/michel-kraemer-actson-rs.md) | An event-based JSON parser for non-blocking I/O; it beats serde_json on multi-GB GeoJSON, but by 1.18x-1.25x against serde_json's own streaming mode, not the 1.8x-3.3x against Value. | A | 🟡 Holds up in part |
 | [**sonic-rs (SIMD JSON parser and serializer)**](json/cloudwego-sonic-rs.md) | ByteDance's SIMD JSON library; its own runs parse 1.7x-2.3x (structs) and 3.4x-5.2x (untyped) faster than serde_json with target-cpu=native. | A | 🟡 Holds up in part |
+| [**datavalue-rs (arena-allocated JSON DOM)**](json/goplasmatic-datavalue-rs.md) | Bump-arena JSON DOM that parses 2.5x to 3.5x faster than serde_json::Value and walks trees 3x to 6x faster, though sonic-rs still parses faster and serialization is mixed. | C | 🟡 Holds up in part |
 | [**hifijson (high-fidelity JSON lexer and parser)**](json/01mf02-hifijson.md) | Dependency-free JSON parser that keeps numbers and strings exactly as written; vs serde_json (arbitrary_precision) it was 1.2x to 1.8x faster on three synthetic inputs, 1.1x to 1.4x slower on three. | C | 🟡 Holds up in part |
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
 | [**json-deserializer (borrowing JSON parser)**](json/jorgecarleitao-json-deserializer.md) | Safe JSON parser into a borrowing Value; 2.3x faster than serde_json's owned Value on string arrays, 1.2x to 1.6x on other shapes, in 2022. | C | 🟡 Holds up in part |
@@ -85,6 +87,7 @@
 | [**faster-hex**](base64-and-encoding/nervosnetwork-faster-hex.md) | SIMD hex encoding and decoding, measured 6x-71x faster than the hex crate by a third party. | A | ✅ Holds up |
 | [**base58-turbo**](base64-and-encoding/tee-git-com-hacer-bark-base58-turbo.md) | Safe-Rust base58 codec for any length and alphabet that takes ~80-95% less time per operation than bs58 (about 5x-20x) on 16-128 byte inputs in its own benchmark. | C | ✅ Holds up |
 | [**base64 0.23 (Simd engine)**](base64-and-encoding/marshallpierce-rust-base64-simd-engine.md) | The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in. | C | ✅ Holds up |
+| [**base64-turbo (SIMD Base64 codec)**](base64-and-encoding/tee-git-com-hacer-bark-base64-turbo.md) | Base64 codec with runtime-dispatched AVX-512 VBMI, AVX2 and NEON kernels; 2-6x faster than the base64 crate's SIMD engine, level with C Turbo-Base64 on Zen 5. | C | ✅ Holds up |
 | [**base85-simd**](base64-and-encoding/cipherstash-base85-simd.md) | SIMD RFC 1924 base85 codec, a drop-in for the base85 crate, that decodes about 9-10x and encodes 1.6-2.7x faster on buffers of 1 KiB and up. | C | ✅ Holds up |
 | [**encodify (Base64, Base32 and quoted-printable)**](base64-and-encoding/stalwartlabs-encodify.md) | Mail-stack codec library (Base64, Base32, quoted-printable, RFC 2047, UTF-7, PEM) measured 9.6-11x faster than base64's default engine and 3.9-4.8x faster than data-encoding at Base32. | C | ✅ Holds up |
 | [**five8 (base58 for 32- and 64-byte arrays)**](base64-and-encoding/kevinheavey-five8.md) | Firedancer's base58 algorithm for 32- and 64-byte arrays: 6.5-8.8x faster decoding and 9.6-27x faster encoding than bs58 in its own benchmark. | C | ✅ Holds up |
@@ -93,6 +96,8 @@
 | [**varint-simd (SIMD LEB128 varints)**](base64-and-encoding/as-com-varint-simd.md) | SSSE3/AVX2 varint (LEB128) encoder and decoder measured 2x to 4x faster than prost's varint decoding, on x86_64 built with target-cpu only. | A | 🟡 Holds up in part |
 | [**base64-simd**](base64-and-encoding/nugine-simd-base64-simd.md) | SIMD base64 encoder/decoder; 6x-8.5x faster than the base64 crate in 2023, a gap base64 0.23's own SIMD engine has mostly closed. | C | 🟡 Holds up in part |
 | [**bs58 (Base58 codec)**](base64-and-encoding/nullus157-bs58-rs.md) | The most-used Rust Base58 codec: about 2.4x faster than the base58 crate at decoding and 10-40x faster than rust-base58, by its 2016 README; newer crates now beat it. | C | 🟡 Holds up in part |
+| [**rbase64**](base64-and-encoding/uhmarcel-rbase64.md) | Base64 crate whose 4x to 5x wins over base64 0.20 on large buffers come from rayon multithreading; below 128 KiB, single-threaded, it is 1.2x to 4.5x faster. | C | 🟡 Holds up in part |
+| [**corncobs (COBS encoder and decoder)**](base64-and-encoding/cbiffle-corncobs.md) | Small no_std COBS codec that its author measured at about 60x faster decode and 3x faster encode than postcard-cobs in 2022. | D | 🟡 Holds up in part |
 
 ## [QR code generation](qr-codes/README.md)
 
@@ -101,6 +106,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fast_qr (QR code generator)**](qr-codes/erwanvivien-fast-qr.md) | QR code generator that built codes 6.51x to 7.85x faster than the qrcode crate in its own 2022 criterion run. | C | ✅ Holds up |
+
+## [Bitfield structs](bitfields/README.md)
+
+**The default:** Hand-written shift-and-mask accessors over a byte array (or the bitfield crate's macros).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**modular-bitfield (#[bitfield] macro)**](bitfields/modular-bitfield-modular-bitfield.md) | Attribute macro that generates bitfield structs and accessors; its benchmarks show the generated getters and setters running at the same speed as hand-written shift-and-mask code. | C | ✅ Holds up |
 
 ## [Numbers to and from text](numbers-to-and-from-text/README.md)
 

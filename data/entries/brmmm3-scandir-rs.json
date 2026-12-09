@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/brmmm3/scandir-rs",
+  "name": "scandir-rs (parallel directory walk for Rust and Python)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "The walkdir and scan_dir crates (single-threaded); Python's os.walk and os.scandir for the Python module",
+  "verdict": "downgrade",
+  "verdict_reason": "A plain walk on Linux is only 1.5-1.7x faster than walkdir; the big multiples appear when walkdir also stats every entry (7-8x) and on Windows (4.6x and 42x). The gain comes from parallel traversal on jwalk-meta and rayon against single-threaded crates. The C:\\Windows table contradicts its own text (walkdir 15.512 s against 0.046 s, captioned ~5.0x), so that section is unreliable.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with benchmark code in the repository and machines named, but no toolchain, no date, no repeat counts, and one garbled table.",
+  "claimed_speedup": "Linux, Ryzen 5 2400G, linux-5.9 tree: Walk.collect 0.056 s vs walkdir 0.082 s (~1.5 times faster), with extended metadata 0.055 s vs 0.462 s (~8.4 times); /usr: 0.405 s vs 0.671 s (~1.7 times), extended 0.404 s vs 2.829 s (~7.0 times). Windows 10, i7-11850H, linux-5.9: 0.100 s vs 0.456 s (~4.6 times), extended 0.103 s vs 4.343 s (~42.2 times). Python on Linux: Walk.iter 0.044 s vs os.walk 0.149 s (~3.3 times).",
+  "workload": "Walking the linux-5.9 source tree (4,711 directories, 69,973 files) and /usr (45,060 directories, 388,518 files) on NVMe, with and without reading extended metadata for every entry",
+  "metric": "wall time (s)",
+  "hardware": "AMD Ryzen 5 2400G (4 cores, 8 threads) with Samsung 960 EVO NVMe (EXT4); Windows laptop with Core i7-11850H (8 cores, 16 threads) and Samsung NVMe (NTFS)",
+  "os": "Linux and Windows 10",
+  "toolchain": "Python 3.12.3 for the Python rows; rustc not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+  "repo_url": "https://github.com/brmmm3/scandir-rs",
+  "docs_url": "https://docs.rs/scandir",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows; Rust crate, Python module, C/C++/Go/Java/C# bindings",
+  "install": "cargo add scandir (Python: pip install scandir-rs)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Parallel directory walker for Rust and Python; 1.5-1.7x faster than walkdir on Linux, 7-42x when every entry's metadata is read.",
+  "how_it_is_fast": "Directory reads are spread over a rayon thread pool through jwalk-meta, and file metadata is collected on the worker threads during the walk; results stream to the caller over a channel, and the Python module releases the GIL while collecting.",
+  "use_it_when": [
+    "You walk large trees and need metadata (size, hardlinks, file type) for each entry",
+    "Python code using os.walk is the bottleneck"
+  ],
+  "skip_it_when": [
+    "A plain listing on Linux, where walkdir is within 1.5-1.7x and has no thread pool",
+    "You already use jwalk, which provides the same parallel walk"
+  ],
+  "caveats": [
+    "Parallel walker compared against single-threaded walkdir and scan_dir",
+    "The C:\\Windows walk table's numbers contradict its captions",
+    "Undated runs on a 2018 desktop CPU; no repeat counts",
+    "jwalk, which it builds on, is the more direct comparison and isn't shown"
+  ],
+  "tradeoffs": [
+    "Uses a thread pool and a background thread per scan",
+    "Ordering of results depends on the parallel walk unless sorting is requested"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/README.md",
+      "quote": "objects containing file type and stat information. Directory iteration is\n**many** times faster than `os.walk()`, `os.scandir()`, `walkdir`, or `scan_dir`\n(see **benchmarks** for [Rust benchmarks](https://github.com/brmmm3/scandir-rs/blob/master/scandir/doc/benchmarks.md)\nand [Python benchmarks](https://github.com/brmmm3/scandir-rs/blob/master/pyscandir/doc/benchmarks.md))."
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/README.md",
+      "quote": "The higher performance is achieved through parallelizing the file system access for reducing the\n access delay because of the overhead each file access has."
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "## Linux with Tower Ryzen 5 2400G @ 3.6GHz (4/8 cores) and Samsung SSD 960 EVO 250GB (NVME, EXT4)"
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "### Directory linux-5.9 with\n\n- 4711 directories\n- 69973 files"
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "#### Walk linux-5.9\n\n|   Time [s]    | Method                            |\n|---------------|-----------------------------------|\n|   0.082       | walkdir.WalkDir                   |\n|   0.056       | Walk.collect                      |\n|   0.462       | walkdir.WalkDir(Ext)              |\n|   0.055       | Walk.collect(Ext)                 |\n\nWalk.collect **~1.5 times faster** than walkdir.WalkDir.  \nWalk.collect(Ext)  **~8.4 times faster** than walkdir.WalkDir(Ext)."
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "### Directory /usr with\n\n- 45060 directories\n- 388518 files"
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "#### Walk /usr\n\n|   Time [s] | Method                               |\n|------------|--------------------------------------|\n|   0.671    | walkdir.WalkDir                      |\n|   0.405    | Walk.collect                         |\n|   2.829    | walkdir.WalkDir(Ext)                 |\n|   0.404    | Walk.collect(Ext)                    |\n\nWalk.collect **~1.7 times faster** than walkdir.WalkDir.  \nWalk.collect(Ext)  **~7.0 times faster** than walkdir.WalkDir(Ext)."
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "## Windows 10, Laptop Core i7-11850H @ 2.5GHz (8/16 cores), Samsung MZVLB1T0HBLR-000H1 (NVME, NTFS)"
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "#### Walk linux-5.9\n\n|   Time [s]    | Method                            |\n|---------------|-----------------------------------|\n|   0.456       | walkdir.WalkDir                   |\n|   0.100       | Walk.collect                      |\n|   4.343       | walkdir.WalkDir(Ext)              |\n|   0.103       | Walk.collect(Ext)                 |\n\nWalk.collect **~4.6 times faster** than walkdir.WalkDir.  \nWalk.collect(Ext)  **~42.2 times faster** than walkdir.WalkDir(Ext)."
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/scandir/doc/benchmarks.md",
+      "quote": "#### Walk C:\\Windows\n\n|   Time [s]    | Method                            |\n|---------------|-----------------------------------|\n|  15.512       | walkdir.WalkDir                   |\n|   0.046       | Walk.collect                      |\n|   0.090       | walkdir.WalkDir(Ext)              |\n|   0.961       | Walk.collect(Ext)                 |\n\nWalk.collect **~5.0 times faster** than walkdir.WalkDir.  \nWalk.collect(Ext)  **~5.2 times faster** than walkdir.WalkDir."
+    },
+    {
+      "url": "https://github.com/brmmm3/scandir-rs/blob/b935dbb202f10c77cfbd360c82aff115843e1ecc/pyscandir/doc/benchmarks.md",
+      "quote": "#### Walk\n\n|   Time [s] | Method                         |\n|------------|--------------------------------|\n|   0.149    | os.walk (Python 3.12.3)        |\n|   0.044    | Walk.iter                      |\n|   0.066    | Walk.collect                   |\n|   0.531    | os.walk(Ext) (Python 3.12.3)   |\n|   0.047    | Walk(Ext).iter                 |\n|   0.065    | Walk(Ext).collect              |\n\nWalk.iter **~3.3 times faster** than os.walk.  \nWalk(Ext).iter **~12.1 times faster** than os.walk(Ext)."
+    }
+  ],
+  "checked": "2026-12-08"
+}

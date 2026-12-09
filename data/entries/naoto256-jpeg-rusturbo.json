@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/naoto256/jpeg-rusturbo",
+  "name": "jpeg-rusturbo (SIMD JPEG encoder)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "The image crate's built-in JPEG encoder (image 0.25, scalar, 4:2:0 only); for decoding, image 0.25's decoder, which is zune-jpeg",
+  "verdict": "confirm",
+  "verdict_reason": "Against image's scalar encoder the like-for-like single-thread gain is about 5x on Apple M-series and 5.5-5.6x on a Cascade Lake Xeon at 4:2:0; the 9-10x headline adds MCU-row threading, which image's encoder does not have, and the README shows both. Decoding is roughly level with image's zune-jpeg decoder (0.97x to 1.22x), as the README itself says.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party harness in the repository (benches/vs_image.rs) with named CPUs and an LTO release profile, but one 50-iteration batch per row, no rustc version, synthetic images, and no comparison with other SIMD encoders.",
+  "claimed_speedup": "Encode vs image 0.25, 4:2:0, q=80, 3840 x 2160: single thread 13.41 ms vs 67.61 ms (5.04×) on Apple M-series and 57.27 ms vs 320.93 ms (5.60×) on a Xeon Platinum 8272CL; threads=auto 6.83 ms vs 68.47 ms (10.02×) and 46.77 ms vs 320.95 ms (6.86×). Decode vs image at 4K: 1.03× to 1.22× (natural content on the Xeon 28.01 ms vs 34.26 ms), and 0.97× to 0.98× at 1592 x 1124 on the Xeon.",
+  "workload": "Encoding RGB images to baseline JPEG at q=80 (1592x1124, 1080p and 4K), and decoding them back, on a synthetic full-AC XOR pattern and a procedural natural-looking image",
+  "metric": "time per image (ms), 50 iterations after a 3-iteration warm-up",
+  "hardware": "Apple M-series (model not stated, 8 cores) and Intel Xeon Platinum 8272CL (Cascade Lake, AVX2, 4 vCPU)",
+  "os": "",
+  "toolchain": "release profile with lto = \"fat\" and codegen-units = 1; rustc version not stated (MSRV 1.85)",
+  "benchmark_date": "2026-06-08",
+  "benchmark_url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+  "repo_url": "https://github.com/naoto256/jpeg-rusturbo",
+  "docs_url": "https://docs.rs/jpeg-rusturbo",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86_64 (SSE/AVX2) and aarch64 (NEON) kernels with a scalar fallback; MSRV 1.85",
+  "install": "cargo add jpeg-rusturbo",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-08",
+  "one_liner": "Pure-Rust JPEG encoder with SIMD kernels ported from libjpeg-turbo; about 5x faster than the image crate's scalar encoder on one thread, 7-10x with threads.",
+  "how_it_is_fast": "Color conversion, forward DCT, quantization with zig-zag, chroma downsampling and a nonzero-bitmap Huffman path all run in SSE/AVX2 or NEON kernels derived from libjpeg-turbo, where image's encoder is scalar throughout; set_threads splits the encode across MCU rows with bit-identical output.",
+  "use_it_when": [
+    "A pipeline emits many JPEGs from Rust and image's encoder is the bottleneck",
+    "You need 4:2:2/4:4:4, progressive output or EXIF/ICC pass-through, which image's encoder lacks"
+  ],
+  "skip_it_when": [
+    "Decode speed is what matters: image's zune-jpeg decoder is roughly as fast",
+    "You can link libjpeg-turbo or mozjpeg, which were not in this comparison"
+  ],
+  "caveats": [
+    "Only the image crate is compared; libjpeg-turbo, mozjpeg and other SIMD Rust encoders are not",
+    "The 9-10x and 6.6-6.9x headlines use threads=auto against image's single-threaded encoder",
+    "Synthetic test images only, one timed batch per row with no statistical filtering",
+    "Decode numbers are carried over from an earlier campaign"
+  ],
+  "tradeoffs": [
+    "Optimized two-pass Huffman tables cost about 1.7x (AVX2) to 2.3x (NEON) encode time for ~5% smaller files"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+      "quote": "This crate exists because a real workload needed a **fast JPEG\nencoder in pure Rust** — `image`'s bundled encoder is solid but\npurely scalar and 4:2:0-only, which leaves throughput on the table\nfor pipelines that emit a lot of JPEGs. The SIMD encoder here\nlifts whole-pipeline throughput roughly **9–10× on Apple Silicon**\nand **6.6–6.9× on Intel Cascade Lake** versus `image`'s encoder at"
+    },
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+      "quote": "50-iteration single-batch timings from `benches/pipeline.rs` and\n`benches/vs_image.rs`, q=80. Two hosts: Apple M-series (NEON) and Intel\nXeon Platinum 8272CL (Cascade Lake, AVX2). Encode-side numbers were\nrefreshed on 2026-06-08 after the 0.9.x encoder hot-path work; decode\nnumbers are retained because the decoder was not changed in this cycle."
+    },
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+      "quote": "**Apple M-series (NEON)**\n\n| Threads | Subsampling / resolution   | jpeg-rusturbo | image    | ratio |\n| ------- | -------------------------- | ------------: | -------: | ----: |\n| t=1     | 4:2:0  1592 × 1124         |       3.06 ms | 15.58 ms | 5.10× |\n| t=1     | 4:2:0  1920 × 1080         |       3.49 ms | 17.72 ms | 5.08× |\n| t=1     | 4:2:0  3840 × 2160         |      13.41 ms | 67.61 ms | 5.04× |\n| auto    | 4:2:0  1592 × 1124         |       1.76 ms | 15.98 ms | 9.10× |\n| auto    | 4:2:0  1920 × 1080         |       1.89 ms | 17.91 ms | 9.49× |\n| auto    | 4:2:0  3840 × 2160         |       6.83 ms | 68.47 ms | 10.02× |\n| auto    | 4:2:2  3840 × 2160         |       9.99 ms | 68.82 ms | 6.89× |\n| auto    | 4:4:4  3840 × 2160         |      14.13 ms | 68.49 ms | 4.85× |\n\n**Intel Xeon (Cascade Lake, AVX2)**\n\n| Threads | Subsampling / resolution   | jpeg-rusturbo | image     | ratio |\n| ------- | -------------------------- | ------------: | --------: | ----: |\n| t=1     | 4:2:0  1592 × 1124         |      12.73 ms |  70.04 ms | 5.50× |\n| t=1     | 4:2:0  1920 × 1080         |      14.57 ms |  80.75 ms | 5.54× |\n| t=1     | 4:2:0  3840 × 2160         |      57.27 ms | 320.93 ms | 5.60× |\n| auto    | 4:2:0  1592 × 1124         |      10.28 ms |  70.03 ms | 6.81× |\n| auto    | 4:2:0  1920 × 1080         |      12.29 ms |  80.75 ms | 6.57× |\n| auto    | 4:2:0  3840 × 2160         |      46.77 ms | 320.95 ms | 6.86× |\n| auto    | 4:2:2  3840 × 2160         |      61.73 ms | 321.28 ms | 5.20× |\n| auto    | 4:4:4  3840 × 2160         |      85.10 ms | 320.83 ms | 3.77× |"
+    },
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+      "quote": "proxy for typical web/photo input.\n\n**Apple M-series (NEON)**\n\n| Corpus / resolution     | jpeg-rusturbo | image    | ratio |\n| ----------------------- | ------------: | -------: | ----: |\n| synthetic  1592 × 1124  |       4.22 ms |  4.39 ms | 1.04× |\n| synthetic  1080p        |       4.59 ms |  5.03 ms | 1.10× |\n| synthetic  4K           |      19.06 ms | 19.65 ms | 1.03× |\n| natural    1592 × 1124  |       1.35 ms |  1.55 ms | 1.15× |\n| natural    1080p        |       1.55 ms |  1.86 ms | 1.20× |\n| natural    4K           |       5.93 ms |  7.00 ms | 1.18× |\n\n**Intel Xeon (Cascade Lake, AVX2)**\n\n| Corpus / resolution     | jpeg-rusturbo | image    | ratio |\n| ----------------------- | ------------: | -------: | ----: |\n| synthetic  1592 × 1124  |      13.12 ms | 12.90 ms | 0.98× |\n| synthetic  1080p        |      14.94 ms | 15.04 ms | 1.01× |\n| synthetic  4K           |      62.94 ms | 69.11 ms | 1.10× |\n| natural    1592 × 1124  |       5.21 ms |  5.07 ms | 0.97× |\n| natural    1080p        |       5.83 ms |  5.97 ms | 1.02× |\n| natural    4K           |      28.01 ms | 34.26 ms | 1.22× |\n\n(ratio > 1 means jpeg-rusturbo is faster)"
+    },
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+      "quote": "The single-thread lead is **~5× on Apple M** and **~5.5–5.6× on Cascade\nLake** at 4:2:0; `threads=auto` lifts that to **9–10×** and **6.6–6.9×**"
+    },
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/README.md",
+      "quote": "`image` 0.25 ships `zune-jpeg` as its JPEG decoder, also fully\nSIMD-accelerated. Our decoder gained per-stage SIMD kernels in"
+    },
+    {
+      "url": "https://github.com/naoto256/jpeg-rusturbo/blob/4e6b1d05a1ba612121510234681d398dad6ac6d2/BENCH.md",
+      "quote": "The release profile is `lto = \"fat\"` + `codegen-units = 1`; all numbers\nare with that profile. Pipeline encode timings use the 4-byte RGBA input"
+    }
+  ],
+  "checked": "2026-12-08"
+}

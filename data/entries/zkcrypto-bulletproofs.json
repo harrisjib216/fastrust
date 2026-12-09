@@ -1,0 +1,58 @@
+{
+  "id": "https://github.com/zkcrypto/bulletproofs",
+  "name": "bulletproofs (Ristretto range proofs; zkcrypto fork of dalek-cryptography/bulletproofs)",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "The original libsecp256k1-based Bulletproofs implementation (C, with and without the GLV endomorphism) and Monero's 2018 Bulletproofs implementation",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2018 table supports 'approximately twice as fast': 64-bit range-proof verification took 1040 µs against 1900 µs (libsecp with endomorphism) and 2080 µs (without), and 4810 µs for Monero. Those are eight-year-old measurements with curve25519-dalek 1.x-era code, Monero has since replaced Bulletproofs with Bulletproofs+, and the 'fastest ever' label has not been re-checked against newer implementations.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with the CPU stated (i7-7800X, Turbo Boost disabled) and criterion benchmarks in the crate, but no toolchain, no code for the C and Monero runs, and from 2018.",
+  "claimed_speedup": "64-bit range proof on an i7-7800X: proving 7300 µs (AVX2) and 11300 µs (u64) vs 14300 (libsecp+endo), 16800 (libsecp-endo) and 53300 (Monero); verification 1040 / 1490 µs vs 1900, 2080 and 4810 µs, i.e. 1.83x, 2.00x and 4.63x. The IFMA backend gives another 1.5x on a Cannonlake i3-8121U (3x over libsecp, 7x over Monero).",
+  "workload": "Proving and verifying a single 64-bit range proof",
+  "metric": "time (µs)",
+  "hardware": "Intel Skylake-X i7-7800X @ 3.5 GHz, Turbo Boost disabled; Cannonlake i3-8121U for IFMA",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018-10",
+  "benchmark_url": "https://github.com/zkcrypto/bulletproofs/blob/04bce4e66013ff857ed462fd4206210544101461/README.md",
+  "repo_url": "https://github.com/zkcrypto/bulletproofs",
+  "docs_url": "https://docs.rs/bulletproofs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; the AVX2 and IFMA speedups come from curve25519-dalek backends on x86-64",
+  "install": "cargo add bulletproofs",
+  "maintenance_status": "stale (last commit September 2025)",
+  "stars": null,
+  "last_commit": "2025-09-13",
+  "one_liner": "Pure-Rust Bulletproofs over Ristretto255 whose 2018 benchmark verified 64-bit range proofs about 2x faster than libsecp256k1's implementation and 4.6x faster than Monero's.",
+  "how_it_is_fast": "It uses curve25519-dalek's Ristretto group with the parallel Edwards formulas in its AVX2 (and IFMA) backends, and multiscalar multiplication for the verifier's single large check.",
+  "use_it_when": [
+    "You need range proofs or R1CS proofs over Ristretto255 in Rust"
+  ],
+  "skip_it_when": [
+    "You need compatibility with secp256k1-based systems such as Bitcoin sidechains or Monero, which use other curves or Bulletproofs+"
+  ],
+  "caveats": [
+    "Numbers from 2018 with curve25519-dalek 1.x-era backends; not re-measured since",
+    "Monero's Bulletproofs implementation in the table has been replaced by Bulletproofs+ (2022)",
+    "Different groups (ristretto255 vs secp256k1 vs ed25519) are compared",
+    "Crate published from the zkcrypto fork of the original dalek-cryptography repository"
+  ],
+  "tradeoffs": [
+    "Proofs are over Ristretto255, so they do not interoperate with secp256k1 proofs",
+    "The R1CS constraint-system API is marked as under development"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/zkcrypto/bulletproofs/blob/04bce4e66013ff857ed462fd4206210544101461/README.md",
+      "quote": "This library implements Bulletproofs using [Ristretto][ristretto],\nusing the `ristretto255` implementation in\n[`curve25519-dalek`][curve25519_dalek].  When using the [parallel\nformulas][parallel_edwards] in the `curve25519-dalek` AVX2 backend, it\ncan verify 64-bit rangeproofs **approximately twice as fast** as the\noriginal `libsecp256k1`-based Bulletproofs implementation."
+    },
+    {
+      "url": "https://github.com/zkcrypto/bulletproofs/blob/04bce4e66013ff857ed462fd4206210544101461/README.md",
+      "quote": "The following table gives comparative timings for proving and verification of a\n64-bit rangeproof on an Intel Skylake-X i7-7800X (@3.5GHz, Turbo Boost\ndisabled).  Times are in microseconds (lower is better), with the relative\nspeed compared to the fastest implementation.\n\n| Implementation | Group            | Proving (μs) |       rel | Verification (μs) |       rel |\n|----------------|------------------|-------------:|----------:|------------------:|----------:|\n| ours (avx2)    | ristretto255     |         7300 | **1.00x** |              1040 | **1.00x** |\n| ours (u64)     | ristretto255     |        11300 | **1.54x** |              1490 | **1.43x** |\n| libsecp+endo   | secp256k1        |        14300 | **1.96x** |              1900 | **1.83x** |\n| libsecp-endo   | secp256k1        |        16800 | **2.30x** |              2080 | **2.00x** |\n| Monero         | ed25519 (unsafe) |        53300 | **7.30x** |              4810 | **4.63x** |\n\nUse of the `curve25519-dalek` IFMA backend gives another 1.5x speedup on a\nCannonlake i3-8121U, increasing the verification speedup **3x** over libsecp\nand **7x** over Monero, but these processors are not yet generally available."
+    }
+  ],
+  "checked": "2026-12-08"
+}

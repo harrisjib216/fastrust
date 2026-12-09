@@ -16,6 +16,7 @@
 | [**ntex (web framework, actix-web fork)**](web-frameworks/ntex-rs-ntex.md) | actix-style web framework that beats default-config axum 1.3-2.2x on HttpArena but is within 2-9% of thread-per-core axum on TechEmpower. | A | 🟡 Holds up in part |
 | [**ohkami**](web-frameworks/ohkami-rs-ohkami.md) | Runtime-agnostic Rust web framework with its own HTTP/1 stack that beats default axum 1.2-1.3x on trivial routing but trailed it on TechEmpower's database tests. | A | 🟡 Holds up in part |
 | [**xitca-web (HTTP library and web framework)**](web-frameworks/hfqr-xitca-web.md) | Rust web framework with its own HTTP stack; ahead of axum on pipelined plaintext in TechEmpower, level on JSON and fortunes. | A | 🟡 Holds up in part |
+| [**wayfind (HTTP path router)**](web-frameworks/swornsystems-wayfind.md) | Radix-tree HTTP path router with inline and multi-segment wildcards; its own benchmarks show it beating matchit by about 1.3x, matchit's show the reverse. | C | 🟡 Holds up in part |
 | [**water_http**](web-frameworks/hassansharara-water-http.md) | Macro-driven HTTP/1 and HTTP/2 framework claiming 2.3x actix-web's throughput, from rounded local numbers with no setup described. | D | 🟡 Holds up in part |
 | [**Rocket 0.5**](web-frameworks/rwf2-rocket.md) | Macro-driven Rust web framework that lists speed as a focus but trails axum 1.4x to 1.8x on ordinary requests in HttpArena and the-benchmarker, and 5x or more in TechEmpower. | A | ❌ Doesn't hold up |
 | [**Salvo**](web-frameworks/salvo-rs-salvo.md) | Feature-rich Rust web framework on hyper whose README claims top-tier speed, but it trails axum in three public benchmarks, from 13% to 4.6x behind. | A | ❌ Doesn't hold up |
@@ -66,6 +67,7 @@
 | [**ticklog (deferred binary logging)**](logging-and-tracing/tensorbinge-ticklog.md) | Deferred binary logger for hot paths; 39-50x lower per-call latency than env_logger in its own benchmark, by moving formatting to a background thread. | A | 🟡 Holds up in part |
 | [**ftlog (asynchronous log backend)**](logging-and-tracing/nonconvextech-ftlog.md) | Asynchronous log-crate backend that hands records to a logger thread; its 'few times faster' than env_logger times only the hand-off, and is 1.15-1.43x against a buffered env_logger on EPYC. | B | 🟡 Holds up in part |
 | [**slog (structured logging, with the slog-async drain)**](logging-and-tracing/slog-rs-slog.md) | Structured logging built from composable drains; 1.4-1.9x faster per call than tracing's fmt subscriber on a Xeon, but slower than env_logger. | B | 🟡 Holds up in part |
+| [**log_nonblock**](logging-and-tracing/ovr-log-nonblock.md) | log facade backend that hands records to a writer thread, so the caller returns 12x sooner than with simple_logger, though total output time is only about 1.5x better. | D | 🟡 Holds up in part |
 | [**rlg (near-lock-free structured logging)**](logging-and-tracing/sebastienrousseau-rlg.md) | Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does. | C | ❌ Doesn't hold up |
 
 ## [WebSockets](websockets/README.md)

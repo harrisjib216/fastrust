@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/uhmarcel/rbase64",
+  "name": "rbase64",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "base64 0.20.0 (the de facto Rust base64 crate), data-encoding 2.3.2 and rustc-serialize 0.3.24; GNU base64 for the CLI",
+  "verdict": "downgrade",
+  "verdict_reason": "Below its 128 KiB parallel threshold it is 1.2x to 2.4x faster than base64 0.20 at encoding and 1.2x to 4.5x at decoding, with the biggest ratios on tiny inputs; the 4x to 5x headline gains at 512 KB and up come from splitting the work across all cores with rayon, set against single-threaded competitors. The comparison is against base64 0.20, whose engine was rewritten in later releases, and the crate has not changed since 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion numbers on a named laptop; the repository's bench file covers only rbase64, so the competitor runs cannot be reproduced from it, and no rustc version is given.",
+  "claimed_speedup": "MacBook Air M1: encode 3 B 186.21 MiB/s vs 77.240 MiB/s for base64 0.20; encode 3072 B 2.7913 vs 2.3780 GiB/s; encode 10 MiB 11.133 vs 2.0549 GiB/s; decode 3 B 235.57 vs 52.127 MiB/s; decode 3072 B 3.4941 vs 2.9708 GiB/s; decode 20 MiB 14.251 vs 2.6512 GiB/s. CLI over 1 GiB: GNU base64 by a factor of 11x.",
+  "workload": "Criterion encode and decode of random buffers from 3 bytes to 20 MiB; CLI piping 1 GiB and 10 GiB random files through cat and pv.",
+  "metric": "throughput (MiB/s, GiB/s)",
+  "hardware": "MacBook Air M1 (2020)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2022-11",
+  "benchmark_url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+  "repo_url": "https://github.com/uhmarcel/rbase64",
+  "docs_url": "https://docs.rs/rbase64",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std; parallel feature (rayon) on by default",
+  "install": "cargo add rbase64",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2022-12-25",
+  "one_liner": "Base64 crate whose 4x to 5x wins over base64 0.20 on large buffers come from rayon multithreading; below 128 KiB, single-threaded, it is 1.2x to 4.5x faster.",
+  "how_it_is_fast": "Encoding works on 15-byte chunks packed into a u128 and decoding on lookup tables over 2-byte chunks, with no SIMD. Inputs above 128 KiB are split into batches and processed in parallel with rayon, which is where the multi-GiB/s figures come from.",
+  "use_it_when": [
+    "A tool that base64-encodes or decodes multi-megabyte buffers and can spare every core for it"
+  ],
+  "skip_it_when": [
+    "Libraries and services: rbase64 sets mimalloc as the #[global_allocator] inside the library, overriding the allocator of any program that links it",
+    "Servers where many small encodes run concurrently and a rayon pool per call would compete with other work",
+    "You want SIMD single-threaded throughput: base64-simd or the current base64 crate are maintained alternatives"
+  ],
+  "caveats": [
+    "Large-input comparisons pit rbase64 on all cores against single-threaded competitors",
+    "Compared against base64 0.20.0 (2022); base64 has since moved to 0.22 with a different engine API",
+    "The README's competitor numbers have no bench code in the repository (benches/benchmarks.rs measures only rbase64)",
+    "No commit since December 2022"
+  ],
+  "tradeoffs": [
+    "Pulls in mimalloc and installs it as the global allocator for the whole program",
+    "Standard alphabet with padding only; no URL-safe or custom configurations"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "Measurements below were taken by running benchmarks on a MacBook Air M1 2020 laptop."
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| Bench (type / bytes) | *rbase64 (v2.0.3)* | [base64 (v0.20.0)](https://github.com/marshallpierce/rust-base64) | [data-encoding (v2.3.2)](https://github.com/ia0/data-encoding) | [rustc-serialize (v0.3.24)](https://github.com/rust-lang/rustc-serialize) |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| encode/3 | 186.21 MiB/s | 77.240 MiB/s | 77.208 MiB/s | 91.615 MiB/s |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| encode/3072 | 2.7913 GiB/s | 2.3780 GiB/s | 2.4211 GiB/s | 1.4501 GiB/s |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| encode/10485760 | 11.133 GiB/s | 2.0549 GiB/s | 2.1037 GiB/s | 1.3438 GiB/s |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| decode/3 | 235.57 MiB/s | 52.127 MiB/s | 55.164 MiB/s | 96.523 MiB/s |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| decode/3072 | 3.4941 GiB/s | 2.9708 GiB/s | 2.2418 GiB/s | 609.78 MiB/s |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "| decode/20971520 | 14.251 GiB/s | 2.6512 GiB/s | 2.1692 GiB/s | 596.77 MiB/s |"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/README.md",
+      "quote": "it still achieves high performance compared to other alternatives (for example, GNU base64 by a factor of 11x)."
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/src/common.rs",
+      "quote": "pub const PARALLEL_THRESHOLD_BYTES: usize = 2 << 16; // 128 KiB"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/src/lib.rs",
+      "quote": "#[global_allocator] static GLOBAL: MiMalloc = MiMalloc;"
+    },
+    {
+      "url": "https://github.com/uhmarcel/rbase64/blob/716b8dcd421e9bf724a6859c87fb1c6663b87071/Cargo.toml",
+      "quote": "default = [\"parallel\"]"
+    }
+  ],
+  "checked": "2026-12-08"
+}

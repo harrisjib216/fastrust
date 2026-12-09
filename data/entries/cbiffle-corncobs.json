@@ -1,0 +1,53 @@
+{
+  "id": "https://github.com/cbiffle/corncobs",
+  "name": "corncobs (COBS encoder and decoder)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "postcard-cobs 0.2 and cobs-rs 1.1 (and cobs 0.1 in the comparison bench); the cobs crate has since been rewritten (0.3 to 0.5, 2025-2026)",
+  "verdict": "downgrade",
+  "verdict_reason": "The claim is two rounded ratios in prose (decode about 60x, encode about 3x) with no published output, measured in 2022 against postcard-cobs and cobs 0.1. postcard-cobs has since been folded back into the cobs crate, which has had four releases since 2025 that were not measured, so the gap against today's default is unknown.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party prose ratios only; the criterion comparison bench (benches/comparison.rs) is in the repository, but no output, hardware or toolchain is published.",
+  "claimed_speedup": "Decoding about 60x faster and encoding about 3x faster than the alternatives (postcard-cobs, cobs-rs) on non-pathological data, i.e. not all zeroes.",
+  "workload": "COBS encoding and decoding of 1 KiB buffers (random, 0xFF-filled and all-zero test files in benches/)",
+  "metric": "throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-02",
+  "benchmark_url": "https://github.com/cbiffle/corncobs/blob/d03ef8ec8ead5b3536a5fa1113a441c0ecc915dc/README.mkdn",
+  "repo_url": "https://github.com/cbiffle/corncobs",
+  "docs_url": "https://docs.rs/corncobs",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std, no allocation; written for an 80 MHz Cortex-M4",
+  "install": "cargo add corncobs",
+  "maintenance_status": "finished (no commits since November 2022)",
+  "stars": null,
+  "last_commit": "2022-11-10",
+  "one_liner": "Small no_std COBS codec that its author measured at about 60x faster decode and 3x faster encode than postcard-cobs in 2022.",
+  "how_it_is_fast": "Decoding copies each run between zero markers in bulk rather than byte by byte with per-byte state, and it never panics, so the hot loop carries no extra checks; it is fastest when the data contains few 0x00 bytes.",
+  "use_it_when": [
+    "Embedded framing over serial links where decode speed per byte matters",
+    "You need exact consumed-byte counts and panic-free handling of corrupt input"
+  ],
+  "skip_it_when": [
+    "You already use postcard, which uses the cobs crate; re-measure against cobs 0.5 first"
+  ],
+  "caveats": [
+    "Only rounded prose ratios, no published benchmark output or hardware",
+    "Measured in 2022 against postcard-cobs and cobs 0.1; the cobs crate was rewritten in 2025-2026 and not re-measured",
+    "Encoding of empty messages differs from cobs-rs, which the author considers a cobs-rs bug"
+  ],
+  "tradeoffs": [
+    "Throughput drops on data with many zero bytes, the case where COBS has the most work"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cbiffle/corncobs/blob/d03ef8ec8ead5b3536a5fa1113a441c0ecc915dc/README.mkdn",
+      "quote": "At the time, I had identified two main alternatives: [`cobs-rs`] and\n[`postcard-cobs`]. (Note: `postcard-cobs` says it's a fork of `cobs-rs`, but it\nisn't, it's a fork of [`cobs`][cobs-crate]. This confused me too.) They didn't\nquite work for my application:\n\n- At about 8 CPU cycles per incoming bit, I needed decoding to be very, very\n  fast. `corncobs` decoding is about 60x faster and met my needs. (Encode is\n  about 3x faster. Both numbers are for non-pathological data, i.e. not all\n  zeroes. See the benchmark suite for details.)"
+    }
+  ],
+  "checked": "2026-12-08"
+}
