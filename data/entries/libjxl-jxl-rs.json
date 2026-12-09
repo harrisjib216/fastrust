@@ -1,0 +1,112 @@
+{
+  "id": "https://github.com/libjxl/jxl-rs",
+  "name": "jxl-rs (JPEG XL decoder in Chrome and Firefox)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "libjxl, the C++ JPEG XL reference decoder (djxl), which Chromium used for its flag-gated JPEG XL support until removing it in 2023, and which Safari uses",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says jxl-rs closely matches and sometimes beats libjxl, but no published benchmark shows timings for both. The closest is a skeptic's single-threaded run on one 100-megapixel lossless image in the Blink intent-to-ship thread. Corrected for jxl_cli running two decodes, jxl-rs was about 15x slower than dwebp, while djxl was 20x slower, which puts jxl-rs roughly level with or ahead of libjxl. Firefox's engineer reports being slightly ahead of Safari's libjxl but gives no numbers, and says small images lag further behind Firefox's other decoders.",
+  "evidence_tier": "D",
+  "tier_reason": "The one timed comparison is independent of the authors but gives libjxl only as a ratio ('20x slower than WebP'), on one image, with no hardware stated. Mozilla's comparison with Safari is a sentence with no figures.",
+  "claimed_speedup": "Single core, one 100 MP lossless image: jxl_cli --speedtest 20.632 s vs dwebp 667.0 ms, dwebp 30.93 times faster; corrected for two decodes per --speedtest run, a 15x slowdown vs lossless WebP (20x re-measured on a laptop without AVX-512). libjxl's djxl is 20x slower than WebP in the same measurement, so jxl-rs is roughly 1.3x faster than djxl on that image (derived from page data). Firefox: \"slightly ahead of Safari (using C++ libjxl)\" on a five-format benchmark, no figures",
+  "workload": "Decoding a lossless JPEG XL (cjxl -d 0) of a roughly 100-megapixel image (Wikimedia's 55 Cancri e PNG) pinned to one core with taskset, timed with hyperfine over 10 runs, against the same image as lossless WebP decoded with dwebp. Firefox's benchmark decoded the same pictures at a range of sizes in five formats.",
+  "metric": "decode time (s)",
+  "hardware": "",
+  "os": "Linux (taskset)",
+  "toolchain": "jxl-rs at commit 775837f57dfe4294d89c1c6317dd91a1ed8d3cfa, cargo build --release; rustc version and libjxl version not stated",
+  "benchmark_date": "2026-08",
+  "benchmark_url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+  "repo_url": "https://github.com/libjxl/jxl-rs",
+  "docs_url": "https://docs.rs/jxl",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (Rust 1.89+); SIMD paths with runtime detection, including AVX-512",
+  "install": "cargo add jxl",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "The pure-Rust JPEG XL decoder shipping in Chrome and Firefox; claims parity with C++ libjxl, and the one third-party run on a 100 MP lossless image is consistent with that.",
+  "how_it_is_fast": "Mostly safe Rust with reviewed unsafe SIMD kernels for the transforms, multithreaded decoding since 0.6.0, and decoding organized for progressive and incremental rendering with lower memory use than libjxl.",
+  "use_it_when": [
+    "You need to decode JPEG XL in Rust or in a browser-like setting and want memory safety without giving up libjxl-class speed on large images.",
+    "You need progressive or animated JPEG XL decoding through the image crate integration."
+  ],
+  "skip_it_when": [
+    "Decode speed matters more than file size for lossless images: in the same test, lossless JPEG XL decoded 15x to 20x slower than lossless WebP, whichever JXL decoder was used.",
+    "Your pages carry many small JPEG XL images: Firefox's engineer reports a bigger gap to other formats on small images."
+  ],
+  "caveats": [
+    "No source gives side-by-side libjxl timings; the djxl figure is a one-line ratio, and whether djxl's run also included output writing or more than one decode is not stated.",
+    "One image, one lossless mode, single-threaded; lossy VarDCT images, the common case on the web, were not compared with libjxl.",
+    "The 30.93x headline counts two decodes, as the jxl-rs maintainers pointed out and the tester confirmed; the corrected figure is about 15x.",
+    "Firefox's 'slightly ahead of Safari' compares whole browsers on one machine with multithreaded decoding patches that had not landed yet."
+  ],
+  "tradeoffs": [
+    "Lossless JPEG XL decodes far more slowly than lossless WebP for about 10% smaller files in the tester's run; encoding with --faster_decoding 1 roughly doubles decode speed.",
+    "Uses unsafe code for SIMD, gated by review rather than avoided."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/libjxl/jxl-rs/blob/7fae9ff879066c56637c8b82e0686a5886381907/README.md",
+      "quote": "The performance of `jxl-rs` closely matches (and sometimes exceeds) the C++ reference\nimplementation, while having improved support for progressive rendering and lower\nmemory requirements."
+    },
+    {
+      "url": "https://github.com/libjxl/jxl-rs/blob/7fae9ff879066c56637c8b82e0686a5886381907/README.md",
+      "quote": "It is the JPEG XL decoder implementation used in **Google Chrome / Chromium**\nand **Mozilla Firefox**."
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "jxl-rs from git https://github.com/libjxl/jxl-rs on commit > 775837f57dfe4294d89c1c6317dd91a1ed8d3cfa compiled with 'cargo build > --release'"
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "Both decoders running in single-threaded mode to measure total CPU time > taken with 'taskset -c 0'."
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "Time (mean ± σ): 20.632 s ± 0.061 s"
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "Time (mean ± σ): 667.0 ms ± 2.2 ms"
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "30.93 ± 0.14 times faster than taskset -c 0 target/release/jxl_cli > --speedtest 55_Cancri_e_Final_1_30.jxl > > For reference, libjxl's djxl tool is 20x slower than WebP in the same > measurement."
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "first of all, jxl_cli's --speedtest option will run two decodes by default."
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "setting --faster_decoding 1 does not change the compressed size significantly, but doubles decoding speed. Also, note that the linked image is almost 100 megapixels"
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17289.html",
+      "quote": "In my > measurements it is *30x* slower to decode than lossless WebP, in exchange > for a 10% reduction in file size."
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17291.html",
+      "quote": "I have verified it and this does seem to be the case. So make it a *15x* slowdown vs lossless WebP."
+    },
+    {
+      "url": "https://www.mail-archive.com/blink-dev@chromium.org/msg17291.html",
+      "quote": "I'm seeing a 20x slowdown in practice. Not sure why it's higher than the theory - the lack of AVX-512 on this machine is to blame."
+    },
+    {
+      "url": "https://groups.google.com/a/mozilla.org/g/dev-platform/c/3YMV4MS34KA",
+      "quote": "Including those patches, I ran a five-format decode benchmark over the same pictures at a range of sizes: we were slightly ahead of Safari (using C++ libjxl) on my machine. Compared to our other image format decoders, JXL is close on large images, but shows a bigger gap on small ones."
+    },
+    {
+      "url": "https://groups.google.com/a/mozilla.org/g/dev-platform/c/3YMV4MS34KA",
+      "quote": "jxl-rs 0.6.0 was released with multithreaded decoding support, and our patches to hook up and enable multithreaded decoding are expected to land soon."
+    },
+    {
+      "url": "https://github.com/libjxl/jxl-rs/blob/7fae9ff879066c56637c8b82e0686a5886381907/Cargo.toml",
+      "quote": "rust-version = \"1.89.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
