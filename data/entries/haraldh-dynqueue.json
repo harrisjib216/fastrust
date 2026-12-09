@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/haraldh/dynqueue",
+  "name": "DynQueue",
+  "domain": "concurrency-and-runtime",
+  "category": "parallelism",
+  "baseline": "A static Rayon par_iter split over the initial items (and a sequential loop)",
+  "verdict": "downgrade",
+  "verdict_reason": "On a dynamically growing workload with 4 threads the README shows about 0.32 s for for_each_dyn against 1.26 s for both a sequential loop and a static Rayon split. The baseline is the case Rayon's parallel iterators are not built for; the README itself points out that rayon::scope with spawned tasks handles dynamic work with work stealing, and that comparison is not measured. No benchmark code is in the repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with thread count but no hardware, toolchain or benchmark source.",
+  "claimed_speedup": "~0.32 s vs 1.26 s for a static Rayon split and for sequential processing on 4 threads (≈ 4×)",
+  "workload": "Heavy dynamic workload where processing an item enqueues more items (worklist algorithms, tree walks)",
+  "metric": "Wall time",
+  "hardware": "4 threads (CPU not stated)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-08",
+  "benchmark_url": "https://github.com/haraldh/dynqueue/blob/13769b73439fbdb6caec0ec728c61c7bd1d4c6f8/README.md",
+  "repo_url": "https://github.com/haraldh/dynqueue",
+  "docs_url": "https://docs.rs/dynqueue",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Rayon)",
+  "platforms": "Anywhere Rayon runs",
+  "install": "cargo add dynqueue",
+  "maintenance_status": "active (last commit 2026-08-27)",
+  "stars": null,
+  "last_commit": "2026-08-27",
+  "one_liner": "Rayon add-on that drains a worklist in parallel while callbacks enqueue more items; about 4x faster than a static par_iter split on 4 threads.",
+  "how_it_is_fast": "All workers pull from one shared mutex-guarded queue, so items enqueued during processing are picked up by any idle thread; with a static split, items generated inside one partition stay on the thread that produced them.",
+  "use_it_when": [
+    "Your algorithm is one callback over a queue of homogeneous items that generates more items, and you want it parallel with little code"
+  ],
+  "skip_it_when": [
+    "Each generated job is naturally its own closure: rayon::scope and spawn already balance dynamic work",
+    "Items are tiny and very numerous, where a single mutex-guarded queue becomes the bottleneck"
+  ],
+  "caveats": [
+    "Baseline is a static par_iter split, not rayon::scope",
+    "No hardware or benchmark code published",
+    "The crate dates from May 2020, but the comparison table only appeared with 0.4.0 in August 2026"
+  ],
+  "tradeoffs": [
+    "Does not compose with Rayon map/collect chains",
+    "One shared lock for the queue"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/haraldh/dynqueue/blob/13769b73439fbdb6caec0ec728c61c7bd1d4c6f8/README.md",
+      "quote": "A dynamic workload processed with a naive `par_iter` split runs at roughly the speed of one thread."
+    },
+    {
+      "url": "https://github.com/haraldh/dynqueue/blob/13769b73439fbdb6caec0ec728c61c7bd1d4c6f8/README.md",
+      "quote": "| strictly sequential | 1.26 s |"
+    },
+    {
+      "url": "https://github.com/haraldh/dynqueue/blob/13769b73439fbdb6caec0ec728c61c7bd1d4c6f8/README.md",
+      "quote": "| static Rayon split | 1.26 s |"
+    },
+    {
+      "url": "https://github.com/haraldh/dynqueue/blob/13769b73439fbdb6caec0ec728c61c7bd1d4c6f8/README.md",
+      "quote": "| **DynQueue `for_each_dyn`** | ~0.32 s (≈ 4×) |"
+    },
+    {
+      "url": "https://github.com/haraldh/dynqueue/blob/13769b73439fbdb6caec0ec728c61c7bd1d4c6f8/README.md",
+      "quote": "This does not mean Rayon itself is limited to static work."
+    }
+  ],
+  "checked": "2026-12-09"
+}

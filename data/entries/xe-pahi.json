@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/xe/pahi",
+  "name": "pa'i (Olin WebAssembly runtime)",
+  "domain": "concurrency-and-runtime",
+  "category": "wasm-runtimes",
+  "baseline": "cwa, Olin's earlier WebAssembly runtime written in Go (an interpreter)",
+  "verdict": "downgrade",
+  "verdict_reason": "pa'i ran the author's WebAssembly tasks 5 to 142 times faster than cwa (\"about 54 times\" overall), but the post itself attributes much of the gain to pa'i using Cranelift through wasmer as an ahead-of-time compiler against an interpreter. It was never compared with Wasmtime or wasmer used directly, the README says not to use it in production, and the project stopped in 2020.",
+  "evidence_tier": "C",
+  "tier_reason": "Author-run hyperfine results on two named machines with the wasm sources and commands published; no Rust toolchain stated and the baseline is the author's own older runtime.",
+  "claimed_speedup": "Snappy compression: \"pahi is 135 times faster than cwa\" (Ryzen 5 3600) and 142 times (Xeon E5-1650); JSON: 12.62 and 9.22 times; recursive fib: 5.13 and 5.70 times; overall \"about 54 times faster\"",
+  "workload": "Five small Rust-to-WebAssembly programs under the Olin ABI: Snappy compression, JSON and YAML round-trips, recursive Fibonacci, BLAKE2b hashing",
+  "metric": "Wall-clock time per run (hyperfine, warm cache)",
+  "hardware": "AMD Ryzen 5 3600; Intel Xeon E5-1650 (2013 Mac Pro)",
+  "os": "NixOS 20.03",
+  "toolchain": "",
+  "benchmark_date": "2020-03-26",
+  "benchmark_url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+  "repo_url": "https://github.com/Xe/pahi",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (wasmer-runtime 0.17 with Cranelift)",
+  "platforms": "Linux (Nix builds)",
+  "install": "Build from the repository with Nix or cargo (not on crates.io)",
+  "maintenance_status": "abandoned (last commit 2020-11-07)",
+  "stars": null,
+  "last_commit": "2020-11-07",
+  "one_liner": "Rust runtime for the Olin WebAssembly ABI that ran the author's tasks about 54x faster than the Go interpreter it replaced, mostly by compiling with Cranelift.",
+  "how_it_is_fast": "pa'i hands modules to wasmer's Cranelift backend, which compiles them to native code ahead of time and caches the result (the --no-cache column shows compile cost), while cwa interpreted each instruction in Go.",
+  "use_it_when": [
+    "You are reading about Olin's history; for running WebAssembly today use Wasmtime or Wasmer directly"
+  ],
+  "skip_it_when": [
+    "Production use: the README says not to, and the project is inactive"
+  ],
+  "caveats": [
+    "Compiler versus interpreter, so the size of the gap says little about Rust versus Go",
+    "Baseline is the author's own runtime, not a mainstream engine",
+    "wasmer 0.17 era; the APIs used are long obsolete"
+  ],
+  "tradeoffs": [
+    "Compilation cost on first run (visible in the --no-cache timings)"
+  ],
+  "evidence": [
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "pahi is 135 times faster than cwa"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "pahi is 142 times faster than cwa"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "pahi is 12.62 times faster than cwa"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "pahi is 9.22 times faster than cwa"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "pahi is 5.13 times faster than cwa"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "pahi is 5.70 times faster than cwa"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "From these tests, we can roughly conclude that pa'i is about 54 times faster than Olin's cwa tool. A lot of this speed gain is arguably the result of pa'i using an ahead of time compiler (namely cranelift as wrapped by wasmer)."
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "Both of these machines were using the same nix closure for running the binaries and they are running NixOS 20.03."
+    },
+    {
+      "url": "https://github.com/Xe/pahi/blob/57d22486cc9c6bbaf568c1a92143ef87baee2317/README.md",
+      "quote": "# DO NOT USE THIS IN PRODUCTION (yet)"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "shachi (Ryzen 5 3600)"
+    },
+    {
+      "url": "https://xeiaso.net/blog/pahi-benchmarks-2020-03-26/",
+      "quote": "chrysalis (Intel Xeon E5-1650)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

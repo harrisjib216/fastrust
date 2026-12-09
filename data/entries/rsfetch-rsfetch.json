@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/rsfetch/rsfetch",
+  "name": "rsfetch",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "neofetch (Bash), with ufetch, pfetch, aura and screenFetch in the same run",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's hyperfine run has rsfetch at 20.5 ms against 454.2 ms for a trimmed neofetch, \"22.19 ± 21.93 times faster\", but the error bar is as large as the ratio (rsfetch 20.5 ± 20.2 ms from a cold first run), the author marks the benchmarks as out of date, and the project stopped in early 2021. Native fetch tools such as fastfetch (C) have since made \"faster than neofetch\" the norm rather than a distinction.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with the exact commands; no hardware, OS details or toolchain, and the author says the numbers are stale.",
+  "claimed_speedup": "20.5 ms ± 20.2 ms vs 454.2 ms for neofetch and 647.4 ms for screenFetch; \"22.19 ± 21.93 times faster\" than neofetch",
+  "workload": "Print system information once (fetch tools with comparable fields enabled)",
+  "metric": "Wall-clock time per run (hyperfine)",
+  "hardware": "",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/rsfetch/rsfetch/blob/6c2e1db8f2bdee047b3010a6d61e140c46eab935/README.md",
+  "repo_url": "https://github.com/rsfetch/rsfetch",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (FreeBSD port exists)",
+  "install": "cargo install rsfetch",
+  "maintenance_status": "abandoned (last commit 2021-01-21; crate last released 2020-04)",
+  "stars": null,
+  "last_commit": "2021-01-21",
+  "one_liner": "System-info fetch tool in Rust that ran in about 20 ms against 454 ms for neofetch in its README benchmark.",
+  "how_it_is_fast": "It reads /proc, /etc/os-release and similar files directly in one native process instead of a Bash script that spawns many subprocesses (uname, grep, awk) for each field.",
+  "use_it_when": [
+    "You want a fetch banner in shell startup and care about tens of milliseconds"
+  ],
+  "skip_it_when": [
+    "You want a maintained tool: fastfetch is the usual fast replacement for neofetch now"
+  ],
+  "caveats": [
+    "Author notes the benchmarks are out of date by a lot",
+    "rsfetch's own run has a standard deviation nearly equal to its mean (first run 117.2 ms)",
+    "No hardware or OS version stated"
+  ],
+  "tradeoffs": [
+    "Fewer fields and less distro art than neofetch"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rsfetch/rsfetch/blob/6c2e1db8f2bdee047b3010a6d61e140c46eab935/README.md",
+      "quote": "TODO: Update benchmarks. They are out of date by a lot."
+    },
+    {
+      "url": "https://github.com/rsfetch/rsfetch/blob/6c2e1db8f2bdee047b3010a6d61e140c46eab935/README.md",
+      "quote": "Time (mean ± σ): 20.5 ms ± 20.2 ms [User: 10.8 ms, System: 5.3 ms]"
+    },
+    {
+      "url": "https://github.com/rsfetch/rsfetch/blob/6c2e1db8f2bdee047b3010a6d61e140c46eab935/README.md",
+      "quote": "Time (mean ± σ): 454.2 ms ± 23.6 ms [User: 327.3 ms, System: 101.6 ms]"
+    },
+    {
+      "url": "https://github.com/rsfetch/rsfetch/blob/6c2e1db8f2bdee047b3010a6d61e140c46eab935/README.md",
+      "quote": "Time (mean ± σ): 647.4 ms ± 33.1 ms [User: 480.3 ms, System: 133.6 ms]"
+    },
+    {
+      "url": "https://github.com/rsfetch/rsfetch/blob/6c2e1db8f2bdee047b3010a6d61e140c46eab935/README.md",
+      "quote": "22.19 ± 21.93 times faster than 'neofetch --disable resolution --disable theme --disable icons --disable term --disable cpu --disable memory'"
+    }
+  ],
+  "checked": "2026-12-09"
+}

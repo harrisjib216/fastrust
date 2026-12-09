@@ -1,0 +1,56 @@
+{
+  "id": "https://github.com/constellation-rs/amadeus",
+  "name": "Amadeus (Parquet reader)",
+  "domain": "data-formats",
+  "category": "columnar-data",
+  "baseline": "The official Apache Arrow parquet crate (its 2019-2020 row reader)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README claims a 1.5x to 17x speedup reading Parquet against the parquet crate, backed only by a linked benchmark file with no results table. The project stopped in May 2021, and the parquet crate has since been rebuilt around Arrow record batches, async readers and predicate pushdown, so the comparison no longer describes the default.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party range with benchmark code linked at a pinned commit; no per-file results, hardware or toolchain.",
+  "claimed_speedup": "\"A 1.5x to 17x speedup reading Parquet data compared to the official Apache Arrow `parquet` crate\"",
+  "workload": "Read rows from Parquet files",
+  "metric": "Read time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2020",
+  "benchmark_url": "https://github.com/constellation-rs/amadeus/blob/35e68690a2f4c97b04208c29ec5779aa5e4ac0be/README.md",
+  "repo_url": "https://github.com/constellation-rs/amadeus",
+  "docs_url": "https://docs.rs/amadeus",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (nightly at the time)",
+  "platforms": "Linux and macOS; distributed mode through Constellation",
+  "install": "cargo add amadeus",
+  "maintenance_status": "abandoned (last commit 2021-05-20)",
+  "stars": null,
+  "last_commit": "2021-05-20",
+  "one_liner": "Distributed data-processing library whose forked Parquet reader claimed 1.5-17x faster reads than the 2020 parquet crate.",
+  "how_it_is_fast": "Amadeus decodes Parquet rows straight into typed Rust structs derived from the schema, instead of the parquet crate's dynamically typed Row values, and reads partitions in parallel.",
+  "use_it_when": [
+    "You are studying typed Parquet decoding approaches; for new work the current arrow-rs parquet reader is the default"
+  ],
+  "skip_it_when": [
+    "You need a maintained Parquet reader: current arrow-rs parquet, polars or DataFusion"
+  ],
+  "caveats": [
+    "Only a range is published; the linked benchmarks have no results",
+    "Baseline is the 2019-2020 parquet row API, which has since been superseded by the Arrow reader",
+    "Project inactive since 2021"
+  ],
+  "tradeoffs": [
+    "Required nightly Rust and a large dependency tree"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/constellation-rs/amadeus/blob/35e68690a2f4c97b04208c29ec5779aa5e4ac0be/README.md",
+      "quote": "Amadeus is routinely benchmarked and provisional results are very promising:"
+    },
+    {
+      "url": "https://github.com/constellation-rs/amadeus/blob/35e68690a2f4c97b04208c29ec5779aa5e4ac0be/README.md",
+      "quote": "A 1.5x to 17x speedup reading Parquet data compared to the official Apache Arrow [`parquet`](https://crates.io/crates/parquet) crate"
+    }
+  ],
+  "checked": "2026-12-09"
+}

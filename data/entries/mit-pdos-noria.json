@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/mit-pdos/noria",
+  "name": "Noria",
+  "domain": "storage",
+  "category": "database-servers",
+  "baseline": "MySQL serving the same Lobsters-like query mix",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports that, on a Lobsters-like workload issuing the site's SQL queries, Noria raises the supported throughput by 5x by keeping materialized views up to date incrementally. That is a research result from OSDI 2018 with the comparison only in a chart, and the prototype stopped in 2021; its ideas continue in ReadySet.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, peer-reviewed result summarised in the README; the per-system numbers are only in an SVG chart and the paper.",
+  "claimed_speedup": "\"Noria improves throughput supported by 5x\" on a Lobsters-like workload",
+  "workload": "Lobsters-like web application workload (trawler) issuing the real site's SQL queries",
+  "metric": "Sustainable request throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018",
+  "benchmark_url": "https://github.com/mit-pdos/noria/blob/465184ee4b57a2791d41b0f12fb8f71c45bae6b6/README.md",
+  "repo_url": "https://github.com/mit-pdos/noria",
+  "docs_url": "https://docs.rs/noria",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (nightly toolchain pinned in the repository)",
+  "platforms": "Linux; MySQL wire protocol through noria-mysql",
+  "install": "Build noria-server from the repository; clients use the noria crate or the MySQL adapter",
+  "maintenance_status": "abandoned (last commit 2021-10-29; superseded by ReadySet)",
+  "stars": null,
+  "last_commit": "2021-10-29",
+  "one_liner": "Research dataflow database that keeps SQL query results materialized and reported 5x the throughput of MySQL on a Lobsters-like workload.",
+  "how_it_is_fast": "Noria compiles parameterized SQL queries into a dataflow graph that maintains materialized views; reads become key lookups into those views, like a cache, and writes propagate incrementally through the dataflow instead of re-running the queries.",
+  "use_it_when": [
+    "You are studying partially stateful dataflow or read-through SQL caching; for production use look at ReadySet"
+  ],
+  "skip_it_when": [
+    "You need a maintained system or ad hoc queries that are not known in advance"
+  ],
+  "caveats": [
+    "2018 research prototype; per-system numbers are in a chart and the OSDI paper",
+    "No longer maintained"
+  ],
+  "tradeoffs": [
+    "Extra memory for materialized views",
+    "Eventual consistency for reads"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mit-pdos/noria/blob/465184ee4b57a2791d41b0f12fb8f71c45bae6b6/README.md",
+      "quote": "This lets any application that currently talks to MySQL or MariaDB switch to Noria with minimal effort."
+    },
+    {
+      "url": "https://github.com/mit-pdos/noria/blob/465184ee4b57a2791d41b0f12fb8f71c45bae6b6/README.md",
+      "quote": "Noria improves throughput supported by 5x:"
+    },
+    {
+      "url": "https://github.com/mit-pdos/noria/blob/465184ee4b57a2791d41b0f12fb8f71c45bae6b6/README.md",
+      "quote": "Reads now become fast lookups directly into these materialized views, as if the value had been directly cached in memcached."
+    }
+  ],
+  "checked": "2026-12-09"
+}
