@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/routerify/routerify",
+  "name": "routerify (router and middleware for hyper)",
+  "domain": "server-and-networking",
+  "category": "web-frameworks",
+  "baseline": "Bare hyper 0.14, with actix-web 3, warp 0.3 and Rocket (master) alongside; axum, today's default, was not measured",
+  "verdict": "reject",
+  "verdict_reason": "The README's table shows routerify adding no measurable cost over a bare hyper 0.14 hello world (144,621 vs 144,583 requests/s) and beating actix-web 3 by about 10% (derived from page data), but it is a single-route laptop run from March 2021 that never includes axum, and routerify itself stopped in December 2021 on hyper 0.14, so it cannot sit on hyper 1.x where axum and today's stack run.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party wrk run with the servers' code in a public benchmark repository and the laptop and rustc version stated, but no build flags or route set beyond hello world.",
+  "claimed_speedup": "wrk -t4 -c200 -d8s, hello world: routerify v2.0.0 on hyper v0.14 144,621 requests/s vs hyper v0.14 alone 144,583, warp v0.3 145,362, actix-web v3 131,292, Rocket (master) 130,045, Go httprouter 130,662. routerify is level with bare hyper and warp and 1.10x actix-web (derived from page data)",
+  "workload": "A hello-world HTTP server per framework, loaded with wrk using 4 threads and 200 connections for 8 seconds",
+  "metric": "requests per second",
+  "hardware": "MacBook Pro, 2.2 GHz Intel Core i7 processor with 4 cores, 16GB of RAM",
+  "os": "macOS (implied by the MacBook Pro; not stated)",
+  "toolchain": "Rust 1.50.0; Go 1.16 for httprouter",
+  "benchmark_date": "2021-03",
+  "benchmark_url": "https://github.com/routerify/routerify-benchmark/blob/1a046828bf9ab18cff93ff215e8694e60ee35db1/README.md",
+  "repo_url": "https://github.com/routerify/routerify",
+  "docs_url": "https://docs.rs/routerify",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Wherever hyper 0.14 and Tokio run",
+  "install": "cargo add routerify",
+  "maintenance_status": "abandoned (last commit December 2021; hyper 0.14 only)",
+  "stars": null,
+  "last_commit": "2021-12-24",
+  "one_liner": "A hyper 0.14 router that matched bare hyper in its own 2021 hello-world benchmark; no axum comparison, and the project stopped before hyper 1.0.",
+  "how_it_is_fast": "It is a thin layer over hyper: each route's path compiles to a regular expression, the router matches a request against all of them at once through a RegexSet, and middleware are plain functions, so a one-route server does almost no work beyond hyper's own.",
+  "use_it_when": [
+    "Maintaining an existing hyper 0.14 service that already routes with it"
+  ],
+  "skip_it_when": [
+    "Starting anything new: axum on hyper 1.x is maintained and was never shown slower",
+    "You need hyper 1.x, HTTP/2 tuning or current Tokio integrations"
+  ],
+  "caveats": [
+    "One route, a hello-world body and a laptop with client and server on the same 4-core machine; routing cost with many routes was not measured",
+    "March 2021 figures for routerify 2.0 beta and hyper 0.14; the crate later released 3.0.0 without new numbers",
+    "The routerify row names v2.0.0 in the README and v2.0.0-beta-4 in the benchmark repository"
+  ],
+  "tradeoffs": [
+    "Route matching runs a RegexSet over every route pattern and then the matching routes' own regexes, rather than the radix-tree lookup axum (matchit) and actix-web use"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/routerify/routerify/blob/0707951ed48d2d4724e4b9332c81c40e30fc356d/README.md",
+      "quote": "| [hyper v0.14](https://github.com/hyperium/hyper) | Rust 1.50.0 | 144,583 |"
+    },
+    {
+      "url": "https://github.com/routerify/routerify/blob/0707951ed48d2d4724e4b9332c81c40e30fc356d/README.md",
+      "quote": "| [routerify v2.0.0](https://github.com/routerify/routerify) with [hyper v0.14](https://github.com/hyperium/hyper) | Rust 1.50.0 | 144,621 |"
+    },
+    {
+      "url": "https://github.com/routerify/routerify/blob/0707951ed48d2d4724e4b9332c81c40e30fc356d/README.md",
+      "quote": "| [actix-web v3](https://github.com/actix/actix-web) | Rust 1.50.0 | 131,292 |"
+    },
+    {
+      "url": "https://github.com/routerify/routerify/blob/0707951ed48d2d4724e4b9332c81c40e30fc356d/README.md",
+      "quote": "| [warp v0.3](https://github.com/seanmonstar/warp) | Rust 1.50.0 | 145,362 |"
+    },
+    {
+      "url": "https://github.com/routerify/routerify/blob/0707951ed48d2d4724e4b9332c81c40e30fc356d/README.md",
+      "quote": "| [go-httprouter, branch master](https://github.com/julienschmidt/httprouter) | Go 1.16 | 130,662 |"
+    },
+    {
+      "url": "https://github.com/routerify/routerify/blob/0707951ed48d2d4724e4b9332c81c40e30fc356d/README.md",
+      "quote": "| [Rocket, branch master](https://github.com/SergioBenitez/Rocket) | Rust 1.50.0 | 130,045 |"
+    },
+    {
+      "url": "https://github.com/routerify/routerify-benchmark/blob/1a046828bf9ab18cff93ff215e8694e60ee35db1/README.md",
+      "quote": "$ wrk --latency -t4 -c200 -d8s http://127.0.0.1:8081"
+    },
+    {
+      "url": "https://github.com/routerify/routerify-benchmark/blob/1a046828bf9ab18cff93ff215e8694e60ee35db1/README.md",
+      "quote": "MacBook Pro, 2.2 GHz Intel Core i7 processor with 4 cores, 16GB of RAM"
+    },
+    {
+      "url": "https://github.com/routerify/routerify-benchmark/blob/1a046828bf9ab18cff93ff215e8694e60ee35db1/README.md",
+      "quote": "| [routerify v2.0.0-beta-4](https://github.com/routerify/routerify) with [hyper v0.14](https://github.com/hyperium/hyper) | Rust 1.50.0 | 144,621 |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

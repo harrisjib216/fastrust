@@ -98,6 +98,7 @@
     {"slug": "network-daemons", "title": "DNS, time and routing daemons", "default": "BIND or Unbound for DNS; chrony for NTP; BIRD or FRRouting for BGP"},
     {"slug": "identity-and-auth", "title": "Identity and directory servers", "default": "OpenLDAP, FreeIPA or Keycloak"},
     {"slug": "policy-engines", "title": "Authorization policy engines", "default": "Open Policy Agent (OPA, Go) for Rego; the Cedar Rust engine for Cedar policies"},
+    {"slug": "peer-to-peer", "title": "Peer-to-peer networking", "default": "rust-libp2p"},
     {"slug": "graphql", "title": "GraphQL servers, parsers and federation routers", "default": "async-graphql for servers, graphql-parser for parsing, Apollo Router or @apollo/gateway for federation"},
     {"slug": "metrics", "title": "Metrics", "default": "The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus"},
     {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"},
