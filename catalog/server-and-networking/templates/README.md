@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hypertext (type-checked maud!/rsx! HTML macros)**](vidhanio-hypertext.md) | Compile-time type-checked HTML macros (maud! and rsx! syntax); 16x-37x faster than Tera in the askama suite, mid-pack among compiled engines. | B | ✅ Holds up |
 | [**maud (html! macro templates)**](lambda-fairy-maud.md) | HTML templates written as a Rust macro DSL; renders 13.5x-31x faster than Tera in an independent suite, though mid-pack among compiled engines. | B | ✅ Holds up |
 | [**sailfish (compiled EJS-style templates)**](rust-sailfish-sailfish.md) | Compiled EJS-style template engine; renders 36x (big table) to 51x (small page) faster than Tera in an independent 17-engine suite, fastest or second fastest of them all. | B | ✅ Holds up |
 | [**askama (compiled Jinja templates)**](askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |

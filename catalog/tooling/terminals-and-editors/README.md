@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Alacritty (GPU-rendered terminal emulator)**](alacritty-alacritty.md) | OpenGL terminal emulator that sinks output several times faster than most default terminals, but in independent tests its keypress latency was no better than xterm, Terminal.app or conhost. | B | 🟡 Holds up in part |
+| [**beamterm (terminal-emulator example)**](junkdog-beamterm.md) | GPU terminal renderer for WebGL2 and OpenGL 3.3 whose example terminal beats alacritty and Konsole on cell-update and throughput tests but loses on scrolling and unicode. | C | 🟡 Holds up in part |
 | [**skim (sk, fuzzy finder)**](skim-rs-skim.md) | Rust fzf alternative; in its own runs it was 1.9x to 4x faster than fzf 0.70 at 10M to 100M lines, but tied at 100K and slower at 1M. | C | 🟡 Holds up in part |
 | [**Zed (code editor)**](zed-industries-zed.md) | Native Rust editor claiming sub-second startup and sub-10 ms typing latency vs VS Code, with no published method; an independent Typometer run found it no faster than Sublime Text. | D | 🟡 Holds up in part |
 | [**starship (cross-shell prompt)**](starship-starship.md) | Cross-shell prompt billed as blazing-fast; in zsh-bench it added 35 ms per command in a git repo, 7x a plain vcs_info prompt and 19x powerlevel10k. | B | ❌ Doesn't hold up |

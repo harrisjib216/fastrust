@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**json-subscriber (JSON layer for tracing)**](mladedav-json-subscriber.md) | Drop-in JSON logging layer for tracing; in its own Criterion runs spans and events cost 48%-89% less time than tracing-subscriber's JSON formatter. | C | ✅ Holds up |
 | [**fast_log (asynchronous log backend)**](rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
 | [**fastrace (formerly minitrace)**](fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
 | [**spdlog-rs**](spriteovo-spdlog-rs.md) | spdlog-style logger whose 12x lead over tracing for file logging is buffered vs unbuffered writes; async to async it is 2.9x, and slower with logging off. | A | 🟡 Holds up in part |

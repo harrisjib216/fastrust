@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**fast-mvt (Mapbox Vector Tile reader and writer)**](nyurik-fast-mvt.md) | Integer-only MVT reader and writer; 10.8x faster decoding than mvt-reader and 5.4x faster encoding than the mvt crate in its author's benchmark. | A | ✅ Holds up |
 | [**manby (tippecanoe-compatible vector tiler)**](birkskyum-manby.md) | Drop-in tippecanoe replacement that makes the same vector tiles 10x to 20x faster, mostly by parallelizing the whole pyramid. | A | ✅ Holds up |
+| [**sgp4**](neuromorphicsystems-sgp4.md) | Pure-Rust SGP4 satellite propagator that ran the full Celestrak catalogue 7% faster than the C++ reference at equal accuracy (2020 benchmark). | A | ✅ Holds up |
 | [**h3o (pure-Rust H3)**](hydroniumlabs-h3o.md) | From-scratch Rust rewrite of Uber's H3 hexagonal grid; faster than the C library in 862 of 911 author benchmarks, from a few percent to 55x. | C | ✅ Holds up |
 | [**geotiff-rust (tiff-reader / geotiff-reader, pure-Rust GeoTIFF and COG)**](roteiro-gis-geotiff-rust.md) | Pure-Rust GeoTIFF/COG reader; 1.1-1.4x faster than single-threaded GDAL (via Python) on single-band rasters while decoding on all cores; its 26-38x planar results time a Python loop. | A | 🟡 Holds up in part |
 | [**geo (pure-Rust algorithms vs GEOS)**](georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |

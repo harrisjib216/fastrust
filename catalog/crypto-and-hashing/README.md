@@ -13,6 +13,7 @@
 | [**ring (BoringSSL-derived crypto primitives)**](crypto-hashes-and-ciphers/briansmith-ring.md) | Rust API over BoringSSL's assembly: about 3x RustCrypto's AES-GCM throughput and 8x its ECDSA P-256 signing rate on a Ryzen 9 7940HS. | B | ✅ Holds up |
 | [**ring (ChaCha20-Poly1305 AEAD)**](crypto-hashes-and-ciphers/briansmith-ring-chacha20-poly1305.md) | ring's ChaCha20-Poly1305 seals 16 KB messages about twice as fast as RustCrypto's chacha20poly1305 on both x86_64 and Apple M2, and 8.7x as fast at 32 bytes on x86_64. | B | ✅ Holds up |
 | [**graviola (pure-Rust-build crypto with formally verified assembly)**](crypto-hashes-and-ciphers/ctz-graviola.md) | Crypto library built by rustc alone, on formally verified s2n-bignum assembly: 3.1x RustCrypto's AES-GCM and 9.9x its P-256 signing on a Ryzen 9 7940HS. | C | ✅ Holds up |
+| [**sha1dc**](crypto-hashes-and-ciphers/srijs-sha1dc.md) | Collision-detecting SHA-1 that runs 3.2x to 4.0x faster than RustCrypto's sha1-checked by pairing SHA hardware instructions with a SIMD disturbance-vector filter. | C | ✅ Holds up |
 | [**blake2b_simd and blake2s_simd (SIMD BLAKE2)**](crypto-hashes-and-ciphers/oconnor663-blake2-simd.md) | SIMD BLAKE2b/BLAKE2s: 2.81 cycles/byte against 5.11 for OpenSSL SHA-512 on a CPU without SHA-NI, but slower than the sha2 crate in an independent 2026 run. | A | 🟡 Holds up in part |
 | [**blake3 (BLAKE3 hash)**](crypto-hashes-and-ciphers/blake3-team-blake3.md) | BLAKE3 hash: 14x SHA-256 on a 2019 AVX-512 server without SHA-NI, but slower than hardware SHA-256 on short inputs. | A | 🟡 Holds up in part |
 | [**curve25519-dalek and ed25519-dalek (AVX2 and AVX-512 IFMA backends)**](crypto-hashes-and-ciphers/dalek-cryptography-curve25519-dalek.md) | Pure-Rust Ed25519 and X25519: the AVX2 backend verifies 35% faster than the serial one and beats ring on x86_64, but aws-lc-rs signs 2.2x faster and dalek's X25519 trails ring. | B | 🟡 Holds up in part |
@@ -29,6 +30,7 @@
 |---|---|:-:|---|
 | [**argon2-rust (pure-Rust Argon2 port with runtime-dispatched SIMD)**](password-hashing-and-tokens/brooooooklyn-argon2-rust.md) | Pure-Rust Argon2id that hashes a single lane 2.4x faster than RustCrypto's argon2 on a Sapphire Rapids core and beats the C reference's own AVX-512 build. | C | ✅ Holds up |
 | [**jwtiny (JWT validation on aws-lc-rs)**](password-hashing-and-tokens/sbstjn-jwtiny.md) | A validation-only JWT crate on aws-lc-rs that reports 18-31% faster RSA and over 3x faster ES384 checks than jsonwebtoken 9, from charts only. | D | 🟡 Holds up in part |
+| [**argon2rs**](password-hashing-and-tokens/bryant-argon2rs.md) | Early pure-Rust Argon2 that matched the C reference single-threaded in 2016 but trailed it threaded; unmaintained since 2017. | C | ❌ Doesn't hold up |
 
 ## [Certificates, ASN.1 and OpenPGP](certificates-and-pgp/README.md)
 
@@ -85,3 +87,4 @@
 | [**nanorand (WyRand PRNG)**](random-numbers/absolucy-nanorand-rs.md) | Zero-dependency wyrand RNG: 0.51 ns per u64 vs 4.11 ns for rand's StdRng, but its byte fill is half the speed of rand's SmallRng. | B | 🟡 Holds up in part |
 | [**turborand (wyrand PRNG)**](random-numbers/bluefinger-turborand.md) | wyrand PRNG with its own trait API: 3.3x faster than rand's StdRng per u64 and 10x on byte fills, but no faster than SmallRng per u64 on an M1 Max. | B | 🟡 Holds up in part |
 | [**fast-uuid-v7 (UUID v7 generation)**](random-numbers/marcomq-fast-uuid-v7.md) | UUID v7 from a thread-local SmallRng: 180x faster than uuid's default OS-RNG now_v7, 8x with uuid's fast-rng, and without its ordering guarantee. | C | 🟡 Holds up in part |
+| [**frand (non-cryptographic PRNG)**](random-numbers/engusmaze-frand.md) | Tiny non-cryptographic PRNG (a 64-bit counter plus a multiply-xorshift mix); its 6x-7x claim is against ThreadRng, while vs SmallRng it is 1.5x-3.4x faster. | C | 🟡 Holds up in part |

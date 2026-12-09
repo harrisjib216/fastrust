@@ -9,6 +9,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**glam (SIMD 3D math types)**](linear-algebra/bitshifter-glam-rs.md) | 3D math library with SIMD-backed Vec4/Mat4/Quat; 2-12x faster than nalgebra on matrix and transform ops, slower on some vector ops. | A | 🟡 Holds up in part |
+| [**OxiBLAS**](linear-algebra/cool-japan-oxiblas.md) | Pure-Rust BLAS/LAPACK that runs GEMM at 92-120% of OpenBLAS on one Apple M3 core; its bigger multi-thread wins come from OpenBLAS scaling poorly onto efficiency cores. | A | 🟡 Holds up in part |
 | [**ultraviolet (scalar and SoA "wide" graphics math)**](linear-algebra/fu5ha-ultraviolet.md) | Non-generic graphics math with scalar and SoA "wide" types; 1.5-17x faster than nalgebra on matrix inverse and determinant, about even elsewhere. | A | 🟡 Holds up in part |
 | [**vek (generic 2D-4D game math)**](linear-algebra/yoanlcq-vek.md) | Generic 2D-4D math for game engines; 1.2-4x faster than nalgebra on 4x4 determinant, inverse, multiply and transforms in mathbench, even elsewhere. | A | 🟡 Holds up in part |
 | [**faer (dense linear algebra)**](linear-algebra/sarah-quinones-faer-rs.md) | Pure-Rust dense linear algebra; 5-13x faster than nalgebra on large decompositions, about even on matmul and slower on tiny matrices. | C | 🟡 Holds up in part |
@@ -55,6 +56,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**model2vec-rs**](ml-inference/minishlab-model2vec-rs.md) | Rust implementation of Model2Vec static-embedding inference that encodes text 25x (one thread) to 37x (all cores) faster than the Python model2vec package. | A | ✅ Holds up |
 | [**cross-encode-rs (cross-encoder reranking)**](ml-inference/astrabert-cross-encode-rs.md) | Rust cross-encoder reranking on ort; 1.1x faster than Python fastembed and sentence-transformers at the median on a small model, 1.4x on a larger one. | C | ✅ Holds up |
 | [**riptoken (tiktoken-compatible BPE encoder)**](ml-inference/daechoi-riptoken.md) | tiktoken port with a precompiled DFA pre-tokenizer; its own runs show 2.4-6.5x tiktoken on one thread and up to 7x in batches. | C | ✅ Holds up |
 | [**mistral.rs (LLM inference engine)**](ml-inference/ericlbuehler-mistral-rs.md) | Rust LLM inference engine; beats llama.cpp on Arm CPUs and long-context decode, but trails it on x86 prefill and short-context Q8_0 decode. | A | 🟡 Holds up in part |
@@ -66,12 +68,21 @@
 | [**tokie (BPE, WordPiece, SentencePiece and Unigram tokenizer)**](ml-inference/feyninc-tokie.md) | Tokenizer for Hugging Face tokenizer.json models claiming up to 190x; independently 2.5-3x HF tokenizers 0.23 on fresh text, with a fast decoder. | B | 🟡 Holds up in part |
 | [**wordchipper (byte-level BPE tokenizer for OpenAI-style vocabularies)**](ml-inference/zspacelabs-wordchipper.md) | BPE tokenizer for OpenAI-style vocabularies; independently about 6x HF tokenizers 0.23 per thread, with ids that differed on 4 of 16 cells. | B | 🟡 Holds up in part |
 | [**mel_spec (mel spectrogram and filterbank frontends)**](ml-inference/wavey-ai-mel-spec.md) | Pure-Rust mel spectrogram and Kaldi filterbank frontends for ASR; 2x faster than NeMo's TorchScript featurizer on libtorch on one M1 core, with matching output. | C | 🟡 Holds up in part |
+| [**safetensors (tensor file format and loader)**](ml-inference/huggingface-safetensors.md) | Pickle-free tensor format with a Rust loader that memory-maps weights; loaded GPT-2 76.6x faster than torch.load on CPU and 2.1x on GPU in 2022. | C | 🟡 Holds up in part |
 | [**splintr (BPE, SentencePiece, Unigram and WordPiece tokenizer)**](ml-inference/ml-rust-splintr.md) | Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on heavily repeated text that its chunk cache absorbs; no independent check. | C | 🟡 Holds up in part |
 | [**tiktoken (goliajp's pure-Rust BPE tokenizer crate)**](ml-inference/goliajp-rust-tiktoken.md) | Pure-Rust tiktoken-compatible encoder claiming 22-76x tiktoken-rs on repeated text; versus HF tokenizers 0.23 it claims at least 3.8x. | C | 🟡 Holds up in part |
 | [**tokenizers 1.0 release candidate (tk-encode pipeline)**](ml-inference/huggingface-tokenizers-v1.md) | Hugging Face's rewritten tokenizers 1.0 (release candidate) encodes 3x-30x faster than 0.23 on one thread with identical ids, partly by skipping offsets. | C | 🟡 Holds up in part |
 | [**bpe and bpe-openai (GitHub's byte-pair encoder)**](ml-inference/github-rust-gems-bpe.md) | GitHub's BPE tokenizer for exact token counting; about 3x faster than tiktoken and 10x faster than HF tokenizers per its README, with the tiktoken gap mostly from the regex. | D | 🟡 Holds up in part |
 | [**Candle (CPU embedding inference)**](ml-inference/huggingface-candle.md) | Hugging Face's pure-Rust ML framework; an independent CPU benchmark found it 6x-7x slower than ONNX Runtime (ort) on a small embedding model. | A | ❌ Doesn't hold up |
 | [**Text Generation Inference (TGI v3)**](ml-inference/huggingface-text-generation-inference.md) | Hugging Face's LLM server with a Rust router; its 13x-faster-than-vLLM claim rests on one prefix-cached 70B case, and it is now in maintenance mode. | C | ❌ Doesn't hold up |
+
+## [Model training (gradient boosting and AutoML)](ml-training/README.md)
+
+**The default:** LightGBM or XGBoost tuned with Optuna; AutoGluon for AutoML.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Perpetual (PerpetualBooster, tuning-free gradient boosting)**](ml-training/perpetual-ml-perpetual.md) | Gradient boosting that needs no hyperparameter search; one fit matched a 100-trial Optuna-tuned LightGBM 72x-405x faster in wall time, by skipping the search. | C | 🟡 Holds up in part |
 
 ## [GPU compute and graphics APIs](gpu-compute/README.md)
 
@@ -148,6 +159,7 @@
 | [**rusty_mp3 (pure-Rust MP3 decoder and encoder)**](audio/remade-with-rust-remade-ffmpeg-rs-rusty-mp3.md) | Pure-Rust MP3 decoder and encoder, bit-exact with FFmpeg's decoder; about 2x FFmpeg's decode speed and 2x LAME's encode speed on one core. | C | ✅ Holds up |
 | [**flacenc (pure-Rust FLAC encoder)**](audio/yotarok-flacenc-rs.md) | Hackable pure-Rust FLAC encoder; it beats flac 1.4.3's speed only with threads or nightly SIMD, at compression between flac -5 and -8. | A | 🟡 Holds up in part |
 | [**opus-pure (pure-Rust Opus codec)**](audio/stephenberry-opus-pure.md) | A pure-Rust Opus encoder and decoder that encodes 1.09-1.76x faster than libopus 1.6.1 but decodes at 0.84-1.02x of its speed, in its own published comparison. | A | 🟡 Holds up in part |
+| [**Sonora (WebRTC audio processing)**](audio/dignifiedquire-sonora.md) | Pure-Rust port of WebRTC's echo cancellation, noise suppression and gain control that runs within about 25% of the C++ original either way. | A | 🟡 Holds up in part |
 | [**Claxon (pure-Rust FLAC decoder)**](audio/ruuda-claxon.md) | Pure-Rust FLAC decoder that claims libFLAC-like speed; its 2018 measurement has it 10% slower than libFLAC 1.3.2. | C | 🟡 Holds up in part |
 | [**earshot (voice activity detection)**](audio/pykeio-earshot.md) | Tiny integer neural voice activity detector claimed to be ~15% faster than WebRTC's VAD and over 100x faster than Silero and TEN VAD at near-Silero accuracy; competitor timings unpublished. | C | 🟡 Holds up in part |
 | [**nanomp3 (pure-Rust port of minimp3)**](audio/robbie01-nanomp3.md) | Safe, bit-exact Rust port of minimp3; 6% to 21% faster than minimp3's SIMD build on three streams on one Windows x86-64 machine. | C | 🟡 Holds up in part |
@@ -188,6 +200,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**simplify-polyline (Douglas-Peucker and radial-distance simplification)**](computational-geometry/kade-robertson-simplify-polyline.md) | Rust port of simplify-js (radial distance plus Douglas-Peucker); 2.7x to 3.4x faster than the JavaScript original on the README's eight cases. | C | ✅ Holds up |
 | [**earcut (Rust port of mapbox/earcut)**](computational-geometry/georust-earcut.md) | Port of mapbox/earcut that reuses its buffers; 1.35-5.4x faster than earcutr and 1.13x faster than earcut.hpp on map tiles, slower on some large outlines. | A | 🟡 Holds up in part |
 | [**i_overlay (polygon boolean operations)**](computational-geometry/ishape-rust-ioverlay.md) | Integer-grid polygon boolean engine behind geo's BooleanOps; 6-80x faster than Clipper2 on million-edge inputs, level or slower on small ones. | A | 🟡 Holds up in part |
 | [**i_triangle (sweep-line polygon triangulation)**](computational-geometry/ishape-rust-itriangle.md) | O(n log n) sweep-line triangulator; 11-49x faster than earcut.hpp on 16k-point polygons, slower than it below a few hundred points. | A | 🟡 Holds up in part |
@@ -201,12 +214,21 @@
 |---|---|:-:|---|
 | [**fast-mvt (Mapbox Vector Tile reader and writer)**](geospatial/nyurik-fast-mvt.md) | Integer-only MVT reader and writer; 10.8x faster decoding than mvt-reader and 5.4x faster encoding than the mvt crate in its author's benchmark. | A | ✅ Holds up |
 | [**manby (tippecanoe-compatible vector tiler)**](geospatial/birkskyum-manby.md) | Drop-in tippecanoe replacement that makes the same vector tiles 10x to 20x faster, mostly by parallelizing the whole pyramid. | A | ✅ Holds up |
+| [**sgp4**](geospatial/neuromorphicsystems-sgp4.md) | Pure-Rust SGP4 satellite propagator that ran the full Celestrak catalogue 7% faster than the C++ reference at equal accuracy (2020 benchmark). | A | ✅ Holds up |
 | [**h3o (pure-Rust H3)**](geospatial/hydroniumlabs-h3o.md) | From-scratch Rust rewrite of Uber's H3 hexagonal grid; faster than the C library in 862 of 911 author benchmarks, from a few percent to 55x. | C | ✅ Holds up |
 | [**geotiff-rust (tiff-reader / geotiff-reader, pure-Rust GeoTIFF and COG)**](geospatial/roteiro-gis-geotiff-rust.md) | Pure-Rust GeoTIFF/COG reader; 1.1-1.4x faster than single-threaded GDAL (via Python) on single-band rasters while decoding on all cores; its 26-38x planar results time a Python loop. | A | 🟡 Holds up in part |
 | [**geo (pure-Rust algorithms vs GEOS)**](geospatial/georust-geo.md) | Pure-Rust 2D geometry algorithms; 2.3x to 12x faster than GEOS on area and centroid in an independent 2022 test, but 11x slower on bounding rectangles once GEOS is built at -O3. | B | 🟡 Holds up in part |
 | [**cheap-ruler (flat-Earth approximations for geodesic distance)**](geospatial/vipera-cheap-ruler-rs.md) | Port of Mapbox's cheap-ruler approximations; claims 16x over geo's haversine for distance, but that number comes from a benchmark the compiler can optimise away. | C | 🟡 Holds up in part |
 | [**geozero (FlatGeobuf and GeoPackage readers vs GDAL)**](geospatial/georust-geozero.md) | Zero-copy geometry streaming between formats; FlatGeobuf read through it was 2.9x to 6.8x faster than GDAL reading Shapefiles in 2020, but on the same GeoPackage the lead was 1.08x to 4.35x. | C | 🟡 Holds up in part |
 | [**geographiclib-rs (pure-Rust geodesics)**](geospatial/georust-geographiclib-rs.md) | Pure-Rust port of GeographicLib's geodesic solver; 2% to 20% slower than the C library in its own benchmark, so not a speed pick. | C | ❌ Doesn't hold up |
+
+## [Implicit surfaces and solid modeling](implicit-modeling/README.md)
+
+**The default:** libfive (C++).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Fidget (implicit surface JIT and interpreter)**](implicit-modeling/mkeeter-fidget.md) | Implicit-surface evaluation with tape simplification and a hand-written JIT; it rendered a model 2.7x-2.8x faster than libfive on an M1 Max (2023 numbers). | C | ✅ Holds up |
 
 ## [Bioinformatics formats and algorithms](bioinformatics/README.md)
 
@@ -277,5 +299,6 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**adblock-rust (Brave's network ad-blocking engine)**](browser-engines/brave-adblock-rust.md) | Brave's Rust ad-block engine (ABP and uBlock syntax); 69x faster on average than the C++ engine it replaced in 2019, 5.7 μs per request with EasyList+EasyPrivacy. | C | ✅ Holds up |
 | [**Stylo (Quantum CSS, Firefox's parallel style engine)**](browser-engines/servo-stylo.md) | Servo's CSS engine, which replaced Gecko's C++ style system in Firefox 57: 3% to 27% faster page loads on Talos and 1.46x faster on StyleBench single-threaded, for 2% to 8% more memory. | C | 🟡 Holds up in part |
 | [**quinn-udp (Firefox's QUIC UDP I/O)**](browser-engines/quinn-rs-quinn-quinn-udp.md) | Quinn's UDP I/O crate, which replaced NSPR for Firefox's HTTP/3 traffic in 2025; Mozilla reports CPU-bound throughput rising from under 1 to 4 Gbit/s in extreme cases, with no details. | D | 🟡 Holds up in part |

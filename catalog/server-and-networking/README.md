@@ -39,6 +39,7 @@
 | [**buffa (protobuf with zero-copy view types)**](protobuf-and-rpc/anthropics-buffa.md) | Pure-Rust protobuf with editions support; about even with prost on owned types, 1.1-2.8x faster decode through zero-copy views. | A | 🟡 Holds up in part |
 | [**pajamax (synchronous gRPC server)**](protobuf-and-rpc/wubingzheng-pajamax.md) | Thread-per-connection gRPC server with a gRPC-specific HTTP/2 parser; 3-30% faster than tonic in a third-party run, not the 10x its author cites. | A | 🟡 Holds up in part |
 | [**wtx (gRPC server)**](protobuf-and-rpc/c410-f3r-wtx.md) | Collection of web transports with its own HTTP/2 and gRPC stack; beat tonic in its author's grpc_bench run, lost by ~1.8x in the maintainer's. | A | 🟡 Holds up in part |
+| [**connectrpc (connect-rust)**](protobuf-and-rpc/connectrpc-connect-rust.md) | ConnectRPC (Connect, gRPC and gRPC-Web) for Rust on hyper and Tower; matches tonic on ordinary RPCs and beats it on decode-heavy messages thanks to buffa's zero-copy protobuf. | C | 🟡 Holds up in part |
 | [**quick-protobuf (borrowing protobuf decoder)**](protobuf-and-rpc/tafia-quick-protobuf.md) | Protobuf crate whose generated types borrow strings and bytes from the input; 2018 numbers show faster reads than prost, slower writes. | C | 🟡 Holds up in part |
 | [**grpcio (gRPC-rs, Rust bindings to gRPC's C core)**](protobuf-and-rpc/tikv-grpc-rs.md) | Rust bindings to gRPC's C core; led tonic by up to 1.5x in 2021, but tonic 0.7 matched or beat it in grpc_bench's last wiki run (2022). | A | ❌ Doesn't hold up |
 
@@ -57,6 +58,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**json-subscriber (JSON layer for tracing)**](logging-and-tracing/mladedav-json-subscriber.md) | Drop-in JSON logging layer for tracing; in its own Criterion runs spans and events cost 48%-89% less time than tracing-subscriber's JSON formatter. | C | ✅ Holds up |
 | [**fast_log (asynchronous log backend)**](logging-and-tracing/rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
 | [**fastrace (formerly minitrace)**](logging-and-tracing/fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
 | [**spdlog-rs**](logging-and-tracing/spriteovo-spdlog-rs.md) | spdlog-style logger whose 12x lead over tracing for file logging is buffered vs unbuffered writes; async to async it is 2.9x, and slower with logging off. | A | 🟡 Holds up in part |
@@ -116,6 +118,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Phantun (UDP over fake-TCP obfuscator)**](vpns-and-tunnels/dndx-phantun.md) | Rust UDP-over-fake-TCP obfuscator that delivered 1.7-3.1x udp2raw's throughput in its author's 2022 AWS test, using more cores to do it. | C | ✅ Holds up |
+| [**tun-rs (TUN/TAP interfaces)**](vpns-and-tunnels/tun-rs-tun-rs.md) | Cross-platform TUN/TAP library with Linux GSO/GRO offload; 1.04x to 1.51x faster than a matched Go forwarder; the 2.3x pits its dual-threaded mode against single-threaded Go. | A | 🟡 Holds up in part |
 | [**rathole (NAT-traversal reverse tunnel)**](vpns-and-tunnels/rathole-org-rathole.md) | Rust frp alternative for exposing services behind NAT; its 2021 loopback test beat frp 0.38 4.4x on TCP, a 2025 third-party run 1.8x, both CPU-bound. | B | 🟡 Holds up in part |
 | [**BoringTun (Cloudflare's userspace WireGuard)**](vpns-and-tunnels/cloudflare-boringtun.md) | Cloudflare's Rust userspace WireGuard; it never published speed numbers, and the one independent iperf3 test put it at half of wireguard-go's throughput. | B | ❌ Doesn't hold up |
 
@@ -164,6 +167,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**fastmetrics (OpenMetrics/Prometheus client)**](metrics/koushiro-fastmetrics.md) | OpenMetrics/Prometheus client that encodes scrapes 3.3x faster than the prometheus crate and 1.8x faster than prometheus-client in its own benchmark; updates tie. | A | ✅ Holds up |
+| [**opentelemetry-prometheus-text-exporter**](metrics/sandhose-opentelemetry-prometheus-text-exporter.md) | OpenTelemetry metrics exporter that writes Prometheus text directly; 2.5x faster than opentelemetry-prometheus on 500 counter series in its one published run. | C | ✅ Holds up |
 | [**measured (typed Prometheus metrics)**](metrics/conradludgate-measured.md) | Typed Prometheus metrics with integer-encoded labels; labelled updates 2-3x faster than prometheus and prometheus-client single-threaded, up to 31x under contention. | A | 🟡 Holds up in part |
 
 ## [HTML templates](templates/README.md)
@@ -172,6 +176,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**hypertext (type-checked maud!/rsx! HTML macros)**](templates/vidhanio-hypertext.md) | Compile-time type-checked HTML macros (maud! and rsx! syntax); 16x-37x faster than Tera in the askama suite, mid-pack among compiled engines. | B | ✅ Holds up |
 | [**maud (html! macro templates)**](templates/lambda-fairy-maud.md) | HTML templates written as a Rust macro DSL; renders 13.5x-31x faster than Tera in an independent suite, though mid-pack among compiled engines. | B | ✅ Holds up |
 | [**sailfish (compiled EJS-style templates)**](templates/rust-sailfish-sailfish.md) | Compiled EJS-style template engine; renders 36x (big table) to 51x (small page) faster than Tera in an independent 17-engine suite, fastest or second fastest of them all. | B | ✅ Holds up |
 | [**askama (compiled Jinja templates)**](templates/askama-rs-askama.md) | Jinja-syntax templates compiled to Rust at build time; 16x-35x faster than Tera in its maintainers' suite and 5x in MiniJinja's, but not the fastest compiled engine. | B | 🟡 Holds up in part |
