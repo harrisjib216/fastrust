@@ -1,0 +1,109 @@
+{
+  "id": "https://github.com/greyblake/whatlang-rs",
+  "name": "Whatlang (trigram language detection)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "CLD2 (C++) through the cld2 crate 1.0.2, which Whatlang's README sets itself against",
+  "verdict": "reject",
+  "verdict_reason": "Whatlang bills itself as performance-focused and compares itself with CLD2 and CLD3, but publishes no timings. The only head-to-head with CLD2, in lingua-rs's benchmarks, has it 1.5x slower single-threaded on the 16 common languages, 3.7x slower when allowed all its languages, level only with both multi-threaded on the common set, and 4.6x slower over Lingua's 75-language test set. Whichlang's README puts it 12x to 64x behind Whichlang.",
+  "evidence_tier": "B",
+  "tier_reason": "Measured by the authors of two competing detectors (Lingua and Whichlang), with public criterion code and, for Lingua's runs, a stated machine; no rustc version.",
+  "claimed_speedup": "Lingua's benchmark (current README), 2,000 sentences, iMac 3.6 GHz 8-core Core i9, single thread / multiple threads: CLD 2 23.92 ms / 4.81 ms, Whatlang (common languages) 36.24 ms / 4.67 ms, Whatlang (all languages) 89.11 ms / 10.68 ms. Accuracy reporter over 75 languages: CLD 2 1.70 sec, Whatlang 7.84 sec. The earlier version of the same table: CLD 2 9.31 ms, Whatlang (common languages) 47.41 ms single-threaded. Whichlang's README: whatlang/short 16.62 µs and whatlang/long 62.00 µs against 0.26 µs and 5.21 µs. Whatlang is 1.5x (common languages) to 3.7x (all languages) slower than CLD2 single-threaded, 0.97x of CLD2's time multi-threaded on the common set, and 4.6x slower in the accuracy reporter (derived from page data)",
+  "workload": "Detecting the language of 16 sentences repeated 125 times, single thread and rayon, with Whatlang either restricted to the 16 common languages by an allowlist or using all of its languages; Lingua's accuracy-report sets of single words, word pairs and sentences in 75 languages; Whichlang's 29-byte and 600-byte English strings.",
+  "metric": "time to classify the set (criterion); total wall time of the accuracy reports; µs per string",
+  "hardware": "iMac, 3.6 GHz 8-core Intel Core i9, 40 GB RAM (Lingua's runs)",
+  "os": "macOS (iMac)",
+  "toolchain": "",
+  "benchmark_date": "2026-03-03",
+  "benchmark_url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/README.md",
+  "repo_url": "https://github.com/greyblake/whatlang-rs",
+  "docs_url": "https://docs.rs/whatlang",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (edition 2024); C, Python, Ruby and Elixir bindings by others",
+  "install": "cargo add whatlang",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-24",
+  "one_liner": "Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang.",
+  "how_it_is_fast": "Whatlang first finds the dominant script, which settles languages such as Korean or Greek outright, and for scripts shared by several languages its default combined method mixes an alphabet-based score with a trigram-profile score in the Cavnar and Trenkle style, with no model files to load. That is cheap per text, but CLD2's quadgram tables and Whichlang's single hashed linear model both come out faster in the published runs.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Throughput is the goal: CLD2, or Whichlang for its 16 languages, was faster in every published single-threaded comparison",
+    "Short inputs: Whatlang's own documentation says the trigram approach may give false results under 200 to 300 letters, and Whichlang's accuracy table has it at 78.74% on texts of 20 characters or fewer"
+  ],
+  "caveats": [
+    "Whatlang itself publishes no numbers; every figure here comes from competing projects",
+    "In the March 2026 multi-threaded run on the common 16 languages Whatlang and CLD2 are level (4.67 ms vs 4.81 ms)",
+    "The run-to-run variation of Lingua's table is large: between the two versions CLD2's single-thread time went from 9.31 to 23.92 ms and Whatlang's from 47.41 to 36.24 ms",
+    "Whichlang's Whatlang comparison dates from May 2023 and does not state hardware or versions"
+  ],
+  "tradeoffs": [
+    "No native code or model files: a pure-Rust dependency with an MIT licence, which is the main reason to choose it over CLD2 bindings",
+    "Supports about 70 languages, fewer than CLD2's 83"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/greyblake/whatlang-rs/blob/7ddb6bbd158a27844378dd6df0f33f473cd3d731/README.md",
+      "quote": "Natural language detection for Rust with focus on simplicity and performance."
+    },
+    {
+      "url": "https://github.com/greyblake/whatlang-rs/blob/7ddb6bbd158a27844378dd6df0f33f473cd3d731/README.md",
+      "quote": "|                           | Whatlang   | CLD2        | CLD3           |"
+    },
+    {
+      "url": "https://github.com/greyblake/whatlang-rs/blob/7ddb6bbd158a27844378dd6df0f33f473cd3d731/README.md",
+      "quote": "| Languages                 | 70         | 83          | 107            |"
+    },
+    {
+      "url": "https://www.greyblake.com/blog/introduction-to-rust-whatlang-library-and-natural-language-identification-algorithms/",
+      "quote": "Advantages: Simple Fast Memory and CPU efficient"
+    },
+    {
+      "url": "https://www.greyblake.com/blog/introduction-to-rust-whatlang-library-and-natural-language-identification-algorithms/",
+      "quote": "May provide falsy results for short texts (smaller than 200-300 letters)."
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/README.md",
+      "quote": "The benchmarks measure the processing time for classifying 2,000 sentences available \nin the common 16 languages that are supported by each language detector."
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/README.md",
+      "quote": "The accuracy reporter script measures the time each language detector needs\nto classify 3000 input texts for each of the supported 75 languages."
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/README.md",
+      "quote": "The results \nbelow have been produced on an iMac 3.6 Ghz 8-Core Intel Core i9 with 40 GB RAM."
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/README.md",
+      "quote": "| CLD 2                                         |      23.92 ms |          4.81 ms |\n| Whatlang (common languages)                   |      36.24 ms |          4.67 ms |\n| Whatlang (all languages)                      |      89.11 ms |         10.68 ms |"
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/README.md",
+      "quote": "| CLD 2                                       |  1.70 sec |\n| Whatlang                                    |  7.84 sec |"
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/Cargo.toml",
+      "quote": "whatlang = { version = \"0.18.0\", optional = true }"
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/benches/benchmark.rs",
+      "quote": "let common_languages_detector = Detector::with_allowlist(vec!["
+    },
+    {
+      "url": "https://github.com/pemistahl/lingua-rs/blob/7661624d09f394736920c5ef74fe7b6ac403ea35/README.md",
+      "quote": "| CLD 2                                         |       9.31 ms |          1.32 ms |\n| Whatlang (common languages)                   |      47.41 ms |          5.79 ms |"
+    },
+    {
+      "url": "https://github.com/quickwit-oss/whichlang/blob/6c1c8b63ea61720306a19bee1bb555ec4646b635/README.md",
+      "quote": "| whatlang/short            | 16.62                | 1.66               | \n| whatlang/long             | 62.00                | 9.42               | \n| whichlang/short           | 0.26                 | 105.69             | \n| whichlang/long            | 5.21                 | 112.31             |"
+    },
+    {
+      "url": "https://github.com/quickwit-oss/whichlang/blob/6c1c8b63ea61720306a19bee1bb555ec4646b635/README.md",
+      "quote": "| AVG        | 91.69% | 78.74%  | 92.04% | 97.37% | 98.61%  |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

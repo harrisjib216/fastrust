@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/daac-tools/vaporetto",
+  "name": "Vaporetto (pointwise Japanese tokenizer)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "KyTea 2020-04-03 (C++), the original pointwise-prediction tokenizer, running the same model; MeCab 2020-09-14 (C++) with UniDic and IPADic, and sudachi.rs 0.6.4-a1",
+  "verdict": "confirm",
+  "verdict_reason": "The authors' paper, with stated CPU and rustc, has Vaporetto tokenizing 5.7x faster than KyTea with an identical model and identical scores, 6.8x faster than MeCab with UniDic and 7.1x faster than sudachi.rs. The README's '8.7 times' is the best case of an older 2022 run of v0.4.0 in its character-wise mode; the controlled comparison is 5.7x.",
+  "evidence_tier": "A",
+  "tier_reason": "The code is public, and the paper states the CPU, the rustc version and opt-level, the GCC version for the C++ tools, and the measurement method. The authors are Vaporetto's developers.",
+  "claimed_speedup": "Paper (Intel Core i7-8086K, rustc 1.60.0): average time to tokenize the test data, KyTea 136.6 ms, MeCab UniDic 161.5 ms, MeCab IPADic 65.4 ms, sudachi.rs 169.5 ms, Vaporetto with all optimizations 23.8 ms: 5.7 times faster than KyTea, 6.8 times faster than MeCab with the same dictionary and 7.1 times faster than sudachi.rs. Older wiki run of v0.4.0 on I Am a Cat: KyTea 219.6 ms, Vaporetto 29.0 ms, charwise 25.3 ms, MeCab IPADic 102.9 ms, MeCab UniDic 255.1 ms, Lindera 397.1 ms; the README's 8.7 times is the charwise figure. About 2.7x MeCab with IPADic in the paper (derived from page data)",
+  "workload": "Word segmentation of Japanese text with a pointwise linear model trained on BCCWJ short-unit words plus UniDic dictionary features: one held-out fold of 10-fold cross-validation in the paper, the novel I Am a Cat (100 runs) in the wiki. Model loading is excluded and the text is in memory; single thread.",
+  "metric": "elapsed time to tokenize the test text (ms)",
+  "hardware": "Intel Core i7-8086K @ 4 GHz (6 cores, 12 MiB L3), 64 GiB DDR4",
+  "os": "CentOS Linux 7.5.1804 (wiki run)",
+  "toolchain": "rustc 1.60.0, opt-level=3; KyTea and MeCab built with GCC 11.2.0",
+  "benchmark_date": "2024-06",
+  "benchmark_url": "https://arxiv.org/html/2406.17185v1",
+  "repo_url": "https://github.com/daac-tools/vaporetto",
+  "docs_url": "https://docs.rs/vaporetto",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std with alloc; an optional portable-simd feature for score summation needs nightly",
+  "install": "cargo add vaporetto",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-03",
+  "one_liner": "Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper.",
+  "how_it_is_fast": "KyTea classifies each character boundary independently from n-gram and dictionary features. Vaporetto turns that into array arithmetic: one pass of a double-array Aho-Corasick automaton finds every character n-gram and dictionary word with non-zero weight, each match adds a precomputed array of scores over the window of boundaries it affects, and n-gram scores, short dictionary words and character-type n-grams are merged or cached ahead of time, so far fewer additions remain at runtime.",
+  "use_it_when": [
+    "Tokenizing large volumes of Japanese text for search indexing or preprocessing, where throughput matters more than morphological detail",
+    "You already use KyTea models: Vaporetto can convert and run them with identical boundary scores"
+  ],
+  "skip_it_when": [
+    "You need full morphological analysis (lemmas, inflection) of the kind MeCab or Sudachi produce from a lattice: Vaporetto predicts boundaries and optional tags pointwise",
+    "Your word unit must match IPADic: the paper's models use BCCWJ short-unit words, so its MeCab-IPADic comparison is not like for like"
+  ],
+  "caveats": [
+    "The README headline (8.7 times faster than KyTea) comes from a 2022 wiki run of v0.4.0 in character-wise mode; the paper's controlled comparison is 5.7x, and the plain mode in the wiki run was 7.6x (derived from the wiki's 219.6 and 29.0 ms)",
+    "MeCab and Sudachi do lattice-based morphological analysis, a different and heavier task than KyTea-style boundary prediction, so the gaps to them mix speed with scope",
+    "Benchmarks are from 2022 (wiki) and 2024 (paper) on a 2018 desktop CPU, with rustc 1.60.0"
+  ],
+  "tradeoffs": [
+    "Model initialization, which loads parameters and precomputes the merged score arrays, is excluded from the published timings, so start-up cost against KyTea or MeCab is not compared",
+    "Boundary and tag prediction only, with accuracy set by the trained model; the paper matches KyTea's F1 with the same features"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "our method achieves 5.7 times faster than KyTea, 6.8 times faster than MeCab with the same dictionary"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "and 7.1 times faster than sudachi.rs"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "KyTea (2020-04-03) 136.6"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "§ 3.4 23.8"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "MeCab (2020-09-14) IPADic 65.4 1.9 UniDic 161.5 7.3 sudachi.rs (0.6.4-a1) 169.5 3.4"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "compiled by rustc 1.60.0 with optimization flag opt-level=3"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "Intel Core i7-8086K CPU (4GHz, 6 cores, 32KiB L1, 256KiB L2, 12MiB L3) and 64GiB DDR4 RAM"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "The same PLC model was used in both KyTea and our methods."
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "Since the word unit of IPADic is not compatible with BCCWJ, we did not prepare the results of PLC models with IPADic."
+    },
+    {
+      "url": "https://github.com/daac-tools/vaporetto/blob/ea801a5fe05fb81d60339f88c7f739ca0cbd71ff/README.md",
+      "quote": "Vaporetto is 8.7 times faster than KyTea."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/daac-tools/vaporetto/Speed-Comparison.md",
+      "quote": "| KyTea                |             219.6 |           2.9 |\n| Vaporetto            |          **29.0** |           0.6 |\n| Vaporetto (charwise) |          **25.3** |           0.4 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/daac-tools/vaporetto/Speed-Comparison.md",
+      "quote": "| MeCab (IPADic)       |             102.9 |           1.8 |\n| MeCab (UniDic)       |             255.1 |           3.1 |\n| Lindera              |             397.1 |           7.1 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/daac-tools/vaporetto/Speed-Comparison.md",
+      "quote": "* [Vaporetto](https://github.com/daac-tools/vaporetto) (v0.4.0)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/daac-tools/vaporetto/Speed-Comparison.md",
+      "quote": "- OS: CentOS Linux release 7.5.1804 (Core)"
+    },
+    {
+      "url": "https://arxiv.org/html/2406.17185v1",
+      "quote": "model initialization (loading the parameters and preprocessing integrated scores) was omitted from the resulting measure"
+    }
+  ],
+  "checked": "2026-12-08"
+}

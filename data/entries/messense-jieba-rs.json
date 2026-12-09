@@ -1,0 +1,104 @@
+{
+  "id": "https://github.com/messense/jieba-rs",
+  "name": "jieba-rs (Chinese word segmentation)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "Python jieba (the original implementation), called from Python against the rjieba binding of jieba-rs 0.6.1; cppjieba (C++) on its own weicheng load test",
+  "verdict": "confirm",
+  "verdict_reason": "The published numbers are old but point one way: in September 2020, segmenting the novel Weicheng through the Python binding took 106 ms against 1.1 s for Python jieba (about 10x) and 225 ms for the cppjieba-based cjieba; in 2019 the master branch beat cppjieba's own load test, 4,330 ms against 6,219 ms. The maintainer's April 2026 write-up reports a further 2.16x to 2.35x speedup of the core segmentation since v0.7.2, so current releases should be ahead by more.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (the maintainer and a core contributor), with hardware stated but no toolchain for the comparisons; the Python run is an IPython %timeit transcript in a README, and the cppjieba run is a single timing of each program.",
+  "claimed_speedup": "Weicheng novel via Python, MacBook Pro 2018: Python jieba 1.1 s, cjieba 225 ms, rjieba (jieba-rs 0.6.1) 106 ms per full cut. 2019, cppjieba's 50-pass weicheng test on a 2017 MacBook Pro: jieba-rs master 4330ms and an unmerged double-array-trie branch 4138ms against cppjieba's 6.219 seconds, reported as 33% faster. About 10.4x Python jieba and 2.1x cjieba in 2020, 1.44x cppjieba in 2019 on master (derived from page data). Since then, on an Apple M4 Max: core segmentation since v0.7.2 went from 2.85 µs to 1.32 µs per call with HMM and from 2.21 µs to 0.94 µs without",
+  "workload": "Segmenting the full text of the novel Weicheng (Fortress Besieged) in default mode with HMM; for cppjieba, its load_test binary run against jieba-rs's weicheng example, which cuts the text 50 times. The 2026 figures are a criterion microbenchmark on one sentence, jieba-rs against its own earlier versions.",
+  "metric": "wall time (IPython %timeit mean; single program runs for cppjieba; criterion median per call in 2026)",
+  "hardware": "MacBook Pro 15-inch 2018, 2.2 GHz 6-core Intel Core i7 (Python comparison); MacBook Pro 13-inch 2017, 2.5 GHz Intel Core i7 (cppjieba comparison); Apple M4 Max (2026 self-comparison)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2020-09-15",
+  "benchmark_url": "https://github.com/messense/rjieba-py/blob/8cc8808dbae251afc50a88f11ba8143283a6c6b1/README.md",
+  "repo_url": "https://github.com/messense/jieba-rs",
+  "docs_url": "https://docs.rs/jieba-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; bindings for Python (rjieba), Node.js, PHP, R and WebAssembly",
+  "install": "cargo add jieba-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Rust port of the jieba Chinese segmenter: about 10x Python jieba through its Python binding in 2020, ahead of cppjieba in 2019, and 2.4x faster again since.",
+  "how_it_is_fast": "The dictionary lives in a trie rather than Python dicts; the DAG of candidate words is a Vec indexed by byte offset; Viterbi decoding for unknown words tracks back-pointers instead of copying paths and reuses thread-local working memory; and the 2025-2026 work replaced regex-based character-class checks and HashMap DAG storage with direct lookups, the two changes the maintainer credits with most of the 2.4x.",
+  "use_it_when": [
+    "Segmenting Chinese text for search indexing or NLP in Rust, or from Python through rjieba where jieba's speed is the bottleneck",
+    "You want jieba's dictionary and output format without the Python runtime"
+  ],
+  "skip_it_when": [
+    "You need segmentation accuracy beyond jieba's dictionary-plus-HMM approach: the speed comparisons say nothing about quality",
+    "Small amounts of text where Python jieba's 0.7 s model load and per-call cost don't matter"
+  ],
+  "caveats": [
+    "The cross-implementation numbers are from 2019 and 2020, with jieba-rs 0.6.1 and unspecified versions of Python jieba and cppjieba; none has been rerun against current releases",
+    "The 33% headline came from an unmerged double-array-trie branch (4138ms); master at the time was 4330ms",
+    "The Python comparison includes building Python lists of strings on both sides, so it measures the binding, not pure Rust",
+    "The 2026 numbers compare jieba-rs only with itself, on one sentence"
+  ],
+  "tradeoffs": [
+    "Keyword extraction (TF-IDF, TextRank) sits behind optional features",
+    "The default-dict feature embeds jieba's 5 MB dictionary, compressed, in the binary; disable it to load your own"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/messense/rjieba-py/blob/8cc8808dbae251afc50a88f11ba8143283a6c6b1/README.md",
+      "quote": "Running on MacBook Pro (15-inch, 2018) 2.2 GHz 6-Core Intel Core i7"
+    },
+    {
+      "url": "https://github.com/messense/rjieba-py/blob/8cc8808dbae251afc50a88f11ba8143283a6c6b1/README.md",
+      "quote": "In [7]: %timeit list(jieba.cut(txt))\n1.1 s ± 10.6 ms per loop (mean ± std. dev. of 7 runs, 1 loop each)\n\nIn [8]: %timeit cjieba.cut(txt)\n225 ms ± 3.95 ms per loop (mean ± std. dev. of 7 runs, 1 loop each)\n\nIn [9]: %timeit rjieba.cut(txt)\n106 ms ± 2.01 ms per loop (mean ± std. dev. of 7 runs, 10 loops each)"
+    },
+    {
+      "url": "https://github.com/messense/rjieba-py/blob/f984611d7b37475baf9388eb3f2f0f1b61f96281/Cargo.toml",
+      "quote": "jieba-rs = \"0.6.1\""
+    },
+    {
+      "url": "https://blog.paulme.ng/posts/2019-06-30-optimizing-jieba-rs-to-be-33percents-faster-than-cppjieba.html",
+      "quote": "MacBook Pro (13-inch, 2017, Two Thunderbolt 3 ports) 2.5 GHz Intel Core i7 16 GB 2133 MHz LPDDR3"
+    },
+    {
+      "url": "https://blog.paulme.ng/posts/2019-06-30-optimizing-jieba-rs-to-be-33percents-faster-than-cppjieba.html",
+      "quote": "by running the word segmentation on the weicheng script for 50 times and times the running time"
+    },
+    {
+      "url": "https://blog.paulme.ng/posts/2019-06-30-optimizing-jieba-rs-to-be-33percents-faster-than-cppjieba.html",
+      "quote": "./target/release/weicheng 4138ms"
+    },
+    {
+      "url": "https://blog.paulme.ng/posts/2019-06-30-optimizing-jieba-rs-to-be-33percents-faster-than-cppjieba.html",
+      "quote": "./target/release/weicheng 4330ms"
+    },
+    {
+      "url": "https://blog.paulme.ng/posts/2019-06-30-optimizing-jieba-rs-to-be-33percents-faster-than-cppjieba.html",
+      "quote": "Cut: [6.219 seconds]time consumed."
+    },
+    {
+      "url": "https://blog.paulme.ng/posts/2019-06-30-optimizing-jieba-rs-to-be-33percents-faster-than-cppjieba.html",
+      "quote": "with the double array trie implementation adopted (not yet merged into the master)"
+    },
+    {
+      "url": "https://messense.me/making-jieba-rs-2-4x-faster",
+      "quote": "Back in 2019, Paul Meng wrote a post about getting jieba-rs 33% faster than cppjieba."
+    },
+    {
+      "url": "https://messense.me/making-jieba-rs-2-4x-faster",
+      "quote": "seven PRs took the core segmentation from 2.85 µs down to 1.32 µs per call on the HMM path. That's 2.16x faster. The non-HMM path did even better: 2.21 µs to 0.94 µs, or 2.35x."
+    },
+    {
+      "url": "https://messense.me/making-jieba-rs-2-4x-faster",
+      "quote": "Apple M4 Max 128 GB RAM macOS 26.4.1 Rust nightly, jemalloc, criterion"
+    },
+    {
+      "url": "https://messense.me/making-jieba-rs-2-4x-faster",
+      "quote": "it'd be \"stop using HashMap for sequential integer keys\" and \"stop using regex for character class checks.\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
