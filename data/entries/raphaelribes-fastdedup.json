@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/raphaelribes/fastdedup",
+  "name": "FastDedup (FASTX PCR-duplicate removal)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "fastp's duplicate removal and other FASTQ deduplicators (clumpify, prinseq++)",
+  "verdict": "confirm",
+  "verdict_reason": "The preprint abstract reports FastDedup more than 10 times faster than fastp on paired-end synthetic human WGS of up to 300 million reads, and fastest of seven tools on uncompressed single-end data; by omission it did not lead on compressed single-end input. The README's chart has no figures, and neither source gives thread counts, although the README lists multithreading as future work, so FastDedup ran single-threaded. Plausible for an exact-duplicate hash filter; only the abstract's numbers can be checked.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party preprint abstract; no machine, versions or thread settings in it, and the README chart has no figures.",
+  "claimed_speedup": "Paired-end synthetic human WGS, up to 300 million reads: more than 10 times faster than fastp; fastest on uncompressed single-end data (a million reads in a second)",
+  "workload": "Exact PCR-duplicate removal on synthetic human WGS FASTQ, single- and paired-end, up to 300 million reads.",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1212196%20AND%20SRC:PPR&format=json&resultType=core",
+  "repo_url": "https://github.com/RaphaelRibes/FastDedup",
+  "docs_url": "https://doi.org/10.64898/2026.04.29.721745",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (binaries, Bioconda as fdedup, crates.io)",
+  "install": "cargo install fastdedup (or pixi add bioconda::fdedup)",
+  "maintenance_status": "active (last commit 2026-04-29)",
+  "stars": null,
+  "last_commit": "2026-04-29",
+  "one_liner": "Rust FASTQ deduplicator that hashes each read (pair) to a 64- or 128-bit xxh3 fingerprint: over 10x faster than fastp on paired-end reads.",
+  "how_it_is_fast": "Zero-allocation needletail parsing and a compact xxh3 fingerprint per read or pair in an fxhash set, so the run is bound by disk I/O rather than sequence storage.",
+  "use_it_when": [
+    "Removing exact PCR duplicates from large paired-end FASTQ before alignment",
+    "Memory is tight and you want incremental, resumable deduplication"
+  ],
+  "skip_it_when": [
+    "Compressed single-end input, where it was not reported as fastest",
+    "You need fastp's other QC steps in the same pass"
+  ],
+  "caveats": [
+    "Abstract-only figures",
+    "Hash fingerprints can collide; it switches to 128-bit when the estimated risk exceeds a threshold"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1212196%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "Benchmarked against six competing tools on synthetic human WGS datasets up to 300 million reads,  FastDedup consistently leads on paired-end data, running more than 10 times faster than  fastp ."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1212196%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "It also outperforms all tools on uncompressed single-end data, deduplicating a million reads in a second."
+    },
+    {
+      "url": "https://github.com/RaphaelRibes/FastDedup/blob/c17b49cb5a9cb0f8ff1e81055467dbda4351bddc/README.md",
+      "quote": "- [ ] Add **Multithreading** to parallelize sequence hashing and processing."
+    },
+    {
+      "url": "https://github.com/RaphaelRibes/FastDedup/blob/c17b49cb5a9cb0f8ff1e81055467dbda4351bddc/README.md",
+      "quote": "If the probability is higher than the specified threshold, FDedup will automatically switch to 128-bit hashing to nullify the risk of collisions."
+    }
+  ],
+  "checked": "2026-12-09"
+}

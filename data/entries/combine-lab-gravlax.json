@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/combine-lab/gravlax",
+  "name": "Gravlax (annotation-independent molecular archive for single-cell RNA-seq)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "STARsolo (C++), re-run to requantify a 10x dataset under a new annotation",
+  "verdict": "downgrade",
+  "verdict_reason": "The 34-82x is replay of an existing Gravlax archive against an annotation-aware STARsolo run at the same thread budget. The archive is built from alignments made beforehand, so the expensive alignment is done once and excluded from the ratio, much like timing queries against a prebuilt index. For the requantification use case that is the real saving, but it is not a faster STARsolo. The replayed matrices also differ from STARsolo's by 0.24-0.75% of UMI mass (the README says 0.22-0.45%). Abstract and README figures only; no machine is given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party preprint abstract and README; no machine, versions or per-dataset times are given there.",
+  "claimed_speedup": "Replay of an existing archive is 34– 82× faster than STARsolo at matched thread budgets (alignment done once beforehand, not counted); output within 0.24–0.75% of normalized UMI mass; archives 9.0–12.7× smaller than tag-preserving CRAM",
+  "workload": "Producing Gene/GeneFull/Velocyto count matrices for four human 10x 3' datasets under a new GENCODE annotation.",
+  "metric": "wall time at matched thread counts",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1324266%20AND%20SRC:PPR&format=json&resultType=core",
+  "repo_url": "https://github.com/COMBINE-lab/gravlax",
+  "docs_url": "https://doi.org/10.64898/2026.09.18.752708",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (Bioconda); Python client",
+  "install": "conda install -c bioconda gravlax",
+  "maintenance_status": "active (last commit 2026-10-07)",
+  "stars": null,
+  "last_commit": "2026-10-07",
+  "one_liner": "Rust archive of single-cell molecules that requantifies under a new annotation 34-82x faster than re-running STARsolo, because the alignment is already done.",
+  "how_it_is_fast": "Stores only the molecule relations that counting uses (placements, splice geometry, barcodes, UMIs) in a seekable archive, so requantification reads compact chunks instead of re-aligning reads.",
+  "use_it_when": [
+    "Moving single-cell datasets or cohorts to a new GENCODE release",
+    "Cohort splice-junction queries without keeping BAMs online"
+  ],
+  "skip_it_when": [
+    "A single first-pass quantification: you still need the alignment step"
+  ],
+  "caveats": [
+    "Archive creation (alignment) excluded from the ratio",
+    "Small deviations from STARsolo counts",
+    "Abstract/README figures only"
+  ],
+  "tradeoffs": [
+    "Counts differ slightly from direct STARsolo quantification"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1324266%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "Count matrices replayed from an archive deviate from direct  STARsolo quantification by 0.24–0.75% of normalized UMI mass, whereas changing GENCODE v32 to v49 moves 2.12–4.64%, and quantification replay is 34– 82× faster than  STARsolo at matched thread budgets."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1324266%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "gravlax archives require 11–18 bits per read and are 9.0–12.7× smaller than tag-preserving CRAM."
+    },
+    {
+      "url": "https://github.com/COMBINE-lab/gravlax/blob/58c383c9cab1f2a1197f02b7c97b4f070b637032/README.md",
+      "quote": "1. **Align once, without an annotation.** Reads are aligned to the genome and barcodes are corrected once."
+    },
+    {
+      "url": "https://github.com/COMBINE-lab/gravlax/blob/58c383c9cab1f2a1197f02b7c97b4f070b637032/README.md",
+      "quote": "Replay takes seconds: 34 to 82 times faster than an annotation-aware STARsolo run at the same thread budget, and within 0.22 to 0.45% of UMI mass of it."
+    }
+  ],
+  "checked": "2026-12-09"
+}
