@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/rude-dev/rude",
+  "name": "Rude (Python linter for custom rules on a Rust semantic engine)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Flake8 (Fixit and Ruff also shown)",
+  "verdict": "confirm",
+  "verdict_reason": "Linting Django's 901 files with 10 equivalent AST rules in one process takes 0.76 s against Flake8's 12.65 s (about 17x) and Fixit's 7.38 s. The project positions itself honestly against Ruff, which does the same rules in 0.04 s but cannot run custom Python rules. The gap narrows with a broad rule set: on the E,W,F,C tier Rude takes 3.84 s against Flake8's 12.59 s, about 3.3x (derived from page data). Hardware and versions are not stated on the charts.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison script and rule lists are public, but the charts give no machine or tool versions.",
+  "claimed_speedup": "Django, 901 files, tier 1 (10 rules), single process: Rude 0.76s vs Flake8 12.65s vs Fixit 7.38s vs Ruff 0.04s. Tier 2 (E,W,F,C): Rude 3.84s vs Flake8 12.59s",
+  "workload": "Linting the Django source tree (901 files) with equivalent rule sets, single process",
+  "metric": "Wall time, median of runs",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/benches/comparative/compare.py",
+  "repo_url": "https://github.com/rude-dev/rude",
+  "docs_url": "https://pypi.org/project/rude/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (tree-sitter and semantic engine) with rules written in Python",
+  "platforms": "CPython wheels on PyPI",
+  "install": "uv tool install rude",
+  "maintenance_status": "active (alpha 0.1a4; last commit 2026-06-05)",
+  "stars": null,
+  "last_commit": "2026-06-05",
+  "one_liner": "Python linter for custom rules written in Python, about 17x faster than Flake8 on 10 rules (3.3x on a broad set) thanks to a Rust parsing and semantic core.",
+  "how_it_is_fast": "Files are parsed with tree-sitter and analysed by a Rust semantic engine; Python rule code is invoked only for the node types each rule subscribes to.",
+  "use_it_when": [
+    "You maintain custom Flake8 plugins and want them faster, or rules Ruff cannot express"
+  ],
+  "skip_it_when": [
+    "Ruff already covers your rules: it is about 19x faster than Rude"
+  ],
+  "caveats": [
+    "No hardware or versions on the published charts",
+    "Alpha release"
+  ],
+  "tradeoffs": [
+    "Custom rules use Rude's own API, not Flake8's plugin interface"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/README.md",
+      "quote": "<strong>17x faster</strong> than Flake8 single-threaded."
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/README.md",
+      "quote": "Linting Django (901 files) -- 10 equivalent AST rules, single process"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/docs/_static/benchmark-tier1.svg",
+      "quote": "time: 0.76s; tool: Rude"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/docs/_static/benchmark-tier1.svg",
+      "quote": "time: 12.65s; tool: Flake8"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/docs/_static/benchmark-tier1.svg",
+      "quote": "time: 7.38s; tool: Fixit"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/docs/_static/benchmark-tier1.svg",
+      "quote": "time: 0.04s; tool: Ruff"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/docs/_static/benchmark-tier2.svg",
+      "quote": "time: 3.84s; tool: Rude"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/docs/_static/benchmark-tier2.svg",
+      "quote": "time: 12.59s; tool: Flake8"
+    },
+    {
+      "url": "https://github.com/rude-dev/rude/blob/7182614d8780d7f90b82ac0419621baf034226ba/benches/comparative/compare.py",
+      "quote": "TIER1_RULES = \"E711,E712,E721,E722,E731,E741,E401,F631,F901,C901\"\nTIER2_RULES = \"E,W,F,C\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/benngaihk/gxfkit",
+  "name": "gxfkit (AGAT-compatible GFF3-to-GTF conversion)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "AGAT 1.7.0 agat_convert_sp_gff2gtf.pl (Perl)",
+  "verdict": "confirm",
+  "verdict_reason": "Converting Ensembl GFF3 annotations to GTF, gxfkit took 1.19 s against 47.19 s for AGAT on human chr1 (39.7x) and 100 ms against 5.70 s on yeast, with 100% parity after order-only normalization. Only gff2gtf is production-supported; the rest of AGAT is not covered, and the project is alpha.",
+  "evidence_tier": "C",
+  "tier_reason": "A Docker-based harness (rust:1-slim, cargo build --release, AGAT 1.7.0 biocontainer, best of 5 cold runs) is in the repository, but the host hardware is not stated. First-party.",
+  "claimed_speedup": "gff2gtf, best of cold runs: human_chr1 1.19 s vs 47.19 s for AGAT (39.7x), human_chr21 150 ms vs 6.94 s (46.3x), yeast 100 ms vs 5.70 s (57.0x); peak memory 2.13 GB vs 5.50 GB on chr1.",
+  "workload": "GFF3 to GTF conversion of pinned Ensembl annotation files (human chr1, human chr21, yeast), both tools in the same Linux container, timed with /usr/bin/time; output diffed against AGAT after order-only normalization.",
+  "metric": "time",
+  "hardware": "",
+  "os": "Linux container",
+  "toolchain": "rust:1-slim image, cargo build --release --locked; release profile opt-level 3, thin LTO, codegen-units 1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+  "repo_url": "https://github.com/benngaihk/gxfkit",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux x86_64 static binaries; crates.io and Bioconda packages",
+  "install": "cargo install gxfkit, or bioconda gxfkit",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-07",
+  "one_liner": "Rust reimplementation of AGAT's GFF3-to-GTF conversion; 40-57x faster than AGAT with matching output on its test corpus.",
+  "how_it_is_fast": "A compiled converter that does one job replaces a general Perl toolkit; the README gives no further mechanism. Peak memory is also about 2.5x lower on human chr1.",
+  "use_it_when": [
+    "A pipeline spends time in agat_convert_sp_gff2gtf.pl on large annotations",
+    "You want AGAT-shaped CLI flags so the swap is a one-line change"
+  ],
+  "skip_it_when": [
+    "You need other AGAT scripts: only gff2gtf is production-supported, gxf2gxf is beta",
+    "Your annotations are unusual: parity is verified on three Ensembl files, with documented residuals elsewhere"
+  ],
+  "caveats": [
+    "Host hardware and benchmark date are not stated",
+    "Alpha status; parity is measured after order-only normalization, not byte for byte",
+    "First-party; no independent benchmark found"
+  ],
+  "tradeoffs": [
+    "Covers a small subset of AGAT's commands"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+      "quote": "Numbers are produced by `benchmark/run.sh` — both tools run in the **same Linux container** (AGAT 1.7.0 + gxfkit, timed with `/usr/bin/time`, best of N cold runs — AGAT caches per-input, so each run clears that cache), against pinned public Ensembl annotation files."
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+      "quote": "| `human_chr1` | 47.19 s | 1.19 s | **39.7×** | 5.50 GB | 2.13 GB | 100.00% |"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+      "quote": "| `human_chr21` | 6.94 s | 150 ms | **46.3×** | 967 MB | 300 MB | 100.00% |"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+      "quote": "| `yeast` | 5.70 s | 100 ms | **57.0×** | 778 MB | 229 MB | 100.00% |"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+      "quote": "The production-supported path is `gff2gtf`, byte-identical"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/README.md",
+      "quote": "It is not yet a full AGAT"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/benchmark/Dockerfile",
+      "quote": "FROM rust:1-slim AS build"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/benchmark/Dockerfile",
+      "quote": "RUN cargo build --release --locked --bin gxfkit && strip target/release/gxfkit"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/benchmark/Dockerfile",
+      "quote": "FROM quay.io/biocontainers/agat:1.7.0--pl5321hdfd78af_0"
+    },
+    {
+      "url": "https://github.com/benngaihk/gxfkit/blob/1ced6e440aef1d2856d182677221a7a617f30239/benchmark/bench.sh",
+      "quote": "RUNS=\"${RUNS:-5}\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

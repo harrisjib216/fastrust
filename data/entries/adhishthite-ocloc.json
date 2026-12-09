@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/adhishthite/ocloc",
+  "name": "ocloc (line-of-code counter)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "tokei 15.0.0 and scc 4.1.0 with default settings (cloc 2.12 as a reference)",
+  "verdict": "confirm",
+  "verdict_reason": "Across 16 repositories on an 8-vCPU Linux VM ocloc's median speedup is 3.23x over scc and 4.35x over tokei, and it wins all 35 runs across three machines; on the Linux kernel it took 235.8 ms vs 823.9 ms (scc) and 1.076 s (tokei) with 13.3 MiB peak RSS. Gains are smaller on an M1 Pro (1.30x over scc and 1.19x over tokei on ripgrep). Each tool ran with its own defaults, so file sets and totals are not identical (ocloc reports generated, vendored and minified files separately), and the macOS runs read unmodified files out of Git packfiles, a path the other tools don't have.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark scripts are in the repository, repository commits, tool versions, build flags (release, fat LTO) and machines (Intel Xeon VMs, Apple M1 Pro) are stated, with 5 interleaved rounds; first-party.",
+  "claimed_speedup": "Linux 8-vCPU, 16 repos: median 3.23× faster than scc and 4.35× faster than tokei, 6.8× and 3.8× less RAM; torvalds/linux 235.8 ms (13.3 MiB) vs scc 823.9 ms (258.0 MiB) vs tokei 1.076 s (170.0 MiB); microsoft/TypeScript 75.3 ms vs 408.0 ms vs 1.198 s. Linux 2-vCPU: median 3.00× vs scc, 3.74× vs tokei. Apple M1 Pro: 1.30×–6.75× vs scc, 1.19×–5.71× vs tokei; ripgrep 13.5 ms vs 17.6 ms vs 16.0 ms",
+  "workload": "Count lines in fresh --depth 1 clones of 16 real repositories (ripgrep to llvm-project) with each tool's default settings, warm cache",
+  "metric": "wall time (median of 5 interleaved rotated rounds) and peak RSS",
+  "hardware": "Linux VMs with 8 vCPU/16 GiB and 2 vCPU/4 GiB (Intel Xeon 2.50-2.90 GHz, XFS); Apple M1 Pro, 32 GiB, APFS",
+  "os": "Linux x86_64 and macOS arm64",
+  "toolchain": "ocloc 2.1.0 --release, fat LTO, stripped",
+  "benchmark_date": "2026-12",
+  "benchmark_url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+  "repo_url": "https://github.com/adhishthite/ocloc",
+  "docs_url": "https://docs.rs/ocloc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS",
+  "install": "cargo install ocloc (or cargo binstall ocloc, brew)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Line-of-code counter about 3x faster than scc and 4x faster than tokei on Linux, with a fraction of their peak memory.",
+  "how_it_is_fast": "A parallel walker with bounded work stealing scans files inline once queues fill, reuses directory descriptors through openat and per-worker buffers, counts lines with 32-byte NEON/AVX2 SIMD, streams files over 1 MiB in 64 KiB chunks, and on macOS reads unmodified tracked files straight from Git packfiles to avoid per-file open() calls.",
+  "use_it_when": [
+    "You count lines on large repositories in CI or agent loops and want low memory",
+    "You want generated, vendored and minified files separated from headline totals"
+  ],
+  "skip_it_when": [
+    "You need exactly tokei's or cloc's language rules and totals",
+    "The repository is small: on ripgrep it saves a few milliseconds"
+  ],
+  "caveats": [
+    "First-party benchmark; each tool counts with its own defaults, so file sets differ",
+    "Warm-cache runs; the macOS path reads Git pack objects rather than files",
+    "The cloc comparison for elasticsearch mixes machines (cloc on M1 Pro, ocloc on Linux)"
+  ],
+  "tradeoffs": [
+    "Requires Rust 1.95 to build from source; the Git features add binary size (about 5.3 MiB vs 2.5 MiB scan-only)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "**Median across all 16 repos:** **3.23× faster & 6.8× less RAM than `scc`** · **4.35× faster & 3.8× less RAM than `tokei`** *(16 / 16 sweep)*"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "| 14 | **`torvalds/linux`** | **233.5 / 235.8 ms** *(13.3 MiB)* | 823.9 ms *(258.0 MiB)* | 1.076 s *(170.0 MiB)* |"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "| 11 | **`microsoft/TypeScript`** | **72.8 / 75.3 ms** *(10.6 MiB)* | 408.0 ms *(120.4 MiB)* | 1.198 s *(55.7 MiB)* |"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "**Median across all 8 repos:** **3.00× faster & 10.9× less RAM than `scc`** · **3.74× faster & 4.7× less RAM than `tokei`**"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "**Range across all 11 repos:** **1.30×–6.75× faster & 2.4×–9.7× less RAM than `scc`** · **1.19×–5.71× faster & up to 22.9× less RAM than `tokei`**"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "| 1 | **`BurntSushi/ripgrep`** | `3e85c6c148` | 178 | **13.1 / 13.5 ms** *(10.2 MiB)* | 17.6 ms *(25.6 MiB)* | 16.0 ms *(7.5 MiB)* |"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "- **Linux x86_64**: Isolated Linux VMs — **8-vCPU / 16 GiB** and **2-vCPU / 4 GiB CI-sized** runners (Intel Xeon 2.50–2.90 GHz, XFS), warm page cache, 5 interleaved rounds with rotated tool order per round, Peak RSS via `/usr/bin/time -v`."
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "- **Tested binaries**: `ocloc 2.1.0` (`--release`, fat LTO, stripped), `scc 4.1.0`, `tokei 15.0.0`, `cloc 2.12` (where noted)."
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/documentation/BENCHMARKS.md",
+      "quote": "- **Commands**: `ocloc <dir>`, `scc <dir>`, `tokei <dir>` using each tool's default settings (`ocloc` uses stat-validated read-only Git pack reads on macOS and `openat` filesystem reads on Linux"
+    },
+    {
+      "url": "https://github.com/adhishthite/ocloc/blob/8206bce4c449db4460c9f47666e347923d1507d9/README.md",
+      "quote": "are excluded from headline totals and summarized in a footer. Pass `--all` to include them."
+    }
+  ],
+  "checked": "2026-12-09"
+}

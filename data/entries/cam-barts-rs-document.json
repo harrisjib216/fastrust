@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/cam-barts/rs_document",
+  "name": "rs_document (Rust LangChain Document, text splitter and Unstructured cleaners)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "LangChain's Document and RecursiveCharacterTextSplitter with Unstructured.io's cleaners (pure Python)",
+  "verdict": "reject",
+  "verdict_reason": "The performance page's figures contradict each other and no benchmark code is in the repository. It gives 9.0 ms per document for clean plus split (about 111 documents/s on one core) but 22.8 docs/s on 1 core and 109.9 docs/s on 8 cores for the same work, while the README and the same page claim ~23,000 documents/second, about 200 times the table's 8-core rate. The 22.6x batch speedup sets 8 cores against single-threaded Python: at the table's 1-core rate (7m 18s for 10,000 documents) the gain over Python's 34m 12s is about 4.7x (derived from page data). None of the numbers can be taken as measured.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party documentation with no benchmark script, inputs or versions; the tables are mutually inconsistent.",
+  "claimed_speedup": "README: 20-25x speedup and ~23,000 documents/second. Docs: clean + split 203ms vs 9.0ms (22.6x); 10,000 documents 34m 12s vs 1m 31s (22.5x); 1 core 22.8 docs/s, 8 cores 109.9 docs/s. Single-core rs_document vs Python about 4.7x (derived from page data)",
+  "workload": "Cleaning and recursive character splitting of ~10KB text documents at 1000 characters",
+  "metric": "Time per document and documents per second",
+  "hardware": "AWS c5.2xlarge (8 vCPU, 16GB RAM), as stated",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md#benchmark-details",
+  "repo_url": "https://github.com/cam-barts/rs_document",
+  "docs_url": "https://cam-barts.github.io/rs_document",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Rayon)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install rs-document",
+  "maintenance_status": "stale (last commit 2025-12-04)",
+  "stars": null,
+  "last_commit": "2025-12-04",
+  "one_liner": "Rust port of LangChain's Document splitter and Unstructured's cleaners; its 20-25x and 23,000 docs/s claims conflict with its own tables.",
+  "how_it_is_fast": "Cleaners and the recursive splitter are reimplemented in Rust with in-place string edits, and clean_and_split_docs spreads documents across cores with Rayon.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need measured numbers: benchmark yourself against LangChain's splitter on your corpus"
+  ],
+  "caveats": [
+    "Batch speedups compare 8 Rust threads to single-threaded Python",
+    "No benchmark code in the repository"
+  ],
+  "tradeoffs": [
+    "Reimplemented cleaners may not match Unstructured.io's behaviour on every input"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/README.md",
+      "quote": "- **20-25x speedup** over pure Python (LangChain + Unstructured.io)\n- **~23,000 documents per second** processing speed"
+    },
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md",
+      "quote": "| **Clean + Split** | **203ms** | **9.0ms** | **22.6x** |"
+    },
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md",
+      "quote": "| 10,000 | 34m 12s | 1m 31s | 22.5x |"
+    },
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md",
+      "quote": "| 1 | 7m 18s | 22.8 docs/s | 100% |"
+    },
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md",
+      "quote": "| 8 | 1m 31s | 109.9 docs/s | 60% |"
+    },
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md",
+      "quote": "- Throughput: ~23,000 docs/second (8 cores)"
+    },
+    {
+      "url": "https://github.com/cam-barts/rs_document/blob/2f96498bf1a9634526cf03a9f887e6ba7ff489a7/docs/explanation/performance.md",
+      "quote": "These benchmarks were run on typical cloud hardware: 8-core CPU (AWS c5.2xlarge), 16GB RAM."
+    }
+  ],
+  "checked": "2026-12-09"
+}

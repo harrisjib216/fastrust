@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/a-agmon/pdf-extract-rs",
+  "name": "pdf-extract-rs (Python bindings to the pdf-extract/lopdf text extractor)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "pypdf 7.3.1 (pypdfium2 5.15.2 also measured)",
+  "verdict": "confirm",
+  "verdict_reason": "The 5.5-8.8x over pypdf holds on the published per-document medians (e.g. 105.852 vs 12.276 ms on a 5-page PDF), with fresh parsing of preloaded bytes on both sides and versions stated. Against PDFium, the usual fast default, there is no gain on multi-page files: PDFium was faster on the 5-, 4- and 2-page documents (10.431 vs 12.276 ms on the 5-page one) and the Rust engine won only on the two 1-page files. The corpus is six private PDFs totalling 15 pages, and the README warns that Hebrew text comes out reversed and that it measures speed, not text quality.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with versions and the harness public, but the six PDFs are private and the machine is only 'macOS arm64'.",
+  "claimed_speedup": "Median ms per PDF, pypdf / PDFium / Rust: PDF A (5 pages) 105.852 / 10.431 / 12.276 (8.62x vs pypdf); PDF C (2 pages) 18.415 / 2.559 / 3.327 (5.54x); PDF E (1 page) 3.542 / 2.135 / 0.401 (8.83x). README: 5.5–8.8x faster than pypdf; generated 3,000-page PDF 1,625 ms to 70 ms (23.1x) from the single-pass change",
+  "workload": "Full-text extraction of six real PDFs (15 pages total) from in-memory bytes",
+  "metric": "Median milliseconds per document over 20 runs",
+  "hardware": "Unnamed Apple Silicon Mac (macOS arm64)",
+  "os": "macOS",
+  "toolchain": "Python 3.11.10; pdf-extract 0.12.1 / lopdf 0.42.0",
+  "benchmark_date": "2026-12-09",
+  "benchmark_url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/docs/findings.md",
+  "repo_url": "https://github.com/a-agmon/pdf-extract-rs",
+  "docs_url": "https://pypi.org/project/pdf-extract-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 over pdf-extract and lopdf)",
+  "platforms": "Wheels for Linux, macOS and Windows, Python 3.10+",
+  "install": "pip install pdf-extract-rs",
+  "maintenance_status": "active (alpha; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Alpha Rust PDF text extractor for Python, 5.5-8.8x faster than pypdf on six PDFs but no faster than PDFium on multi-page files.",
+  "how_it_is_fast": "Parsing and text extraction run in Rust (lopdf and pdf-extract) outside the GIL in a single pass over the page tree, instead of pypdf's pure-Python content-stream interpreter.",
+  "use_it_when": [
+    "You use pypdf for plain text extraction and want a drop-in speedup without a C dependency"
+  ],
+  "skip_it_when": [
+    "You can use pypdfium2: it was as fast or faster on multi-page files",
+    "Right-to-left text such as Hebrew, which comes out reversed",
+    "You need OCR or table reconstruction"
+  ],
+  "caveats": [
+    "Six private PDFs, 15 pages total",
+    "Speed only; text quality differs between engines"
+  ],
+  "tradeoffs": [
+    "Alpha status; password-protected PDFs unsupported"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/README.md",
+      "quote": "The Rust prototype was **5.5–8.8x faster than pypdf** on this corpus. PDFium had similar aggregate latency."
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/README.md",
+      "quote": "The current engine returns Hebrew words in reversed character order relative to pypdf on the benchmark corpus."
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/README.md",
+      "quote": "a generated 3,000-page PDF improved from **1,625 ms to 70 ms (23.1x)** with identical output"
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/docs/findings.md",
+      "quote": "| PDF A | 5 | 105.852 | 10.431 | 12.276 | 8.62x |"
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/docs/findings.md",
+      "quote": "| PDF C | 2 | 18.415 | 2.559 | 3.327 | 5.54x |"
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/docs/findings.md",
+      "quote": "| PDF E | 1 | 3.542 | 2.135 | 0.401 | 8.83x |"
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/docs/findings.md",
+      "quote": "Python 3.11.10, macOS arm64, pypdf 7.3.1, pypdfium2 5.15.2, Rust pdf-extract 0.12.1 / lopdf 0.42.0."
+    },
+    {
+      "url": "https://github.com/a-agmon/pdf-extract-rs/blob/7310e58f2240f559ee46bbda4015da11709cdccf/docs/findings.md",
+      "quote": "Measured locally on 9 December 2026"
+    }
+  ],
+  "checked": "2026-12-09"
+}

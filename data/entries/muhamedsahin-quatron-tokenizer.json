@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/muhamedsahin/quatron_tokenizer",
+  "name": "QuatronTokenizer (Turkish-first morphological tokenizer in Rust)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "tiktoken (o200k_base, cl100k_base, r50k_base) encode_ordinary_batch with num_threads=8",
+  "verdict": "downgrade",
+  "verdict_reason": "The 3.2x-6.4x is batch encoding throughput of a different tokenizer with a different 81.9K vocabulary, so its token ids cannot replace tiktoken's for any OpenAI-style model. The harness caps tiktoken at num_threads=8 while Quatron's encode_batch uses Rayon's default pool (16 threads on the 16-thread Windows machine), and the corpora are one short sample per domain repeated 128-256 times. Quatron also emits more tokens than tiktoken on English, code and math (e.g. 126,207 vs 72,192 tokens for code), so it does more output per byte. The numbers measure a different product, not a faster tiktoken.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison script is public, but hardware is only 'Windows, 16 threads' and tiktoken's version is not stated.",
+  "claimed_speedup": "Batch encode, Mixed: 87.3 MB/s vs 26.9 MB/s (o200k); English 112.1 vs 19.1 MB/s; Turkish 101.2 vs 19.4 MB/s; README: 3.2×–6.4× faster than tiktoken",
+  "workload": "Batch tokenization of repeated Turkish, English, code, LaTeX and mixed samples (256 or 128 documents per domain)",
+  "metric": "MB/s, median of 5 runs",
+  "hardware": "Unnamed Windows machine, 16 logical threads",
+  "os": "Windows",
+  "toolchain": "Release build with LTO=fat",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md#head-to-head-comparison-quatron-819k-vs-tiktoken",
+  "repo_url": "https://github.com/muhamedsahin/quatron_tokenizer",
+  "docs_url": "https://pypi.org/project/quatron-tokenizer/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Rayon)",
+  "platforms": "Python 3.11+ on Linux and Windows; crates quatron-core and quatron-cli",
+  "install": "pip install quatron-tokenizer",
+  "maintenance_status": "active (0.1.0; last commit 2026-12-06)",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Rust morphological tokenizer for Turkish, English, code and math; its 3-6x over tiktoken compares a different vocabulary at 16 threads against 8.",
+  "how_it_is_fast": "Domain-routed rule-based and morphological segmentation in Rust, parallelised across documents with Rayon and released from the GIL.",
+  "use_it_when": [
+    "Training a new model, especially for Turkish, where you choose the tokenizer yourself"
+  ],
+  "skip_it_when": [
+    "You need tokens for an existing GPT/OpenAI model: only tiktoken's vocabularies match",
+    "English, code or math, where it produces more tokens than tiktoken"
+  ],
+  "caveats": [
+    "Thread counts differ between the two sides",
+    "Corpora are short samples repeated many times"
+  ],
+  "tradeoffs": [
+    "More tokens per byte on English, code and math than tiktoken"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "**3.2×–6.4× faster** than `tiktoken` across all domains"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "| Domain | `Quatron` (81.9K) | `tiktoken o200k` (200K) |"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "| **Mixed (All)** | **81,279** (2.70 B/tok, **87.3 MB/s**) | 55,552 (3.95 B/tok, 26.9 MB/s) |"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "| **English** | **38,143** (5.48 B/tok, **112.1 MB/s**) | 29,696 (7.04 B/tok, 19.1 MB/s) |"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "| **Turkish** | **73,471** (3.29 B/tok, **101.2 MB/s**) | 56,320 (4.30 B/tok, 19.4 MB/s) |"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "| **Code (Py/Rust)** | **126,207** (2.06 B/tok, **109.6 MB/s**) | 72,192 (3.61 B/tok, 20.2 MB/s) |"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/README.md",
+      "quote": "Full hardware benchmarks (`Windows`, 16 threads, LTO=fat)"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/bench/compare_tokenizers.py",
+      "quote": "_ = enc.encode_ordinary_batch(docs, num_threads=8)"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/bench/compare_tokenizers.py",
+      "quote": "# Batch encode (Rayon parallel)"
+    },
+    {
+      "url": "https://github.com/muhamedsahin/quatron_tokenizer/blob/b2bd30d26d7da8ac3508cdce1f4e9d49dc3a2091/bench/compare_tokenizers.py",
+      "quote": "\"Turkish\": [TURKISH_SAMPLE * 2 for _ in range(256)],"
+    }
+  ],
+  "checked": "2026-12-09"
+}

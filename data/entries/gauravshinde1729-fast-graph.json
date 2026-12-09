@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/gauravshinde1729/fast-graph",
+  "name": "fast_graph / graphrs (Rust adjacency-list graph with BFS for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "networkx (rustworkx also measured)",
+  "verdict": "confirm",
+  "verdict_reason": "On a seeded 100k-node, 500k-edge graph the sample run shows 3.92 s vs 0.17 s to build and 1.68 s vs 0.019 s for a full BFS against networkx, and the script checks that every library visits the same nodes. Against rustworkx, the established Rust-backed option, build is slightly slower (0.17 vs 0.14 s); the BFS gap there (0.69 vs 0.019 s) is inflated because the rustworkx lane drives bfs_search with a Python visitor callback per tree edge, while fast_graph returns the order as one Vec. The library covers only construction, degree and BFS.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party sample run with the benchmark script shipped in the package; the machine is only 'Docker, Linux x86_64' and versions are not stated.",
+  "claimed_speedup": "100k nodes / 500k edges: build 3.92 s (networkx) vs 0.14 s (rustworkx) vs 0.17 s; BFS 1.68 s vs 0.69 s vs 0.019 s",
+  "workload": "Build an undirected graph from a seeded de-duplicated edge list, then a full BFS from node 0",
+  "metric": "Median seconds of 5 runs",
+  "hardware": "Docker on Linux x86_64 (CPU not stated)",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gauravshinde1729/fast-graph/blob/254d029d1a133c09df5c57faca1c7812a8eba803/README.md#benchmark-against-networkx-on-your-machine",
+  "repo_url": "https://github.com/gauravshinde1729/fast-graph",
+  "docs_url": "https://pypi.org/project/graphrs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install graphrs",
+  "maintenance_status": "active (new; last commit 2026-11-27)",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "Minimal Rust graph for Python whose BFS returns the visit order about 88x faster than networkx; rustworkx builds as fast and covers far more.",
+  "how_it_is_fast": "Integer-indexed adjacency lists in Rust; BFS runs without the GIL and hands back a single list of node ids instead of yielding Python edge tuples.",
+  "use_it_when": [
+    "You only need fast construction and BFS order over large integer-labelled graphs"
+  ],
+  "skip_it_when": [
+    "You need other algorithms: use rustworkx or networkx"
+  ],
+  "caveats": [
+    "rustworkx BFS measured through a Python visitor callback",
+    "Single sample run in Docker"
+  ],
+  "tradeoffs": [
+    "Very small API: build, degree and BFS only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gauravshinde1729/fast-graph/blob/254d029d1a133c09df5c57faca1c7812a8eba803/README.md",
+      "quote": "| networkx   | 3.92      | 1.68    |\n| rustworkx  | 0.14      | 0.69    |\n| fast_graph | 0.17      | 0.019   |"
+    },
+    {
+      "url": "https://github.com/gauravshinde1729/fast-graph/blob/254d029d1a133c09df5c57faca1c7812a8eba803/README.md",
+      "quote": "Sample (Docker, Linux x86_64, 100k nodes / 500k edges):"
+    },
+    {
+      "url": "https://github.com/gauravshinde1729/fast-graph/blob/254d029d1a133c09df5c57faca1c7812a8eba803/README.md",
+      "quote": "The script first checks that all libraries reach the same nodes"
+    },
+    {
+      "url": "https://github.com/gauravshinde1729/fast-graph/blob/254d029d1a133c09df5c57faca1c7812a8eba803/python/fast_graph/bench.py",
+      "quote": "def bfs_rx(g):\n    visitor = _Collect()\n    rx.bfs_search(g, [0], visitor)"
+    },
+    {
+      "url": "https://github.com/gauravshinde1729/fast-graph/blob/254d029d1a133c09df5c57faca1c7812a8eba803/src/lib.rs",
+      "quote": "Ok(py.allow_threads(|| algos::bfs::bfs(adj, s)))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

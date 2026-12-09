@@ -1,0 +1,58 @@
+{
+  "id": "https://github.com/ssrtw/fastpsl",
+  "name": "FastPSL (Rust Public Suffix List domain splitter for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "tldextract",
+  "verdict": "downgrade",
+  "verdict_reason": "The ~4x over tldextract is stated without any published timings, and the benchmark script times a single URL (http://foo:bar@home.arpa:12345) 100,000 times with timeit, so 'typical workloads' is one input. No hardware, versions or results are given, and the project has had no commits since July 2025.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party claim with a one-input script and no recorded results.",
+  "claimed_speedup": "Approximately 4× faster than tldextract (no timings published)",
+  "workload": "Splitting one URL into subdomain, registered domain and public suffix, 100,000 times",
+  "metric": "Microseconds per extract() call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ssrtw/fastpsl/blob/4f285acddb1247de40043160b665ac462341a9dd/test/benchmark.py",
+  "repo_url": "https://github.com/ssrtw/fastpsl",
+  "docs_url": "https://pypi.org/project/fastpsl/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install fastpsl",
+  "maintenance_status": "stale (0.1.0; last commit 2025-07-26)",
+  "stars": null,
+  "last_commit": "2025-07-26",
+  "one_liner": "Rust Public Suffix List parser for Python claiming ~4x over tldextract, backed only by a one-URL timeit script with no published results.",
+  "how_it_is_fast": "Suffix matching against the cached Public Suffix List runs in Rust rather than tldextract's Python trie lookups and URL handling.",
+  "use_it_when": [
+    "Splitting very large numbers of hostnames where tldextract shows up in profiles, after measuring on your own data"
+  ],
+  "skip_it_when": [
+    "You need tldextract's caching, offline snapshot or private-domain options exactly"
+  ],
+  "caveats": [
+    "One test URL; no published numbers"
+  ],
+  "tradeoffs": [
+    "Downloads the PSL on first use"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ssrtw/fastpsl/blob/4f285acddb1247de40043160b665ac462341a9dd/README.md",
+      "quote": "Benchmarked against [`tldextract`](https://github.com/john-kurkowski/tldextract), FastPSL is approximately **4× faster** under typical workloads."
+    },
+    {
+      "url": "https://github.com/ssrtw/fastpsl/blob/4f285acddb1247de40043160b665ac462341a9dd/test/benchmark.py",
+      "quote": "testcase = \"http://foo:bar@home.arpa:12345\""
+    },
+    {
+      "url": "https://github.com/ssrtw/fastpsl/blob/4f285acddb1247de40043160b665ac462341a9dd/test/benchmark.py",
+      "quote": "number=100_000"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/emmatyping/ryaml",
+  "name": "ryaml (PyYAML CSafeLoader/CSafeDumper-compatible YAML on libyaml-safer)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "PyYAML with its LibYAML C bindings (CSafeLoader and CSafeDumper), which ryaml aims to match exactly",
+  "verdict": "downgrade",
+  "verdict_reason": "Loading holds up: over three files (dominated by a 2.2 MB document) ryaml.loads_all took 0.2378 s for 50 iterations against 1.6559 s for PyYAML's CSafeLoader, 6.96x faster. The 3.90x dump result does not support the dumping claim, because the script dumps each file's raw text as one Python string (ryaml.dumps(d) with d = path.read_text()), not parsed YAML data.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the runnable script, pinned benchmark requirements and input files are committed, and the chart states the CPU, OS kernel and Python version; the Rust toolchain is not stated.",
+  "claimed_speedup": "loads (3 files x 50 iterations): ryaml 0.237811054 s vs PyYAML CSafeLoader 1.65592993467 s (Slowdown: 6.96) and pure-Python PyYAML 18.539113506 s; dumps: 0.0432040046677 s vs CSafeDumper 0.168289597001 s (Slowdown: 3.90), but of raw strings",
+  "workload": "loads_all of three files (a small app config, a yaml-test-suite case and a 2.2 MB example file), each 50 times; dumps of the same files' raw text as a single string",
+  "metric": "total time for 50 iterations, averaged over the three files",
+  "hardware": "AMD Ryzen 9 9950X 16-core",
+  "os": "Linux 6.18 under WSL2",
+  "toolchain": "Python 3.14.7; ryaml installed with pip install . (Rust version not stated)",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/loads.svg",
+  "repo_url": "https://github.com/emmatyping/ryaml",
+  "docs_url": "https://pypi.org/project/ryaml/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "Python 3.11+ wheels for Linux (manylinux, musllinux), Windows, macOS, Android, iOS and Pyodide, including free-threaded builds",
+  "install": "pip install ryaml",
+  "maintenance_status": "active (0.6.0; last commit 2026-11-28)",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "Drop-in YAML 1.1 loader and dumper meant to behave exactly like PyYAML's CSafeLoader/CSafeDumper; loads about 7x faster than CSafeLoader in its benchmark, while its dump benchmark only dumps strings.",
+  "how_it_is_fast": "Parsing and Python object construction both happen in Rust on libyaml-safer (a Rust port of LibYAML), so the per-event callbacks into PyYAML's Python constructor layer disappear.",
+  "use_it_when": [
+    "You load lots of YAML with PyYAML's safe loader and want the same results faster",
+    "You want a memory-safe replacement for LibYAML bindings"
+  ],
+  "skip_it_when": [
+    "You need round-trip or YAML 1.2 behaviour (ruamel.yaml)",
+    "Dump speed is what matters: the benchmark does not measure dumping real data structures"
+  ],
+  "caveats": [
+    "The dumps benchmark serializes each input file's text as one string scalar, so its ratios say little about dumping dicts and lists",
+    "Average over three files dominated by one 2.2 MB document; single machine under WSL2"
+  ],
+  "tradeoffs": [
+    "Behaviour differs from CSafeDumper in a few error cases (TypeError instead of silently dropping non-nodes), as documented in the README"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/README.md",
+      "quote": "ryaml is faster than PyYAML's `CSafeLoader` and `CSafeDumper` on all the files in our"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/loads.svg",
+      "quote": "Parser: ryaml; Execution Time (seconds, lower=better): 0.237811054"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/loads.svg",
+      "quote": "Parser: PyYAML (CSafeLoader); Execution Time (seconds, lower=better): 1.65592993467; parser: PyYAML (CSafeLoader); Execution Time (s): 1.6559; Slowdown: 6.96"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/loads.svg",
+      "quote": "Parser: PyYAML; Execution Time (seconds, lower=better): 18.539113506"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/loads.svg",
+      "quote": "Python: 3.14.7 (Linux 6.18.58.1-microsoft-standard-WSL2) | CPU: AMD Ryzen 9 9950X 16-Core Processor"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/dumps.svg",
+      "quote": "Parser: ryaml; Execution Time (seconds, lower=better): 0.0432040046677"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/dumps.svg",
+      "quote": "Parser: PyYAML (CSafeDumper); Execution Time (seconds, lower=better): 0.168289597001; parser: PyYAML (CSafeDumper); Execution Time (s): 0.1683; Slowdown: 3.90"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/run.py",
+      "quote": "data = path.read_text(encoding=\"utf-8\")"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/run.py",
+      "quote": "\"ryaml\": lambda d=data: ryaml.dumps(d),"
+    },
+    {
+      "url": "https://github.com/emmatyping/ryaml/blob/7de4c7ece46da2c9259801e28291d7eff41ec5c8/benchmark/run.py",
+      "quote": "N = 50"
+    }
+  ],
+  "checked": "2026-12-09"
+}

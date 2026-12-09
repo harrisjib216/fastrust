@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/jysf/pyirradiance",
+  "name": "irradiance (Rust DNG raw decoder and developer for Python/PyTorch)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "rawpy 0.28.0 (LibRaw 0.22.2)",
+  "verdict": "confirm",
+  "verdict_reason": "For the ML-loading path (raw Bayer to a normalised 4-channel tensor) irradiance takes 11 ms against rawpy's 26 ms on a 23.4 MP Canon DNG, with bit-identical output on the shared pixels, and 481.9 vs 240.3 files/s with 8 threads. Full development is closer (410 vs 472 ms) and uses different demosaic algorithms, which the write-up says plainly. Only two DNG files were measured, on a machine that was not idle, and irradiance reads uncompressed DNG only, while rawpy handles nearly every RAW format.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but with method, date, commit, machine and every library version stated and a runnable harness.",
+  "claimed_speedup": "Canon 5D Mark III (23.4 MP): pack 11 ms vs 26 ms; develop 410 ms vs 472 ms. Pack with 8 threads: 481.9 vs 240.3 files/s",
+  "workload": "Decoding uncompressed Bayer DNGs to a normalised float32 [4, H/2, W/2] tensor, or fully developing to linear sRGB",
+  "metric": "Median milliseconds per decode; files per second",
+  "hardware": "Apple M4 Pro, 14 cores",
+  "os": "macOS (Darwin 25.6.0)",
+  "toolchain": "Python 3.14.4, irradiance 0.0.4, rawpy 0.28.0, torch 2.15.0, numpy 2.5.4",
+  "benchmark_date": "2026-11-10",
+  "benchmark_url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+  "repo_url": "https://github.com/jysf/pyirradiance",
+  "docs_url": "https://pypi.org/project/irradiance/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels on PyPI (0.3 MB)",
+  "install": "pip install irradiance",
+  "maintenance_status": "active (prototype 0.0.4; last commit 2026-11-10)",
+  "stars": null,
+  "last_commit": "2026-11-10",
+  "one_liner": "Rust DNG decoder for PyTorch data loading that packs raw Bayer tensors about 2x faster than rawpy/LibRaw; full develop is only about 13% faster.",
+  "how_it_is_fast": "Decodes straight from in-memory bytes into the packed Bayer layout ML pipelines want, in Rust with the GIL released, so threads scale instead of needing DataLoader worker processes.",
+  "use_it_when": [
+    "Training on uncompressed DNG raw data where decode is the data-loader bottleneck"
+  ],
+  "skip_it_when": [
+    "Compressed or proprietary RAW formats (CR2, NEF, ARW): rawpy/LibRaw reads nearly all of them"
+  ],
+  "caveats": [
+    "Two test files only",
+    "Develop uses a different demosaic algorithm from rawpy's"
+  ],
+  "tradeoffs": [
+    "Uncompressed DNG only; prototype API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "| CANON-EOS-5D-MARK-III | pack | 11 ms | 26 ms |\n| CANON-EOS-5D-MARK-III | develop | 410 ms | 472 ms |"
+    },
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "| pack | 8 | 481.9 | 240.3 |"
+    },
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "Machine: Apple M4 Pro, 14 cores, Darwin 25.6.0, Python 3.14.4, irradiance 0.0.4 (DEVELOP_VERSION 4), rawpy 0.28.0 (LibRaw 0.22.2), torch 2.15.0, numpy 2.5.4"
+    },
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "Files: CANON-EOS-5D-MARK-III (23.4 MP), NIKON-D300S (12.5 MP)"
+    },
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "On the pixels both cover the outputs are **bit-identical** (checked on both files)."
+    },
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "Different algorithms, so the\n  timings compare two reasonable defaults, not identical work."
+    },
+    {
+      "url": "https://github.com/jysf/pyirradiance/blob/c153c989193a4829fbc81bf4a12f308f5fb84983/bench/README.md",
+      "quote": "Run on 2026-11-10 with the 0.0.4 code"
+    }
+  ],
+  "checked": "2026-12-09"
+}

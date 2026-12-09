@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/genpat-it/cgmlst-dists-rs",
+  "name": "cgmlst-dists-rs (cgMLST pairwise distance matrix)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Torsten Seemann's cgmlst-dists 0.6.0 (C, OpenMP, built with -Ofast -fopenmp)",
+  "verdict": "confirm",
+  "verdict_reason": "Computing full allele-distance matrices with md5-identical output, it took 0.72 s against 13.2 s single-threaded on a real Listeria table, and 5.2 s against 106 s at 80 threads on a 20,000 x 3,000 synthetic table. The README attributes the gap to the C inner loop staying scalar while the Rust loop vectorizes to AVX-512, so it will be smaller on CPUs without AVX-512.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, best of three, with the C build flags and run options stated and a script to regenerate the synthetic inputs, but the machine is only described as an 80-core x86-64 box with AVX-512 and the Rust build flags for the run are not stated.",
+  "claimed_speedup": "Full matrix, best of three: 2 099 x 1 748 real Listeria, 1 thread: 0.72 s vs 13.2 s; 80 threads: 0.06 s vs 1.0 s; 20 000 x 3 000 synthetic, 80 threads: 5.2 s vs 106 s.",
+  "workload": "All-pairs Hamming distance (differing loci where both are present) between cgMLST allele profiles, writing the full N x N TSV matrix.",
+  "metric": "time",
+  "hardware": "80-core x86-64 machine with AVX-512 (model not stated)",
+  "os": "",
+  "toolchain": "Release profile with LTO; README recommends RUSTFLAGS=\"-C target-cpu=native\", but the benchmark build flags are not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+  "repo_url": "https://github.com/genpat-it/cgmlst-dists-rs",
+  "docs_url": "https://genpat-it.github.io/cgmlst-dists-rs/",
+  "license": "GPL-3.0-only",
+  "usability": "copyable",
+  "language": "Rust (optional CUDA path)",
+  "platforms": "x86-64 and other targets; AVX-512 used where available; optional NVIDIA GPU",
+  "install": "conda install -c bioconda cgmlst-dists-rs, or cargo build --release",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "Rust port of cgmlst-dists with byte-identical output; about 18-20x faster than the C original on an AVX-512 machine thanks to a vectorized distance loop.",
+  "how_it_is_fast": "The inner loop (differ and both present) is written so LLVM vectorizes it into packed compare, mask and add instructions (AVX-512 where available, confirmed in the disassembly), while the C original's loop stays scalar because of an early return and per-element abs(). rayon work-stealing balances the triangular workload, and only the upper triangle is stored.",
+  "use_it_when": [
+    "You build distance matrices for thousands of cgMLST profiles (outbreak surveillance) with cgmlst-dists",
+    "Your CPUs have AVX-512, or you have an NVIDIA GPU for 50k-sample matrices"
+  ],
+  "skip_it_when": [
+    "Your matrices are small: the C tool already finishes in about a second"
+  ],
+  "caveats": [
+    "Machine model, OS and date are not stated; first-party",
+    "Gains depend on SIMD width; no AVX2-only numbers are given",
+    "The C tool was run with its distance cap disabled (-x 100000) so both compute the full matrix"
+  ],
+  "tradeoffs": [
+    "Best performance needs a target-cpu=native build or an AVX-512 machine"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "Full matrix on an 80-core x86-64 box with AVX-512; both tools produce md5-identical output. tseemann `cgmlst-dists` 0.6.0 is built with its Makefile (`-Ofast -fopenmp`) and run with `-j` = core count and `-x 100000` (distance cap disabled, so it computes the same thing). Best of three."
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "| 2 099 × 1 748 (real Listeria, hashed) | 1 | **0.72 s** | 13.2 s |"
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "| 2 099 × 1 748 (real Listeria, hashed) | 80 | **0.06 s** | 1.0 s |"
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "| 20 000 × 3 000 (synthetic) | 80 | **5.2 s** | 106 s |"
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "The C inner loop stays scalar (an early `return` inside the loop plus per-element `abs()` block auto-vectorization), while this one runs AVX-512."
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "the inner loop (`differ && both present`) is written so LLVM vectorizes it to packed compare + mask + packed-add (AVX-512 on capable CPUs). Verified in the disassembly (`vpcmpeqd`/`vptestmd`/`vpaddd`)."
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "- **rayon** work-stealing parallelism over the (imbalanced) triangular workload."
+    },
+    {
+      "url": "https://github.com/genpat-it/cgmlst-dists-rs/blob/d5bf7d35360360736ca99945e56412510ac9229f/README.md",
+      "quote": "RUSTFLAGS=\"-C target-cpu=native\" cargo build --release"
+    }
+  ],
+  "checked": "2026-12-09"
+}

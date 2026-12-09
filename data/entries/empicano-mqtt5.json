@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/empicano/mqtt5",
+  "name": "mqtt5 (sans-I/O MQTTv5 packet serialization for Python, in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "mqttproto and zmqtt, pure-Python MQTTv5 packet encoders/decoders",
+  "verdict": "downgrade",
+  "verdict_reason": "The chart data behind the README's claim shows a QoS 1 publish packet with a 256-byte payload read in 132 ns against 2.19 μs for mqttproto and 1.98 μs for zmqtt (16.6x and 15x), and written in 224 ns against 1.12 μs and 1.42 μs (5x and 6.3x). Writing matches the ~5x claim, but reading is 15x-17x rather than the README's ~20x, and only one packet type is charted.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pyperf benchmark script in the repository; the chart has no hardware, Python version or date beyond its commit.",
+  "claimed_speedup": "QoS=1 publish, 256-byte payload: read mqtt5 132 ns vs mqttproto 2.19 μs and zmqtt 1.98 μs; write 224 ns vs 1.12 μs and 1.42 μs. README: serialization ~5x and deserialization ~20x faster; measured ratios 16.6x/15x read and 5x/6.3x write (ratios derived from page data)",
+  "workload": "Encoding and decoding one MQTTv5 PUBLISH packet (QoS 1, 256-byte payload) from Python",
+  "metric": "time per operation (pyperf)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-04",
+  "benchmark_url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+  "repo_url": "https://github.com/empicano/mqtt5",
+  "docs_url": "https://github.com/empicano/mqtt5/blob/main/mqtt5/mqtt5.pyi",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels from PyPI",
+  "install": "pip install mqtt5",
+  "maintenance_status": "active (0.8.0; last commit 2026-08-09)",
+  "stars": null,
+  "last_commit": "2026-08-09",
+  "one_liner": "Sans-I/O MQTTv5 packet reader/writer for Python written in Rust; 15x-17x faster to read and 5x-6x faster to write a publish packet than pure-Python mqttproto and zmqtt.",
+  "how_it_is_fast": "Packet fields are validated and encoded or decoded in Rust into minimal wire format, avoiding per-field Python byte manipulation and object churn.",
+  "use_it_when": [
+    "You build an MQTT client or broker in Python and packet (de)serialization shows up in profiles",
+    "You want strict validation of incoming and outgoing MQTTv5 packets"
+  ],
+  "skip_it_when": [
+    "You need a full client with networking; mqtt5 only handles packets (see aiomqtt)",
+    "Message rates are low enough that microseconds per packet do not matter"
+  ],
+  "caveats": [
+    "One packet type in the published chart; no hardware or Python version",
+    "The README rounds the read speedup up to ~20x"
+  ],
+  "tradeoffs": [
+    "Compiled wheel rather than pure Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/README.md",
+      "quote": "Serialization is ~5x faster and deserialization ~20x faster than comparable Python code:"
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/README.md",
+      "quote": "Reading/Writing a QoS=1 Publish packet with 256 bytes payload."
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+      "quote": "\"library\": \"mqtt5\",\n        \"group\": \"Read\",\n        \"operation\": \"mqtt5\",\n        \"time\": 132,\n        \"timeFormat\": \"132 ns\""
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+      "quote": "\"library\": \"mqtt5\",\n        \"group\": \"Write\",\n        \"operation\": \"mqtt5\",\n        \"time\": 224,\n        \"timeFormat\": \"224 ns\""
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+      "quote": "\"library\": \"mqttproto\",\n        \"group\": \"Read\",\n        \"operation\": \"mqttproto\",\n        \"time\": 2190,\n        \"timeFormat\": \"2.19 μs\""
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+      "quote": "\"library\": \"mqttproto\",\n        \"group\": \"Write\",\n        \"operation\": \"mqttproto\",\n        \"time\": 1120,\n        \"timeFormat\": \"1.12 μs\""
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+      "quote": "\"library\": \"zmqtt\",\n        \"group\": \"Read\",\n        \"operation\": \"zmqtt\",\n        \"time\": 1980,\n        \"timeFormat\": \"1.98 μs\""
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/chart.vl.json",
+      "quote": "\"library\": \"zmqtt\",\n        \"group\": \"Write\",\n        \"operation\": \"zmqtt\",\n        \"time\": 1420,\n        \"timeFormat\": \"1.42 μs\""
+    },
+    {
+      "url": "https://github.com/empicano/mqtt5/blob/3868dae6bffab8bc26b521a653b272fefefd65e9/bench.py",
+      "quote": "runner = pyperf.Runner(add_cmdline_args=_add_cmdline_args)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

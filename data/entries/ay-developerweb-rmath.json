@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/ay-developerweb/rmath",
+  "name": "RMath (rmath-py: parallel Rust vectors and arrays for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "NumPy and SciPy (and Python lists for the headline rows)",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline multiples are against plain Python lists (≈690x for mean+std) or come from multithreading: the README notes NumPy's element-wise functions use one thread while rmath uses all of them, and the 44-of-45 wins (4.2x geometric mean) are at 10 million elements on an 8-thread laptop, falling to about half the operations at 10 thousand. On the broader 64-case suite on the 2-core VM it was faster on 34, tied on 6 and slower on 24, a 1.25x geometric mean, with matrix multiply at parity on a 4-core laptop. The author lists these losses openly; the result is a parallel NumPy alternative for large reductions, not a general speedup.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; machines are described only as a 2-core cloud VM and an 8-thread laptop, and full results are on an external site.",
+  "claimed_speedup": "vs Python lists: mean + std ≈690×. vs NumPy/SciPy: skewness ≈41×, std ≈7×, sum/mean ≈1.9×; element-wise faster on 44 of 45 operations at 10 million elements (geometric mean 4.2×); 64-case suite: faster on 34, slower on 24, geometric mean 1.25×",
+  "workload": "Element-wise math, reductions, statistics and linear algebra on 1M-10M float arrays",
+  "metric": "Speedup ratio over NumPy/SciPy or Python",
+  "hardware": "2-core cloud VM; 8-thread laptop for the element-wise table",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md#why-you-might-want-it",
+  "repo_url": "https://github.com/ay-developerweb/rmath",
+  "docs_url": "https://rmath-nine.vercel.app/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Rayon)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install rmath-py",
+  "maintenance_status": "active (0.2.0; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Multithreaded Rust array library for Python that beats single-threaded NumPy on large reductions but averages 1.25x over a 64-case suite, slower on 24.",
+  "how_it_is_fast": "Reductions and element-wise kernels run in Rust across all cores with Rayon, while NumPy's element-wise ufuncs run on one thread.",
+  "use_it_when": [
+    "Large (millions of elements) statistics and reductions on multi-core machines"
+  ],
+  "skip_it_when": [
+    "Small arrays, where call overhead dominates",
+    "Memory-bound element-wise ops, sort, SVD/eigh or FFT, where NumPy was faster"
+  ],
+  "caveats": [
+    "Most wins scale with core count against single-threaded NumPy",
+    "Plain sum is slightly less accurate than NumPy's pairwise sum"
+  ],
+  "tradeoffs": [
+    "Separate array type; to_numpy() copies by default"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "| `Vector` mean + std vs `statistics` | 1M floats | Python lists | **≈690×** |"
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "| Skewness | 5M floats | SciPy | **≈41×** |\n| Standard deviation / variance | 10M floats | NumPy | **≈7× / 4.5×** |"
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "| `sum`, `mean` | 10M floats | NumPy | **≈1.9×** |"
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "`Array` is faster than NumPy on 44 of 45 operations at 10 million elements (geometric mean 4.2×) and on 42 of 45 at 1 million, but only on about half at 10 thousand"
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "NumPy's element-wise functions use one thread and rmath uses all of them, so the lead shrinks on machines with fewer cores."
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "Over the 64-case Vector/Array suite on the 2-core VM (measured before the 0.2.0 performance work)"
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "RMath is faster on 34 cases, ties on 6 and **slower on 24**, for a geometric-mean speed-up of 1.25× over NumPy/SciPy."
+    },
+    {
+      "url": "https://github.com/ay-developerweb/rmath/blob/289baf56aaf1d6ce29ac424d3ff01f9a485e2d8a/README.md",
+      "quote": "**≈1.7× on the 2-core VM, parity (0.9–1.0×) on a 4-core laptop**"
+    }
+  ],
+  "checked": "2026-12-09"
+}
