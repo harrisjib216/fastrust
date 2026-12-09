@@ -12,6 +12,7 @@
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](documents/tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](documents/jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
 | [**Formualizer (spreadsheet formula engine)**](documents/psu3d0-formualizer.md) | Rust xlsx formula engine that loads and calculates workbooks in about a fifth of LibreOffice Calc's time, mostly by grouping copied formulas and indexing lookups; slower on sheets of unique formulas. | C | 🟡 Holds up in part |
+| [**office_oxide (Office document text extraction)**](documents/yfedoseev-office-oxide.md) | Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker. | C | 🟡 Holds up in part |
 | [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](documents/yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
 
 ## [JSON](json/README.md)
@@ -26,7 +27,9 @@
 | [**json-escape-simd**](json/napi-rs-escape-simd-json-escape-simd.md) | sonic-rs's SIMD JSON string escaper as a standalone crate: 1.5-2.8x faster than serde_json::to_string on a &str on three of four tested machines. | C | ✅ Holds up |
 | [**actson (push-based, non-blocking JSON parser)**](json/michel-kraemer-actson-rs.md) | An event-based JSON parser for non-blocking I/O; it beats serde_json on multi-GB GeoJSON, but by 1.18x-1.25x against serde_json's own streaming mode, not the 1.8x-3.3x against Value. | A | 🟡 Holds up in part |
 | [**sonic-rs (SIMD JSON parser and serializer)**](json/cloudwego-sonic-rs.md) | ByteDance's SIMD JSON library; its own runs parse 1.7x-2.3x (structs) and 3.4x-5.2x (untyped) faster than serde_json with target-cpu=native. | A | 🟡 Holds up in part |
+| [**hifijson (high-fidelity JSON lexer and parser)**](json/01mf02-hifijson.md) | Dependency-free JSON parser that keeps numbers and strings exactly as written; vs serde_json (arbitrary_precision) it was 1.2x to 1.8x faster on three synthetic inputs, 1.1x to 1.4x slower on three. | C | 🟡 Holds up in part |
 | [**jiter (Pydantic's JSON parser, JsonValue)**](json/pydantic-jiter.md) | Pydantic's JSON parser; its README has JsonValue parsing 1.2x-6.8x faster than serde_json::Value, but against a serde_json built with slow non-default features. | C | 🟡 Holds up in part |
+| [**json-deserializer (borrowing JSON parser)**](json/jorgecarleitao-json-deserializer.md) | Safe JSON parser into a borrowing Value; 2.3x faster than serde_json's owned Value on string arrays, 1.2x to 1.6x on other shapes, in 2022. | C | 🟡 Holds up in part |
 | [**json-rust (json crate, DOM parser)**](json/maciejhirsz-json-rust.md) | Untyped JSON DOM crate that beat serde_json's Value in a 2021 run but not serde_json struct parsing; unmaintained since 2020. | A | ❌ Doesn't hold up |
 
 ## [Binary serialization](binary-serialization/README.md)
@@ -144,6 +147,7 @@
 |---|---|:-:|---|
 | [**ferromark (Markdown to HTML)**](html-and-markdown/sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
 | [**lol_html (streaming HTML rewriter)**](html-and-markdown/cloudflare-lol-html.md) | Cloudflare's spec-following streaming HTML rewriter; a 2022 third-party run had it 4x-7.9x faster than html5ever's tokenizer with nothing to rewrite. | B | 🟡 Holds up in part |
+| [**mdream (HTML to Markdown, Rust engine)**](html-and-markdown/harlan-zw-mdream.md) | HTML-to-Markdown converter with a single-pass Rust engine; 6x to 10x faster than htmd and html2md in its own tables, but the "fastest" claim skips fast_html2md. | C | 🟡 Holds up in part |
 | [**tl (non-spec-compliant HTML DOM parser)**](html-and-markdown/y21-tl.md) | Zero-copy HTML DOM parser that built a tree about 10x faster than html5ever tokenized the same page in its author's 2022 run, by not following the HTML spec. | C | 🟡 Holds up in part |
 | [**rushdown (CommonMark/GFM parser and renderer)**](html-and-markdown/yuin-rushdown.md) | goldmark's author's extensible Markdown parser; its README shows it beating pulldown-cmark, but the pulldown-cmark timing also includes a comrak render. | C | ❌ Doesn't hold up |
 

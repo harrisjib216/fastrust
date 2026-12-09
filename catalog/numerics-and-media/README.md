@@ -21,6 +21,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**wide (f32x4/f32x8 SIMD types, measured through ultraviolet and nalgebra/simba AoSoA types)**](simd/lokathor-wide.md) | Stable-Rust SIMD vector types; AoSoA math built on them runs 4-12x faster than one-at-a-time glam in mathbench, with target-cpu=native. | A | 🟡 Holds up in part |
+| [**argminmax (SIMD argmin and argmax)**](simd/jvdd-argminmax.md) | SIMD argmin/argmax for slices, ndarray and arrow; 3x to 20x over a scalar loop for 32-bit and smaller types, little or nothing for 64-bit types on older CPUs and ARM. | C | 🟡 Holds up in part |
 | [**NumKong, formerly SimSIMD (SIMD distance kernels)**](simd/ashvardanian-numkong.md) | SIMD distance kernels in C with Rust bindings; up to 118x faster than GCC's f16 loops, but 1.15-2.1x faster than GCC's auto-vectorized f32 loops, and never measured against Rust. | C | 🟡 Holds up in part |
 | [**std::simd (portable SIMD, nightly only)**](simd/std-simd-portable-simd.md) | Portable SIMD vector types in std; can beat auto-vectorized loops, but still nightly-only and with little published Rust benchmark data. | C | 🟡 Holds up in part |
 | [**arrow-rs `simd` feature (hand-written packed_simd arithmetic kernels)**](simd/apache-arrow-rs-simd-feature.md) | Arrow's hand-written packed_simd kernels lost to auto-vectorized scalar loops (1.5-2.1x slower) and were removed; the default won. | A | ❌ Doesn't hold up |
@@ -31,6 +32,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fast-srgb8 (linear f32 to and from 8-bit sRGB)**](math-functions/thomcc-fast-srgb8.md) | Table-driven linear-float/sRGB-u8 conversion that skips powf; 6.7x to about 50x faster than the naive formula in its own benchmarks, and spec-exact. | C | ✅ Holds up |
 | [**core-math (Rust API for the correctly rounded CORE-MATH C library)**](math-functions/jdh8-core-math.md) | Rust API for the correctly rounded CORE-MATH C library; faster than glibc on 39 of 54 float/double functions, but slower on exp, log and pow. | C | 🟡 Holds up in part |
 | [**fast-math (approximate f32 log2, exp, exp2, atan, atan2)**](math-functions/huonw-fast-math.md) | Approximate f32 log2, exp and atan; its one timing (2015) shows log2 3.6x faster than std at up to 2.2% relative error. | C | 🟡 Holds up in part |
 | [**fastapprox (port of Paul Mineiro's fastapprox: fast and faster f32 approximations)**](math-functions/loony-bean-fastapprox-rs.md) | Rust port of fastapprox's f32 approximations; the 15%-error "faster" set beats std 1.2x-5.6x, the 1%-error "fast" set wins on log and pow only. | C | 🟡 Holds up in part |
@@ -90,7 +92,9 @@
 | [**oxipng (lossless PNG optimizer)**](images/oxipng-oxipng.md) | Multithreaded lossless PNG optimizer; an independent run found it 1.2x-8.4x faster than optipng at default settings on 14 images, with smaller files on 12. | B | ✅ Holds up |
 | [**png (image-rs PNG decoder, 0.18)**](images/image-rs-image-png.md) | The image crate's safe-Rust PNG codec; decodes about 1.9x faster than libpng and 1.4x-1.9x faster than spng across the 2848-image QOI corpus. | B | ✅ Holds up |
 | [**image 0.25: JPEG decoding switched to zune-jpeg**](images/image-rs-image-zune-jpeg-decoder.md) | Since 0.25.0 the image crate decodes JPEG with zune-jpeg instead of jpeg-decoder; upgrading gets the 1.5-2x faster decoder for free. | C | ✅ Holds up |
+| [**libblur (SIMD Gaussian, stack and box blurs)**](images/awxkee-libblur.md) | Pure-Rust SIMD blur library whose Gaussian blur ran 2.1x to 4.2x faster than OpenCV's (up to 8.8x in fixed point) and stack blur 1.6x to 2.0x faster, in its author's unnamed-hardware tests. | C | ✅ Holds up |
 | [**yuv (yuvutils-rs, YUV and RGB conversion)**](images/awxkee-yuvutils-rs.md) | Pure-Rust YUV/RGB conversion that matches or beats libyuv: 1.2x-2.4x faster on Apple M3 and roughly at parity (0.88x-1.9x) on AVX2/AVX-512 Linux, without a C build. | C | ✅ Holds up |
+| [**blazediff (Rust image diff, core-native binary)**](images/teimurjan-blazediff.md) | SIMD Rust image differ; 5.1x to 5.9x faster than odiff on differing 4K images, but about 1.5x to 2x on identical or small images. | A | 🟡 Holds up in part |
 | [**resize (image resampling)**](images/pistondevelopers-resize.md) | Simple pure-Rust resampler that is 1.3x-2.3x faster than the image crate's resize, but 4x-10x slower than fast_image_resize. | A | 🟡 Holds up in part |
 | [**mozjpeg (MozJPEG/libjpeg-turbo bindings, decoding)**](images/imageoptim-mozjpeg-rust.md) | Rust bindings to MozJPEG's libjpeg-turbo decoder; 1.1-1.3x faster than the image crate's zune-jpeg on baseline JPEGs, about even on progressive ones. | B | 🟡 Holds up in part |
 | [**webp (libwebp bindings, decoding)**](images/jaredforth-webp.md) | Rust bindings to Google's libwebp; decodes lossy WebP faster than the image crate's pure-Rust decoder, by up to 1.4x or by 2.5-3x depending on who measured. | B | 🟡 Holds up in part |

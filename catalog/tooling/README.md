@@ -105,8 +105,10 @@
 | [**choose (cut and awk field selection)**](cli-tools/theryangeary-choose.md) | Field selector with Python-style slices; about 1.6x GNU cut and 4.5x gawk on 10 million lines, level with cut on small inputs, and behind uutils' cut on large ones. | C | ✅ Holds up |
 | [**fclones (duplicate file finder)**](cli-tools/pkolaczk-fclones.md) | Parallel duplicate file finder that rules out files by size and by hashes of their first and last blocks before hashing them whole; 9x to 10x faster than fdupes and jdupes on an SSD in its README. | C | ✅ Holds up |
 | [**fd (find replacement)**](cli-tools/sharkdp-fd.md) | Parallel, gitignore-aware find replacement; one README run found the same 546 files 13x faster than find -iname and 23x faster than find -iregex. | C | ✅ Holds up |
+| [**hck (cut(1) clone with regex delimiters)**](cli-tools/sstadick-hck.md) | cut replacement with regex delimiters and column reordering; 4.6x to 6.3x faster than GNU cut 8.30 on a 7-million-line CSV, level with tsv-select. | C | ✅ Holds up |
 | [**runiq (duplicate line filter)**](cli-tools/whitfin-runiq.md) | Filters duplicate lines with a choice of hash-set, pre-hashed, Bloom-filter or sorted-input strategies; about 31x faster than sort -u and 2.4x faster than uniq in its README's run. | C | ✅ Holds up |
 | [**xsv (CSV command-line toolkit)**](cli-tools/burntsushi-xsv.md) | BurntSushi's CSV slicing, statistics and join toolkit, now unmaintained; about 2x faster than awk on column statistics in an independent run, roughly even on plain selects. | B | 🟡 Holds up in part |
+| [**diskus (parallel du -sh)**](cli-tools/sharkdp-diskus.md) | Parallel directory-size tool; 10x faster than du -sh on a cold cache and 2.2x on a warm one in its README's 2019 hyperfine runs. | C | 🟡 Holds up in part |
 | [**qsv (CSV data-wrangling toolkit, xsv fork)**](cli-tools/dathere-qsv.md) | Large xsv fork for querying, validating and transforming CSV; its only published comparison, with xsv in 2021, was mixed: 1.1x to 1.5x faster on most commands, slower on stats. | C | 🟡 Holds up in part |
 | [**sd (sed-style find and replace)**](cli-tools/chmln-sd.md) | Find and replace with Rust regex syntax; much faster than sed on regex replacements, but in its new line-by-line default no faster than sed on a plain literal. | C | 🟡 Holds up in part |
 | [**uutils coreutils (Rust Coreutils)**](cli-tools/uutils-coreutils.md) | Rust reimplementation of GNU coreutils; a handful of utilities (sort, join, base32/base64, cut on large inputs) measure 1.2x to 3.7x faster than GNU, others are level or slower. | C | 🟡 Holds up in part |
@@ -119,6 +121,7 @@
 |---|---|:-:|---|
 | [**seite (static site generator)**](static-sites/seite-sh-seite.md) | Rust static site generator that built 100-10,000 pages 1.8x-2.1x faster than Hugo and tied or edged Zola in its own November 2026 macOS run. | A | ✅ Holds up |
 | [**Docusaurus Faster (Rspack, SWC and Lightning CSS build for Docusaurus)**](static-sites/facebook-docusaurus-faster.md) | Opt-in Docusaurus build on Rspack, SWC and Lightning CSS; 3x-4x faster cold builds on the Docusaurus team's own sites, about 2x in one independent CI report. | C | ✅ Holds up |
+| [**mermaid-rs-renderer (mmdr, Mermaid to SVG without a browser)**](static-sites/1jehuang-mermaid-rs-renderer.md) | Mermaid-to-SVG renderer in Rust; 48x to 973x faster than mermaid-cli per diagram, almost all of it by not launching Chromium. | A | 🟡 Holds up in part |
 | [**Zola (static site generator)**](static-sites/getzola-zola.md) | Single-binary Rust static site generator; 1.6x-1.9x faster than Hugo 0.169 from 100 to 10,000 pages in a 2026 third-party run, not the 4x often quoted. | A | 🟡 Holds up in part |
 | [**Rspress (Rspack-based docs site generator)**](static-sites/web-infra-dev-rspress.md) | React/MDX docs site generator built on Rspack; ties Docusaurus 3.10 on production builds in an independent 500-page test, with a dev server about 2.5x quicker to first page. | B | 🟡 Holds up in part |
 | [**Blades (static site generator)**](static-sites/grego-blades.md) | Minimal Rust static site generator with Mustache templates; about 20x faster than Hugo and Zola in its author's 2022 harness, but only on a site of a few pages. | C | 🟡 Holds up in part |
@@ -190,6 +193,14 @@
 | [**ripsecrets (pre-commit secret scanner)**](security-tools/sirwart-ripsecrets.md) | Rust secret scanner for pre-commit hooks built on ripgrep's search libraries; claims 95x over trufflehog from a single 2022 run with unstated versions. | C | 🟡 Holds up in part |
 | [**RustScan (port scanner that hands open ports to Nmap)**](security-tools/rustscan-rustscan.md) | Fast TCP connect port discovery that pipes open ports into Nmap; its '65k ports in 3 seconds' and '17 minutes to 19 seconds' claims are unmeasured or GIF-only. | D | 🟡 Holds up in part |
 
+## [Disassemblers and instruction decoders](disassemblers/README.md)
+
+**The default:** Capstone (C) through the capstone crate bindings.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**iced-x86 (x86/x64 decoder, disassembler and assembler)**](disassemblers/icedland-iced.md) | Pure-Rust x86/x64 decoder, formatter and assembler that decoded at 257 MB/s and disassembled to text at 149 MB/s, 10.6x Capstone, in its authors' 2021 benchmark. | A | ✅ Holds up |
+
 ## [Lightweight dependencies for faster builds](lightweight-dependencies/README.md)
 
 **The default:** syn (with quote and proc-macro2) for proc macros, clap for command-line parsing.
@@ -201,6 +212,14 @@
 | [**unsynn (combinator parser for proc macros)**](lightweight-dependencies/crates-io-crates-unsynn.md) | Parser-combinator library for proc macros that parses only what you declare; a test macro built cold 2.2x faster than on syn and rebuilt 1.46x faster. | B | ✅ Holds up |
 | [**venial (lightweight declaration parser for proc macros)**](lightweight-dependencies/poignardazur-venial.md) | Declaration-only parser for derive macros; cut a clean miniserde check by about 30% against syn, but its own author now recommends it only for niche cases. | C | 🟡 Holds up in part |
 | [**watt (proc macros precompiled to WebAssembly)**](lightweight-dependencies/dtolnay-watt.md) | Runtime for proc macros shipped as precompiled WebAssembly, so users skip compiling the macro and syn; the speed claim is an unmeasured estimate. | D | 🟡 Holds up in part |
+
+## [Dynamic dispatch](dynamic-dispatch/README.md)
+
+**The default:** Box<dyn Trait> / &dyn Trait trait objects.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**enum_dispatch (trait objects to enums)**](dynamic-dispatch/gitlab-com-antonok-enum-dispatch.md) | Proc macro that turns a trait object into an enum of its implementors; 12x faster than Box<dyn> in its README, but only on methods that return a constant. | C | 🟡 Holds up in part |
 
 ## [Rust-powered Python packages](python-extensions/README.md)
 

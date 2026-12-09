@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**seite (static site generator)**](seite-sh-seite.md) | Rust static site generator that built 100-10,000 pages 1.8x-2.1x faster than Hugo and tied or edged Zola in its own November 2026 macOS run. | A | ✅ Holds up |
 | [**Docusaurus Faster (Rspack, SWC and Lightning CSS build for Docusaurus)**](facebook-docusaurus-faster.md) | Opt-in Docusaurus build on Rspack, SWC and Lightning CSS; 3x-4x faster cold builds on the Docusaurus team's own sites, about 2x in one independent CI report. | C | ✅ Holds up |
+| [**mermaid-rs-renderer (mmdr, Mermaid to SVG without a browser)**](1jehuang-mermaid-rs-renderer.md) | Mermaid-to-SVG renderer in Rust; 48x to 973x faster than mermaid-cli per diagram, almost all of it by not launching Chromium. | A | 🟡 Holds up in part |
 | [**Zola (static site generator)**](getzola-zola.md) | Single-binary Rust static site generator; 1.6x-1.9x faster than Hugo 0.169 from 100 to 10,000 pages in a 2026 third-party run, not the 4x often quoted. | A | 🟡 Holds up in part |
 | [**Rspress (Rspack-based docs site generator)**](web-infra-dev-rspress.md) | React/MDX docs site generator built on Rspack; ties Docusaurus 3.10 on production builds in an independent 500-page test, with a dev server about 2.5x quicker to first page. | B | 🟡 Holds up in part |
 | [**Blades (static site generator)**](grego-blades.md) | Minimal Rust static site generator with Mustache templates; about 20x faster than Hugo and Zola in its author's 2022 harness, but only on a site of a few pages. | C | 🟡 Holds up in part |
