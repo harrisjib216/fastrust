@@ -8,4 +8,6 @@
 |---|---|:-:|---|
 | [**quickjs-jit (JIT for QuickJS-NG with rquickjs bindings)**](longbridge-rquickjs.md) | Longbridge's JIT for rquickjs: up to 49x faster than the QuickJS-NG interpreter on scalar, numeric and call-heavy loops, level on strings, JSON and regexp, and slower than Bun throughout. | A | ✅ Holds up |
 | [**monoruby (Ruby VM and JIT compiler)**](sisshiki1969-monoruby.md) | Ruby implementation with its own JIT, written in Rust from scratch; on its own ruby-bench dashboard it averages 1.55x CRuby+YJIT, winning big on numeric kernels and trailing YJIT on Rails benchmarks. | C | ✅ Holds up |
+| [**pyre (Python in Rust with a PyPy-style tracing JIT)**](youknowone-pyre.md) | An experimental Python 3.15t in Rust with a PyPy-style meta-tracing JIT; 1.24x to 28.5x faster than CPython on ten synthetic loops, but most of Python is not implemented yet. | C | 🟡 Holds up in part |
+| [**pipa (ES2023 JavaScript runtime)**](restsend-pipa.md) | A from-scratch Rust JavaScript VM whose README claims to outperform QuickJS while its own V8-suite table shows it 2.4% slower overall. | C | ❌ Doesn't hold up |
 | [**rphp (PHP runtime in Rust)**](jolicode-rphp.md) | An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode. | C | ❌ Doesn't hold up |

@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/hack-ink/array-bytes",
+  "name": "array-bytes (Hexify / Dehexify)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "hex 0.4 (hex::encode and hex::decode)",
+  "verdict": "downgrade",
+  "verdict_reason": "Against the default hex crate the README's Criterion run holds up: hexify was 7.8x faster than hex::encode and dehexify 4.8x faster than hex::decode. But the same table shows const-hex encoding 11.6x faster than array-bytes and decoding 1.3x faster, and faster-hex ahead on decoding, so it is not the fast choice its own benchmark points to.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion benchmark is public and the machine, OS build and date are stated, but the rustc version and build flags are not.",
+  "claimed_speedup": "Encoding the same input: array_bytes::Hexify::hexify 10.997 µs vs hex::encode 85.524 µs, rustc_hex::to_hex 47.009 µs, faster_hex::hex_string 11.498 µs and const_hex::encode 946.55 ns. Decoding: array_bytes::Dehexify::dehexify 19.156 µs vs hex::decode 91.481 µs, hex::decode_to_slice 32.553 µs, faster_hex::hex_decode 28.545 µs, faster_hex::hex_decode_unchecked 11.799 µs and const_hex::decode 14.276 µs. That is 7.8x faster than hex at encoding and 4.8x at decoding, but 11.6x slower than const-hex at encoding (derived from page data).",
+  "workload": "Hex-encoding the 35,141-byte GPL-3.0 license text bundled in the repository (LICENSE-GPL3) to a String, and decoding that hex string back to a Vec<u8>, once per iteration",
+  "metric": "time per call (Criterion median)",
+  "hardware": "Apple M4 Max, 64 GB",
+  "os": "macOS 15.2 (24C101)",
+  "toolchain": "cargo bench (Criterion); rustc version not stated",
+  "benchmark_date": "2025-01-03",
+  "benchmark_url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/README.md",
+  "repo_url": "https://github.com/hack-ink/array-bytes",
+  "docs_url": "https://docs.rs/array-bytes",
+  "license": "Apache-2.0/GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std",
+  "install": "cargo add array-bytes",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-12-08",
+  "one_liner": "Hex and byte-array helpers from the Substrate ecosystem; hex encoding 7.8x and decoding 4.8x faster than the hex crate, but well behind const-hex at encoding.",
+  "how_it_is_fast": "Encoding is a plain 16-entry lookup per nibble written through a raw pointer into a pre-sized SmallVec, and decoding uses a 256-entry lookup table; hex 0.4 builds its output through a generic char iterator.",
+  "use_it_when": [
+    "You already use array-bytes for its fixed-size array and prefixed-hex conversions (common in Substrate/Polkadot code) and want to know it is not slow",
+    "You are replacing hex 0.4 and only need a moderate speedup without SIMD dependencies"
+  ],
+  "skip_it_when": [
+    "Hex throughput matters: const-hex encoded the same input 11.6x faster in this very benchmark, and faster-hex's unchecked decoder was faster at decoding",
+    "You need a permissive single license: the crate is Apache-2.0/GPL-3.0"
+  ],
+  "caveats": [
+    "One input size (about 35 KB), one Apple M4 Max machine, no rustc version",
+    "The README's numbers date from January 2025; hex, const-hex and faster-hex have released since",
+    "faster_hex::hex_decode_unchecked skips input validation, so its decode figure is not like-for-like with dehexify"
+  ],
+  "tradeoffs": [
+    "Uses unsafe set_len and pointer writes in the encoder",
+    "Slower than SIMD hex crates on large inputs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/README.md",
+      "quote": "The following benchmarks were run on a `Apple M4 Max 64GB - macOS 15.2 (24C101)`."
+    },
+    {
+      "url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/README.md",
+      "quote": "Fri, Jan 3rd, 2025"
+    },
+    {
+      "url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/README.md",
+      "quote": "array_bytes::Hexify::hexify      time: [10.978 µs 10.997 µs 11.021 µs]\nconst_hex::encode                time: [941.68 ns 946.55 ns 951.44 ns]\nfaster_hex::hex_string           time: [11.478 µs 11.498 µs 11.519 µs]\nfaster_hex::hex_encode_fallback  time: [11.546 µs 11.563 µs 11.580 µs]\nhex::encode                      time: [85.347 µs 85.524 µs 85.751 µs]\nrustc_hex::to_hex                time: [46.267 µs 47.009 µs 47.759 µs]"
+    },
+    {
+      "url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/README.md",
+      "quote": "array_bytes::Dehexify::dehexify  time: [19.143 µs 19.156 µs 19.173 µs]\narray_bytes::dehexify_slice_mut  time: [20.245 µs 20.274 µs 20.307 µs]\nconst_hex::decode                time: [13.861 µs 14.276 µs 14.975 µs]\nfaster_hex::hex_decode           time: [28.499 µs 28.545 µs 28.593 µs]\nfaster_hex::hex_decode_unchecked time: [11.775 µs 11.799 µs 11.828 µs]\nfaster_hex::hex_decode_fallback  time: [11.818 µs 11.840 µs 11.862 µs]\nhex::decode                      time: [90.870 µs 91.481 µs 92.126 µs]\nhex::decode_to_slice             time: [32.272 µs 32.553 µs 32.927 µs]"
+    },
+    {
+      "url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/benches/bench.rs",
+      "quote": "const DATA: &[u8] = include_bytes!(\"../LICENSE-GPL3\");"
+    },
+    {
+      "url": "https://github.com/hack-ink/array-bytes/blob/3878777645924f798c8ec02f9ad64d32a5feee73/Cargo.toml",
+      "quote": "hex_crate  = { package = \"hex\", version = \"0.4\" }"
+    }
+  ],
+  "checked": "2026-12-08"
+}

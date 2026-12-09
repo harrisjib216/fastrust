@@ -1,0 +1,9 @@
+# S3-compatible object storage
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md)</sub>
+
+**The default:** MinIO.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Garage (geo-distributed S3-compatible object store)**](git-deuxfleurs-fr-deuxfleurs-garage.md) | A lightweight geo-distributed S3 server; its 2022 self-study beat MinIO on tiny-object inserts and cross-site latency but trailed it on throughput. | C | 🟡 Holds up in part |

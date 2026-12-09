@@ -8,16 +8,21 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**bbolt-rs (Rust port of Go's bbolt)**](embedded-databases/ambaxter-bbolt-rs.md) | A Rust port of etcd's bbolt that beat the Go original on every benchmark pattern in 2024, by up to 2.4x on random-access reads. | A | ✅ Holds up |
+| [**anchored-leveldb (LevelDB reader)**](embedded-databases/robofinch-anchored-leveldb.md) | A Rust LevelDB reimplementation that scanned a 1 GB Minecraft world about 18% faster than Mojang's C++ fork, and 1.5x faster under memory pressure. | C | ✅ Holds up |
 | [**Raft Engine (log-structured store for TiKV's Multi-Raft logs)**](embedded-databases/tikv-raft-engine.md) | A bitcask-style append-only store for Raft logs that replaced RocksDB in TiKV, cutting write I/O by up to 40% and CPU by 10%. | C | ✅ Holds up |
 | [**AgateDB (Rust port of Badger for TiKV)**](embedded-databases/tikv-agatedb.md) | Experimental Rust port of Badger for TiKV; its own CI shows it 5x to 6x slower than RocksDB at writing small values, faster only at large-value reads. | A | 🟡 Holds up in part |
 | [**canopydb (B+tree KV store with a WAL)**](embedded-databases/arthurprs-canopydb.md) | Pure-Rust B+tree KV store with a write-ahead log; beat redb on every test and RocksDB on reads in its author's run, but LMDB still reads faster. | A | 🟡 Holds up in part |
 | [**doublets (links storage)**](embedded-databases/linksplatform-doublets-rs.md) | Associative links store that beats SQLite by 10x to 100x on (from, to) link operations but is mostly slower than SQLite when used to store ordinary records. | A | 🟡 Holds up in part |
 | [**fjall (pure-Rust LSM-tree)**](embedded-databases/fjall-rs-fjall.md) | Pure-Rust LSM-tree engine; beats RocksDB on batch writes and reads in one comparison, builds in seconds, compacts worse. | A | 🟡 Holds up in part |
+| [**Grafeo (embeddable graph database)**](embedded-databases/grafeodb-grafeo.md) | Embeddable Rust graph database with GQL, Cypher, SPARQL and SQL/PGQ; in its own benchmark suite it leads on many pattern-matching and traversal queries but trails NeuG or LadybugDB on others. | A | 🟡 Holds up in part |
 | [**heed (LMDB bindings)**](embedded-databases/meilisearch-heed.md) | Typed Rust wrapper over LMDB; fastest reads in redb's comparison, 4.6x RocksDB, but slower batch writes and 3x the disk. | A | 🟡 Holds up in part |
 | [**redb (copy-on-write B+tree KV store)**](embedded-databases/cberner-redb.md) | Pure-Rust ACID key-value store; 2.6x faster reads and single commits than RocksDB, but slower batch writes and larger files. | A | 🟡 Holds up in part |
+| [**Rollblock (rollbackable block key-value store)**](embedded-databases/ouziel-slama-rollblock.md) | In-memory block-scoped key-value store with instant rollback; 1.4M ops/s on an M4, 35x a naive per-block LMDB baseline that isn't like for like. | A | 🟡 Holds up in part |
 | [**rusqlite bulk inserts (cached prepared statements, multi-row batches, one transaction)**](embedded-databases/rusqlite-rusqlite-prepared-batched-inserts.md) | Batching SQLite inserts through rusqlite's cached prepared statements cut 100M inserts from about 3 minutes to 34 seconds. | B | 🟡 Holds up in part |
 | [**Bf-Tree (larger-than-memory range index with mini-page buffer pool)**](embedded-databases/microsoft-bf-tree.md) | Microsoft Research's Rust range index; paper claims 2.5x RocksDB on scans and 6x a B-Tree on writes, each against the baseline that flatters it. | C | 🟡 Holds up in part |
 | [**KiteSQL (formerly FnckSQL, embedded SQL database)**](embedded-databases/kipdata-kitesql.md) | Embedded SQL database in Rust over a key-value store; its LMDB backend ran TPC-C about 1.2x faster than SQLite, while the default RocksDB backend was slower. | C | 🟡 Holds up in part |
+| [**MPEdb (multi-process SQLite-compatible database)**](embedded-databases/punnerud-mpedb.md) | Multi-process, shared-memory SQL database with a sqlite3-compatible C API; 2-3x SQLite's concurrent multi-process writes without fsync, a tie once writes are durable. | C | 🟡 Holds up in part |
 | [**Native DB (typed embedded database with secondary indexes on redb)**](embedded-databases/vincent-herlemont-native-db.md) | Typed Rust embedded database on redb; its 'Fast' claim links to benchmarks where SQLite wins most rows, by up to 148x. | C | 🟡 Holds up in part |
 | [**SurrealKV (LSM-tree KV store with async commit pipeline)**](embedded-databases/surrealdb-surrealkv.md) | Pure-Rust LSM store from SurrealDB; vendor numbers show 7x to 27x RocksDB with per-commit sync, but RocksDB writes 2x faster without it. | C | 🟡 Holds up in part |
 | [**SurrealMX (in-memory MVCC key-value engine)**](embedded-databases/surrealdb-surrealmx.md) | Lock-free in-memory MVCC key-value store from SurrealDB; 2.6x to 28x the throughput of in-memory RocksDB on its makers' benchmark, with persistence off. | C | 🟡 Holds up in part |
@@ -36,6 +41,8 @@
 | [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](database-servers/particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |
 | [**pgrust (PostgreSQL rewritten in Rust, with the Gravity engine and pgrcolumnar)**](database-servers/malisper-pgrust.md) | PostgreSQL rewritten in Rust with a JIT-compiled vectorized engine and columnar tables; on ClickBench it beats ClickHouse 2.2x hot and 6.5x cold on a c6a.4xlarge. | B | ✅ Holds up |
 | [**ScramDB (PostgreSQL-compatible HTAP database)**](database-servers/scramdb-com.md) | Closed-source, PostgreSQL-compatible HTAP database; on ClickBench it is 390x faster than stock PostgreSQL and ahead of distributed rivals, but level with DuckDB. | B | ✅ Holds up |
+| [**Ember (Redis-compatible distributed cache)**](database-servers/kacy-ember.md) | Rust Redis-compatible cache with Raft and sharding; 1.8-1.9x Redis in redis-benchmark, but behind Redis on mixed memtier workloads and p99 latency. | C | 🟡 Holds up in part |
+| [**FeOx Server (Redis-compatible server)**](database-servers/mehrantsi-feox-server.md) | Redis-protocol server on the FeOxDB engine; about 2x Redis's pipelined throughput on a 16-core Mac, against a Redis of unstated version and configuration. | C | 🟡 Holds up in part |
 | [**Lux (Redis-compatible database)**](database-servers/lux-db-lux.md) | Sharded, multi-threaded Redis-protocol database whose withdrawn 2026 benchmark beat Redis only on deeply pipelined single-key commands. | C | 🟡 Holds up in part |
 | [**pg_jsonschema (JSON Schema validation for PostgreSQL, built with pgrx)**](database-servers/supabase-pg-jsonschema.md) | A thin pgrx wrapper over the jsonschema crate for JSON Schema CHECK constraints; 3.3x faster than the PL/pgSQL postgres-json-schema on one small schema, down from the ~15x it first claimed. | C | 🟡 Holds up in part |
 | [**PL/Rust (trusted Rust procedural language for PostgreSQL)**](database-servers/tcdi-plrust.md) | A trusted procedural language that compiles CREATE FUNCTION bodies to native code with pgrx; AWS measured it 4.4x faster than PL/pgSQL on one numeric array function in 2023. | C | 🟡 Holds up in part |
@@ -80,6 +87,7 @@
 | [**fast-hnsw**](vector-search/nataliyakosmyna-fast-hnsw.md) | Pure-Rust HNSW index that inserts and searches 1.4x to 3.7x faster than hnsw_rs single-threaded, at the cost of much lower recall than rust-cv's hnsw on larger high-dimensional sets. | C | 🟡 Holds up in part |
 | [**turbovec (TurboQuant vector index)**](vector-search/ryancodrai-turbovec.md) | In-process 2- and 4-bit quantized vector index (Google's TurboQuant); 3.8x-5.1x faster search than FAISS FastScan at 100K vectors, with no training step. | C | 🟡 Holds up in part |
 | [**USearch (HNSW-style vector index, Rust bindings to a C++ core)**](vector-search/unum-cloud-usearch.md) | Embeddable HNSW-style vector index with Rust bindings; its crate README claims 10x faster than FAISS, but the authors' 2026 reruns show 1.9-4.4x faster builds and level to 3.7x faster search. | C | 🟡 Holds up in part |
+| [**vectX, formerly DistX (Qdrant-compatible vector database)**](vector-search/antonellof-vectx.md) | Qdrant-API-compatible in-memory vector store; announced as 6.3x faster than Qdrant, but its own performance page shows identical numbers and Redis faster. | C | ❌ Doesn't hold up |
 
 ## [Streaming, logging and analytics servers](data-infrastructure/README.md)
 
@@ -87,12 +95,17 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**apitap (database-to-database ingestion engine)**](data-infrastructure/apitap-apitap-lib.md) | Rust table-copy engine with a Python API; its checksum-validated runs beat ingestr 9-24x and dlt 35-130x, and still finish in a 256 MB container where those OOM. | A | ✅ Holds up |
 | [**GreptimeDB (observability database for metrics, logs and traces)**](data-infrastructure/greptimeteam-greptimedb.md) | Rust database for metrics, logs and traces on object storage; about 2x faster than Elasticsearch on JSONBench, but no longer first and behind ClickHouse. | B | 🟡 Holds up in part |
 | [**Parseable (observability data lake for logs, metrics and traces)**](data-infrastructure/parseablehq-parseable.md) | Rust observability store that writes logs to Parquet on object storage and queries them with DataFusion; 2-3x faster than Elasticsearch on ClickBench, but well behind ClickHouse. | B | 🟡 Holds up in part |
 | [**Curvine (distributed cache file system)**](data-infrastructure/curvineio-curvine.md) | A Rust distributed cache over object storage that reports up to 3.7x Alluxio's read throughput, though against Alluxio's own published numbers rather than a shared run. | C | 🟡 Holds up in part |
 | [**Feldera (incremental SQL engine)**](data-infrastructure/feldera-feldera.md) | Rust engine that keeps SQL views up to date incrementally; its 2024 Nexmark run beat Flink 1.15 on 18 of 19 queries, 2.2x by geometric mean and up to 6.2x. | C | 🟡 Holds up in part |
 | [**Materialize (incrementally maintained SQL views)**](data-infrastructure/materializeinc-materialize.md) | Postgres-compatible Rust engine that keeps SQL views incrementally up to date; its 2024 test answered one complex view hundreds of times faster than an Aurora replica recomputing it. | C | 🟡 Holds up in part |
+| [**promql-rs (PromQL engine on DataFusion)**](data-infrastructure/prometheus-community-promql-rs.md) | Experimental PromQL engine compiling queries to DataFusion plans; the Prometheus blog reports 4.8-24x faster 100k-series range queries than Go Prometheus. | C | 🟡 Holds up in part |
+| [**ReductStore (time-series blob store)**](data-infrastructure/reductstore-reductstore.md) | Rust time-series store for blobs (images, sensor packets); the vendor measured 9x to 83x MinIO's blob throughput, but against a MinIO client that writes and lists one object at a time. | C | 🟡 Holds up in part |
 | [**RisingWave (streaming database)**](data-infrastructure/risingwavelabs-risingwave.md) | Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases. | C | 🟡 Holds up in part |
+| [**Rotel (OpenTelemetry collector)**](data-infrastructure/streamfold-rotel.md) | Rust OpenTelemetry collector; 1.3x the Go Collector's Kafka-to-ClickHouse trace throughput like for like, about 4x after Rotel-specific tuning. | C | 🟡 Holds up in part |
+| [**scrape.rs (prometheus-expfmt and prometheus-relabel)**](data-infrastructure/prometheus-scrape-rs.md) | Official Prometheus Rust crates for exposition decoding and relabeling; the project blog reports 35.8x faster vectorized relabeling and 8.1x faster decoding than Go. | C | 🟡 Holds up in part |
 | [**Arroyo (streaming SQL engine)**](data-infrastructure/arroyosystems-arroyo.md) | Rust streaming SQL engine on Arrow and DataFusion; its '10x faster sliding windows than Flink' rests on two 2023 charts with no Flink version or setup. | D | 🟡 Holds up in part |
 | [**Pathway (Python stream processing on a Rust engine)**](data-infrastructure/pathwaycom-pathway.md) | A Python stream processor on a Rust differential-dataflow engine; on par with Flink for WordCount, about 20x to 50x faster on iterative PageRank in its own 2023 runs. | D | 🟡 Holds up in part |
 | [**Vector (observability data pipeline)**](data-infrastructure/vectordotdev-vector.md) | Rust log and metrics pipeline from Datadog; its README's 2019 throughput wins over Fluent Bit and Logstash were withdrawn by its own harness in 2026. | C | ❌ Doesn't hold up |
@@ -133,6 +146,7 @@
 | [**scylla (ScyllaDB Rust Driver, async CQL driver)**](datastore-clients/scylladb-scylla-rust-driver.md) | Pure-Rust shard-aware CQL driver for ScyllaDB and Cassandra; about 3x faster than gocql in a 2021 run, level with the DataStax C++ driver in charts. | C | 🟡 Holds up in part |
 | [**fred (async Redis and Valkey client)**](datastore-clients/aembke-fred-rs.md) | Async Redis/Valkey client with automatic pipelining; its own benchmark had it level with redis-rs unpipelined, and its 10x lead came against a pooled, non-sharing redis-rs. | C | ❌ Doesn't hold up |
 | [**rumqttc (MQTT client)**](datastore-clients/bytebeamio-rumqtt-rumqttc.md) | Async and blocking MQTT client for Rust; its published 18x lead over Paho Go compares 100 in-flight publishes with one at a time. | C | ❌ Doesn't hold up |
+| [**cdrs-tokio (pure-Rust Cassandra/ScyllaDB driver)**](datastore-clients/krojew-cdrs-tokio.md) | A configurable pure-Rust Cassandra driver whose only published benchmark, chart-only from 2021, shows it level with or behind cassandra-cpp rather than faster. | D | ❌ Doesn't hold up |
 
 ## [In-memory caches](caches/README.md)
 
@@ -180,3 +194,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**smb2 (pure-Rust SMB2/3 client)**](network-file-sharing/vdavid-smb2.md) | Pipelined pure-Rust SMB2/3 client; on one QNAP NAS it beat the native macOS SMB client by 1.3x to 5.1x in most operations and the smb crate by 3x to 8x. | C | ✅ Holds up |
+
+## [S3-compatible object storage](object-storage/README.md)
+
+**The default:** MinIO.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Garage (geo-distributed S3-compatible object store)**](object-storage/git-deuxfleurs-fr-deuxfleurs-garage.md) | A lightweight geo-distributed S3 server; its 2022 self-study beat MinIO on tiny-object inserts and cross-site latency but trailed it on throughput. | C | 🟡 Holds up in part |

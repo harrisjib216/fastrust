@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/noahbald/oxvg",
+  "name": "OXVG (SVG optimiser)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "SVGO 4.0.0 with its default preset, run on Node.js and on Bun",
+  "verdict": "downgrade",
+  "verdict_reason": "In the author's single run OXVG averaged 0.2 ms per file against SVGO's 6.0 ms on the W3C suite (30x) and 3.7 ms against 196.5 ms on the Oxygen icons (53x), consistent with 'up to 50x'. But OXVG walks directories with a parallel walker while SVGO runs in one single-threaded Node process, svgcleaner (also Rust, run in parallel) was within 1.5x of OXVG on the icons, and no machine is named.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the commands are on the wiki page, but it is a single run with no hardware, OS or rustc version, and the numbers are only in chart source.",
+  "claimed_speedup": "\"up to 50x faster\" than SVGO. Average time per file, W3C SVG 1.1 suite (1139 files): SVGO 4.0.0 on Node 6.0 ms, on Bun 4.9 ms, SVGCleaner 0.9.6 2.5 ms, OXVG 0.2 ms; Oxygen icon theme (5093 files): 196.5, 160.0, 5.5 and 3.7 ms. 30x and 53x against SVGO on Node (ratios derived from page data).",
+  "workload": "Optimising whole directories with default presets: oxvg optimise -r, svgo -f -r in one Node or Bun process, svgcleaner once per file through nushell par-each; total time divided by file count.",
+  "metric": "average time per file",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Release build; rustc not stated",
+  "benchmark_date": "2026-10",
+  "benchmark_url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+  "repo_url": "https://github.com/noahbald/oxvg",
+  "docs_url": "https://docs.rs/oxvg",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CLI binary, Cargo, Node.js (@oxvg/napi) and WebAssembly",
+  "install": "cargo install oxvg",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust SVG optimiser modelled on SVGO's defaults; 30-53x faster per file than SVGO in the author's single run, partly from processing files in parallel.",
+  "how_it_is_fast": "Native Rust parsing and optimisation passes with no Node startup or garbage collector, and a parallel directory walker (the ignore crate's build_parallel) that optimises several files at once.",
+  "use_it_when": [
+    "Optimising large icon sets or asset directories in CI where SVGO time adds up",
+    "You want SVGO-like optimisation from Rust, Node or WASM"
+  ],
+  "skip_it_when": [
+    "You depend on SVGO plugins whose behaviour OXVG doesn't match; the README says it isn't a 1-for-1 replacement",
+    "Package size matters: the Node build is 11.5MB against SVGO's 1.45MB"
+  ],
+  "caveats": [
+    "Single run with no machine stated; the page says the results are not statistically pure",
+    "OXVG processes files in parallel while SVGO runs single-threaded, so part of the ratio is core count",
+    "svgcleaner, another Rust tool, was close to OXVG on the Oxygen icons (5.5 vs 3.7 ms)"
+  ],
+  "tradeoffs": [
+    "Much larger binaries and packages than SVGO",
+    "Output size was level with SVGO on the Oxygen icons and slightly smaller on the W3C suite"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/noahbald/oxvg/blob/e4739bad558a5e12ee3d58380744f55b13eb05ee/readme.md",
+      "quote": "It can run [up to 50x faster](https://github.com/noahbald/oxvg/wiki/Benchmarks), especially on larger file-sets."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "title \"Average cleaning time (ms) in W3C SVG 1.1 TestSuite\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "x-axis [\"SVGO 4.0.0 (Node)\", \"SVGO 4.0.0 (Bun)\", \"SVGCleaner 0.9.6\", OXVG]"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "bar [6.0, 4.9, 2.5, 0.2]"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "title \"Average cleaning time (ms) in Oxygen icon theme\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "bar [196.5, 160.0, 5.5, 3.7]"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "# NOTE: There are 1139 w3c files and 5093 oxygen files"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "These results are not statistically pure; they are based off a single run of the commands specified above."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "| OXVG         | Binary, Cargo, Node, Wasm | 19.8MB        | 11.5MB      | 17.8MB          |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wiki/noahbald/oxvg/Benchmarks.md",
+      "quote": "| SVGO         | Node, Web                 | N/A           | 1.45MB      | 0.8MB           |"
+    },
+    {
+      "url": "https://github.com/noahbald/oxvg/blob/e4739bad558a5e12ee3d58380744f55b13eb05ee/crates/oxvg/src/walk.rs",
+      "quote": ".build_parallel()"
+    }
+  ],
+  "checked": "2026-12-08"
+}

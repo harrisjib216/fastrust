@@ -89,7 +89,8 @@
     {"slug": "caches", "title": "In-memory caches", "default": "A HashMap with hand-written eviction, or the lru crate"},
     {"slug": "files-and-directories", "title": "Files and directories", "default": "std::fs and walkdir"},
     {"slug": "erasure-coding", "title": "Erasure coding (Reed-Solomon)", "default": "reed-solomon-erasure"},
-    {"slug": "network-file-sharing", "title": "Network file sharing clients (SMB, NFS)", "default": "The OS built-in SMB client (kernel mount), or the smb crate"}]},
+    {"slug": "network-file-sharing", "title": "Network file sharing clients (SMB, NFS)", "default": "The OS built-in SMB client (kernel mount), or the smb crate"},
+    {"slug": "object-storage", "title": "S3-compatible object storage", "default": "MinIO"}]},
   {"slug": "server-and-networking", "title": "Server and networking", "categories": [
     {"slug": "web-frameworks", "title": "Web frameworks", "default": "axum on hyper and Tokio"},
     {"slug": "http-clients", "title": "HTTP clients", "default": "reqwest"},
@@ -124,6 +125,7 @@
     {"slug": "deep-learning-frameworks", "title": "Deep learning frameworks", "default": "PyTorch in eager mode driven from Python"},
     {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
     {"slug": "technical-analysis", "title": "Technical analysis indicators", "default": "ta-rs (the ta crate) for Rust streaming indicators; TA-Lib in Python"},
+    {"slug": "chess", "title": "Chess move generation", "default": "Stockfish's move generator (C++), or the chess crate in Rust"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
     {"slug": "computer-vision", "title": "Computer vision and OCR", "default": "OpenCV, Pillow or Tesseract"},

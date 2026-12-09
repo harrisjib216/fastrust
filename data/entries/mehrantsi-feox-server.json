@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/mehrantsi/feox-server",
+  "name": "FeOx Server (Redis-compatible server)",
+  "domain": "storage",
+  "category": "database-servers",
+  "baseline": "Redis (version and configuration not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "Throughput was 1.9-2.0x Redis on memtier mixes and 2.5-2.6x on redis-benchmark with 64-deep pipelines, but the run was on a 16-core Mac against a Redis whose version, io-threads and persistence settings aren't given, so it mostly compares a thread-per-core server with Redis's single command thread; pub/sub was slightly slower (0.97x), and no scripts or raw results are published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README tables with client parameters; the machine is described only as macOS with 16 cores, there is no Redis version or configuration, no rustc version, and no benchmark scripts.",
+  "claimed_speedup": "memtier_benchmark on macOS (16 cores, 50 clients, pipeline 16), FeOx vs Redis ops/sec: 50% SET/50% GET 2,980,228 vs 1,492,622 (2.0x, p50 1.09ms vs 2.08ms); 25% SET/75% GET 3,002,196 vs 1,601,475 (1.9x); 10% SET/90% GET 2,785,080 vs 1,370,185 (2.0x); PUBLISH 138,000 vs 142,857 (0.97x). redis-benchmark (1M random keys, 50 clients, pipeline 64): SET 3,952,569 vs 1,538,461 (2.6x), GET 5,025,125 vs 2,004,008 (2.5x).",
+  "workload": "memtier_benchmark cache, session-store and content-cache mixes plus PUBLISH (100K requests per client), and redis-benchmark SET and GET over 1M random keys.",
+  "metric": "operations/sec; p50 latency",
+  "hardware": "Mac with 16 cores (model not stated)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2025-09",
+  "benchmark_url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+  "repo_url": "https://github.com/mehrantsi/feox-server",
+  "docs_url": "https://feoxdb.com",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Not stated; benchmarked on macOS",
+  "install": "cargo install feox-server",
+  "maintenance_status": "stale (last commit 2025-12-08)",
+  "stars": null,
+  "last_commit": "2025-12-08",
+  "one_liner": "Redis-protocol server on the FeOxDB engine; about 2x Redis's pipelined throughput on a 16-core Mac, against a Redis of unstated version and configuration.",
+  "how_it_is_fast": "Thread-per-core request handling over FeOxDB's lock-free in-memory structures spreads pipelined GET/SET traffic across all cores, where Redis executes commands on one main thread.",
+  "use_it_when": [
+    "Cache-style GET/SET traffic on many-core machines where a single Redis instance is CPU-bound and you don't want to shard"
+  ],
+  "skip_it_when": [
+    "You need Redis features beyond its command subset (Lua, streams, modules, cluster)",
+    "Pub/sub-heavy workloads, where it matched Redis rather than beating it"
+  ],
+  "caveats": [
+    "No Redis version, io-threads, persistence or eviction settings",
+    "Only medians/p50 latencies; no repeat counts or scripts",
+    "Laptop-class macOS run rather than a Linux server"
+  ],
+  "tradeoffs": [
+    "Covers a subset of Redis commands"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "Testing with `memtier_benchmark` on macOS (16 cores, 50 clients, 100K requests, pipeline 16):"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "| **Cache Simulation** (50% SET, 50% GET) | 2,980,228 | 1,492,622 | **2.0x** | 1.09ms | 2.08ms |"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "| **Session Store** (25% SET, 75% GET) | 3,002,196 | 1,601,475 | **1.9x** | 1.06ms | 1.91ms |"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "| **Content Cache** (10% SET, 90% GET) | 2,785,080 | 1,370,185 | **2.0x** | 1.13ms | 2.27ms |"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "| **Pub/Sub** (PUBLISH only) | 138,000 | 142,857 | 0.97x | 0.047ms | 0.039ms |"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "Testing with `redis-benchmark` (1M random keys, 50 clients, pipeline 64):"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "| **SET** | 3,952,569 | 1,538,461 | **2.6x** |"
+    },
+    {
+      "url": "https://github.com/mehrantsi/feox-server/blob/8871393633109255eafbd404ebaa25b77bd5ddc6/README.md",
+      "quote": "| **GET** | 5,025,125 | 2,004,008 | **2.5x** |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

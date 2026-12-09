@@ -108,6 +108,7 @@
 | [**wordchipper (byte-level BPE tokenizer for OpenAI-style vocabularies)**](ml-inference/zspacelabs-wordchipper.md) | BPE tokenizer for OpenAI-style vocabularies; independently about 6x HF tokenizers 0.23 per thread, with ids that differed on 4 of 16 cells. | B | 🟡 Holds up in part |
 | [**ffsvm**](ml-inference/ralfbiedert-ffsvm-rust.md) | Classifier for libSVM-trained models, reported 2.5-14x faster than libSVM on dense models, from 2018 measurements on a 2015 laptop. | C | 🟡 Holds up in part |
 | [**gline-rs (GLiNER inference)**](ml-inference/fbilhaut-gline-rs.md) | Rust GLiNER zero-shot NER runtime on ONNX Runtime, measured about 4x faster than the Python reference on one CPU run. | C | 🟡 Holds up in part |
+| [**lele (ahead-of-time ONNX-to-Rust inference)**](ml-inference/miuda-ai-lele.md) | Compiles ONNX models to Rust ahead of time; beats single-threaded ONNX Runtime on Apple Silicon (1.3-3x) but wins only 2 of 7 models on an AVX-512 EPYC. | C | 🟡 Holds up in part |
 | [**llm-tokenizer (SMG gateway's tokenizer crate)**](ml-inference/smg-project-smg-llm-tokenizer.md) | The SMG gateway's tokenizer crate: about 28x faster than tokenizers 0.23.2's default pipeline in its own csv, but behind fastokens on most byte-level BPE vocabularies. | C | 🟡 Holds up in part |
 | [**mel_spec (mel spectrogram and filterbank frontends)**](ml-inference/wavey-ai-mel-spec.md) | Pure-Rust mel spectrogram and Kaldi filterbank frontends for ASR; 2x faster than NeMo's TorchScript featurizer on libtorch on one M1 core, with matching output. | C | 🟡 Holds up in part |
 | [**safetensors (tensor file format and loader)**](ml-inference/huggingface-safetensors.md) | Pickle-free tensor format with a Rust loader that memory-maps weights; loaded GPT-2 76.6x faster than torch.load on CPU and 2.1x on GPU in 2022. | C | 🟡 Holds up in part |
@@ -152,6 +153,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Wickra (technical-analysis indicators)**](technical-analysis/wickra-lib-wickra.md) | Streaming technical indicators far faster than recompute-per-tick Python libraries; in Rust, ta-rs streams all six measured indicators faster and only its SIMD batch beats kand. | A | 🟡 Holds up in part |
+
+## [Chess move generation](chess/README.md)
+
+**The default:** Stockfish's move generator (C++), or the chess crate in Rust.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**shakmaty (chess move generation)**](chess/niklasf-shakmaty.md) | Chess and chess-variant rules library used by lichess tooling; its 2019 perft snapshot beat Stockfish 8's perft and trailed the chess crate by about 25%. | C | ✅ Holds up |
 
 ## [GPU compute and graphics APIs](gpu-compute/README.md)
 
@@ -207,6 +216,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**kornia-rs (computer vision library, Rust with Python bindings)**](computer-vision/kornia-kornia-rs.md) | Rust computer vision library with Python bindings whose own Jetson benchmarks beat cv2 by 1.4x-4x on most image ops, tie it on JPEG and color conversion, and overstate the rest. | A | 🟡 Holds up in part |
+| [**Faint Light (plate solver)**](computer-vision/fschuindt-faint-light.md) | Rust plate solver serving astrometry.net's Nova API from the same index files; 32x faster than astrometry.net as installed, about 6x faster than its solver alone. | C | 🟡 Holds up in part |
 
 ## [Plotting and charts](plotting/README.md)
 
@@ -260,6 +270,7 @@
 |---|---|:-:|---|
 | [**rav1d (AV1 decoder, Rust port of dav1d)**](video/memorysafety-rav1d.md) | Memory-safe Rust port of the dav1d AV1 decoder; it aims for parity with dav1d but runs about 5-9% slower in every published measurement. | A | 🟡 Holds up in part |
 | [**rust_h265 (pure-Rust HEVC decoder)**](video/roticv-rust-h265.md) | Standalone pure-Rust HEVC decoder that by its own benchmarks is 1.5x-1.6x slower than single-threaded FFmpeg on 8-bit video and 1.3x-1.5x faster on 10-bit. | A | 🟡 Holds up in part |
+| [**fframes (programmatic video rendering)**](video/dmtrkovalenko-fframes.md) | Rust framework for rendering video from code; its GPU backend exported a 99,000-circle stress scene about 27-32x faster than Remotion, its CPU backend about 1.6x. | C | 🟡 Holds up in part |
 
 ## [Physics engines](physics/README.md)
 

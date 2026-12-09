@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**codestats (lines-of-code counter)**](trypsynth-codestats.md) | A lines-of-code counter that counted linux in 169 ms against tokei's 995 ms and scc's 574 ms on equal work, using less memory than either. | A | ✅ Holds up |
 | [**crabz (parallel gzip compressor)**](sstadick-crabz.md) | pigz-style parallel gzip, zlib, deflate, BGZF and Snappy compressor built on gzp; 1.6x to 2.6x faster than pigz 2.4 in its README, almost all of it from using zlib-ng instead of zlib. | A | ✅ Holds up |
 | [**frawk (JIT-compiled AWK with CSV/TSV support)**](ezrosent-frawk.md) | AWK dialect JIT-compiled with LLVM or Cranelift, with real CSV/TSV parsing; in its author's benchmarks up to 5.9x faster than gawk and mawk on one core, but tied gawk on group-by. | A | ✅ Holds up |
 | [**paketkoll (installed-package file integrity checker)**](vorpalblade-paketkoll.md) | Parallel replacement for paccheck and debsums that checks installed files against the package database; 3.3x to 17x faster wall time on 4 to 24 threads. | A | ✅ Holds up |
