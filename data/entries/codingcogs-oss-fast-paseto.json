@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/CodingCogs-OSS/Fast-Paseto",
+  "name": "fast-paseto (PASETO tokens, Python package)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "pyseto (pure Python on pyca/cryptography); also python-paseto and pypaseto (libsodium via pysodium), and PyJWT for reference",
+  "verdict": "downgrade",
+  "verdict_reason": "The table supports a Rust speedup on symmetric v4.local tokens, but the summary overstates it. Encode/decode is 4.4x and 5.3x faster than pyseto, yet only 2.1-3.1x faster than python-paseto and pypaseto, not '4-5x faster than the other PASETO libraries'. Ed25519 verification is 2.5-2.9x faster. Signing is a wash, with the libsodium libraries about 10% ahead.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is in the repository and Python version and OS are stated, but the CPU is given only as 'i7-13xxH' and library versions are not listed.",
+  "claimed_speedup": "Times slower than fast-paseto (pyseto / python-paseto / pypaseto): v4.local encode 4.4x / 2.1x / 3.0x; v4.local decode 5.3x / 2.4x / 3.1x; v4.public verify 2.9x / 2.5x / 2.5x; v4.public sign 1.1x / 0.9x / 0.9x. Absolute: v4.local encode 4.33 µs vs 19.0 µs (pyseto); verify 34.9 µs vs 99.9 µs",
+  "workload": "Per-operation timings for PASETO v4 tokens with the same claims dict, JSON serialization included: key generation, v4.local encrypt/decrypt and v4.public sign/verify.",
+  "metric": "latency",
+  "hardware": "Intel Core i7-13xxH laptop CPU",
+  "os": "Windows 11",
+  "toolchain": "Python 3.11, release build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+  "repo_url": "https://github.com/CodingCogs-OSS/Fast-Paseto",
+  "docs_url": "https://pypi.org/project/fast-paseto/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython wheels for Linux, macOS and Windows",
+  "install": "pip install fast-paseto",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "Rust PASETO for Python; v4.local tokens 4.4-5.3x faster than pyseto but 2.1-3.1x vs libsodium-based libraries, and signing is no faster.",
+  "how_it_is_fast": "Claims are serialized and the token is encrypted, MACed, encoded and parsed in one Rust call; pyseto builds the token in Python around separate pyca/cryptography calls. For Ed25519 signing all libraries spend most of the time in the same primitive, so there is nothing to gain.",
+  "use_it_when": [
+    "You issue or validate many v4.local (symmetric) PASETO tokens per request",
+    "You verify v4.public tokens at high rates"
+  ],
+  "skip_it_when": [
+    "Your cost is v4.public signing, which was no faster than the libsodium-based libraries",
+    "Token handling is a negligible share of request time"
+  ],
+  "caveats": [
+    "First-party numbers on one Windows laptop",
+    "The README's '4-5x faster than the other PASETO libraries' holds only against pyseto"
+  ],
+  "tradeoffs": [
+    "A compiled dependency, but no libsodium system library needed",
+    "Version 1.0.0 of a young project"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "Measured on Python 3.11 / Windows 11 (i7-13xxH) with a\nrelease build."
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.local encode | **4.33 µs** | 19.0 µs | 8.98 µs | 13.1 µs | 9.28 µs |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.local decode | **4.02 µs** | 21.5 µs | 9.68 µs | 12.6 µs | 11.4 µs |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.public decode (verify) | **34.9 µs** | 99.9 µs | 86.4 µs | 87.6 µs | 94.1 µs |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| Operation | pyseto | python-paseto | pypaseto | PyJWT |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.local encode | 4.4x | 2.1x | 3.0x | 2.1x |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.local decode | 5.3x | 2.4x | 3.1x | 2.8x |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.public encode (sign) | 1.1x | 0.9x | 0.9x | 1.0x |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "| v4.public decode (verify) | 2.9x | 2.5x | 2.5x | 2.7x |"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "Symmetric paths are where the Rust core pays off most: 4-5x faster than the other PASETO\n  libraries on encode/decode"
+    },
+    {
+      "url": "https://github.com/CodingCogs-OSS/Fast-Paseto/blob/e5a7d0ed881d55d1ecd76b51c8730a86fb5013ea/README.md",
+      "quote": "Ed25519 **signing** is a wash. The libsodium-backed libraries edge ahead by roughly 10%,"
+    }
+  ],
+  "checked": "2026-12-09"
+}

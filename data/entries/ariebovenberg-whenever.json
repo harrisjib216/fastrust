@@ -1,0 +1,134 @@
+{
+  "id": "https://github.com/ariebovenberg/whenever",
+  "name": "whenever (typed, DST-safe datetimes for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The standard library's datetime/zoneinfo (with dateutil for calendar arithmetic); also Arrow and Pendulum",
+  "verdict": "confirm",
+  "verdict_reason": "The README chart for a mixed workload (parse, normalize, compare to now, shift, change time zone and format, 1M times) puts whenever's Rust extension at 0.37 s against 1.88 s for the standard library (5.1x), 34 s for Arrow and 89 s for Pendulum. The per-operation chart in the docs is consistent with 'usually the standard library as well': whenever wins clearly on ISO formatting (54 vs 635 ns), shifting and time-zone conversion, but construction of a zoned datetime and instant subtraction are ties (251 vs 254 ns, 30 vs 31 ns).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the pyperf scripts are in the repository and the docs state the machine and a PGO+LTO Python build, but results are published only as chart labels and the README chart does not state its environment.",
+  "claimed_speedup": "README chart, seconds: Whenever 0.37, datetime 1.88, Whenever (pure python) 9.1, Arrow 34, Pendulum 89. Docs per operation, whenever vs datetime: now() 67 ns vs 152 ns, shift 118 ns vs 483 ns, format ISO 54 ns vs 635 ns, parse ISO 59 ns vs 108 ns, instantiate ZDT 251 ns vs 254 ns, time difference 30 ns vs 31 ns",
+  "workload": "Common datetime operations (now, ISO parse and format, zoned construction, exact and calendar shifts, time-zone conversion, UTC normalization, differences), timed with pyperf; the README chart chains several of them 1M times.",
+  "metric": "time",
+  "hardware": "Apple M1 Pro (32 GB) for the docs charts",
+  "os": "macOS 26.5",
+  "toolchain": "Python 3.14.6 (PGO+LTO build)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/performance.md",
+  "repo_url": "https://github.com/ariebovenberg/whenever",
+  "docs_url": "https://whenever.readthedocs.io/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust extension with a pure-Python fallback backend",
+  "platforms": "CPython wheels for Linux, macOS and Windows; pure-Python wheel elsewhere",
+  "install": "pip install whenever",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Typed, DST-safe datetimes for Python with a Rust core; 5.1x faster than stdlib datetime on a mixed workload and 90x faster than Arrow, with some single operations tied.",
+  "how_it_is_fast": "Each value stores its UTC offset when it is built, so normalizing, comparing and subtracting are integer arithmetic with no time-zone lookup, and parsing and formatting use single-pass byte-level code in Rust. Arrow and Pendulum wrap datetime objects and add Python layers on every call.",
+  "use_it_when": [
+    "You do time-zone-aware arithmetic and parsing/formatting in hot paths (event processing, scheduling)",
+    "You are on Arrow or Pendulum, which were 90-240x slower on the README workload"
+  ],
+  "skip_it_when": [
+    "Your code only constructs datetimes and subtracts instants, where stdlib was level",
+    "You must pass stdlib datetime objects through a framework and would convert at every boundary"
+  ],
+  "caveats": [
+    "First-party charts; the README chart's environment is not stated",
+    "Numbers are chart labels, not tables"
+  ],
+  "tradeoffs": [
+    "A different API and types from datetime",
+    "A compiled extension (the pure-Python backend is about 5x slower than stdlib on the README workload)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/README.md",
+      "quote": "It's also **way faster** than other third-party libraries, and usually the standard library as well."
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/README.md",
+      "quote": "Parse, normalize, compare to now, shift, change time zone, and format (1M times)"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/benchmarks/comparison/graph-light.svg",
+      "quote": "time: 0.37; tool: Whenever; timeFormat: 0.4s"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/benchmarks/comparison/graph-light.svg",
+      "quote": "time: 1.88; tool: datetime; timeFormat: 1.9s"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/benchmarks/comparison/graph-light.svg",
+      "quote": "time: 9.1; tool: Whenever (pure python); timeFormat: 9.1s"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/benchmarks/comparison/graph-light.svg",
+      "quote": "time: 34; tool: Arrow; timeFormat: 34s"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/benchmarks/comparison/graph-light.svg",
+      "quote": "time: 89; tool: Pendulum; timeFormat: 91s"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/performance.md",
+      "quote": "All benchmarks on this page were run on an Apple M1 Pro (32 GB, macOS 26.5)\nusing Python 3.14.6 (PGO+LTO build)."
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">now()</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">67 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">152 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">118 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">483 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">54 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">635 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">59 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">108 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">251 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">254 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">30 ns</text>"
+    },
+    {
+      "url": "https://github.com/ariebovenberg/whenever/blob/f481fb5fcf9ac8c867b2a18bc1c36f1726ba7cb3/docs/_static/benchmarks/timing-light.svg",
+      "quote": ">31 ns</text>"
+    }
+  ],
+  "checked": "2026-12-09"
+}
