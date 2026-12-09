@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/cehteh/dirinventory",
+  "name": "dirinventory (multithreaded directory traversal, against GNU find)",
+  "domain": "storage",
+  "category": "files-and-directories",
+  "baseline": "GNU find (single-threaded), piped to wc -l",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '20 times faster' is not in its own notes: the best run on the 212M-entry backup tree is 3:26.64 vs find's 54:20.20, 15.8x (derived from page data), with 64 threads; on a USB HDD the best is 2:41.82 vs 4:50.03, 1.8x. The baseline is single-threaded find, so this shows what parallel I/O submission buys, not an edge over other parallel walkers (fd, jwalk, the ignore crate), which weren't tested. Single runs, and the crate was abandoned at 0.7.0 in January 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party notes with /usr/bin/time output, CPU, filesystem and cache-dropping method stated, but one run per setting, a live production system 'not completely idle', and the test harness is the crate's ignored unit test.",
+  "claimed_speedup": "212M-entry ext4 tree on RAID6 + dm-cache: find 54:20.20; 1 thread 27:22.23; 16 threads 7:29.27; 64 threads 3:26.64. USB3 laptop HDD (655,021 entries): find 4:50.03; 64 threads 2:41.82. README: 20 times faster in the most extreme case, 1.6 times on slow spinning disks",
+  "workload": "List every entry of a directory tree after dropping kernel caches, output piped to wc -l",
+  "metric": "wall-clock time from /usr/bin/time -v",
+  "hardware": "AMD Ryzen 9 3900X, 64 GB RAM; RAID6 HDDs with dm-cache, and a USB3 laptop HDD",
+  "os": "Linux, ext4",
+  "toolchain": "",
+  "benchmark_date": "2022-01",
+  "benchmark_url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+  "repo_url": "https://github.com/cehteh/dirinventory",
+  "docs_url": "https://docs.rs/dirinventory",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix (uses openat/fstatat)",
+  "install": "cargo add dirinventory",
+  "maintenance_status": "abandoned (last release 0.7.0 in January 2022)",
+  "stars": null,
+  "last_commit": "2022-02-01",
+  "one_liner": "Many-thread directory walker: 15.8x faster than single-threaded GNU find on a huge cached RAID tree, 1.8x on a USB HDD.",
+  "how_it_is_fast": "Dozens of gatherer threads issue directory reads concurrently, so the block layer and disk can reorder I/O; names are interned and entries reference their parent to save memory.",
+  "use_it_when": [
+    "Reading the code as a design reference for I/O-parallel directory scanning"
+  ],
+  "skip_it_when": [
+    "New code: jwalk, the ignore crate's parallel walker or fd are maintained and also multithreaded"
+  ],
+  "caveats": [
+    "Baseline is single-threaded find; no parallel walker was compared",
+    "One run per configuration on a live system",
+    "Can run out of file handles with many threads on deep trees (known defect per the notes)"
+  ],
+  "tradeoffs": [
+    "Best results need 32-64 threads and a large backlog; results come back unordered"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "0. find\n```\nCommand being timed: \"find\"\nUser time (seconds): 102.16\nSystem time (seconds): 514.58\nPercent of CPU this job got: 18%\nElapsed (wall clock) time (h:mm:ss or m:ss): 54:20.20"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "212493384"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Some dirs/files (655021 objects) from the above backupset are copied onto"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 27:22.23"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 7:29.27"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "7. gatherer::test::load_dir 64 threads / 524288 backlog\n```"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 3:26.64"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 4:50.03"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Elapsed (wall clock) time (h:mm:ss or m:ss): 2:41.82"
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/BENCH.md",
+      "quote": "Testing machine is a 'AMD Ryzen 9 3900X 12-Core Processor' with 64GB RAM, not completely idle."
+    },
+    {
+      "url": "https://github.com/cehteh/dirinventory/blob/ce50bc66f834e966d449b100e0a0617a7c7d0bf7/README.md",
+      "quote": "In the most extreme case this code can perform directory traversal 20 times faster. With slow spinning disks and moderate settings (16 threads) 1.6 times faster."
+    }
+  ],
+  "checked": "2026-12-09"
+}

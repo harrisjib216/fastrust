@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/MonliH/lulz",
+  "name": "lulz (LOLCODE on LuaJIT, against lci and CPython)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "lci, the reference LOLCODE interpreter (C), and CPython for the same program",
+  "verdict": "downgrade",
+  "verdict_reason": "The 220x over lci and 13x over CPython come from one recursive-Fibonacci micro-benchmark, shown as a chart, and the speed is LuaJIT's: lulz compiles LOLCODE to Lua and runs it on an embedded LuaJIT via mlua. Plausible for that kernel, but one benchmark says little about other programs, and the project has had no commits since November 2021.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the harness and Fibonacci programs are in the repo and the CPU is named, but results are only a chart plus two rounded ratios, with no versions of lci or Python.",
+  "claimed_speedup": "Recursive Fibonacci: about 220x faster than lci and 13x faster than CPython, startup included",
+  "workload": "Naive recursive Fibonacci in LOLCODE (and the equivalent Python), timed with hyperfine at several input sizes",
+  "metric": "wall time including interpreter startup",
+  "hardware": "AMD Ryzen 7 5700U",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-11",
+  "benchmark_url": "https://github.com/MonliH/lulz/blob/2fa58df8440b32477d2bc6e5a3d645a4eff8d3bf/readme.md",
+  "repo_url": "https://github.com/MonliH/lulz",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (embedding LuaJIT)",
+  "platforms": "Platforms supported by LuaJIT",
+  "install": "cargo install lulz",
+  "maintenance_status": "abandoned (only release 0.1.1 in November 2021)",
+  "stars": null,
+  "last_commit": "2021-11-17",
+  "one_liner": "LOLCODE 1.3 implementation that transpiles to Lua and runs on LuaJIT: 220x faster than lci on recursive Fibonacci.",
+  "how_it_is_fast": "Parses LOLCODE in Rust, emits Lua source and hands it to LuaJIT's tracing JIT, instead of lci's tree-walking interpreter.",
+  "use_it_when": [
+    "You want to run LOLCODE programs quickly and without lci's crashes"
+  ],
+  "skip_it_when": [
+    "You need a maintained or fully spec-compliant implementation"
+  ],
+  "caveats": [
+    "One micro-benchmark, chart only",
+    "Speed is LuaJIT's, not the Rust front end's",
+    "Unmaintained since 2021"
+  ],
+  "tradeoffs": [
+    "Depends on LuaJIT (via mlua) and its platform support"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/MonliH/lulz/blob/2fa58df8440b32477d2bc6e5a3d645a4eff8d3bf/readme.md",
+      "quote": "it performs about **220x** faster than lci, and **13x** faster than CPython"
+    },
+    {
+      "url": "https://github.com/MonliH/lulz/blob/2fa58df8440b32477d2bc6e5a3d645a4eff8d3bf/readme.md",
+      "quote": "Note: The startup times of each implementation is included in the timings. Benchmarks performed on a AMD Ryzen 7 5700U."
+    },
+    {
+      "url": "https://github.com/MonliH/lulz/blob/2fa58df8440b32477d2bc6e5a3d645a4eff8d3bf/Cargo.toml",
+      "quote": "mlua = { version = \"0.6\", features = [\"luajit\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

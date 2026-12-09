@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/bluegreenmagick/xml-doc",
+  "name": "xml-doc (read-modify-write XML tree, against xmltree, minidom and roxmltree)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "xmltree 0.10 (the common read-modify-write XML DOM), minidom 0.12 and roxmltree 0.14",
+  "verdict": "downgrade",
+  "verdict_reason": "xml-doc does beat minidom (31 vs 43 ms on 1.5 MB) and ties read-only roxmltree on the 25 MB file, but the headline gap to xmltree (about 64x on 25 MB, derived from page data) is mostly a benchmark bug: the xmltree case parses an unbuffered File while the xml-rs case in the same bench file wraps it in BufReader. xmltree's ~0.9 us per byte matches one read call per byte; buffered xml-rs, the parser under xmltree, took 1671.8 ms on the same 25 MB file, so the like-for-like gap is closer to 5x. The crate has not been updated since October 2021.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion bench and inputs are in the repo and results were produced in GitHub Actions, but the runner and toolchain are not recorded and the xmltree case is mis-configured.",
+  "claimed_speedup": "Parse tiny 5KB / medium 1.5MB / large 25MB: xml-doc 81.02us / 31.08ms / 355.04ms; minidom 94.93us / 43.39ms / 610.41ms; roxmltree 52.73us / 17.23ms / 353.79ms; xmltree 4305.7 us / 1355.0 ms / 22769. ms. Buffered xml-rs event parsing of the 25MB file: 1671.8 ms",
+  "workload": "Parse three XML files (5 KB, 1.5 MB, 25 MB) into each library's tree from a path",
+  "metric": "Criterion time per parse",
+  "hardware": "GitHub Actions runner (not recorded)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-11",
+  "benchmark_url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+  "repo_url": "https://github.com/bluegreenmagick/xml-doc",
+  "docs_url": "https://docs.rs/xml-doc",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add xml-doc",
+  "maintenance_status": "abandoned (only release 0.2.0 in October 2021)",
+  "stars": null,
+  "last_commit": "2021-11-05",
+  "one_liner": "quick-xml-based mutable XML tree with UTF-16 support; faster than minidom, but its 64x win over xmltree comes from parsing an unbuffered File.",
+  "how_it_is_fast": "Builds the tree from quick-xml events into a flat arena of nodes indexed by ids, avoiding xml-rs's char-by-char lexer and per-node allocations of xmltree.",
+  "use_it_when": [
+    "You need to read, edit and write back XML (including UTF-16) and roxmltree's read-only tree isn't enough"
+  ],
+  "skip_it_when": [
+    "Read-only parsing: roxmltree was as fast or faster",
+    "Production use: unmaintained since 2021"
+  ],
+  "caveats": [
+    "xmltree was fed an unbuffered std::fs::File in the bench, while the xml-rs case was wrapped in BufReader",
+    "Runner hardware not recorded"
+  ],
+  "tradeoffs": [
+    "Arena of node ids rather than owned element structs; API differs from xmltree's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "xml-doc v0.2.0:     81.02us     31.08ms      355.04ms      33.33ms\nminidom v0.12.0:    94.93us     43.39ms      610.41ms\nroxmltree v0.14.1:  52.73us     17.23ms      353.79ms\nxmltree v0.10.3:  4305.7 us   1355.0 ms    22769.  ms"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "tiny(5KB) medium(1.5MB) large(25MB) medium(UTF-16)"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "xml-rs v0.8.4:     343.56us    96.17ms     1671.8 ms"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/benches/bench.rs",
+      "quote": "fn xmltree_parse(path: &Path) {\n    let file = File::open(path).unwrap();\n    let doc = xmltree::Element::parse(file).unwrap();"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/benches/bench.rs",
+      "quote": "let file = File::open(path).unwrap();\n        let file = BufReader::new(file);\n\n        let parser = EventReader::new(file);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

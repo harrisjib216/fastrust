@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/mbhall88/psdm",
+  "name": "psdm (pairwise SNP distance matrix, against snp-dists)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "snp-dists v0.8.2 (Torsten Seemann's C tool)",
+  "verdict": "confirm",
+  "verdict_reason": "On a 151-sequence, 4.4 Mbp alignment psdm is 2.4x faster than snp-dists single-threaded (95.4 vs 231.0 s), but the gap narrows as threads are added, to 1.18x at 16 threads (17.6 vs 20.7 s; ratios derived from page data). The claim holds; expect a modest win on a many-core machine. Its distinctive feature is inter-alignment distances, which snp-dists lacks.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs (10 per setting) with the raw JSON committed, but the machine and compiler are not stated and the input alignment is not published.",
+  "claimed_speedup": "Mean seconds, psdm vs snp-dists: 1 thread 95.4 vs 231.0; 4 threads 33.0 vs 61.8; 8 threads 22.3 vs 33.1; 16 threads 17.6 vs 20.7 (2.4x at 1 thread to 1.18x at 16, ratios derived from page data)",
+  "workload": "Intra-alignment pairwise SNP distance matrix for 151 sequences of 4,411,532 bp (M. tuberculosis consensus sequences)",
+  "metric": "hyperfine mean wall time over 10 runs",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-11",
+  "benchmark_url": "https://github.com/mbhall88/psdm/blob/d12fabdb6fe103b494d5767e31bdb67d4c8d2604/README.md",
+  "repo_url": "https://github.com/mbhall88/psdm",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (cargo, conda, Homebrew, container)",
+  "install": "cargo install psdm, or conda install -c bioconda psdm",
+  "maintenance_status": "stale (0.3.0 in June 2024; last commit September 2024)",
+  "stars": null,
+  "last_commit": "2024-09-12",
+  "one_liner": "Rust pairwise SNP distance matrix tool: 2.4x faster than snp-dists on one thread, 1.2x at 16 threads, and it can compare two alignments.",
+  "how_it_is_fast": "Compares sequences as byte slices with a tight per-pair loop and parallelises over pairs with rayon.",
+  "use_it_when": [
+    "You compute SNP distance matrices for bacterial alignments, especially on few cores",
+    "You need distances between two different alignments (e.g. Illumina vs Nanopore consensus)"
+  ],
+  "skip_it_when": [
+    "You already run snp-dists on 16+ cores: the remaining gap is about 18%"
+  ],
+  "caveats": [
+    "Hardware and build not stated",
+    "One input alignment"
+  ],
+  "tradeoffs": [
+    "Case-insensitive by default since 0.2.0 (use -c to emulate the old behaviour)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mbhall88/psdm/blob/d12fabdb6fe103b494d5767e31bdb67d4c8d2604/README.md",
+      "quote": "We benchmark against [`snp-dists`][snp-dists] (v0.8.2)."
+    },
+    {
+      "url": "https://github.com/mbhall88/psdm/blob/d12fabdb6fe103b494d5767e31bdb67d4c8d2604/README.md",
+      "quote": "| psdm      |         1 |   95.4 |  1.0 |  94.2 |     95.3 |  97.9 |\n| snp-dists |         1 |  231.0 |  4.8 | 224.2 |    231.8 | 240.4 |"
+    },
+    {
+      "url": "https://github.com/mbhall88/psdm/blob/d12fabdb6fe103b494d5767e31bdb67d4c8d2604/README.md",
+      "quote": "| psdm      |         4 |   33.0 |  0.8 |  32.5 |     32.7 |  35.0 |\n| snp-dists |         4 |   61.8 |  0.2 |  61.5 |     61.8 |  62.2 |\n| psdm      |         8 |   22.3 |  0.1 |  22.1 |     22.3 |  22.4 |\n| snp-dists |         8 |   33.1 |  0.3 |  32.8 |     33.1 |  33.7 |\n| psdm      |        16 |   17.6 |  0.2 |  17.4 |     17.5 |  18.0 |\n| snp-dists |        16 |   20.7 |  0.2 |  20.4 |     20.7 |  21.1 |"
+    },
+    {
+      "url": "https://github.com/mbhall88/psdm/blob/d12fabdb6fe103b494d5767e31bdb67d4c8d2604/README.md",
+      "quote": "We use an alignment file of 151 sequences with a length of\n4411532bp."
+    }
+  ],
+  "checked": "2026-12-09"
+}

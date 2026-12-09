@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/fulcrumgenomics/guide-counter",
+  "name": "guide-counter (CRISPR guide counting, against mageck count)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "mageck count (Python), the standard tool for counting guides in CRISPR screen FASTQs",
+  "verdict": "confirm",
+  "verdict_reason": "On the Sanson et al. 2018 dataset (about 247M reads), single-threaded, guide-counter took 207 s with one mismatch allowed and 115 s exact-only, against 1658 s for mageck count: 8.0x and 14.4x (derived from page data). It also matched more reads per sample (e.g. RepA 69,491,160 vs 49,074,849), so it is faster while counting more. First-party, one laptop, and mageck's version isn't given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with raw runtime and count tables in the repo and the dataset named, but no mageck version, exact laptop model or timing script.",
+  "claimed_speedup": "Runtime (seconds, one thread): guide-counter 207, guide-counter --exact 115, mageck count 1658",
+  "workload": "Count sgRNA guides in four FASTQ samples (plasmid plus three replicates, 9.8M-85M reads each) from Sanson et al. 2018",
+  "metric": "total runtime in seconds on a single CPU thread",
+  "hardware": "Intel Core i9 MacBook Pro, single thread",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/fulcrumgenomics/guide-counter/blob/f24de175282064773328e35baf03373e7e3b895d/comparison-data/runtimes.txt",
+  "repo_url": "https://github.com/fulcrumgenomics/guide-counter",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (bioconda, cargo)",
+  "install": "conda install -c bioconda guide-counter, or cargo install guide-counter",
+  "maintenance_status": "stale (last release 0.1.3 in March 2022; CI upkeep commits in 2026)",
+  "stars": null,
+  "last_commit": "2026-04-30",
+  "one_liner": "Drop-in replacement for mageck count: 8x faster (14x exact-only) on a 247M-read screen while matching about 40% more reads.",
+  "how_it_is_fast": "Samples the first reads to find the offsets where guides sit, then looks up the read substring at those offsets in a precomputed hash map of every guide and its one-mismatch variants (ahash), instead of mageck's Python matching.",
+  "use_it_when": [
+    "Counting guides for pooled CRISPR screens before mageck test or similar analysis"
+  ],
+  "skip_it_when": [
+    "Your library design needs indel-tolerant matching, which it doesn't do"
+  ],
+  "caveats": [
+    "One dataset on one laptop; mageck version not stated",
+    "Runtime plot and table are first-party"
+  ],
+  "tradeoffs": [
+    "One-mismatch matching can, in principle, assign ambiguous reads; exact mode avoids that"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fulcrumgenomics/guide-counter/blob/f24de175282064773328e35baf03373e7e3b895d/comparison-data/runtimes.txt",
+      "quote": "guide-counter\t207\nguide-couter --exact\t115\nmageck count\t1658"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/guide-counter/blob/f24de175282064773328e35baf03373e7e3b895d/comparison-data/read-counts.txt",
+      "quote": "guide-counter\tRepA\t69491160"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/guide-counter/blob/f24de175282064773328e35baf03373e7e3b895d/comparison-data/read-counts.txt",
+      "quote": "mageck count\tRepA\t49074849"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/guide-counter/blob/f24de175282064773328e35baf03373e7e3b895d/README.md",
+      "quote": "And the following plot shows the runtime for each of the three analyses performed using a single CPU core/thread on an Intel Core i9 powered MacBook Pro laptop:"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/guide-counter/blob/f24de175282064773328e35baf03373e7e3b895d/README.md",
+      "quote": "It can be used as a faster, more accurate, drop in replacement for `mageck count`."
+    }
+  ],
+  "checked": "2026-12-09"
+}

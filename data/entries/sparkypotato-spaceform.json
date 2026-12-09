@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/SparkyPotato/spaceform",
+  "name": "spaceform (SIMD 3D math, against cgmath)",
+  "domain": "numerics-and-media",
+  "category": "linear-algebra",
+  "baseline": "cgmath (scalar 3D graphics math)",
+  "verdict": "reject",
+  "verdict_reason": "The headline table times a 4x4 matrix inverse at 0.95 ns and matrix-matrix multiply at 0.95 ns on a 4.6 GHz CPU, about four cycles, which a real inverse cannot do. The benchmarks compute the same black_box'd value 1000 times inside the timed loop, so the work is loop-invariant and can be hoisted; no cgmath benchmark is in the repository at all. The 'worst case' table (matrix multiply 30 vs 4.7 ns) is plausible for SIMD vs scalar, but unverifiable. The crate had one 0.1.0 release in 2021, and glam has long been the maintained SIMD default.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with implausible sub-nanosecond results; the cgmath side has no code in the repo.",
+  "claimed_speedup": "Matrix * Matrix 24 ns (cgmath) vs 0.95 ns; Matrix inverse 12 ns vs 0.95 ns; Vector + Vector 0.45 ns vs 0.23 ns. 'Worst case' table: Matrix * Matrix 30 ns vs 4.7 ns; Matrix inverse 22 ns vs 11.8 ns",
+  "workload": "Single vector, matrix and quaternion operations on f32 data, repeated 1000 times per iteration",
+  "metric": "time per operation",
+  "hardware": "Intel Core i7-4790K @ 4.6 GHz",
+  "os": "",
+  "toolchain": "nightly (rust-toolchain.toml)",
+  "benchmark_date": "2021-12",
+  "benchmark_url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+  "repo_url": "https://github.com/SparkyPotato/spaceform",
+  "docs_url": "https://docs.rs/spaceform",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86_64 and others via scalar fallback",
+  "install": "cargo add spaceform",
+  "maintenance_status": "abandoned (only release 0.1.0 in December 2021)",
+  "stars": null,
+  "last_commit": "2025-07-14",
+  "one_liner": "SIMD 3D math library whose 'blows cgmath out of the water' table times loop-invariant work at about one cycle per op.",
+  "how_it_is_fast": "Stores vectors and matrices in 128-bit SIMD registers (SSE on x86) so vector and matrix ops are single or few instructions, as glam does.",
+  "use_it_when": [
+    "Never as a measured choice: use glam for SIMD 3D math"
+  ],
+  "skip_it_when": [
+    "Any new project: glam or nalgebra are maintained and benchmarked"
+  ],
+  "caveats": [
+    "Sub-nanosecond results for matrix inverse and multiply are not physically plausible",
+    "No cgmath benchmark code in the repository"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+      "quote": "Matrix * Matrix         | 24 ns     | 0.95 ns          | 2 ns\nMatrix transpose        | 2 ns      | 0.9 ns           | 2 ns\nMatrix inverse          | 12 ns     | 0.95 ns          | 2 ns"
+    },
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+      "quote": "Vector + Vector         | 0.45 ns   | 0.23 ns          | 0.45 ns"
+    },
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+      "quote": "Matrix * Matrix         | 30 ns     | 4.7 ns           | 19 ns"
+    },
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+      "quote": "Matrix inverse          | 22 ns     | 11.8 ns          | 30 ns"
+    },
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+      "quote": "Benchmarked on an i7-4790K @ 4.6 Ghz."
+    },
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/README.md",
+      "quote": "For matrix operations, `spaceform` blows `cgmath` out of the water."
+    },
+    {
+      "url": "https://github.com/SparkyPotato/spaceform/blob/0f80fe866bb1f2ab97d91d35c44e1258c5e5adf2/benches/benchmarks.rs",
+      "quote": "let vec = black_box(Vector::new(1f32, 2f32, 3f32, 4f32));\n\n\tc.bench_function(\"1000 adds\", |b| {\n\t\tb.iter(|| {\n\t\t\tfor _ in 0..1000 {\n\t\t\t\tblack_box(vec + vec);"
+    }
+  ],
+  "checked": "2026-12-09"
+}
