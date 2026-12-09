@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/lsndr/rrule-rust",
+  "name": "rrule-rust (RFC 5545 recurrence rules from Rust's rrule crate via napi-rs, against the rrule npm package)",
+  "domain": "data-formats",
+  "category": "dates-and-times",
+  "baseline": "rrule 2.x (jkbrzt's pure-JavaScript RRULE implementation, the usual npm package for recurrence rules)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's table shows the 'significant performance improvements' it claims, largest in a non-UTC zone: about 240,000 ops/s against 20,000 for 30 daily occurrences in UTC (about 12x, derived from page data) and 235,000 against 420 in Pacific/Kiritimati (about 560x, derived from page data). The benchmark script that builds both sides is in the repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers with the machine, macOS and Node.js versions stated and the benny benchmark committed, but the figures are rounded approximations with no variance and one machine.",
+  "claimed_speedup": "Apple M3 Pro, Node.js v24.11.1, 30 daily occurrences via rruleSet.all() without cache: ~240,000 ops/s against rrule's ~20,000 ops/s in UTC and ~235,000 against ~420 ops/s in Pacific/Kiritimati; with caches on, ~14,000,000 against ~1,300,000 ops/s",
+  "workload": "Generating 30 daily occurrences with rruleSet.all() for a DTSTART in UTC and in Pacific/Kiritimati, with result caches disabled and enabled",
+  "metric": "operations per second (benny)",
+  "hardware": "MacBook Pro 14-inch 2023, Apple M3 Pro, 36 GB",
+  "os": "macOS 14.4.1",
+  "toolchain": "Node.js v24.11.1; rrule ^2.7.2 as the baseline; benny",
+  "benchmark_date": "2025-11-14",
+  "benchmark_url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+  "repo_url": "https://github.com/lsndr/rrule-rust",
+  "docs_url": "https://www.npmjs.com/package/rrule-rust",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon with prebuilt binaries for macOS, Linux (glibc and musl), Windows, FreeBSD and Android on x64/arm64 (and some 32-bit targets), plus a WASI build",
+  "install": "npm i rrule-rust",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Recurrence rules for Node.js on Rust's rrule crate: about 12x the rrule package's throughput in UTC and several hundred times in a non-UTC time zone, on the author's M3 Pro.",
+  "how_it_is_fast": "Occurrence expansion runs in Rust (the rrule crate with a vendored chrono-tz) inside a napi-rs addon, so time-zone offsets come from compiled tz tables. The JavaScript rrule package resolves tzid through the runtime's Intl machinery for each date, which is where it collapses to about 420 ops/s outside UTC.",
+  "use_it_when": [
+    "You expand many recurrence rules on a Node.js server, especially with TZID set to a non-UTC zone",
+    "You can adopt its own DateTime/RRuleSet API rather than rrule's Date-based one"
+  ],
+  "skip_it_when": [
+    "You need to run in the browser without WASI support, or need rrule's text/natural-language helpers",
+    "You expand a handful of rules: rrule at 20,000 ops/s in UTC is already fast enough for that"
+  ],
+  "caveats": [
+    "Numbers are rounded ('~') with no run counts or variance",
+    "One machine (Apple M3 Pro), one rule shape (30 daily occurrences)",
+    "Not a drop-in replacement: the API differs from rrule's (DateTime and DtStart classes instead of JavaScript Date)"
+  ],
+  "tradeoffs": [
+    "A native addon per platform",
+    "Different API from the rrule package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "`rrule-rust` is a library for handling recurrence rules, powered by Rust's high-performance [rrule](https://crates.io/crates/rrule) crate."
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "It provides significant performance improvements over pure JavaScript implementation, especially when working with non-UTC timezones."
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "- **Host:** MacBook Pro, 14-inch, 2023\n- **OS:** macOS 14.4.1 (23E224)\n- **Processor:** Apple M3 Pro\n- **Memory:** 36 GB LPDDR5\n- **Node.js:** v24.11.1"
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "**Test Case:** Generating 30 daily occurrences using `rruleSet.all()`"
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "| **rrule-rust**   | ~240,000 ops/s | ~14,000,000 ops/s |\n| **rrule (node)** | ~20,000 ops/s  | ~1,300,000 ops/s  |"
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "#### Other Timezone (Pacific/Kiritimati)"
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/README.md",
+      "quote": "| **rrule-rust**   | ~235,000 ops/s | ~14,000,000 ops/s |\n| **rrule (node)** | ~420 ops/s     | ~1,300,000 ops/s  |"
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/benchmark/index.ts",
+      "quote": "import * as Node from 'rrule';"
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/package.json",
+      "quote": "\"rrule\": \"^2.7.2\","
+    },
+    {
+      "url": "https://github.com/lsndr/rrule-rust/blob/996958e0d0cd87ba5b5dc58b336c5c9b8548be78/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

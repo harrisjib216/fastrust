@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/antigmalabs/ante",
+  "name": "Ante (terminal coding agent, resource footprint)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Claude Code (and Opencode) running the same 20 tasks in parallel in Docker",
+  "verdict": "downgrade",
+  "verdict_reason": "The resource table supports less memory (peak 1968 vs 13877 MiB) and lower average CPU (1.3% vs 12.1%) than Claude Code, but the same table shows Ante took 940 s of wall time against Claude Code's 627 s, which lowers average CPU by itself. The models, tasks, machine and Docker limits are not given, and the headline '~5x less disk I/O' matches no column (total I/O is 2,809 vs 32,560 MB, about 11.6x; peak disk usage about 3.2x) (derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party docs page with a full metrics table, but no harness, hardware, task list or model configuration, and the agent core is a closed preview binary.",
+  "claimed_speedup": "Same 20 tasks in parallel in Docker, Ante vs Claude Code: peak memory 1968 vs 13877 MiB (~7x less), average CPU 1.3% vs 12.1% (~9x less), total disk read/write 24/2785 MB vs 17444/15116 MB (headline ~5x less disk I/O); wall time 940 s vs 627 s (Ante slower)",
+  "workload": "20 agent tasks run in parallel inside Docker with identical constraints, CPU, memory and disk sampled throughout",
+  "metric": "Peak/average CPU %, memory (MiB), disk usage and I/O (MB), wall time (s)",
+  "hardware": "",
+  "os": "Docker containers (host not stated)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+  "repo_url": "https://github.com/antigmalabs/ante",
+  "docs_url": "https://docs.antigma.ai/benchmarks/compare_table",
+  "license": "Apache-2.0",
+  "usability": "mixed",
+  "language": "Rust",
+  "platforms": "Linux and macOS (prebuilt binary)",
+  "install": "curl -fsSL https://ante.run/install.sh | bash",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust coding agent that used about 7x less peak memory than Claude Code on 20 parallel tasks, while taking about 50% longer wall time.",
+  "how_it_is_fast": "One native process with grep and git built in replaces the Node.js runtime and the child processes a JavaScript agent spawns for its tools, which keeps memory and disk traffic low.",
+  "use_it_when": [
+    "You run many agent instances in parallel on one machine and memory or disk I/O is the limit",
+    "You want a small single-binary agent that can also run local models"
+  ],
+  "skip_it_when": [
+    "You care about time to finish a batch: in this run Claude Code finished the 20 tasks sooner",
+    "You need an agent whose core you can build from source: the agent binary is not yet open source"
+  ],
+  "caveats": [
+    "Models, task set, host and container limits are not stated, so different agents may have done different amounts of work",
+    "Average CPU is per wall-clock second, so a longer run lowers it",
+    "The '~5x less disk I/O' headline does not match the table's totals"
+  ],
+  "tradeoffs": [
+    "Closed-source preview binary; only SDK and tooling crates are Apache-2.0"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+      "quote": "Mass parallelism only pays off if a single agent is cheap enough to multiply. To measure that, we ran the same 20 tasks in parallel through Ante, Claude Code, and Opencode, each inside Docker with identical constraints, and recorded CPU, memory, and disk usage throughout the run."
+    },
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+      "quote": "Headline result: Ante uses **~7× less peak memory**, **~9× less average CPU**, and **~5× less disk I/O** than Claude Code on the same workload."
+    },
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+      "quote": "| **Ante** | 940 |\n| **Claude** | 627 |\n| **Opencode** | 1076 |"
+    },
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+      "quote": "| **Ante** | 94.4 | 1.3 | 6.2 | 12.3 |\n| **Claude** | 89.5 | 12.1 | 31.0 | 43.4 |"
+    },
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+      "quote": "| **Ante** | 1968 | 683 | 1489 | 1550 |\n| **Claude** | 13877 | 3685 | 8927 | 9535 |"
+    },
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/docs-site/docs/benchmarks/compare_table.md",
+      "quote": "| **Ante** | 24 | 2785 |\n| **Claude** | 17444 | 15116 |"
+    },
+    {
+      "url": "https://github.com/antigmalabs/ante/blob/64cf882b1f5fc6c42143aee3fd79d0dbe2289a6b/README.md",
+      "quote": "- **Prebuilt binary & roadmap:** The `ante` binary is free for personal and commercial use under the [Binary Preview Terms](BINARY-TERMS.md). We are refactoring and open-sourcing the agent core piece by piece;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

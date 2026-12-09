@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/remade-with-rust/rusty_jpeg",
+  "name": "rusty_jpeg (pure-Rust JPEG decoder and encoder, decode path)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "zune-jpeg 0.5.15 (the JPEG decoder the image crate uses), single-threaded decode to RGB",
+  "verdict": "confirm",
+  "verdict_reason": "Two first-party ABBA-interleaved runs with null arms both put the decoder ahead of zune-jpeg 0.5.15 on all eight layouts: 1.17x to 1.42x in the first run and 1.19x to 1.64x after the 0.5.0 change to bit-exact x86 kernels. The README itself flags that the greyscale row flatters it (zune-jpeg expands grey to RGB), and the measurement program is not in the repository.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README tables with a careful method (pinned core, alternated rounds, null arm, median of per-round ratios), but the comparison program, CPU and OS are not published; the first table's independent downstream verification is a GitHub comment we could not read.",
+  "claimed_speedup": "Decode speed vs zune-jpeg 0.5.15 at 3840x2400 (first run, head 6fdb490): baseline 4:2:0 1.21x, 4:2:2 1.19x, 4:4:4 1.17x, progressive 4:2:0 1.41x, progressive 4:4:4 1.42x, greyscale 1.17x, 1024x640 4:2:0 1.22x. Re-measured with the exact kernels shipped in 0.5.0: 1.28x, 1.19x, 1.19x, 1.53x, 1.64x, 1.50x (greyscale, flattered) and 1.19x. Encode against FFmpeg 8.1.2 at 0.3.0: 0.96x (slightly slower)",
+  "workload": "Decode-only loops over in-memory JPEG photos (libjpeg/Pillow or cjpeg quality 90), 3840x2400 unless noted, baseline and progressive, 4:2:0/4:2:2/4:4:4 and greyscale",
+  "metric": "Speed ratio (median of per-round ratios of minimum per-decode time); higher is faster",
+  "hardware": "",
+  "os": "",
+  "toolchain": "One pinned core, RAYON_NUM_THREADS=1, under the rusty_alloc allocator (rustc version not stated)",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+  "repo_url": "https://github.com/remade-with-rust/rusty_jpeg",
+  "docs_url": "https://docs.rs/rusty_jpeg",
+  "license": "(MIT OR Apache-2.0) AND IJG",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; AVX2/SSE4.1 and NEON kernels; no_std + alloc (ESP32); MSRV 1.87",
+  "install": "cargo add rusty_jpeg",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Pure-Rust JPEG codec forked from jpeg-decoder and jpeg-encoder whose decoder measured 1.2x to 1.6x faster than zune-jpeg on every layout in the authors' interleaved runs.",
+  "how_it_is_fast": "A series of byte-identical changes to the vendored jpeg-decoder rewrote the hot paths, chiefly the progressive decoder, with AVX2/SSE4.1 and NEON IDCT and colour-conversion kernels; output planes are recycled between frames and rayon threading is off by default because fork-join measured slower than single-thread decoding.",
+  "use_it_when": [
+    "You decode many large JPEGs in Rust, especially progressive ones, where the reported gap over zune-jpeg is widest",
+    "You need identical decoded pixels on every CPU or a no_std decoder for a microcontroller"
+  ],
+  "skip_it_when": [
+    "You need lossless arithmetic-coded (SOF11) JPEGs, which it refuses",
+    "Encode speed is what matters: at 0.3.0 its encoder was at parity with, slightly slower than, FFmpeg"
+  ],
+  "caveats": [
+    "The 0.5.0 bit-exact x86 kernels made decode 0.5-8% slower than 0.4.15; the first table predates that change",
+    "The greyscale row flatters rusty_jpeg because zune-jpeg expands greyscale to RGB by default",
+    "The second run was on a box shared with an unrelated job, so absolute times are not comparable with the first",
+    "No CPU, OS or rustc version is published, and the comparison program is not in the repository"
+  ],
+  "tradeoffs": [
+    "A young fork with a single vendor; the upstream jpeg-decoder and zune-jpeg have wider use",
+    "12-bit and arithmetic-coded files decode through scalar code"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+      "quote": "| case (3840&times;2400 unless noted) | vs 0.4.9 | vs zune-jpeg 0.5.15 | ms per decode (min) |\n|---|---:|---:|---:|\n| baseline 4:2:0 | 1.14&times; | 1.21&times; | 17.8 |\n| baseline 4:2:0, second photo | 1.15&times; | 1.20&times; | 17.6 |\n| baseline 4:2:2 | 1.17&times; | 1.19&times; | 19.4 |\n| baseline 4:4:4 | 1.22&times; | 1.17&times; | 25.6 |\n| progressive 4:2:0 | 1.80&times; | 1.41&times; | 33.2 |\n| progressive 4:4:4 | 1.82&times; | 1.42&times; | 47.5 |\n| greyscale baseline | 1.16&times; | 1.17&times; | 9.2 |\n| baseline 4:2:0, 1024&times;640 | 1.15&times; | 1.22&times; | 1.8 |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+      "quote": "*Method:* decode only, at head `6fdb490` of #32; photos written by libjpeg\n(Pillow, quality 90); one pinned core, `RAYON_NUM_THREADS=1`; an in-process\ndecode loop of at least 400 ms per process, minimum per process; 20 rounds\nalternated ABBA, ratio = median of the per-round ratios. Every row won 20/20\nrounds (sign test z = +4.47); the null arm (0.4.9 against itself) read\n0.992&ndash;1.004."
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+      "quote": "| case (3840&times;2400 unless noted) | exact kernels vs 0.4.15 | exact kernels vs zune-jpeg |\n|---|---:|---:|\n| baseline 4:2:0 | 0.96&times; | 1.28&times; |\n| baseline 4:2:0, second photo | 0.92&times; | 1.25&times; |\n| baseline 4:2:2 | 0.92&times; | 1.19&times; |\n| baseline 4:4:4 | 0.97&times; | 1.19&times; |\n| progressive 4:2:0 | 1.00&times; | 1.53&times; |\n| progressive 4:4:4 | 0.97&times; | 1.64&times; |\n| greyscale baseline | 0.95&times; | 1.50&times;&dagger; |\n| baseline 4:2:0, 1024&times;640 | 0.97&times; | 1.19&times; |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+      "quote": "*Method:* photos written by libjpeg-turbo 3.1.0 `cjpeg`, quality 90; one\nmeasurement program built against each library, under rusty_alloc; one\npinned core at High priority; minimum per-decode time over in-memory loops\nof 2.5 s per process; 12 rounds with the arm order rotated; ratio = median of\nthe per-round ratios. A null arm (0.4.15 against itself) in the same run\nread 0.983&ndash;1.031, so differences under about 3% are noise. The box was\nshared with an unrelated job throughout, so absolute times are higher than\nthe table above and are not comparable with it. &dagger;zune-jpeg expands\ngreyscale to RGB by default, so this row flatters us."
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+      "quote": "| **Encode** | parity, but **0.96&times;: slightly slower** | matched output size (ours 3.1% smaller), fixed Huffman tables both sides; N=41, z &minus;3.59 |\n| **Decode** | parity, median 1.02&times; | byte-identical bitstream, both arms discarding output; N=31, z &minus;0.18, inside noise |"
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/CHANGELOG.md",
+      "quote": "- Decode is 0.5–8% slower than 0.4.15 (still faster than zune-jpeg 0.5.15 on every layout we measured)."
+    },
+    {
+      "url": "https://github.com/remade-with-rust/rusty_jpeg/blob/9844b70188b357ad4075e452ae50e997447885c2/README.md",
+      "quote": "| `decode` | [`jpeg-decoder`](https://github.com/image-rs/jpeg-decoder) 0.3.2 | MIT OR Apache-2.0 |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

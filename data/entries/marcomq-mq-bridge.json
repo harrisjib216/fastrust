@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/marcomq/mq-bridge",
+  "name": "mq-bridge (message and data routing engine, mq-bridge-app CLI)",
+  "domain": "storage",
+  "category": "data-infrastructure",
+  "baseline": "Redpanda Connect 4.112.0 and Vector 0.59.0 for stream pipelines; Sling 1.5.21 for CSV extract-load",
+  "verdict": "confirm",
+  "verdict_reason": "On equal-work jobs with outputs asserted identical, mq-bridge-app moved data 11.7x to 19.5x faster than Redpanda Connect and 14.6x faster than Sling on the same M1. The authors themselves warn that the 12.6x to 27.6x Vector figures measure Vector's local file sink; on Kafka to Kafka, the engine comparison, the gap is about 1.8x at half the memory.",
+  "evidence_tier": "A",
+  "tier_reason": "Public harness with run scripts, fixture definition, tool versions and configs (apps/mq-bridge-app/benches/etl), machine stated (Apple M1, 8 GB), build stated (default release with mimalloc); first-party, rustc version not stated.",
+  "claimed_speedup": "CSV → JSONL typed: 1,594,896 vs Redpanda Connect 81,893 rows/s (~19.5x); 1,626,016 vs Sling 111,358 rows/s (~14.6x); 1,564,945 vs Vector 56,670 rows/s (~27.6x, Vector bound by its file sink). Kafka → JSONL projection: 766,280 vs Redpanda Connect 65,741 rows/s (~11.7x); 722,337 vs Vector 57,431 (~12.6x). Kafka → Kafka passthrough: 281,489 vs Vector 154,414 rows/s (~1.8x)",
+  "workload": "1,000,000-row, 7-column mixed-type dataset (seed 42): CSV file to JSONL with and without typing, and a 4-partition Kafka topic to a JSONL file or another topic, whole-process wall-clock",
+  "metric": "Throughput (rows/s from median wall-clock) and peak RSS",
+  "hardware": "Apple M1, 8 cores, 8 GB RAM, in ordinary desktop use",
+  "os": "macOS",
+  "toolchain": "Default release build (full features, mimalloc allocator); rustc version not stated",
+  "benchmark_date": "2026-10-06",
+  "benchmark_url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+  "repo_url": "https://github.com/marcomq/mq-bridge",
+  "docs_url": "https://docs.rs/mq-bridge",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, Windows, macOS; Python and Node.js bindings; MSRV 1.91",
+  "install": "cargo add mq-bridge (library) or install mq-bridge-app for the mqb CLI",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Rust routing engine for Kafka, NATS, databases and files that ran equal-work pipelines 11.7x to 19.5x faster than Redpanda Connect and 1.8x faster than Vector Kafka-to-Kafka.",
+  "how_it_is_fast": "Every endpoint exchanges batches (receive_batch/send_batch) of 1024 messages through a Tokio core, CSV decoding is spread over a shared worker pool, and transforms run natively in Rust; Redpanda Connect's file output writes message by message, and a Go plugin hop per message is what made the Connect-plugin rows slow.",
+  "use_it_when": [
+    "You run high-volume ETL or CDC moves (CSV, Postgres, Kafka to files or brokers) and the pipeline tool's own overhead dominates",
+    "You want the same route config to run as a CLI and inside a Rust, Python or Node.js service"
+  ],
+  "skip_it_when": [
+    "You depend on Redpanda Connect or faucet components: through the plugin each message pays a hop into Go, and Connect at both ends was slower than Redpanda Connect itself",
+    "You ship logs and metrics to network sinks Vector is tuned for, where the measured gap was only about 1.8x"
+  ],
+  "caveats": [
+    "First-party, on a single 8 GB M1 in ordinary desktop use; the authors say to treat numbers as shape, not guarantees",
+    "'--concurrency 1' still decodes CSV on ~2.9 to 4.5 cores; Redpanda Connect and Vector ran at their own defaults",
+    "The Vector JSONL rows are bound by Vector's file sink, per the harness itself",
+    "Redpanda Connect rows were measured in a later session than the 0.4.20 headline numbers"
+  ],
+  "tradeoffs": [
+    "Peak RSS grows with the typing transform (~71 MiB vs ~29 MiB untyped)",
+    "Fewer built-in connectors than Redpanda Connect without the plugin"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+      "quote": "| mq-bridge version | **0.4.20**, measured 2026-10-06 |\n| Build | default release build (`full` features, **mimalloc** allocator) — what Homebrew and cargo-binstall ship |\n| Machine | Apple M1, 8 cores, 8 GB RAM, in ordinary desktop use |"
+    },
+    {
+      "url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+      "quote": "| CSV → JSONL, typed | 1,594,896 rows/s | Redpanda Connect: 81,893 | **~19.5x** faster | equal work; outputs asserted identical; same-session native figure | [10a](#10a--csv--jsonl) |\n| Kafka → JSONL, projection | 766,280 rows/s | Redpanda Connect: 65,741 | **~11.7x** faster, under half the memory | both on the host; identical sink bytes | [10b](#10b--kafka--jsonl) |\n| CSV → JSONL, typed | 1,564,945 rows/s | Vector: 56,670 | **~27.6x** faster | equal work; outputs asserted identical; Vector is bound by its sink | [11a](#11a--csv--jsonl) |\n| Kafka → JSONL, projection | 722,337 rows/s | Vector: 57,431 | **~12.6x** faster, about half the memory | both on the host; identical sink bytes; Vector is bound by its sink | [11b](#11b--kafka--jsonl) |\n| Kafka → Kafka, passthrough | 281,489 rows/s | Vector: 154,414 | **~1.8x** faster, about half the memory |"
+    },
+    {
+      "url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+      "quote": "| CSV → JSONL, typed | 1,626,016 rows/s | Sling: 111,358 | **~14.6x** faster | equal work; outputs asserted identical |"
+    },
+    {
+      "url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+      "quote": "**Read the JSONL figures (11a, 11b) with this attached: Vector's file sink is the\nlimit, not its engine.** All four of those cells land at ~57,000 rows/s whatever work\nthey do.\nThe same Kafka source into Vector's `blackhole` sink read the whole topic in about\nfour seconds, and a `console` sink redirected to a file was no faster than the `file`\nsink. Vector is built to ship logs and metrics to network sinks; writing a local\nJSONL file is not what it is tuned for. Those rows say that mq-bridge-app is much\nfaster *at that job*, not that its engine is 12–50x faster than Vector's. **11c is the\nengine comparison**: the same source into a Kafka sink, where the gap is ~1.8x."
+    },
+    {
+      "url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+      "quote": "- **Redpanda Connect's input is not at its defaults here, in its favour.** It is the\n  `redpanda` input with `unordered_processing` enabled and `batching.count: 1024`,\n  the batch size mq-bridge-app uses."
+    },
+    {
+      "url": "https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md",
+      "quote": "- **`--concurrency 1` does not mean one thread.** It is one route *worker*. CSV\n  decoding is spread across a shared pool, so the untyped CSV run uses ~2.9 cores\n  (0.66 s user + 0.15 s sys against 0.28 s wall) and the typed run ~4.5. Any comparison\n  against a baseline pinned to one thread has to say so."
+    }
+  ],
+  "checked": "2026-12-09"
+}

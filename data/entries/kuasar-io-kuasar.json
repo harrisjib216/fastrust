@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/kuasar-io/kuasar",
+  "name": "Kuasar (multi-sandbox container runtime for containerd's Sandbox API)",
+  "domain": "concurrency-and-runtime",
+  "category": "virtualization-and-containers",
+  "baseline": "Kata Containers 2.5.2 with containerd-shim-kata-v2 (one shim process per pod), same Cloud Hypervisor and guest kernel",
+  "verdict": "downgrade",
+  "verdict_reason": "The committed benchmark shows end-to-end CRI pod-plus-container startup of about 300-360 ms for Kuasar's VMM sandboxer against 850-950 ms for Kata in serial launches, 930-1050 ms against 1600-1800 ms for 50 in parallel, and about 15 MB total sandboxer PSS at 50 pods against about 18 MB per pod for Kata's shims. The scripts and CDF data are public, but the comparison is against Kata 2.5.2 and containerd 1.7.0 from early 2023, results are read off CDF charts, and no host hardware is given; Kata has since moved to 3.x, which also offers a Rust runtime (runtime-rs).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; scripts, raw data and software versions are committed and 500 launches per group were measured, but host hardware is not stated, figures are ranges read from charts, and the baseline is stale.",
+  "claimed_speedup": "Serial pod startup: Kuasar 300~360 ms vs Kata 850~950 ms; 50 pods in parallel: 930~1050 ms vs 1600~1800 ms; README summary: startup speed 2x and management overhead reduced by 99%; memory: about 15 MB sandboxer PSS at 50 pods vs about 18 MB per pod for Kata",
+  "workload": "Starting ubuntu:latest pods with hostNetwork through CRI on Cloud Hypervisor microVMs, serially (500 runs) and 50 at a time in parallel; PSS of runtime management processes at 1 to 50 pods",
+  "metric": "end-to-end container startup time (CDF over 500 runs) and PSS of management processes",
+  "hardware": "",
+  "os": "CentOS 8",
+  "toolchain": "containerd v1.7.0, Kata v2.5.2, Cloud Hypervisor v28.2, guest kernel 6.1.6",
+  "benchmark_date": "2023",
+  "benchmark_url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+  "repo_url": "https://github.com/kuasar-io/kuasar",
+  "docs_url": "https://github.com/kuasar-io/kuasar#readme",
+  "license": "Apache-2.0",
+  "usability": "platform",
+  "language": "Rust",
+  "platforms": "Linux (Ubuntu 22.04, CentOS 8, openEuler 23.03 or newer); microVM sandboxes need a virtualization-enabled host",
+  "install": "git clone https://github.com/kuasar-io/kuasar && cd kuasar && make all && make install",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "containerd sandboxer that replaces per-pod shims with one resident process; in its 2023 benchmark microVM pods started in about a third to half the time of Kata 2.5.2.",
+  "how_it_is_fast": "Built on containerd's Sandbox API: no pause containers and a single resident sandboxer process managing all sandboxes (a 1:N model) instead of one shim v2 process per pod, which removes per-pod process start-up and memory.",
+  "use_it_when": [
+    "You run many microVM-isolated pods per node and shim start-up and per-pod memory overhead matter",
+    "You want microVM, runc, Quark and WasmEdge sandboxes side by side under one containerd"
+  ],
+  "skip_it_when": [
+    "You need a mainstream, widely deployed runtime: the full feature set needs Kuasar's own containerd build or an extra forwarding shim",
+    "You compare against current Kata 3.x, which the published benchmark does not cover"
+  ],
+  "caveats": [
+    "Baseline is Kata 2.5.2 and containerd 1.7.0 (early 2023); Kata 3.x is not covered",
+    "Numbers are ranges read off CDF charts; host CPU and memory are not given",
+    "All pods used hostNetwork, so CNI setup cost is excluded"
+  ],
+  "tradeoffs": [
+    "One sandboxer process for all pods is a larger shared failure domain than per-pod shims"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "| Contained        | v1.7.0   |\n| Kata             | v2.5.2   |\n| Operation System | centOS 8 |\n| Cloud-Hypervisor | v28.2    |\n| Guest-kernel     | 6.1.6    |"
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "The boot time of Kata is about 850~950 ms while Kuasar is only 300~360 ms, which less than half of Kata."
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "The boot time of Kata is about 1600~1800 ms while Kuasar is only 930~1050 ms, which nearly half of Kata."
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "When the number of pods comes to 50, Pss is only about 15 MB."
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "On the other hand, the average Pss of each pods for Kata is about 18 MB, which significantly higher than Kuasar."
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "all pods are created using the hostNetwork mode, which means that CNI plugins are not used"
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/tests/benchmark/Benchmark.md",
+      "quote": "Every group runs 500 times and obtains CDF data."
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/README.md",
+      "quote": "The benchmark test results showed that Kuasar's sandbox startup speed 2x, while the resource overhead for management was reduced by 99%."
+    },
+    {
+      "url": "https://github.com/kuasar-io/kuasar/blob/4918e48050fa4c6b5fc97159bd6c7c6f7cbefbd2/README.md",
+      "quote": "removing all pause containers and replacing shim processes by a single resident sandboxer process, bringing about a 1:N process management model"
+    }
+  ],
+  "checked": "2026-12-09"
+}

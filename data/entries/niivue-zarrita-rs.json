@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/niivue/zarrita-rs",
+  "name": "@niivue/zarrita-rs (drop-in zarrita.js with Rust/WebAssembly chunk decoding in worker pools)",
+  "domain": "data-formats",
+  "category": "scientific-data",
+  "baseline": "zarrita.js 0.7.5 (the JavaScript Zarr v2/v3 reader it wraps, decoding chunks with its own JavaScript and WebAssembly codec modules)",
+  "verdict": "confirm",
+  "verdict_reason": "The README makes a modest claim and backs it with one measurement: a full read of a 256^3 sharded blosc-zstd volume in Node on 2 cores takes 96 ms (84 ms with shared output) against 177 ms in zarrita.js, a region 33 vs 63 ms and single planes 7-9 vs 10-16 ms, with all 764 zarrita.js tests passing.",
+  "evidence_tier": "D",
+  "tier_reason": "A single first-party data point in a status list, with the core count but no CPU, Node.js version or run count; a comparison app lives in another repository.",
+  "claimed_speedup": "Node, in memory, 2 cores, 256^3 int16 volume in 128^3 shards of 32^3 blosc-zstd-bitshuffle chunks: full read 96 ms (84 ms shared) against 177 ms in zarrita.js; a 160^3 region 33 against 63 ms; single planes 7-9 against 10-16 ms; gzip in wasm about 1.8x faster decoding",
+  "workload": "Reading a sharded 256^3 int16 Zarr volume (blosc-zstd-bitshuffle chunks) from memory: full array, a 160^3 region and single planes",
+  "metric": "wall time per read",
+  "hardware": "2 cores (CPU not stated)",
+  "os": "",
+  "toolchain": "Node.js (version not stated); Rust decoders (zstd, zlib-rs, lz4_flex) compiled to WebAssembly",
+  "benchmark_date": "2026-11-10",
+  "benchmark_url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/README.md",
+  "repo_url": "https://github.com/niivue/zarrita-rs",
+  "docs_url": "https://www.npmjs.com/package/@niivue/zarrita-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Browsers (Web Workers) and Node.js (worker_threads); WebAssembly",
+  "install": "npm install @niivue/zarrita-rs",
+  "maintenance_status": "active (pre-release 0.7.5-rc.1)",
+  "stars": null,
+  "last_commit": "2026-11-10",
+  "one_liner": "zarrita.js with chunk decoding moved to Rust/WebAssembly workers: a sharded zstd volume reads in 96 ms instead of 177 ms in the one case the README measures.",
+  "how_it_is_fast": "Compressed chunks over 64 KiB are decoded by Rust codecs (zstd, zlib-rs, blosc with lz4_flex) compiled to WebAssembly in a pool of workers, so decoding runs in parallel off the main thread; with shared output the workers write straight into a SharedArrayBuffer and the main thread does no copying.",
+  "use_it_when": [
+    "You read large compressed or sharded Zarr arrays in the browser or Node with zarrita.js (for example neuroimaging volumes)",
+    "You can serve pages cross-origin isolated to enable shared output"
+  ],
+  "skip_it_when": [
+    "Your arrays are uncompressed or small: those stay on zarrita.js's path",
+    "You cannot afford the 166 KB gzip wasm download for gzip-only arrays"
+  ],
+  "caveats": [
+    "One measurement, 2 cores, no CPU or Node.js version",
+    "Pre-release version (0.7.5-rc.1)"
+  ],
+  "tradeoffs": [
+    "zarrita.wasm is 405 KB raw, 166 KB gzip",
+    "Shared output gives SharedArrayBuffer-backed results that some APIs reject"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/README.md",
+      "quote": "A drop-in replacement for [zarrita.js](https://github.com/manzt/zarrita.js) that\ndecodes chunks with Rust compiled to WebAssembly, in a pool of Web Workers\n(browsers) or `worker_threads` (Node)."
+    },
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/README.md",
+      "quote": "On a 256^3 int16 volume in 128^3 shards\n  of 32^3 blosc-zstd-bitshuffle chunks (Node, in memory, 2 cores), a full\n  read takes 96 ms (84 ms shared) vs 177 ms in zarrita.js; a 160^3 region 33\n  vs 63 ms; single planes 7-9 vs 10-16 ms."
+    },
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/README.md",
+      "quote": "`gzip: \"wasm\"` always uses wasm (about 1.8x faster decoding\nfor a 166 KB download)"
+    },
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/README.md",
+      "quote": "All 764 zarrita.js 0.7.5 tests pass"
+    },
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/README.md",
+      "quote": "`zarrita.wasm` is 405 KB raw, 166 KB gzip, 137 KB brotli"
+    },
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/package.json",
+      "quote": "\"version\": \"0.7.5-rc.1\","
+    },
+    {
+      "url": "https://github.com/niivue/zarrita-rs/blob/6e378efb344aaa8b80b4b2cb1a7608d4f207447c/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

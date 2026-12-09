@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/Ekin-Kahraman/rustscenic",
+  "name": "RustScenic (Rust rewrite of pySCENIC and SCENIC+ gene-regulatory-network stages)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "arboreto 0.1.6 (GRNBoost2, the network-inference step of pySCENIC) with Dask or multiprocessing; whole pySCENIC and SCENIC+ workflows",
+  "verdict": "confirm",
+  "verdict_reason": "On 1,306,127 real mouse-brain cells with matched inputs and hardware, three seeds and 16 CPUs, RustScenic 0.5.0's network inference took a median 31m20s against arboreto's 96m00s with Dask and 92m12s with multiprocessing: 3.06x and 2.94x faster with 78.7% and 54.5% lower peak PSS. The README's larger headline figures (3.85x vs pySCENIC, 14.4x vs SCENIC+) are for whole configured workflows whose linking, pruning and assembly steps differ, and the pySCENIC side was not rerun on the same nodes, so treat those as workflow-level estimates.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness, seeds, CPU model and Python and arboreto versions are committed, but no rustc version is given and the network rankings of the two tools differ.",
+  "claimed_speedup": "GRN inference on 1,306,127 cells: 31m20s vs 96m00s (arboreto, Dask) and 92m12s (multiprocessing), 3.06x and 2.94x faster; whole RNA workflow 3.85x faster than pySCENIC (47.1 vs 168.4 minutes, matched-hardware estimate) and paired RNA+ATAC workflow 14.4x faster than SCENIC+",
+  "workload": "Gene-regulatory-network inference on 1,306,127 real mouse-brain cells, 2,095 selected genes and 256 TFs, three seeds; whole RNA and RNA+ATAC workflows on 1.3M and 817,740 cells",
+  "metric": "median wall-clock time and peak PSS over three seeds",
+  "hardware": "Intel Xeon Platinum 8568Y+, 16 CPUs",
+  "os": "",
+  "toolchain": "Python 3.12.5 (rustc version not stated)",
+  "benchmark_date": "2026-10",
+  "benchmark_url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+  "repo_url": "https://github.com/Ekin-Kahraman/rustscenic",
+  "docs_url": "https://ekin-kahraman.github.io/rustscenic/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (Python package)",
+  "platforms": "CPython 3.10-3.14 on Linux, macOS and Windows (prebuilt wheels)",
+  "install": "python -m pip install rustscenic",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust rewrite of pySCENIC/SCENIC+ stages; network inference on 1.3M cells ran about 3x faster than arboreto (GRNBoost2) with 55-79% less memory.",
+  "how_it_is_fast": "Gradient-boosted tree fitting for each target gene runs in native Rust threads on a sparse expression matrix, avoiding arboreto's Dask scheduling, Python-object overhead and per-worker data copies.",
+  "use_it_when": [
+    "pySCENIC or arboreto network inference on atlas-scale single-cell data runs out of memory or takes hours",
+    "You want SCENIC-style regulons from a pip-installable package with fewer dependencies"
+  ],
+  "skip_it_when": [
+    "You need results identical to a published pySCENIC or SCENIC+ analysis: network rankings and downstream steps differ"
+  ],
+  "caveats": [
+    "First-party benchmark; network rankings differ from arboreto, so it is performance evidence, not proof of biological equivalence",
+    "The 3.85x pySCENIC figure is a matched-hardware estimate: pySCENIC was not rerun and the v0.7.0 runs used different nodes",
+    "Workflow comparisons (3.85x, 14.4x) compare different linking, pruning and assembly methods",
+    "Timings exclude data preparation, which on the full atlas took 7m18s and peaked at 71.49 GB"
+  ],
+  "tradeoffs": [
+    "Different algorithms in later stages mean outputs are not drop-in identical to SCENIC+"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "| RustScenic 0.5.0 | 31m20s | 2.97 GB | 3 |\n| Arboreto 0.1.6, sparse Dask | 96m00s | 13.93 GB | 3 |\n| Arboreto 0.1.6, sparse multiprocessing | 92m12s | 6.52 GB | 3 |"
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "three matched seeds. Exact ratios of medians: **3.06× and 78.7%**."
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "Against multiprocessing arboreto, the result is **2.94×\nfaster with 54.5% lower PSS**. Network rankings differ, so this is performance\nevidence rather than proof of biological equivalence."
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "Matched inputs and hardware; 2,095 selected genes, 256 TFs and 16 CPUs;"
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "| Configured paired workflow vs SCENIC+ | 817,740 | **14.4×** | **57.1%** |\n| Configured RNA workflow vs pySCENIC | 1,306,127 | **3.85×** | **96.5%** |"
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "pySCENIC was not rerun and the v0.7.0 runs used different\nnodes, so the RNA figures are matched-hardware estimates (measured medians 47.1\nvs 168.4 minutes)."
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/docs/benchmarks/huangfu-atlas-20261026/benchmark-source-record.md",
+      "quote": "Intel Xeon Platinum 8568Y+, Python 3.12.5, arboreto 0.1.6 and Dask 2024.4.1."
+    },
+    {
+      "url": "https://github.com/Ekin-Kahraman/rustscenic/blob/31d3e318f6f713e71780f611c5fc1de10bc6691b/site_docs/benchmarks.md",
+      "quote": "Separate full-data preparation took 7m18s and peaked at 71.49 GB."
+    }
+  ],
+  "checked": "2026-12-09"
+}
