@@ -1,5 +1,6 @@
 [
   {"slug": "data-formats", "title": "Data formats", "categories": [
+    {"slug": "documents", "title": "Documents, PDF and office formats", "default": "LaTeX/TeX Live, pdfium/MuPDF/Poppler, XlsxWriter/openpyxl, Apache POI"},
     {"slug": "json", "title": "JSON", "default": "serde_json"},
     {"slug": "binary-serialization", "title": "Binary serialization", "default": "bincode through serde, or serde_json as the wire or disk format"},
     {"slug": "base64-and-encoding", "title": "Base64, hex and encoding", "default": "The base64 and hex crates"},
@@ -47,7 +48,8 @@
     {"slug": "ropes", "title": "Ropes and text buffers", "default": "ropey, or String for small text"},
     {"slug": "diffing", "title": "Diffing", "default": "The similar crate"},
     {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"},
-    {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"}]},
+    {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"},
+    {"slug": "nlp-text", "title": "Language detection, tokenization, spelling and hyphenation", "default": "CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "password-hashing-and-tokens", "title": "Password hashing and tokens", "default": "RustCrypto argon2 for password hashing, jsonwebtoken for JWTs"},

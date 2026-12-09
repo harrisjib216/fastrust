@@ -1,0 +1,16 @@
+# Language detection, tokenization, spelling and hyphenation
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md)</sub>
+
+**The default:** CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Vaporetto (pointwise Japanese tokenizer)**](daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
+| [**Whichlang (16-language detector)**](quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
+| [**hypher (Typst's hyphenation)**](typst-hypher.md) | Typst's hyphenator with patterns compiled into finite automata: about 2x faster per word than the hyphenation crate on an M1, with no pattern-loading step. | C | ✅ Holds up |
+| [**jieba-rs (Chinese word segmentation)**](messense-jieba-rs.md) | Rust port of the jieba Chinese segmenter: about 10x Python jieba through its Python binding in 2020, ahead of cppjieba in 2019, and 2.4x faster again since. | C | ✅ Holds up |
+| [**Spellbook (Hunspell-compatible spellchecker)**](helix-editor-spellbook.md) | Rust rewrite of Nuspell that reads Hunspell dictionaries; checks words 1.5x to 15.6x faster than Hunspell in its author's en_US benchmark. | C | ✅ Holds up |
+| [**ZSpell (affix-expanding Hunspell-format spellchecker)**](pluots-zspell.md) | Spellchecker that expands Hunspell affixes into hash sets at load: 4x to 27x faster checks than Hunspell on en_US, at 25x the memory and no compound support. | B | 🟡 Holds up in part |
+| [**Lingua (accuracy-focused language detection)**](pemistahl-lingua-rs.md) | Language detector built for accuracy on short text; its own benchmarks put it 21x to 131x slower than CLD2 single-threaded, and faster only than pure-Python detectors. | C | 🟡 Holds up in part |
+| [**Whatlang (trigram language detection)**](greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |

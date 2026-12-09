@@ -1,0 +1,12 @@
+# Documents, PDF and office formats
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md)</sub>
+
+**The default:** LaTeX/TeX Live, pdfium/MuPDF/Poppler, XlsxWriter/openpyxl, Apache POI.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Typst (typesetting system and compiler)**](typst-typst.md) | Markup-based typesetting system with incremental compilation; independent users measured 27x faster than XeLaTeX on a small Pandoc document and 18 minutes cut to 1 on a 2000-page report. | B | ✅ Holds up |
+| [**calamine (Excel and OpenDocument spreadsheet reader)**](tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
+| [**rust_xlsxwriter (xlsx writer)**](jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |
+| [**pdf_oxide (PDF text extraction, Rust core with Python bindings)**](yfedoseev-pdf-oxide.md) | Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs. | C | 🟡 Holds up in part |
