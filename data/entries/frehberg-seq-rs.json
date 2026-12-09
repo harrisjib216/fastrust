@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/frehberg/seq-rs",
+  "name": "seq (stack-allocated cons-list sequence)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Vec<u32> (and std::collections::LinkedList)",
+  "verdict": "downgrade",
+  "verdict_reason": "In the README's recursive benchmark Seq beat Vec only at 8 and 16 elements (44 vs 93 ns and 135 vs 182 ns); from 32 elements on Vec was faster, by 15.6x at 512, and Seq ended up close to LinkedList. The win is real but confined to very short sequences built along a call stack.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark code in the crate (cargo bench --features benchmark), with the rustc nightly version and the laptop model stated; first-party.",
+  "claimed_speedup": "Recursive build-and-sum benchmark on a Lenovo x260, rustc 1.27.0-nightly: N=8 Seq 44 ns vs Vec 93 ns vs LinkedList 179 ns; N=16 135 vs 182 vs 396 ns; N=32 648 vs 353 vs 1,053 ns; N=64 2,964 vs 676 vs 3,433 ns; N=512 175,569 vs 11,261 vs 186,391 ns. Seq is 2.1x faster than Vec at N=8 and 1.3x at N=16, but 1.8x slower at N=32 and 15.6x slower at N=512 (derived from page data).",
+  "workload": "A recursive function appends one u32 per call (Vec::push, or a new Seq::ConsRef frame on the stack) and sums all elements at each level, to depth N",
+  "metric": "time per full recursion (ns/iter)",
+  "hardware": "Lenovo x260 laptop",
+  "os": "",
+  "toolchain": "rustc 1.27.0-nightly (bd40cbbe1 2018-04-14), cargo bench",
+  "benchmark_date": "2018-04",
+  "benchmark_url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+  "repo_url": "https://github.com/frehberg/seq-rs",
+  "docs_url": "https://docs.rs/seq",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add seq",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2019-08-11",
+  "one_liner": "Immutable cons-list whose cells can live in stack frames; 2.1x faster than Vec at 8 elements in a recursive benchmark but 15.6x slower at 512.",
+  "how_it_is_fast": "Each recursion level adds a cell that borrows the previous one (Seq::ConsRef) in its own stack frame, so building the sequence never touches the heap; Vec pays for its first allocation and regrowth, which dominates only while the sequence is tiny.",
+  "use_it_when": [
+    "Recursive algorithms that thread a short, immutable path or context (a dozen or so elements) down the call stack"
+  ],
+  "skip_it_when": [
+    "Sequences longer than about 16 elements or iterated often: Vec was faster from 32 elements on",
+    "You need mutation or random access"
+  ],
+  "caveats": [
+    "One synthetic benchmark from 2018 on rustc 1.27 nightly",
+    "The Vec variant starts from Vec::new() with no capacity, so it includes growth that with_capacity would avoid",
+    "The README attributes the slowdown past 32 elements to page faults from stack growth; iterating a linked list is also cache-unfriendly"
+  ],
+  "tradeoffs": [
+    "About 16 bytes of overhead per element for the discriminant and tail reference",
+    "Linked-list iteration; lifetimes tie each cell to its stack frame"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "The test-environment is using a Lenovo-x260 laptop using `rustc 1.27.0-nightly (bd40cbbe1 2018-04-14)`."
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "The benchmark is performed for N= 8, 16, 32, 64, 128, 256, 512."
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "test benchmark::bench_list_008   ... bench:         179 ns/iter (+/- 8)\ntest benchmark::bench_list_016   ... bench:         396 ns/iter (+/- 17)\ntest benchmark::bench_list_032   ... bench:       1,053 ns/iter (+/- 58)\ntest benchmark::bench_list_064   ... bench:       3,433 ns/iter (+/- 173)"
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "test benchmark::bench_list_512   ... bench:     186,391 ns/iter (+/- 4,401)\ntest benchmark::bench_seq_008    ... bench:          44 ns/iter (+/- 1)\ntest benchmark::bench_seq_016    ... bench:         135 ns/iter (+/- 10)\ntest benchmark::bench_seq_032    ... bench:         648 ns/iter (+/- 41)\ntest benchmark::bench_seq_064    ... bench:       2,964 ns/iter (+/- 75)"
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "test benchmark::bench_seq_512    ... bench:     175,569 ns/iter (+/- 4,009)\ntest benchmark::bench_vec_008    ... bench:          93 ns/iter (+/- 4)\ntest benchmark::bench_vec_016    ... bench:         182 ns/iter (+/- 4)\ntest benchmark::bench_vec_032    ... bench:         353 ns/iter (+/- 13)\ntest benchmark::bench_vec_064    ... bench:         676 ns/iter (+/- 8)"
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "test benchmark::bench_vec_512    ... bench:      11,261 ns/iter (+/- 425)"
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "These benchmarks show, the collection `Seq` shows better performance than `Vec` for 16 elements or less"
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/README.md",
+      "quote": "When `N>32` the performance drops, probably caused by page-faults and the need to request additional stack memory-pages from OS, getting similar to the performance of linked-lists."
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/src/lib.rs",
+      "quote": "let ext_s = Seq::ConsRef(cnt, s);"
+    },
+    {
+      "url": "https://github.com/frehberg/seq-rs/blob/01af8e8f58f6117f8e2690ea282e72a942453d1a/src/lib.rs",
+      "quote": "let mut v = vec::Vec::new();"
+    }
+  ],
+  "checked": "2026-12-09"
+}

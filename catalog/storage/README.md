@@ -213,6 +213,7 @@
 | [**TinyUFO (Pingora's S3-FIFO + TinyLFU concurrent cache)**](caches/cloudflare-pingora-tinyufo.md) | Lock-free S3-FIFO + TinyLFU cache: 21x a Mutex<lru> on contended reads of 100 keys, but slower than Mutex<LRU> on every eviction-heavy trace. | B | 🟡 Holds up in part |
 | [**lazy-lru (LRU cache with lazy eviction)**](caches/behzadnouri-lazy-lru.md) | LRU cache that lets itself grow to 2x capacity and evicts in batches: about 1.3x faster gets and 1.6x faster puts than the lru crate in its own benchmark. | C | 🟡 Holds up in part |
 | [**OffHeap (off-heap Node.js cache in Rust through napi-rs)**](caches/ryangustav-offheap.md) | Off-heap Rust cache for Node: shorter worst-case GC pauses for very large caches, but 8x slower per operation than lru-cache; its 1.38x win needs forced GCs. | C | 🟡 Holds up in part |
+| [**rocket-file-cache (in-memory file cache for Rocket)**](caches/hgzimmerman-rocket-file-cache.md) | Size-bounded in-memory file cache for Rocket 0.4 that served a 1 MB file 11.3x faster than NamedFile, but only 2.2-3.4x faster for 5-10 MB files. | C | 🟡 Holds up in part |
 | [**stretto (Rust port of Ristretto)**](caches/al8n-stretto.md) | TinyLFU cache ported from Go's Ristretto; wins hit ratio only on small caches over skewed keys, and 0.8 measured broken. | C | 🟡 Holds up in part |
 | [**local_lru (thread-local LRU cache, against moka)**](caches/a-agmon-locallru.md) | Per-thread LRU cache claimed 'nearly twice as fast as moka', but each thread has a private cache while moka shares one; chart only. | D | 🟡 Holds up in part |
 

@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/mmstick/parallel",
+  "name": "parallel (MIT/Rust Parallel, a GNU Parallel clone)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU Parallel (the Perl program, version not stated) installed as /usr/bin/parallel",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's three runs show 15x to 38x less wall time and about a ninth of the memory, which fits GNU Parallel being a Perl program with a high per-job cost; but they are single runs from December 2016 with no hardware or GNU Parallel version, Rust Parallel ran most jobs on about one core where GNU Parallel used two, and the project stopped in December 2017 with every crates.io release yanked.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README with the exact command lines and GNU time -v output; one run per case, no CPU, OS, GNU Parallel version or rustc version, and the build used the musl target, which the author says matters.",
+  "claimed_speedup": "seq 1 10000 | parallel echo: GNU Parallel 1:53.08 wall and 16140 KB maximum RSS vs Rust Parallel 0:03.01 and 1768 KB; parallel cat ::: /usr/bin/*: 0:44.62 and 17576 KB vs 0:02.86 and 1844 KB; parallel --joblog log echo ::: $(seq 1 1000): 0:12.05 and 16624 KB vs 0:00.36 and 1768 KB. That is 37.6x, 15.6x and 33.5x less wall time and 9.1x to 9.5x less memory (derived from page data).",
+  "workload": "Three command lines on one machine, output sent to /dev/null: echo each of 1 to 10,000 read from stdin; cat every binary in /usr/bin; echo 1 to 1,000 given as arguments while writing a --joblog file",
+  "metric": "wall-clock time and maximum resident set size (GNU time -v, one run each)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust Parallel built --release for x86_64-unknown-linux-musl; rustc version not stated",
+  "benchmark_date": "2016-12",
+  "benchmark_url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+  "repo_url": "https://github.com/mmstick/parallel",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix (jobs run through sh -c) and Windows (cmd /C), per the README",
+  "install": "cargo install --git https://github.com/mmstick/parallel (every published crates.io version is yanked)",
+  "maintenance_status": "abandoned (last commit 2017-12-03; all crates.io releases yanked)",
+  "stars": null,
+  "last_commit": "2017-12-03",
+  "one_liner": "Rust rewrite of GNU Parallel's core job runner; in the author's 2016 runs it finished 10,000 tiny echo jobs in 3 s where GNU Parallel took 1:53, using about a ninth of the memory.",
+  "how_it_is_fast": "A compiled binary spawns each job directly and keeps little state per job, so the fixed per-job cost of starting and bookkeeping in GNU Parallel's Perl interpreter disappears; from version 0.7.0, the one the benchmarks were added with, job output is buffered in temporary files on disk instead of in memory, which is what keeps resident memory near 1.8 MB.",
+  "use_it_when": [
+    "You run very many short jobs, where per-job overhead dominates and GNU Parallel's Perl start-up and bookkeeping show",
+    "You only need the common subset of GNU Parallel syntax (:::, ::::, {} placeholders, --pipe, --joblog)"
+  ],
+  "skip_it_when": [
+    "You rely on GNU Parallel features beyond that subset, such as remote execution over SSH; the README points to a to-do list of missing features",
+    "You want maintained software: the repository has been idle since 2017 and the crate cannot be installed from crates.io"
+  ],
+  "caveats": [
+    "Single runs from December 2016 against an unstated GNU Parallel version on unstated hardware",
+    "GNU Parallel used 222-238% CPU against Rust Parallel's 85-191%, so the two did not run the same degree of parallelism",
+    "The README says the musl build 'doubles performance' and halves memory compared with glibc but publishes no glibc numbers",
+    "Every job runs through sh -c by default, which the README says comes at a performance cost; --no-shell avoids it",
+    "The jobs (echo, cat) do almost no work, so the ratios measure per-job overhead, not throughput on real workloads"
+  ],
+  "tradeoffs": [
+    "Buffering job output on disk trades memory for temporary-file I/O",
+    "Only part of GNU Parallel's option set is implemented"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "Note: Parallel in these benchmarks is compiled with MUSL instead of glibc. This is highly recommended as it reduces memory consumption by half and doubles performance."
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "~/D/parallel (master) $ seq 1 10000 | time -v /usr/bin/parallel echo > /dev/null\n    User time (seconds): 194.73\n    System time (seconds): 66.49\n    Percent of CPU this job got: 230%\n    Elapsed (wall clock) time (h:mm:ss or m:ss): 1:53.08\n    Maximum resident set size (kbytes): 16140"
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "~/D/parallel (master) $ seq 1 10000 | time -v target/release/x86_64-unknown-linux-musl/parallel echo > /dev/null\n    User time (seconds): 0.40\n\tSystem time (seconds): 2.53\n\tPercent of CPU this job got: 97%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:03.01\n    Maximum resident set size (kbytes): 1768"
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "~/D/parallel (master) $ time -v /usr/bin/parallel cat ::: /usr/bin/* > /dev/null\n    User time (seconds): 71.71\n    System time (seconds): 27.67\n    Percent of CPU this job got: 222%\n    Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.62\n    Maximum resident set size (kbytes): 17576"
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "Percent of CPU this job got: 191%\n\tElapsed (wall clock) time (h:mm:ss or m:ss): 0:02.86\n    Maximum resident set size (kbytes): 1844"
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "~/D/parallel (master) $ time -v /usr/bin/parallel --joblog log echo ::: $(seq 1 1000) > /dev/null\n    User time (seconds): 21.27\n    System time (seconds): 7.44\n    Percent of CPU this job got: 238%\n    Elapsed (wall clock) time (h:mm:ss or m:ss): 0:12.05\n    Maximum resident set size (kbytes): 16624"
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "Percent of CPU this job got: 85%\n    Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.36\n    Maximum resident set size (kbytes): 1768"
+    },
+    {
+      "url": "https://github.com/mmstick/parallel/blob/c5a0df810acae4ca04bc4c0291e9f0f00309c828/README.md",
+      "quote": "commands are\nexecuted in the platform's preferred shell by default, which is `sh -c` on\nUnix systems, and `cmd /C` on Windows. This comes at a performance cost, so\nit can be disabled with the --no-shell option."
+    }
+  ],
+  "checked": "2026-12-09"
+}

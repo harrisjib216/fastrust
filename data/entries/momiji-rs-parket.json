@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/momiji-rs/parket",
+  "name": "parket (Parquet for Ruby on arrow-rs, against parquet-ruby)",
+  "domain": "tooling",
+  "category": "ruby-extensions",
+  "baseline": "parquet-ruby (the parquet gem 0.9.0, precompiled), the most-downloaded Ruby Parquet reader, itself a Rust extension on arrow-rs",
+  "verdict": "confirm",
+  "verdict_reason": "In the quietest of four published runs, with every value read checked against the data, parket read two-million-row files 3.3x faster as hashes (258.5 vs 853.2 ms), 7.1x faster in batches and 15x to 25x faster for numeric columns handed back as packed buffers; the three other runs give ratios within about 20% of these. The largest numbers (516x for offset/limit, 46x for one row group) are pushdown parquet-ruby lacks, and the buffer cases return a different kind of object, both of which the README flags itself.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the harness is in the repository with fresh processes, rotated order, value checks and a pure arrow-rs floor, and the machine, OS, Ruby, rustc and library versions and the machine's load are all stated.",
+  "claimed_speedup": "Apple M2 Max, Ruby 3.4.13 + YJIT, 2M rows x 5 columns, best of 15, ms: rows as hashes 258.5 vs 853.2 (3.30); rows as arrays 162.6 vs 717.4 (4.41); batches, all columns 76.77 vs 543.2 (7.08); batches, three numeric columns 8.79 vs 217.0 (24.70); one string column 66.82 vs 171.6 (2.57); typed buffer of one column 4.00 vs 61.41 (15.37); offset + limit 0.7999 vs 412.5 (516, pushdown); one row group of sixteen 17.88 vs 830.9 (46.47)",
+  "workload": "Reading synthetic 2,000,000-row Parquet files (int64, int32, float64, a unique string and a 5-value string; snappy, 26.7 MB) as rows, column batches, typed buffers and with limit/offset/row-group selection",
+  "metric": "milliseconds per call (best of 15 repetitions over 3 processes)",
+  "hardware": "Mac Studio, Apple M2 Max (8 performance + 4 efficiency cores), 32 GB; not idle (load average 3.4 to 4.8)",
+  "os": "macOS 26.6.2 (Darwin 25.6.0, arm64)",
+  "toolchain": "Ruby 3.4.13 with YJIT; rustc 1.99.1; parquet/arrow 60.2.0, magnus 0.9.4, rb-sys 0.9.130; parquet-ruby 0.9.0; Parket.default_threads 4",
+  "benchmark_date": "2026-11-28",
+  "benchmark_url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+  "repo_url": "https://github.com/momiji-rs/parket",
+  "docs_url": "https://rubygems.org/gems/parket",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CRuby 3.3+ via magnus and rb-sys",
+  "install": "bundle add parket",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Reads and writes Parquet from Ruby on arrow-rs; 3x to 7x faster than the parquet gem for rows and batches, and 15x to 25x for numeric columns returned as packed buffers.",
+  "how_it_is_fast": "It decodes on its own threads with the GVL released, converts Arrow arrays straight into Ruby objects (frozen or shared Strings where it can), returns numeric columns as packed buffers with no object per value, and pushes column, row-group, offset and limit selection down into the reader instead of decoding and discarding rows.",
+  "use_it_when": [
+    "You read Parquet in Ruby and spend time in each_row or each_column on the parquet gem",
+    "You can consume numeric columns as buffers (for Numo, statistics or export) or need offset, limit or row-group selection"
+  ],
+  "skip_it_when": [
+    "You need mutable, independent String objects for every value: the native-shape rows overstate the gain for you",
+    "You only open files or read a few rows: the limit case was 1.31x"
+  ],
+  "caveats": [
+    "First-party, one machine, synthetic data, and the machine was not idle (the authors say run-to-run differences are about 20%)",
+    "The offset/limit and row-group ratios measure pushdown parquet-ruby lacks, not decoding speed",
+    "Buffer and frozen-String results are cheaper objects by design, so those ratios are not like for like",
+    "Both gems are Rust on arrow-rs; neither is compared with red-parquet (Arrow C++ GLib)"
+  ],
+  "tradeoffs": [
+    "Strings may come back frozen or shared, and numeric columns as buffers rather than Arrays",
+    "A schema must be declared for writing; it refuses values it would have to guess at"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "- **parquet-ruby** (the `parquet` gem, 0.9.0, its precompiled build),"
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "How it measures: one fresh process per implementation and case, YJIT on,\nthree rounds of one warm-up and five repetitions with the order of the\nimplementations rotated per round, a `GC.start` before each repetition. A\nseparate untimed pass per case checks that every implementation read the\nsame values (against a closed form of the data where there is one)."
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "Four runs, made within an hour on 2026-11-28"
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "- **Machine.** Mac Studio, Apple M2 Max (8 performance and 4 efficiency\n  cores), 32 GB, macOS 26.6.2 (Darwin 25.6.0, arm64).\n- **Software.** Ruby 3.4.13 with YJIT; rustc 1.99.1 (Homebrew); parquet and\n  arrow 60.2.0, magnus 0.9.4, rb-sys 0.9.130; parquet-ruby 0.9.0, its\n  precompiled arm64-darwin gem. `Parket.default_threads` was 4."
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "The tables below are run D, the quietest of the four. Times are the best\nof 15 repetitions (3 processes of 5) in milliseconds per call, as the\nreport prints them. Each file holds two million rows of five columns"
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "| R1 | rows as hashes: `each_row` | 258.5 | 853.2 | 15.63 | 3.30 | 16.54 | 2.99, 3.14, 3.37 |\n| R2 | rows as arrays: `each_row(as: :array)` | 162.6 | 717.4 | 15.63 | 4.41 | 10.40 | 4.17, 4.23, 4.27 |\n| B1 | batches, all five columns: `each_batch` | 76.77 | 543.2 | 15.63 | 7.08 | 4.91 | 6.13, 6.75, 5.99 |\n| B2 | batches, three numeric columns: `each_batch(columns: %w[id age score])` | 8.79 | 217.0 | 7.91 | 24.70 | 1.11 | 21.39, 22.80, 19.42 |\n| B4 | batches, one string column: `each_batch(columns: %w[name])` | 66.82 | 171.6 | 6.92 | 2.57 | 9.65 | 2.70, 2.64, 2.70 |\n| T1 | typed buffer: `column(\"score\").to_buffer` | 4.00 | 61.41 | 3.38 | 15.37 | 1.18 | 14.80, 17.61, 15.37 |"
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "| L2 | offset and limit: `each_row(offset: 1_000_000, limit: 1000)` | 0.7999 | 412.5 | 0.6578 | 516 | 1.22 | 501, 525, 546 |\n| L3 | one row group of sixteen: `each_row(row_groups: 15)`, 125,000 rows | 17.88 | 830.9 | 3.17 | 46.47 | 5.64 | 47.65, 48.78, 47.19 |"
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "| L1 | limit: `each_row(limit: 1000)` | 1.90 | 2.50 | 1.76 | 1.31 | 1.08 | 1.33, 1.34, 1.32 |"
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "The L2 and L3 ratios\nare what pushdown is worth against having none, not a decoding speed."
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "- Ratios against parquet-ruby on `native` cases are real for a caller who\n  can use frozen, shared Strings or a buffer, and overstate the gain for\n  one who cannot."
+    },
+    {
+      "url": "https://github.com/momiji-rs/parket/blob/c2082c9a1b0793ed9e88d9f30eb3e69179a7deba/README.md",
+      "quote": "- **Load. The machine was not idle in any of the runs.**"
+    }
+  ],
+  "checked": "2026-12-09"
+}

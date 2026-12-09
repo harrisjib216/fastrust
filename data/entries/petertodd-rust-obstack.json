@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/petertodd/rust-obstack",
+  "name": "obstack (stack-like arena allocator, against Box per node)",
+  "domain": "concurrency-and-runtime",
+  "category": "allocators",
+  "baseline": "Box (the system allocator) for each cons cell",
+  "verdict": "downgrade",
+  "verdict_reason": "The only figure is a README summary of 'approximately 10x' for building and walking a linked list against Box, with no timings published. An arena beating one malloc per node is expected; the relevant comparison today is with bumpalo or typed-arena, which isn't made.",
+  "evidence_tier": "D",
+  "tier_reason": "A one-line directional summary; the benchmark code is public but its results aren't.",
+  "claimed_speedup": "Building and summing a 10,000-cell cons list: approximately 10x faster than allocating each cell with Box, per the README's tl;dr; no timings published",
+  "workload": "Push 10,000 cons cells (each pointing at the previous one), then walk the list and sum it, once per iteration",
+  "metric": "time per iteration (bencher crate)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-08",
+  "benchmark_url": "https://github.com/petertodd/rust-obstack/blob/2a6c76e073cb2b339938f9f01d36ff758d0145b3/README.md",
+  "repo_url": "https://github.com/petertodd/rust-obstack",
+  "docs_url": "https://docs.rs/obstack",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target with std",
+  "install": "cargo add obstack",
+  "maintenance_status": "abandoned (last commit 2020-09-04)",
+  "stars": null,
+  "last_commit": "2020-09-04",
+  "one_liner": "A stack-like arena allocator for values of any type that its README says builds and frees a linked list about 10x faster than Box.",
+  "how_it_is_fast": "Values are bump-allocated into segments that double in size, so a push is a pointer bump with an occasional segment allocation, and everything is freed at once when the Obstack drops, instead of one malloc and free per node.",
+  "use_it_when": [
+    "You allocate many small, mixed-type values that all die together"
+  ],
+  "skip_it_when": [
+    "You want a maintained arena: bumpalo or typed-arena do the same job",
+    "Values need to be freed individually"
+  ],
+  "caveats": [
+    "No timings published, only an approximate ratio",
+    "Not compared with other arenas",
+    "Last changed in 2020"
+  ],
+  "tradeoffs": [
+    "Memory is reclaimed only when the whole Obstack is dropped",
+    "References are tied to the Obstack's lifetime"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/petertodd/rust-obstack/blob/2a6c76e073cb2b339938f9f01d36ff758d0145b3/README.md",
+      "quote": "tl;dr: Approximately 10x faster to allocate and deallocate a linked-list."
+    },
+    {
+      "url": "https://github.com/petertodd/rust-obstack/blob/2a6c76e073cb2b339938f9f01d36ff758d0145b3/benches/bench.rs",
+      "quote": "const CONS_ITERS: usize = 10000;"
+    },
+    {
+      "url": "https://github.com/petertodd/rust-obstack/blob/2a6c76e073cb2b339938f9f01d36ff758d0145b3/benches/bench.rs",
+      "quote": "tip = BoxCons::Cell(i, Box::new(old_tip));"
+    },
+    {
+      "url": "https://github.com/petertodd/rust-obstack/blob/2a6c76e073cb2b339938f9f01d36ff758d0145b3/benches/bench.rs",
+      "quote": "tip = RefCons::Cell(i, stack.push(old_tip));"
+    }
+  ],
+  "checked": "2026-12-09"
+}

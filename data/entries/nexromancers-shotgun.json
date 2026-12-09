@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/nexromancers/shotgun",
+  "name": "shotgun (X11 screenshot tool)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "maim (the C++ X11 screenshot utility), version not stated",
+  "verdict": "confirm",
+  "verdict_reason": "In a hyperfine run of 50 full-screen 3840x2160 captures piped to /dev/null, shotgun took 293.0 ms against maim's 629.3 ms (2.15x), with tight error bars, which supports the README's 'twice as fast'. The author found shotgun's remaining time is all in PNG encoding, and its -f pam output cut it to 116.8 ms.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine commands and output in the README; no CPU, maim version, rustc version or output-size comparison is given.",
+  "claimed_speedup": "3840x2160 screen, hyperfine 50 runs: shotgun 293.0 ms ± 3.2 ms vs maim 629.3 ms ± 3.7 ms, 2.15 ± 0.03 times faster. With uncompressed PAM output: 116.8 ms ± 2.8 ms vs 294.5 ms ± 3.3 ms for shotgun's own PNG output, 2.52 ± 0.07 times faster.",
+  "workload": "Capture the whole X11 root window at 3840x2160 and write the image to /dev/null",
+  "metric": "wall time per screenshot (hyperfine mean of 50 runs)",
+  "hardware": "",
+  "os": "Linux (X11)",
+  "toolchain": "",
+  "benchmark_date": "2019-10",
+  "benchmark_url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+  "repo_url": "https://github.com/neXromancers/shotgun",
+  "docs_url": "https://github.com/neXromancers/shotgun/blob/master/README.md",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "X11 on Linux and BSD (no Wayland)",
+  "install": "cargo install shotgun",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2024-05-23",
+  "one_liner": "Minimal X11 screenshot tool that took 293 ms per 4K PNG capture against maim's 629 ms (2.15x faster) in its author's hyperfine run.",
+  "how_it_is_fast": "It grabs the root window with a single X GetImage request through x11rb and encodes with the image crate's PNG encoder, and drops maim's cursor blending, XShape handling and most options; the author's profiling put all remaining time in PNG encoding, which the -f pam option skips entirely.",
+  "use_it_when": [
+    "You script frequent X11 screenshots and want lower latency than maim",
+    "You pipe frames into another tool and can take uncompressed PAM output"
+  ],
+  "skip_it_when": [
+    "You run Wayland",
+    "You need cursor blending, window-relative geometry or JPEG output built in"
+  ],
+  "caveats": [
+    "Single 2019 measurement on one 4K screen; no maim version, CPU or output sizes, so part of the gap may be different PNG compression settings",
+    "shotgun does less than maim (no cursor blending, no XShape), so it is not a like-for-like comparison",
+    "The code has since moved to newer x11rb and image versions; the numbers were not re-run"
+  ],
+  "tradeoffs": [
+    "Only PNG and PAM output and few command-line flags",
+    "X11 only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "I've claimed that shotgun is twice as fast as maim, here's some supporting"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "$ xrandr --fb 3840x2160"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "hyperfine --warmup 15 --min-runs 50"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "Benchmark #1: maim > /dev/null\n  Time (mean ± σ):     629.3 ms ±   3.7 ms"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "Benchmark #2: shotgun - > /dev/null\n  Time (mean ± σ):     293.0 ms ±   3.2 ms"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "2.15 ± 0.03 times faster than 'maim > /dev/null'"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "Further profiling has shown that the bottleneck in shotgun lies fully within the\nPNG encoder."
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "Benchmark #1: shotgun -f png - > /dev/null\n  Time (mean ± σ):     294.5 ms ±   3.3 ms"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "Benchmark #2: shotgun -f pam - > /dev/null\n  Time (mean ± σ):     116.8 ms ±   2.8 ms"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "2.52 ± 0.07 times faster than 'shotgun -f png - > /dev/null'"
+    },
+    {
+      "url": "https://github.com/neXromancers/shotgun/blob/f9b00a3e7da35e31025a847b3ae83f29fdb3d039/README.md",
+      "quote": "- No cursor blending"
+    }
+  ],
+  "checked": "2026-12-09"
+}

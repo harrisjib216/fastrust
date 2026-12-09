@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/cbreeden/static-map",
+  "name": "static_map (compile-time round-robin hash map, against phf)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "phf 0.7 (phf_map! perfect-hash static maps), as of mid-2017",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own three benchmarks split: static_map looked up every key 2.2x and 3.4x faster than phf on CSS colors and font codepoints, but 1.2x slower on TeX symbols, and it can use up to twice the memory. The numbers are from 2017 against phf 0.7, and the crate never left 0.2.0-beta.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output with the benchmark files in the repository, but no hardware or compiler version.",
+  "claimed_speedup": "Looking up every key once per iteration, phf vs static_map: CSS colors 2,027 vs 935 ns/iter, codepoints 44,502 vs 13,097 ns/iter, TeX symbols 20,382 vs 24,589 ns/iter; about 2.2x and 3.4x faster on the first two and 0.83x on TeX symbols (derived from page data)",
+  "workload": "Lookups of all keys in three static maps: about 150 CSS color names to RGB, about 4,500 u32 codepoints to glyph metrics, about 1,500 TeX symbol names to codepoints",
+  "metric": "time per iteration (libtest #[bench], ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-06",
+  "benchmark_url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/README.md",
+  "repo_url": "https://github.com/cbreeden/static-map",
+  "docs_url": "https://docs.rs/static_map",
+  "license": "Apache-2.0/MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target Rust supports; the static_map! procedural macro was written against 2017 nightly procedural-macro APIs",
+  "install": "cargo add static_map static_map_macros",
+  "maintenance_status": "abandoned (last commit 2017-07-29; still 0.2.0-beta)",
+  "stars": null,
+  "last_commit": "2017-07-29",
+  "one_liner": "A compile-time round-robin hash map using rustc's Fx hasher that beat phf 0.7 on two of three lookup benchmarks in 2017 and lost on the third.",
+  "how_it_is_fast": "The macro builds an open-addressing table at compile time and hashes keys with FxHash, a multiply-and-rotate hash, instead of the SipHash-based two-level displacement scheme phf 0.7 used. Cheaper hashing pays off on short keys and integers; a perfect hash needs exactly one probe, which wins back on other key sets.",
+  "use_it_when": [
+    "You need a large compile-time map from integers or short strings and lookup time matters more than table size",
+    "You can measure against phf on your own key set"
+  ],
+  "skip_it_when": [
+    "You want a maintained crate: use phf, or a newer generator such as hashify",
+    "Memory for the table matters; the README warns of up to 2x the size of a perfect hash"
+  ],
+  "caveats": [
+    "Three microbenchmarks from 2017 against phf 0.7; phf has had several releases since",
+    "Slower than phf on one of the three key sets",
+    "No hardware or compiler details",
+    "The crate stayed at 0.2.0-beta and needs an old proc-macro setup"
+  ],
+  "tradeoffs": [
+    "Requires a Default value to fill empty slots",
+    "Up to twice the memory of a perfect hash map",
+    "Lookups probe more than once in the worst case"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/README.md",
+      "quote": "test bench_phf        ... bench:       2,027 ns/iter (+/- 224)\ntest bench_static_map ... bench:         935 ns/iter (+/- 90)"
+    },
+    {
+      "url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/README.md",
+      "quote": "test bench_phf        ... bench:      44,502 ns/iter (+/- 3,971)\ntest bench_static_map ... bench:      13,097 ns/iter (+/- 2,768)"
+    },
+    {
+      "url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/README.md",
+      "quote": "test bench_phf        ... bench:      20,382 ns/iter (+/- 133)\ntest bench_static_map ... bench:      24,589 ns/iter (+/- 188)"
+    },
+    {
+      "url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/README.md",
+      "quote": "`static_map!` may use upto 2x as much memory in the worst case scenario."
+    },
+    {
+      "url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/README.md",
+      "quote": "This benchmark contains about 4500 `u32 -> GlyphMetrics` entries."
+    },
+    {
+      "url": "https://github.com/cbreeden/static-map/blob/14cada499fcbdeacf0735775978320f226876f8b/static_map_macros/Cargo.toml",
+      "quote": "phf = \"0.7\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

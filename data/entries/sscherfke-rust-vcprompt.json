@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/sscherfke/rust-vcprompt",
+  "name": "rust-vcprompt (version-control shell prompt, against Python git-prompt)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "The Python git-prompt (oh-my-zsh's git-prompt plugin) and similar Python prompt scripts",
+  "verdict": "downgrade",
+  "verdict_reason": "The README gives only rough 'on my machine' figures, about 12 to 24 ms against at least 50 ms for Python, and says the original C vcprompt performs about the same. Both it and the Python scripts shell out to git status, so the difference is mostly interpreter start-up.",
+  "evidence_tier": "D",
+  "tier_reason": "Approximate first-party figures with no setup, hardware or method.",
+  "claimed_speedup": "Prompt time on the author's machine: ~12ms in smaller repos and ~24ms in repos with thousands of commits, against at least 50ms for the Python implementations; about 2x to 4x (derived from page data)",
+  "workload": "Rendering a shell prompt segment with git branch and status",
+  "metric": "wall-clock time per prompt (ms)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-06-21",
+  "benchmark_url": "https://github.com/sscherfke/rust-vcprompt/blob/ac31eed5fcd9c763ec9542944a45ef6280489efd/README.md",
+  "repo_url": "https://github.com/sscherfke/rust-vcprompt",
+  "docs_url": "https://docs.rs/crate/vcprompt",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix shells (bash, zsh) with git or hg installed",
+  "install": "cargo install vcprompt",
+  "maintenance_status": "stale (last commit 2023-07-27)",
+  "stars": null,
+  "last_commit": "2023-07-27",
+  "one_liner": "A small Rust program that prints git or hg status for a shell prompt in about 12-24 ms, against at least 50 ms for the Python git-prompt.",
+  "how_it_is_fast": "It is a native binary that runs git status once and formats the result, so it skips the Python interpreter start-up that dominates the Python prompt helpers.",
+  "use_it_when": [
+    "Your synchronous prompt calls a Python helper and you notice the lag"
+  ],
+  "skip_it_when": [
+    "You already use the C vcprompt, which the README says performs comparably",
+    "You want an asynchronous or full-featured prompt such as starship or powerlevel10k"
+  ],
+  "caveats": [
+    "Approximate numbers from one unnamed machine in 2017",
+    "The baseline is a Python script, not the shell-native prompts most people use now"
+  ],
+  "tradeoffs": [
+    "Fewer version-control systems than the C vcprompt",
+    "Still forks git for each prompt"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sscherfke/rust-vcprompt/blob/ac31eed5fcd9c763ec9542944a45ef6280489efd/README.md",
+      "quote": "Rust-vcprompt is way faster than the Python git-prompt (and similar Python scripts).\nOn my machine it takes ~12ms for smaller repos and ~24ms for repos with thousands of commits while the Python implementations need at least 50ms."
+    },
+    {
+      "url": "https://github.com/sscherfke/rust-vcprompt/blob/ac31eed5fcd9c763ec9542944a45ef6280489efd/README.md",
+      "quote": "The C implementation has a comparable performance to rust-vcprompt and also supports more VCS."
+    },
+    {
+      "url": "https://github.com/sscherfke/rust-vcprompt/blob/ac31eed5fcd9c763ec9542944a45ef6280489efd/src/git.rs",
+      "quote": "/// Run `git status` and return its output."
+    }
+  ],
+  "checked": "2026-12-09"
+}

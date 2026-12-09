@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/kucherenko/jscpd",
+  "name": "jscpd v5 (copy/paste detector rewritten in Rust)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "PMD CPD (the long-standing JVM copy/paste detector) and Simian; also jscpd-rs and Duplo. jscpd v4, the Node.js engine v5 replaced, is not in the benchmark",
+  "verdict": "downgrade",
+  "verdict_reason": "On a 547-file, 21,645-line fixture set jscpd v5 took 84 ms against 35.980 s for PMD CPD (428x) and 964 ms for Simian (11.5x). The PMD figure is the sum of 34 separate per-language runs, each paying JVM startup, and PMD looked at 71 files to jscpd's 347, so the 428x mostly measures process launches on a different workload; the like-for-like gaps are small (jscpd-rs 1.3x, Duplo 1.9x). The project publishes no comparison with its own Node.js v4 engine, the default most users are upgrading from.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script and fixtures are in the repository, but the machine is given only as Apple Silicon and each tool is timed once by wall clock with no repeats.",
+  "claimed_speedup": "Wall time on fixtures/ (547 files, 21,645 lines): jscpd@5 84ms; jscpd-rs 111ms (1.3× slower); Duplo 162ms (1.9× slower); Fallow dupes 164ms (2.0× slower); Simian 964ms (11.5× slower); PMD CPD 35.980s (428× slower), PMD run once per language for 34 languages and summed",
+  "workload": "Detecting duplicated code across the repository's fixtures/ directory (547 files in 150+ formats) at each tool's default threshold",
+  "metric": "wall-clock time per full scan",
+  "hardware": "Apple Silicon (Darwin arm64; model not stated)",
+  "os": "macOS",
+  "toolchain": "jscpd 5 built with cargo build --release (toolchain pinned to Rust 1.98.1); jscpd-rs 0.1.12 from npm; PMD CPD from Homebrew",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+  "repo_url": "https://github.com/kucherenko/jscpd",
+  "docs_url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/docs/rust.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt binaries for macOS, Linux (glibc and musl) and Windows on x64 and arm64; npm, PyPI, crates.io, Homebrew, Nix, Docker and a GitHub Action",
+  "install": "npx jscpd . (or cargo install jscpd, pip install jscpd, brew install jscpd)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "The jscpd copy/paste detector rewritten as a Rust binary; fastest of six detectors in its own benchmark, but the 428x over PMD CPD is mostly 34 JVM launches.",
+  "how_it_is_fast": "Files are tokenized per language (oxc for JavaScript and TypeScript) and token windows are hashed with a rolling Rabin-Karp hash in one native process, with no Node.js or JVM startup. PMD CPD, as benchmarked, was started once per language, so its time is dominated by repeated JVM startup.",
+  "use_it_when": [
+    "You run copy/paste detection in CI on polyglot repositories and want a single binary with no Node.js or Java runtime",
+    "You already use jscpd: v5 keeps the CLI and report formats"
+  ],
+  "skip_it_when": [
+    "You want evidence of the gain over jscpd v4 on your codebase: none is published, so measure it",
+    "You depend on PMD CPD's Java-aware matching and suppression annotations"
+  ],
+  "caveats": [
+    "PMD CPD was invoked once per language for 34 languages and the times summed, so JVM startup dominates its 35.980 s",
+    "The tools scanned very different file sets (jscpd 347 files, PMD 71, Fallow 34), so times are not for the same work",
+    "Single wall-clock run per tool, Apple Silicon model not stated, no date",
+    "No comparison with jscpd v4 (Node.js)"
+  ],
+  "tradeoffs": [
+    "Regex options use Rust regex syntax, which lacks the look-around and backreferences v4's JavaScript regexes allowed",
+    "A native binary per platform instead of one JavaScript package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+      "quote": "Six copy/paste detection tools were benchmarked against the `fixtures/` directory (547 files, 21,645 lines across 150+ language formats)."
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+      "quote": "Timing uses external wall-clock measurement (`date +%s%N`), reported in milliseconds. Tools that require per-language invocation (PMD CPD) were run for all 34 supported languages and results summed."
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+      "quote": "**Hardware:** Apple Silicon (Darwin arm64)"
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+      "quote": "| jscpd@5 | 84ms | 347 | 212 | 9,133 |\n| jscpd-rs | 111ms | 360 | 222 | 10,317 |\n| Duplo | 162ms | 319 | 518 | 13,049 |\n| Fallow dupes | 164ms | 34 | 10 | 3,137 |\n| Simian | 964ms | 547 | 424 | 15,351 |\n| PMD CPD | 35.980s | 71 | 56 | 2,267 |"
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+      "quote": "| jscpd-rs | 1.3× slower | +3.7% | +4.7% | +13.0% |\n| Duplo | 1.9× slower | −8.1% | +144% | +42.9% |\n| Fallow | 2.0× slower | −90.2% | −95.3% | −65.7% |\n| Simian | 11.5× slower | +57.6% | +100% | +68.1% |\n| PMD CPD | 428× slower | −79.5% | −73.6% | −75.2% |"
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md",
+      "quote": "- **jscpd@5** — built from `rust/` via `cargo build --release`; binary at `rust/target/release/jscpd`"
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/README.md",
+      "quote": "jscpd v5 is a Rust engine that ships as a self-contained binary — no runtime required"
+    },
+    {
+      "url": "https://github.com/kucherenko/jscpd/blob/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/rust/rust-toolchain.toml",
+      "quote": "channel = \"1.98.1\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

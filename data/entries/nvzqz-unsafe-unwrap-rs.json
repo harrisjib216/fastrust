@@ -1,0 +1,69 @@
+{
+  "id": "https://github.com/nvzqz/unsafe-unwrap-rs",
+  "name": "unsafe_unwrap (unchecked unwrap for Option and Result)",
+  "domain": "tooling",
+  "category": "error-handling",
+  "baseline": "std Option::unwrap()",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's benchmark shows 1,000 unwraps taking 302 ns instead of 929 ns, about 3x, but that is roughly 0.6 ns per call in a loop where black_box forces the check every time; in real code the branch is predicted or optimized away. std has offered the same thing as Option::unwrap_unchecked since Rust 1.58, and this crate hasn't changed since 2017.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest numbers with the benchmark in the source, but no hardware, compiler or date.",
+  "claimed_speedup": "1,000 unwraps of a black_box'd Some per iteration: unwrap() 929 ns/iter vs unsafe_unwrap() 302 ns/iter; about 3.1x, or roughly 0.6 ns saved per call (derived from page data)",
+  "workload": "A loop of 1,000 unwraps of a static Option<&u32> passed through black_box",
+  "metric": "time per iteration (libtest #[bench], ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-07",
+  "benchmark_url": "https://github.com/nvzqz/unsafe-unwrap-rs/blob/645ba313dfbf7658ee32c2ae2d86482b9483934c/README.md",
+  "repo_url": "https://github.com/nvzqz/unsafe-unwrap-rs",
+  "docs_url": "https://docs.rs/unsafe_unwrap",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target Rust supports, including no_std",
+  "install": "cargo add unsafe_unwrap (or use Option::unwrap_unchecked from std 1.58+)",
+  "maintenance_status": "abandoned (last commit 2017-07-12; superseded by std)",
+  "stars": null,
+  "last_commit": "2017-07-12",
+  "one_liner": "An unsafe unwrap without the None/Err check, measured 3x faster than unwrap() in a 2017 microbenchmark and since replaced by std's unwrap_unchecked.",
+  "how_it_is_fast": "In release builds it tells the compiler the None or Err case is unreachable, so the comparison and panic path disappear; in debug builds it behaves like unwrap.",
+  "use_it_when": [
+    "A profile shows an unwrap check in a hot loop that the optimizer can't remove, and you can prove the value is always present"
+  ],
+  "skip_it_when": [
+    "You are on Rust 1.58 or newer: use Option::unwrap_unchecked or Result::unwrap_unchecked",
+    "You can't prove the invariant; a wrong call is undefined behaviour"
+  ],
+  "caveats": [
+    "Microbenchmark of a single predictable branch",
+    "std absorbed the feature in Rust 1.58 (January 2022)",
+    "No hardware or compiler stated"
+  ],
+  "tradeoffs": [
+    "Undefined behaviour if the value is None or Err in a release build"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nvzqz/unsafe-unwrap-rs/blob/645ba313dfbf7658ee32c2ae2d86482b9483934c/README.md",
+      "quote": "| `bench_normal_unwrap_1000` | `bench_unsafe_unwrap_1000` |"
+    },
+    {
+      "url": "https://github.com/nvzqz/unsafe-unwrap-rs/blob/645ba313dfbf7658ee32c2ae2d86482b9483934c/README.md",
+      "quote": "| 929 ns/iter (+/- 176)      | 302 ns/iter (+/- 28)       |"
+    },
+    {
+      "url": "https://github.com/nvzqz/unsafe-unwrap-rs/blob/645ba313dfbf7658ee32c2ae2d86482b9483934c/README.md",
+      "quote": "It behaves\nsimilar to `unwrap()` in unoptimized builds and will remove checks in optimized\nbuilds."
+    },
+    {
+      "url": "https://github.com/nvzqz/unsafe-unwrap-rs/blob/645ba313dfbf7658ee32c2ae2d86482b9483934c/src/lib.rs",
+      "quote": "black_box(black_box(r).unsafe_unwrap());"
+    },
+    {
+      "url": "https://blog.rust-lang.org/2022/01/13/Rust-1.58.0/",
+      "quote": "Option::unwrap_unchecked"
+    }
+  ],
+  "checked": "2026-12-09"
+}
