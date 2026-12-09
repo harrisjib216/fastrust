@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/toeverything/file-type",
+  "name": "@toeverything/file-type (napi-rs binding of the file-format crate, against the file-type package)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "file-type 19 (Sindre Sorhus's magic-number detector, fileTypeFromBuffer)",
+  "verdict": "downgrade",
+  "verdict_reason": "1,554,666 against 664,314 operations per second (2.3x) detecting one sample JPEG. The binding is called synchronously while fileTypeFromBuffer is awaited, so the gap includes a promise per call, and a JPEG is recognised from its first bytes; formats that file-type has to probe deeper (ZIP-based office files, for example) are not measured.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party tinybench run with the script in the repository; no hardware, OS or Node.js version, one input file.",
+  "claimed_speedup": "One JPEG buffer: @toeverything/file-type 1,554,666 ops/sec (643.2 ns) vs file-type 664,314 ops/sec (1505.3 ns), 2.3x (ratio derived from page data)",
+  "workload": "Detecting the type of one in-memory sample.jpg buffer: new FileType(buf).extension() versus await fileTypeFromBuffer(buf)",
+  "metric": "operations per second and mean time (tinybench)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "file-format 0.24 via napi-rs 2, LTO, codegen-units=1, mimalloc; file-type ^19.0.0; Node.js version not stated",
+  "benchmark_date": "2024-04-24",
+  "benchmark_url": "https://github.com/toeverything/file-type/blob/c37bee7dda36f19bf1ada75b511896b4b86a59d4/README.md",
+  "repo_url": "https://github.com/toeverything/file-type",
+  "docs_url": "https://www.npmjs.com/package/@toeverything/file-type",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) for 13 native targets plus wasm32-wasi for browsers",
+  "install": "npm install @toeverything/file-type",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2024-04-24",
+  "one_liner": "AFFiNE's Rust file-type sniffer for Node and browsers, 2.3x faster than file-type on one JPEG, partly because it is synchronous.",
+  "how_it_is_fast": "The file-format crate matches magic-number signatures in compiled code in one synchronous Node-API call. file-type's fileTypeFromBuffer wraps the buffer in a tokenizer and walks its checks through async reads, so each call pays at least one promise resolution.",
+  "use_it_when": [
+    "You sniff the type of many in-memory buffers and a synchronous API suits you"
+  ],
+  "skip_it_when": [
+    "You need file-type's stream and tokenizer APIs or its exact detection results"
+  ],
+  "caveats": [
+    "One JPEG input; formats needing deeper inspection not measured",
+    "Sync call against an awaited async call",
+    "Version 0.0.2, no commits since April 2024"
+  ],
+  "tradeoffs": [
+    "Detection follows the file-format crate's signature list, which differs from file-type's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/toeverything/file-type/blob/c37bee7dda36f19bf1ada75b511896b4b86a59d4/README.md",
+      "quote": "│ 0       │ '@toeverything/file-type' │ '1,554,666' │ 643.2246344556239  │ '±2.01%' │ 777334  │\n│ 1       │ 'file-type'               │ '664,314'   │ 1505.3104426207442 │ '±0.38%' │ 332158  │"
+    },
+    {
+      "url": "https://github.com/toeverything/file-type/blob/c37bee7dda36f19bf1ada75b511896b4b86a59d4/benchmark/bench.ts",
+      "quote": "b.add('@toeverything/file-type', () => {\n  const ft = new FileType(FIXTURE)\n  ft.extension()\n}).add('file-type', async () => {\n  await fileTypeFromBuffer(FIXTURE)\n})"
+    },
+    {
+      "url": "https://github.com/toeverything/file-type/blob/c37bee7dda36f19bf1ada75b511896b4b86a59d4/package.json",
+      "quote": "\"file-type\": \"^19.0.0\","
+    },
+    {
+      "url": "https://github.com/toeverything/file-type/blob/c37bee7dda36f19bf1ada75b511896b4b86a59d4/Cargo.toml",
+      "quote": "file-format = { version = \"0.24\", features = [\"reader\"] }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

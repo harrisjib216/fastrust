@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/xanthous-tech/dgraph-js-native",
+  "name": "dgraph-js-native (Neon wrapper of the dgraph-tonic Rust gRPC client, against dgraph-js)",
+  "domain": "storage",
+  "category": "datastore-clients",
+  "baseline": "dgraph-js 20.3, Dgraph's official Node.js client over the grpc package",
+  "verdict": "downgrade",
+  "verdict_reason": "In single Date.now() timings against a local Dgraph 20.03, the native client finished mutation transactions 1.2x to 2.1x faster than dgraph-js in every case both completed (88 vs 139 ms for the smallest case, 15955 vs 33062 ms for 100 batches of 10 nodes with 100 predicates) and completed several large cases where dgraph-js did not finish. That is a real but modest gain from 2020, one run per cell, against the deprecated native grpc package rather than today's @grpc/grpc-js.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark repository with script and docker-compose; one run per configuration, no hardware stated.",
+  "claimed_speedup": "ms per transaction run, native vs dgraph-js: 10 batches x 10 nodes x 1 predicate 88 vs 139; 10x100x100 4507 vs 6105; 10x1000x10 4793 vs 6666; 100x10x100 15955 vs 33062; 100x100x10 16993 vs 33128; 10x1000x100 48270 vs DNF. That is 1.35x to 2.07x in these cases, and 1.17x to 2.07x across all cells both finished (derived from page data)",
+  "workload": "One transaction pushing batches of N-Quad mutations (10 or 100 batches of 10 to 1,000 nodes with 1 to 100 random predicates each) to a local Dgraph alpha, then discarding",
+  "metric": "wall-clock milliseconds per configuration, single run",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Node.js 12.16.3 (volta pin); Neon 0.4, dgraph-tonic fork on tokio 0.2; dgraph-js ^20.3.0; Dgraph v20.03.0 in Docker",
+  "benchmark_date": "2020-05-14",
+  "benchmark_url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+  "repo_url": "https://github.com/xanthous-tech/dgraph-js-native",
+  "docs_url": "https://www.npmjs.com/package/dgraph-js-native",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (Neon 0.4)",
+  "install": "npm install dgraph-js-native",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2020-05-20",
+  "one_liner": "A 2020 Neon wrapper of a Rust gRPC Dgraph client that ran mutation transactions 1.2x to 2.1x faster than dgraph-js in single runs.",
+  "how_it_is_fast": "Mutations are serialised and sent by tonic's HTTP/2 gRPC stack inside Rust, avoiding the JavaScript protobuf encoding and the grpc package's per-call overhead in Node.",
+  "use_it_when": [
+    "You are reproducing 2020-era Dgraph ingestion from Node; there is no maintained release"
+  ],
+  "skip_it_when": [
+    "You need a supported client: dgraph-js on @grpc/grpc-js is maintained, this is not"
+  ],
+  "caveats": [
+    "One run per configuration with Date.now()",
+    "The script at that commit only re-runs the largest JS cases, so most JS cells come from an earlier edit",
+    "Baseline used the deprecated native grpc package"
+  ],
+  "tradeoffs": [
+    "API differs from dgraph-js in client construction; native addon on Neon 0.4"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native/blob/69a60e9eef661434283f9acbe562f66c06f48330/README.md",
+      "quote": "The motivation behind this client is to eliminate performance bottleneck between NodeJS gRPC related libraries and dGraph by wrapping a native gRPC client ([dgraph-tonic](https://github.com/selmeci/dgraph-tonic)) and using in NodeJS."
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |10           |1        |88       |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |10           |1        |139      |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |100          |100      |4507     |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |100          |100      |6105     |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |1000         |10       |4793     |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |1000         |10       |6666     |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|100    |10           |100      |15955    |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|100    |10           |100      |33062    |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|100    |100          |10       |16993    |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|100    |100          |10       |33128    |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |1000         |100      |48270    |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/README.md",
+      "quote": "|10     |1000         |100      |DNF      |"
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/package.json",
+      "quote": "\"node\": \"12.16.3\","
+    },
+    {
+      "url": "https://github.com/xanthous-tech/dgraph-js-native-benchmarks/blob/16d87ae0d1e333c92ffccec6f664c539b14a0519/docker-compose.yml",
+      "quote": "image: dgraph/dgraph:v20.03.0"
+    }
+  ],
+  "checked": "2026-12-09"
+}

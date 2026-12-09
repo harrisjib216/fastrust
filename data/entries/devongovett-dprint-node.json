@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/devongovett/dprint-node",
+  "name": "dprint-node (Node.js API for the dprint TypeScript/JavaScript formatter, against Prettier)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Prettier 2.7 (prettier.format with the babel parser), the default JavaScript code formatter",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 12,173 against 450 operations per second (27x) comes from tiny-benchy run for only 50 iterations on one 20-line JSX component, and Prettier's line carries a +/-53% margin with a standard deviation (4.229 ms) twice its mean (2.222 ms): the sample is dominated by Prettier's un-warmed first calls. dprint's formatter is genuinely much faster than Prettier, but the 27x figure is not a steady-state measurement, and it predates Prettier 3, whose format() is asynchronous.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party run with the script in the repository; no hardware, OS or Node.js version, 50 iterations, and the numbers are from 2022.",
+  "claimed_speedup": "12,173 vs 450 operations per second formatting one JSX component (27x) (ratio derived from page data); Prettier's mean 2.222 ms with stddev 4.229 ms over 50 samples",
+  "workload": "Formatting a 20-line React JSX function component with dprint-plugin-typescript through Node-API versus prettier.format(input, {parser: 'babel'}), 50 iterations each",
+  "metric": "operations per second (tiny-benchy)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "dprint-plugin-typescript 0.87.1 via napi-rs 2, LTO and opt-level 3; prettier ^2.7.1; Node.js version not stated",
+  "benchmark_date": "2022-08-15",
+  "benchmark_url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/README.md",
+  "repo_url": "https://github.com/devongovett/dprint-node",
+  "docs_url": "https://www.npmjs.com/package/dprint-node",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) with prebuilt binaries for common desktop and server targets",
+  "install": "npm install dprint-node",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2023-09-14",
+  "one_liner": "Devon Govett's Node binding of dprint's TypeScript formatter; its 27x over Prettier comes from a 50-iteration run on one JSX snippet.",
+  "how_it_is_fast": "dprint-plugin-typescript parses with swc and prints in compiled Rust, called synchronously through Node-API, so formatting a file avoids running Prettier's JavaScript parser and Wadler-style document printer in V8. Each call still copies the source and result across the Node-API boundary.",
+  "use_it_when": [
+    "You format many files from Node.js (bundler or codegen pipelines) and can accept dprint's formatting style instead of Prettier's"
+  ],
+  "skip_it_when": [
+    "Your project's style must match Prettier output byte for byte",
+    "You want a maintained binding: the dprint project itself ships Wasm plugins and a CLI"
+  ],
+  "caveats": [
+    "50 iterations with no warm-up; Prettier's +/-53% margin and stddev above its mean show the run is dominated by cold calls",
+    "One small JSX input; no hardware, OS or Node.js version",
+    "Prettier 2.7; Prettier 3 made format() asynchronous and has changed performance since",
+    "Pinned to dprint-plugin-typescript 0.87.1 and not updated since 2023"
+  ],
+  "tradeoffs": [
+    "Formatting output follows dprint's rules, which differ from Prettier's",
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/README.md",
+      "quote": "A node API for the [dprint](https://dprint.dev) TypeScript and JavaScript code formatter. It's written in Rust for blazing fast speed."
+    },
+    {
+      "url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/README.md",
+      "quote": "#1 dprint: 12,173 opts/sec, ±17% (mean: 0.082ms, stddev: 0.051ms, 50 samples)\n#2 prettier: 450 opts/sec, ±53% (mean: 2.222ms, stddev: 4.229ms, 50 samples)"
+    },
+    {
+      "url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/bench.js",
+      "quote": "let suite = new Benchmark({iterations: 50});"
+    },
+    {
+      "url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/bench.js",
+      "quote": "prettier.format(input, {parser: 'babel'});"
+    },
+    {
+      "url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/Cargo.toml",
+      "quote": "dprint-plugin-typescript = \"0.87.1\""
+    },
+    {
+      "url": "https://github.com/devongovett/dprint-node/blob/f21bd38ae8e3239ffe07c941c938349eebdb2c5e/package.json",
+      "quote": "\"prettier\": \"^2.7.1\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

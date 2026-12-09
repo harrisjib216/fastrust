@@ -1,0 +1,55 @@
+{
+  "id": "https://github.com/orkon/base-x-native",
+  "name": "base-x-native (base-x with a Neon/Rust encoder, against the JavaScript base-x)",
+  "domain": "data-formats",
+  "category": "base64-and-encoding",
+  "baseline": "base-x (cryptocoinjs), the JavaScript Base58/base-N encoder used by bs58 and most bitcoin libraries",
+  "verdict": "downgrade",
+  "verdict_reason": "The only evidence is a 2017 terminal screenshot: about 691,355 against 125,049 ops/sec encoding (about 5.5x) but only 511,338 against 407,111 decoding (about 1.26x), read from the image. There is no input size, machine or Node.js version, and both base-x (rewritten since) and the Neon 0.1-era binding have moved on; the package was last updated in February 2017.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers only in a screenshot; no code for the comparison, hardware or versions.",
+  "claimed_speedup": "README section 'Benchmark: Rust version vs JS version', encode and decode ops/sec shown only in a screenshot",
+  "workload": "Base58 encode and decode of a seeded random buffer (size not stated)",
+  "metric": "operations per second (screenshot)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2017-02-05",
+  "benchmark_url": "https://github.com/orkon/base-x-native/blob/bd0b2dbac2437c4b9728f094557c32673a87d29f/README.md",
+  "repo_url": "https://github.com/OrKoN/base-x-native",
+  "docs_url": "https://www.npmjs.com/package/base-x-native",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (Neon, 2017), built from source",
+  "install": "npm install base-x-native (needs a Rust toolchain)",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2017-02-16",
+  "one_liner": "A 2017 Rust-backed fork of base-x whose only evidence is a screenshot: encoding about 5.5x faster, decoding about 1.26x.",
+  "how_it_is_fast": "Base-N conversion is repeated big-number division over a byte array; the Rust module does it in native integer arithmetic instead of JavaScript number arrays, which helps encoding most.",
+  "use_it_when": [
+    "Studying old Neon bindings; not for production"
+  ],
+  "skip_it_when": [
+    "You need a maintained Base58 for Node: base-x and bs58 are current and pure JavaScript"
+  ],
+  "caveats": [
+    "Screenshot only, from 2017",
+    "No input size, machine or Node.js version"
+  ],
+  "tradeoffs": [
+    "Source build of an abandoned native addon"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/orkon/base-x-native/blob/bd0b2dbac2437c4b9728f094557c32673a87d29f/README.md",
+      "quote": "This is a fork of https://github.com/cryptocoinjs/base-x that uses a native module written in Rust to do computations"
+    },
+    {
+      "url": "https://github.com/orkon/base-x-native/blob/bd0b2dbac2437c4b9728f094557c32673a87d29f/README.md",
+      "quote": "## Benchmark: Rust version vs JS version\n\n[![benchmark](benchmark.png)](benchmark.png)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

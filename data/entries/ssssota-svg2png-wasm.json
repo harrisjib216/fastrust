@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/ssssota/svg2png-wasm",
+  "name": "svg2png-wasm (resvg compiled to WebAssembly, against sharp)",
+  "domain": "numerics-and-media",
+  "category": "graphics-and-fonts",
+  "baseline": "sharp 0.32 (libvips with librsvg), the usual way to rasterise SVG to PNG in Node.js",
+  "verdict": "downgrade",
+  "verdict_reason": "In the project's last published benchmark (May 2023, GitHub Actions) the Wasm build beat sharp only on the small logo icon (4046 against 748 ops/s, 5.4x), where sharp's per-call setup dominates. On the three real drawings it was slower: tiger 22 against 28 ops/s, a text-heavy SVG 3.9 against 13.2, and a large illustration 0.11 against 0.209. The native resvg-js binding beat it everywhere. The maintainer removed the benchmark in October 2023.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark code in the repository at that commit, with CPU, OS, Node.js and package versions recorded by envinfo on the CI runner; first-party, on a 2-vCPU cloud VM.",
+  "claimed_speedup": "ops/s, svg2png-wasm vs sharp (vs resvg-js): icon 4046 vs 748 (6059); tiger 22 vs 28 (46); text 3.9 vs 13.2 (13.8); animeGirl 0.11 vs 0.209 (0.21). That is 5.4x faster on the icon and 0.79x, 0.30x and 0.53x of sharp on the other three (derived from page data)",
+  "workload": "Rendering four SVGs to PNG (the project logo, the SVG tiger, resvg-js's text example, and a large Wikimedia illustration), one call at a time",
+  "metric": "operations per second (benny)",
+  "hardware": "Intel Xeon Platinum 8370C @ 2.80GHz, 2 vCPUs (GitHub Actions runner)",
+  "os": "Ubuntu 22.04.2 LTS (Linux 5.15)",
+  "toolchain": "Node.js 18.16.0; resvg 0.33 compiled with wasm-bindgen; sharp 0.32.1, svg2img 1.0.0-beta.2",
+  "benchmark_date": "2023-05-20",
+  "benchmark_url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+  "repo_url": "https://github.com/ssssota/svg2png-wasm",
+  "docs_url": "https://www.npmjs.com/package/svg2png-wasm",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any WebAssembly host: browsers, Node.js, Deno, Cloudflare Workers",
+  "install": "npm install svg2png-wasm",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-03-02",
+  "one_liner": "resvg as a portable Wasm module: 5.4x faster than sharp on a tiny icon, 1.3x to 3.4x slower on real drawings, slower than resvg-js throughout.",
+  "how_it_is_fast": "resvg parses SVG with usvg and rasterises with tiny-skia, compiled to WebAssembly, so a small SVG is rendered with no native library setup. On larger images Wasm's lack of native SIMD and threads, and text layout in Wasm, leave it behind librsvg/libvips and native resvg.",
+  "use_it_when": [
+    "You need SVG rasterisation where native addons cannot run: browsers, edge workers, Deno",
+    "You render many tiny icons and per-call setup dominates"
+  ],
+  "skip_it_when": [
+    "You run on Node.js and can install native code: @resvg/resvg-js was faster on every image and sharp on all but the icon"
+  ],
+  "caveats": [
+    "A 2-vCPU CI virtual machine, one run per image",
+    "The benchmark was removed in October 2023 and not rerun since",
+    "Fonts must be supplied explicitly; text rendering speed depends on them"
+  ],
+  "tradeoffs": [
+    "Portable single Wasm file in exchange for speed on non-trivial images"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "CPU: (2) x64 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "OS: Linux 5.15 Ubuntu 22.04.2 LTS 22.04.2 LTS (Jammy Jellyfish)"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "Node: 18.16.0 - /opt/hostedtoolcache/node/18.16.0/x64/bin/node"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "sharp: ^0.32.1 => 0.32.1"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "|svg2png-wasm|4046 ops/s, ±7.02%|![svg2png-wasm output](results/icon-svg2png-wasm.png)|\n|resvg-js|**6059 ops/s, ±0.47%**|![resvg-js output](results/icon-resvg-js.png)|\n|resvg|162 ops/s, ±1.25%|![resvg output](results/icon-resvg.png)|\n|sharp|748 ops/s, ±1.74%|"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "|svg2png-wasm|22 ops/s, ±0.13%|![svg2png-wasm output](results/tiger-svg2png-wasm.png)|\n|resvg-js|**46 ops/s, ±0.33%**|![resvg-js output](results/tiger-resvg-js.png)|\n|resvg|37 ops/s, ±1.08%|![resvg output](results/tiger-resvg.png)|\n|sharp|28 ops/s, ±0.26%|"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "|svg2png-wasm|3.9 ops/s, ±0.18%|![svg2png-wasm output](results/text-svg2png-wasm.png)|\n|resvg-js|**13.8 ops/s, ±0.12%**|![resvg-js output](results/text-resvg-js.png)|\n|resvg|12.2 ops/s, ±0.39%|![resvg output](results/text-resvg.png)|\n|sharp|13.2 ops/s, ±0.99%|"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md",
+      "quote": "|svg2png-wasm|0.11 ops/s, ±0.23%|![svg2png-wasm output](results/animeGirl-svg2png-wasm.png)|\n|resvg-js|0.21 ops/s, ±0.08%|![resvg-js output](results/animeGirl-resvg-js.png)|\n|resvg|**0.243 ops/s, ±0.6%**|![resvg output](results/animeGirl-resvg.png)|\n|sharp|0.209 ops/s, ±21.22%|"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/src/renderer/sharp.ts",
+      "quote": "render: (svg: string) => sharp(Buffer.from(svg)).png().toBuffer(),"
+    },
+    {
+      "url": "https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/Cargo.toml",
+      "quote": "resvg = { version = \"0.33.0\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/2nthony/replace-string-rs",
+  "name": "replace-string-rs (Rust str::replace exposed to Node.js, against String.prototype.replace/replaceAll)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "V8's String.prototype.replace with a global RegExp and String.prototype.replaceAll",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own table has the binding 4x slower than replace(/word/g) on a one-word string and 1.7x slower at 10 words; it only pulls ahead from 100 repetitions, by 1.17x at 100, 1.45x at 1,000 and 1.62x at 10,000. The README states the 100-word threshold honestly, so the claim holds only in that narrow form, on one synthetic pattern.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benny run with the script in the repository; no hardware, OS or Node.js version.",
+  "claimed_speedup": "ops/s, binding vs replace(/word/g) vs replaceAll: 1 word 3 704 023 vs 14 836 889 vs 12 363 590; 10 words 1 620 937 vs 2 714 526 vs 2 598 590; 100 words 354 206 vs 303 954 vs 303 908; 1000 words 44 418 vs 30 664 vs 30 590; 10000 words 4 734 vs 2 926 vs 2 921. That is 0.25x and 0.6x on short strings and 1.17x, 1.45x and 1.62x from 100 words up (derived from page data)",
+  "workload": "Replacing every 'word' with 'world' in 'hello word!' repeated 1 to 10,000 times",
+  "metric": "operations per second (benny)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "napi-rs 2 (@napi-rs/cli ^2.10.1), benny ^3.7.1; Node.js version not stated",
+  "benchmark_date": "2022-07-28",
+  "benchmark_url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+  "repo_url": "https://github.com/2nthony/replace-string-rs",
+  "docs_url": "https://www.npmjs.com/package/replace-string-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) for Windows, macOS, Linux (gnu and musl), FreeBSD and Android",
+  "install": "npm install replace-string-rs",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2022-07-28",
+  "one_liner": "A one-function Node binding of Rust's str::replace that is 4x slower than String.replace on short strings and 1.2x to 1.6x faster on long ones.",
+  "how_it_is_fast": "Rust's str::replace scans with a substring searcher and builds the output in one growing buffer. The cost is the Node-API round trip, which copies the input and the result between V8 strings and UTF-8, so short strings lose to V8's built-in replace and only long inputs amortise it.",
+  "use_it_when": [
+    "You replace a literal substring in very long strings (thousands of matches) in a hot path"
+  ],
+  "skip_it_when": [
+    "Your strings are short or the replacements few: V8's built-in replace was up to 4x faster",
+    "You need regular expressions or replacement callbacks; the binding takes literal strings only"
+  ],
+  "caveats": [
+    "Version 0.0.1 marked WIP, never updated after release",
+    "One synthetic pattern and no machine or Node.js version"
+  ],
+  "tradeoffs": [
+    "A native addon for an operation every JavaScript engine has built in"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+      "quote": "Faster than `String.prototype.{replace,replaceAll}` if over 100 words, see the [Benchmark](#benchmark) for details."
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+      "quote": "Running \"Replace 1 words\" suite...\nProgress: 100%\n\n  Native replace string:\n    3 704 023 ops/s, ±0.17%    | slowest, 75.04% slower\n\n  JavaScript replace via RegExp:\n    14 836 889 ops/s, ±0.15%   | fastest\n\n  JavaScript replaceAll:\n    12 363 590 ops/s, ±0.09%   | 16.67% slower"
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+      "quote": "Running \"Replace 10 words\" suite...\nProgress: 100%\n\n  Native replace string:\n    1 620 937 ops/s, ±0.10%   | slowest, 40.29% slower\n\n  JavaScript replace via RegExp:\n    2 714 526 ops/s, ±0.05%   | fastest\n\n  JavaScript replaceAll:\n    2 598 590 ops/s, ±0.24%   | 4.27% slower"
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+      "quote": "Running \"Replace 100 words\" suite...\nProgress: 100%\n\n  Native replace string:\n    354 206 ops/s, ±0.44%   | fastest\n\n  JavaScript replace via RegExp:\n    303 954 ops/s, ±0.35%   | 14.19% slower\n\n  JavaScript replaceAll:\n    303 908 ops/s, ±0.05%   | slowest, 14.2% slower"
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+      "quote": "Running \"Replace 1000 words\" suite...\nProgress: 100%\n\n  Native replace string:\n    44 418 ops/s, ±0.09%   | fastest\n\n  JavaScript replace via RegExp:\n    30 664 ops/s, ±0.76%   | 30.96% slower\n\n  JavaScript replaceAll:\n    30 590 ops/s, ±0.06%   | slowest, 31.13% slower"
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/README.md",
+      "quote": "Running \"Replace 10000 words\" suite...\nProgress: 100%\n\n  Native replace string:\n    4 734 ops/s, ±0.05%   | fastest\n\n  JavaScript replace via RegExp:\n    2 926 ops/s, ±0.37%   | 38.19% slower\n\n  JavaScript replaceAll:\n    2 921 ops/s, ±0.12%   | slowest, 38.3% slower"
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/benchmark/bench.ts",
+      "quote": "const str = \"hello word!\".repeat(count);"
+    },
+    {
+      "url": "https://github.com/2nthony/replace-string-rs/blob/e23724b47f586f6d3097b2e10466f1a234b2715d/src/lib.rs",
+      "quote": "input.replace(&substr, &new_substr)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

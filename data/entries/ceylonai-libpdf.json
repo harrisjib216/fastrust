@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/ceylonai/libpdf",
+  "name": "libpdf (Neon PDF-to-text addon on lopdf, against pdf-parse and pdf-lib)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "pdf-parse (Mozilla pdf.js text extraction for Node.js); pdf-lib is also in the table",
+  "verdict": "reject",
+  "verdict_reason": "Each number is a single performance.now() timing per library per file, with no warm-up, and pdf-parse always runs first, so its 68.80 ms on the small PDF includes cold pdf.js start-up. pdf-lib is timed only for PDFDocument.load (it cannot extract text), so it is not doing the same work. The two READMEs also disagree: the benchmark page calls libpdf best overall, while the main README says it is notably slow on complex PDFs, and on the medium file pdf-lib's load (4.17 ms) beat libpdf's extraction (9.92 ms).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party script and results CSV in the repository; no hardware, OS or Node.js version, one run each.",
+  "claimed_speedup": "ms per file, pdf-parse vs pdf-lib vs libPdf: small 68.80 vs 6.81 vs 5.88; medium 32.10 vs 4.17 vs 9.92; large 223.42 vs 125.85 vs 118.92; complex 452.17 vs 113.37 vs 88.71",
+  "workload": "Loading four bundled PDFs (small, medium, large, complex) and extracting text (pdf-parse, libpdf) or only parsing the document (pdf-lib), once each",
+  "metric": "milliseconds, single run",
+  "hardware": "",
+  "os": "",
+  "toolchain": "lopdf 0.32 via Neon 1.0; Node.js version not stated",
+  "benchmark_date": "2024-05-29",
+  "benchmark_url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+  "repo_url": "https://github.com/ceylonai/libpdf",
+  "docs_url": "https://www.npmjs.com/package/libpdf",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (Neon)",
+  "install": "npm install libpdf",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2024-05-29",
+  "one_liner": "A lopdf text-extraction addon whose 'best overall' PDF benchmark is one cold timing per library, with pdf-lib only loading files.",
+  "how_it_is_fast": "lopdf parses the PDF object structure and decodes content streams natively, extracting text without pdf.js's JavaScript layout pipeline; the benchmark does not establish by how much once start-up costs are excluded.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Choosing on speed: single cold timings with mismatched work do not support the ranking",
+    "You need layout-aware text: lopdf's extraction is simpler than pdf.js's"
+  ],
+  "caveats": [
+    "One timing per library per file, no warm-up, fixed run order",
+    "pdf-lib only loads the document",
+    "Main README and benchmark README contradict each other on complex PDFs"
+  ],
+  "tradeoffs": [
+    "A native addon; text extraction quality differs from pdf.js"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "`libPdf` (5.88 ms) and `pdf-lib` (6.81 ms) both performed significantly faster than `pdf-parse` (68.80 ms)."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "`pdf-lib` (4.17 ms) was the fastest, followed by `libPdf` (9.92 ms)."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "`pdf-parse` (32.10 ms) was slower compared to both `libPdf` and `pdf-lib`."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "`libPdf` (118.92 ms) and `pdf-lib` (125.85 ms) had similar performance, with `libPdf` being slightly faster."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "`pdf-parse` (223.42 ms) was the slowest for large PDFs."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "`libPdf` (88.71 ms) significantly outperformed `pdf-lib` (113.37 ms) and `pdf-parse` (452.17 ms)."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/README.md",
+      "quote": "**Best Overall Performance**: `libPdf` consistently showed the best performance across different PDF sizes and complexities."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/README.md",
+      "quote": "**Inefficiency with Complex PDFs**: `libPdf` shows a notable drop in performance with complex PDFs, taking\n   significantly longer compared to `pdf-parse` and `pdf-lib`."
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/index.ts",
+      "quote": "await pdfLib.PDFDocument.load(data, {\n        ignoreEncryption: true\n    });"
+    },
+    {
+      "url": "https://github.com/ceylonai/libpdf/blob/150cbccb526e7c8bf1d05afd6e93c59b59d366e0/benchmark/index.ts",
+      "quote": "const timePdfParse = await benchmarkPdfParse(file);\n        const timePdfLib = await benchmarkPdfLib(file);\n        const timeLibPdf = await benchmarkLibPdf(file);"
+    }
+  ],
+  "checked": "2026-12-09"
+}
