@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/astekgroup/pulse-jsonpath-ng",
+  "name": "pulse-jsonpath-ng (Rust parser front end for jsonpath-ng)",
+  "domain": "data-formats",
+  "category": "json-querying",
+  "baseline": "jsonpath_ng.parse (PLY-based, version not stated; the package accepts jsonpath-ng>=1.5)",
+  "verdict": "downgrade",
+  "verdict_reason": "The ~500x (about 2.5 ms against 5 µs per parse) is real against the jsonpath-ng it was measured on, where jsonpath_ng.parse() builds a new PLY parser and its LALR tables on every call. It is stale: jsonpath-ng 1.10.0 (October 2026) ships pre-generated PLY tables, which its changelog says makes parser instantiation over 20 times faster and parsing over 50% faster, so the gap against a current jsonpath-ng is roughly an order of magnitude smaller. The README itself notes that code which caches compiled expressions sees no gain, and only parsing is accelerated: .find() is still jsonpath-ng's Python evaluator.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the timing script is in the README, but no hardware, Python or jsonpath-ng version is given.",
+  "claimed_speedup": "Median parse of items[*].price ~2.5 ms for jsonpath_ng vs ~5 µs (~×500). jsonpath-ng 1.10.0 changelog: parser instantiation over 20 times faster, parsing over 50% faster",
+  "workload": "Parsing a 3-segment JSONPath expression (items[*].price) with no caching",
+  "metric": "Median time per parse() call",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/astekgroup/pulse-jsonpath-ng/blob/cfb4fbb5d1afeff8fda1345a7e4e5c62b46d35a5/README.md#performance",
+  "repo_url": "https://github.com/astekgroup/pulse-jsonpath-ng",
+  "docs_url": "https://pypi.org/project/pulse-jsonpath-ng/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3, abi3)",
+  "platforms": "abi3 wheels for CPython 3.11+ on Linux x86_64/aarch64, macOS Apple Silicon and Windows",
+  "install": "pip install pulse-jsonpath-ng",
+  "maintenance_status": "active (0.1.0; last commit 2026-06-18)",
+  "stars": null,
+  "last_commit": "2026-06-18",
+  "one_liner": "Drop-in Rust parser for jsonpath-ng expressions; ~500x on parse() was measured before jsonpath-ng 1.10 stopped rebuilding its PLY tables per call.",
+  "how_it_is_fast": "A hand-written recursive-descent parser in Rust builds jsonpath-ng's own AST classes directly, skipping PLY; anything outside the common dot/bracket subset falls back to jsonpath-ng.",
+  "use_it_when": [
+    "Code on jsonpath-ng older than 1.10 that calls parse() inline on every request and cannot cache expressions"
+  ],
+  "skip_it_when": [
+    "You already cache parsed expressions",
+    "You can upgrade to jsonpath-ng 1.10 or later, which removes most of the per-call cost",
+    "Your time goes into .find(), which is unchanged"
+  ],
+  "caveats": [
+    "Measured against a jsonpath-ng that rebuilt its parse tables per call",
+    "Descendant, filter and union expressions fall back to jsonpath-ng's parser"
+  ],
+  "tradeoffs": [
+    "Extra native dependency on top of jsonpath-ng"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/astekgroup/pulse-jsonpath-ng/blob/cfb4fbb5d1afeff8fda1345a7e4e5c62b46d35a5/README.md",
+      "quote": "| `jsonpath_ng.parse` | ~2.5 ms | — |\n| `pulse_jsonpath_ng.parse` | **~5 µs** | **~×500** |"
+    },
+    {
+      "url": "https://github.com/astekgroup/pulse-jsonpath-ng/blob/cfb4fbb5d1afeff8fda1345a7e4e5c62b46d35a5/README.md",
+      "quote": "it's built on PLY with `write_tables=0`, so it **rebuilds the LALR\nparse table (and the lexer table) on every single call**"
+    },
+    {
+      "url": "https://github.com/astekgroup/pulse-jsonpath-ng/blob/cfb4fbb5d1afeff8fda1345a7e4e5c62b46d35a5/README.md",
+      "quote": "If you already cache compiled expressions you won't see this"
+    },
+    {
+      "url": "https://github.com/astekgroup/pulse-jsonpath-ng/blob/cfb4fbb5d1afeff8fda1345a7e4e5c62b46d35a5/README.md",
+      "quote": "We\nport **only the parser**; `find` stays in jsonpath_ng"
+    },
+    {
+      "url": "https://github.com/h2non/jsonpath-ng/blob/b55452c0b9f5ad05c3014d32ae0d8fbed46295be/CHANGELOG.rst",
+      "quote": "Use pre-generated PLY lex/parse tables."
+    },
+    {
+      "url": "https://github.com/h2non/jsonpath-ng/blob/b55452c0b9f5ad05c3014d32ae0d8fbed46295be/CHANGELOG.rst",
+      "quote": "Base parser instantiation is now over 20 times faster,\n    and extended parser instantiation is over 50 times faster.\n    In addition, actual parsing is over 50% faster."
+    },
+    {
+      "url": "https://github.com/h2non/jsonpath-ng/blob/b55452c0b9f5ad05c3014d32ae0d8fbed46295be/CHANGELOG.rst",
+      "quote": "1.10.0 - 2026-10-09"
+    }
+  ],
+  "checked": "2026-12-09"
+}

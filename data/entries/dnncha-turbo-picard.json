@@ -1,0 +1,125 @@
+{
+  "id": "https://github.com/dnncha/turbo-picard",
+  "name": "Turbo Picard (native Rust Picard commands)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Broad Institute Picard 3.4.0/3.5.0 (Java) MarkDuplicates, CollectWgsMetrics, SortSam and other commands; samtools markdup and FastDup for duplicate marking",
+  "verdict": "confirm",
+  "verdict_reason": "On a ~36x 1000 Genomes BAM, MarkDuplicates ran 3.6x faster than Picard 3.4.0 with 97x less RAM and CollectWgsMetrics 26x faster, with outputs checked against Picard. On one pinned CPU it marked duplicates in 1.054 s against 1.982 s for samtools markdup and 5.423 s for Picard. The 30x numbers are single runs on a cloud VM, and the 85-270x small-fixture figures mostly measure JVM startup, which the authors say themselves.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. Benchmark runners and saved bundles are in the repository and the CPU is named for some runs, but whole-genome runs are single runs on an 8-vCPU cloud host, and no rustc version or build flags are given.",
+  "claimed_speedup": "~36x GRCh38 WGS (740,367,510 records), 8 vCPU: MarkDuplicates 59m 01s vs 3h 30m 07s for Picard 3.4.0 (3.6x faster, 97x less RAM, 4.3x more temp disk); CollectWgsMetrics 5m 08s vs 2h 13m 55s (26x faster). 4x WGS CollectWgsMetrics on an i7-8700: ~47x faster than single-threaded Picard and 1.3x faster than riker; at 30x, riker was faster (147.4 s vs 193.5 s). Duplicate marking on 1 pinned CPU, paired-600k: 1.054 s vs 1.982 s for samtools markdup and 5.423 s for Picard (5.15x).",
+  "workload": "Picard command replacements on 1000 Genomes HG02675 GRCh38 BAMs (4x, 15x, ~36x) and small fixtures; wall time and peak RSS, Picard output parity checked per run.",
+  "metric": "time and memory",
+  "hardware": "8 vCPU / 50 GB RAM cloud host (Intel Xeon, Host A) for the ~36x run; Intel i7-8700 for the coverage comparison; 1 pinned x86_64 CPU for duplicate marking",
+  "os": "Linux x86_64",
+  "toolchain": "",
+  "benchmark_date": "2026-11-23",
+  "benchmark_url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+  "repo_url": "https://github.com/dnncha/turbo-picard",
+  "docs_url": "https://turbo-picard.readthedocs.io/en/latest/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with HTSlib and libdeflate for BAM/CRAM I/O)",
+  "platforms": "Linux x86_64 and ARM64, macOS Intel and Apple Silicon",
+  "install": "pip install turbo-picard, or bioconda turbo-picard",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Native Rust reimplementation of 35 Picard commands with Picard-checked output; MarkDuplicates 3.6x faster and CollectWgsMetrics 26x faster than Picard on a 36x genome.",
+  "how_it_is_fast": "It removes the JVM (startup and heap) on supported commands, streams BAM/CRAM through HTSlib and libdeflate instead of Java codecs, avoids repeated decompression passes, and uses bounded external sorting so memory stays in the hundreds of megabytes.",
+  "use_it_when": [
+    "Your pipeline calls Picard MarkDuplicates, CollectWgsMetrics, SortSam or similar and you want lower wall time and much lower memory with the same outputs",
+    "You want a per-command rollout: unsupported commands or flags fall back to upstream Picard"
+  ],
+  "skip_it_when": [
+    "You need commands or options outside its native scope and cannot install Picard as a fallback",
+    "You run deep (30x) WGS coverage metrics and only care about speed: riker was faster there in the project's own table"
+  ],
+  "caveats": [
+    "The 30x whole-genome numbers are single runs; the parity-exact MarkDuplicates build ran on a different host (AMD EPYC) from the timed Picard run",
+    "The 4x coverage comparison gives Turbo Picard 6 workers against single-threaded Picard",
+    "The 22.88x-272.12x small-fixture suite is dominated by JVM startup and does not predict whole-genome ratios, as the README notes",
+    "Some newer speedups (PR #76, Apple M5) are marked indicative only: raw runs were not retained",
+    "MarkDuplicates used 4.3x more temporary disk than Picard in the 30x run"
+  ],
+  "tradeoffs": [
+    "Only a subset of Picard commands is native; the rest need Java and the Picard jar",
+    "Some chart PDFs are lightweight summaries rather than Picard's R-rendered plots"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "Turbo Picard removes the JVM on native paths, streams directly through HTSlib/libdeflate, uses bounded external sorting, and validates outputs against Picard 3.4.0 and 3.5.0 in CI."
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "1000 Genomes `HG02675` (`ERR3242389`, 740,367,510 records, ~36x GRCh38 BAM) · 8 vCPU / 50 GB RAM · single run per tool"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| **`MarkDuplicates`** | **Turbo Picard** `9a15db96` (Host A) | **59m 01s** | **355 MB** | 99.2 GB | **3.6x faster · 97x less RAM** · 4.3x more temp disk (#86) |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| `MarkDuplicates` | Picard 3.4.0 (`-Xmx32g`, Host A) | 3h 30m 07s | 34.4 GB | **23.3 GB** | 1.0x reference |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| **`CollectWgsMetrics`** | **Turbo Picard** `9a15db96` (Host A) | **5m 08s** | **352 MB** | — | **26x faster · 11x less RAM** |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| `CollectWgsMetrics` | Picard 3.4.0 (`-Xmx8g`, Host A) | 2h 13m 55s | 4.0 GB |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "Different CPU host (AMD EPYC vs Intel Xeon)"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "1000 Genomes `HG02675` GRCh38 alignments · Intel i7-8700 · 6 threads (Picard 1T) · cold page cache"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "**~47x faster vs Picard · 1.3x faster & 4.0x less RAM vs Riker**"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| **30x WGS** | Turbo Picard *(pre-PR #76)* | 193.5 s | **412 MB** |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| 30x WGS | `riker wgs` 0.5.0 (6 threads) | **147.4 s** | 510 MB |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "Linux x86_64 · **1 pinned CPU** · BAM compression level 5"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| **`paired-600k`** | **Turbo Picard** | **1.054 s** | **94.1 MiB** | **5.15x** |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| `paired-600k` | `samtools markdup` | 1.982 s | 235.7 MiB | 2.74x |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "| `paired-600k` | Picard 3.4.0 | 5.423 s | 1,052.6 MiB | 1.00x |"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "`samtools markdup` requires query-grouped `fixmate -m` and coordinate sorting, so its timer includes those preparation stages from a coordinate-sorted BAM."
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "(where JVM startup contributes materially and does not by itself predict whole-genome ratios)"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "The raw runs, input hashes and exact options were not retained, so treat these as indicative until a benchmark bundle is checked in"
+    }
+  ],
+  "checked": "2026-12-09"
+}

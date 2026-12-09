@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/danmeon/rhwp-python",
+  "name": "rhwp-python (Python bindings to the rhwp HWP/HWPX parser)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "pyhwp (pure Python HWP5 parser, unmaintained since 2016)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 62x (96 ms vs 5,980 ms) for HWP5 text extraction is a single 'sandbox benchmark' with no file named, no script in the repository and no hardware or versions, so it cannot be reproduced. A pure-Python parser being an order of magnitude slower is plausible, but the figure rests on one unspecified run. The README's other table (4.01x with 8 threads on an Apple M2) measures rhwp against itself, not against pyhwp.",
+  "evidence_tier": "D",
+  "tier_reason": "One first-party figure with no benchmark code, input or environment for the pyhwp comparison.",
+  "claimed_speedup": "HWP5 text extraction 96 ms vs 5,980 ms for pyhwp (62x); separately, parallel parsing of 9 files 268 ms on 1 worker vs 67 ms on 8 (4.01x) on an Apple M2",
+  "workload": "Text extraction from an HWP5 (Hangul Word Processor) document",
+  "metric": "Wall time",
+  "hardware": "Not stated for the pyhwp comparison (Apple M2 for the thread-scaling table)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README_EN.md",
+  "repo_url": "https://github.com/danmeon/rhwp-python",
+  "docs_url": "https://pypi.org/project/rhwp-python/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings to edwardkim/rhwp)",
+  "platforms": "abi3 wheels for CPython 3.10+",
+  "install": "pip install rhwp-python",
+  "maintenance_status": "active (last commit 2026-07-07)",
+  "stars": null,
+  "last_commit": "2026-07-07",
+  "one_liner": "Python bindings to the Rust rhwp parser for Korean HWP/HWPX files; the claimed 62x over pyhwp comes from one undocumented run.",
+  "how_it_is_fast": "Parsing runs in compiled Rust and releases the GIL, so threads can parse several documents at once; pyhwp parses HWP5 in pure Python.",
+  "use_it_when": [
+    "You need text or rendering from HWPX files, which pyhwp cannot read",
+    "Bulk HWP ingestion for RAG pipelines (a LangChain loader is included)"
+  ],
+  "skip_it_when": [
+    "You need an official package: this is an unofficial community binding of edwardkim/rhwp"
+  ],
+  "caveats": [
+    "No script, file or hardware for the pyhwp comparison"
+  ],
+  "tradeoffs": [
+    "Unofficial binding; core bugs go upstream to rhwp"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README_EN.md",
+      "quote": "**62× faster** than `pyhwp` on HWP5 text extraction (96 ms vs 5,980 ms, sandbox benchmark)."
+    },
+    {
+      "url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README_EN.md",
+      "quote": "The major Python alternative `pyhwp` supports only HWP5 and has been\n  unmaintained since 2016."
+    },
+    {
+      "url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README.md",
+      "quote": "Apple M2 (8 코어) release 빌드."
+    },
+    {
+      "url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README.md",
+      "quote": "| 1       | 268 ms     | 1.00× (기준)      |"
+    },
+    {
+      "url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README.md",
+      "quote": "| 8       | 67 ms      | **4.01×**         |"
+    },
+    {
+      "url": "https://github.com/danmeon/rhwp-python/blob/d9b009c83edef34172a57a1306f6f6484aaffad3/README.md",
+      "quote": "워크로드: 9 개 파일"
+    }
+  ],
+  "checked": "2026-12-09"
+}

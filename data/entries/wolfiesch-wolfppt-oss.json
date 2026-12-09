@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/wolfiesch/wolfppt-oss",
+  "name": "WolfPPT Community (Rust-backed python-pptx alternative for editing existing decks)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "python-pptx 1.0.2, the .NET Open XML SDK and Apache POI round trips",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2.006x to 561.911x is one range across python-pptx, Open XML SDK and Apache POI lanes from a remote-host run whose per-row results are not published, so no figure can be tied to python-pptx. The top of the range is not a library comparison: the harness times the Apache POI lane by calling `mvn -q ... compile exec:java` in a subprocess for each round trip, so Maven and JVM startup are inside the measurement. The repository's verifiable claim is preservation (untouched parts stay byte-identical where python-pptx rewrites chart parts), not speed.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party summary range only; the harness is public but the run's per-baseline timings, hardware and versions are not in the repository.",
+  "claimed_speedup": "sdk-preservation run 20260519T034127Z: 2.006x to 561.911x faster round trips than python-pptx, Open XML SDK and Apache POI combined (no per-baseline split published)",
+  "workload": "Open-and-save round trips of the 29-fixture .pptx corpus",
+  "metric": "Wall time per round trip",
+  "hardware": "Unnamed remote host",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/wolfiesch/wolfppt-oss/blob/5c69182a6f0a0f4599b7c33faab05c9ac56b443c/README.md#benchmark-suite",
+  "repo_url": "https://github.com/wolfiesch/wolfppt-oss",
+  "docs_url": "https://pypi.org/project/wolfppt/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core with a Python facade",
+  "platforms": "CPython 3.11-3.14 wheels on Linux x86_64/aarch64 and macOS arm64",
+  "install": "pip install wolfppt",
+  "maintenance_status": "active (0.2.0; last commit 2026-11-17)",
+  "stars": null,
+  "last_commit": "2026-11-17",
+  "one_liner": "Rust-backed .pptx editor with a python-pptx-style API that keeps untouched parts byte-identical; its up-to-561x speed range includes Maven startup.",
+  "how_it_is_fast": "Edits are applied to the specific XML parts touched while other package parts are copied through unchanged, in a native Rust core, instead of re-serialising every modelled part as python-pptx does.",
+  "use_it_when": [
+    "Editing decks maintained by others where a save must not rewrite themes, layouts or charts"
+  ],
+  "skip_it_when": [
+    "Generating new decks from code, or needing python-pptx calls outside WolfPPT's documented subset",
+    "Windows (no wheels listed)"
+  ],
+  "caveats": [
+    "No per-baseline timings published",
+    "Apache POI lane times a Maven compile-and-exec per call"
+  ],
+  "tradeoffs": [
+    "Commercial edition needed for .ppt/.odp, rendering and deck assembly"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wolfiesch/wolfppt-oss/blob/5c69182a6f0a0f4599b7c33faab05c9ac56b443c/README.md",
+      "quote": "measured WolfPPT round trips 2.006x to\n  561.911x faster than the open-source baselines, python-pptx among them."
+    },
+    {
+      "url": "https://github.com/wolfiesch/wolfppt-oss/blob/5c69182a6f0a0f4599b7c33faab05c9ac56b443c/README.md",
+      "quote": "`sdk-preservation` run `20260519T034127Z` passes 56/56 rows across python-pptx,\nOpen XML SDK, Apache POI, and WolfPPT native"
+    },
+    {
+      "url": "https://github.com/wolfiesch/wolfppt-oss/blob/5c69182a6f0a0f4599b7c33faab05c9ac56b443c/README.md",
+      "quote": "a python-pptx 1.0.2 open-and-save round trip rewrote the chart\n  parts and `[Content_Types].xml` of decks with charts"
+    },
+    {
+      "url": "https://github.com/wolfiesch/wolfppt-oss/blob/5c69182a6f0a0f4599b7c33faab05c9ac56b443c/src/wolfppt/adapters/apache_poi.py",
+      "quote": "\"-DskipTests\",\n            \"compile\",\n            \"exec:java\","
+    },
+    {
+      "url": "https://github.com/wolfiesch/wolfppt-oss/blob/5c69182a6f0a0f4599b7c33faab05c9ac56b443c/src/wolfppt/benchmark_core_operations.py",
+      "quote": "start = perf_counter()\n    result = apache_poi_roundtrip(fixture_path, out)\n    elapsed_ms = _elapsed_ms(start)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,136 @@
+{
+  "id": "https://github.com/fulcrumgenomics/riker",
+  "name": "riker (Picard-compatible sequencing QC metrics)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "Picard 3.4.0 CollectWgsMetrics, CollectHsMetrics, CollectRnaSeqMetrics and CollectMultipleMetrics (Java); mosdepth 0.3.14 for WGS depth",
+  "verdict": "confirm",
+  "verdict_reason": "In a published, reproducible pipeline on one AWS host with cold caches, riker computed WGS depth metrics 12.0-12.9x faster than Picard CollectWgsMetrics, exome metrics 12.7-13.6x faster than CollectHsMetrics, and RNA-seq metrics 31-38x faster than CollectRnaSeqMetrics, single-threaded. It also beat mosdepth by 1.20-1.42x while filtering on base quality, which mosdepth does not. Each cell is a single replicate.",
+  "evidence_tier": "A",
+  "tier_reason": "The Snakemake benchmark pipeline, install script and tool versions are public, with the instance type, CPU, OS, storage and cache handling stated, and riker built with cargo-multivers as the bioconda recipe does. First-party, one replicate per cell, and the rustc version is only pinned to stable.",
+  "claimed_speedup": "Single thread, cold cache: WGS depth 12.0x-12.9x faster than Picard CollectWgsMetrics (30x HG02675: 4:00 vs 51:12) and 1.20x-1.42x faster than mosdepth (4:00 vs 4:53 at 30x); exome 12.7x-13.6x faster than CollectHsMetrics; RNA-seq 31x-38x faster than CollectRnaSeqMetrics (paired-end: 0:37 vs 23:47). riker multi (4 threads) vs the Picard CMM+CWM bundle: 23.3x-28.3x. Peak RSS at or below ~1.2 GB vs 9.6 GB for Picard on RNA BAMs.",
+  "workload": "1000 Genomes WGS BAMs at 4x-30x, the GIAB Ashkenazi exome trio and two ENCODE RNA-seq BAMs; wall time per tool with the page cache dropped before each run, read and base filters harmonized across tools.",
+  "metric": "time",
+  "hardware": "AWS m8a.2xlarge: 8 vCPU AMD EPYC 9R45, 32 GB RAM, gp3 EBS at 1000 MiB/s",
+  "os": "Ubuntu 24.04",
+  "toolchain": "riker 0.4.0 built with cargo-multivers (x86-64 v1/v2/v4 variants) on stable Rust; version not stated",
+  "benchmark_date": "2026-07-06",
+  "benchmark_url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+  "repo_url": "https://github.com/fulcrumgenomics/riker",
+  "docs_url": "https://docs.rs/riker-ngs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (single static executable)",
+  "install": "conda install -c bioconda riker, or cargo install riker-ngs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-09",
+  "one_liner": "Rust rewrite of Picard's QC metrics tools; 12-38x faster than Picard single-threaded and 1.2-1.4x faster than mosdepth for WGS depth in a public benchmark pipeline.",
+  "how_it_is_fast": "No JVM, and a single pass over the BAM can compute WGS, alignment, insert-size, GC-bias and hybrid-capture metrics together (riker multi), where Picard needs separate invocations that each re-read the file. It also threads, which Picard's metrics tools do not.",
+  "use_it_when": [
+    "You run Picard CollectWgsMetrics, CollectHsMetrics, CollectRnaSeqMetrics or CollectMultipleMetrics on many samples",
+    "You want several QC metric families from one read of each BAM",
+    "You need base-quality-aware depth (Picard semantics) at mosdepth speed or better"
+  ],
+  "skip_it_when": [
+    "Downstream tools parse Picard's exact metrics file format: riker writes plain one-table TSVs",
+    "You need bit-identical Picard metric values: Turbo Picard's README reports riker wgs output differing from Picard"
+  ],
+  "caveats": [
+    "One replicate per timed cell on one host; benchmark used riker 0.4.0, while the repository is now at 0.5.0",
+    "Turbo Picard's README (a competing project) times riker wgs 0.5.0 and reports its output differs from Picard; it also has riker 1.3x slower than Turbo Picard at 4x but faster at 30x",
+    "mosdepth does no base-quality filtering, so the riker vs mosdepth comparison has riker doing more work"
+  ],
+  "tradeoffs": [
+    "Output format differs from Picard's, so parsers need updating",
+    "Covers only Picard's metrics tools, not MarkDuplicates or sorting"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "- **Instance:** AWS `m8a.2xlarge` — 8 vCPU AMD EPYC 9R45, 32 GB RAM."
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "- **OS:** Ubuntu 24.04 (glibc 2.39)"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "- **Tool versions:** riker 0.4.0 (built from source exactly the say the bioconda recipe does it), Picard 3.4.0 on OpenJDK 25.0.2, mosdepth 0.3.14, RustQC 0.2.1, samtools 1.23.1 — every comparator from bioconda."
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "- **Scale:** 92 timed cells, 1 replicate each"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "## The 2026-07-06 run"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "Every timed cell drops the OS page cache immediately before the tool runs"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG02675 | 4×  | 7.1 GB  | 0:51 | 10:13 | 1:12 | **12.0×** | **1.42×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG00188 | 30× | 37.5 GB | 3:46 | 48:43 | 4:31 | **12.9×** | **1.20×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG02675 | 30× | 41.1 GB | 4:00 | 51:12 | 4:53 | **12.8×** | **1.22×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG02675 | 4×  | 0:45 | 17:18 (7:09 + 10:08)     | **23.3×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG00188 | 30× | 3:05 | 1:27:14 (38:27 + 48:47)  | **28.3×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG003 | 9.0 GB  | 0:48 | 10:54 | **13.6×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| HG004 | 10.2 GB | 0:55 | 11:35 | **12.7×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| ENCFF028IUE | single-end | 2.7 GB | 31.4 M | 0:22 | 11:33 | 6:52 | **31×** | **18.5×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "| ENCFF482AEE | paired-end | 4.2 GB | 54.7 M | 0:37 | 23:47 | 13:04 | **38×** | **21.1×** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "riker's peak resident set stays at or below ~1.2 GB across every workload."
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "Picard `CollectRnaSeqMetrics` peaks at 9.6 GB and RustQC at 15 GB"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md",
+      "quote": "riker and Picard filter on base quality (BQ ≥ 20); mosdepth has no switch for it."
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/install.sh",
+      "quote": "Building riker with cargo-multivers (x86-64 v1/v2/v4 variants)"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/README.md",
+      "quote": "Starting fresh also made it easy to compute _all_ the metrics in a single pass over the input via one `multi` command"
+    },
+    {
+      "url": "https://github.com/dnncha/turbo-picard/blob/bb23669b5299d7ed80b4231cdbed44c7afbc4f7d/README.md",
+      "quote": "`riker wgs` uses simplified TSV output and documented metric differences."
+    }
+  ],
+  "checked": "2026-12-09"
+}

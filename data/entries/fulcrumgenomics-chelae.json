@@ -1,0 +1,130 @@
+{
+  "id": "https://github.com/fulcrumgenomics/chelae",
+  "name": "chelae (FASTQ adapter and quality trimmer)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "cutadapt 5.2 and fastp 1.3.7 (also AdapterRemoval 3.0.2, trim-galore-rs, Trimmomatic, bbduk)",
+  "verdict": "confirm",
+  "verdict_reason": "Trimming 50 M simulated read pairs at 8 threads, chelae took 29.7 s against 77.6 s for cutadapt and 169.6 s for fastp, with the lowest median trim-point error on 8 of 11 datasets. The runner-up, AdapterRemoval (C++), was only 1.26x slower, and the data are simulated reads trimmed on a RAM disk.",
+  "evidence_tier": "A",
+  "tier_reason": "Public benchmark pipeline with exact command lines per tool, tool versions, host CPU, OS, threads, storage and replicate count stated, and per-run data committed. First-party, simulated reads, and the rustc version is not given (cargo-multivers build).",
+  "claimed_speedup": "50 M read pairs, 8 threads, median of 3: WGS library 29.7 s vs cutadapt 77.6 s (2.61x), fastp 169.6 s (5.71x), AdapterRemoval 37.4 s (1.26x); cfDNA library 29.0 s vs cutadapt 81.9 s (2.83x) and fastp 132.5 s (4.58x). User CPU 207 s vs 358 s for cutadapt and 1,251 s for fastp.",
+  "workload": "Paired-end 2x150 reads simulated from GRCh38 with TruSeq adapters (WGS insert 350 bp, cfDNA insert 170 bp), trimmed for adapters, poly-G, sliding-window quality, length and N content; inputs and outputs on tmpfs, gzip level 1 output.",
+  "metric": "time",
+  "hardware": "EC2 r8a.2xlarge: AMD EPYC 9R45 (Zen 5), 8 cores, 64 GiB RAM",
+  "os": "Ubuntu 24.04",
+  "toolchain": "chelae 0.2.0 cargo-multivers launcher running its x86-64-v4 build; rustc version not stated",
+  "benchmark_date": "2026-09-25",
+  "benchmark_url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+  "repo_url": "https://github.com/fulcrumgenomics/chelae",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS",
+  "install": "conda install -c bioconda chelae",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Rust FASTQ trimmer that ran 2.6x faster than cutadapt and 4.6-5.7x faster than fastp at 8 threads, and was the most accurate on 8 of 11 simulated datasets.",
+  "how_it_is_fast": "It trims and filters in a single multi-threaded pass over the reads with SIMD kernels for the matching work; in the benchmark it used 207 user-CPU seconds against 358 for cutadapt and 1,251 for fastp, so the gain is less work per read, not just more threads.",
+  "use_it_when": [
+    "You trim large paired-end short-read libraries with cutadapt or fastp and want the same steps in less wall and CPU time",
+    "You care about accurate adapter trim points on short inserts such as cfDNA"
+  ],
+  "skip_it_when": [
+    "You already use AdapterRemoval 3: the gap is about 1.25x",
+    "Your workload is single-end short or miRNA reads, where chelae was not the most accurate in its own tables"
+  ],
+  "caveats": [
+    "Reads are simulated; the timing runs used a RAM disk, so storage is excluded",
+    "First-party benchmark from the same group that wrote the read simulator (holodeck)",
+    "AdapterRemoval used less memory (55 MB vs 117 MB)"
+  ],
+  "tradeoffs": [
+    "Uses more memory than cutadapt or AdapterRemoval, though far less than fastp"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "Wall seconds for 50 M read pairs at 8 threads, median of 3 runs"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| **chelae**     |             **29.7** |               **29.0** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| adapterremoval |         37.4 (1.26×) |           36.1 (1.25×) |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| cutadapt       |         77.6 (2.61×) |           81.9 (2.83×) |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| fastp          |        169.6 (5.71×) |          132.5 (4.58×) |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| **chelae**     |             207 |               202 |   117 MB |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| cutadapt       |             358 |               418 |    76 MB |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| fastp          |           1,251 |               974 | 1,274 MB |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| adapterremoval |             257 |               237 |    55 MB |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "Inputs and outputs were on a RAM disk so the timings measure the tools rather than storage, and every tool with a compression option wrote gzip at level 1."
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "| **chelae**     |      **8 of 11** |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "- **Date**: 2026-09-25"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "- **Host**: EC2 r8a.2xlarge - AMD EPYC 9R45 (Zen 5), 8 cores (no SMT) sharing one 32 MiB L3, 64 GiB RAM"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "- **OS**: Ubuntu 24.04 (kernel 7.0)"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "- **chelae**: 0.2.0, the x86-64 cargo-multivers launcher (which runs its x86-64-v4 build on this CPU)"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "| cutadapt         | 5.2                       |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "| fastp            | 1.3.7                     |"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/benchmark-pipeline/RESULTS.md",
+      "quote": "- **Data**: simulated with holodeck 0.2.1 from GRCh38"
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "SIMD kernels and a pipeline built for many cores trimmed about 1.7 M read pairs per second on 8 cores in our benchmark."
+    },
+    {
+      "url": "https://github.com/fulcrumgenomics/chelae/blob/8a427dd7ae1fb313f1cf3e74dd8250fdc3f9223a/README.md",
+      "quote": "`chelae` trims and filters short-read FASTQ in one multi-threaded pass"
+    }
+  ],
+  "checked": "2026-12-09"
+}

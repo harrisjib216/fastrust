@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/dat-cool-repo/augrs",
+  "name": "augrs (Rust image augmentation for Python, Albumentations-style)",
+  "domain": "numerics-and-media",
+  "category": "computer-vision",
+  "baseline": "Albumentations 2.0.8 (OpenCV limited to one thread per worker)",
+  "verdict": "confirm",
+  "verdict_reason": "On 300 COCO images with a realistic detection pipeline (random resized crop, flip, affine, color jitter, blur, normalize) augrs does 417-461 images/s on one thread against Albumentations' 230, and 1,393-1,504 images/s on four threads against 757 for four Albumentations worker processes. Results report medians with every run listed, and the README warns that the shared laptop varied by up to ±25%. The process-pool baseline excludes returning outputs to the parent, which a real DataLoader pays, so it flatters Albumentations if anything.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with the pipeline, dataset and machine stated (i9-13900H under WSL2), but on a noisy shared laptop with no Rust or Python versions.",
+  "claimed_speedup": "Detection, images/s: Albumentations 1 thread 230 vs augrs 417 (per-image) / 461 (augment_batch); 4 workers: Albumentations processes 757 vs augrs 4 Python threads 1504 / augment_batch(4) 1393. Single thread about 1.8-2x; four threads about 1.7-2x",
+  "workload": "Detection and segmentation augmentation pipelines on 300 COCO val2017 images (mean 482x577) with boxes or masks",
+  "metric": "Images per second (median of 3 runs)",
+  "hardware": "Intel i9-13900H laptop (P- and E-cores)",
+  "os": "Linux under WSL2",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md#benchmarks",
+  "repo_url": "https://github.com/dat-cool-repo/augrs",
+  "docs_url": "https://pypi.org/project/augrs-py/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3, SIMD kernels)",
+  "platforms": "CPython wheels on PyPI",
+  "install": "pip install augrs-py",
+  "maintenance_status": "active (0.1.0 alpha; last commit 2026-10-12)",
+  "stars": null,
+  "last_commit": "2026-10-12",
+  "one_liner": "Rust image-augmentation library for Python that runs an Albumentations-style detection pipeline about 2x faster per thread and scales across threads without worker processes.",
+  "how_it_is_fast": "Transforms run as AVX2 Rust kernels with the GIL released, and box/mask bookkeeping happens in Rust too, so several Python threads or augment_batch can augment in parallel without a process pool.",
+  "use_it_when": [
+    "CPU-bound PyTorch data loading with Albumentations-style detection or segmentation augmentation"
+  ],
+  "skip_it_when": [
+    "You rely on Albumentations transforms augrs does not implement"
+  ],
+  "caveats": [
+    "Shared, noisy laptop with up to ±25% run-to-run variation",
+    "Alpha release"
+  ],
+  "tradeoffs": [
+    "Subset of Albumentations' transform catalogue"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "augrs vs Albumentations 2.0.8 on 300 COCO val2017 images (mean 482x577, 2145 boxes)"
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "| Albumentations, 1 thread | 230 [259, 230, 221] | 221 [303, 221, 213] |"
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "| Albumentations, 4 processes (fork pool, no result transfer) | 757 [796, 757, 685] | 794 [891, 705, 794] |"
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "| augrs, 1 thread, per-image `t(...)` calls | **417** [417, 397, 418] | **389** [389, 374, 396] |\n| augrs, `augment_batch(num_threads=1)` | **461** [474, 457, 461] | **407** [407, 396, 409] |\n| augrs, 4 Python threads calling `t(...)` | **1504** [1613, 1504, 1463] | **1310** [1293, 1310, 1325] |"
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "| augrs, `augment_batch(num_threads=4)` | **1393** [1493, 1332, 1393] | **1348** [1382, 1348, 1254] |"
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "Machine: Intel i9-13900H laptop (P- and E-cores) under WSL2."
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "- **Single thread:** augrs is about 1.8-2x Albumentations.\n- **Four threads:** about 1.7-2x Albumentations' 4 worker processes"
+    },
+    {
+      "url": "https://github.com/dat-cool-repo/augrs/blob/1707c3db8a0a00907f794637373368bc003c02dd/README.md",
+      "quote": "single runs vary by up to ±25%"
+    }
+  ],
+  "checked": "2026-12-09"
+}

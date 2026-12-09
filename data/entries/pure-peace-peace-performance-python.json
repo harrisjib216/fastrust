@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/pure-peace/peace-performance-python",
+  "name": "peace-performance-python (rosu-pp osu! pp calculator for Python)",
+  "domain": "numerics-and-media",
+  "category": "game-logic",
+  "baseline": "oppai-ng (C89) called through a Python wrapper",
+  "verdict": "confirm",
+  "verdict_reason": "On six beatmaps the Rust binding's mean time per parse-plus-calculate is 1.37x (padoru, 1.98 vs 1.44 ms) to 2.08x (unforgiving, 23.15 vs 11.13 ms) faster than oppai-ng, growing with map length as the README says. Both sides parse the .osu file and compute pp with the same accuracy and miss count in each call, and the Rust side uses rosu-pp's no_sliders_no_leniency mode to match oppai's algorithm. The numbers are from August 2021 on rosu-pp 0.8 under WSL, and the package has had no commits since December 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party pytest-benchmark run with the test file public; the machine is only described as 'my subsystem' and versions are not given beyond the dependency pins.",
+  "claimed_speedup": "Mean ms per call, Rust vs oppai-ng: padoru 1.4447 vs 1.9799; unforgiving 11.1305 vs 23.1481. Ratios 1.37x to 2.08x (ratios derived from page data)",
+  "workload": "Parse a .osu beatmap and calculate osu!standard pp at 98.8% accuracy with 3 misses, six maps of increasing length",
+  "metric": "Mean time per call (pytest-benchmark)",
+  "hardware": "Unnamed machine under Windows Subsystem for Linux",
+  "os": "Linux (WSL)",
+  "toolchain": "PyO3 0.16, rosu-pp 0.8",
+  "benchmark_date": "2021-08-12",
+  "benchmark_url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md#vs-oppai-ng",
+  "repo_url": "https://github.com/pure-peace/peace-performance-python",
+  "docs_url": "https://pypi.org/project/peace-performance-python/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings to rosu-pp)",
+  "platforms": "CPython wheels (2021-2022 builds)",
+  "install": "pip install peace-performance-python",
+  "maintenance_status": "stale (last commit 2022-12-17; pinned to rosu-pp 0.8)",
+  "stars": null,
+  "last_commit": "2022-12-17",
+  "one_liner": "Python bindings to rosu-pp that compute osu! pp 1.4x to 2.1x faster than oppai-ng per map, more on longer maps; stale since 2022.",
+  "how_it_is_fast": "Beatmap parsing and difficulty calculation run in rosu-pp's Rust code; the gap over oppai-ng's C grows with map length, so it comes from the difficulty algorithm's implementation rather than call overhead.",
+  "use_it_when": [
+    "A Python osu! server or bot that computes pp for many scores and still uses an oppai-ng binding"
+  ],
+  "skip_it_when": [
+    "You need current pp values: rosu-pp 0.8 predates later osu! pp reworks; use a current rosu-pp binding"
+  ],
+  "caveats": [
+    "2021 numbers on rosu-pp 0.8, measured under WSL",
+    "The comparison uses the less precise no_sliders_no_leniency mode to match oppai"
+  ],
+  "tradeoffs": [
+    "The all_included mode for full precision is significantly slower"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "Rust is Faster. The longer the map, the more obvious the advantages of rust."
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "peace-performance enables the `no_sliders_no_leniency` feature to be consistent with oppai's algorithm (faster, but loses precision)."
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "test_rust_padoru             1.3805 (1.0)       1.7463 (1.0)       1.4447 (1.0)"
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "test_oppai_padoru            1.8734 (1.36)      2.3294 (1.33)      1.9799 (1.37)"
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "test_rust_unforgiving       10.9350 (7.92)     11.6170 (6.65)     11.1305 (7.70)"
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "test_oppai_unforgiving      22.8311 (16.54)    23.7671 (13.61)    23.1481 (16.02)"
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/README.md",
+      "quote": "**This test was run on my subsystem and had performance issues with a minimum time greater than 1ms.**"
+    },
+    {
+      "url": "https://github.com/pure-peace/peace-performance-python/blob/8c9a20f7929fd4d55b30de20cf40a139dab48a36/tests/test_bench_oppai_vs_rust.py",
+      "quote": "Calculator({'acc': 98.8, 'miss': 3}).calculate(Beatmap.create(p))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

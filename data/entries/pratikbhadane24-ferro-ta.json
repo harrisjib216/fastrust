@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/pratikbhadane24/ferro-ta",
+  "name": "ferro-ta (Rust technical-analysis indicators for Python and other languages)",
+  "domain": "numerics-and-media",
+  "category": "technical-analysis",
+  "baseline": "TA-Lib 0.6.8 Python bindings (C); Tulipy (C) and pure-Python pandas-ta, ta and finta also measured",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline wins (MFI 3.25x, WMA 2.20x, BBANDS 1.97x, SMA 1.93x) come from a curated 12-indicator artifact where ferro-ta wins 7 at 100k bars with a median speedup of about 1.17x. The repository's own full table of 62 indicators at 100k bars tells a different story: ferro-ta is faster than TA-Lib on 15 of the 55 shared indicators and slower on 29 (e.g. KAMA 992 vs 369 µs, CORREL 4277 vs 413 µs), and slower than Tulipy on 31 of 39 (derived from page data). The README's '150-350x' over 'pure-Python libraries like Tulipy' is wrong on its face: Tulipy is a C extension, and the benchmark README itself says so. Large gains exist only over pure-Python libraries such as ta and finta.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the JSON artifact records hardware (Apple M3 Max), CPython 3.13.5, rustc 1.91.1 with LTO and codegen-units=1, package versions and runnable commands.",
+  "claimed_speedup": "Curated artifact, 100k bars: 7 wins, 3 ties, 2 losses vs TA-Lib, median speedup 1.1748; MFI 3.25×, WMA 2.20×, BBANDS 1.97×, SMA 1.93×. Full table, median µs ferro_ta vs talib vs tulipy: SMA 256 / 327 / 338; KAMA 992 / 369 / 367; CORREL 4277 / 413. Across the full table, faster than TA-Lib on 15 of 55 and slower on 29 (derived from page data)",
+  "workload": "Computing technical indicators on synthetic float64 OHLCV arrays of 10k and 100k bars",
+  "metric": "Median milliseconds or microseconds per call",
+  "hardware": "Apple M3 Max (14 logical cores)",
+  "os": "macOS 26.3.1",
+  "toolchain": "CPython 3.13.5, rustc 1.91.1 (lto=true, codegen-units=1), NumPy 2.2.6, TA-Lib 0.6.8",
+  "benchmark_date": "2026-03-24",
+  "benchmark_url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/README.md#speed-comparison-100k-bars-median-s--lower-is-better",
+  "repo_url": "https://github.com/pratikbhadane24/ferro-ta",
+  "docs_url": "https://pypi.org/project/ferro-ta/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3; also WASM, Go, C ABI and Flutter bindings)",
+  "platforms": "Python wheels, crates.io, npm, Go module, C/C++ libraries",
+  "install": "pip install ferro-ta",
+  "maintenance_status": "active (1.6.0; last commit 2026-10-19)",
+  "stars": null,
+  "last_commit": "2026-10-19",
+  "one_liner": "Rust indicator library with TA-Lib-style API; near parity with TA-Lib on a curated 12, slower on 29 of 55 in its own full table.",
+  "how_it_is_fast": "Indicators run in Rust over contiguous NumPy float64 buffers with few Python allocations; simple rolling windows (SMA, WMA, BBANDS, MFI) are where it beats TA-Lib's C.",
+  "use_it_when": [
+    "You want TA-Lib-like indicators without installing the TA-Lib C library",
+    "Replacing pure-Python libraries such as ta or finta, which are tens to hundreds of times slower on some indicators"
+  ],
+  "skip_it_when": [
+    "You already have TA-Lib or Tulipy installed and need speed: they are faster on most indicators"
+  ],
+  "caveats": [
+    "Headline wins are from a 12-indicator subset",
+    "'Pure-Python Tulipy' claim is incorrect; Tulipy is C"
+  ],
+  "tradeoffs": [
+    "Broader catalogue (240+ indicators) and more language bindings than TA-Lib"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/README.md",
+      "quote": "Strong performance wins at 100k bars include `MFI` (`3.25×`), `WMA` (`2.20×`), `BBANDS` (`1.97×`), and `SMA` (`1.93×`) vs TA-Lib."
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/README.md",
+      "quote": "Compared to pure-Python libraries like Tulipy, `ferro-ta` provides 150-350x speedups through Rust-optimized implementations."
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/artifacts/latest/benchmark_vs_talib.json",
+      "quote": "\"size\": 100000,\n      \"rows\": 12,\n      \"wins\": 7,\n      \"ties\": 3,\n      \"losses\": 2,"
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/artifacts/latest/benchmark_vs_talib.json",
+      "quote": "\"median_speedup\": 1.1748,"
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/README.md",
+      "quote": "| SMA | 256 | 327 | 425 | 798 | 338 | 856 |"
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/README.md",
+      "quote": "| KAMA | 992 | 369 | 140751 | N/A | 367 | 2501 |"
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/README.md",
+      "quote": "| CORREL | 4277 | 413 | N/A | N/A | N/A | N/A |"
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/README.md",
+      "quote": "**TA-Lib** and **Tulipy** (C extensions) are strong; ferro-ta is competitive and avoids native dependencies."
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/README.md",
+      "quote": "*Apple M3 Max, Python 3.13; 273 passed, 121 skipped (unsupported = N/A)."
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/artifacts/latest/benchmark_vs_talib.json",
+      "quote": "\"cpu_model\": \"Apple M3 Max\","
+    },
+    {
+      "url": "https://github.com/pratikbhadane24/ferro-ta/blob/d79f1e642e0d57abd3083c8fa22b0f7a73acb62e/benchmarks/artifacts/latest/benchmark_vs_talib.json",
+      "quote": "release: 1.91.1"
+    }
+  ],
+  "checked": "2026-12-09"
+}

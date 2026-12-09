@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/wwood/sracat-rs",
+  "name": "sracat-rs (SRA read extraction)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "fasterq-dump from NCBI sra-tools (--fasta-unsorted, or --fasta for aligned runs); the original C++ sracat",
+  "verdict": "confirm",
+  "verdict_reason": "On two unaligned SRA runs at 16 threads, it extracted reads in 8.1 s and 3.4 s against 9.6 s and 4.4 s for fasterq-dump, with identical read counts, deterministic order and no temp files. Single-threaded it ties fasterq-dump (28.3 s each), so the win is modest and comes with threads; the README's own claim is equally modest.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with a Snakefile, pixi environment and benchmark script in the repository, three timed runs after a warm-up, and mean and standard deviation reported. The node is described only as a dedicated 16-core compute node, with no CPU model or build flags.",
+  "claimed_speedup": "SRR24704796 (2.7 GB, unaligned): 8.1 s at 16 threads vs 9.6 s for 16-thread fasterq-dump and 45.8 s for C++ sracat; 28.3 s vs 28.3 s single-threaded. ERR12726217 (0.6 GB): 3.4 s vs 4.4 s. README summary: ~1.2–1.3× faster than multi-threaded fasterq-dump. Aligned cSRA (9 MB): 6.7 s vs 11.7 s for 16-thread fasterq-dump, but C++ sracat 5.1 s.",
+  "workload": "Extracting all reads as FASTA from two unaligned SRA runs and one aligned cSRA, inputs staged to node-local storage; mean of 3 timed runs after a warm-up.",
+  "metric": "time",
+  "hardware": "Dedicated 16-core compute node (CPU model not stated)",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+  "repo_url": "https://github.com/wwood/sracat-rs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with a small C shim over ncbi-vdb",
+  "platforms": "Linux (links ncbi-vdb 3.x)",
+  "install": "conda install -c bioconda sracat-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-23",
+  "one_liner": "Deterministic, temp-file-free replacement for fasterq-dump that is about 1.2-1.3x faster at 16 threads and ties it single-threaded.",
+  "how_it_is_fast": "It reads the SEQUENCE table's READ, READ_LEN and READ_TYPE column blobs directly through the ncbi-vdb cursor API and does the read pairing itself, avoiding the NGS fragment iterator's virtual dispatch and per-fragment allocations; decoding of unaligned runs is split across threads while output stays in storage order.",
+  "use_it_when": [
+    "You stream SRA reads into a mapper or assembler and want no temporary files and repeatable read order",
+    "You have many cores for unaligned runs"
+  ],
+  "skip_it_when": [
+    "You extract single-threaded: it ties fasterq-dump",
+    "Your runs are aligned cSRA: it caps itself at one thread and the C++ sracat was faster"
+  ],
+  "caveats": [
+    "Three datasets on one unnamed node; first-party",
+    "The fasterq-dump --fasta-unsorted baseline is multi-threaded but not order-stable, so the tools are not doing identical work"
+  ],
+  "tradeoffs": [
+    "Depends on ncbi-vdb through a C shim; builds against a conda environment by default"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "Wall time in seconds (mean ± stdev of 3 timed runs after a warm-up) on a dedicated 16-core compute node:"
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "| SRR24704796 (2.7 GB, unaligned) | 45.8 ± 1.5 | 28.3 ± 1.5 | 9.6 ± 1.0 | 28.3 ± 0.4 | **8.1 ± 0.8** |"
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "| ERR12726217 (0.6 GB, unaligned) | 15.8 ± 0.8 | 9.9 ± 0.4 | 4.4 ± 0.2 | 10.3 ± 0.4 | **3.4 ± 0.3** |"
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "| ERR1540848 (9 MB, cSRA) | **5.1 ± 0.0** | 9.3 ± 2.7 | 11.7 ± 3.4 | 6.7 ± 0.8 | 7.3 ± 0.1 |"
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "landing ~1.2–1.3× faster than multi-threaded `fasterq-dump` and well ahead of the C++ `sracat`."
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "All tools emit identical read counts per run (55,562,334 / 17,218,060 / 380,432)."
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "`fasterq-dump --fasta-unsorted` is multi-threaded but **not order-stable**"
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "(no per-fragment allocations, no NGS virtual-dispatch layer; reads column blobs directly)"
+    },
+    {
+      "url": "https://github.com/wwood/sracat-rs/blob/e71c29f3d92f3f76837f246607acdaf3781f0aaa/README.md",
+      "quote": "Aligned extraction does not parallelise, so `sracat-rs` **hard-caps aligned runs to a single thread**"
+    }
+  ],
+  "checked": "2026-12-09"
+}
