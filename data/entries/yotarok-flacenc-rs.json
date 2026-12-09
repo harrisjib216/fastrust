@@ -1,0 +1,150 @@
+{
+  "id": "https://github.com/yotarok/flacenc-rs",
+  "name": "flacenc (pure-Rust FLAC encoder)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "The reference flac 1.4.3 command-line encoder (libFLAC) at presets -5 and -8, built from source with ./configure && make; single-threaded, since libFLAC only gained multithreaded encoding in 1.5.0",
+  "verdict": "downgrade",
+  "verdict_reason": "The project's comparison report shows flacenc ahead of flac 1.4.3 only with its threads or a nightly compiler. Using all 8 vCPUs, its stable build encodes at the speed of single-threaded flac -5 (575.3 vs 572.0x real time) and 2.5x flac -8. Single-threaded it runs at 0.55x flac -8's speed on stable Rust and 1.44x on nightly with portable_simd, and below flac -5 either way. Its compression sits between -5 and -8, and the baseline predates libFLAC's own multithreaded encoder.",
+  "evidence_tier": "A",
+  "tier_reason": "The container file, runner script and report generator are in the repository, and the report records the GCE machine type, the CPU, the rustc versions (1.95.0 stable, 1.97.0 nightly) and the flac version and build. It is first-party and times each file once.",
+  "claimed_speedup": "Average compression speed (inverse real-time factor, higher is faster), flac 1.4.3 opt8 / opt5 vs flacenc default (multithreaded) / st (single thread): stable build 230.9 / 572.0 vs 575.3 / 126.4; nightly build with simd-nightly 229.7 / 550.4 vs 1309.5 / 331.4. Average compression rate 0.5256 (opt8), 0.5327 (opt5), 0.5276 (flacenc). So single-threaded flacenc runs at 0.55x flac -8's speed on stable and 1.44x on nightly, and multithreaded at 2.49x (stable) and 5.70x (nightly) (derived from page data)",
+  "workload": "Encoding four WAV recordings from Wikimedia Commons to FLAC through each tool's command line, one run per file and setting, timed with wall-clock time around the process; flacenc's default setting uses one worker per CPU.",
+  "metric": "encode speed as inverse real-time factor (seconds of audio per second of wall time, averaged over files), and compressed size / input size",
+  "hardware": "Google Cloud c2-standard-8: Intel Xeon @ 3.10 GHz (Cascade Lake, 4 cores / 8 threads, AVX-512), 32 GB RAM",
+  "os": "Debian 12 (bookworm) in Docker, Linux 6.6",
+  "toolchain": "rustc 1.95.0 stable and 1.97.0-nightly (2026-05-21, simd-nightly feature); flac 1.4.3 built with ./configure && make",
+  "benchmark_date": "2026-05-22",
+  "benchmark_url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.stable.md",
+  "repo_url": "https://github.com/yotarok/flacenc-rs",
+  "docs_url": "https://docs.rs/flacenc",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; explicit SIMD only with the simd-nightly feature (portable_simd on a nightly toolchain), otherwise a scalar stand-in; multithreading behind the par feature",
+  "install": "cargo add flacenc (features par for threads, simd-nightly on nightly); cargo install flacenc-bin for the CLI",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-29",
+  "one_liner": "Hackable pure-Rust FLAC encoder; it beats flac 1.4.3's speed only with threads or nightly SIMD, at compression between flac -5 and -8.",
+  "how_it_is_fast": "flacenc is written against portable_simd: on a nightly toolchain its LPC, Rice-parameter, sample-conversion and bit-packing code uses explicit vector types, while on stable a scalar stand-in replaces them, which is why its single-thread speed falls from 331.4 to 126.4x real time. Its larger wins come from encoding frames on several threads, with the source API reworked so MD5 hashing can run on another thread. flac 1.4.3 does neither.",
+  "use_it_when": [
+    "You need to embed a FLAC encoder in Rust and customize it (input sources, encoder algorithms, post-processing) without linking libFLAC",
+    "You can build on nightly with simd-nightly, or encode on several cores, where it outruns single-threaded flac 1.4.3 at -8"
+  ],
+  "skip_it_when": [
+    "You build on stable Rust and encode on one thread: it measured at 0.55x flac -8's speed and 0.22x flac -5's",
+    "You can use flac 1.5 or later, whose own multithreaded encoder the report doesn't measure",
+    "You want the smallest files: flac -8 compressed slightly better (0.5256 vs 0.5276)"
+  ],
+  "caveats": [
+    "Each file and setting is encoded once and timed by wall clock around the process, with no repetitions or warm-up",
+    "flacenc's default uses one worker per CPU (8 vCPUs here) while flac 1.4.3 encodes on one thread; libFLAC 1.5.0 (February 2025) added multithreaded encoding, which the report doesn't use",
+    "Results move between machines: the previous report on an e2-standard-8 VM (July 2025) had nightly single-thread flacenc at 446.0x real time against 251.9x for flac -8 (1.77x), against 1.44x on the c2-standard-8",
+    "First-party; no independent measurement found"
+  ],
+  "tradeoffs": [
+    "The fast single-thread path needs a nightly compiler (portable_simd)",
+    "Pre-1.0 API that the authors say may change often; the decoder is experimental",
+    "The CLI reads only 8, 16 and 24-bit PCM WAV input"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/README.md",
+      "quote": "For a detailed comparison of this encoder's characteristics against the [FLAC reference implementation](https://xiph.org/flac/download.html), please refer to the [auto-generated report]."
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.stable.md",
+      "quote": "### Average compression speed (inverse RTF)\n  - Reference\n    - opt8lax: 229.39806121545257\n    - opt8: 230.90980490750218\n    - opt5: 572.0706075087627"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.stable.md",
+      "quote": "- Ours\n    - default: 575.3316692629924\n    - mt1: 131.2061692125655\n    - st: 126.45813114736758"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.stable.md",
+      "quote": "- opt8: 0.5256112343711238\n    - opt5: 0.5327655174331023"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.stable.md",
+      "quote": "- default: 0.5276499510940911"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.nightly.md",
+      "quote": "- opt8: 229.72513898584668\n    - opt5: 550.4293930943705"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/report.nightly.md",
+      "quote": "- default: 1309.5256809259977\n    - mt1: 353.13801872022077\n    - st: 331.4689100999666"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/system_info.md",
+      "quote": "model name\t: Intel(R) Xeon(R) CPU @ 3.10GHz"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/system_info.md",
+      "quote": "projects/721422960689/machineTypes/c2-standard-8"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/system_info.md",
+      "quote": "Fri May 22 08:13:30 UTC 2026"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/system_info.md",
+      "quote": "rustc 1.95.0 (59807616e 2026-04-14)"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/system_info.md",
+      "quote": "rustc 1.97.0-nightly (e96c36b6f 2026-05-21)"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/bench_runner/runner_scripts/run_all.sh",
+      "quote": "export FLAC_VERSION=\"1.4.3\""
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/bench_runner/runner_scripts/run_all.sh",
+      "quote": "./configure && make"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/pytools/reporter.py",
+      "quote": "\"opt8\": [\"-f\", \"-8\"],\n    \"opt5\": [\"-f\", \"-5\"],"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/pytools/reporter.py",
+      "quote": "start = time.time()"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/report/st.config.toml",
+      "quote": "multithread = false"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/src/config.rs",
+      "quote": "multithread: cfg!(feature = \"par\"),"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/README.md",
+      "quote": "This crate is intended to be, and primarily developed with [`portable_simd`](https://github.com/rust-lang/portable-simd), and the default configuration above uses \"fake\" implementation of `portable_simd` for making it possible to build within a stable toolchain."
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/c78c54174478db101c2738e74ea661feb6daea87/report/report.nightly.md",
+      "quote": "- opt8: 251.90114388710703"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/c78c54174478db101c2738e74ea661feb6daea87/report/report.nightly.md",
+      "quote": "- st: 446.00357180686814"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/CHANGELOG.md",
+      "quote": "This was introduced for more flexible buffer definition to make it possible\n    to evict MD5 computation to another thread (#71)"
+    },
+    {
+      "url": "https://xiph.org/flac/changelog.html",
+      "quote": "Multithreaded encoding is now possible in libFLAC and through the flac command line tool"
+    },
+    {
+      "url": "https://github.com/yotarok/flacenc-rs/blob/f2ebcf85550ce337ceceed7ba25a1e84c034efc1/flacenc-bin/README.md",
+      "quote": "The encoder CLI only supports WAV file with 8/ 16/ 24-bit PCM, currently."
+    }
+  ],
+  "checked": "2026-12-08"
+}
