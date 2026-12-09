@@ -1,0 +1,11 @@
+# Message brokers and MQTT
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md)</sub>
+
+**The default:** Mosquitto or EMQX for MQTT; Apache Kafka for logs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**krabka (Kafka-compatible broker, formerly Crabka)**](krabka-io-krabka-broker.md) | Kafka-wire-compatible broker with its own KRaft quorum; its authors measure 131% of Apache Kafka 4.3.1's median max-rate throughput on one VM, with most of the gain on 100-byte messages. | C | 🟡 Holds up in part |
+| [**RustKafka (Kafka-compatible broker)**](yuhuotech-rustkafka.md) | Very new Kafka-protocol broker in safe Rust; its author's single-VM run puts it 2% to 48% ahead of Kafka 4.4.0 on producer throughput and 4x on a cold read. | C | 🟡 Holds up in part |
+| [**rumqttd (MQTT broker)**](bytebeamio-rumqtt-rumqttd.md) | Embeddable MQTT broker in Rust; its only published comparison is from 2017, for an earlier codebase, and shows it level with Mosquitto. | C | ❌ Doesn't hold up |
