@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/automattic/harper",
+  "name": "Harper (English grammar checker)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "LanguageTool (Java, typically through ltex-ls in editors) and Grammarly's cloud service",
+  "verdict": "downgrade",
+  "verdict_reason": "Harper's comparison table lists a suggestion time of 10ms against 650ms for LanguageTool and 4000ms for Grammarly, and its README says it takes milliseconds to lint a document. No document, hardware, versions or method are given for any of the three figures, which date from September 2024, and Harper checks a smaller, English-only rule set without LanguageTool's n-gram and model-based checks, so this is a directional claim rather than a measured comparison.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party table with single round numbers and no stated workload, machine or method; no independent measurement found.",
+  "claimed_speedup": "Suggestion Time: Harper 10ms, LanguageTool 650ms, Grammarly 4000ms. README: Harper takes milliseconds to lint a document and less than 1/50th of LanguageTool's memory footprint; for most documents it can serve up suggestions in under 10 ms",
+  "workload": "Not stated: time to produce suggestions for a document",
+  "metric": "latency (suggestion time)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-09-26",
+  "benchmark_url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/COMPARISON.md",
+  "repo_url": "https://github.com/Automattic/harper",
+  "docs_url": "https://writewithharper.com/docs/integrations/language-server",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "harper-ls language server and CLI for Linux, macOS and Windows; WebAssembly builds for browser extensions, Obsidian and WordPress",
+  "install": "cargo install harper-ls --locked (or brew install harper, or an editor or browser extension)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Offline English grammar checker in Rust; its own table claims 10 ms per suggestion against LanguageTool's 650 ms, with no stated method or workload.",
+  "how_it_is_fast": "Harper runs in-process as native code or WebAssembly with a compact curated dictionary and hand-written rules over a tokenised document, so there is no JVM start-up, server round trip or multi-gigabyte n-gram model to consult. LanguageTool runs on the JVM with a far larger rule set and optional n-gram data, and Grammarly adds a network round trip.",
+  "use_it_when": [
+    "Grammar and spelling checks in an editor or language server where LanguageTool's latency or memory use gets in the way",
+    "Writing that must stay on the machine, such as private documents or offline work"
+  ],
+  "skip_it_when": [
+    "Languages other than English, which Harper does not support",
+    "You want LanguageTool's broader rule coverage or its n-gram and model-based checks"
+  ],
+  "caveats": [
+    "The 10ms, 650ms and 4000ms figures have no published method, document, hardware or versions, and have not been updated since September 2024",
+    "Harper and LanguageTool do different amounts of checking, so latency is not like for like",
+    "The memory claim (under 1/50th of LanguageTool's) is likewise unmeasured in public"
+  ],
+  "tradeoffs": [
+    "English only",
+    "A smaller, curated rule set than LanguageTool's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/COMPARISON.md",
+      "quote": "|              | Suggestion Time | License                  |"
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/COMPARISON.md",
+      "quote": "| Harper       | 10ms            | Apache-2.0               |"
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/COMPARISON.md",
+      "quote": "| LanguageTool | 650ms           | LGPL-2.1                 |"
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/COMPARISON.md",
+      "quote": "| Grammarly    | 4000ms          | Proprietary              |"
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/README.md",
+      "quote": "Not only does it take milliseconds to lint a document, take less than 1/50th of LanguageTool's memory footprint,"
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/README.md",
+      "quote": "Besides the memory requirements, I found LanguageTool too slow: it would take several seconds to lint even a moderate-size document."
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/demo.md",
+      "quote": "For most documents, Harper can serve up suggestions in under 10 ms, faster that Grammarly."
+    },
+    {
+      "url": "https://github.com/Automattic/harper/blob/0ce9f1703526bdea7550d8557aa2b5ec7a55ca85/README.md",
+      "quote": "Harper currently only supports English"
+    }
+  ],
+  "checked": "2026-12-08"
+}
