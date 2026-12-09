@@ -130,6 +130,7 @@
     {"slug": "llm-gateways", "title": "LLM gateways and routers", "default": "LiteLLM proxy (Python)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
+    {"slug": "automatic-differentiation", "title": "Automatic differentiation", "default": "num-dual (forward-mode dual numbers)"},
     {"slug": "differential-equations", "title": "Differential equations", "default": "SUNDIALS CVODE/IDA through bindings, or SciPy solve_ivp"},
     {"slug": "interpolation-and-splines", "title": "Interpolation and spline curves", "default": "The splines and bspline crates"},
     {"slug": "optimization-solvers", "title": "Numerical optimization and LP/MILP solvers", "default": "argmin for nonlinear optimization; HiGHS (via the highs crate) for LP/MILP"},
@@ -159,6 +160,7 @@
     {"slug": "forward-error-correction", "title": "Forward error correction (Viterbi and Reed-Solomon)", "default": "Phil Karn's libfec (C) for Viterbi and CCSDS Reed-Solomon decoding"},
     {"slug": "gpu-compute", "title": "GPU compute and graphics APIs", "default": "CUDA C++ or cuBLAS through bindings (cudarc) for NVIDIA compute; wgpu for portable compute and graphics"},
     {"slug": "images", "title": "Images", "default": "The image crate"},
+    {"slug": "texture-compression", "title": "GPU texture compression (BCn/ASTC)", "default": "Microsoft DirectXTex (texconv) for BCn, ARM astcenc for ASTC"},
     {"slug": "computer-vision", "title": "Computer vision and OCR", "default": "OpenCV, Pillow or Tesseract"},
     {"slug": "plotting", "title": "Plotting and charts", "default": "plotters (matplotlib in Python)"},
     {"slug": "big-numbers", "title": "Big integers and decimals", "default": "num-bigint and rust_decimal"},
@@ -175,6 +177,7 @@
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"},
     {"slug": "ui-layout", "title": "UI layout", "default": "Yoga (C++) through bindings, such as the yoga crate"},
     {"slug": "frontend-and-gui", "title": "Web frontend frameworks and GUI toolkits", "default": "React for web frontends; Electron or Qt for desktop apps"},
+    {"slug": "terminal-ui", "title": "Terminal UI frameworks", "default": "ratatui with crossterm"},
     {"slug": "browser-engines", "title": "Browser engine components", "default": "The browser's existing C++ component"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
     {"slug": "linkers", "title": "Linkers", "default": "The platform's default linker (GNU ld or BFD through cc on Linux, ld64 on macOS, link.exe on Windows)"},
@@ -185,6 +188,7 @@
     {"slug": "developer-tools", "title": "Developer tools (coverage, spell checking, Cargo subcommands)", "default": "The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies"},
     {"slug": "plain-text-accounting", "title": "Plain-text accounting", "default": "Beancount 3 (Python), hledger or Ledger"},
     {"slug": "cli-tools", "title": "Command-line tools", "default": "GNU coreutils, findutils, grep, sed and awk"},
+    {"slug": "file-managers", "title": "File managers", "default": "Windows File Explorer (Finder or Nautilus elsewhere)"},
     {"slug": "buffered-stdout", "title": "Buffered stdout and console output", "default": "std's print!/println! (stdout locked per call and line-buffered); a locked stdout wrapped in BufWriter"},
     {"slug": "static-sites", "title": "Static site generators and docs builders", "default": "Hugo, Jekyll or Docusaurus"},
     {"slug": "version-control", "title": "Version control", "default": "git (C) and libgit2 (through git2)"},

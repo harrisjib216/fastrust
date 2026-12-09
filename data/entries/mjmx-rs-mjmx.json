@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/mjmx-rs/mjmx",
+  "name": "mjmx (Rust port of MJML email rendering, against mjml 5.4.0 and 4.18.0 on Node and the mrml Rust port)",
+  "domain": "server-and-networking",
+  "category": "templates",
+  "baseline": "mjml 5.4.0 (and 4.18.0), the reference JavaScript MJML-to-HTML renderer, run in Node",
+  "verdict": "downgrade",
+  "verdict_reason": "The live-generated table supports '~32× faster than mjml 5.4.0' for the Rust library timed in-process (10.6 µs against 330.1 µs per render) and ~1.6x over mrml. But the README calls it a single run on an unnamed machine, 'directional, not paper-grade', the only npm package today is the WebAssembly build (the faster native Node package is unpublished), and the project says it is not yet recommended for production.",
+  "evidence_tier": "C",
+  "tier_reason": "Benchmark harness committed (benches/perf) with pinned mjml versions and 200 iterations, but no hardware, OS or Node.js version, and a single run.",
+  "claimed_speedup": "81-85 MJML fixtures, warm, 200 iterations: mjmx 10.6 µs per render (94,432 renders/sec) against mjml 5.4.0's 330.1 µs (3,030/sec) and mjml 4.18.0's 344.0 µs; README: ~32× faster than mjml 5.4.0 and ~1.6× faster than mrml (17.2 µs)",
+  "workload": "Rendering the repository's MJML fixtures to HTML, warm and in-process, excluding process startup",
+  "metric": "microseconds per render (single run)",
+  "hardware": "not stated",
+  "os": "",
+  "toolchain": "Rust release build with LTO (native, not the published WebAssembly package); mjml 4.18.0 and 5.4.0 on Node.js (version not stated); mrml 6.0.1",
+  "benchmark_date": "2026-07-29",
+  "benchmark_url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+  "repo_url": "https://github.com/mjmx-rs/mjmx",
+  "docs_url": "https://www.npmjs.com/package/@mjmx-rs/mjmx",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Rust (git dependency) and CLI; npm package is WebAssembly for Node, bundlers and browsers; native Node package not yet published",
+  "install": "npm install @mjmx-rs/mjmx",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "A Rust MJML renderer reproducing mjml 5.4.0 byte for byte, ~32x faster than mjml in-process natively; the npm build today is WebAssembly and the project is pre-production.",
+  "how_it_is_fast": "MJML is parsed and lowered to HTML in a compiler-style Rust pipeline (parse, semantic analysis, codegen) instead of mjml's JavaScript component tree, which also pulls in HTML beautifying and async rendering in 5.x.",
+  "use_it_when": [
+    "You render large volumes of MJML email templates and can use the Rust crate or CLI",
+    "You need byte-identical output to mjml 5.4.0 or 4.18.0"
+  ],
+  "skip_it_when": [
+    "You need production stability now: the README says it is not yet recommended",
+    "You use it from Node and expect the native speed: only the WebAssembly package is published"
+  ],
+  "caveats": [
+    "Single run on an unstated machine, which the README itself calls directional",
+    "The table measures the native Rust build, not the published WebAssembly package",
+    "No published crate or tagged release: depend by git commit"
+  ],
+  "tradeoffs": [
+    "Work in progress; APIs may change"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "Rust port of [MJML](https://github.com/mjmlio/mjml), built as an oxc-style compiler toolchain\n(parse → semantic → codegen → lint), rendering MJML to responsive HTML email."
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "Not yet recommended for\n> production use."
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "**JavaScript** — `@mjmx-rs/mjmx` (WebAssembly; runs in Node, bundlers and browsers):"
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "`@mjmx-rs/node` (native, faster) is not published yet"
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "Warm in-process render, MJML fixtures, 200 iterations, release build (LTO)."
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "| **mjmx** | 5.4.0 / 4.18.0 | Rust | **10.6** | **94,432** | 1.000× |\n| [mrml](https://github.com/jdrouet/mrml) | 6.0.1 | Rust | 17.2 | 58,062 | 0.615× |\n| [mjml](https://github.com/mjmlio/mjml) | 4.18.0 | JS (Node) | 344.0 | 2,907 | 0.031× |\n| [mjml](https://github.com/mjmlio/mjml) | 5.4.0 | JS (Node) | 330.1 | 3,030 | 0.032× |"
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "mjmx renders **~32× faster than mjml 5.4.0** and **~1.6× faster than mrml**. Rust engines\nwere timed on the 81 fixtures both render (mrml fails 4); both mjml lines render all 85."
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "Single machine, single run — directional, not paper-grade."
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md",
+      "quote": "every V5 behaviour is verified byte-for-byte against real\n`mjml@5.4.0` output."
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/benches/perf/README.md",
+      "quote": "pins both\n  releases as npm aliases (`mjml418`, `mjml540`)"
+    },
+    {
+      "url": "https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

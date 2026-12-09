@@ -1,0 +1,104 @@
+{
+  "id": "https://github.com/swc-project/swc-node",
+  "name": "@swc-node/core and @swc-node/register (SWC-based TypeScript transform for Node.js, against TypeScript's transpileModule, Babel and ts-jest)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "TypeScript's ts.transpileModule and Babel with preset-typescript and preset-env (the usual JavaScript transpilers; ts-node/register/transpile-only and ts-jest for the register and Jest packages); esbuild is also in the table",
+  "verdict": "downgrade",
+  "verdict_reason": "Against the JavaScript transpilers the README's benchmark is lopsided in its favour: 438 ops/s against 28.83 for TypeScript and 24.21 for Babel (about 15x and 18x, derived from page data). But the heading 'Fastest TypeScript transformer' is not what its own synchronous run shows (esbuild 510 ops/s against 438), only the parallel async runs put it ahead of esbuild, and the numbers date from September 2021 on a 2018 Intel MacBook Pro.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark.js output with the hardware listed and the benchmark file in the repository, but no Node.js or package versions, and the committed bench now transforms a different file (ajax.ts) than the README describes (AjaxObservable.ts).",
+  "claimed_speedup": "MacBookPro15,1 (6-Core Intel Core i7, 2.6 GHz): transformSync of an RxJS file at 438 ops/sec against typescript 28.83 and babel 24.21 (esbuild 510); parallel transform 1,253 ops/sec against esbuild's 914; a Jest suite in 10.511 s with @swc-node/jest against 54.631 s with ts-jest",
+  "workload": "Transforming one RxJS TypeScript source file (ajax/AjaxObservable.ts) to ES2015 CommonJS with source maps, synchronously and in parallel; and a 49-suite, 254-test TypeScript project under Jest",
+  "metric": "operations per second (benchmark.js); Jest wall time",
+  "hardware": "MacBook Pro (MacBookPro15,1), 6-core Intel Core i7 2.6 GHz, 16 GB",
+  "os": "macOS",
+  "toolchain": "not stated (benchmark.js; @babel/core with preset-typescript and preset-env; ts.transpileModule with isolatedModules)",
+  "benchmark_date": "2021-09-18",
+  "benchmark_url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+  "repo_url": "https://github.com/swc-project/swc-node",
+  "docs_url": "https://www.npmjs.com/package/@swc-node/core",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform @swc/core ships prebuilt binaries for (macOS, Linux, Windows, and others)",
+  "install": "npm i -D @swc-node/register",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-23",
+  "one_liner": "SWC-powered TypeScript transform and require hook for Node.js: about 15x TypeScript's transpileModule and 18x Babel on one file in a 2021 run, though esbuild was faster synchronously.",
+  "how_it_is_fast": "The transform runs in SWC's Rust parser and code generator through @swc/core's native binding, instead of TypeScript's or Babel's JavaScript compilers; the async API runs on libuv's thread pool, which is where it overtakes esbuild in the parallel table.",
+  "use_it_when": [
+    "You run TypeScript directly in Node.js (node -r @swc-node/register) without type checking",
+    "Your Jest suite spends most of its time in ts-jest transpilation"
+  ],
+  "skip_it_when": [
+    "You need type checking during the run: it only strips types",
+    "You already use esbuild-based runners (tsx) and are happy with them; the README's own sync numbers put esbuild ahead"
+  ],
+  "caveats": [
+    "Numbers are from September 2021 on a 2018 Intel MacBook Pro, with no Node.js or package versions",
+    "Only one source file is benchmarked",
+    "The two README files disagree: the package README shows 151 ops/s for @swc-node/core and 52.89 for esbuild, a different run",
+    "The committed bench script now reads ajax.ts, not the AjaxObservable.ts named in the README"
+  ],
+  "tradeoffs": [
+    "Depends on @swc/core's native binaries",
+    "Type-only transform: no type checking"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "**_Fast `TypeScript/JavaScript` transformer without `node-gyp` and postinstall script_**."
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "Fastest `TypeScript` transformer."
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "> transform RxJS `AjaxObservable.ts` to ES2015 & CommonJS `JavaScript`. Benchmark code: [bench](./bench/index.ts)"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "Model Identifier: MacBookPro15,1\nProcessor Name: 6-Core Intel Core i7\nProcessor Speed: 2.6 GHz"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "esbuild x 510 ops/sec ±1.28% (88 runs sampled)\n@swc-node/core x 438 ops/sec ±1.00% (88 runs sampled)\ntypescript x 28.83 ops/sec ±10.20% (52 runs sampled)\nbabel x 24.21 ops/sec ±10.66% (46 runs sampled)\nTransform rxjs/AjaxObservable.ts benchmark bench suite: Fastest is esbuild"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "@swc-node/core x 1,253 ops/sec ±0.90% (75 runs sampled)\nesbuild x 914 ops/sec ±1.31% (77 runs sampled)"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "Time:        54.631 s"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "Time:        10.511 s"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/README.md",
+      "quote": "Faster `ts-node/register/transpile-only` alternative."
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/bench/index.ts",
+      "quote": "const SOURCE_PATH = join(__dirname, '..', 'node_modules', 'rxjs', 'src', 'internal', 'ajax', 'ajax.ts')"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/packages/core/README.md",
+      "quote": "@swc-node/core x 151 ops/sec ±3.74% (77 runs sampled)"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/packages/core/README.md",
+      "quote": "esbuild x 52.89 ops/sec ±1.58% (67 runs sampled)"
+    },
+    {
+      "url": "https://github.com/swc-project/swc-node/blob/92e2751b8b47d1c607e331a7f69c2ecb009e68d4/packages/core/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

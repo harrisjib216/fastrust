@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**frizbee (SIMD fuzzy matcher with typo tolerance)**](saghen-frizbee.md) | SIMD Smith-Waterman fuzzy matcher, about 4x faster than nucleo on Chromium paths and 17x to 46x on Arabic and Korean text in its author's benchmarks, with optional typo tolerance. | A | ✅ Holds up |
+| [**rapid-fuzzy (Rust fuzzy search on the nucleo matcher plus string metrics for Node.js and WebAssembly, against fuse.js, fuzzysort and uFuzzy)**](derodero24-rapid-fuzzy.md) | Fuzzy search and string metrics for JavaScript from a Rust core: about 180x fuse.js and 1.6x fuzzysort on 10,000 items, but slower than fuzzysort on small lists. | A | ✅ Holds up |
 | [**nucleo (fzf-style fuzzy matcher)**](helix-editor-nucleo.md) | fzf-scoring fuzzy matcher from the Helix editor, measured 3x to 9x faster than skim's fuzzy-matcher in its own and an independent benchmark. | B | ✅ Holds up |
 | [**eddie (edit distance and Jaro metrics)**](thaumant-eddie.md) | Edit-distance crate that beat strsim 0.9 by 1.2x to 12x in 2019; strsim has since rewritten its slowest metric and eddie has not been touched since 2020. | C | 🟡 Holds up in part |
 | [**hamming_rs (AVX2 bitwise Hamming distance and popcount)**](jewave-hamming-rs.md) | Bitwise Hamming distance and popcount over byte slices with an AVX2 Harley-Seal path, about 3x faster than the hamming crate on large buffers. | C | 🟡 Holds up in part |

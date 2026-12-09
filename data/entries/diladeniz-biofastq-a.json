@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/DilaDeniz/BioFastq-a",
+  "name": "BioFastq-A (FASTQ quality-control reports)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "fastp 0.23.4 (C++) and FastQC 0.12.1 (Java), each with 4 threads",
+  "verdict": "downgrade",
+  "verdict_reason": "The README shows BioFastq-A finishing a synthetic 1M-read FASTQ in 2.1 s against fastp's 5.0 s and FastQC's 14.3 s, and a 43.5M-read Illumina run in 33 s against 58 s and 168 s. These are single wall-clock timings with no CPU named, the real-data run was under WSL2, and the repository's benchmark.sh times a different dataset (NA12878 ERR194147) than either published table. The tools also do different work: fastp parses and filters reads for trimming, FastQC is a JVM tool with heavy startup. A plausible directional result, but not a controlled comparison.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, one run per tool, no hardware or rustc version, and the published inputs (a synthetic file and SRR38033288) do not match the inputs in the committed benchmark script.",
+  "claimed_speedup": "Synthetic 1M x 150 bp FASTQ: 2.1s vs fastp 5.0s (2.4x) and FastQC 14.3s (6.8x); SRR38033288 (43.5M reads): 33s vs fastp 58s and FastQC 168s, about 1.8x and 5.1x (derived from page data)",
+  "workload": "QC report generation over a synthetic 1M-read x 150 bp FASTQ (302 MB) and the real Illumina run SRR38033288 (43.5M reads, ~14 GB), 4 threads, cold cache",
+  "metric": "wall-clock time (single run)",
+  "hardware": "Not stated (real-data run under WSL2)",
+  "os": "Windows WSL2 for the real-data run",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/README.md",
+  "repo_url": "https://github.com/DilaDeniz/BioFastq-a",
+  "docs_url": "https://github.com/DilaDeniz/BioFastq-a#readme",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (Bioconda), any Rust target from source, plus a WebAssembly browser build",
+  "install": "conda install -c bioconda biofastq-a",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-17",
+  "one_liner": "Single-binary FASTQ QC tool that reports 2.4x faster than fastp and 6.8x faster than FastQC on one synthetic file, from single unpinned runs.",
+  "how_it_is_fast": "Memory-mapped input with a rayon-parallel per-chunk statistics pipeline, compact fixed-size histograms that fit in L1 cache, memchr SIMD scanning, and zlib-rs for gzip decoding; no JVM startup as with FastQC.",
+  "use_it_when": [
+    "You want FastQC-style per-position quality reports from one native binary, faster than the JVM tool",
+    "You run QC in the browser or in containers without Java"
+  ],
+  "skip_it_when": [
+    "You also need trimming and filtering output in the same pass, which is what fastp is built for",
+    "Your pipeline relies on FastQC's exact report format, for example for MultiQC aggregation"
+  ],
+  "caveats": [
+    "One run per tool, no hardware stated; the real-data run was under WSL2",
+    "benchmark.sh in the repository benchmarks NA12878 ERR194147, not the files in the published tables",
+    "Different tools doing different work; fastp was run with adapter trimming disabled but still filters reads",
+    "Version 2.3.1's changelog records a long-read accuracy regression and a paired-end pairing bug introduced by the 2.3.0 performance work"
+  ],
+  "tradeoffs": [
+    "A young single-author tool compared with FastQC's long track record",
+    "Reports are its own HTML format rather than FastQC's"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/README.md",
+      "quote": "Synthetic benchmark — **1M reads × 150bp, 302 MB FASTQ, 4 threads, cold cache**"
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/README.md",
+      "quote": "| **BioFastq-A** | **2.1s** | **469K reads/s · 141 MB/s** | Rust |\n| fastp 0.23.4 | 5.0s | 200K reads/s · 60 MB/s | C++ |\n| FastQC 0.12.1 | 14.3s | 70K reads/s · 21 MB/s | Java |"
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/README.md",
+      "quote": "BioFastq-A is **2.4× faster than fastp** and **6.8× faster than FastQC**"
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/README.md",
+      "quote": "Real Illumina data — **SRR38033288** (43.5M reads · 6.08 Gbp · ~14 GB · 4 threads · cold cache · WSL2)"
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/README.md",
+      "quote": "| **BioFastq-A** | **33s** |\n| fastp | 58s |\n| FastQC | 168s |"
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/benchmark.sh",
+      "quote": "WORKDIR=\"$HOME/benchmark_na12878\""
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/benchmark.sh",
+      "quote": "--disable_adapter_trimming"
+    },
+    {
+      "url": "https://github.com/DilaDeniz/BioFastq-a/blob/a920b139b8dbeab4d7937c7cbccdcb46697af81d/CHANGELOG.md",
+      "quote": "It fixes a long-read accuracy regression and a paired-end pairing bug introduced by v2.3.0's performance work"
+    }
+  ],
+  "checked": "2026-12-09"
+}

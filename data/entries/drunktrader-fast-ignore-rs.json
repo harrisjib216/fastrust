@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/DrunkTrader/fast-ignore-rs",
+  "name": "fast-ignore-rs (Rust/napi-rs reimplementation of the fast-ignore gitignore matcher)",
+  "domain": "text-processing",
+  "category": "glob-and-path-matching",
+  "baseline": "fast-ignore 2.0.0 (the pure-JavaScript .gitignore matcher whose API it reimplements)",
+  "verdict": "confirm",
+  "verdict_reason": "The README reports mixed results and they are what the tables show: individual matching is 4.48x faster with 161 patterns and 2.32x with long paths, but 0.67x to 0.86x on small pattern sets and short paths because of the native-call boundary; a batch API recovers most cases (1.09x to 5.31x) except directory rules (0.63x). Matcher creation is 19-35% faster except recursive classes (31.7% slower).",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark script committed (tasks/benchmark.mjs) with CPU, OS, Node.js and Rust versions, sample counts, warm-ups, rotation of implementation order, and correctness checked before timing. First-party.",
+  "claimed_speedup": "Neoverse-N1 arm64, Node.js v22.22.3, median of seven samples: many patterns (161 patterns, 3,000 paths) 515,413 against 115,028 paths/s (4.48×); long paths 2.32×; small patterns 0.77× and directory rules 0.67×; batch API 5.31× (many patterns) down to 0.63× (directory rules)",
+  "workload": "Matching relative paths against .gitignore pattern sets (4 to 161 patterns, 7 to 10,000 paths), individually and in batches, plus matcher creation",
+  "metric": "paths per second; median matcher-creation time",
+  "hardware": "Arm Neoverse-N1 (arm64)",
+  "os": "Debian GNU/Linux 12 (glibc 2.36)",
+  "toolchain": "Node.js v22.22.3; Rust 1.99.0; napi build --release; fast-ignore 2.0.0",
+  "benchmark_date": "2026-10-09",
+  "benchmark_url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+  "repo_url": "https://github.com/DrunkTrader/fast-ignore-rs",
+  "docs_url": "https://www.npmjs.com/package/fast-ignore-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Native addons for Linux x64/arm64 (glibc and musl), macOS Intel and Apple silicon, and Windows x64; Node.js 18+",
+  "install": "npm install fast-ignore-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-09",
+  "one_liner": "fast-ignore's gitignore matcher in Rust: up to 4.5x faster with many patterns or long paths, but slower than the JavaScript original on small rule sets unless you batch.",
+  "how_it_is_fast": "Patterns compile to a Rust matcher and paths are passed as reused UTF-16 buffers; with many patterns or long paths the native matching dominates, but for a handful of short patterns each JavaScript-to-native call costs more than the JavaScript matcher's whole check, which is what the batch method amortizes.",
+  "use_it_when": [
+    "You test many paths against large .gitignore rule sets (monorepos, file watchers)",
+    "You can call ignore.batch() over many paths at once"
+  ],
+  "skip_it_when": [
+    "Your ignore files are short and you match paths one at a time: the original is faster",
+    "You lean on directory-only rules with negation, where both modes were slower"
+  ],
+  "caveats": [
+    "One arm64 machine",
+    "Memory was not measured",
+    "The directory scenario's sub-0.1 ms timings are noise-sensitive, as the README says"
+  ],
+  "tradeoffs": [
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "`fast-ignore-rs` is a Rust and NAPI-RS implementation of the `fast-ignore` matching API for Node.js and TypeScript projects."
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "benchmarked against the original\n`fast-ignore@2.0.0` package on 2026-10-09."
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "| Small patterns | 4 patterns, 32 paths | 2,423,760 paths/s | 1,873,027 paths/s | 0.77× | **−22.7%** |"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "| Many patterns | 161 patterns, 3,000 paths | 115,028 paths/s | 515,413 paths/s | 4.48× | **+348.1%** |\n| Directory rules and negation | 4 patterns, 7 paths | 2,927,429 paths/s | 1,948,558 paths/s | 0.67× | **−33.4%** |\n| Long paths | 5 patterns, 10,000 paths | 464,282 paths/s | 1,077,232 paths/s | 2.32× | **+132.0%** |"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "| Many patterns | 116,326 paths/s | 617,254 paths/s | 5.31× | **+430.6%** |\n| Directory rules and negation | 2,986,245 paths/s | 1,888,032 paths/s | 0.63× | −36.8% |"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "- Rust matcher creation was **19–35% faster** for most workloads. Recursive/class\n  creation improved substantially but remained **31.7% slower**"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "- Debian GNU/Linux 12 (bookworm), Linux arm64 with glibc 2.36 on a\n  Neoverse-N1 CPU;\n- Node.js v22.22.3;\n- Rust 1.99.0;"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "- seven measured samples per metric after two full warm-up runs;"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/README.md",
+      "quote": "The native boundary still makes short individual calls slower than\ndirect JavaScript calls"
+    },
+    {
+      "url": "https://github.com/DrunkTrader/fast-ignore-rs/blob/0cbbf8b9b097c86f47e181072219b81775eec7a4/package.json",
+      "quote": "\"license\": \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

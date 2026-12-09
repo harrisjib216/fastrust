@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**datealgo (low-level Gregorian date and Unix time conversion algorithms)**](nakedible-datealgo-rs.md) | Neri-Schneider date algorithms as plain functions: 2-5x faster than chrono's and time's internal conversions in nanosecond micro-benchmarks. | C | ✅ Holds up |
 | [**jiff (datetime parsing and printing)**](burntsushi-jiff.md) | Time-zone-aware datetime library whose own benchmarks parse about 3x and print 2.4x to 13x faster than chrono; chrono still wins some date arithmetic. | C | ✅ Holds up |
+| [**rrule-rust (RFC 5545 recurrence rules from Rust's rrule crate via napi-rs, against the rrule npm package)**](lsndr-rrule-rust.md) | Recurrence rules for Node.js on Rust's rrule crate: about 12x the rrule package's throughput in UTC and several hundred times in a non-UTC time zone, on the author's M3 Pro. | C | ✅ Holds up |
 | [**ms-converter**](mnwa-ms.md) | Hand-written parser for human durations like "1d" or "1.5h" that benchmarks 11,191x faster than the regex-per-call ms crate. | A | 🟡 Holds up in part |
 | [**fastemporal (Luxon-style datetimes with Temporal types, against Luxon)**](baselashraf81-fastemporal.md) | Luxon-like datetime API with TC39 Temporal types for Rust; its 7-216x is measured against Luxon on Node, not against chrono or jiff. | C | 🟡 Holds up in part |
 | [**heca**](heca-project-heca.md) | Hebrew calendar CLI that listed 17,000 years of holidays 1.2-1.6x faster than hebcal on one core. | C | 🟡 Holds up in part |

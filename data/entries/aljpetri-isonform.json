@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/aljpetri/isONform",
+  "name": "isONform Rust port (isoform reconstruction from long cDNA reads)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "The original Python isONform (3.10, with networkx, parasail and spoa), the reference implementation the port replaces",
+  "verdict": "confirm",
+  "verdict_reason": "With 8 threads on the same machine, the default Rust port ran 4.7x to 11.2x faster than the Python reference on five ONT corpora (for example 1,312.6 s vs 11,440.4 s on 1M Drosophila reads) and 50.3x faster on PacBio HiFi SIRV (141.4 s vs 7,108.0 s), with lower peak memory on most corpora. The default mode does not reproduce Python's output exactly; the byte-identical --faithful mode measured only 1.3x to 3.5x faster (in its older pure-Rust parasail form).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, but the machine, OS, thread count, flags, Python dependency versions and harness are all stated and public; single runs per configuration and no rustc version.",
+  "claimed_speedup": "Default port vs Python: 31.7s vs 354.8s (11.2x), 47.1s vs 241.0s (5.1x), 199.5s vs 1 817.3s (9.1x), 10.9s vs 51.5s (4.7x), 1 312.6s vs 11 440.4s (8.7x) on ONT corpora; 141.4s vs 7 108.0s (50.3x) on PacBio HiFi SIRV. Faithful (byte-identical) mode: 1.3x to 3.5x",
+  "workload": "Isoform reconstruction on seven corpora of clustered (and for ONT, isONcorrect-corrected) long cDNA reads, 10,000 to 1,000,000 reads, SIRV spike-ins and Drosophila, with --t 8 --split_wrt_batches --iso_abundance 5",
+  "metric": "wall-clock time (single run) and peak RSS",
+  "hardware": "Apple M4 Max, 16 cores (12 performance + 4 efficiency), 64 GB RAM",
+  "os": "macOS 26.5.1",
+  "toolchain": "cargo build --release (rustc version not stated); Python 3.10.21 for the reference",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/Port-benchmark.md",
+  "repo_url": "https://github.com/aljpetri/isONform",
+  "docs_url": "https://github.com/aljpetri/isONform#readme",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS; needs cmake and libclang for the default WFA2 aligner",
+  "install": "git clone https://github.com/aljpetri/isONform.git && cd isONform/rust && cargo build --release",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-09",
+  "one_liner": "Rust port of the Python isONform isoform caller; 4.7-11.2x faster on ONT corpora and 50x on PacBio HiFi in the same-machine harness, at comparable accuracy but not identical output.",
+  "how_it_is_fast": "Compiled graph construction and traversal in place of networkx, multithreaded batches, and the WFA2 wavefront aligner in place of parasail for the pairwise alignments that dominate run time on long, accurate reads.",
+  "use_it_when": [
+    "You run the isON pipeline (isONclust, isONcorrect, isONform) on large ONT or PacBio cDNA datasets",
+    "Python isONform takes hours or days, as on PacBio HiFi"
+  ],
+  "skip_it_when": [
+    "You need byte-identical output to published Python isONform results and cannot accept the slower --faithful mode"
+  ],
+  "caveats": [
+    "Every number is a single run",
+    "Default mode does not produce identical output to Python; accuracy is reported as comparable",
+    "The faithful column was measured with the pure-Rust parasail; linking parasail's C library is reported to make it 1.4-2.3x faster, re-measured on only three corpora",
+    "No Python run on the largest PacBio corpus; its 21.4x is default vs faithful"
+  ],
+  "tradeoffs": [
+    "Default build needs cmake and libclang for WFA2; without them it is slower",
+    "Not published on crates.io; build from the repository"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/Port-benchmark.md",
+      "quote": "| `sirv_sim_gene` | 354.8s · 1 426 MB | 100.1s (**3.5x**) · 1 292 MB | **31.7s (11.2x)** · 1 342 MB |\n| `sirv_real` | 241.0s · 1 074 MB | 186.6s (1.3x) · 1 032 MB | **47.1s (5.1x)** · 642 MB |\n| `sirv_real_deep` | 1 817.3s · 1 896 MB | 1 421.8s (1.3x) · 2 081 MB | **199.5s (9.1x)** · 1 598 MB |\n| `droso` | 51.5s · 385 MB | 26.0s (2.0x) · 259 MB | **10.9s (4.7x)** · 482 MB |\n| `droso_deep` | 11 440.4s · 2 733 MB | 6 187.5s (1.8x) · 1 666 MB | **1 312.6s (8.7x)** · 1 810 MB |\n| `pacbio_sirv` | 7 108.0s · 8 316 MB | 3 002.2s (2.4x) · 4 968 MB | **141.4s (50.3x)** · 3 957 MB |"
+    },
+    {
+      "url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/Port-benchmark.md",
+      "quote": "| machine | Apple M4 Max, 16 cores (12 performance + 4 efficiency), 64 GB RAM |\n| OS | macOS 26.5.1 |\n| threads | `--t 8` for every run, python and Rust alike |"
+    },
+    {
+      "url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/Port-benchmark.md",
+      "quote": "Every number here is a single measured run, not an estimate."
+    },
+    {
+      "url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/README.md",
+      "quote": "By default the Rust port is **5–11×** faster than the python implementation on\nONT data and **~50×** on PacBio HiFi, at comparable accuracy, though it does not\nproduce identical output."
+    },
+    {
+      "url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/README.md",
+      "quote": "`--faithful` reproduces the python implementation byte for byte, at about\n**2–3×** its speed."
+    },
+    {
+      "url": "https://github.com/aljpetri/isONform/blob/ea7e98325830c1eacd065f204182b1969854e873/Port-benchmark.md",
+      "quote": "Linking parasail's C\nlibrary makes that configuration 1.4--2.3x faster again without changing its\noutput"
+    }
+  ],
+  "checked": "2026-12-09"
+}

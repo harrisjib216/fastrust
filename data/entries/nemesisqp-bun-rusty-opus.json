@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/nemesisqp/bun-rusty-opus",
+  "name": "@ndqp/bun-rusty-opus (Bun/Node binding of the pure-Rust rusty-opus codec, against @discordjs/opus on libopus)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "@discordjs/opus 0.11.0 (the libopus C binding discord.js voice uses), with bitrates matched at 64 kbps",
+  "verdict": "downgrade",
+  "verdict_reason": "Measured through Node, encode is 1.49-1.52x faster than libopus, as the rusty-opus crate claims, but decode is 0.89-0.93x (slower), so a full encode-plus-decode run is only 1.31-1.35x. The binding's own docs warn: 'Do not quote \"1.5x faster\" as an overall figure.' The author also labels the package a personal test project, not production ready.",
+  "evidence_tier": "C",
+  "tier_reason": "The binding's author is independent of rusty-opus's authors and commits the bench script, but runs it on a shared 1.5-CPU VM, best of 3, and calls the numbers indicative.",
+  "claimed_speedup": "Shared 1.5-CPU x86_64 VM, 10 s of 48 kHz stereo, 20 ms frames, 64 kbps: encode ~60 ms against @discordjs/opus's ~89 ms (1.49–1.52x faster), decode ~25 ms against ~22 ms (0.89–0.93x), overall ~84 ms against ~111 ms (1.31–1.35x)",
+  "workload": "Encoding and decoding 10 s of a 48 kHz stereo sine in 500 20 ms frames, bitrate matched at 64 kbps",
+  "metric": "wall time (best of 3 rounds)",
+  "hardware": "Shared 1.5 vCPU x86_64 Linux VM",
+  "os": "Linux",
+  "toolchain": "Portable (non-native) release build with fat LTO; rusty-opus 1.2.1 (vendored fork); @discordjs/opus 0.11.0",
+  "benchmark_date": "2026-11-13",
+  "benchmark_url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+  "repo_url": "https://github.com/nemesisqp/bun-rusty-opus",
+  "docs_url": "https://www.npmjs.com/package/@ndqp/bun-rusty-opus",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js and Bun via a napi-rs addon with portable prebuilt binaries",
+  "install": "npm install @ndqp/bun-rusty-opus",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-24",
+  "one_liner": "A drop-in @discordjs/opus replacement on the pure-Rust rusty-opus codec: encode about 1.5x faster than libopus, decode about 10% slower, 1.3x overall.",
+  "how_it_is_fast": "Encode speed comes from rusty-opus itself, a from-scratch Rust port of libopus 1.6 with runtime-dispatched SIMD kernels. The binding adds SIMD f32-to-i16 conversion and allocation-free encodeInto/decodeInto paths; the remaining decode gap is the codec, which decodes the test audio in 28.3 ms against libopus's ~22 ms.",
+  "use_it_when": [
+    "You mostly encode Opus (a Discord bot sending voice, a TTS pipeline) and want a no-C-toolchain drop-in for @discordjs/opus"
+  ],
+  "skip_it_when": [
+    "You need a production binding: the author says use @discordjs/opus",
+    "Your workload is mostly decoding, where libopus is faster"
+  ],
+  "caveats": [
+    "Shared 1.5-CPU VM; the doc calls the numbers indicative",
+    "Default bitrates differ between the two packages; the bench matches them at 64 kbps",
+    "Personal test project, not production ready"
+  ],
+  "tradeoffs": [
+    "A native addon per platform",
+    "Decode slower than libopus"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/README.md",
+      "quote": "**Personal project — quick test, not production ready.**"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/README.md",
+      "quote": "Bun/Node bindings to [rusty-opus](https://crates.io/crates/rusty-opus) — a\n**pure-Rust Opus codec** (RFC 6716/8251, no C, no libopus, no FFI)"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/README.md",
+      "quote": "- **encode ~1.51x faster** than @discordjs/opus (libopus)"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "Measured with `bench/bench.mjs` (10 s of 48 kHz stereo sine, 20 ms frames,\n500 frames, best of 3 rounds)."
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "Host: the assistant's Linux VM, shared 1.5 CPU, x86_64, portable\n(non-native) release build. Numbers are indicative, not a general claim"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "| @ndqp/bun-rusty-opus (v0.2.5) | ~60 ms | ~25 ms | ~84 ms |\n| @discordjs/opus 0.11.0 (libopus) | ~89 ms | ~22 ms | ~111 ms |"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "Across runs: **encode 1.49–1.52x faster, decode 0.89–0.93x (slower),\noverall 1.31–1.35x**."
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "Do not quote \"1.5x faster\" as an overall figure."
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "The bench matches bitrates explicitly (both at 64000 bps) because the\ndefaults differ"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "| rusty-opus `OpusDecoder::decode` (pure Rust, no napi) | 28.3 ms | the codec itself; libopus decodes the same audio in ~22 ms |"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md",
+      "quote": "| codec (bitrate matched at 64 kbps) | encode | decode | total |"
+    },
+    {
+      "url": "https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

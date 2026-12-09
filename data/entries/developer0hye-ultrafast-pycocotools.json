@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/developer0hye/ultrafast-pycocotools",
+  "name": "ultrafast-pycocotools (bit-exact Rust replacement for pycocotools' COCO evaluation)",
+  "domain": "numerics-and-media",
+  "category": "computer-vision",
+  "baseline": "pycocotools 2.0.11 (COCOeval, Python with C mask routines)",
+  "verdict": "confirm",
+  "verdict_reason": "On all 5,000 COCO val2017 images with about 733,000 cached detections, bbox evaluation takes 0.51 s against 46.54 s for pycocotools (91x) and segm 1.66 s against 50.88 s, with bit-identical precision, recall and scores arrays and 59-86% lower peak memory. The comparison gives the Rust core two threads against single-threaded pycocotools, and the hotcoco comparison uses hotcoco 1.0.1; hotcoco's own later benchmark (1.5 development) reports the opposite ordering.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party but fully specified: CPU, OS, CPython and NumPy versions, thread settings, median of 6 fresh processes, the date, and the exact reproduction commands and raw data are committed.",
+  "claimed_speedup": "COCO val2017 bbox: 46.54 s vs 0.51 s; segm 50.88 s vs 1.66 s; keypoints 10.05 s vs 0.41 s (pycocotools 2.0.11 vs ultrafast 0.1.12, 2-thread pool); peak RSS 1,926 MB vs 262 MB on bbox. README summary: 25–91× lower wall-clock time than pycocotools; faster-coco-eval 7.40 s and hotcoco 1.0.1 2.26 s on bbox",
+  "workload": "Full COCO-style AP/AR evaluation on COCO val2017 (5,000 images) with cached YOLO26n, YOLO26n-seg and YOLO26n-pose detections: JSON parsing, ground-truth indexing, matching, accumulation and summarization, inference excluded",
+  "metric": "median wall-clock time of 6 fresh-process runs; peak RSS",
+  "hardware": "Intel Core i5-10400 (6 cores / 12 threads)",
+  "os": "Linux x86_64, glibc 2.39",
+  "toolchain": "CPython 3.12.4, NumPy 2.4.4; RAYON_NUM_THREADS=2",
+  "benchmark_date": "2026-09-30",
+  "benchmark_url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/docs/benchmarks/i5-10400-v0112.md",
+  "repo_url": "https://github.com/developer0hye/ultrafast-pycocotools",
+  "docs_url": "https://pypi.org/project/ultrafast-pycocotools/",
+  "license": "BSD-2-Clause",
+  "usability": "copyable",
+  "language": "Rust (PyO3, Rayon)",
+  "platforms": "CPython 3.8-3.15 wheels for Linux, macOS and Windows",
+  "install": "pip install ultrafast-pycocotools",
+  "maintenance_status": "active (0.1.20; last commit 2026-12-03)",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "A drop-in COCO/COCOeval replacement whose Rust core reproduces pycocotools' metric arrays bit for bit, 25-91x faster on COCO val2017 with far less memory.",
+  "how_it_is_fast": "Ground-truth indexing, IoU/OKS matching and precision-recall accumulation run in a multithreaded Rust core over columnar arrays parsed straight from the detection JSON, instead of pycocotools' per-image Python loops and dicts of annotation objects.",
+  "use_it_when": [
+    "Evaluating detection, segmentation or keypoint models on COCO-format data repeatedly, for example every epoch",
+    "You need results identical to pycocotools, not merely close"
+  ],
+  "skip_it_when": [
+    "You need evaluators beyond COCO and LVIS (panoptic, tracking, Open Images), which hotcoco covers"
+  ],
+  "caveats": [
+    "Uses a 2-thread pool against single-threaded pycocotools",
+    "hotcoco's benchmark of 2026-11-18 (Apple M1, hotcoco 1.5 development vs ultrafast 0.1.14) has hotcoco ahead; the two projects' numbers come from different versions and machines",
+    "Measured with 0.1.12; later releases report further speedups in separate runs"
+  ],
+  "tradeoffs": [
+    "Alpha-status package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/README.md",
+      "quote": "**Fast.** On COCO val2017, **25–91× lower wall-clock time than pycocotools**,\n  10–15× lower than faster-coco-eval and 2.5–4.4× lower than hotcoco."
+    },
+    {
+      "url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/README.md",
+      "quote": "| bbox | 46.54 s · 1,926 MB | 7.40 s · 1,781 MB | 2.26 s · 2,308 MB | **0.51 s · 262 MB** |\n| segm | 50.88 s · 2,192 MB | 16.39 s · 2,630 MB | 5.43 s · 3,404 MB | **1.66 s · 556 MB** |\n| keypoints | 10.05 s · 604 MB | 4.66 s · 603 MB | 1.01 s · 643 MB | **0.41 s · 249 MB** |"
+    },
+    {
+      "url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/README.md",
+      "quote": "| Task | pycocotools 2.0.11 | faster-coco-eval 1.8.0 | hotcoco 1.0.1 | **ultrafast 0.1.12** |"
+    },
+    {
+      "url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/README.md",
+      "quote": "Wall-clock time · peak RSS; median of 6 runs, each in a fresh process, on an\nIntel Core i5-10400 with a 2-thread pool (pycocotools is single-threaded),\nmeasured 2026-09-30."
+    },
+    {
+      "url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/README.md",
+      "quote": "**59–86% lower peak RSS** than pycocotools"
+    },
+    {
+      "url": "https://github.com/developer0hye/ultrafast-pycocotools/blob/e8b31e7f02a7aedccdb6f0911160e1c3f6c1c8d8/docs/benchmarks/i5-10400-v0112.md",
+      "quote": "| Python | CPython 3.12.4, NumPy 2.4.4 |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

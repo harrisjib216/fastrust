@@ -6,6 +6,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fast-ignore-rs (Rust/napi-rs reimplementation of the fast-ignore gitignore matcher)**](drunktrader-fast-ignore-rs.md) | fast-ignore's gitignore matcher in Rust: up to 4.5x faster with many patterns or long paths, but slower than the JavaScript original on small rule sets unless you batch. | A | ✅ Holds up |
+| [**rs-minimatch (regex-free Rust glob matcher with minimatch's API, via napi-rs)**](dilukangelosl-rs-minimatch.md) | A Rust glob matcher with minimatch's API and no regex compilation: 2.6x faster matching and 3.4x faster compiling than minimatch, on one directional run. | C | ✅ Holds up |
 | [**zlob (SIMD glob and file walker, Zig with Rust bindings)**](dmtrkovalenko-zlob.md) | Zig glob and file-walking library with a Rust crate; 2.0x to 3.4x faster than the glob crate on a Linux kernel tree and 3.3x faster than walkdir for a plain walk. | C | ✅ Holds up |
 | [**glob-match**](devongovett-glob-match.md) | Allocation-free glob matcher that interprets the pattern in place; beats globset only when globset recompiles each pattern, and is 2-4x slower than a compiled globset matcher. | B | 🟡 Holds up in part |
 | [**@rust-gear/glob (file globbing for Node.js, against fast-glob)**](rust-gear-project-rust-gear-glob.md) | Rust glob for Node.js (globset matching and a rayon-parallel directory walk) whose globSync ran 2.4x-2.9x faster than fast-glob's sync API and 1.3x-1.6x faster than its async API on a 50k-file tree. | C | 🟡 Holds up in part |

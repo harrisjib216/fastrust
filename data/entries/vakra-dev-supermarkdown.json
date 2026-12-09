@@ -1,0 +1,101 @@
+{
+  "id": "https://github.com/vakra-dev/supermarkdown",
+  "name": "supermarkdown (Rust HTML-to-Markdown converter on html5ever for Node.js, against Turndown and node-html-markdown)",
+  "domain": "data-formats",
+  "category": "html-and-markdown",
+  "baseline": "Turndown 7.2 (the standard JavaScript HTML-to-Markdown converter), with node-html-markdown 2 also measured",
+  "verdict": "confirm",
+  "verdict_reason": "The ~5x claim matches the committed benchmark: 159ms against Turndown's 785ms over 24 real pages (4.9x), with every fixture between 2.5x and 8.2x faster. The commit that added the suite describes it as correcting earlier performance claims down to the verified ~5x.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark script, fixture URLs and methodology (10 warm-ups, 100 measured iterations, medians) are in the repository, with the machine and Node.js version stated. First-party.",
+  "claimed_speedup": "Apple M5, Node v26.0.0, 24 real web pages (10.8MB), 100 iterations each: 159ms total against Turndown's 785ms (4.9x) and node-html-markdown's 33.6s; 67.8 MB/s against 13.8 MB/s; per fixture 2.5x (small-semver) to 8.2x (large-go-spec) over Turndown; Python re docs median 4.56ms against 26.25ms",
+  "workload": "Converting 24 downloaded documentation, Wikipedia and spec pages (9KB to 1.9MB) from HTML to Markdown with reused converter instances",
+  "metric": "median time per conversion, summed; throughput",
+  "hardware": "Apple M5",
+  "os": "macOS",
+  "toolchain": "Node v26.0.0; turndown ^7.2.0, node-html-markdown ^2.0.0; supermarkdown via napi-rs on html5ever 0.27 and scraper 0.18",
+  "benchmark_date": "2026-09-12",
+  "benchmark_url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+  "repo_url": "https://github.com/vakra-dev/supermarkdown",
+  "docs_url": "https://www.npmjs.com/package/@vakra-dev/supermarkdown",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt napi-rs binaries for Windows, macOS and Linux (x64 and arm64); also a WebAssembly build, Rust crate and CLI",
+  "install": "npm install @vakra-dev/supermarkdown",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-12",
+  "one_liner": "A Rust HTML-to-Markdown converter for Node.js: 4.9x faster than Turndown over 24 real web pages, and far ahead of node-html-markdown on large documents.",
+  "how_it_is_fast": "HTML is parsed once with html5ever into a DOM and walked in a single pass in Rust, with list indices and selector matches precomputed, instead of Turndown's rule-by-rule processing over a JavaScript DOM; node-html-markdown's quadratic behaviour on large pages accounts for its much larger gap.",
+  "use_it_when": [
+    "You convert many scraped web pages to Markdown (for LLM pipelines, crawlers) in Node.js with Turndown",
+    "Your pages are large documentation pages, where node-html-markdown degrades badly"
+  ],
+  "skip_it_when": [
+    "You rely on Turndown's plugin and custom rule API",
+    "You run where native addons can't load and the WebAssembly build is too slow or too large"
+  ],
+  "caveats": [
+    "First-party benchmark on one Apple M5",
+    "Output equivalence with Turndown is not measured, only speed"
+  ],
+  "tradeoffs": [
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/README.md",
+      "quote": "supermarkdown is **~5x faster** than Turndown and other JavaScript HTML-to-Markdown converters."
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/README.md",
+      "quote": "- **Accurate** - Handles malformed HTML gracefully via html5ever"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "Tested on Apple M5, Node v26.0.0, 24 real web pages totaling 10.8MB."
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "| **TOTAL** | **10.8MB** | **159ms** | **785ms** | **33.6s** | **4.9x** | **210.9x** |"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "| supermarkdown | 67.8 MB/s |\n| Turndown | 13.8 MB/s |"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "| small-semver | 30.4KB | 0.447ms | 1.11ms | 0.888ms | 2.5x | 2.0x |"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "| large-go-spec | 334KB | 6.20ms | 50.98ms | 296.5ms | 8.2x | 47.8x |"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "| medium-python-re | 238KB | 4.56ms | 26.25ms | 47.99ms | 5.8x | 10.5x |"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "- **Warmup**: 10 iterations discarded before measurement\n- **Iterations**: 100 measured iterations per fixture per converter"
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/README.md",
+      "quote": "- **node-html-markdown exhibits O(n^2) scaling** on large documents."
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/bench/package.json",
+      "quote": "\"turndown\": \"^7.2.0\""
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/Cargo.toml",
+      "quote": "html5ever = \"0.27\""
+    },
+    {
+      "url": "https://github.com/vakra-dev/supermarkdown/blob/86bc62d0c1b3d400f753ceb62946e6921939efca/Cargo.toml",
+      "quote": "license = \"MIT\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/napified/strip-json-comments",
+  "name": "@napified/strip-json-comments (napi-rs drop-in for the strip-json-comments npm package)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "strip-json-comments (Sindre Sorhus's pure-JS package, the usual way to read JSONC config files in Node.js)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README table (Apple M1 Pro, Node.js v22) shows 2.67x-5.64x over strip-json-comments, averaging 3.80x, but the repo's own BENCHMARK_RESULTS.md at the same commit gives quite different and implausible figures (95,234,567 vs 25,123,456 ops/sec even for the 3.31 MB stress fixture, which the README measures at 71 vs 13 ops/sec), so the published results are internally inconsistent; the package is also a 0.1.0 beta.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party README table with the chip and Node major version and a committed tinybench script, but a second results file in the same repo contradicts it by several orders of magnitude, so neither table can be relied on as a measured run.",
+  "claimed_speedup": "README: 3.71x (0.28 KB config), 4.38x (1.45 KB tsconfig.json), 3.96x (93.79 KB), 2.67x (111.83 KB), 5.64x (3.31 MB); 'Average speedup: 3.80x'",
+  "workload": "Stripping comments from five JSON fixtures from 0.28 KB to 3.31 MB",
+  "metric": "operations per second (tinybench)",
+  "hardware": "Apple M1 Pro",
+  "os": "macOS",
+  "toolchain": "Node.js v22, tinybench; strip-json-comments ^5.0.3; napi-rs 3",
+  "benchmark_date": "2026-01-27",
+  "benchmark_url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+  "repo_url": "https://github.com/napified/strip-json-comments",
+  "docs_url": "https://www.npmjs.com/package/@napified/strip-json-comments",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt binaries for macOS (x64, arm64), Linux x64 and Windows x64",
+  "install": "npm i @napified/strip-json-comments",
+  "maintenance_status": "unknown (0.1.0-beta.1, synced from a generator repo; last commit 2026-02-01)",
+  "stars": null,
+  "last_commit": "2026-02-01",
+  "one_liner": "A napi-rs port of strip-json-comments whose README claims 2.7x-5.6x, contradicted by an implausible results file in the same repo; beta.",
+  "how_it_is_fast": "A byte-level state machine in Rust with an ASCII fast path replaces the JS character loop, and the result is built by slicing the input instead of concatenating strings.",
+  "use_it_when": [
+    "You strip comments from large JSONC files in a hot path and can verify the speedup on your own data"
+  ],
+  "skip_it_when": [
+    "You read a handful of config files at startup, where the JS package takes microseconds",
+    "You need platforms beyond macOS, Linux x64 and Windows x64"
+  ],
+  "caveats": [
+    "BENCHMARK_RESULTS.md disagrees with the README by orders of magnitude",
+    "Only Node.js major version given",
+    "Beta release"
+  ],
+  "tradeoffs": [
+    "A native addon per platform for a tiny dependency-free JS package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "Benchmarked on Apple M1 Pro, Node.js v22:"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "| 0.28 KB    | Config file | 164,011    | 608,696        | **3.71x** |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "| 1.45 KB    | tsconfig.json | 38,824   | 169,948        | **4.38x** |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "| 93.79 KB   | package-lock | 773        | 3,060          | **3.96x** |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "| 111.83 KB  | Complex nested | 541      | 1,446          | **2.67x** |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "| 3.31 MB    | Stress test | 13         | 71             | **5.64x** |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/README.md",
+      "quote": "**Average speedup: 3.80x** (min: 2.67x, max: 5.64x)"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/BENCHMARK_RESULTS.md",
+      "quote": "| small        | 95,234,567       | 25,123,456         | 3.79x   |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/BENCHMARK_RESULTS.md",
+      "quote": "| stress       | 75,890,234       | 19,876,543         | 3.82x   |"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/benchmark/bench.ts",
+      "quote": "import jsStripJsonComments from 'strip-json-comments'"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/benchmark/bench.ts",
+      "quote": "import { Bench } from 'tinybench'"
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/package.json",
+      "quote": "\"strip-json-comments\": \"^5.0.3\","
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/package.json",
+      "quote": "\"version\": \"0.1.0-beta.1\","
+    },
+    {
+      "url": "https://github.com/napified/strip-json-comments/blob/87b70f16f36fc48ff4f73f5a5075c4830dcffa3f/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}

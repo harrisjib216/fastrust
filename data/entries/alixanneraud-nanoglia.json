@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/alixanneraud/nanoglia",
+  "name": "nanoglia (TensorFlow Lite runtime for microcontrollers)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "tract-tflite 0.23.9 (the general-purpose Rust TFLite runtime) and three ahead-of-time Rust TinyML engines; TensorFlow Lite Micro, the usual C++ default, was not measured",
+  "verdict": "downgrade",
+  "verdict_reason": "A careful public harness shows nanoglia fastest of five Rust engines on all four MLPerf Tiny models (5.6x faster than tract on keyword spotting, 2.2x on the autoencoder) and the only one bit-exact on the classifiers, but every time is from an aarch64 Linux VM running CMSIS-NN's portable C, not from a microcontroller, and TensorFlow Lite Micro, the default it replaces, was not compared because its Rust bindings no longer build. tract's outputs were wrong in this harness, which the authors say may be their own misuse.",
+  "evidence_tier": "A",
+  "tier_reason": "Public comparison workspace (benchmarks/compare, mise run bench-compare) with pinned crate versions, profile, host, rustc 1.99.1 and date; first-party.",
+  "claimed_speedup": "Host time per inference, nanoglia vs tract: keyword spotting 249.2 µs vs 1391.5 µs, visual wake words 869.9 µs vs 4367.1 µs, autoencoder 18.2 µs vs 40.2 µs (2.2 times faster); vs MicroFlow and ember-rs on keyword spotting 9.5 and 19 times faster; 4.5 to 20.5 times faster than every other engine on the two image models. Flash: nanoglia firmware 3.6 to 4.5 times larger",
+  "workload": "Int8 inference on MLPerf Tiny models (keyword spotting, visual wake words, ResNet image classification, anomaly-detection autoencoder) from golden input samples, whole call timed including input/output copies",
+  "metric": "Median time per inference (µs), output difference from LiteRT reference, firmware flash and RAM",
+  "hardware": "Linux 6.12 aarch64 virtual machine, 8 vCPUs, on an Apple silicon laptop",
+  "os": "Linux 6.12",
+  "toolchain": "Rust 1.99.1, opt-level = 3, lto = \"fat\", codegen-units = 1",
+  "benchmark_date": "2026-11-04",
+  "benchmark_url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+  "repo_url": "https://github.com/alixanneraud/nanoglia",
+  "docs_url": "https://docs.rs/nanoglia",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with CMSIS-NN and ESP-NN C kernels)",
+  "platforms": "no_std Cortex-M0+/M4/M7/M33, ESP32-S3, RISC-V; WebAssembly; host targets; MSRV 1.89",
+  "install": "cargo add nanoglia",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Heapless TFLite runtime for microcontrollers that was the fastest and only bit-exact of five Rust engines on host, but was not compared with TensorFlow Lite Micro or timed against others on a chip.",
+  "how_it_is_fast": "It runs the models through ARM's CMSIS-NN (and ESP-NN) int8 kernels with TensorFlow Lite's fixed-point requantization, from one pre-planned arena allocated once per model; tract runs generic linalg, and the ahead-of-time engines generate plain Rust loops.",
+  "use_it_when": [
+    "You run quantized TFLite models on a microcontroller from Rust and want them loaded at run time (over the air) with outputs identical to TensorFlow Lite",
+    "You need predictable memory: arena size known before running, no heap use per inference"
+  ],
+  "skip_it_when": [
+    "Flash is tight and the model is fixed: ahead-of-time engines produced firmware 3.6 to 4.5 times smaller",
+    "You already ship TensorFlow Lite Micro in C++: there is no head-to-head comparison"
+  ],
+  "caveats": [
+    "All engine-to-engine times are host times on a VM; no engine was timed on a microcontroller in the comparison",
+    "The host runs CMSIS-NN's portable C path, not its DSP kernels",
+    "tract produced wrong outputs in this harness, possibly from how it was driven"
+  ],
+  "tradeoffs": [
+    "Larger flash than ahead-of-time engines because every kernel is linked when the model is only known at run time (operator subsetting can reduce it)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "| nanoglia | **249.2 µs** (249–250) | **869.9 µs** (869–870) | **779.9 µs** (778–781) | **18.2 µs** (18–18), Δ2 |\n| tract | 1391.5 µs (1389–1392), outputs differ | 4367.1 µs (4367–4380), outputs differ | — | 40.2 µs (40–40), outputs differ |\n| MicroFlow | 2355.0 µs (2352–2361), Δ6 | 7057.4 µs (7054–7058), Δ5 | — | 357.1 µs (357–357) |\n| embedded-nn | 1962.2 µs (1960–1965), outputs differ | 3953.1 µs (3952–3955), outputs differ | 8223.1 µs (8212–8231), outputs differ | 69.3 µs (69–70), Δ2 |\n| ember-rs | 4748.5 µs (4744–4752), Δ6 | 14473.8 µs (14459–14494) | 16021.6 µs (15993–16095), Δ25 | 320.5 µs (320–321) |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "On this host, nanoglia is the fastest on all four models: 9.5 and 19\ntimes faster than MicroFlow and ember-rs on keyword spotting, 4.5 to\n20.5 times faster than every other engine on the two image models, 2.2\ntimes faster than tract on the autoencoder. The host runs CMSIS-NN's\nportable C code; on a Cortex-M the gap depends on the chip and has not\nbeen measured."
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "| Host | Linux 6.12 aarch64 virtual machine, 8 vCPUs, on an Apple silicon laptop |\n| Rust | 1.99.1, release profile |\n| C compiler (wasm32) | clang of wasi-sdk-33 |\n| WebAssembly runtime | wasmtime 50.0.0 |\n| Date | 2026-11-04 |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "all built with the same release profile (`opt-level = 3`,\n  `lto = \"fat\"`, `codegen-units = 1`)"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "- **tract's outputs differ** on all three models it loads (another\n  class on every keyword-spotting sample, every value different on the\n  autoencoder); the quantization it reports for the keyword-spotting output\n  (zero point 14, scale 0.1447) is not the model's (-128, 1/256). The cause\n  is not established: it may lie in how our harness drives tract rather than\n  in tract itself."
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "[tfmicro](https://crates.io/crates/tfmicro) 0.1.0 (bindings to a 2020\nTensorFlow Lite Micro) is left out: it does not build with this\ntoolchain."
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoglia/blob/15e9e13c40e25ef3877428e32516d78dcb81f69b/documentation/reference/performance.md",
+      "quote": "- **Flash: nanoglia is 3.6 to 4.5 times larger.** Without the 53936\n  bytes of the model and the 1724 bytes common to every firmware, the\n  int8-only nanoglia is about 109 KB of code: the model verifier, the\n  memory planner, and every int8 kernel of CMSIS-NN and of the Rust\n  backend, since the model is only known at run time."
+    }
+  ],
+  "checked": "2026-12-09"
+}

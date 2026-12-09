@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/bgunebakan/puhu",
+  "name": "Puhu (Pillow-compatible image library for Python, in Rust)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "Pillow 12.0.0",
+  "verdict": "downgrade",
+  "verdict_reason": "The README promises 'significantly better performance for common image operations', but its own hyperfine table is mixed: open-and-save and simple edits are 1.5-2.0x faster, while LANCZOS resize (0.88x), thumbnail (0.48x) and a resize-crop-rotate pipeline (0.89x) are slower than Pillow. Each case is a whole JPEG decode plus PNG encode, so the codecs dominate.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; library versions, machine and hyperfine settings are stated, but the benchmark scripts are not in the repository and no Python version or date is given.",
+  "claimed_speedup": "4000x3000 JPEG: open_save 192.1 vs 105.1 ms (1.83× faster); crop 141.0 vs 89.9 ms (1.57×); resize 198.4 vs 226.6 ms (0.88×, Pillow faster); thumbnail 91.7 vs 192.9 ms (0.48×, Pillow faster); pipeline 198.5 vs 222.0 ms (0.89×)",
+  "workload": "Twelve single-image operations on a 4000x3000 JPEG (open, crop, resize, rotate, thumbnail, paste and so on, then save as PNG), each timed by hyperfine over 30 runs after 3 warmups",
+  "metric": "hyperfine mean ± σ",
+  "hardware": "MacBook Air M3 (2024), 16 GB RAM",
+  "os": "macOS 15.7.1",
+  "toolchain": "Puhu 0.3.0, Pillow 12.0.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+  "repo_url": "https://github.com/bgunebakan/puhu",
+  "docs_url": "https://puhu.readthedocs.io/en/latest/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.8+ wheels",
+  "install": "pip install puhu",
+  "maintenance_status": "active (0.4.1; last commit 2026-05-25)",
+  "stars": null,
+  "last_commit": "2026-05-25",
+  "one_liner": "A Pillow-like image API on Rust's image crate that opens and saves about 1.5-2x faster than Pillow but resizes and thumbnails slower.",
+  "how_it_is_fast": "Decoding, encoding and simple pixel operations run in the Rust image crate; where Pillow's tuned C resampling is in play (LANCZOS resize and thumbnail), Pillow stays ahead.",
+  "use_it_when": [
+    "Simple open, crop, rotate, paste and save scripts where a 1.5-2x gain over Pillow helps"
+  ],
+  "skip_it_when": [
+    "Resize- or thumbnail-heavy pipelines, which were slower than Pillow",
+    "Code relying on Pillow features outside the subset Puhu implements"
+  ],
+  "caveats": [
+    "Measured with Puhu 0.3.0; the current release is 0.4.1",
+    "Not clear whether hyperfine timed whole Python processes, which would include interpreter start and import",
+    "The rotate row has a ±188.5 ms spread on Pillow's side"
+  ],
+  "tradeoffs": [
+    "Alpha status and a partial Pillow API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/README.md",
+      "quote": "Puhu provides a Pillow-compatible API while delivering significantly better performance for common image operations."
+    },
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+      "quote": "- Puhu: 0.3.0\n  - Pillow: 12.0.0"
+    },
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+      "quote": "Same Macbook Air M3, 2024, 16GB RAM, macOS 15.7.1"
+    },
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+      "quote": "| `open_save`   | Open JPEG and save as PNG (disk I/O)                          |          192.1 ± 3.7 |        105.1 ± 4.9 |          **1.83 ± 0.09× faster** |\n| `resize`      | Open, resize to 800×600 (LANCZOS), save PNG                   |          198.4 ± 3.9 |       226.6 ± 10.3 | **0.88 ± 0.04×** (Pillow faster) |\n| `crop`        | Open, crop a sub-rectangle, save PNG                          |          141.0 ± 4.4 |         89.9 ± 7.0 |          **1.57 ± 0.13× faster** |"
+    },
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+      "quote": "| `thumbnail`   | Open, generate 128 px thumbnail (LANCZOS), save PNG           |           91.7 ± 4.2 |        192.9 ± 8.7 | **0.48 ± 0.03×** (Pillow faster) |"
+    },
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+      "quote": "| `pipeline`    | Open → resize → crop → 180° rotate → save PNG                 |          198.5 ± 4.1 |       222.0 ± 13.4 | **0.89 ± 0.06×** (Pillow faster) |"
+    },
+    {
+      "url": "https://github.com/bgunebakan/puhu/blob/5d7a73ec5433dd7e0a31e9016de2bfcea95d40f6/BENCHMARKS.md",
+      "quote": "Single large (4000x3000) JPEG input image."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/ahungrynoob/jsonschema",
+  "name": "@node-rs/jsonschema (napi-rs binding of the Rust jsonschema crate, against ajv)",
+  "domain": "data-formats",
+  "category": "schema-validation",
+  "baseline": "ajv 8 (the standard JavaScript JSON Schema validator, which compiles schemas to JavaScript functions)",
+  "verdict": "reject",
+  "verdict_reason": "Moving JSON Schema validation into Rust does not pay off here, and the README says so: 'ajv is much faster than this lib.' Its own benchmark gives 2,642,863 ops/s against ajv's 36,997,776 (ajv about 14x faster, derived from page data) on a small object schema. The Rust side takes a JSON string, so each call pays for serialization and a serde parse before validating, while ajv's generated JavaScript checks the object in place.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benny run with the hardware listed and the benchmark file committed; no Node.js or package versions beyond the manifests, single schema, from 2022.",
+  "claimed_speedup": "MacBookPro16,1 (6-Core Intel Core i7, 2.6 GHz): @node-rs/jsonschema 2 642 863 ops/s, 92.86% slower than ajv's 36 997 776 ops/s on a two-property object schema",
+  "workload": "Validating one small object ({foo: 1, bar: 'abc'}) against a compiled two-property schema; the native validator receives JSON.stringify of the input",
+  "metric": "operations per second (benny)",
+  "hardware": "MacBook Pro (MacBookPro16,1), 6-core Intel Core i7 2.6 GHz, 32 GB",
+  "os": "macOS",
+  "toolchain": "ajv ^8.11.0; jsonschema crate 0.16.0 through napi-rs 2; Node.js version not stated",
+  "benchmark_date": "2022-10-24",
+  "benchmark_url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/README.md",
+  "repo_url": "https://github.com/ahungrynoob/jsonschema",
+  "docs_url": "https://www.npmjs.com/package/@node-rs/jsonschema",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt for Windows, macOS, Linux (glibc and musl), Android arm64 and FreeBSD x64 (Node 12 to 16 listed)",
+  "install": "yarn add @node-rs/jsonschema",
+  "maintenance_status": "abandoned (last commit 2022-10-24, version 0.1.2)",
+  "stars": null,
+  "last_commit": "2022-10-24",
+  "one_liner": "A napi-rs wrapper of Rust's jsonschema crate that its own README shows to be about 14x slower than ajv.",
+  "how_it_is_fast": "It is not faster. Each call crosses into Rust with a JSON string that must be parsed into serde values before validation, while ajv compiles the schema to a specialised JavaScript function that V8 optimises and that reads the object directly.",
+  "use_it_when": [
+    "Rarely: perhaps if you already hold JSON text and want the Rust crate's draft 2019-09 semantics"
+  ],
+  "skip_it_when": [
+    "You want fast JSON Schema validation in Node.js: use ajv"
+  ],
+  "caveats": [
+    "Single tiny schema; larger documents might narrow or widen the gap",
+    "Benchmark and package are from 2022 and pin jsonschema 0.16.0, far behind the current crate"
+  ],
+  "tradeoffs": [
+    "Inputs must be JSON strings",
+    "A native addon per platform"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/README.md",
+      "quote": "> A node package based on jsonschema-rs for performing JSON schema validation."
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/README.md",
+      "quote": "**[ajv](https://github.com/ajv-validator/ajv) is much faster than this lib.**"
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/README.md",
+      "quote": "Model Identifier:\tMacBookPro16,1\nProcessor Name:\t6-Core Intel Core i7\nProcessor Speed:\t2.6 GHz"
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/README.md",
+      "quote": "  @node-rs/jsonschema::validate:\n    2 642 863 ops/s, ±1.42%    | slowest, 92.86% slower\n\n  ajv::validate:\n    36 997 776 ops/s, ±0.46%   | fastest"
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/benchmark/bench.ts",
+      "quote": "nativeValidator(inputStr)"
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/benchmark/bench.ts",
+      "quote": "const inputStr = JSON.stringify(input)"
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/Cargo.toml",
+      "quote": "jsonschema = { version = \"0.16.0\", default-features = false, features = [ \"draft201909\" ] }"
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/package.json",
+      "quote": "\"ajv\": \"^8.11.0\","
+    },
+    {
+      "url": "https://github.com/ahungrynoob/jsonschema/blob/aca9788489a6b7b977dd53ffc1f259ca91a9b962/package.json",
+      "quote": "\"license\": \"MIT\","
+    }
+  ],
+  "checked": "2026-12-09"
+}
