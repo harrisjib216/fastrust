@@ -49,6 +49,7 @@
 |---|---|:-:|---|
 | [**cargo-pgo (profile-guided optimization)**](runtime-build-settings/kobzol-cargo-pgo.md) | Cargo subcommand that automates profile-guided optimization; PGO made rustc itself 10-20% faster in several measurements. | B | ✅ Holds up |
 | [**-C target-cpu=native**](runtime-build-settings/rustc-target-cpu-native.md) | Compiling for the build machine's exact CPU helps vectorizable loops; for general code measured gains were nil or negative. | B | 🟡 Holds up in part |
+| [**16-byte alignment for u128/i128 on x86 (Rust 1.77/1.78)**](runtime-build-settings/rustc-i128-alignment.md) | Rust 1.77/1.78 made u128/i128 16-byte aligned on x86 to match C; in a cache-line-straddling microbenchmark that made u128 reads 10-12% faster. | B | 🟡 Holds up in part |
 | [**BOLT post-link optimization (via cargo-pgo)**](runtime-build-settings/kobzol-cargo-pgo-bolt.md) | Profile-driven code layout applied after linking; adds roughly 2-6% on top of PGO in rustc measurements, at a size cost. | B | 🟡 Holds up in part |
 | [**codegen-units = 1 in the release profile**](runtime-build-settings/rustc-codegen-units-1.md) | Compiling each crate as one LLVM unit gains about 1.5-2% runtime and shrinks binaries, but roughly doubles release build time. | B | 🟡 Holds up in part |
 | [**Fat LTO (lto = "fat") in the release profile**](runtime-build-settings/rustc-lto-fat.md) | Whole-program LTO across all crates: single-digit runtime gains in the best measurement, at several times the release build time. | B | 🟡 Holds up in part |
@@ -84,6 +85,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Dynoxide (DynamoDB emulator on SQLite)**](developer-tools/nubo-db-dynoxide.md) | A DynamoDB emulator in Rust on SQLite that starts in milliseconds instead of seconds and runs test suites several times faster than the JVM-based DynamoDB Local. | A | ✅ Holds up |
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](developer-tools/pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
 | [**sofka (Kubernetes terminal UI)**](developer-tools/nklmilojevic-sofka.md) | Rust Kubernetes terminal UI modelled on k9s; 5-11x faster on filtering and resource switches with under half the memory, but startup only about 1.4x faster. | A | ✅ Holds up |
 | [**tpchgen-rs / tpchgen-cli (TPC-H data generator)**](developer-tools/datafusion-contrib-tpcgen-rs.md) | Byte-compatible Rust port of TPC-H dbgen that runs on all cores; SF=100 took 1:34 vs 17:00 for dbgen and 1:14 vs 17:48 for DuckDB's Parquet export. | A | ✅ Holds up |
@@ -103,6 +105,7 @@
 | [**cargo-llvm-cov (code coverage)**](developer-tools/taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
 | [**Pixi (conda package and environment manager)**](developer-tools/prefix-dev-pixi.md) | Rust conda package manager with lockfiles; prefix.dev says 10x faster than conda, independent runs found 1.4x-2.2x against conda with libmamba and 6.7x against mamba once. | B | 🟡 Holds up in part |
 | [**Volta (JavaScript tool manager)**](developer-tools/volta-cli-volta.md) | Unmaintained Rust Node.js tool manager; the 500x over nvm is from a test that never runs node, and with node run through its shims it is 10x-21x, level with fnm. | B | 🟡 Holds up in part |
+| [**ast-grep (structural code search, lint and rewrite)**](developer-tools/ast-grep-ast-grep.md) | tree-sitter based structural search and rewrite CLI; a sponsor's benchmark puts it at ~40 ms on 500 files vs 1.4-13 s for semgrep, but only ~1.9x ahead of GritQL on search. | C | 🟡 Holds up in part |
 | [**bump2version (Rust version bumper)**](developer-tools/wiseaidev-bump2version.md) | Rust rewrite of the bump2version CLI; about 90-200x faster than bump-my-version as a command, not the 10,000x or 1,000,000x of its launch posts. | C | 🟡 Holds up in part |
 | [**dotenv-linter (.env file linter)**](developer-tools/dotenv-linter-dotenv-linter.md) | Linter and fixer for .env files; 60x faster than the Python dotenv-linter per run, which on a short file is mostly interpreter start-up. | C | 🟡 Holds up in part |
 | [**frum (Ruby version manager)**](developer-tools/tako8ki-frum.md) | A Rust Ruby version manager whose shell init is about 6x faster than rbenv's, while installing Ruby takes about as long (232.9 s vs 239.6 s). | C | 🟡 Holds up in part |
@@ -116,6 +119,7 @@
 | [**uv (Python package installer and project manager)**](developer-tools/astral-sh-uv.md) | Rust replacement for pip, pip-tools and virtualenv; 80-115x faster with a warm cache but 8-10x without one in Astral's own launch benchmark. | C | 🟡 Holds up in part |
 | [**yek (repository-to-LLM-context serializer)**](developer-tools/bodo-run-yek.md) | Serializes a repository into LLM-ready text in parallel; one run on Next.js took 5.19 s vs 22.24 min for Repomix, under different default work. | C | 🟡 Holds up in part |
 | [**loc (lines-of-code counter)**](developer-tools/cgag-loc.md) | Early Rust cloc replacement that was ~100x faster than cloc in 2016; its author now points users to tokei and scc. | D | 🟡 Holds up in part |
+| [**perf script --new_script (C and Rust event-processing plugins, RFC)**](developer-tools/lore-kernel-org-all-20240919215107-2263552-2-stefan-ene-intel-com.md) | An unmerged perf RFC adding compiled C and Rust event-processing plugins, claimed 2x to 5x faster than perf's Python and Perl scripts with no data shown. | D | 🟡 Holds up in part |
 
 ## [Command-line tools](cli-tools/README.md)
 
@@ -140,6 +144,8 @@
 | [**runiq (duplicate line filter)**](cli-tools/whitfin-runiq.md) | Filters duplicate lines with a choice of hash-set, pre-hashed, Bloom-filter or sorted-input strategies; about 31x faster than sort -u and 2.4x faster than uniq in its README's run. | C | ✅ Holds up |
 | [**s4, super_speedy_syslog_searcher (merging logs by datetime)**](cli-tools/jtmoon79-super-speedy-syslog-searcher.md) | CLI that merges log files from many formats in datetime order; 6x faster than grep \| sort on the project's text-log test, though the musl build is only 1.4x faster. | C | ✅ Holds up |
 | [**ttfx (TerminalTextEffects ported to Rust)**](cli-tools/omacom-io-ttfx.md) | Single-binary Rust port of TerminalTextEffects whose README measures it rendering animations 174x-1,387x faster than the Python original with pacing off, and starting in 0.8 ms instead of 66 ms. | C | ✅ Holds up |
+| [**hist (hist-rs, counting unique lines)**](cli-tools/noamteyssier-hist-rs.md) | A CLI that replaces sort \| uniq -c \| sort -n with one hash-counting pass; about 24x faster than the pipeline in the default locale and about 5x faster than it with LC_ALL=C on a 1M-line file. | A | 🟡 Holds up in part |
+| [**rustic (restic-compatible backup tool in Rust)**](cli-tools/rustic-rs-rustic.md) | Rust reimplementation of restic with extra features (lock-free operation, cold-storage support); a third-party run found faster restores but backups over 2x slower than restic. | B | 🟡 Holds up in part |
 | [**xsv (CSV command-line toolkit)**](cli-tools/burntsushi-xsv.md) | BurntSushi's CSV slicing, statistics and join toolkit, now unmaintained; about 2x faster than awk on column statistics in an independent run, roughly even on plain selects. | B | 🟡 Holds up in part |
 | [**cj (jc rewritten in Rust)**](cli-tools/zhongweili-cj.md) | Rust port of jc's 230+ command-output parsers; 3-8.5x faster than jc on large inputs and up to 22x on start-up. | C | 🟡 Holds up in part |
 | [**diskus (parallel du -sh)**](cli-tools/sharkdp-diskus.md) | Parallel directory-size tool; 10x faster than du -sh on a cold cache and 2.2x on a warm one in its README's 2019 hyperfine runs. | C | 🟡 Holds up in part |
@@ -184,6 +190,7 @@
 | [**gitui (terminal UI for Git)**](version-control/gitui-org-gitui.md) | Rust terminal Git client whose README claims it loaded the Linux history 2.4x faster than lazygit and in 15x less memory, from a single May 2020 run. | C | 🟡 Holds up in part |
 | [**gix (gitoxide's library) as a replacement for git2/libgit2**](version-control/gitoxidelabs-gitoxide-gix-vs-git2.md) | Pure-Rust Git library that sped up every tool ported to it from git2, typically by about 25%; the 40x-plus headline gains came from changing what the tools did, not from the swap alone. | C | 🟡 Holds up in part |
 | [**Oxen (data version control)**](version-control/oxen-ai-oxen.md) | Git-like version control for large datasets; pushes ImageNet 4.4x faster than DVC + S3 in its own test, though its 18x lead over Git LFS is measured against GitHub's LFS server. | C | 🟡 Holds up in part |
+| [**xet-core / hf-xet (Hugging Face Xet storage client)**](version-control/huggingface-xet-core.md) | Rust chunk-deduplicating client for Hugging Face's Xet storage; on an iteratively updated dataset it moved data about 2x faster than Git LFS, by not re-sending unchanged chunks. | C | 🟡 Holds up in part |
 
 ## [Terminals, editors and shells](terminals-and-editors/README.md)
 
@@ -240,6 +247,7 @@
 | [**Kingfisher (secret scanner)**](security-tools/mongodb-kingfisher.md) | Secret scanner derived from Nosey Parker; in MongoDB's own run about 2.6x to 9x faster than Gitleaks and 4x to 94x faster than TruffleHog across nine repositories. | A | ✅ Holds up |
 | [**Nosey Parker (secret scanner)**](security-tools/praetorian-inc-noseyparker.md) | Retired Hyperscan-based secret scanner; in a competitor's 2026 run about 3x to 8x faster than Gitleaks and 3x to 70x faster than TruffleHog on nine repositories. | B | ✅ Holds up |
 | [**YARA-X (Rust rewrite of YARA)**](security-tools/virustotal-yara-x.md) | VirusTotal's Rust rewrite of YARA; scans faster than libyara in nearly every independent case, but compiles and loads rules several times slower. | A | 🟡 Holds up in part |
+| [**Pyscan (Python dependency vulnerability scanner)**](security-tools/ohaswin-pyscan.md) | A Rust scanner for vulnerable Python dependencies that queries OSV in one batch request and peaks near 50 MB, several times less than pip-audit or Safety, while matching or beating their run time. | C | 🟡 Holds up in part |
 | [**ripsecrets (pre-commit secret scanner)**](security-tools/sirwart-ripsecrets.md) | Rust secret scanner for pre-commit hooks built on ripgrep's search libraries; claims 95x over trufflehog from a single 2022 run with unstated versions. | C | 🟡 Holds up in part |
 | [**rwalk (web directory scanner)**](security-tools/cestef-rwalk.md) | Async Rust web path brute-forcer; 3.5x faster than dirsearch, but level with ffuf (2.41 s vs 2.55 s, within error) in its own benchmark. | C | 🟡 Holds up in part |
 | [**zff (forensic container format and zffacquire tooling)**](security-tools/zff-team-zff-rs.md) | Forensic container format with zstd/lz4 chunks; its tool imaged a ~20 GB disk 6.6x faster than ewfacquire in one first-party run, but the published chart is internally inconsistent. | C | 🟡 Holds up in part |
@@ -292,8 +300,10 @@
 | [**rtoml (TOML for Python)**](python-extensions/samuelcolvin-rtoml.md) | Rust-backed TOML library for Python; independently about 4x faster than the standard library's tomllib at loading, and the fastest dumper measured. | B | ✅ Holds up |
 | [**jsonschema-rs (JSON Schema validator, Python package)**](python-extensions/stranger6667-jsonschema-python.md) | Python bindings to the Rust jsonschema crate; hundreds of times faster than the pure-Python jsonschema on real API documents in its own benchmark. | C | ✅ Holds up |
 | [**mappy-rs (multithreaded minimap2 for Python)**](python-extensions/adoni5-mappy-rs.md) | PyO3 binding to minimap2 through minimap2-rs with a multithreaded batch mapping API; 2.84x faster than mappy with 5 threads on a 4-core laptop, and no faster on one thread. | C | ✅ Holds up |
+| [**MaskOps (PII masking plugin for Polars)**](python-extensions/fcarvajalbrown-maskops.md) | A Rust Polars plugin that masks structured PII (IBANs, cards, national IDs, emails) with check-digit validation, about 2x to over 100x faster than looping Python's re over the rows. | C | ✅ Holds up |
 | [**nh3 (HTML sanitizer for Python, ammonia bindings)**](python-extensions/messense-nh3.md) | Python bindings to the Rust ammonia HTML sanitizer; about 20x faster than bleach on one page in its README. | C | ✅ Holds up |
 | [**peoxide (PE file parser for Python, pefile-compatible)**](python-extensions/ibnaleem-peoxide.md) | Read-only PE parser for Python in Rust with pefile's attribute names; parses Windows DLLs 40x faster than pefile doing the same work (121x against pefile's default full parse). | C | ✅ Holds up |
+| [**python-dateutil-rs (PyO3 port of python-dateutil)**](python-extensions/wakita181009-dateutil-rs.md) | A PyO3 port of python-dateutil, installed under the same dateutil import name, that runs parsing, recurrence rules and relativedelta arithmetic one to two orders of magnitude faster per call. | C | ✅ Holds up |
 | [**rapidvalidators**](python-extensions/vivekkalyanarangan30-rapidvalidators.md) | Drop-in Rust (PyO3) replacement for Python's validators package, 19-47x faster on the 10 validators benchmarked. | C | ✅ Holds up |
 | [**ormsgpack (MessagePack for Python)**](python-extensions/ormsgpack-ormsgpack.md) | orjson-derived MessagePack library for Python; independently 2.5x faster than msgpack at packing but about even at unpacking. | B | 🟡 Holds up in part |
 | [**pydantic-core (Pydantic V2's validation and serialization core)**](python-extensions/pydantic-pydantic-core.md) | The Rust core behind Pydantic V2; an independent benchmark has it about 6x faster than Pydantic V1, not the 17x its README states. | B | 🟡 Holds up in part |
@@ -307,9 +317,18 @@
 | [**sourmash_plugin_branchwater (multithreaded sourmash commands)**](python-extensions/sourmash-bio-sourmash-plugin-branchwater.md) | Multithreaded Rust versions of sourmash sketch, search and gather; the one published example is 20x faster gather on 64 cores, short of the 'hundreds to thousands of times' in its docs. | C | 🟡 Holds up in part |
 | [**warp_cache (Python caching decorator)**](python-extensions/toloco-warp-cache.md) | Thread-safe SIEVE cache decorator for Python in Rust; 25x faster than cachetools but slower than functools.lru_cache on one thread. | C | 🟡 Holds up in part |
 | [**watermill (online statistics in Rust, as River's stats bindings)**](python-extensions/online-ml-watermill-rs.md) | River's online statistics rewritten in Rust; its author's table shows 10-27x over pure Python for quantiles, IQR and moments but 1.5x for a running mean, with three inconsistent rows. | C | 🟡 Holds up in part |
+| [**Yara ORM (async Python ORM with a Rust engine)**](python-extensions/vsdudakov-yara-orm.md) | A Tortoise-style async Python ORM whose pooling, parameter binding and row decoding run in Rust, cutting fetch and filter times 4-9x against Tortoise and SQLAlchemy while writes stay about level. | C | 🟡 Holds up in part |
 | [**sequence_align (Python global sequence alignment with a Rust core)**](python-extensions/kensho-technologies-sequence-align.md) | A Python alignment package with a Rust core; its own charts show it slower than Biopython's C aligner but using far less memory in Hirschberg mode. | D | 🟡 Holds up in part |
 | [**Fast-LangGraph (Rust accelerators for LangGraph)**](python-extensions/neul-labs-fast-langgraph.md) | Rust add-ons for LangGraph whose '700x faster checkpoints' benchmark stores an empty checkpoint against a deepcopy of the full state; its own report has Rust slower in places. | C | ❌ Doesn't hold up |
 | [**emval (email address validator, Rust with Python bindings)**](python-extensions/bnkc-emval.md) | Rust email-syntax validator for Python whose '100-1000x faster than python-email-validator' chart timed the Python library doing DNS lookups against emval doing none. | D | ❌ Doesn't hold up |
+
+## [Rust-powered Ruby gems](ruby-extensions/README.md)
+
+**The default:** Ruby's own core and standard-library methods (Pathname, File) or the common C-extension gem for the job.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**FasterPath (Rust Pathname methods for Ruby)**](ruby-extensions/danielpclark-faster-path.md) | A Ruby gem reimplementing hot Pathname and File path methods in Rust; single methods run about 1.4x to 22x faster than CRuby's, but app-level gains depend on how much you still use Pathname. | C | 🟡 Holds up in part |
 
 ## [FFI binding generators](ffi-bindings/README.md)
 
@@ -334,6 +353,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Lithium (lightweight exceptions)**](error-handling/iex-rs-lithium.md) | Typed exceptions thrown through Rust's unwinder without panic machinery; the author's prototype was 4.3x faster than panic plus catch_unwind, and the README claims over 2x on nightly. | C | 🟡 Holds up in part |
 | [**whereat (error location tracking)**](error-handling/lilith-whereat.md) | Error wrapper that records #[track_caller] locations as errors propagate; about 100x cheaper than capturing a backtrace per error, but it records call sites, not a stack trace. | C | 🟡 Holds up in part |
 
 ## [Language tooling (parsers, compilers, formatters, bundlers)](language-tooling/README.md)
@@ -381,6 +401,7 @@
 | [**rumdl (Markdown linter and formatter)**](language-tooling/rvben-rumdl.md) | Markdown linter in Rust implementing markdownlint's 53 rules; its own directional run on the Rust Book was 10x-12.5x faster than markdownlint-cli2 and markdownlint-cli. | C | 🟡 Holds up in part |
 | [**Tailwind CSS v4 engine (Oxide scanner in Rust, with Lightning CSS)**](language-tooling/tailwindlabs-tailwindcss-oxide.md) | Tailwind CSS v4's rewritten engine, with its source scanner (Oxide) in Rust and Lightning CSS for transforms; 3.78x faster full builds than v3.4 in Tailwind's own table, not the 5x of the headline. | C | 🟡 Holds up in part |
 | [**tex-fmt (LaTeX formatter)**](language-tooling/wgunderwood-tex-fmt.md) | LaTeX formatter in Rust; its README times it at 0.055 s against latexindent's 106 s on its own 94k-line test suite, from a one-run latexindent measurement in 2024. | C | 🟡 Holds up in part |
+| [**tree-sitter-sg (ast-grep's Rust rewrite of the Tree-sitter runtime)**](language-tooling/herringtondarkholme-tree-sitter.md) | A Rust rewrite of Tree-sitter's C runtime for whole-file parsing; about 30% faster raw parsing and 22% less CPU in ast-grep, at the cost of incremental reparsing and some memory. | C | 🟡 Holds up in part |
 | [**Turbopack (Next.js's Rust bundler)**](language-tooling/vercel-next-js-turbopack.md) | Incremental Rust bundler built into Next.js; launched as '700x faster than webpack', now claimed by Vercel at 2x-5x for builds and up to 10x for Fast Refresh, on private apps only. | C | 🟡 Holds up in part |
 | [**minify-html (HTML, JS and CSS minifier)**](language-tooling/wilsonzlin-minify-html.md) | Rust HTML minifier with oxc and lightningcss for inline JS/CSS; a relative-speed chart puts it about 14x html-minifier, with no times or hardware. | D | 🟡 Holds up in part |
 | [**Farm (Rust web build tool)**](language-tooling/farm-fe-farm.md) | Rust web build tool with Vite-compatible plugins; its '20x faster than webpack, 10x faster than Vite' failed an independent 2026 run: builds 1x-2.9x faster than webpack, slower than Vite 8. | A | ❌ Doesn't hold up |

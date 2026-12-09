@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Dynoxide (DynamoDB emulator on SQLite)**](nubo-db-dynoxide.md) | A DynamoDB emulator in Rust on SQLite that starts in milliseconds instead of seconds and runs test suites several times faster than the JVM-based DynamoDB Local. | A | ✅ Holds up |
 | [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
 | [**sofka (Kubernetes terminal UI)**](nklmilojevic-sofka.md) | Rust Kubernetes terminal UI modelled on k9s; 5-11x faster on filtering and resource switches with under half the memory, but startup only about 1.4x faster. | A | ✅ Holds up |
 | [**tpchgen-rs / tpchgen-cli (TPC-H data generator)**](datafusion-contrib-tpcgen-rs.md) | Byte-compatible Rust port of TPC-H dbgen that runs on all cores; SF=100 took 1:34 vs 17:00 for dbgen and 1:14 vs 17:48 for DuckDB's Parquet export. | A | ✅ Holds up |
@@ -25,6 +26,7 @@
 | [**cargo-llvm-cov (code coverage)**](taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
 | [**Pixi (conda package and environment manager)**](prefix-dev-pixi.md) | Rust conda package manager with lockfiles; prefix.dev says 10x faster than conda, independent runs found 1.4x-2.2x against conda with libmamba and 6.7x against mamba once. | B | 🟡 Holds up in part |
 | [**Volta (JavaScript tool manager)**](volta-cli-volta.md) | Unmaintained Rust Node.js tool manager; the 500x over nvm is from a test that never runs node, and with node run through its shims it is 10x-21x, level with fnm. | B | 🟡 Holds up in part |
+| [**ast-grep (structural code search, lint and rewrite)**](ast-grep-ast-grep.md) | tree-sitter based structural search and rewrite CLI; a sponsor's benchmark puts it at ~40 ms on 500 files vs 1.4-13 s for semgrep, but only ~1.9x ahead of GritQL on search. | C | 🟡 Holds up in part |
 | [**bump2version (Rust version bumper)**](wiseaidev-bump2version.md) | Rust rewrite of the bump2version CLI; about 90-200x faster than bump-my-version as a command, not the 10,000x or 1,000,000x of its launch posts. | C | 🟡 Holds up in part |
 | [**dotenv-linter (.env file linter)**](dotenv-linter-dotenv-linter.md) | Linter and fixer for .env files; 60x faster than the Python dotenv-linter per run, which on a short file is mostly interpreter start-up. | C | 🟡 Holds up in part |
 | [**frum (Ruby version manager)**](tako8ki-frum.md) | A Rust Ruby version manager whose shell init is about 6x faster than rbenv's, while installing Ruby takes about as long (232.9 s vs 239.6 s). | C | 🟡 Holds up in part |
@@ -38,3 +40,4 @@
 | [**uv (Python package installer and project manager)**](astral-sh-uv.md) | Rust replacement for pip, pip-tools and virtualenv; 80-115x faster with a warm cache but 8-10x without one in Astral's own launch benchmark. | C | 🟡 Holds up in part |
 | [**yek (repository-to-LLM-context serializer)**](bodo-run-yek.md) | Serializes a repository into LLM-ready text in parallel; one run on Next.js took 5.19 s vs 22.24 min for Repomix, under different default work. | C | 🟡 Holds up in part |
 | [**loc (lines-of-code counter)**](cgag-loc.md) | Early Rust cloc replacement that was ~100x faster than cloc in 2016; its author now points users to tokei and scc. | D | 🟡 Holds up in part |
+| [**perf script --new_script (C and Rust event-processing plugins, RFC)**](lore-kernel-org-all-20240919215107-2263552-2-stefan-ene-intel-com.md) | An unmerged perf RFC adding compiled C and Rust event-processing plugins, claimed 2x to 5x faster than perf's Python and Perl scripts with no data shown. | D | 🟡 Holds up in part |

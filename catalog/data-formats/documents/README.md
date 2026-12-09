@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Weavon (Pandoc-compatible document converter)**](weavon-weavon.md) | Rust reimplementation of Pandoc's readers and writers whose own benchmarks convert documents 24x to 119x faster than Pandoc 3.14 with byte-identical output. | A | ✅ Holds up |
+| [**pdf-inspector (Firecrawl PDF classification and Markdown extraction)**](firecrawl-pdf-inspector.md) | Rust PDF classifier and text-to-Markdown extractor that converts native-text PDFs about 18x faster than MarkItDown or PyMuPDF4LLM in an independent re-run, with better table scores. | B | ✅ Holds up |
 | [**Typst (typesetting system and compiler)**](typst-typst.md) | Markup-based typesetting system with incremental compilation; independent users measured 27x faster than XeLaTeX on a small Pandoc document and 18 minutes cut to 1 on a 2000-page report. | B | ✅ Holds up |
 | [**calamine (Excel and OpenDocument spreadsheet reader)**](tafia-calamine.md) | Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize. | C | ✅ Holds up |
 | [**rust_xlsxwriter (xlsx writer)**](jmcnamara-rust-xlsxwriter.md) | Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter. | C | ✅ Holds up |

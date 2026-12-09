@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Oxidize (Rust routes inside a Symfony app)**](web-frameworks/dziulatex-oxidize.md) | An experimental bridge for moving Symfony routes to Rust, inside the PHP request or in an axum server in front of php-fpm: 6-21x on CPU- and memory-heavy endpoints, nothing on trivial ones. | A | ✅ Holds up |
 | [**matchit (radix-tree URL router)**](web-frameworks/ibraheemdev-matchit.md) | Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark. | C | ✅ Holds up |
 | [**actix-web 4**](web-frameworks/actix-actix-web.md) | Mature Rust web framework that beats default-config axum 1.1-2.6x on small-request benchmarks; the lead shrinks to ~15% once a database is involved. | A | 🟡 Holds up in part |
 | [**hyper (raw server, without axum)**](web-frameworks/hyperium-hyper.md) | Serving straight from hyper beats axum 1.4-3.5x on trivial handlers, but the gap is 6% on JSON and reverses on TechEmpower fortunes. | A | 🟡 Holds up in part |
@@ -90,6 +91,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Apache Iggy (message streaming server)**](message-brokers/apache-iggy.md) | Rust, io_uring, thread-per-core log streaming server; a VeloDB/LaserData run measured about 3x Kafka's throughput and a 2.5 ms vs ~40 ms p99 on one tuned node. | C | 🟡 Holds up in part |
+| [**Fluvio (distributed streaming engine)**](message-brokers/fluvio-community-fluvio.md) | Rust streaming engine with WebAssembly stream processing; its vendor measured 1.5x Kafka's producer throughput and far lower P99, against an untuned single-node Kafka. | C | 🟡 Holds up in part |
 | [**krabka (Kafka-compatible broker, formerly Crabka)**](message-brokers/krabka-io-krabka-broker.md) | Kafka-wire-compatible broker with its own KRaft quorum; its authors measure 131% of Apache Kafka 4.3.1's median max-rate throughput on one VM, with most of the gain on 100-byte messages. | C | 🟡 Holds up in part |
 | [**RocketMQ-Rust (broker and gRPC proxy)**](message-brokers/mxsm-rocketmq-rust.md) | Rust reimplementation of Apache RocketMQ; matched or beat the Java broker in 23 of 26 cloud workloads, mostly by 1.0-1.7x, slower on replicated async sends. | C | 🟡 Holds up in part |
 | [**RustKafka (Kafka-compatible broker)**](message-brokers/yuhuotech-rustkafka.md) | Very new Kafka-protocol broker in safe Rust; its author's single-VM run puts it 2% to 48% ahead of Kafka 4.4.0 on producer throughput and 4x on a cold read. | C | 🟡 Holds up in part |
@@ -167,6 +170,14 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**litep2p (libp2p-compatible networking library, Polkadot's network backend)**](peer-to-peer/paritytech-litep2p.md) | A libp2p-compatible P2P stack that runs Polkadot's networking on about half the CPU of rust-libp2p and warp-syncs a node about a third faster. | C | ✅ Holds up |
+
+## [Game servers](game-servers/README.md)
+
+**The default:** Paper (Java) for Minecraft.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Pumpkin (Minecraft Java Edition server in Rust)**](game-servers/pumpkin-mc-pumpkin.md) | Minecraft Java server in Rust that starts in ~10 ms and idles at 60 MiB; its own harness shows 2-5x lower tick time than Paper, though it lacks some vanilla mechanics. | A | 🟡 Holds up in part |
 
 ## [GraphQL servers, parsers and federation routers](graphql/README.md)
 
