@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/kanidm/kanidm",
+  "name": "Kanidm (identity management server)",
+  "domain": "server-and-networking",
+  "category": "identity-and-auth",
+  "baseline": "FreeIPA, driven over LDAP by Kanidm's own orca load-testing tool in January 2023; FreeIPA version, Kanidm version and settings not stated",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says that with 3,000 users and 1,500 groups Kanidm ran searches about three times faster and modifications and additions about five times faster than FreeIPA. The sentence was added in January 2023 in the same commit that first gave Kanidm's orca load tester a FreeIPA target. No results, run times, hardware, versions or test procedure were ever published. Orca dropped the FreeIPA target in a 2024 rewrite, so the README figure can no longer be rerun with the current tool. The README's 389-ds comparison gives no numbers at all. The speed difference may be real, but it is an untested one-line claim from the project, not a benchmark.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party and directional: one README sentence with rounded multipliers. The only public trace of the method is the orca source at that commit, which shows the dataset size and the LDAP client used for FreeIPA. No measurements, hardware or versions were published.",
+  "claimed_speedup": "With 3,000 users and 1,500 groups: approximately three times faster search operations and five times faster modifications and additions than FreeIPA (originally worded as 3 times and 5 times faster). No times or throughput figures were published",
+  "workload": "Kanidm's orca load tester at commit ec5e7abe (January 2023): a generated dataset of 3000 accounts and 1500 groups with random memberships, created on each server and then searched and modified. FreeIPA was driven through its LDAP interface. Orca could drive Kanidm over HTTP or LDAP, and the README does not say which was used.",
+  "metric": "relative speed of search, modify and add operations (no unit given)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023-01",
+  "benchmark_url": "https://github.com/kanidm/kanidm/blob/ec5e7abe8db476a41a615c18505c26e82429ebfa/README.md",
+  "repo_url": "https://github.com/kanidm/kanidm",
+  "docs_url": "https://kanidm.github.io/kanidm/stable/",
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Server on Linux (container image and distribution packages); the kanidm client also on macOS (Homebrew) and Windows (unpackaged)",
+  "install": "Run the kanidm/server container image or a distribution package; see the book's server installation chapter",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Identity management server (read-only LDAP, OAuth2/OIDC, RADIUS, Unix logins) whose README claims 3x faster searches and 5x faster writes than FreeIPA, from an unpublished 2023 test.",
+  "how_it_is_fast": "Kanidm is one Rust process with its own embedded database and indexing, so a request does not pass through the separate LDAP, Kerberos, certificate and web components that make up FreeIPA. The README gives this as the reason for its lighter footprint. No profile or breakdown explains the 3x and 5x figures.",
+  "use_it_when": [
+    "You want an identity provider with OIDC, passkeys and POSIX accounts in one service, and lower resource use than FreeIPA matters to you",
+    "You can measure it on your own directory size and operations before relying on any speed difference"
+  ],
+  "skip_it_when": [
+    "You need published, reproducible numbers to justify a migration: none exist for the FreeIPA comparison",
+    "You need full read-write LDAP, Kerberos or an integrated DNS and certificate authority as FreeIPA provides them"
+  ],
+  "caveats": [
+    "The figure dates from January 2023 and has not been re-measured since; Kanidm and FreeIPA have both changed a great deal",
+    "No hardware, versions, run counts, latencies or throughputs were published; the README itself says results may vary",
+    "Orca's FreeIPA target was removed when the tool was rewritten in March 2024, so the README figure cannot be rerun with the current tool",
+    "FreeIPA was driven over LDAP; if Kanidm was driven over its HTTP API, the two sides used different protocols",
+    "The README's claim that Kanidm matches or exceeds 389-ds comes with no numbers"
+  ],
+  "tradeoffs": [
+    "Kanidm's LDAP interface is read-only; writes go through its own HTTP API and tools",
+    "Not a drop-in FreeIPA replacement: there is no Kerberos KDC, DNS or certificate authority, and migration goes through its sync tools"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/9934d9a0980803e665fa923f9fa567cf5dc6f6f6/README.md",
+      "quote": "Kanidm aims to offer the feature richness of FreeIPA but with a lighter resource footprint and simpler management. In\nbenchmarks with 3,000 users and 1,500 groups, Kanidm demonstrated approximately three times faster search operations and\nfive times faster modifications and additions (results may vary, but Kanidm generally outperforms FreeIPA in speed)."
+    },
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/ec5e7abe8db476a41a615c18505c26e82429ebfa/README.md",
+      "quote": "In testing with 3000 users + 1500 groups, Kanidm is 3 times faster\nfor search operations and 5 times faster for modification and addition of entries (your results may\ndiffer however, but generally Kanidm is much faster than FreeIPA)."
+    },
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/ec5e7abe8db476a41a615c18505c26e82429ebfa/orca/src/generate.rs",
+      "quote": "const N_USERS: usize = 3000;\nconst N_GROUPS: usize = 1500;"
+    },
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/ec5e7abe8db476a41a615c18505c26e82429ebfa/orca/src/ipa.rs",
+      "quote": "let ldap = LdapClient::new(uri, basedn, LdapSchema::Rfc2307bis)?;"
+    },
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/ec5e7abe8db476a41a615c18505c26e82429ebfa/orca/src/main.rs",
+      "quote": "TargetServer::Kanidm(_) => \"kanidm_http\",\n            TargetServer::KanidmLdap(_) => \"kanidm_ldap\","
+    },
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/9934d9a0980803e665fa923f9fa567cf5dc6f6f6/README.md",
+      "quote": "Kanidm draws inspiration from both 389-ds and OpenLDAP and already matches or exceeds 389-ds in directory service\nperformance and scalability, while offering a richer feature set."
+    },
+    {
+      "url": "https://github.com/kanidm/kanidm/blob/9934d9a0980803e665fa923f9fa567cf5dc6f6f6/tools/orca/README.md",
+      "quote": "# Orca - A Kanidm Load Testing Tool"
+    }
+  ],
+  "checked": "2026-12-08"
+}
