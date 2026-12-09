@@ -1,5 +1,6 @@
 [
   {"slug": "data-formats", "title": "Data formats", "categories": [
+    {"slug": "documents", "title": "Documents, PDF and office formats", "default": "LaTeX/TeX Live, pdfium/MuPDF/Poppler, XlsxWriter/openpyxl, Apache POI"},
     {"slug": "json", "title": "JSON", "default": "serde_json"},
     {"slug": "binary-serialization", "title": "Binary serialization", "default": "bincode through serde, or serde_json as the wire or disk format"},
     {"slug": "base64-and-encoding", "title": "Base64, hex and encoding", "default": "The base64 and hex crates"},
