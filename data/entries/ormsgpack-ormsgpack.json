@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/ormsgpack/ormsgpack",
+  "name": "ormsgpack (MessagePack for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "msgpack (msgpack-python, the C-accelerated reference package): 1.0.7 in msgspec's independent run",
+  "verdict": "downgrade",
+  "verdict_reason": "ormsgpack calls itself a fast MessagePack library, and until November 2024 its README said it 'serializes faster than msgpack-python and deserializes a bit slower'. msgspec's independent benchmark agrees on the shape: packing 2.5x faster than msgpack, unpacking only 7% faster. The README no longer publishes any numbers; the one first-party table left in its history, 39x on dataclasses, makes msgpack convert each dataclass through a Python hook.",
+  "evidence_tier": "B",
+  "tier_reason": "msgspec's benchmark is independent of ormsgpack (though by the author of a competing library), with public code, library versions and CPython 3.11 stated, but only '~2020 x86 Linux laptop' for hardware. ormsgpack's own claim is a sentence, and its old table is a 2021 pytest-benchmark run with no environment given.",
+  "claimed_speedup": "Old README: serializes faster than msgpack-python and deserializes a bit slower; dataclass serialization median 3.5815 ms vs 141.1823 ms (39.42). msgspec: packb 0.161 ms vs msgpack 0.403 ms (2.5x), unpackb 0.746 ms vs 0.799 ms (1.07x) (derived from page data)",
+  "workload": "msgspec: encode and decode a generated directory tree of nested dicts with string and integer fields, timed with timeit (ormsgpack.packb/unpackb against msgpack.dumps/loads). ormsgpack's old table: serializing a list of dataclass instances, with msgpack given a default hook.",
+  "metric": "latency",
+  "hardware": "'~2020 x86 Linux laptop' (msgspec)",
+  "os": "Linux (msgspec)",
+  "toolchain": "msgspec run on CPython 3.11 with ormsgpack 1.4.1 and msgpack 1.0.7",
+  "benchmark_date": "2023-12",
+  "benchmark_url": "https://github.com/msgspec/msgspec/blob/104820d07706903522c75d17b67ba15879afdec8/docs/benchmarks.rst",
+  "repo_url": "https://github.com/ormsgpack/ormsgpack",
+  "docs_url": "https://ormsgpack.readthedocs.io/",
+  "license": "Apache-2.0 OR MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython, PyPy and GraalPy wheels for Linux, macOS and Windows",
+  "install": "pip install ormsgpack",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "orjson-derived MessagePack library for Python; independently 2.5x faster than msgpack at packing but about even at unpacking.",
+  "how_it_is_fast": "Derived from orjson: it walks Python objects through the C API and writes into one growing buffer, and serializes dataclasses, datetimes, UUIDs, numpy arrays and pydantic models natively rather than through a Python default hook. Unpacking has to create the same Python objects msgpack's C extension creates, which is why that side gains little.",
+  "use_it_when": [
+    "You pack much more than you unpack, or pack dataclasses, pydantic models, datetimes or numpy arrays that msgpack can only handle through a Python hook",
+    "You want orjson's API and options for MessagePack"
+  ],
+  "skip_it_when": [
+    "Your workload is mostly unpacking: msgspec measured it only 7% faster than msgpack",
+    "You can decode into a schema: msgspec measured its own MessagePack decoder faster than both"
+  ],
+  "caveats": [
+    "The current README publishes no numbers; the 'deserializes a bit slower' sentence and the dataclass table were removed in November 2024",
+    "msgspec's run is from December 2023 with ormsgpack 1.4.1; the current release is 1.13.1",
+    "The 39x dataclass figure compares native dataclass support with msgpack calling a Python default hook per object, and its run (2021) gives no versions or hardware",
+    "msgspec's author makes a competing library, and only one workload was measured"
+  ],
+  "tradeoffs": [
+    "Different API and options from msgpack (packb/unpackb with orjson-style flags); not every msgpack feature, such as streaming Unpacker, is offered",
+    "A compiled Rust extension; building from source needs a Rust toolchain"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ormsgpack/ormsgpack/blob/a038bfecd18bdaa66f515cd66cdc55d93208c5a0/README.md",
+      "quote": "ormsgpack is a fast [MessagePack](https://msgpack.org/) serialization library for Python\nderived from [orjson](https://github.com/ijl/orjson), with native support for various\nPython types."
+    },
+    {
+      "url": "https://github.com/ormsgpack/ormsgpack/blob/b87778947762aa2ade0eacfe5063043d5c5b5e9b/README.md",
+      "quote": "It serializes faster than [msgpack-python](https://github.com/msgpack/msgpack-python) and deserializes a bit slower (right now)."
+    },
+    {
+      "url": "https://github.com/ormsgpack/ormsgpack/blob/b87778947762aa2ade0eacfe5063043d5c5b5e9b/README.md",
+      "quote": "test_dataclass_ormsgpack       3.4248 (1.0)        7.7949 (1.0)        3.6266 (1.0)      0.3293 (1.0)        3.5815 (1.0)"
+    },
+    {
+      "url": "https://github.com/ormsgpack/ormsgpack/blob/b87778947762aa2ade0eacfe5063043d5c5b5e9b/README.md",
+      "quote": "test_dataclass_msgpack       140.2774 (40.96)    143.6087 (18.42)    141.3847 (38.99)    1.0038 (3.05)     141.1823 (39.42)"
+    },
+    {
+      "url": "https://github.com/ormsgpack/ormsgpack/blob/b87778947762aa2ade0eacfe5063043d5c5b5e9b/benchmarks/bench_dataclass.py",
+      "quote": "benchmark(msgpack.packb, objects_as_dataclass, default=default)"
+    },
+    {
+      "url": "https://github.com/msgspec/msgspec/blob/104820d07706903522c75d17b67ba15879afdec8/docs/benchmarks.rst",
+      "quote": "- msgpack_ (1.0.7)\n- ormsgpack_ (1.4.1)"
+    },
+    {
+      "url": "https://github.com/msgspec/msgspec/blob/104820d07706903522c75d17b67ba15879afdec8/docs/benchmarks.rst",
+      "quote": "{\"label\": \"msgpack\", \"encode\": 0.00040346372400017574, \"decode\": 0.0007988804240012541},\n        {\"label\": \"ormsgpack\", \"encode\": 0.00016052370499983226, \"decode\": 0.0007458347079991654}"
+    },
+    {
+      "url": "https://github.com/msgspec/msgspec/blob/104820d07706903522c75d17b67ba15879afdec8/docs/benchmarks.rst",
+      "quote": "``msgspec`` is measurably faster than other Python MessagePack libraries like\n``msgpack`` or ``ormsgpack``."
+    },
+    {
+      "url": "https://github.com/msgspec/msgspec/blob/104820d07706903522c75d17b67ba15879afdec8/docs/benchmarks.rst",
+      "quote": "In all cases benchmarks were run on my local development machine (a ~2020\n    x86 Linux laptop) using CPython 3.11."
+    },
+    {
+      "url": "https://github.com/msgspec/msgspec/blob/104820d07706903522c75d17b67ba15879afdec8/benchmarks/bench_encodings.py",
+      "quote": "\"ormsgpack\", ormsgpack.__version__, ormsgpack.packb, ormsgpack.unpackb"
+    }
+  ],
+  "checked": "2026-12-08"
+}
