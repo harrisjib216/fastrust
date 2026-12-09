@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/basiliqio/messy_json",
+  "name": "messy_json (schema-driven JSON parser for dynamic documents)",
+  "domain": "data-formats",
+  "category": "json",
+  "baseline": "serde_json::Value (and #[derive(Deserialize)] structs alongside)",
+  "verdict": "downgrade",
+  "verdict_reason": "On three tiny documents messy_json was faster than serde_json::Value on two and on par on the third (a struct with optional fields), and slower than serde's derived deserializers on all three. The results are only in violin plots, the documents are one to two keys, and the project has been inactive since May 2021.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional statements with numbers only in Criterion violin SVGs; the CPU, kernel and rustc version are stated.",
+  "claimed_speedup": "Directional only: faster than serde_json::Value on the nested and simple objects, on par on the object with optional fields, slower than derived serde deserializers on all three (timings only in violin plots)",
+  "workload": "Deserialize {\"hello\": {\"hola\": \"world\"}} and {\"hello\": \"world\"} against a runtime schema, including one schema with three optional fields",
+  "metric": "Average time per deserialization (Criterion violin plots)",
+  "hardware": "Intel i9-9900K @ 4.7GHz, 32 GB RAM",
+  "os": "Arch Linux, kernel 5.11.16-arch1-1",
+  "toolchain": "rustc 1.51.0",
+  "benchmark_date": "2021-04",
+  "benchmark_url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+  "repo_url": "https://github.com/basiliqio/messy_json",
+  "docs_url": "https://docs.rs/messy_json",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add messy_json",
+  "maintenance_status": "abandoned (last commit 2021-05-20)",
+  "stars": null,
+  "last_commit": "2021-05-20",
+  "one_liner": "JSON parser driven by a schema built at run time; a little faster than serde_json::Value on tiny documents and slower than derived serde structs.",
+  "how_it_is_fast": "The schema is known at parse time, so the deserializer builds typed values directly and borrows strings with Cow instead of building a generic map of Values and converting afterwards.",
+  "use_it_when": [
+    "The document shape is only known at run time but you can describe it as a schema",
+    "You currently parse into serde_json::Value and then validate by hand"
+  ],
+  "skip_it_when": [
+    "The shape is known at compile time: derived serde structs were faster in every case",
+    "You need sustained maintenance or large-document numbers"
+  ],
+  "caveats": [
+    "Only three one- or two-key documents were benchmarked",
+    "Numbers are only in SVG violin plots",
+    "Optional fields cost enough to erase the lead over serde_json::Value"
+  ],
+  "tradeoffs": [
+    "Schemas are built at run time and checked during parsing"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+      "quote": "- CPU\t\t: Intel i9-9900K @ 4.7Ghz"
+    },
+    {
+      "url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+      "quote": "- Kernel\t: `5.11.16-arch1-1`"
+    },
+    {
+      "url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+      "quote": "- Rust\t\t: `rustc 1.51.0 (2fd73fabe 2021-03-23)`"
+    },
+    {
+      "url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+      "quote": "The results show that `messy_json` is slower than macro-generated deserializer but faster than using"
+    },
+    {
+      "url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+      "quote": "The results show that `messy_json` is slower than macro-generated deserializer and on par with [`serde_json`'s `Value`](https://docs.serde.rs/serde_json/value/enum.Value.html)."
+    },
+    {
+      "url": "https://github.com/basiliqio/messy_json/blob/aa4f6dfbb5bb2a40ee03e7c1cac0b22c4893db59/README.md",
+      "quote": "The results show that `messy_json` is slower than macro-generated deserializer but is still faster than [`serde_json`'s `Value`](https://docs.serde.rs/serde_json/value/enum.Value.html)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

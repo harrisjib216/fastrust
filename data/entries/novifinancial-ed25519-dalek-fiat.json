@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/novifinancial/ed25519-dalek-fiat",
+  "name": "ed25519-dalek-fiat (ed25519-dalek on the fiat-crypto backend)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "Upstream ed25519-dalek with curve25519-dalek's u64 backend; the README's numbers compare against Go's agl/ed25519",
+  "verdict": "reject",
+  "verdict_reason": "The README's 'a rough average of 2x faster' signing and '2.5-3x faster' verification come from a 2018 transcript of upstream ed25519-dalek 0.7.0 against Go's agl/ed25519, copied unchanged into this February 2021 fork. The fiat backend the fork exists for is slower: its companion crate measures it 8-15% behind dalek's u64 backend (verification 51.1 vs 46.1 µs), and the fork's default features still select u64_backend. Upstream curve25519-dalek now offers the same verified fiat backend as an option, so the fork has no performance or verification advantage left.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers: an inherited cargo bench transcript with the CPU stated, and a Criterion table in the companion crate without hardware.",
+  "claimed_speedup": "README (inherited ed25519-dalek v0.7.0 transcript): signing 15.630 us and verification 45.968 us vs Go agl/ed25519 48820 ns/op and 119701 ns/op, 'a rough average of 2x faster' and 'verification 2.5-3x faster'. Companion crate: the fiat_u64 backend is 8-15% slower than u64, e.g. signature verification 51.1 vs 46.1 µs",
+  "workload": "Ed25519 key generation, signing and single and batch signature verification",
+  "metric": "Time per operation (cargo bench / Criterion; Go testing benchmarks)",
+  "hardware": "Intel Skylake i9-7900X at 3.30 GHz without Turbo Boost (README transcript); not stated for the fiat table",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-02",
+  "benchmark_url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+  "repo_url": "https://github.com/novifinancial/ed25519-dalek-fiat",
+  "docs_url": "https://docs.rs/ed25519-dalek-fiat",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any (u32, u64, fiat and SIMD backends)",
+  "install": "cargo add ed25519-dalek-fiat",
+  "maintenance_status": "abandoned (last commit 2021-10-11)",
+  "stars": null,
+  "last_commit": "2021-10-11",
+  "one_liner": "Fork of ed25519-dalek for the formally verified fiat-crypto backend; its '2x faster' README numbers are upstream's from 2018, and the fiat backend is 8-15% slower.",
+  "how_it_is_fast": "It isn't faster than upstream: the speed in the README is ed25519-dalek's own (64-bit limb arithmetic and an AVX2 path) against Go. The fiat backend swaps hand-written field arithmetic for code extracted from Coq proofs, trading some speed for verified correctness.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Always for new code: use ed25519-dalek 2.x, and select the fiat backend in curve25519-dalek with curve25519_dalek_backend=\"fiat\" if you want verified arithmetic",
+    "You are reading its README for performance numbers: they describe a different crate version and backend"
+  ],
+  "caveats": [
+    "The README benchmark predates the fork and measures ed25519-dalek 0.7.0 with the default backend",
+    "The Go comparison is against agl/ed25519 from 2018",
+    "The companion fiat table gives no hardware"
+  ],
+  "tradeoffs": [
+    "The fiat backend is 5-15% slower per operation than the u64 backend in the companion crate's table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+      "quote": "This is a thin fork of the [`ed25519-dalek`][ed25519-dalek] project, and its main difference is replacing the"
+    },
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+      "quote": "On an Intel Skylake i9-7900X running at 3.30 GHz, without TurboBoost, this code achieves"
+    },
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+      "quote": "Compiling ed25519-dalek v0.7.0 (file:///home/isis/code/rust/ed25519-dalek)"
+    },
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+      "quote": "Ed25519 signing                     time:   [15.617 us 15.630 us 15.647 us]\n    Ed25519 signature verification      time:   [45.930 us 45.968 us 46.011 us]"
+    },
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+      "quote": "BenchmarkSigning           30000             48820 ns/op\n    BenchmarkVerification      10000            119701 ns/op"
+    },
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/README.md",
+      "quote": "Making key generation and signing a rough average of 2x faster, and\nverification 2.5-3x faster depending on the availability of avx2."
+    },
+    {
+      "url": "https://github.com/novifinancial/ed25519-dalek-fiat/blob/9801d84c4bfc601c2d0cc27e96cc97120d645475/Cargo.toml",
+      "quote": "default = [\"std\", \"rand\", \"u64_backend\"]"
+    },
+    {
+      "url": "https://github.com/novifinancial/curve25519-dalek-fiat/blob/abf54e941f157339ac8f0ee6af0300a65e38522d/README.md",
+      "quote": "The new `fiat_u64` backend incurs a 8-15% slowdown compared to\nthe original `u64` backend, depending on the EdDSA operation."
+    },
+    {
+      "url": "https://github.com/novifinancial/curve25519-dalek-fiat/blob/abf54e941f157339ac8f0ee6af0300a65e38522d/README.md",
+      "quote": "| Ed25519 signature verification           | 1.11&nbsp;&nbsp;&nbsp;51.1±0.26µs | 1.00&nbsp;&nbsp;&nbsp;46.1±0.29µs |"
+    },
+    {
+      "url": "https://github.com/novifinancial/curve25519-dalek-fiat/blob/abf54e941f157339ac8f0ee6af0300a65e38522d/README.md",
+      "quote": "| Ed25519 signing                          | 1.05&nbsp;&nbsp;&nbsp;18.9±0.09µs | 1.00&nbsp;&nbsp;&nbsp;18.0±0.07µs |"
+    },
+    {
+      "url": "https://github.com/novifinancial/curve25519-dalek-fiat/blob/abf54e941f157339ac8f0ee6af0300a65e38522d/README.md",
+      "quote": "| Ed25519 batch signature verification/64  | 1.15&nbsp;&nbsp;&nbsp;1590.2±44.34µs | 1.00&nbsp;&nbsp;&nbsp;1385.2±6.80µs |"
+    },
+    {
+      "url": "https://github.com/dalek-cryptography/curve25519-dalek/blob/015e476fa92ae2b12e4f4e9879ad9942ad95f2b1/curve25519-dalek/README.md",
+      "quote": "| `fiat`            | Manual    | Formally verified field arithmetic from [fiat-crypto]    | `32` and `64`     |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/vlad17/slb",
+  "name": "slb (sharded load-balancing flatmap/fold for Unix pipelines)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "A single-threaded awk script doing the whole aggregation; GNU parallel --pipe --roundrobin is the tool it positions against but does not measure",
+  "verdict": "downgrade",
+  "verdict_reason": "On a 16-physical-CPU machine slb's parallel pipelines beat one awk process by about 33x on an enwik9 word count (6.20 s vs 203.97 s), 8.4x on KDD12 feature counts (122.50 s vs 1032.18 s) and 14.5x on kdda distinct feature values (26.79 s vs 388.72 s) (derived from page data). That is parallel against serial, and the slb pipelines also hand tokenizing to tr, sed and ripgrep; the README never times a parallel map-reduce such as GNU parallel with a merge step, which is the comparison its 'less time' claim needs. Its memory figures leave out the child processes.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party /usr/bin/time transcripts with public datasets and exact commands; the machine is described only as having 16 physical CPUs, with no OS or versions.",
+  "claimed_speedup": "16-physical-cpu machine, one awk process vs slb: enwik9 word count 203.97 sec vs 6.20 sec; KDD12 (17G) feature frequencies 1032.18 sec 13721032 KB vs 122.50 sec 881436 KB (children not counted, about 12.3GB by htop); kdda (2.5G) distinct values per feature 388.72 sec 23895104 KB vs 26.79 sec 1499992 KB. About 33x, 8.4x and 14.5x (ratios derived from page data)",
+  "workload": "Keyed aggregations over large text: word frequencies in cleaned enwik9, feature frequencies in KDD12 (17 GB SVMlight), distinct values per feature in kdda (2.5 GB)",
+  "metric": "Wall-clock seconds and peak RSS of the parent process (/usr/bin/time)",
+  "hardware": "Machine with 16 physical CPUs (model not stated)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-04",
+  "benchmark_url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+  "repo_url": "https://github.com/vlad17/slb",
+  "docs_url": "https://docs.rs/crate/slb/latest",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix (spawns shell pipelines)",
+  "install": "cargo install slb",
+  "maintenance_status": "abandoned (last commit 2021-07-18)",
+  "stars": null,
+  "last_commit": "2021-07-18",
+  "one_liner": "Hash-sharded parallel 'flatmap then fold' for shell pipelines; 8x to 33x faster than one awk process on 16 cores, never timed against GNU parallel.",
+  "how_it_is_fast": "It splits the input file across mapper processes, hashes the first word of each mapped line and routes it to one of several folder processes, so each folder owns a disjoint key range and no merge step is needed. The work runs on all cores, where the awk baseline uses one.",
+  "use_it_when": [
+    "You run keyed aggregations (counts, distinct values) over files of many gigabytes on a many-core machine",
+    "Your folds are existing awk or shell tools you want to keep"
+  ],
+  "skip_it_when": [
+    "You are comparing against an already-parallel pipeline: the README has no numbers for that",
+    "The input is a stream rather than a file (mapping splits --infile by byte ranges)"
+  ],
+  "caveats": [
+    "Every comparison is parallel slb against a single awk process",
+    "The KDD12 memory figure counts only the parent; the README notes the children peaked around 12.3 GB",
+    "Word-count pipelines differ: slb maps with tr and ripgrep, the baseline tokenizes inside awk",
+    "No machine model, OS or versions; one run each"
+  ],
+  "tradeoffs": [
+    "Output is split across one file per folder",
+    "Requires the mapper and folder commands to be correct shell pipelines"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "Like `parallel --pipe --roundrobin` but load balancing is performed based on input line hashing."
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "Here's a word count example on a 16-physical-cpu machine:"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 203.97 sec"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 6.20 sec"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 17G     kdd12.tr"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 1032.18 sec 13721032 KB"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 122.50 sec 881436 KB\n# note above doesn't count child memory\n# eyeballing htop, max memory use is ~12.3GB"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 2.5G    kdda"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 388.72 sec 23895104 KB"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "# 26.79 sec 1499992 KB"
+    },
+    {
+      "url": "https://github.com/vlad17/slb/blob/b17e55b6763c0ce73e66e47e2b2863fe7fd28b23/README.md",
+      "quote": "Compared to an equivalent map-reduce, we use less memory, less time, and less code."
+    }
+  ],
+  "checked": "2026-12-09"
+}
