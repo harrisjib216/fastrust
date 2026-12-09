@@ -1,0 +1,15 @@
+# Blockchain clients, EVMs and Ethereum tooling
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Crypto and hashing](../README.md)</sub>
+
+**The default:** geth and its EVM (evmone as the C++ reference), solc, Hardhat, ethers-rs, RISC Zero for zkVM proving.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Reth (Ethereum and OP Stack execution client)**](paradigmxyz-reth.md) | Rust Ethereum client: Base measured 1.4x faster median and 3.3x faster p99 block building than Geth archive nodes on 6x less disk; independent mainnet replays are mixed. | B | 🟡 Holds up in part |
+| [**revm (Rust Ethereum Virtual Machine)**](bluealloy-revm.md) | Rust EVM used by Reth, Foundry and Hardhat; an independent 2022 benchmark had it 2.8x faster than geth's EVM but 1.3x slower than evmone. | B | 🟡 Holds up in part |
+| [**SP1 (RISC-V zkVM prover)**](succinctlabs-sp1.md) | RISC-V zkVM: a third-party CPU run proved large programs 5-9x faster than RISC Zero, but RISC Zero was faster on small ones and gave 6x smaller proofs. | B | 🟡 Holds up in part |
+| [**Alloy core (alloy-primitives U256 and alloy-sol-types ABI encoding)**](alloy-rs-core.md) | Alloy's primitives and sol! types: 12x faster static ABI encoding and 2.4-3x faster U256 math than ethers-rs in its own benchmarks; dynamic encoding only 1.17x. | C | 🟡 Holds up in part |
+| [**Foundry (forge build and test)**](foundry-rs-foundry.md) | Rust Solidity toolkit on revm: faster than Hardhat 2 by several times, but Hardhat 3 runs on revm too and forge's lead is now 1-3x in legacy builds and about 1.1x on large via-IR ones. | C | 🟡 Holds up in part |
+| [**Slang Solidity compiler (slang-solx LLVM backend, formerly Matter Labs' solx)**](nomicfoundation-solx.md) | Rust and LLVM Solidity compiler from Hardhat's maker: 8.7x faster than solc's legacy pipeline in its own tests (40x vs via-IR), but alpha and not for deployments. | C | 🟡 Holds up in part |
+| [**revmc (EVM bytecode to native code compiler for revm)**](paradigmxyz-revmc.md) | Ahead-of-time and JIT compiler from EVM bytecode to native code for revm: 1.85x-19x faster than the interpreter in microbenchmarks, 1-10% on real L1 sync. | D | 🟡 Holds up in part |

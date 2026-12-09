@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**std BTreeMap and BTreeSet from_iter by sort and bulk build (Rust 1.57)**](std-collections-btreemap-bulk-build.md) | Since Rust 1.57, collecting into a BTreeMap or BTreeSet sorts the items and builds the tree in bulk: 3.3x faster for 10,000 sorted keys, 1.3x for random. | C | ✅ Holds up |
 | [**std HashMap and HashSet (hashbrown SwissTable, Rust 1.36)**](std-collections-hashmap.md) | Since Rust 1.36, std's HashMap is the hashbrown SwissTable, about 2x faster on lookups than the old Robin Hood table with the same hasher. | C | ✅ Holds up |
 | [**hashbrown crate (SwissTable with foldhash as default hasher)**](rust-lang-hashbrown.md) | The SwissTable crate behind std's HashMap; on today's toolchains its speed edge over std is only its foldhash default hasher. | A | 🟡 Holds up in part |
 | [**indexset (two-level order-statistic B-tree)**](brurucy-indexset.md) | Ordered set and map built from fixed-capacity Vec leaves; faster scans and rank lookups than std's BTreeMap, slower point lookups and removals. | A | 🟡 Holds up in part |

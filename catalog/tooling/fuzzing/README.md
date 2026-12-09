@@ -1,0 +1,11 @@
+# Fuzzing
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md)</sub>
+
+**The default:** cargo-fuzz (libFuzzer through libfuzzer-sys).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**LibAFL (fuzzing library, and libafl_libfuzzer as a drop-in for cargo-fuzz)**](aflplusplus-libafl.md) | Rust fuzzing library whose FuzzBench fuzzer tops libFuzzer's coverage score (98.92 vs 93.02), with a drop-in libFuzzer replacement for cargo-fuzz harnesses. | A | 🟡 Holds up in part |
+| [**afl.rs / cargo-afl (AFL++ for Rust)**](rust-fuzz-afl-rs.md) | Runs AFL++ on Rust fuzz targets; an independent 20-crate study found it beat cargo-fuzz on six targets to two with seeds, but tied without them. | B | 🟡 Holds up in part |
+| [**honggfuzz-rs (Honggfuzz for Rust)**](rust-fuzz-honggfuzz-rs.md) | Runs Google's Honggfuzz on Rust fuzz targets; an independent 20-crate study found it beat cargo-fuzz on eight targets to three and reached the most unsafe code. | B | 🟡 Holds up in part |

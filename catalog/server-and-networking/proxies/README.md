@@ -7,5 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**linkerd2-proxy (Linkerd's sidecar proxy)**](linkerd-linkerd2-proxy.md) | Linkerd's Rust sidecar proxy; adds a fraction of the latency, CPU and memory of Istio's Envoy sidecar, though sidecarless Istio Ambient beat it in an independent test. | B | ✅ Holds up |
+| [**ztunnel (Istio ambient mode's node proxy)**](istio-ztunnel.md) | Istio's Rust per-node mTLS proxy; ambient mode added a twelfth of the Envoy sidecars' p99 latency in an independent test, but it only handles L4. | B | ✅ Holds up |
 | [**Ferron 3 (web server and reverse proxy)**](ferronweb-ferron.md) | Rust web server whose own benchmarks show 1.5x NGINX on tiny files and cached pages, while its chart data has NGINX 1.8x faster as a reverse proxy. | A | 🟡 Holds up in part |
 | [**Pingora (Cloudflare's proxy framework)**](cloudflare-pingora.md) | Cloudflare's Rust proxy framework; cut CPU 70% vs its NGINX/Lua service, but a third-party one-core test puts it at 0.62x stock NGINX on plain HTTP/1.1. | A | 🟡 Holds up in part |
+| [**rpxy (HTTP reverse proxy)**](junkurihara-rust-rpxy.md) | Rust HTTP reverse proxy whose "30-60% faster than NGINX" claim was withdrawn by its author in 2026 as an artifact of Docker Desktop on macOS. | C | ❌ Doesn't hold up |

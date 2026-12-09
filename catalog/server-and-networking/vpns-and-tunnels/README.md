@@ -1,0 +1,10 @@
+# VPNs and tunnels
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md)</sub>
+
+**The default:** Kernel WireGuard (wireguard-go where kernel modules can't be loaded) for VPNs, frp for reverse tunnels.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**rathole (NAT-traversal reverse tunnel)**](rathole-org-rathole.md) | Rust frp alternative for exposing services behind NAT; its 2021 loopback test beat frp 0.38 4.4x on TCP, a 2025 third-party run 1.8x, both CPU-bound. | B | 🟡 Holds up in part |
+| [**BoringTun (Cloudflare's userspace WireGuard)**](cloudflare-boringtun.md) | Cloudflare's Rust userspace WireGuard; it never published speed numbers, and the one independent iperf3 test put it at half of wireguard-go's throughput. | B | ❌ Doesn't hold up |
