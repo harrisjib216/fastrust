@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/tim-harding/soa-rs",
+  "name": "soa-rs (Vec-like structure-of-arrays container)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "Vec<T> of structs (array-of-structures layout)",
+  "verdict": "downgrade",
+  "verdict_reason": "The single published number is a Criterion microbenchmark summing dot products of 2^16 four-float vectors: 132 us with Vec against 22 us with Soa, the README's 6x. The README links the chunked Soa loop (eight running sums) but does not say whether the 132 us is the plain Vec loop or the matching chunked-Vec loop, so part of the gap may come from the different reduction rather than the layout; no hardware, toolchain or date is given and the figure dates from February 2024, before the soapy-to-soa-rs rename.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark source is public, but one sentence reports one pair of numbers with no hardware or rustc version.",
+  "claimed_speedup": "Sum of dot products of 2^16 4D vectors: Vec 132 us vs Soa 22 us, a 6x improvement",
+  "workload": "Criterion benchmark summing the dot products of two collections of 65,536 Vec4 values (four f32 fields, each field 64-byte aligned in the SoA).",
+  "metric": "time (us per iteration)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024-02",
+  "benchmark_url": "https://github.com/tim-harding/soa-rs/blob/016d80e3f3db313882aa18c2efa81e7c815af952/README.md",
+  "repo_url": "https://github.com/tim-harding/soa-rs",
+  "docs_url": "https://docs.rs/soa-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std",
+  "install": "cargo add soa-rs",
+  "maintenance_status": "active (1.0.1; last commit 2026-07-26)",
+  "stars": null,
+  "last_commit": "2026-07-26",
+  "one_liner": "Derive-macro structure-of-arrays Vec: one README microbenchmark shows 22 us vs 132 us for Vec<struct> (6x) on a dot-product sum, without saying which Vec loop.",
+  "how_it_is_fast": "Stores each field of the struct in its own contiguous, optionally aligned array inside one allocation, so a loop that reads a few fields streams only those bytes and the compiler can vectorize across elements instead of shuffling interleaved fields.",
+  "use_it_when": [
+    "Hot loops that read a few fields of many small structs, especially numeric code that should vectorize",
+    "You want SoA layout without hand-maintaining parallel Vecs"
+  ],
+  "skip_it_when": [
+    "Code that usually touches whole elements, or needs &T to an element: Soa hands out per-field references instead",
+    "Small collections where layout doesn't matter"
+  ],
+  "caveats": [
+    "One microbenchmark on unstated hardware, from February 2024",
+    "The README doesn't say whether the 132 us Vec figure is the plain or the chunked Vec loop; the benchmark file has both"
+  ],
+  "tradeoffs": [
+    "Elements are accessed through generated Ref/RefMut types rather than &T",
+    "Each push writes to several arrays"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tim-harding/soa-rs/blob/016d80e3f3db313882aa18c2efa81e7c815af952/README.md",
+      "quote": "comparison that sums the dot products of 2¹⁶ 4D vectors. The `Vec` version runs\nin 132µs and the `Soa` version runs in 22µs, a 6x improvement."
+    },
+    {
+      "url": "https://github.com/tim-harding/soa-rs/blob/016d80e3f3db313882aa18c2efa81e7c815af952/README.md",
+      "quote": "[benchmark](https://github.com/tim-harding/soa-rs/blob/92c12415d1fb8b9f2a015b35ff02a23b0e3aaa96/soa-rs-testing/benches/benchmark.rs#L82-L88)"
+    },
+    {
+      "url": "https://github.com/tim-harding/soa-rs/blob/016d80e3f3db313882aa18c2efa81e7c815af952/soa-rs-testing/benches/benchmark.rs",
+      "quote": "let soa1: Soa<_> = rng.collect_vec4(1 << 16);"
+    },
+    {
+      "url": "https://github.com/tim-harding/soa-rs/blob/016d80e3f3db313882aa18c2efa81e7c815af952/soa-rs-testing/benches/benchmark.rs",
+      "quote": "c.bench_function(\"chunked-soa\", |b| {"
+    },
+    {
+      "url": "https://github.com/tim-harding/soa-rs/blob/016d80e3f3db313882aa18c2efa81e7c815af952/soa-rs-testing/benches/benchmark.rs",
+      "quote": "c.bench_function(\"chunked-vec\", |b| {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

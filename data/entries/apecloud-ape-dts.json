@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/apecloud/ape-dts",
+  "name": "ape-dts (MySQL/Postgres/Mongo/Redis data migration and CDC)",
+  "domain": "storage",
+  "category": "data-infrastructure",
+  "baseline": "Debezium (debezium/connect 2.7, MySQL source to a JDBC sink through Kafka Connect) on a 4c8g node",
+  "verdict": "downgrade",
+  "verdict_reason": "The October 2024 benchmark, run by the authors with sysbench between two 8c16g MySQL 8.2.0 hosts, has ape-dts at 126582 rows/s against Debezium's 4051 for a snapshot copy (31x) and 19450 vs 3175 (10 tables) and 26287 vs 2951 (1 table) rows/s for CDC, 6x to 9x (derived from page data). The Debezium setup and connector configuration are not given beyond a pointer to Debezium's own 2000-6000 rows/s JDBC sink figure, and Debezium's pipeline also goes through Kafka. The current docs drop Debezium entirely and compare only ape-dts releases, so the head-to-head is a single, unrevisited first-party run.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the sysbench commands and machine sizes are published, but not the Debezium configuration, and the comparison has not been repeated since 2024.",
+  "claimed_speedup": "MySQL to MySQL snapshot on 4c8g: 126582 rows/s vs 4051 for Debezium; CDC, updates on 10 tables: 19450 vs 3175 rows/s; updates on 1 table: 26287 vs 2951 rows/s. Ratios about 31x, 6.1x and 8.9x (derived from page data)",
+  "workload": "MySQL to MySQL migration of sysbench data: a snapshot of 10 tables x 5,000,000 rows, and CDC replay of about 3,200,000 oltp_update_index binlog changes spread over 10 tables or concentrated on 1.",
+  "metric": "throughput (rows per second)",
+  "hardware": "Three Baidu BCC 8c16g machines (source MySQL, target MySQL, migration task); ape-dts limited to 1c2g/2c4g/4c8g, Debezium 4c8g",
+  "os": "",
+  "toolchain": "ape-dts 2.0.x vs debezium/connect:2.7; MySQL 8.2.0",
+  "benchmark_date": "2024-10",
+  "benchmark_url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+  "repo_url": "https://github.com/apecloud/ape-dts",
+  "docs_url": "https://github.com/apecloud/ape-dts/tree/main/docs/en",
+  "license": "AGPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (Docker image apecloud/ape-dts, or build with cargo)",
+  "install": "docker pull apecloud/ape-dts (or cargo build --release from the repository)",
+  "maintenance_status": "active (2.1.0 in development; last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Rust data-migration and CDC tool; its 2024 benchmark had it 6-31x Debezium's rows/s for MySQL to MySQL, a comparison the current docs no longer carry.",
+  "how_it_is_fast": "Reads the binlog or table snapshot and writes straight to the target with batched, multi-row statements and a parallelizer that splits work by table and key, in one process with no Kafka hop or JVM.",
+  "use_it_when": [
+    "Point-to-point MySQL/Postgres/Mongo/Redis migration or CDC where you don't need Kafka in the middle",
+    "Small machines: the 1c2g ape-dts run already beat the 4c8g Debezium figure"
+  ],
+  "skip_it_when": [
+    "You already run Kafka Connect and need Debezium's connector ecosystem and event stream",
+    "AGPL-3.0 is a problem for how you would ship or host it"
+  ],
+  "caveats": [
+    "Debezium's configuration (batch size, sink mode) is not published; the docs cite Debezium's own 2000-6000 rows/s range for its JDBC sink",
+    "The Debezium comparison was dropped in later docs, which compare ape-dts versions only",
+    "Target MySQL ran at 552% CPU under ape-dts vs 51.2% under Debezium, so the target was also doing far more work"
+  ],
+  "tradeoffs": [
+    "No Kafka topic in between: other consumers can't replay the change stream"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "Run tests with [ape_dts](/docs/en/tutorial/mysql_to_mysql.md) and [debezium](https://github.com/debezium/debezium)."
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "The source database, target database, and data migration task are located on 3 Baidu BCC machines within the same network, each with a specification of 8c16g."
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "Generate 10 tables through sysbench oltp_read_write, each with 5,000,000 records."
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "| ape_dts | 4c8g | 126582 | 13.8% / 5.2% | 552% / 5.1% |\n| debezium | 4c8g |\t4051 | 21.5% / 5.2% | 51.2% / 5.1% |"
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "According to [debezium official](https://debezium.io/blog/2023/12/20/JDBC-sink-connector-batch-support/): RPS varies between 2000 and 6000 depending on batch.size and the storage format of data in Kafka."
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "Generate binlogs on 10 tables through sysbench oltp_update_index, about 3,200,000 records."
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "| ape_dts | 4c8g | 19450 | 19.2% / 5.2% | 689% / 5.1% |\n| debezium | 4c8g | 3175 | 17.9% / 5.2% | 118% / 5.1% |"
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "| ape_dts | 4c8g | 26287 | 18.2% / 5.2% | 685% / 6.5% |\n| debezium | 4c8g | 2951 | 20.4% / 5.2% | 98% / 6.5% |"
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/docs/en/benchmark.md",
+      "quote": "| Version | mysql:8.2.0| mysql:8.2.0 |"
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/b6748038c8a2471fb48a114be856a146e08acfef/README.md",
+      "quote": "| ape_dts:2.0.1\t| debezium/connect:2.7 |"
+    },
+    {
+      "url": "https://github.com/apecloud/ape-dts/blob/56678c023cc7bbc411ae921bce702039d86ed2b6/docs/en/benchmark.md",
+      "quote": "| Node Specs | ape-dts 2.0.26.1 (Rows/s) | ape-dts 2.0.25 (Rows/s) | ape-dts 2.0.23 (Rows/s) |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

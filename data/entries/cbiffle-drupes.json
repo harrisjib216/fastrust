@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/cbiffle/drupes",
+  "name": "drupes (duplicate file finder)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "fdupes (C) and rmlint (C), versions not stated",
+  "verdict": "confirm",
+  "verdict_reason": "On 14 GB of git repositories and 15 GB of photos, drupes took 2.522 s and 0.398 s with a cold page cache against 19.322 s and 3.144 s for fdupes and 9.513 s and 1.341 s for rmlint, and 0.716 s and 0.098 s warm against 3.134 s and 2.131 s (fdupes) and 2.206 s and 0.865 s (rmlint): 3.1x to 22x (derived from page data), so the README's own '1.7 - 7.9x' and '2.5-22x' ranges are if anything conservative. Part of the fdupes gap is work skipped: drupes trusts BLAKE3 instead of comparing bytes, which the author's thread says roughly doubles its time when turned on, and it uses every core.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; two datasets, cold and warm cache, but single timings, no tool versions, and the hardware only in the author's launch thread.",
+  "claimed_speedup": "Cold cache, 14G of git repos / 15G of photos: drupes 2.522s / 0.398 vs fdupes 19.322 s / 3.144 s and rmlint 9.513 s / 1.341 s; warm cache: 0.716 s / 0.098 s vs fdupes 3.134 s / 2.131 s and rmlint 2.206 s / 0.865 s; README: 1.7 - 7.9x cold, 2.5-22x warm",
+  "workload": "Finding all duplicate files in 14 GB of git repositories and 15 GB of photos, with the filesystem cache dropped before each run and with it warm.",
+  "metric": "wall time",
+  "hardware": "Ryzen 7840HS laptop with NVMe SSD (per the author's launch thread)",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "2024-10",
+  "benchmark_url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+  "repo_url": "https://github.com/cbiffle/drupes",
+  "docs_url": null,
+  "license": "MPL-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform with a Rust toolchain",
+  "install": "cargo install --path . from a checkout (not published on crates.io)",
+  "maintenance_status": "stale (last commit 2024-10-18)",
+  "stars": null,
+  "last_commit": "2024-10-18",
+  "one_liner": "Parallel BLAKE3 duplicate-file finder: 3-8x faster than fdupes and rmlint with a cold cache and up to 22x warm, partly by skipping byte-for-byte checks.",
+  "how_it_is_fast": "Hashes in parallel on all cores with BLAKE3, skips files whose size is unique, hashes only the start of a file first and stops if that prefix is unique, and trusts the hash instead of comparing duplicates byte for byte.",
+  "use_it_when": [
+    "Deduplicating large trees on SSDs or other random-access storage",
+    "A quick multi-core replacement for fdupes in scripts"
+  ],
+  "skip_it_when": [
+    "Optical media, tape or slow spinning disks, where the README says it performs poorly",
+    "You need fdupes' interactive UI or byte-exact checks by default"
+  ],
+  "caveats": [
+    "fdupes compares bytes by default; drupes only does with --paranoid",
+    "Single runs on one laptop; tool versions not stated",
+    "The README's stated ranges don't match its tables (the tables give 3.1x to 22x)"
+  ],
+  "tradeoffs": [
+    "Relies on BLAKE3 collision resistance unless --paranoid is given",
+    "Saturates all cores and the disk queue while it runs"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "In a very conservative test, where I drop the entire system's filesystem cache\nbefore measuring (to ensure that reads are coming from disk and not memory),\n`drupes` is 1.7 - 7.9x faster than the other tools I use:"
+    },
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "| Tool | 14G of git repos | 15G of photos |"
+    },
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "| fdupes | 19.322 s | 3.144 s |\n| rmlint | 9.513 s | 1.341 s |\n| **drupes** | 2.522s | 0.398 |"
+    },
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "this case the gap widens to 2.5-22x (larger files make the gap larger):"
+    },
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "| fdupes | 3.134 s | 2.131 s |\n| rmlint | 2.206 s | 0.865 s |\n| **drupes** | 0.716 s | 0.098 s |"
+    },
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "`drupes` trusts BLAKE3 to be collision-resistant, so it doesn't need to do\n   byte-for-byte comparisons of files it's already hashed."
+    },
+    {
+      "url": "https://github.com/cbiffle/drupes/blob/ebef7d5a6a4996f568bb064e1bdcf1c976d9cdc3/README.mkdn",
+      "quote": "In particular, `drupes` does not perform well on CDs, DVDs, floppies, or tape."
+    },
+    {
+      "url": "https://hachyderm.io/api/v1/statuses/113320848972250123",
+      "quote": "my tool: 0.181s."
+    },
+    {
+      "url": "https://hachyderm.io/api/v1/statuses/113320848972250123",
+      "quote": "Turning on optional byte-for-byte comparisons, in case you've found the first real-world blake3 collision, ups it to 0.379s."
+    },
+    {
+      "url": "https://hachyderm.io/api/v1/statuses/113320997854073466",
+      "quote": "This is on my laptop; Ryzen 7840HS with an NVMe disk on Linux."
+    }
+  ],
+  "checked": "2026-12-09"
+}
