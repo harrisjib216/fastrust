@@ -38,7 +38,8 @@
   "caveats": [
     "Geometric means over 53 benchmarks; individual benchmark ratios vary",
     "The std 'prebuilt' case cannot reuse a searcher, so it approximates by finding all matches in one haystack",
-    "CPU model and compiler flags not stated"
+    "CPU model and compiler flags not stated",
+    "An independent run by StringZilla's author (StringWars, measured 2026-11-27, memchr 2.8.3, -C target-cpu=native), which scans a corpus for every occurrence of each of its own lines, found no memmem advantage on that workload: memmem::Finder 15.4 GB/s against std::str::find 15.5 GB/s on an Intel Xeon 6 Granite Rapids, and on AWS Graviton4 std::str::find (19.3 GB/s) was the fastest non-StringZilla row."
   ],
   "tradeoffs": [
     "Pervasive unsafe code, covered by exhaustive, property-based and fuzz testing per the README",
@@ -64,7 +65,27 @@
     {
       "url": "https://github.com/BurntSushi/memchr/blob/master/README.md",
       "quote": "The bottom line here is that `core`'s substring search implementation is\nlimited to making use of SSE2, but not AVX."
+    },
+    {
+      "url": "https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/README.md",
+      "quote": "memmem::{Finder,FinderRev}        █████████████████▍   15.4 GB/s"
+    },
+    {
+      "url": "https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/README.md",
+      "quote": "std::str::{find,rfind}            █████████████████▍   15.5 GB/s"
+    },
+    {
+      "url": "https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/README.md",
+      "quote": "The folder tables cover several CPUs and GPUs, using Rust with `-C target-cpu=native` optimization flag."
+    },
+    {
+      "url": "https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/find/README.md",
+      "quote": "| `stringzilla::find`, long lines          | 13.4 GB/s |   0.69× | `std::str::find`     | 19.3 GB/s |"
+    },
+    {
+      "url": "https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/find/README.md",
+      "quote": "Measured November 27, 2026."
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-09"
 }

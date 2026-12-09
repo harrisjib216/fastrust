@@ -6,8 +6,8 @@
   "baseline": "Rollup (with esbuild for transforms and minification), the bundler Rolldown replaces in Vite; also esbuild 0.28.2 and Rspack 2.3.5",
   "verdict": "downgrade",
   "verdict_reason": "rolldown.rs shows Rolldown bundling 19k modules in 1.61s against 40.10s for Rollup + esbuild, about 25x (derived from page data), with no machine or date. The project's own CI no longer runs Rollup, because of its long build times. What CI does measure on the same 19,014-module app (December 2026) is Rolldown 1.4.0 at 1788.42 ms against esbuild's 2308.14 ms and Rspack's 3531.69 ms on Ubuntu, 1.3x and 2.0x faster, but bun 1.4.5 (911.80 ms) and Parcel 3.0.0-alpha.5 (1133.66 ms) were faster than Rolldown on all three operating systems.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party: the benchmark apps, configs and hyperfine runs are public and CI runs them on GitHub Actions Ubuntu, macOS and Windows runners, but the runners' CPUs are not stated, and the Rollup figure on the homepage has no stated setup.",
+  "evidence_tier": "B",
+  "tier_reason": "Beyond the project's own homepage figure and CI, an independent benchmark by the Rspack team (December 2026, GitHub Actions macOS, public configs) times Rolldown against Rollup with native transforms and against esbuild and Parcel on a production build.",
   "claimed_speedup": "rolldown.rs: Rolldown 1.61s, esbuild 1.70s, rspack 4.07s, Rollup + esbuild 40.10s bundling 19k modules. CI on apps/10000 (19014 modules, production mode with minification and sourcemaps), hyperfine mean: Ubuntu rolldown 1788.42 ms, esbuild 2308.14 ms, rspack 3531.69 ms, bun 911.80 ms, parcel 1133.66 ms; macOS rolldown 2696.61 ms, esbuild 3305.59 ms, rspack 5112.93 ms; Windows rolldown 1847.70 ms, esbuild 2079.63 ms, rspack 3347.28 ms. Rolldown is 1.13x to 1.29x faster than esbuild and 1.8x to 2.0x faster than Rspack, and bun is 2.0x faster than Rolldown on Ubuntu (derived from page data)",
   "workload": "Bundling a synthetic React app of 10,000 JSX components plus 9,014 JavaScript modules from node_modules (19,014 modules) for production with minification and sourcemaps; each tool's build script under hyperfine with its default run count, no plugins in the Rolldown config",
   "metric": "wall time (hyperfine mean)",
@@ -39,7 +39,8 @@
   "caveats": [
     "First-party benchmark on a synthetic app; the README warns results vary heavily by OS and hardware, and the macOS runs have large deviations (±657.44 ms for Rolldown)",
     "The 25x over Rollup comes only from the homepage, with no machine, date or Rollup version; Rollup is skipped in CI",
-    "The benchmark config uses no JavaScript plugins; real Rollup-style builds call plugin hooks across the Rust-JavaScript boundary, which this does not measure"
+    "The benchmark config uses no JavaScript plugins; real Rollup-style builds call plugin hooks across the Rust-JavaScript boundary, which this does not measure",
+    "An independent run by the Rspack team (build-tools-performance, GitHub Actions macos-15, 2026-12-03) did include Rollup: on its popular-libs app (50 libraries, production build with minification) Rolldown 1.3.2 took 865 ms against 6716 ms for Rollup 4.68.3 with SWC transforms and minification, about 7.8x (derived from page data), not 25x, and esbuild 0.28.2 (765 ms) and Parcel 3.0.0-alpha.5 (608 ms) were faster than Rolldown; Rolldown's output was 1857.4 kB against Rollup's 1770.7 kB."
   ],
   "tradeoffs": [
     "JavaScript plugin hooks run in Node.js and are called across the Rust-JavaScript boundary, so plugin-heavy builds keep part of Rollup's cost",
@@ -89,7 +90,47 @@
     {
       "url": "https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/apps/10000/rolldown.config.mjs",
       "quote": "output: {\n    minify: true,\n    sourcemap: true,"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "(2026-12-03 UTC+8, benchmark commit `daf190a0`)"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "A browser app that imports a small number of live exports from 50 popular, modern frontend libraries to compare tree-shaking quality across bundlers."
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "| Rollup 4.68.3        | 6716ms           | 6995ms             | 1770.7kB🥇  | 545.4kB🥇    |"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "| Rolldown 1.3.2       | 865ms🥉          | 698ms              | 1857.4kB    | 561.2kB      |"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "| esbuild 0.28.2       | 765ms🥈          | 730ms              | 2147.7kB    | 631.6kB      |"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "| Parcel 3.0.0-alpha.5 | 608ms🥇          | 417ms              | 2454.0kB    | 706.2kB      |"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "Minification is enabled in production for all tools."
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md",
+      "quote": "Benchmarks run on GitHub Actions with variable hardware, which may cause inconsistent results."
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/shared/rollup.config.mjs",
+      "quote": "import { minify, swc } from 'rollup-plugin-swc3';"
+    },
+    {
+      "url": "https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/.github/workflows/benchmark.yml",
+      "quote": "os: [macos-15]"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-09"
 }

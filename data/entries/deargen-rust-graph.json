@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/deargen/rust-graph",
+  "name": "rust-graph (all_pairs_dijkstra_path_length for Python, against NetworkX)",
+  "domain": "collections",
+  "category": "graphs",
+  "baseline": "NetworkX's all_pairs_dijkstra_path_length with a distance cutoff, on the same protein-surface mesh graph",
+  "verdict": "confirm",
+  "verdict_reason": "The README's \">10x faster than networkx\" holds on all three machines it reports (23x on an M1, 12x on a Ryzen 7 5800H, 15x on an EPYC 7V13), with results asserted equal to NetworkX's. The author also reports that without Rayon the Ryzen speedup drops to about 7x (7.12 s vs 1.04 s), so roughly half of the gain is multithreading; the Rust timing includes building its graph from the edge list while NetworkX's excludes graph construction, which if anything understates the gap.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is in the repository and the CPUs are named, but each figure is a single time.time() run on one mesh, and NetworkX, Python and rustc versions are not stated.",
+  "claimed_speedup": "MacBook Pro (M1): networkx 4.45 s vs rust-graph 0.19 s (23x); Ryzen R7 5800H: 6.83 s vs 0.57 s (12x), without rayon 7.12 s vs 1.04 s; AMD EPYC 7V13: 6.14 s vs 0.41 s (15x)",
+  "workload": "All-pairs Dijkstra shortest-path lengths with a cutoff radius of 12 over a weighted graph built from a protein surface mesh (PLY file), returning dict-of-dicts distances to Python",
+  "metric": "Wall time for one all-pairs run (time.time())",
+  "hardware": "Apple M1 MacBook Pro; AMD Ryzen 7 5800H (8 cores); AMD EPYC 7V13 (48 cores) Azure VM",
+  "os": "",
+  "toolchain": "Not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+  "repo_url": "https://github.com/deargen/rust-graph",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (Python bindings via PyO3)",
+  "platforms": "Python wheels from PyPI",
+  "install": "pip install rust-graph",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-04-23",
+  "one_liner": "Single-function Rust replacement for NetworkX's all_pairs_dijkstra_path_length with a cutoff: 12-23x faster on three machines, about 7x of it without multithreading.",
+  "how_it_is_fast": "Runs one compiled Dijkstra per source node over an adjacency list built from the edge list, in parallel across sources with Rayon, and returns the nested distance dictionaries in one call instead of NetworkX's Python generator of per-node dicts.",
+  "use_it_when": [
+    "You call NetworkX all_pairs_dijkstra_path_length with a cutoff on mesh or molecular graphs and it dominates runtime"
+  ],
+  "skip_it_when": [
+    "You need any other graph algorithm: this is the only function implemented",
+    "rustworkx or igraph already cover your algorithm and you do not need the cutoff parameter"
+  ],
+  "caveats": [
+    "Single run per machine on one input mesh; no library versions",
+    "About half of the speedup is Rayon parallelism (6.8x single-threaded on the Ryzen, derived from page data)",
+    "The author found rustworkx unsuitable (no cutoff, slow conversion of lazy results), so it was not timed"
+  ],
+  "tradeoffs": [
+    "One function; inputs must be given as a weighted edge list rather than a NetworkX graph"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "### MacBook Pro (M1)\n\n23x as fast as `networkx`:\n\n```\nnetworkx Dijkstra took 4.45 s\nrust-graph Dijkstra took 0.19 s\n```"
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "12x as fast as `networkx`:\n\n```\nnetworkx Dijkstra took 6.83 s\nrust-graph Dijkstra took 0.57 s\n```"
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "If not using rayon parallelism, it's twice as slow:\n\n```\nnetworkx Dijkstra took 7.12 s\nrust-graph Dijkstra took 1.04 s\n```"
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "15x as fast as `networkx`:\n\n```\nnetworkx Dijkstra took 6.14 s\nrust-graph Dijkstra took 0.41 s\n```"
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "### Azure server (AMD EPYC 7V13 64-Core Processor)"
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "### Personal laptop (AMD Ryzen R7 5800H (8 cores, 20MB total cache, 3.2 GHz, boost up to 4.4 GHz))"
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/README.md",
+      "quote": "Graph algorithms implemented in Rust, available as a Python package. >10x faster than `networkx`."
+    },
+    {
+      "url": "https://github.com/deargen/rust-graph/blob/2cdbc3a6b861f2e273b4526e5a93016df9b65049/tools/benchmark.py",
+      "quote": "radius = 12.0"
+    }
+  ],
+  "checked": "2026-12-09"
+}

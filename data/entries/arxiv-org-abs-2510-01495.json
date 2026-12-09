@@ -1,0 +1,74 @@
+{
+  "id": "https://arxiv.org/abs/2510.01495",
+  "name": "Rust kernels for the Python Tensor Toolbox (pyttb), Sandia study, against Python loops, Numba and pyttb's NumPy code",
+  "domain": "numerics-and-media",
+  "category": "linear-algebra",
+  "baseline": "Single-loop pure-Python implementations of the dot product and dense matrix-vector product, the same loops compiled with Numba, and pyttb 1.8.2's NumPy implementation of sparse tensor-times-vector",
+  "verdict": "downgrade",
+  "verdict_reason": "The \"greater than 2 orders of magnitude\" gains are against interpreted Python for-loops, which no NumPy user would write; against the same loops under Numba the paper reports negligible differences at larger sizes, so the lasting advantage is first-call overhead (about 1.44e-4 s vs 0.317 s for Numba's compile). The one comparison against real library code, pyttb's NumPy sparse tensor-times-vector, shows about one order of magnitude, read off a figure, with the authors unsure how much comes from memory layout, compiler optimization or FFI.",
+  "evidence_tier": "D",
+  "tier_reason": "Academic paper from a national-lab collaboration that states hardware and every package and crate version, but the runtimes appear only in plots (the text gives orders of magnitude), and the Rust and benchmark code are not published.",
+  "claimed_speedup": "Rust from Python vs Python: \"greater than 2 orders of magnitude\" for dot product and dense matrix-vector product, \"approximately 1 order of magnitude\" for sparse tensor times vector against pyttb; vs Numba: negligible differences at larger vector sizes. First-call overhead, dot product of 10^3 elements: Rust from Python 1.44 × 10^-4 s vs Numba 3.17 × 10^-1 s",
+  "workload": "Vector dot product (10^3 to 10^8 elements), dense matrix-vector product, and sparse third-order tensor times vector (1% density, dimensions 100 to 1200), called from Python",
+  "metric": "Average runtime over 30 trials per size, plus estimated first-call overhead",
+  "hardware": "AMD EPYC 9345P (1.8 GHz), 768 GB RAM",
+  "os": "Red Hat Enterprise Linux 9.5",
+  "toolchain": "Rust 1.81, PyO3 0.25.0, ndarray 0.16.1, rust-numpy 0.25.0; Python 3.12, NumPy 2.2.6, Numba 0.61.2, pyttb 1.8.2, maturin 1.9.4",
+  "benchmark_date": "2025-10",
+  "benchmark_url": "https://arxiv.org/html/2510.01495v1",
+  "repo_url": null,
+  "docs_url": "https://arxiv.org/abs/2510.01495",
+  "license": null,
+  "usability": "reference",
+  "language": "Rust (Python extension via PyO3 and maturin)",
+  "platforms": "Linux (as tested)",
+  "install": "Not released; pyttb itself is pip install pyttb",
+  "maintenance_status": "unknown",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Study of Rust extension kernels for pyttb: 100x+ over pure-Python loops but level with Numba, and about 10x over pyttb's NumPy sparse tensor-times-vector, figures only.",
+  "how_it_is_fast": "The kernels are compiled Rust loops over ndarray views of NumPy arrays passed through rust-numpy, so there is no per-element interpreter work and no JIT compilation on first call; the sparse kernel iterates nonzeros directly instead of through pyttb's NumPy index arithmetic.",
+  "use_it_when": [
+    "As evidence that a Rust extension can replace hot NumPy-based loops in a tensor library with about a 10x gain on sparse kernels",
+    "You choose between Numba and a PyO3 extension and care about first-call latency"
+  ],
+  "skip_it_when": [
+    "As an estimate of Rust vs NumPy for vectorized dense work: the dense baselines were pure-Python loops",
+    "You need the code: it is not published"
+  ],
+  "caveats": [
+    "Runtimes only in plots; the text gives orders of magnitude",
+    "Pure-Python loop baselines for the two simple kernels",
+    "The authors do not isolate why the sparse kernel is faster"
+  ],
+  "tradeoffs": [
+    "A compiled extension module per platform instead of Numba's on-the-fly JIT"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2510.01495v1",
+      "quote": "Demonstration of runtime performance improvements greater than 2 orders of magnitude using Rust from Python over Python for two simple tensor kernels: vector dot product and dense matrix-vector product; and • Demonstration of runtime performance improvements by approximately 1 order of magnitude using Rust from Python over Python for a more advanced tensor kernel: sparse tensor times vector product."
+    },
+    {
+      "url": "https://arxiv.org/html/2510.01495v1",
+      "quote": "We implement Equation 1 using a single loop over the two vectors in Python, Rust, and using Rust from Python."
+    },
+    {
+      "url": "https://arxiv.org/html/2510.01495v1",
+      "quote": "At larger vector sizes, the plot illustrates negligible differences between the average runtime performance between using Rust from Python, Rust, and using Numba ."
+    },
+    {
+      "url": "https://arxiv.org/html/2510.01495v1",
+      "quote": "Table 1: Estimated overhead costs (in seconds) for using Rust from Python and using the Numba Python JIT compiler for the vector dot product. Size of Vector Rust from Python Numba 10 3 10^{3} 1.44 × 10 − 4 1.44\\times 10^{-4} 3.17 × 10 − 1 3.17\\times 10^{-1}"
+    },
+    {
+      "url": "https://arxiv.org/html/2510.01495v1",
+      "quote": "The results shown in Figure 4 demonstrate an improved runtime performance of approximately 1 order of magnitude when using Rust from Python over using the Python implementation in pyttb ."
+    },
+    {
+      "url": "https://arxiv.org/html/2510.01495v1",
+      "quote": "All numerical experiments were performed on a system with an AMD 1.8 GHz EPYC 9345P processor and 768GB RAM, running Red Hat Enterprise Linux Release (RHEL) 9.5 and the following versions of Python, Rust, and their respective packages and crates: • Python 3.12 and the following packages: pyttb 1.8.2, NumPy 2.2.6, Maturin 1.9.4, Numba 0.61.2; and • Rust 1.81 and the following crates: PyO3 0.25.0, Ndarray 0.16.1, rust-numpy 0.25.0, Rand 0.9.2, rand_distr 0.5.1."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -39,9 +39,10 @@
     "Secret material: the crate documents its GeneralPurpose engine as not constant-time and offers no constant-time SIMD engine"
   ],
   "caveats": [
-    "First-party numbers on an unnamed machine; no third-party run yet",
+    "First-party speedup numbers on an unnamed machine",
     "Only 3 KiB and 3 MiB inputs were measured; short inputs may gain less",
-    "Wall-clock and instruction counts are from the PR description, not a published report"
+    "Wall-clock and instruction counts are from the PR description, not a published report",
+    "A third-party run in the base64-turbo README (criterion, one core of AWS c8a/c7i/c8g.large, about 2026-12-01) measured the Simd engine of base64 0.23 at 64 KiB at 13.5 / 27.6 GiB/s encode / decode on Zen 5, 9.2 / 14.1 on Sapphire Rapids and 5.5 / 5.2 on Graviton4, level with or ahead of base64-simd 0.8; it did not time the scalar engine, so the speedup itself is still first-party only."
   ],
   "tradeoffs": [
     "The simd-unsafe feature (on by default) is the crate's only use of unsafe",
@@ -76,7 +77,27 @@
     {
       "url": "https://github.com/marshallpierce/rust-base64/blob/master/src/prelude.rs",
       "quote": "pub use crate::engine::general_purpose::STANDARD as BASE64_STANDARD;"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md",
+      "quote": "the same core. Encode / decode at **64 KiB**, in GiB/s:"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md",
+      "quote": "| [base64](https://crates.io/crates/base64) | Rust | MIRI + Fuzz | 13.5 / 27.6 | 9.2 / 14.1 | 5.5 / 5.2 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md",
+      "quote": "| [base64-simd](https://crates.io/crates/base64-simd) | Rust | none published | 14.6 / 14.5 | 9.5 / 9.3 | 5.6 / 4.7 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md",
+      "quote": "`c8a.large`: AMD EPYC 9R45 (Zen 5). `c7i.large`: Intel Xeon Platinum 8488C (Sapphire Rapids). `c8g.large`: AWS Graviton4 (Neoverse V2), NEON."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/encoding_bench.rs",
+      "quote": "let std_engine = Simd::standard(GeneralPurposeConfig::new());"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-09"
 }
