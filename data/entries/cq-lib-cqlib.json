@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/cq-lib/cqlib",
+  "name": "Cqlib (quantum computing SDK with a Rust core)",
+  "domain": "numerics-and-media",
+  "category": "quantum-simulation",
+  "baseline": "Qiskit 2.5.0 (circuit construction; ReverseEstimatorGradient for gradients) and PennyLane adjoint differentiation",
+  "verdict": "downgrade",
+  "verdict_reason": "The 26x gradient advantage is real but is against Qiskit's Python ReverseEstimatorGradient path. Against PennyLane's adjoint differentiation, Cqlib is 3.2x faster up to 12 qubits but slower at 14 and 16 qubits. In circuit construction, Cqlib wins five of seven common tasks against Qiskit's own Rust-backed core and loses parameterized SU2 and QV100; those ratios are only in a figure. The compiler comparison reports gate counts and depth, roughly on par (geometric-mean ratios 0.93-1.02), not compile time.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (China Telecom's Tianyan group); Benchpress runs state the Apple M2, CPython 3.14.5, Qiskit 2.5.0 and release/LTO/codegen-units=1 build, but the gradient table's machine is not separately stated and the construction ratios are chart-only.",
+  "claimed_speedup": "Full-gradient evaluation, 2-12 qubits: geometric mean relative time 3.163 (PennyLane) and 26.148 (Qiskit) vs Cqlib; Qiskit-to-Cqlib ratio 2.458 to 45.052 (geometric mean 15.240) over all 32 configurations; PennyLane faster at 14 and 16 qubits. Circuit construction: Cqlib faster in five of seven tasks vs Qiskit (chart only)",
+  "workload": "Full parameter gradient of <Z0> for RY/RZ circuits with linear CX entanglers at 2-16 qubits and depths 2-8 (Cqlib and PennyLane adjoint, Qiskit ReverseEstimatorGradient); seven Benchpress circuit-construction tasks; QASMBench compilation to four topologies and FakeTorino.",
+  "metric": "time",
+  "hardware": "Apple M2 (Benchpress and compilation runs)",
+  "os": "macOS",
+  "toolchain": "Release build with LTO and codegen-units=1; CPython 3.14.5; Qiskit 2.5.0",
+  "benchmark_date": "2026-11",
+  "benchmark_url": "https://arxiv.org/html/2611.29983v1",
+  "repo_url": "https://github.com/cq-lib/cqlib",
+  "docs_url": "https://qc.zdxlz.com/cqlib",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust core with Python (PyO3) and C bindings",
+  "platforms": "Linux, macOS, Windows; x86-64 SIMD paths and aarch64",
+  "install": "pip install \"cqlib>=2.0.0\"",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Rust-core quantum SDK; 26x faster gradients than Qiskit's ReverseEstimatorGradient and 3.2x PennyLane up to 12 qubits, but PennyLane wins at 14-16 qubits.",
+  "how_it_is_fast": "Circuits, state vectors and compilation passes live in one Rust core shared by the Python and C interfaces, avoiding conversions between representations; state-vector kernels use runtime-selected SIMD and switch to Rayon parallelism at 14 qubits, and gradients use adjoint differentiation.",
+  "use_it_when": [
+    "Variational or QML workloads on small to mid-sized circuits (up to about 12 qubits) where gradient time dominates",
+    "You target QCIS hardware on the Tianyan cloud"
+  ],
+  "skip_it_when": [
+    "Gradients on 14+ qubit circuits, where PennyLane's adjoint path was faster",
+    "Quantum-volume-style circuit construction, where Qiskit's native builder was faster"
+  ],
+  "caveats": [
+    "First-party benchmark",
+    "Gradient comparison mixes differentiation methods (adjoint vs Qiskit's reverse estimator path)",
+    "Qiskit's core is itself largely Rust, so construction margins are not Rust vs Python"
+  ],
+  "tradeoffs": [
+    "Smaller ecosystem than Qiskit or PennyLane"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "For 2-12 qubits, Cqlib gives the shortest time in all 24 configurations across the four circuit depths. Relative time is defined as the reference-framework time divided by the Cqlib time. Over this range, the geometric mean relative times of PennyLane and Qiskit are 3.163 and 26.148, respectively."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "For the eight configurations with 14 or 16 qubits, PennyLane is faster than Cqlib, indicating a performance crossover at larger state-vector sizes. Cqlib remains faster than Qiskit in all 32 configurations. The Qiskit-to-Cqlib time ratio ranges from 2.458 to 45.052, with a geometric mean of 15.240."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "Cqlib and PennyLane use adjoint differentiation, while Qiskit uses the ReverseEstimatorGradient path."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "As shown in Figure 3 , Cqlib achieves lower execution time in five of the seven commonly supported tasks."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "In contrast, Qiskit shows lower median execution times for the parameterized SU2 and QV100 circuit-construction tasks."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "were run on a macOS computer equipped with an Apple M2 chip. The system platform identifier was Darwin, and the Python runtime environment was CPython 3.14.5. The experiments used Cqlib and Qiskit 2.5.0."
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "The core was compiled in release mode with link-time optimization enabled and codegen-units=1"
+    },
+    {
+      "url": "https://arxiv.org/html/2611.29983v1",
+      "quote": "The current kernel therefore uses 14 qubits as the parallelization threshold."
+    }
+  ],
+  "checked": "2026-12-09"
+}
