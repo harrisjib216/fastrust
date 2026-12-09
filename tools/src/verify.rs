@@ -146,6 +146,13 @@ fn remove_blocks(text: &str, tag: &str) -> String {
     let mut result = String::with_capacity(text.len());
     let mut position = 0;
     while let Some(start) = lower[position..].find(&open).map(|i| i + position) {
+        // `<style` must not match `<styled-content>` (JATS) and swallow the rest of the page.
+        let next = lower[start + open.len()..].chars().next();
+        if !matches!(next, Some('>' | '/') | Some(' ' | '\t' | '\n' | '\r')) {
+            result.push_str(&text[position..start + open.len()]);
+            position = start + open.len();
+            continue;
+        }
         result.push_str(&text[position..start]);
         result.push(' ');
         match lower[start..].find(&close) {
@@ -251,6 +258,13 @@ mod tests {
         assert_eq!(decode_entities("a &amp;lt; b &#8212; c &#x2014; d &#39;e&#39;"), "a &lt; b — c — d 'e'");
         assert_eq!(decode_entities("&#bad; &#999999999;"), "&#bad; &#999999999;");
         assert_eq!(normalize(&decode_entities("That&rsquo;s &ldquo;2&times;&rdquo; &mdash; ok")), "that's \"2×\" - ok");
+    }
+
+    #[test]
+    fn tags_sharing_a_prefix_are_kept() {
+        let page = "<p>a <styled-content>b</styled-content> c</p><style>p{}</style><p>d 5.53</p>";
+        let stripped = strip_tags(&remove_blocks(page, "style"), " ");
+        assert_eq!(normalize(&stripped), "a b c d 5.53");
     }
 
     #[test]
