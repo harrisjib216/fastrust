@@ -7,6 +7,8 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**ferromark (Markdown to HTML)**](sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
+| [**pulldown-cmark (CommonMark pull parser)**](pulldown-cmark-pulldown-cmark.md) | Rust's default CommonMark parser: renders Markdown to HTML 1.05x-1.8x faster than md4c (C) and about 3.8x faster than comrak, though ferromark is now 2.3x-2.7x faster still. | A | ✅ Holds up |
+| [**html5ever (Servo's HTML5 parser)**](servo-html5ever.md) | Servo's spec-compliant HTML5 parser: the README's C-like speed held against Gumbo (1.36x faster) but not MyHTML (6.2x slower) in the only C comparison, from 2016. | B | 🟡 Holds up in part |
 | [**lol_html (streaming HTML rewriter)**](cloudflare-lol-html.md) | Cloudflare's spec-following streaming HTML rewriter; a 2022 third-party run had it 4x-7.9x faster than html5ever's tokenizer with nothing to rewrite. | B | 🟡 Holds up in part |
 | [**html-to-markdown-rs (Kreuzberg/Xberg HTML to Markdown converter)**](xberg-io-html-to-markdown.md) | Rust rewrite of a markdownify-derived Python converter; much faster than its Python v1 and than Turndown, but several times slower than mdream in mdream's benchmark. | C | 🟡 Holds up in part |
 | [**mdream (HTML to Markdown, Rust engine)**](harlan-zw-mdream.md) | HTML-to-Markdown converter with a single-pass Rust engine; 6x to 10x faster than htmd and html2md in its own tables, but the "fastest" claim skips fast_html2md. | C | 🟡 Holds up in part |

@@ -150,11 +150,13 @@
 | [**rlibphonenumber (libphonenumber port)**](parsers-and-csv/vloldik-rlibphonenumber.md) | A Rust port of Google's libphonenumber that parses numbers about 4.5x faster than the C++ library with RE2 and 3x faster than the phonenumber crate, by its own benchmarks. | C | ✅ Holds up |
 | [**roxmltree (read-only XML tree)**](parsers-and-csv/razrfalcon-roxmltree.md) | Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree. | C | ✅ Holds up |
 | [**simd-csv (SIMD CSV reader)**](parsers-and-csv/medialab-simd-csv.md) | CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data. | C | ✅ Holds up |
+| [**ua-parser (uap-rust user-agent parser)**](parsers-and-csv/ua-parser-uap-rust-ua-parser.md) | The ua-parser project's official Rust user-agent parser; on the same data it ran about 2.5x faster than uap-cpp in the README's single M1 Pro runs. | C | ✅ Holds up |
 | [**chumsky (parser combinators)**](parsers-and-csv/codeberg-org-zesterer-chumsky.md) | Parser combinator library built for error recovery; 1.4x faster than nom 8 in a third-party run, and 2.5x faster than nom 7 in its own table. | B | 🟡 Holds up in part |
 | [**quick-xml (streaming XML reader)**](parsers-and-csv/tafia-quick-xml.md) | Pull-based XML reader and writer, 7.7x-19x faster than xml-rs in a 2023 third-party run; its own 50x figure is from 2019. | B | 🟡 Holds up in part |
 | [**quick-xml (serde deserializer)**](parsers-and-csv/tafia-quick-xml-serde.md) | serde support built on quick-xml's reader, about 10x faster than serde-xml-rs in its author's 2019 benchmark; no newer numbers. | C | 🟡 Holds up in part |
 | [**simdxml**](parsers-and-csv/simdxml-simdxml.md) | SIMD XML parser that builds a flat structural index with XPath 1.0; up to 4x faster than quick-xml on attribute-heavy files, near parity on text-heavy ones. | C | 🟡 Holds up in part |
 | [**winnow (parser combinators)**](parsers-and-csv/winnow-rs-winnow.md) | Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite. | C | 🟡 Holds up in part |
+| [**woothee (user-agent parser)**](parsers-and-csv/woothee-woothee-rust.md) | Rust port of Project Woothee's rule-based user-agent parser; its bench is about 185x faster than uaparser per parse, but woothee extracts far less. | C | 🟡 Holds up in part |
 | [**xmloxide (pure-Rust libxml2 reimplementation)**](parsers-and-csv/jonwiggins-xmloxide.md) | Memory-safe Rust rewrite of libxml2; parses at roughly libxml2's speed (3-13% slower on most documents) and serializes 1.5x-2.4x faster. | C | 🟡 Holds up in part |
 
 ## [Dates and times](dates-and-times/README.md)
@@ -185,6 +187,8 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**ferromark (Markdown to HTML)**](html-and-markdown/sebastian-software-ferromark.md) | Arena-based CommonMark and GFM renderer that its authors measured at 2.35x-2.72x pulldown-cmark's throughput and 5x-7x comrak's. | A | ✅ Holds up |
+| [**pulldown-cmark (CommonMark pull parser)**](html-and-markdown/pulldown-cmark-pulldown-cmark.md) | Rust's default CommonMark parser: renders Markdown to HTML 1.05x-1.8x faster than md4c (C) and about 3.8x faster than comrak, though ferromark is now 2.3x-2.7x faster still. | A | ✅ Holds up |
+| [**html5ever (Servo's HTML5 parser)**](html-and-markdown/servo-html5ever.md) | Servo's spec-compliant HTML5 parser: the README's C-like speed held against Gumbo (1.36x faster) but not MyHTML (6.2x slower) in the only C comparison, from 2016. | B | 🟡 Holds up in part |
 | [**lol_html (streaming HTML rewriter)**](html-and-markdown/cloudflare-lol-html.md) | Cloudflare's spec-following streaming HTML rewriter; a 2022 third-party run had it 4x-7.9x faster than html5ever's tokenizer with nothing to rewrite. | B | 🟡 Holds up in part |
 | [**html-to-markdown-rs (Kreuzberg/Xberg HTML to Markdown converter)**](html-and-markdown/xberg-io-html-to-markdown.md) | Rust rewrite of a markdownify-derived Python converter; much faster than its Python v1 and than Turndown, but several times slower than mdream in mdream's benchmark. | C | 🟡 Holds up in part |
 | [**mdream (HTML to Markdown, Rust engine)**](html-and-markdown/harlan-zw-mdream.md) | HTML-to-Markdown converter with a single-pass Rust engine; 6x to 10x faster than htmd and html2md in its own tables, but the "fastest" claim skips fast_html2md. | C | 🟡 Holds up in part |

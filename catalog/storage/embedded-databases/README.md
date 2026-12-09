@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Raft Engine (log-structured store for TiKV's Multi-Raft logs)**](tikv-raft-engine.md) | A bitcask-style append-only store for Raft logs that replaced RocksDB in TiKV, cutting write I/O by up to 40% and CPU by 10%. | C | ✅ Holds up |
 | [**AgateDB (Rust port of Badger for TiKV)**](tikv-agatedb.md) | Experimental Rust port of Badger for TiKV; its own CI shows it 5x to 6x slower than RocksDB at writing small values, faster only at large-value reads. | A | 🟡 Holds up in part |
 | [**canopydb (B+tree KV store with a WAL)**](arthurprs-canopydb.md) | Pure-Rust B+tree KV store with a write-ahead log; beat redb on every test and RocksDB on reads in its author's run, but LMDB still reads faster. | A | 🟡 Holds up in part |
 | [**doublets (links storage)**](linksplatform-doublets-rs.md) | Associative links store that beats SQLite by 10x to 100x on (from, to) link operations but is mostly slower than SQLite when used to store ordinary records. | A | 🟡 Holds up in part |

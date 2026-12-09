@@ -34,6 +34,7 @@
 | [**crossbeam-channel**](channels/crossbeam-rs-crossbeam-crossbeam-channel.md) | Multi-producer multi-consumer channels with select!; its speed lead over std::sync::mpsc ended when std adopted its implementation in Rust 1.67. | D | 🟡 Holds up in part |
 | [**flume**](channels/zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
 | [**kanal**](channels/fereidani-kanal.md) | MPMC channel with sync and async APIs that leads most of its own 2025 charts against std mpsc and crossbeam, though not bounded SPSC. | D | 🟡 Holds up in part |
+| [**postage (async channels: broadcast, dispatch, mpsc, watch)**](channels/austinjones-postage-rs.md) | A feature-rich, executor-agnostic async channel library whose own benchmarks show it no faster than tokio's channels and twice as slow as async-std's on a round trip. | C | ❌ Doesn't hold up |
 
 ## [Concurrent and work-stealing queues](concurrent-queues/README.md)
 
@@ -184,6 +185,7 @@
 | [**regalloc2 (Cranelift's register allocator)**](wasm-runtimes/bytecodealliance-regalloc2.md) | Backtracking register allocator, ported from IonMonkey, that replaced regalloc.rs in Cranelift in 2022: about 20% faster compiles and up to 10-20% faster generated code. | C | ✅ Holds up |
 | [**Stitch (makepad-stitch, threaded-code Wasm interpreter)**](wasm-runtimes/makepad-stitch.md) | Experimental threaded-code Wasm interpreter; starts modules over 100x faster than Wasmtime but runs 8x to 17x slower, and Wasmi 2.0 now outruns it on both counts. | A | 🟡 Holds up in part |
 | [**Wasmer (Cranelift, Singlepass and LLVM backends)**](wasm-runtimes/wasmerio-wasmer.md) | Wasm runtime with three backends: ties Wasmtime when both use Cranelift, while Singlepass compiles 10x faster but runs 2.3x to 3.6x slower. | A | 🟡 Holds up in part |
+| [**Pulley (Wasmtime's portable bytecode interpreter)**](wasm-runtimes/bytecodealliance-wasmtime-pulley.md) | Wasmtime's portable interpreter: runs where Cranelift has no backend, but executes 16x-21x slower than Cranelift and 2.2x-2.9x slower than Wasmi, and starts up as slowly as Cranelift. | B | 🟡 Holds up in part |
 
 ## [Embedded scripting](embedded-scripting/README.md)
 
