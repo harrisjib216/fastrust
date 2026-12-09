@@ -1,0 +1,124 @@
+{
+  "id": "https://github.com/spiceai/spiceai",
+  "name": "Spice.ai OSS (Cayenne accelerator)",
+  "domain": "storage",
+  "category": "query-engines",
+  "baseline": "DuckDB: in Spice's test, DuckDB v1.4.2 as Spice's own file-mode accelerator; on ClickBench, standalone DuckDB with its native format, plus Apache DataFusion over Parquet, the engine Spice is built on",
+  "verdict": "downgrade",
+  "verdict_reason": "Spice's claim that Cayenne is 14% faster than DuckDB on ClickBench (1.4x on TPC-H SF100) compares two accelerators inside Spice v1.9.0 in December 2025, and can no longer be rerun: the DuckDB accelerator was removed in v2.5. On ClickBench's own harness, Spice v2.3.1 with Cayenne was slower than standalone DuckDB on the same c6a.4xlarge: 1.34x hot and 2.2x cold by geometric mean, faster on 8 of 43 hot queries. It does beat plain DataFusion over Parquet when hot (1.36x by geometric mean, 33 of 43 queries), so the accelerator adds speed over the engine it sits on, but not past DuckDB.",
+  "evidence_tier": "B",
+  "tier_reason": "The ClickBench runs use public scripts on a stated machine with Spice pinned to v2.3.1 and results committed by ClickHouse; the Spice entries were written to match Spice's own ClickBench setup. Spice's DuckDB comparison is first-party, gives the machine and versions, and shows results only in charts.",
+  "claimed_speedup": "Spice blog: \"Cayenne was 14% faster than DuckDB file mode, and used 3.4x less memory\" on ClickBench and \"accelerated TPC-H queries 1.4x faster than DuckDB (file mode)\" at SF100, against DuckDB v1.4.2 with Spice v1.9.0. ClickBench, c6a.4xlarge, Spice v2.3.1 with Cayenne (2026-09-20) vs DuckDB (2026-11-12): load 137 s vs 111 s, data 16613805752 vs 20453011456 bytes. Summed hot time 34.65 vs 25.35 s and cold 195.37 vs 115.08 s, and by ClickBench's geometric mean of (10 ms + time) ratios Cayenne is 1.34x slower hot and 2.21x slower cold, faster on 8 of 43 hot queries (derived from page data). Against DataFusion over one Parquet file (2026-11-12) it is 1.36x faster hot (34.65 vs 46.21 s summed) and 1.55x slower cold, and against ClickHouse (2026-12-09) 4.05x slower hot (derived from page data). Spice querying the Parquet file without acceleration is level with DataFusion hot, 42.56 vs 46.21 s summed and 1.01x slower by geometric mean (derived from page data).",
+  "workload": "ClickBench: the 100-million-row hits table. Spice loads hits.parquet into a disk-backed Cayenne acceleration and answers the 43 queries through its HTTP SQL API, with the results cache off; DuckDB loads into its own database file; DataFusion reads the Parquet file in place. Three runs per query, the first after a restart and page-cache drop. Spice's own test: TPC-H SF100 and ClickBench in the Spice runtime, Cayenne against the DuckDB accelerator in file mode.",
+  "metric": "query time (cold and hot); memory in Spice's own test",
+  "hardware": "ClickBench: AWS c6a.4xlarge (16 vCPU AMD EPYC, 32 GB, 500 GB gp2). Spice's test: \"16 vCPU / 64 GiB RAM instance (AWS c6i.8xlarge equivalent)\" with local NVMe",
+  "os": "Ubuntu 24.04 (ClickBench)",
+  "toolchain": "Spice.ai OSS v2.3.1 release binary (ClickBench); Spice v1.9.0 and DuckDB v1.4.2 (Spice's test); DuckDB and DataFusion from their ClickBench install scripts",
+  "benchmark_date": "2026-09-20",
+  "benchmark_url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-cayenne/results/20260920/c6a.4xlarge.json",
+  "repo_url": "https://github.com/spiceai/spiceai",
+  "docs_url": "https://spiceai.org/docs",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (WSL) binaries, Docker and Kubernetes",
+  "install": "curl -fsSL https://install.spiceai.org | sh (or brew install spiceai/spiceai/spice), then define datasets with acceleration engine: cayenne in spicepod.yaml",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "SQL federation and acceleration runtime on DataFusion; its Cayenne accelerator beats plain DataFusion hot on ClickBench, but not standalone DuckDB as its blog implies.",
+  "how_it_is_fast": "Spice federates SQL over databases, warehouses and lakes through Apache DataFusion and can materialise a dataset locally in an accelerator. Cayenne stores the accelerated copy as Vortex files, with lightweight encodings that can be scanned without full decompression and fast random access, plus a SQLite-backed metadata layer instead of a single database file. Against querying Parquet in place, that saves decoding work on repeated queries, which is where its hot-run lead over DataFusion comes from; cold runs pay for restarting the runtime and reading a larger accelerated copy.",
+  "use_it_when": [
+    "You already serve queries through Spice and want accelerated datasets: Cayenne was 1.36x faster hot than DataFusion over Parquet on ClickBench",
+    "You need to federate queries across several sources and keep hot working sets local, which a standalone engine does not do"
+  ],
+  "skip_it_when": [
+    "You want the fastest single-node analytics on one dataset: standalone DuckDB was 1.34x faster hot and 2.2x faster cold, ClickHouse 4x faster hot",
+    "Your workload is mostly cold queries: Cayenne was 1.55x slower cold than DataFusion reading Parquet directly"
+  ],
+  "caveats": [
+    "Spice's 14% and 1.4x figures compare accelerators inside Spice v1.9.0 against DuckDB v1.4.2, are shown only in charts, and the DuckDB accelerator was removed in v2.5, so the comparison cannot be rerun on current Spice",
+    "Spice's test machine is described as 16 vCPU / 64 GiB and as \"c6i.8xlarge equivalent\", which has 32 vCPU",
+    "ClickBench times Spice through its HTTP API with JSON results, while DuckDB and DataFusion run through their CLIs, which costs Spice some time on the shortest queries",
+    "The ClickBench runs are two months apart (Spice September 2026, DuckDB and DataFusion November 2026), and Spice has since moved to v2.4 and v2.5"
+  ],
+  "tradeoffs": [
+    "Accelerating means loading a copy: 137 s and 16.6 GB for the hits table, against DataFusion reading the 14.8 GB Parquet file in place",
+    "A runtime with a much larger surface (federation, search, AI APIs) than an embedded engine, and a recent Rust toolchain to build from source"
+  ],
+  "evidence": [
+    {
+      "url": "https://spice.ai/blog/introducing-spice-cayenne-data-accelerator",
+      "quote": "We benchmarked Cayenne against DuckDB v1.4.2 using industry standard benchmarks (TPC-H SF100 and ClickBench), comparing both query performance and memory efficiency."
+    },
+    {
+      "url": "https://spice.ai/blog/introducing-spice-cayenne-data-accelerator",
+      "quote": "All tests ran on a 16 vCPU / 64 GiB RAM instance (AWS c6i.8xlarge equivalent) with local NVMe storage."
+    },
+    {
+      "url": "https://spice.ai/blog/introducing-spice-cayenne-data-accelerator",
+      "quote": "Cayenne was tested with Spice v1.9.0"
+    },
+    {
+      "url": "https://spice.ai/blog/introducing-spice-cayenne-data-accelerator",
+      "quote": "Figure 4: Cayenne accelerated TPC-H queries 1.4x faster than DuckDB (file mode) and used nearly 3x less memory"
+    },
+    {
+      "url": "https://spice.ai/blog/introducing-spice-cayenne-data-accelerator",
+      "quote": "Figure 5: Cayenne was 14% faster than DuckDB file mode, and used 3.4x less memory."
+    },
+    {
+      "url": "https://spice.ai/blog/vortex-at-spice-ai-the-columnar-format-for-data-intensive-workloads",
+      "quote": "On TPC-H SF-100, Spice Cayenne runs 1.4x faster than DuckDB file mode and uses 3x less memory, and 14% faster and 3.4x less memory on ClickBench."
+    },
+    {
+      "url": "https://github.com/spiceai/spiceai/blob/9ea6cd492619845e60fa88b634ee05aba548b3f5/docs/dev/cayenne_vs_duckdb_benchmarks.md",
+      "quote": "the DuckDB acceleration\nengine was removed in v2.5 (#15684), so a Spicepod cannot accelerate into\nDuckDB."
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-cayenne/results/20260920/c6a.4xlarge.json",
+      "quote": "\"system\": \"Spice.ai OSS (Cayenne)\",\n\"date\": \"2026-09-20\",\n\"machine\": \"c6a.4xlarge\","
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-cayenne/results/20260920/c6a.4xlarge.json",
+      "quote": "\"load_time\": 137,\n\"data_size\": 16613805752,"
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-cayenne/install",
+      "quote": "https://github.com/spiceai/spiceai/releases/download/v2.3.1/$asset"
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-cayenne/README.md",
+      "quote": "The SQL results cache (enabled by default in Spice) is disabled in\n  `spicepod.yaml` per the benchmark caching rules."
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-cayenne/query",
+      "quote": "# Reads a SQL query from stdin, runs it via the Spice HTTP API."
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/spiceai-parquet/results/20260920/c6a.4xlarge.json",
+      "quote": "\"system\": \"Spice.ai OSS (Parquet, single)\",\n\"date\": \"2026-09-20\",\n\"machine\": \"c6a.4xlarge\","
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/duckdb/results/20261112/c6a.4xlarge.json",
+      "quote": "\"system\": \"DuckDB\",\n\"date\": \"2026-11-12\",\n\"machine\": \"c6a.4xlarge\","
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/duckdb/results/20261112/c6a.4xlarge.json",
+      "quote": "\"load_time\": 111,\n\"data_size\": 20453011456,"
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/datafusion/results/20261112/c6a.4xlarge.json",
+      "quote": "\"system\": \"DataFusion (Parquet, single)\",\n\"date\": \"2026-11-12\",\n\"machine\": \"c6a.4xlarge\","
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/clickhouse/results/20261209/c6a.4xlarge.json",
+      "quote": "\"system\": \"ClickHouse\",\n\"date\": \"2026-12-09\",\n\"machine\": \"c6a.4xlarge\","
+    },
+    {
+      "url": "https://github.com/ClickHouse/ClickBench/blob/d82763be7cdaa6883c1c2e007727d1b3996b538e/README.md",
+      "quote": "All tests were originally run on AWS c6a.4xlarge EC2 VMs with 500 GB gp2 disks."
+    }
+  ],
+  "checked": "2026-12-08"
+}

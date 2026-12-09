@@ -68,9 +68,16 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**pnpm 12 (pnpm rewritten in Rust, developed as pacquet)**](developer-tools/pnpm-pnpm.md) | pnpm reimplemented in Rust: in pnpm's public benchmark 1.3x-1.7x faster than pnpm 11 on cold installs, 3x-4x with a warm cache and ~30x on no-op reinstalls. | A | ✅ Holds up |
+| [**fnm (Fast Node Manager)**](developer-tools/schniz-fnm.md) | Rust Node.js version manager; independent runs put its shell start-up and version switching 26x-51x faster than nvm's, though it installed Node.js slower. | B | ✅ Holds up |
 | [**rattler (rattler_solve, the resolvo-based conda solver)**](developer-tools/conda-rattler.md) | Rust crates for conda packages whose solver is now conda's default; on par with libsolv in prefix.dev's 2023 micro-benchmarks and 2.5x faster than libmamba on a large update in conda's CI. | C | ✅ Holds up |
+| [**aube (Node.js package manager)**](developer-tools/aubepkg-aube.md) | Rust Node.js package manager; its 4x over pnpm uses a global store pnpm leaves off, like-for-like it is 1.5x, and it ties Bun cold. 32x faster than npm warm. | A | 🟡 Holds up in part |
 | [**cargo-llvm-cov (code coverage)**](developer-tools/taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
 | [**Pixi (conda package and environment manager)**](developer-tools/prefix-dev-pixi.md) | Rust conda package manager with lockfiles; prefix.dev says 10x faster than conda, independent runs found 1.4x-2.2x against conda with libmamba and 6.7x against mamba once. | B | 🟡 Holds up in part |
+| [**Volta (JavaScript tool manager)**](developer-tools/volta-cli-volta.md) | Unmaintained Rust Node.js tool manager; the 500x over nvm is from a test that never runs node, and with node run through its shims it is 10x-21x, level with fnm. | B | 🟡 Holds up in part |
+| [**mise (polyglot tool version manager, formerly rtx)**](developer-tools/jdx-mise.md) | Rust replacement for asdf whose docs long said asdf shims cost ~120 ms per call against mise's ~5 ms per prompt; unmeasured by others, pre-Go-asdf, and now withdrawn. | C | 🟡 Holds up in part |
+| [**Orogene (node_modules package manager)**](developer-tools/orogene-orogene.md) | Rust npm replacement whose own 2023 tables had warm installs 70x faster than npm, but Bun beat it cold; no release since 2023 and the source is now closed. | C | 🟡 Holds up in part |
+| [**rv (Ruby version and gem manager)**](developer-tools/spinel-coop-rv.md) | Rust Ruby manager that installs a prebuilt Ruby in 2.5 s against 90-160 s for ruby-build compiling from source; the gap is precompilation, not Rust, and nothing compares it with Bundler. | C | 🟡 Holds up in part |
 | [**typos (source-code spell checker)**](developer-tools/crate-ci-typos.md) | Source-code spell checker in Rust; its own 2021 shootout ran about 5x-6x faster than codespell on the Linux and ripgrep trees, 2.8x-3.5x on one thread. | C | 🟡 Holds up in part |
 | [**uv (Python package installer and project manager)**](developer-tools/astral-sh-uv.md) | Rust replacement for pip, pip-tools and virtualenv; 80-115x faster with a warm cache but 8-10x without one in Astral's own launch benchmark. | C | 🟡 Holds up in part |
 
@@ -85,6 +92,20 @@
 | [**fd (find replacement)**](cli-tools/sharkdp-fd.md) | Parallel, gitignore-aware find replacement; one README run found the same 546 files 13x faster than find -iname and 23x faster than find -iregex. | C | ✅ Holds up |
 | [**sd (sed-style find and replace)**](cli-tools/chmln-sd.md) | Find and replace with Rust regex syntax; much faster than sed on regex replacements, but in its new line-by-line default no faster than sed on a plain literal. | C | 🟡 Holds up in part |
 | [**uutils coreutils (Rust Coreutils)**](cli-tools/uutils-coreutils.md) | Rust reimplementation of GNU coreutils; a handful of utilities (sort, join, base32/base64, cut on large inputs) measure 1.2x to 3.7x faster than GNU, others are level or slower. | C | 🟡 Holds up in part |
+
+## [Static site generators and docs builders](static-sites/README.md)
+
+**The default:** Hugo, Jekyll or Docusaurus.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**seite (static site generator)**](static-sites/seite-sh-seite.md) | Rust static site generator that built 100-10,000 pages 1.8x-2.1x faster than Hugo and tied or edged Zola in its own November 2026 macOS run. | A | ✅ Holds up |
+| [**Docusaurus Faster (Rspack, SWC and Lightning CSS build for Docusaurus)**](static-sites/facebook-docusaurus-faster.md) | Opt-in Docusaurus build on Rspack, SWC and Lightning CSS; 3x-4x faster cold builds on the Docusaurus team's own sites, about 2x in one independent CI report. | C | ✅ Holds up |
+| [**Zola (static site generator)**](static-sites/getzola-zola.md) | Single-binary Rust static site generator; 1.6x-1.9x faster than Hugo 0.169 from 100 to 10,000 pages in a 2026 third-party run, not the 4x often quoted. | A | 🟡 Holds up in part |
+| [**Rspress (Rspack-based docs site generator)**](static-sites/web-infra-dev-rspress.md) | React/MDX docs site generator built on Rspack; ties Docusaurus 3.10 on production builds in an independent 500-page test, with a dev server about 2.5x quicker to first page. | B | 🟡 Holds up in part |
+| [**Blades (static site generator)**](static-sites/grego-blades.md) | Minimal Rust static site generator with Mustache templates; about 20x faster than Hugo and Zola in its author's 2022 harness, but only on a site of a few pages. | C | 🟡 Holds up in part |
+| [**Zensical (successor to Material for MkDocs)**](static-sites/zensical-zensical.md) | Rust-and-Python successor to Material for MkDocs claiming 4-5x faster rebuilds; its makers say first builds can be slower than MkDocs, and publish no timings. | D | 🟡 Holds up in part |
+| [**Rustyll (Jekyll-compatible static site generator)**](static-sites/betterwebinit-rustyll.md) | Jekyll-compatible static site generator in Rust whose '10-100x faster than Jekyll' table has no method, hardware or benchmark code behind it. | D | ❌ Doesn't hold up |
 
 ## [Version control](version-control/README.md)
 
