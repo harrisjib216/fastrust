@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/pnevyk/loe",
+  "name": "loe (CRLF/LF line-ending converter)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "dos2unix / unix2dos 7.4.0 (and tr -d '\\r')",
+  "verdict": "downgrade",
+  "verdict_reason": "On a 144 MB file loe is 1.25-1.6x faster than dos2unix/unix2dos, as claimed, but the same table shows plain `tr -d '\\r'` converting CRLF to LF in 472.4 ms, about twice as fast as loe's 962.9 ms, so 'very fast' holds only against dos2unix. dos2unix also does more (binary detection, code pages).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with cold caches, CPU, disk, kernel and tool versions stated; no rustc version.",
+  "claimed_speedup": "~1.4 times faster than dos2unix: loe -e ascii 962.9 ms vs dos2unix -n 1358.8 ms; LF to CRLF 1105.6 ms vs unix2dos 1763.6 ms; in place 1086.4 ms vs 1354.0 ms; tr -d '\\r' 472.4 ms",
+  "workload": "Converting a 144 MB, 200k-line ASCII file between CRLF and LF, page cache dropped before each run",
+  "metric": "time (hyperfine mean)",
+  "hardware": "Intel Core i5-4200M @ 2.50GHz, Samsung SSD 840",
+  "os": "Arch Linux, kernel 4.20.5",
+  "toolchain": "loe 0.2.0 (rustc version not stated)",
+  "benchmark_date": "2019-02",
+  "benchmark_url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+  "repo_url": "https://github.com/pnevyk/loe",
+  "docs_url": "https://docs.rs/loe",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo install loe",
+  "maintenance_status": "abandoned (last commit 2022-05-28)",
+  "stars": null,
+  "last_commit": "2022-05-28",
+  "one_liner": "Line-ending converter about 1.4x faster than dos2unix in its README, though the same table shows tr -d '\\r' twice as fast as loe.",
+  "how_it_is_fast": "Streams fixed-size byte buffers and rewrites \\r\\n/\\n directly, with optional ASCII/UTF-8 validation, instead of dos2unix's per-character code-page and binary-file handling.",
+  "use_it_when": [
+    "You want a library function for CRLF/LF conversion inside a Rust program"
+  ],
+  "skip_it_when": [
+    "You only need CRLF to LF on the command line: tr -d '\\r' was faster in the author's own run",
+    "You need dos2unix's code-page conversion or BOM handling"
+  ],
+  "caveats": [
+    "Cold-cache runs on a 2013 laptop CPU and SATA SSD; I/O is a large share of the time",
+    "Benchmarked version 0.2.0, February 2019"
+  ],
+  "tradeoffs": [
+    "Fewer features than dos2unix"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `loe -e ascii -o out.txt bench.txt` | 962.9 ± 14.2 | 950.3…996.6 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `dos2unix -n bench.txt out.txt` | 1358.8 ± 94.1 | 1214.3…1502.9 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `loe -e ascii -n crlf -o out.txt bench.txt` | 1105.6 ± 18.0 | 1077.4…1135.2 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `unix2dos -n bench.txt out.txt` | 1763.6 ± 118.5 | 1636.4…1985.2 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `loe -e ascii -o bench.txt bench.txt` | 1086.4 ± 20.3 | 1050.0…1129.2 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `dos2unix bench.txt` | 1354.0 ± 81.1 | 1246.4…1484.0 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| `tr -d '\\r' < bench.txt > out.txt` | 472.4 ± 4.3 | 466.8…478.9 |"
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "On average, loe is ~1.4 times faster than dos2unix."
+    },
+    {
+      "url": "https://github.com/pnevyk/loe/blob/5977e4c20c63ce4828b1f897e2e26accef86987a/README.md",
+      "quote": "| Processor | Intel(R) Core(TM) i5-4200M CPU @ 2.50GHz |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

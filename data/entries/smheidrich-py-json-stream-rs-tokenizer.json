@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/smheidrich/py-json-stream-rs-tokenizer",
+  "name": "json-stream-rs-tokenizer (Rust tokenizer for json-stream)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "json-stream's own pure-Python tokenizer (adapted from NAYA)",
+  "verdict": "confirm",
+  "verdict_reason": "The author reports a 4-10x parsing speedup over json-stream's pure-Python tokenizer on CPython (1.0-1.5x on PyPy) and ships a benchmark script; no table of results is published, so the claim stands only as stated. json-stream has used it by default since 2.0.",
+  "evidence_tier": "D",
+  "tier_reason": "A directional range from the author ('on my machine') with a runnable benchmark module but no published timings, hardware or versions.",
+  "claimed_speedup": "'speeds up parsing by a factor of 4–10' on CPython depending on the data; on PyPy 'only 1.0-1.5x'",
+  "workload": "Streaming parse of randomly generated JSON with json-stream, pure-Python tokenizer vs RustTokenizer (python -m json_stream_rs_tokenizer.benchmark).",
+  "metric": "parse time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-08",
+  "benchmark_url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer/blob/06cdf88026b0407d3adf69746a9cbd2458f5f051/README.md",
+  "repo_url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer",
+  "docs_url": "https://pypi.org/project/json-stream-rs-tokenizer/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3), a near-verbatim port of json-stream's Python tokenizer",
+  "platforms": "Prebuilt wheels for common platforms; falls back silently when no wheel or Rust toolchain is available",
+  "install": "pip install json-stream (pulls it in by default since json-stream 2.0)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-11",
+  "one_liner": "Rust port of json-stream's tokenizer that the author measured at 4-10x faster parsing on CPython; json-stream now uses it automatically.",
+  "how_it_is_fast": "Character-by-character tokenizing, the hot loop of a streaming JSON parser, runs in compiled Rust instead of a Python state machine, with only finished tokens handed back to Python.",
+  "use_it_when": [
+    "You stream large JSON documents with json-stream on CPython",
+    "You are on an old json-stream release that does not pick it up automatically"
+  ],
+  "skip_it_when": [
+    "You run on PyPy, where the author measured only 1.0-1.5x",
+    "You can load the whole document into memory: json.loads or orjson are faster than any streaming tokenizer"
+  ],
+  "caveats": [
+    "The 4-10x range is from the author's own machine with no published results, dating from 2022",
+    "A debug build of the extension is slower than the pure-Python tokenizer"
+  ],
+  "tradeoffs": [
+    "Native extension; failed source builds fall back to the slow pure-Python tokenizer without an error",
+    "correct_cursor=True (needed for mixed JSON and binary streams) carries a significant cost on unseekable streams"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer/blob/06cdf88026b0407d3adf69746a9cbd2458f5f051/README.md",
+      "quote": "On my machine, it **speeds up parsing by a factor of 4–10**, depending on the\nnature of the data."
+    },
+    {
+      "url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer/blob/06cdf88026b0407d3adf69746a9cbd2458f5f051/README.md",
+      "quote": "- For PyPy, the speedup is only 1.0-1.5x (much lower than that for CPython)."
+    },
+    {
+      "url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer/blob/06cdf88026b0407d3adf69746a9cbd2458f5f051/README.md",
+      "quote": "It's actually just `json-stream`'s own tokenizer (itself adapted from the\n[NAYA](https://github.com/danielyule/naya) project) ported to Rust almost\nverbatim"
+    },
+    {
+      "url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer/blob/06cdf88026b0407d3adf69746a9cbd2458f5f051/README.md",
+      "quote": "python -m json_stream_rs_tokenizer.benchmark"
+    },
+    {
+      "url": "https://github.com/smheidrich/py-json-stream-rs-tokenizer/blob/06cdf88026b0407d3adf69746a9cbd2458f5f051/README.md",
+      "quote": "**Note** that if the Rust library is compiled in debug mode, it will run\n*slower* than the pure-Python tokenizer."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,55 @@
+{
+  "id": "https://github.com/phillord/horned-owl",
+  "name": "Horned-OWL (OWL2 ontology library)",
+  "domain": "numerics-and-media",
+  "category": "ontology-reasoners",
+  "baseline": "The OWL API (Java), the standard OWL2 library behind Protégé and ROBOT",
+  "verdict": "downgrade",
+  "verdict_reason": "The only number the project publishes is a 'potential speedup of 20x-40x', described as preliminary, with no workload, hardware or versions; the 2024 TGDK paper reports the CPU comparison only as charts (and says Horned-OWL 'substantially outperforms the OWL API particularly in memory usage'). The direction is credible, the magnitude is not pinned down.",
+  "evidence_tier": "D",
+  "tier_reason": "A single directional range in the README; the paper's measurements are in figures, not stated numbers.",
+  "claimed_speedup": "potential speedup of 20x-40x validating large ontologies such as the Gene Ontology",
+  "workload": "Validating (parsing) large ontologies such as the Gene Ontology",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/phillord/horned-owl/blob/12def7bd849b7a58a0d7ca9c9b43ce8168ba97f9/README.md",
+  "repo_url": "https://github.com/phillord/horned-owl",
+  "docs_url": "https://docs.rs/horned-owl",
+  "license": "LGPL-3.0",
+  "usability": "copyable",
+  "language": "Rust (Python bindings via py-horned-owl)",
+  "platforms": "Any Rust target",
+  "install": "cargo add horned-owl",
+  "maintenance_status": "active (last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Rust OWL2 library that claims a preliminary 20-40x speedup over the Java OWL API on large ontologies, without published workload numbers.",
+  "how_it_is_fast": "Ontologies are plain Rust collections of axioms with pluggable indexes, parsed by streaming readers (rio for RDF, quick-xml for OWL/XML, pest for functional syntax) without the JVM's object and startup overhead.",
+  "use_it_when": [
+    "Batch processing or validating large biomedical ontologies from Rust or Python",
+    "Memory-constrained environments where the OWL API needs a large heap"
+  ],
+  "skip_it_when": [
+    "You need the OWL API's reasoner ecosystem or Manchester-syntax support parity",
+    "You need a measured speedup figure for capacity planning: none is published as text"
+  ],
+  "caveats": [
+    "README calls the result preliminary and gives no setup",
+    "The TGDK 2024 paper (doi 10.4230/TGDK.2.2.9) shows timings only as charts",
+    "The README range dates from at least 2024-11 and may not track current releases"
+  ],
+  "tradeoffs": [
+    "LGPL-3.0",
+    "Smaller ecosystem than the OWL API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/phillord/horned-owl/blob/12def7bd849b7a58a0d7ca9c9b43ce8168ba97f9/README.md",
+      "quote": "We test the performance of our crate in validating large ontologies (e.g. the Gene Ontology) against competing implementations based on the OWL API. Preliminary results are encouraging, showing a potential speedup of 20x-40x."
+    }
+  ],
+  "checked": "2026-12-09"
+}

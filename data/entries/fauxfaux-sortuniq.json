@@ -1,0 +1,58 @@
+{
+  "id": "https://github.com/fauxfaux/sortuniq",
+  "name": "sortuniq",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "sort | uniq -c (GNU coreutils)",
+  "verdict": "downgrade",
+  "verdict_reason": "On more than 200 million words from a gigabyte of Wikipedia text, sortuniq -c took 17.5s and 190MB against 111s (405s of user time) and about 4 GB for sort | uniq -c, which the README calls a 6x-23x speedup. sortuniq counts with a hash map and prints unsorted, so it skips the full sort that the pipeline does; the locale (sort's collation is much slower outside LC_ALL=C), the coreutils version and the machine aren't stated, and a hash-based awk '!seen[$0]++' or sort -u under LC_ALL=C would be the fair comparison.",
+  "evidence_tier": "D",
+  "tier_reason": "One indicative run described in prose, with no machine, locale or exact commands.",
+  "claimed_speedup": "sortuniq -c 17.5s (single core, 190MB max RSS) vs sort | uniq -c 111s (405s total user time, ~4gb); 6x-23x speedup and 21x memory improvement",
+  "workload": "Count distinct lines in more than 200 million words extracted from 1 GB of Wikipedia pages",
+  "metric": "time and peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-01",
+  "benchmark_url": "https://github.com/FauxFaux/sortuniq/blob/962d16ece6763a2a5ae4db0c833de035acb8fbdc/README.md",
+  "repo_url": "https://github.com/FauxFaux/sortuniq",
+  "docs_url": "https://docs.rs/crate/sortuniq",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo install sortuniq",
+  "maintenance_status": "abandoned (last commit 2023-02-18)",
+  "stars": null,
+  "last_commit": "2023-02-18",
+  "one_liner": "Hash-based replacement for sort | uniq -c that counted 200 million words 6x faster with 21x less memory, unsorted.",
+  "how_it_is_fast": "It keeps one hash map entry per distinct line and streams the input once, so memory scales with the number of distinct lines and nothing is sorted; sort | uniq -c sorts every line (spilling to temporary files) before counting adjacent duplicates.",
+  "use_it_when": [
+    "You need distinct values or counts from a large stream and don't need them sorted",
+    "You want results to appear while the input is still streaming"
+  ],
+  "skip_it_when": [
+    "You need sorted output, or the number of distinct lines doesn't fit in memory"
+  ],
+  "caveats": [
+    "Output order differs from sort | uniq",
+    "Locale and machine not stated; sort is far slower outside LC_ALL=C",
+    "Single indicative run"
+  ],
+  "tradeoffs": [
+    "Memory grows with the number of distinct lines",
+    "No sorted output"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/FauxFaux/sortuniq/blob/962d16ece6763a2a5ae4db0c833de035acb8fbdc/README.md",
+      "quote": "* `| sortuniq -c` takes 17.5s (single core) and 190MB of memory (max RSS)\n * `| sort | uniq -c` takes 111s (405s total user time) and around 4gb of memory.\n\nThat's a 6x-23x speedup, and a 21x memory improvement."
+    },
+    {
+      "url": "https://github.com/FauxFaux/sortuniq/blob/962d16ece6763a2a5ae4db0c833de035acb8fbdc/README.md",
+      "quote": "I took a gigabyte of rendered Wikipedia pages, and extracted the \"words\",\ngiving >200 million lines."
+    }
+  ],
+  "checked": "2026-12-09"
+}

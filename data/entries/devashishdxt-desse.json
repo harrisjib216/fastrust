@@ -1,0 +1,55 @@
+{
+  "id": "https://github.com/devashishdxt/desse",
+  "name": "desse",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "bincode 1.x through serde (serialize_into a Vec, deserialize from a byte slice)",
+  "verdict": "downgrade",
+  "verdict_reason": "Criterion put desse at 1.6326 ns against 20.081 ns for bincode to serialize a struct of a u8, a u16 and a two-variant enum, and 1.6101 ns against 22.094 ns to deserialize it, about 12-14x (derived from page data). It is one 6-byte struct: desse returns a fixed-size array from compile-time-sized code, while bincode goes through serde's visitor machinery, writes into a growable Vec and returns a Result. The crate only handles types whose size is known at compile time and has been unmaintained since 2021; bytemuck/zerocopy-style casts and bincode 2's fixed-int config cover the same niche today.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion output with the bench code in the repository; hardware and toolchain aren't stated.",
+  "claimed_speedup": "Serialize: desse 1.6326 ns vs bincode 20.081 ns; deserialize: desse 1.6101 ns vs bincode 22.094 ns (12.3x and 13.7x, derived from page data)",
+  "workload": "Serialize and deserialize one struct {a: u8, b: u16, c: enum {Variant1, Variant2(u16)}}",
+  "metric": "time per operation (criterion median)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-04",
+  "benchmark_url": "https://github.com/devashishdxt/desse/blob/e698d736a17050c53af847e910b39f251f76f5ac/README.md",
+  "repo_url": "https://github.com/devashishdxt/desse",
+  "docs_url": "https://docs.rs/crate/desse",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo add desse",
+  "maintenance_status": "abandoned (last commit 2021-06-27)",
+  "stars": null,
+  "last_commit": "2021-06-27",
+  "one_liner": "Derive-based binary encoding for fixed-size types that serialized a 6-byte struct in 1.6 ns against 20 ns for bincode.",
+  "how_it_is_fast": "The derive macros compute each type's encoded size at compile time and generate straight-line code that writes fields into a [u8; N] array and reads them back, with no serde visitor, no length checks and no heap buffer.",
+  "use_it_when": [
+    "You encode small fixed-size structs in a hot loop and control both ends of the format"
+  ],
+  "skip_it_when": [
+    "Your types contain String, Vec, maps or slices, which desse can't encode",
+    "You need a maintained format with versioning; use bincode 2 or zerocopy"
+  ],
+  "caveats": [
+    "One tiny struct measured",
+    "bincode wrote into a Vec and returned a Result, desse returns a fixed array",
+    "Hardware and toolchain not stated",
+    "bincode 1.1 era; bincode 2 has a different, faster code path"
+  ],
+  "tradeoffs": [
+    "Fixed-size types only",
+    "Unmaintained since 2021"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/devashishdxt/desse/blob/e698d736a17050c53af847e910b39f251f76f5ac/README.md",
+      "quote": "It is clear from above benchmarks that `bincode` takes `20.081 ns` on an average for serialization whereas `desse` takes\n`1.6326 ns`. The results are also similar for deserialization where `bincode` takes `22.094 ns` and `desse` takes\n`1.6101 ns`."
+    }
+  ],
+  "checked": "2026-12-09"
+}

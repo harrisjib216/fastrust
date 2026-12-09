@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/tomarrell/tre",
+  "name": "tre (tomarrell; tree alternative)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "tree, the Unix directory listing tool",
+  "verdict": "reject",
+  "verdict_reason": "The crate is described as 'a simple, fast and interactive alternative to tree', but its own hyperfine benchmark shows it slower: 352.1 ms vs 276.7 ms for tree on the same directory to depth 4 (about 1.27x slower), even though tre skips hidden directories and gitignored paths by default. Not to be confused with the later, unrelated tre-command crate.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs with warmup, commands shown; no machine, OS or versions.",
+  "claimed_speedup": "tree ~ -L 4 276.7 ms vs tre ~ -l 4 352.1 ms (tre about 1.27x slower, derived from page data)",
+  "workload": "Listing the home directory to depth 4, 4 warmup runs",
+  "metric": "time (hyperfine mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Hyperfine 1.2.0",
+  "benchmark_date": "2018-09",
+  "benchmark_url": "https://github.com/tomarrell/tre/blob/620699f95d09460f903778bb1f571d8b70f8ca8f/README.md",
+  "repo_url": "https://github.com/tomarrell/tre",
+  "docs_url": "https://crates.io/crates/tre",
+  "license": "MIT OR GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like",
+  "install": "cargo install tre",
+  "maintenance_status": "abandoned (last commit 2018-11-02)",
+  "stars": null,
+  "last_commit": "2018-11-02",
+  "one_liner": "A 2018 tree alternative billed as fast whose own benchmark shows it about 1.27x slower than tree.",
+  "how_it_is_fast": "It isn't, per its README: it walks with the ignore crate (parsing .gitignore files) and colorizes output, which costs more than tree's plain readdir walk.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want a faster tree: the README's own numbers show tree ahead",
+    "You need a maintained tool: no commits since 2018"
+  ],
+  "caveats": [
+    "Single unnamed machine",
+    "Outputs differ (tre hides hidden and ignored entries), which should have favored tre"
+  ],
+  "tradeoffs": [
+    "gitignore parsing and colors add per-directory work"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tomarrell/tre/blob/620699f95d09460f903778bb1f571d8b70f8ca8f/README.md",
+      "quote": "A simple, fast and interactive alternative to 'tree.'"
+    },
+    {
+      "url": "https://github.com/tomarrell/tre/blob/620699f95d09460f903778bb1f571d8b70f8ca8f/README.md",
+      "quote": "Benchmark #1: tree ~ -L 4\n\n  Time (mean ± σ):     276.7 ms ±   7.4 ms    [User: 172.6 ms, System: 100.8 ms]"
+    },
+    {
+      "url": "https://github.com/tomarrell/tre/blob/620699f95d09460f903778bb1f571d8b70f8ca8f/README.md",
+      "quote": "Benchmark #1: tre ~ -l 4\n\n  Time (mean ± σ):     352.1 ms ±   6.7 ms    [User: 197.8 ms, System: 150.9 ms]"
+    },
+    {
+      "url": "https://github.com/tomarrell/tre/blob/620699f95d09460f903778bb1f571d8b70f8ca8f/README.md",
+      "quote": "Benchmarks run using Hyperfine `1.2.0` with 4 warmup runs before any recorded runs to warm the cache."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/mikebenfield/redwood",
+  "name": "Redwood (extremely randomized trees)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "scikit-learn ExtraTreesClassifier (2018 release, version not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "The one published run (200 trees, 200,000 x 200 training set, 3 threads) shows training 178.6572 s vs 89.3181 s (2.0x) and prediction 17.6838 s vs 0.6000 s (29.5x) with similar log loss, matching the '1.5x to over 30x' claim. But it stores features as half-precision floats, needs AVX2 and crashes without it, can't save a model, and has not been touched since September 2018; scikit-learn's tree code has changed a lot since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the comparison script is public and the commands are shown, but no hardware, OS or library versions are given.",
+  "claimed_speedup": "speedup over scikit-learn of anywhere from 1.5x to over 30x; one run: train 178.6572 secs vs 89.3181 secs, predict 17.6838 secs vs 0.6000 secs, parse training data 33.6624 secs vs 5.6292 secs",
+  "workload": "Extra-trees classifier, 200 trees, 32 classes, 200 features, 200,000 training and 20,000 test rows, 3 threads; text parsing timed separately",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2018-09",
+  "benchmark_url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+  "repo_url": "https://github.com/mikebenfield/redwood",
+  "docs_url": "https://docs.rs/redwood",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86-64 with AVX2 only",
+  "install": "cargo install redwood_cli",
+  "maintenance_status": "abandoned (last commit 2018-09-16)",
+  "stars": null,
+  "last_commit": "2018-09-16",
+  "one_liner": "2018 extra-trees forest, 2x faster training and about 30x faster prediction than scikit-learn in one run, using half-precision features and AVX2.",
+  "how_it_is_fast": "Stores features as 16-bit floats and evaluates splits with AVX2, halving memory traffic, and predicts in native code instead of scikit-learn's per-tree Python/joblib dispatch.",
+  "use_it_when": [
+    "Reproducing the 2018 comparison on AVX2 hardware"
+  ],
+  "skip_it_when": [
+    "Production ML: no model saving, no maintenance, GPL",
+    "Feature values above 65519 or needing more than f16 precision",
+    "CPUs without AVX2 (it crashes)"
+  ],
+  "caveats": [
+    "Single run on an unnamed machine",
+    "scikit-learn version not stated and since improved",
+    "Double rounding when parsing floats, acknowledged in the README"
+  ],
+  "tradeoffs": [
+    "Half-precision features",
+    "AVX2-only, needs clang as assembler"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+      "quote": "Redwood gives a speedup over scikit-learn of anywhere from 1.5x to over 30x for\nboth training and inference, and uses considerably less memory."
+    },
+    {
+      "url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+      "quote": "33.6624 secs to parse training data\n178.6572 secs to train"
+    },
+    {
+      "url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+      "quote": "17.6838 secs to predict"
+    },
+    {
+      "url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+      "quote": "5.6292 secs to parse training data\n89.3181 secs to train"
+    },
+    {
+      "url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+      "quote": "0.6000 secs to predict"
+    },
+    {
+      "url": "https://github.com/mikebenfield/redwood/blob/2df4567d3cefdd3e88baaaf9430e31b165fc2349/README.md",
+      "quote": "--tree_count 200 --thread_count 3 --min_samples_split 2 --split_tries 15"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -70,6 +70,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Kobayashi-MaRust (KM, agent-written OWL 2 DL reasoner)**](ontology-reasoners/bio-ontology-research-group-kobayashi-marust.md) | Agent-written Rust OWL 2 DL reasoner; half Konclude's single-core total time on the ORE 2015 corpus it was tuned on, about 1.2x faster on the held-out half. | C | 🟡 Holds up in part |
+| [**Horned-OWL (OWL2 ontology library)**](ontology-reasoners/phillord-horned-owl.md) | Rust OWL2 library that claims a preliminary 20-40x speedup over the Java OWL API on large ontologies, without published workload numbers. | D | 🟡 Holds up in part |
 | [**reasonable (OWL 2 RL reasoner in Rust)**](ontology-reasoners/gtfierro-reasonable.md) | Rust OWL 2 RL materializer for Brick models, claimed about 7x faster than Allegro and 38x faster than Python OWL-RL in a 2020 chart. | D | 🟡 Holds up in part |
 
 ## [Forward-chaining rule engines](rule-engines/README.md)
@@ -165,6 +166,7 @@
 |---|---|:-:|---|
 | [**cute-nucleotides (SIMD 2-bit DNA encoding)**](simd/daniel-liu-c0deb0t-cute-nucleotides.md) | Bit-twiddling AVX2/BMI2 routines that pack DNA into 2-bit codes about 15x faster than a scalar lookup table, faster than memcpy. | A | ✅ Holds up |
 | [**hamming-bitwise-fast (Hamming distance between bit vectors)**](simd/emschwartz-hamming-bitwise-fast.md) | Auto-vectorised Hamming distance for binary embeddings; 4.6x faster than a plain u64 loop on 128-byte vectors on Zen 5 and ahead of simsimd and triple_accel when the size is a compile-time constant. | C | ✅ Holds up |
+| [**slipstream**](simd/vorner-slipstream.md) | Stable-Rust "vector" array types that steer LLVM's auto-vectorizer; a float sum ran about 3.7x faster than the plain iterator and near hand-written SSE. | C | ✅ Holds up |
 | [**wide (f32x4/f32x8 SIMD types, measured through ultraviolet and nalgebra/simba AoSoA types)**](simd/lokathor-wide.md) | Stable-Rust SIMD vector types; AoSoA math built on them runs 4-12x faster than one-at-a-time glam in mathbench, with target-cpu=native. | A | 🟡 Holds up in part |
 | [**f32/f64 algebraic_add, algebraic_mul and friends (algebraic float operators)**](simd/std-f64-algebraic-ops.md) | Stable float methods that let the compiler reassociate arithmetic; in an independent test they turned a scalar float reduction into SIMD code about 1.7x faster, and a pairwise sum faster than NumPy's. | B | 🟡 Holds up in part |
 | [**argminmax (SIMD argmin and argmax)**](simd/jvdd-argminmax.md) | SIMD argmin/argmax for slices, ndarray and arrow; 3x to 20x over a scalar loop for 32-bit and smaller types, little or nothing for 64-bit types on older CPUs and ARM. | C | 🟡 Holds up in part |
@@ -310,7 +312,9 @@
 | [**hdbscan-rs (HDBSCAN density clustering)**](classical-ml/jasonlovesdoggo-hdbscan-rs.md) | HDBSCAN in Rust with scikit-learn-compatible labels; 3.3x to 126x faster than sklearn's single-threaded default on 4 cores, 1.2x to 3.4x faster than fast-hdbscan. | A | 🟡 Holds up in part |
 | [**crfs (pure Rust port of CRFsuite tagging)**](classical-ml/messense-crfs-rs.md) | Pure Rust reader and Viterbi tagger for CRFsuite models; 579 vs 1185 ns per call on a toy model, where the C side pays for its binding's string conversions. | C | 🟡 Holds up in part |
 | [**holomap (deterministic UMAP)**](classical-ml/mnmal-ai-holomap.md) | Seeded, bit-reproducible UMAP in pure Rust; its README times it at ~4.6 s against umap-learn's ~28 s on 1,000 points, with no published baseline harness. | C | 🟡 Holds up in part |
+| [**Redwood (extremely randomized trees)**](classical-ml/mikebenfield-redwood.md) | 2018 extra-trees forest, 2x faster training and about 30x faster prediction than scikit-learn in one run, using half-precision features and AVX2. | C | 🟡 Holds up in part |
 | [**varlingam-rs (LiNGAM causal discovery, against Python lingam)**](classical-ml/edy-os-varlingam-rs.md) | Rust rewrite of Python lingam's VarLiNGAM, DirectLiNGAM and RCD, claiming 15-50x speedups with no published benchmark code. | C | 🟡 Holds up in part |
+| [**vtext**](classical-ml/rth-vtext.md) | Rust text vectorizers with Python bindings that built bag-of-words matrices 5x faster than scikit-learn 0.20 on one core. | C | 🟡 Holds up in part |
 | [**LeNLP (Rust-backed text vectorizers and FlashText for Python)**](classical-ml/raphaelsty-lenlp.md) | Rust CountVectorizer, TfidfVectorizer, BM25 and FlashText for Python; about 2x scikit-learn in its original charts, with the newer charts extrapolated rather than measured. | D | 🟡 Holds up in part |
 | [**fast-umap (GPU parametric UMAP, against umap-rs)**](classical-ml/eugenehp-fast-map.md) | GPU parametric UMAP whose '4.7x faster than umap-rs' pits 50 GPU epochs against 200 CPU epochs plus a naive k-NN written into the benchmark. | C | ❌ Doesn't hold up |
 
@@ -475,6 +479,7 @@
 | [**fixed_num (Dec19x19 fixed-point decimal)**](big-numbers/wdanilo-fixed-num.md) | i128 fixed-point decimal with 19 integer and 19 fraction digits; 6x-40x faster than rust_decimal on add, compare and sum, but slower to multiply, divide and parse. | B | 🟡 Holds up in part |
 | [**fixdec (fixed-point decimals, against rust_decimal)**](big-numbers/abso1ut3zer0-fixdec.md) | Fixed-precision decimal types (8 or 12 places) for trading code, plausibly 6-12x faster than rust_decimal per operation but benchmarked on an unnamed machine. | C | 🟡 Holds up in part |
 | [**num-prime (primality testing and factorization)**](big-numbers/uutils-num-prime.md) | Number-theory crate whose u64 primality test ran about 24x faster than primal-check and factorization 3.8x faster than number-theory, but 2.5x to 4.5x slower than glass_pumpkin on big integers. | C | 🟡 Holds up in part |
+| [**numext (numext-fixed-uint / numext-fixed-hash)**](big-numbers/cryptape-rust-numext.md) | Fixed-width U256/H256 types from Nervos CKB that divided 3x and shifted 5x faster than ethereum-types 0.8. | C | 🟡 Holds up in part |
 | [**rusty-money (FastMoney)**](big-numbers/varunsrin-rusty-money.md) | Money library whose opt-in FastMoney (i64 minor units) is 2x to 4.3x faster than its rust_decimal-backed Money on single operations; the README's 'up to 5x' overstates its own table. | C | 🟡 Holds up in part |
 | [**ibig (pure-Rust big integers, 0.3.6)**](big-numbers/tczajka-ibig.md) | Pure-Rust big integers whose large lead over num-bigint 0.4 is gone: num-bigint 0.5 now matches or beats ibig 0.3.6 on its author's own benchmark. | A | ❌ Doesn't hold up |
 | [**astro-float (arbitrary-precision floats)**](big-numbers/stencillogic-astro-float.md) | Pure-Rust arbitrary-precision floats 'designed for performance'; its author's benchmark has it slower than rug/MPFR in every row, by 2x to 368x. | C | ❌ Doesn't hold up |
@@ -723,6 +728,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**taffy (Flexbox, Grid and Block layout)**](ui-layout/dioxuslabs-taffy.md) | Pure-Rust CSS Flexbox, Grid and Block layout used by Servo, Bevy, Zed and Slint; 1.2x to 1.6x faster than Yoga on most Flexbox trees and over 10x on deep auto-sized ones. | C | ✅ Holds up |
+| [**Rosin (layout solver)**](ui-layout/sailbrush-rosin.md) | GUI library whose Subform-style single-pass layout claims to lay out 10,000 nodes in 1.8 ms, 2.3x faster than Yoga and Taffy. | C | 🟡 Holds up in part |
 
 ## [Web frontend frameworks and GUI toolkits](frontend-and-gui/README.md)
 

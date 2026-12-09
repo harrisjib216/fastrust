@@ -1,0 +1,122 @@
+{
+  "id": "https://github.com/scrapy/frostwork",
+  "name": "Frostwork (one-pass CSS/XPath extraction for Scrapy)",
+  "domain": "server-and-networking",
+  "category": "web-scraping",
+  "baseline": "Parsel (Scrapy's selector library on lxml/libxml2); also lxml + cssselect, selectolax (lexbor) and BeautifulSoup with lxml",
+  "verdict": "confirm",
+  "verdict_reason": "On 587 real production pages with their own production selectors, Frostwork's median per-page ratio was 13.9x against Parsel and 7.6x against raw lxml + cssselect, and 13.7x on the narrower column set shared with selectolax and bs4, after checking that values match. The project itself labels these corpus tables historical: they predate later engine changes and the corpus is not public.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, on one Apple arm64 machine with no model given; the harness is public but the production corpus is not distributed, so the headline tables cannot be reproduced.",
+  "claimed_speedup": "Production corpus (587 pages, 363 MB, 10 115 agreed columns): Frostwork median 645 µs/page vs Parsel 5 985 and lxml + cssselect 4 885; per-page ratio vs Parsel 7.2× (p10), 13.9× (median), 26.9× (p90), 7.6× vs lxml. Columns all six engines express: Frostwork 478 µs/page vs selectolax 3 509, lxml + cssselect 4 434, Parsel 5 210 (13.7× median vs Parsel). Summary table: 7.3× vs selectolax; peak memory 0.4 MB vs Parsel's 20.7 MB on large pages",
+  "workload": "Extracting each page object's production CSS/XPath selectors (about 18 per page) from 587 saved real pages across 116 page objects, schema compiled once; values checked against lxml before timing; median of per-page ratios.",
+  "metric": "time per page, peak memory",
+  "hardware": "Apple arm64 (model not stated)",
+  "os": "macOS",
+  "toolchain": "Rust bench profile with opt-level 3 and lto = true (rustc version not stated)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+  "repo_url": "https://github.com/scrapy/frostwork",
+  "docs_url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/PYTHON.md",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust with PyO3 bindings (abi3)",
+  "platforms": "Python 3.10+ abi3 wheels; also a Rust crate",
+  "install": "pip install frostwork",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-13",
+  "one_liner": "Scrapy project's streaming HTML extractor that answers a page's selectors in one pass without building a tree; 13.9x faster than Parsel per page on a private production corpus.",
+  "how_it_is_fast": "Selectors are compiled once into a plan and matched during a single streaming pass over the HTML, so no DOM tree is built and every field is answered in that pass; Parsel parses the page into a libxml2 tree and then runs a separate XPath query per field.",
+  "use_it_when": [
+    "Your Scrapy spiders spend their CPU in Parsel selectors over large pages",
+    "Your selectors stay inside Frostwork's supported subset (94.3% of the production columns measured)"
+  ],
+  "skip_it_when": [
+    "You use positional predicates, XPath outside the downward subset or relative ./x anchors, which it declines",
+    "You need a DOM to traverse or modify rather than a fixed set of extracted fields"
+  ],
+  "caveats": [
+    "The production-corpus and competitive tables are marked historical by the project: measured before later engine changes, on a corpus that is not distributed",
+    "One unnamed Apple arm64 machine; ratios are per-page medians with wide spread (7.2x to 26.9x from p10 to p90)"
+  ],
+  "tradeoffs": [
+    "Covers 94.3% of the measured production selectors, against 97.5% for Parsel",
+    "A new dependency with native wheels in place of Parsel's lxml"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| vs **Parsel** (what Scrapy uses) | **13.9×** faster, median page |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| vs **lxml + cssselect** | **7.6×** faster |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| vs **selectolax / lexbor** | **7.3×** faster |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| peak memory, large real pages | **0.4 MB** vs Parsel's 20.7 MB |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| **Frostwork** | **645** (699 MB/s) | 7.2× – **13.9×** – 26.9× | **7.6×** |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "**median of the per-page ratios**, with p10/p90"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| lxml + cssselect | 4 885 | 1.0× – 1.3× – 3.2× | 1× |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| Parsel | 5 985 | 1× | — |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| **Frostwork** | **478** | 837 | 7.4× – **13.7×** – 26.8× |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| selectolax (lexbor) | 3 509 | 133 | 1.0× – 1.6× – 2.7× |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| lxml + cssselect | 4 434 | 82 | 1.0× – 1.1× – 3.0× |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| Parsel | 5 210 | 70 | 1× |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "587 real pages across 116 page objects (363 MB, median 468 KB, max 3.7 MB)"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "Scoped to the 10 115 columns Frostwork, Parsel and lxml all express *and* agree on."
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "They predate subsequent engine changes and are historical measurements, not a guaranteed performance\nfloor."
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "Every figure here is measured on one warm Apple arm64 machine"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| **Frostwork** | **94.3%** | positional predicates (125), XPath outside the downward subset (108), the relative child anchor `./x` (33), text-content-predicate shapes (26) |"
+    },
+    {
+      "url": "https://github.com/scrapy/frostwork/blob/63cd5fcebddedb0bf71a95374a9f39d0a2b1a3d5/docs/BENCHMARKS.md",
+      "quote": "| Parsel / lxml + cssselect | 97.5% | 266 columns cssselect itself rejects |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

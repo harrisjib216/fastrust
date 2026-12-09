@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/daxpedda/unchecked_unwrap",
+  "name": "unchecked_unwrap",
+  "domain": "tooling",
+  "category": "error-handling",
+  "baseline": "std Option/Result unwrap() and expect()",
+  "verdict": "downgrade",
+  "verdict_reason": "The CI sample shows about 2x (e.g. unwrap_option 802 vs 345 ns per 1,000 calls), but that is roughly 0.4 ns per call in a loop where black_box forces the check every time; in real code the branch is usually predicted or removed by the optimizer. std has offered the same thing as Option::unwrap_unchecked and Result::unwrap_unchecked since Rust 1.58 (January 2022), and the crate has not changed since March 2022.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party nightly #[bench] code is public; the sample is from an unspecified GitHub Actions runner with no toolchain version.",
+  "claimed_speedup": "per 1,000 calls, checked vs unchecked: expect_option 798 vs 407 ns, expect_result 724 vs 374 ns, unwrap_option 802 vs 345 ns, unwrap_result 743 vs 407 ns",
+  "workload": "1,000 unwrap/expect calls on a black_box'd Some/Ok value per iteration",
+  "metric": "time (ns/iter, libtest bench)",
+  "hardware": "GitHub Actions runner (unspecified)",
+  "os": "",
+  "toolchain": "nightly (version not stated)",
+  "benchmark_date": "2020-06",
+  "benchmark_url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+  "repo_url": "https://github.com/daxpedda/unchecked_unwrap",
+  "docs_url": "https://docs.rs/unchecked_unwrap",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; no_std",
+  "install": "cargo add unchecked_unwrap",
+  "maintenance_status": "abandoned (last commit 2022-03-22; superseded by std)",
+  "stars": null,
+  "last_commit": "2022-03-22",
+  "one_liner": "Unsafe unwrap without the None/Err check; about 0.4 ns saved per call in a microbenchmark, and in std as unwrap_unchecked since Rust 1.58.",
+  "how_it_is_fast": "Replaces the panic branch with core::hint::unreachable_unchecked (checked only under debug_assertions), letting the compiler drop the discriminant test.",
+  "use_it_when": [
+    "Never for new code: use std's unwrap_unchecked, which does the same"
+  ],
+  "skip_it_when": [
+    "Any toolchain at or above Rust 1.58",
+    "You have not proven the value is always Some/Ok: a wrong call is undefined behavior"
+  ],
+  "caveats": [
+    "Microbenchmark of a single predictable branch",
+    "std absorbed the feature in Rust 1.58",
+    "Hardware is an unspecified CI runner"
+  ],
+  "tradeoffs": [
+    "Undefined behavior instead of a panic when the invariant is wrong"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test checked::expect_option   ... bench:         798 ns/iter (+/- 90)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test checked::expect_result   ... bench:         724 ns/iter (+/- 109)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test checked::unwrap_option   ... bench:         802 ns/iter (+/- 52)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test checked::unwrap_result   ... bench:         743 ns/iter (+/- 176)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test unchecked::expect_option ... bench:         407 ns/iter (+/- 93)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test unchecked::expect_result ... bench:         374 ns/iter (+/- 48)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test unchecked::unwrap_option ... bench:         345 ns/iter (+/- 53)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "test unchecked::unwrap_result ... bench:         407 ns/iter (+/- 22)"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/README.md",
+      "quote": "A sample result from the CI running on Github Actions:"
+    },
+    {
+      "url": "https://github.com/daxpedda/unchecked_unwrap/blob/267c09229fa146114b4d98e43a4fe55c2a98c0b8/benches/benches.rs",
+      "quote": "for _ in 0..1000 {\n                black_box(black_box(option).unwrap());"
+    }
+  ],
+  "checked": "2026-12-09"
+}

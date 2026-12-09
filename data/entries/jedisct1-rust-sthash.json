@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/jedisct1/rust-sthash",
+  "name": "STHash",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "Keyed BLAKE3 (blake3 crate), BLAKE2bp (blake2b_simd) and HMAC-SHA512 (RustCrypto)",
+  "verdict": "confirm",
+  "verdict_reason": "Hashing 1 MB, STHash took 61 µs against 148 µs for keyed BLAKE3 on a Ryzen 7700 (2.4x) and 119 µs against 646 µs on an Apple M1 (5.4x), and beat BLAKE2bp by 2.5-5.4x and HMAC-SHA512 by 5-24x across a dozen machines. The bench is sound (input built outside the timed closure, single-threaded BLAKE3). STHash is a different kind of function: an NH/Poly1305 universal hash finalised with KMAC, secure only with a secret seed, so it replaces keyed BLAKE3 or HMAC for large-input MACs and cache keys, not unkeyed hashing.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party tables over many machines with the criterion bench in the repository; rows were added from 2019 to 2023 against different library versions, and no rustc version is given.",
+  "claimed_speedup": "1 MB input, BLAKE3 vs STHash: Apple M1 646 vs 119 µs (5.4x), Zen4 Ryzen 7700 148 vs 61 µs (2.4x), Zen2 212 vs 71 µs (3.0x); BLAKE2bp vs STHash 2.5-5.4x on 11 machines; HMAC-SHA512 vs STHash 5-24x",
+  "workload": "Hash a 1,000,000-byte buffer with a keyed hash",
+  "metric": "time per 1 MB (µs)",
+  "hardware": "Apple M1, AMD Zen2, AMD Ryzen 7700 (Zen4), Core i9 2.9GHz, Xeon E5-1650 v4, ARMv8 and ARMv7 boards, and others",
+  "os": "macOS, Ubuntu, Debian, Raspbian, OpenBSD and CentOS",
+  "toolchain": "Cargo release profile with LTO, codegen-units=1 and opt-level=3",
+  "benchmark_date": "2023-05",
+  "benchmark_url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+  "repo_url": "https://github.com/jedisct1/rust-sthash",
+  "docs_url": "https://docs.rs/crate/sthash",
+  "license": "ISC",
+  "usability": "copyable",
+  "language": "Rust (safe, portable)",
+  "platforms": "Anywhere Rust builds",
+  "install": "cargo add sthash",
+  "maintenance_status": "active (last commit 2026-09-25)",
+  "stars": null,
+  "last_commit": "2026-09-25",
+  "one_liner": "Keyed hash for large data built from NH, Poly1305 and KMAC that hashes 1 MB 2.4-5.8x faster than keyed BLAKE3.",
+  "how_it_is_fast": "Most of the work is NH, an almost-universal hash that needs one 32x32-to-64-bit multiply per 8 bytes of input, over 1 KB chunks; Poly1305 compresses the NH outputs every 16 KB and KMAC finalises the tag. BLAKE3 and BLAKE2bp run full compression rounds over every 64 or 128 bytes.",
+  "use_it_when": [
+    "You need a keyed tag or cache key for large, possibly attacker-supplied data and can keep the seed secret"
+  ],
+  "skip_it_when": [
+    "You need an unkeyed, collision-resistant hash or content address; use BLAKE3",
+    "You need multi-threaded hashing of huge inputs, where BLAKE3 with rayon scales across cores"
+  ],
+  "caveats": [
+    "Rows were measured at different times against different blake3, blake2b_simd and rust-crypto versions",
+    "Single-threaded BLAKE3 only",
+    "Different security model: requires a secret seed"
+  ],
+  "tradeoffs": [
+    "Mandatory secret seed; not a general-purpose hash",
+    "Newer construction with less analysis than BLAKE3 or HMAC"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "Measurements from the built-in benchmark, hashing 1 Mb data."
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| Apple M1, MacOS                        | 646         | 119         | 5.4   |\n| AMD Zen2, Ubuntu                       | 212         | 71          | 3.0   |\n| AMD Zen4 (Ryzen 7700), Ubuntu          | 148         | 61          | 2.4   |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| AMD FX-6300, CentOS Linux                      | 1812          | 737         | 2.5   |\n| AMD Zen4 (Ryzen 7700), Ubuntu                  | 278           | 61          | 4.5   |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| Xeon CPU E3-1245 V2 3.40GHz, OpenBSD VM        | 2681          | 493         | 5.4   |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| Machine                                        | HMAC-SHA512 (μs) | STHash (μs) | Ratio |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| Core i9 2.9Ghz, MacOS                          | 2280             | 95          | 24    |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| AMD FX-6300, CentOS Linux                      | 3700             | 737         | 5     |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/README.md",
+      "quote": "| ARMv8 (Freebox Delta), Debian Linux VM | 3729        | 646         | 5.8   |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-sthash/blob/99017fc739d3aace4a688377676b1e63ff68fee1/benches/benchmark.rs",
+      "quote": "fn hash_blake3(msg: &[u8]) -> blake3::Hash {\n    blake3::keyed_hash(&[0x42u8; 32], msg)\n}"
+    }
+  ],
+  "checked": "2026-12-09"
+}
