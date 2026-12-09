@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**httpxr (httpx-compatible HTTP client with a Rust transport)**](bmsuisse-httpxr.md) | A port of httpx's API onto a Rust networking, TLS and compression stack, two to three times faster than httpx for sequential requests and much faster under concurrency. | C | ✅ Holds up |
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
 | [**impit for Node.js (browser-impersonating HTTP client in Rust, against got-scraping and undici)**](apify-impit.md) | Apify's reqwest/rustls client that impersonates browser TLS and HTTP/2 fingerprints; faster than got-scraping, slower than plain undici. | C | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |

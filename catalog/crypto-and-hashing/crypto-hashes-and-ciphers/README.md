@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@kokuin/crypto-napi**](tairuframework-kokuin-crypto-napi.md) | Strict Ed25519 and blake3 for Node.js through a Rust addon: about 25x faster verification and 100x faster 64 KiB blake3 than strict noble, with ES256 left to OpenSSL. | A | ✅ Holds up |
 | [**dryoc (pure-Rust libsodium-compatible crypto with SIMD and asm! kernels)**](brndnmtthws-dryoc.md) | Pure-Rust libsodium replacement: 2.7x libsodium's secretbox and 4.3x its Poly1305 throughput on a Xeon 6975P-C, measured in the same binary. | A | ✅ Holds up |
 | [**rscrypto (pure-Rust cryptography, hashes and checksums)**](loadingalias-rscrypto.md) | One pure-Rust crate for hashes, checksums, AEADs, signatures and post-quantum KEMs; beats the fastest rival crate at 65% of 8,253 points, 1.37x geomean on Intel Linux. | A | ✅ Holds up |
 | [**aws-lc-rs (AWS-LC with a ring-compatible API)**](aws-aws-lc-rs.md) | Rust bindings to AWS-LC with ring's API: 3.5x RustCrypto's AES-GCM throughput and 11x its RSA-2048 signing rate on a Ryzen 9 7940HS. | B | ✅ Holds up |
@@ -29,6 +30,7 @@
 | [**efficient-sm2 (SM2 signatures)**](pencil-yao-efficient-sm2.md) | SM2 sign/verify 2x and 4.8x faster than libsm; not compared with RustCrypto's sm2. | C | 🟡 Holds up in part |
 | [**flightdeck (FlightDeck deck cipher and Deck-BO AEAD on TurboSHAKE)**](jedisct1-rust-flightdeck.md) | TurboSHAKE-based deck cipher and AEAD that out-runs single-threaded BLAKE3 on Apple silicon but not on AVX-512 x86. | C | 🟡 Holds up in part |
 | [**morus (MORUS-1280-128 AEAD, against RustCrypto aes-gcm and chacha20poly1305)**](jedisct1-rust-morus.md) | Pure-Rust MORUS-1280-128 AEAD: about 2x RustCrypto AES-GCM natively and 5x ChaCha20-Poly1305 under WebAssembly, using 2021 crate versions. | C | 🟡 Holds up in part |
+| [**node-fast-sha (napi-rs binding of the RustCrypto sha2 crate, against node:crypto)**](formidablelabs-node-fast-sha.md) | A demo Rust SHA-256 for Node that beats node:crypto only on strings under about 500 characters and is 1.9x slower at 10,000. | C | 🟡 Holds up in part |
 | [**salty (Ed25519 for Cortex-M4/M33, Haase assembly field arithmetic)**](ycrypto-salty.md) | Ed25519 for microcontrollers; its UMAAL-assembly backend signs in 8.5M cycles vs 52.6M for its TweetNaCl transcription on a Cortex-M33, but nothing is compared with dalek or C. | C | 🟡 Holds up in part |
 | [**stdx/crypto (rust-stdx)**](rust-stdx-stdx-crypto.md) | Pure-Rust crypto in the stdx extended standard library; AES-GCM beats RustCrypto on aarch64 only, and is far behind aws-lc-rs in the one same-run table. | C | 🟡 Holds up in part |
 | [**rust-secp256k1 (the secp256k1 crate, bindings to bitcoin-core/libsecp256k1)**](rust-bitcoin-rust-secp256k1.md) | Bindings to Bitcoin Core's libsecp256k1: k256's maintainer measured k256 1.8x slower at signing and 2.4x at verification, but in 2020. | D | 🟡 Holds up in part |

@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**h11r (Sans-I/O HTTP/1.1 protocol library for Python, h11-style, in Rust)**](cnzakii-h11r.md) | A typed Sans-I/O HTTP/1.1 library for Python whose protocol work is 14-19x faster than h11 in requests per second. | A | ✅ Holds up |
 | [**mail-parser (RFC 5322 and MIME e-mail parser)**](stalwartlabs-mail-parser.md) | Stalwart's zero-copy MIME parser: about 3x mailparse's throughput in its September 2026 benchmark, and 9x to 31x the C libraries GMime, VMime, libEtPan! and Dovecot. | A | ✅ Holds up |
 | [**lorawan (lora-rs LoRaWAN frame encoding, formerly lorawan-encoding)**](lora-rs-lora-rs.md) | Zero-allocation LoRaWAN frame parser that reads, MIC-checks and decrypts an uplink 3x to 5.6x faster than ChirpStack's lrwn. | C | ✅ Holds up |
 | [**rs1090 (Mode S / ADS-B decoder, with Python bindings)**](xoolive-jet1090-rs1090.md) | Mode S/ADS-B decoder: 2.2x Cython pyModeS on one core from Python, 21x pure-Python pyModeS with all cores in Rust. | C | ✅ Holds up |

@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**@node-rs/xxhash (xxHash for Node.js, against xxhashjs)**](napi-rs-node-rs-xxhash.md) | Node.js binding of xxhash-rust (XXH32, XXH64, XXH3); 7.5x-528x faster than pure-JavaScript xxhashjs in its own benchmark, and only 5-16% ahead of an older C++ addon. | C | ✅ Holds up |
 | [**adler32furious (SIMD Adler-32 checksum)**](srijs-adler32furious.md) | Runtime-dispatched SIMD Adler-32 at 51 to 101 GiB/s on 1 MiB inputs, 5x to 10x adler2 and 1.1x to 2.5x simd-adler32. | C | ✅ Holds up |
+| [**blake3-wasm-rs**](unebaguette-blake3-wasm.md) | The blake3 crate compiled to WebAssembly with SIMD: about 20x-35x the throughput of @noble/hashes on large inputs, level with awasm-noble single-threaded. | C | ✅ Holds up |
 | [**cksfv.rs (Rust reimplementation of the cksfv SFV checker)**](althonos-cksfv-rs.md) | Drop-in Rust cksfv that hashes a 1.6 GiB file 12.59x faster than the C original by using crc32fast's carry-less-multiply CRC32. | C | ✅ Holds up |
 | [**crc-turbo-rs (every CRC up to 64 bits, SIMD-folded, safe Rust)**](tee-git-com-hacer-bark-crc-turbo.md) | Any CRC up to 64 bits at about 66 GiB/s: 10x to 18x the crc crate, level with crc32fast on CRC-32. | C | ✅ Holds up |
 | [**cyclic-poly-23 (cyclic polynomial rolling hash, against the adler32 crate)**](code-alienscience-org-alienscience-cyclic-poly-23.md) | Cohen's cyclic-polynomial (buzhash-style) rolling hash: 7x faster than adler32's rolling mode, slower than Adler32 on whole blocks. | C | ✅ Holds up |

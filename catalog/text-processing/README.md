@@ -45,6 +45,7 @@
 | [**bytecount (byte and UTF-8 char counting)**](string-search/llogiq-bytecount.md) | Counts a byte or UTF-8 chars in a slice; 5x to 8x faster than a naive count on 2016 rustc, but memchr's count beat it on x86_64 in 2026. | C | 🟡 Holds up in part |
 | [**fast_whitespace_collapse (collapse runs of spaces/tabs)**](string-search/digitalcortex-fast-whitespace-collapse.md) | SIMD whitespace collapser that is 29x faster than a regex but only about 10% faster than a plain byte loop. | C | 🟡 Holds up in part |
 | [**fastcmp (byte slice equality)**](string-search/saschagrunert-fastcmp.md) | A Compare trait whose feq replaces == on byte slices with a build-script-generated, length-specialised word compare; claims 2.5x over std at 256 bytes in one 2017 microbenchmark. | C | 🟡 Holds up in part |
+| [**replace-string-rs (Rust str::replace exposed to Node.js, against String.prototype.replace/replaceAll)**](string-search/2nthony-replace-string-rs.md) | A one-function Node binding of Rust's str::replace that is 4x slower than String.replace on short strings and 1.2x to 1.6x faster on long ones. | C | 🟡 Holds up in part |
 | [**std str::find(char) and [u8]::contains via memchr (Rust 1.24)**](string-search/std-str-find-char-memchr.md) | Since Rust 1.24, str::find(char) and [u8]::contains scan with core's word-at-a-time memchr; claimed 10x and 3x faster, with no benchmark published. | C | 🟡 Holds up in part |
 | [**suffix (suffix tables)**](string-search/burntsushi-suffix.md) | Suffix array for many substring queries over one fixed text in logarithmic time; its 478x lead over str::contains is a 2016 number, before std's scan gained memchr and SIMD paths. | C | 🟡 Holds up in part |
 | [**flashtext2 (keyword extraction and replacement, Python package)**](string-search/shner-elmo-flashtext2.md) | A Rust rewrite of the flashtext keyword extractor; claims 2.5-3x faster extraction and about 10x faster replacement, with numbers only in charts. | D | 🟡 Holds up in part |
@@ -168,6 +169,7 @@
 |---|---|:-:|---|
 | [**BMP (Block-Max Pruning for learned sparse retrieval)**](full-text-search/pisa-engine-bmp.md) | Block-max pruning query engine for learned sparse retrieval (SPLADE, uniCOIL); 1.9-58.5x faster than PISA's MaxScore/BMW and other exact methods in the SIGIR 2024 paper. | A | ✅ Holds up |
 | [**infino (BM25 search over Parquet)**](full-text-search/infino-ai-infino.md) | Rust search library storing BM25 and vector indexes inside Parquet files; 1.9x to 2.4x faster than Lucene 10.6 on top-k in its own run of the search-benchmark-game. | A | ✅ Holds up |
+| [**rapidbm25 (Rust drop-in replacement for rank_bm25)**](full-text-search/maverick0351a-rapidbm25.md) | A Rust implementation of rank_bm25's BM25Okapi, BM25L and BM25Plus classes with identical scores, scoring queries over a 16,000-chunk corpus about 1,470x faster than rank_bm25. | A | ✅ Holds up |
 | [**LiteSearch (WebAssembly full-text search, against MiniSearch)**](full-text-search/otabekoff-litesearch.md) | Rust/WebAssembly port of MiniSearch with the same API and index format; 1.5x-5.5x faster on MiniSearch's own benchmarks, with a 3.3x-3.7x smaller index and a bigger bundle. | C | ✅ Holds up |
 | [**SeekStorm (lexical search library and server)**](full-text-search/seekstorm-seekstorm.md) | Rust lexical and vector search engine that shards each index per core; 7-9x lower latency than single-threaded Lucene and tantivy in its own benchmark, much less per core. | A | 🟡 Holds up in part |
 | [**Quickwit (log search engine on object storage)**](full-text-search/quickwit-oss-quickwit.md) | Log search engine on tantivy that searches straight from object storage; far faster than Loki on keyword search in its own test, level with Elasticsearch on ClickBench. | B | 🟡 Holds up in part |
@@ -183,6 +185,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**chunkr (text chunking for RAG, against LangChain text splitters)**](nlp-text/d1pankarmedhi-chunkr.md) | Rust text chunker with Python bindings: 3x LangChain's recursive splitter and 13x Rust text-splitter on one core, but slower on BPE token chunks. | A | ✅ Holds up |
+| [**langdetect-rs (bit-identical Rust port of Python's langdetect)**](nlp-text/syntaxspirits-langdetect-rs.md) | A Rust port of langdetect that reproduces its random walk bit for bit, about 40-52x faster per text and around 300x with the multi-core batch API. | A | ✅ Holds up |
 | [**py3langid_rs (language identification, Rust port of py3langid)**](nlp-text/med1844-py3langid-rs.md) | Pure-Rust port of py3langid that classifies text 21-34x faster than the Python package with the same model. | A | ✅ Holds up |
 | [**Vaporetto (pointwise Japanese tokenizer)**](nlp-text/daac-tools-vaporetto.md) | Rust reimplementation of KyTea's pointwise Japanese tokenizer: 5.7x faster than KyTea with the same model and 6.8x faster than MeCab with UniDic in its authors' paper. | A | ✅ Holds up |
 | [**Whichlang (16-language detector)**](nlp-text/quickwit-oss-whichlang.md) | Quickwit's tiny logistic-regression language detector: about 5x CLD2 and 8x to 10x Whatlang in throughput, for 16 languages only. | B | ✅ Holds up |
@@ -213,6 +216,7 @@
 | [**uroman-rs (universal romanizer, against uroman.py)**](nlp-text/stellanomia-uroman-rs.md) | Rust reimplementation of the uroman romanizer whose 188x over Python is start-up time on a 32-line file; no throughput figure is published. | C | 🟡 Holds up in part |
 | [**wordninja-rs (English word splitting)**](nlp-text/chengyuhui-wordninja-rs.md) | Rust port of Python's wordninja; the 7.3x figure is one-string process start-up, not splitting throughput. | C | 🟡 Holds up in part |
 | [**Harper (English grammar checker)**](nlp-text/automattic-harper.md) | Offline English grammar checker in Rust; its own table claims 10 ms per suggestion against LanguageTool's 650 ms, with no stated method or workload. | D | 🟡 Holds up in part |
+| [**nauti (parallel Rust profanity filter for Node.js, against bad-words-plus)**](nlp-text/adamsoutar-nauti.md) | A 2020 Neon profanity filter whose 407x over bad-words-plus is one parallel-vs-serial leaderboard anecdote with no code. | D | 🟡 Holds up in part |
 | [**pii-veil (PII and secrets redaction for LLM prompts)**](nlp-text/glastor-core-pii-veil.md) | Rust PII and secrets redactor for LLM prompts; 166 µs per 1 KB prompt measured, but its 212x lead over Presidio rests on an estimated 35 ms. | D | 🟡 Holds up in part |
 | [**Whatlang (trigram language detection)**](nlp-text/greyblake-whatlang-rs.md) | Pure-Rust trigram language detector billed as performance-focused; the only published comparisons have it slower than CLD2 and far slower than Whichlang. | B | ❌ Doesn't hold up |
 
@@ -224,6 +228,7 @@
 |---|---|:-:|---|
 | [**limn (lexical syntax highlighter, against syntect)**](syntax-highlighting/ekesti-limn.md) | Lexical syntax highlighter with runtimes for Rust, Go, JS and Zig; its Rust side made HTML 66x-189x faster than syntect on small files, with less precise highlighting. | A | ✅ Holds up |
 | [**rill-highlight (Shiki-compatible TextMate highlighter in Rust and WebAssembly, against Shiki)**](syntax-highlighting/2018kguo-rill-highlight.md) | Shiki's TextMate tokenizer reimplemented in Rust/WebAssembly with byte-identical output, about 4.6x to 5.5x faster than Shiki's JavaScript engine in Node. | C | ✅ Holds up |
+| [**Rsgments (Rust state-machine engine for Pygments lexers)**](syntax-highlighting/memeviber-rsgments.md) | Compiles Pygments RegexLexer rules into native Rust state machines, producing the same token stream about 12x faster for the Python lexer. | C | ✅ Holds up |
 | [**syntect (Sublime Text syntax highlighting)**](syntax-highlighting/trishume-syntect.md) | Library that highlights code with Sublime Text grammars; in 2017 hand timings it was about 3x faster than VS Code's highlighter but about 6x slower than Sublime Text itself. | D | 🟡 Holds up in part |
 
 ## [Text wrapping](text-wrapping/README.md)
