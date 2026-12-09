@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/AmirShokry/openrsxl",
+  "name": "openrsxl (drop-in openpyxl 3.1.5 replacement with a Rust engine)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "openpyxl 3.1.5 with lxml",
+  "verdict": "confirm",
+  "verdict_reason": "On a 98 MB, 10-million-cell workbook, load + save takes 18.2 s against 228.0 s for openpyxl at a sixteenth of the memory, and read-only iteration 7.8 s against 101.8 s. Across 100,000-row files load + save is 7.0-12.3x faster; write-only mode gains only 2.6x on filling and nothing on save.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; one Windows 10 machine with 16 cores (CPU model not named) and Python 3.14, fresh process per measurement, and the reproduce scripts are in tools/, but no date and no run counts.",
+  "claimed_speedup": "large_sample.xlsx (98 MB, 10 M cells): load + save 18.2 s vs 228.0 s, peak 291 MB vs 4 617 MB; read-only iterate 7.8 s vs 101.8 s. 100 000-row files: load + save 7.0x - 12.3x, load + iterate 7.8x - 13.8x, read-only 3.7x - 9.6x, write-only fill 2.6x",
+  "workload": "Loading and saving, iterating all values in full and read-only modes, and write-only writing of openpyxl-generated workbooks (100,000-row files, a 0.6M-cell workbook and a 98 MB 25-sheet workbook), one operation per fresh process",
+  "metric": "wall-clock time and peak resident set size",
+  "hardware": "16-core machine (CPU model not stated)",
+  "os": "Windows 10",
+  "toolchain": "Python 3.14; openpyxl 3.1.5 with lxml",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/docs/BENCHMARKS.md",
+  "repo_url": "https://github.com/AmirShokry/openrsxl",
+  "docs_url": "https://pypi.org/project/openrsxl/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.10-3.14 (including free-threaded 3.14t) wheels; on PyPy and GraalPy openpyxl's Python code runs with no speed-up",
+  "install": "pip install openrsxl",
+  "maintenance_status": "active (0.5.1; last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "openpyxl 3.1.5's API and byte-identical output with a Rust parsing and serializing engine: load + save 7-12x faster with several times less memory.",
+  "how_it_is_fast": "The Rust engine parses worksheet XML and writes CPython objects directly, stores loaded cells compactly and creates Cell objects only on first access, instead of openpyxl building a Python Cell per value at load time.",
+  "use_it_when": [
+    "Existing openpyxl code that loads, edits and saves large workbooks and must keep openpyxl's exact behaviour and output",
+    "Memory-bound full-mode loads of very large workbooks"
+  ],
+  "skip_it_when": [
+    "Write-only exports, where the gain is 2.6x on filling and none on save",
+    "You run on PyPy or GraalPy, where the engine is disabled"
+  ],
+  "caveats": [
+    "One unnamed Windows 10 machine; no date or repetition count stated",
+    "openpyxl and openrsxl objects cannot be mixed unless install_as_openpyxl() is used"
+  ],
+  "tradeoffs": [
+    "Version-locked to openpyxl 3.1.5's API",
+    "Native wheels rather than pure Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/README.md",
+      "quote": "Windows 10, Python 3.14, openpyxl 3.1.5 with lxml; each measurement in a\nfresh process, one at a time"
+    },
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/README.md",
+      "quote": "| load + save | 228.0 s - 4 617 MB (+4 599) | **18.2 s - 291 MB (+273)** |"
+    },
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/README.md",
+      "quote": "| read-only: iterate all values | 101.8 s - 149 MB (+131) | **7.8 s - 119 MB (+100)** |"
+    },
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/README.md",
+      "quote": "| 100 000-row files written by openpyxl, and a 0.6 M cell workbook | speed-up | memory |"
+    },
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/README.md",
+      "quote": "| load + save | 7.0x - 12.3x | 5.6x - 12x less |\n| load + iterate all values | 7.8x - 13.8x | 3x - 11x less |\n| read-only: iterate all values / cells | 3.7x - 9.6x | less (43-49 MB vs 51-61 MB) |\n| write-only: write 200 000 rows | 2.6x (fill), same save | the same (43 MB) |"
+    },
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/README.md",
+      "quote": "| `large_sample.xlsx` - 98 MB, 25 sheets, 10 M cells | openpyxl | openrsxl |"
+    },
+    {
+      "url": "https://github.com/AmirShokry/openrsxl/blob/cff01d04ed24f542d8ad2ecd751d965f49813049/docs/BENCHMARKS.md",
+      "quote": "openrsxl vs openpyxl 3.1.5 on the same machine and Python (Windows 10, 16\ncores, Python 3.14, lxml installed, so both libraries use their lxml\nback-end)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/jefftriplett/django-rusty-templates-agentic",
+  "name": "Django Rusty Templates (Agentic) (Rust implementation of the Django template language)",
+  "domain": "server-and-networking",
+  "category": "templates",
+  "baseline": "Django's template engine (Django 5.2.17)",
+  "verdict": "confirm",
+  "verdict_reason": "The bundled benchmarks render a realistic page (extends, 25 included cards, i18n, context processors) in 402 µs against 2,903 µs for Django (7.2x) and a 200-row filtered table 13.0x faster, with identical output. The project's own page lists where it is not faster: compiling a template with a custom Node tag is slower (0.66x) and custom Python tags gain little.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; Python, Django and release build are stated and the scripts are committed, but the machine is only 'an Apple Silicon Mac' and there is no date. This is an AI-agent-developed fork of django-rusty-templates.",
+  "claimed_speedup": "Realistic page 2,903 µs vs 402 µs (7.2×); 200-row table with built-in filters 5,564 µs vs 429 µs (13.0×); compile table template 108 µs vs 5.3 µs (20×); compile mixed template with custom Node tag 46 µs vs 69 µs (0.66×)",
+  "workload": "Synthetic template renders (best of 7) through both Django backends with identical output: a realistic page, a 200-row filtered table, inheritance, model-style objects, humanize and urlize filters, tiny templates, plus template compilation",
+  "metric": "time per render, best of 7 runs",
+  "hardware": "Apple Silicon Mac (model not stated)",
+  "os": "macOS",
+  "toolchain": "Python 3.15, Django 5.2.17, release build (lto = \"thin\", codegen-units = 1)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/docs/benchmarks/what-to-expect.md",
+  "repo_url": "https://github.com/jefftriplett/django-rusty-templates-agentic",
+  "docs_url": "https://pypi.org/project/django-rusty-templates-agentic/",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.11+; Django 5.2, 6.0, 6.1 and main",
+  "install": "pip install django-rusty-templates-agentic",
+  "maintenance_status": "active (2026.12.1; last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "A Rust implementation of Django's template language, swapped in as a TEMPLATES backend, that renders typical pages about 7x and filter-heavy tables about 13x faster than Django.",
+  "how_it_is_fast": "Native templates, including extends/block inheritance, compile to Rust; built-in filters, loops and variable lookups run in Rust and a plain dict context is read lazily, so keys a template never reads cost almost nothing. Custom tags and filters still run in Python.",
+  "use_it_when": [
+    "Django pages dominated by loops, built-in filters, includes and inheritance",
+    "Development or deploy-heavy setups without the cached loader, where faster compilation helps"
+  ],
+  "skip_it_when": [
+    "Templates that lean on custom Python tags and filters",
+    "Requests where rendering is a small share of the time: the project's own table shows a 10x faster template giving 1.10x on a request that spends 10% rendering"
+  ],
+  "caveats": [
+    "Synthetic template timings on one unnamed Apple Silicon Mac, not HTTP request timings",
+    "A fork of django-rusty-templates developed with AI agents; behaviour may differ from the upstream project"
+  ],
+  "tradeoffs": [
+    "A compiled template backend whose compatibility depends on its port of each tag and filter"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/docs/benchmarks/what-to-expect.md",
+      "quote": "They were measured on an Apple Silicon Mac with Python 3.15, Django 5.2.17 and a release build. Times are per render, best of 7 runs, and both engines produce the same output in every case."
+    },
+    {
+      "url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/docs/benchmarks/what-to-expect.md",
+      "quote": "| Realistic page: `extends`, 25 included cards, `User` objects, i18n tags, a request and 7 context processors | 2,903 µs | 402 µs | 7.2× |\n| Table, 200 rows: `title`, `lower`, `date`, `floatformat`, `default`, `truncatechars`, `cycle`, `if` | 5,564 µs | 429 µs | 13.0× |"
+    },
+    {
+      "url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/docs/benchmarks/what-to-expect.md",
+      "quote": "| Table template | 108 µs | 5.3 µs | 20× |"
+    },
+    {
+      "url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/docs/benchmarks/what-to-expect.md",
+      "quote": "| Compile a mixed template (custom `Node` tag) | 46 µs | 69 µs | 0.66× |"
+    },
+    {
+      "url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/docs/benchmarks/what-to-expect.md",
+      "quote": "| 10% | 1.07× | 1.09× | 1.10× |"
+    },
+    {
+      "url": "https://github.com/jefftriplett/django-rusty-templates-agentic/blob/c6fe9bf27cf4ba696018e5a05e7762bda618e5e0/README.md",
+      "quote": "In the bundled benchmarks, a realistic page (`extends`, 25 included cards, i18n tags, a request and context processors) renders 7.2× faster than Django, a 200-row table with built-in filters 13×, and templates compile 8–20× faster."
+    }
+  ],
+  "checked": "2026-12-09"
+}

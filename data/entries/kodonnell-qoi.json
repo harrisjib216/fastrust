@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/kodonnell/qoi",
+  "name": "qoi (Python QOI image codec, wrapping the qoi Rust crate)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "Lossless PNG through Pillow and OpenCV (cv2) from NumPy arrays",
+  "verdict": "confirm",
+  "verdict_reason": "On a 6 MB RGB photo QOI encodes in 12.04 ms against 801.69 ms for Pillow's PNG and 51.01 ms for OpenCV's, and decodes in 8.83 ms against 50.21 and 34.07 ms; the files are larger (3489 kb vs 2821.5 kb with Pillow), and on an all-black image five times larger. The speed claim holds; 'comparable compression' is generous for uniform images.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; CPU and the exact benchmark command are given and the harness ships in the package, but no Python, Pillow or OpenCV versions and no date. The table was committed with the Rust port on 2026-10-02.",
+  "claimed_speedup": "Koi photo (6075.0 kb raw): encode 12.04 ms vs 801.69 ms (PIL) and 51.01 ms (OpenCV); decode 8.83 ms vs 50.21 ms and 34.07 ms; size 3489.0 kb vs 2821.5 kb and 3121.5 kb. README summary: 4x-60x faster to encode and 3x-13x faster to decode. All black: 32.7 kb vs 6.0 kb (PIL)",
+  "workload": "Single-threaded lossless encode and decode of three 6 MB RGB arrays (all black, a photo, random noise) to and from bytes, 20 repetitions, through Pillow, OpenCV and qoi",
+  "metric": "time per encode and decode; encoded size",
+  "hardware": "Intel Core i7-12700H",
+  "os": "WSL2 (Windows)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md#single-threaded-benchmarks",
+  "repo_url": "https://github.com/kodonnell/qoi",
+  "docs_url": "https://pypi.org/project/qoi/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3, wrapping the qoi crate)",
+  "platforms": "CPython 3.11+ abi3 wheels plus a free-threaded 3.14t wheel",
+  "install": "pip install qoi",
+  "maintenance_status": "active (0.8.0; last commit 2026-10-02)",
+  "stars": null,
+  "last_commit": "2026-10-02",
+  "one_liner": "QOI image encoding and decoding for NumPy arrays from Python, 4-60x faster to encode than PNG via Pillow or OpenCV at the cost of larger files.",
+  "how_it_is_fast": "QOI is a single-pass byte-oriented format (runs, a 64-entry color index and small deltas) with no Deflate stage, and the encoder is the qoi Rust crate called once per image on the NumPy buffer; Pillow's PNG encoder spends most of its time in zlib.",
+  "use_it_when": [
+    "Caching or streaming many lossless frames from Python where encode speed matters more than size",
+    "You control both the writer and the reader"
+  ],
+  "skip_it_when": [
+    "Files must be opened by browsers or common tools",
+    "Images with large uniform areas, where PNG files were five times smaller"
+  ],
+  "caveats": [
+    "Pillow results include converting PIL images back to arrays, which the README itself notes is not fair to PIL",
+    "No library versions or date; one WSL2 laptop",
+    "The underlying format's speed lead is already covered by the qoi-rust entry; this entry is the Python-level comparison"
+  ],
+  "tradeoffs": [
+    "Larger files than PNG on most images",
+    "No metadata, color profiles or 16-bit channels"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md",
+      "quote": "| koi photo                 | PIL    | png    | 6075.0     | 801.69      | 2821.5      | 50.21       | 1.00 |\n| koi photo                 | opencv | png    | 6075.0     | 51.01       | 3121.5      | 34.07       | 1.00 |\n| koi photo                 | qoi    | qoi    | 6075.0     | 12.04       | 3489.0      | 8.83        | 1.00 |"
+    },
+    {
+      "url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md",
+      "quote": "| all black ('best' case)   | PIL    | png    | 6075.0     | 17.16       | 6.0         | 5.01        | 1.00 |"
+    },
+    {
+      "url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md",
+      "quote": "| all black ('best' case)   | qoi    | qoi    | 6075.0     | 1.75        | 32.7        | 0.63        | 1.00 |"
+    },
+    {
+      "url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md",
+      "quote": "So `qoi` isn't far off PNG in terms of compression, but 4x-60x faster to encode and 3x-13x faster to decode."
+    },
+    {
+      "url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md",
+      "quote": "Produced with `python -m qoi.benchmark --implementations=qoi,opencv,pil --formats=png,qoi --tests=20` on an i7-12700H (WSL2)."
+    },
+    {
+      "url": "https://github.com/kodonnell/qoi/blob/68707a7fa0a1c54b69f27c8b167b505995f049c5/README.md",
+      "quote": "In some sense, this isn't fair, as PIL will be faster if you're dealing with PIL images."
+    }
+  ],
+  "checked": "2026-12-09"
+}

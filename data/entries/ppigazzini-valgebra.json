@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/ppigazzini/valgebra",
+  "name": "valgebra (runtime type and schema validation for Python, compiled in Rust)",
+  "domain": "data-formats",
+  "category": "schema-validation",
+  "baseline": "jsonschema (Draft202012Validator.is_valid, pure Python) and pydantic's strict TypeAdapter (Rust core)",
+  "verdict": "confirm",
+  "verdict_reason": "Checking a passing 10,000-element list[int] takes 10.4 µs against 87.2 µs for strict pydantic and 25,410 µs for jsonschema; across three shapes valgebra is 4.2-11.2x faster than pydantic and 276-2,438x faster than jsonschema. The page itself says the comparison is not apples-to-apples: pydantic also constructs output, and the comparison leaves out typeguard and beartype, which by default sample instead of reading every element.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party but fully specified: CPU, OS, rustc 1.100.0, a PGO/LTO CPython 3.15.2 build with flags, harness and lockfile-pinned versions, medians with spreads, and a CI regression gate.",
+  "claimed_speedup": "list[int], 10,000 elements: 10.4 vs 87.2 (pydantic strict) vs 25,410 us (jsonschema); closed record, 50 int fields: 0.481 vs 2.02 vs 133 us; nested list depth 25: 0.183 vs 2.04 vs 75.6 us. vs pydantic 11.2x, 8.4x, 4.2x; vs jsonschema 2,438x, 413x, 276x",
+  "workload": "Validating values that pass: a 10,000-element list[int], a closed 50-field int record (TypedDict / additionalProperties: false) and a 25-deep nested list, end to end from Python",
+  "metric": "median time per validation call",
+  "hardware": "AMD Ryzen 7 PRO 7840U (Zen 4, 8c/16t)",
+  "os": "Linux 6.18 under WSL2",
+  "toolchain": "rustc 1.100.0; CPython 3.15.2 built with --enable-optimizations --with-lto, CC=clang, -march=native, GIL enabled; library versions pinned in uv.lock",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md#baseline-matrix",
+  "repo_url": "https://github.com/ppigazzini/valgebra",
+  "docs_url": "https://ppigazzini.github.io/valgebra/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.11+ including free-threaded builds",
+  "install": "pip install valgebra",
+  "maintenance_status": "active (0.0.39 pre-alpha; last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "A membership-only runtime validator that compiles a schema to a Rust tree: 4-11x faster than strict pydantic and hundreds to thousands of times faster than jsonschema.",
+  "how_it_is_fast": "A schema is compiled once into a Rust validator tree, and each validation crosses into Rust once and walks the object in place, with no copy, coercion or output construction, unlike pydantic which builds a new value and jsonschema which interprets the schema in Python per element.",
+  "use_it_when": [
+    "Checking that values you already hold match a type, for example at function or message boundaries, many times per second",
+    "Replacing jsonschema validation of in-memory Python data where speed matters"
+  ],
+  "skip_it_when": [
+    "You need parsing with coercion into typed models, which is pydantic's job",
+    "Validating untrusted JSON documents against an existing JSON Schema that valgebra cannot express"
+  ],
+  "caveats": [
+    "Pre-alpha (0.0.x)",
+    "pydantic does strictly more work on the record shape (it constructs output)",
+    "Free-threaded CPython takes 1.4-2.8x as long to walk a container, per the page"
+  ],
+  "tradeoffs": [
+    "A new schema algebra to learn rather than JSON Schema or annotated models"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md",
+      "quote": "Machine class: AMD Ryzen 7 PRO 7840U (Zen 4, 8c/16t, up to 5.1 GHz, a 2023-era\nmobile part) under WSL2 on Linux 6.18. Toolchain: rustc 1.100.0"
+    },
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md",
+      "quote": "CPython 3.15.2 built from source with\n`--enable-optimizations --with-lto`, `CC=clang` and\n`CFLAGS=-march=native -mtune=native`, and **the GIL enabled**"
+    },
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md",
+      "quote": "| `list[int]`, 10,000 elements | 10.4 +/- 0.18 us | 87.2 +/- 1.2 us | 25,410 +/- 650 us |\n| Closed record, 50 int fields | 0.481 +/- 0.015 us | 2.02 +/- 0.12 us | 133 +/- 3.1 us |\n| Nested `list[...]`, depth 25 | 0.183 +/- 0.037 us | 2.04 +/- 0.045 us | 75.6 +/- 2.4 us |"
+    },
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md",
+      "quote": "**11.2x** faster on deep nesting,\n**8.4x** on the large flat array, **4.2x** on the wide record."
+    },
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md",
+      "quote": "It is consistently far ahead of pure-Python jsonschema — 2,438x on the\narray, 413x on the nesting and 276x on the record."
+    },
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/docs/guides/performance.md",
+      "quote": "- **pydantic** (`TypeAdapter.validate_python`, strict mode) validates *and\n  constructs* a value."
+    },
+    {
+      "url": "https://github.com/ppigazzini/valgebra/blob/e2f9390daf7bb04f4de05a1218563063243ecb82/README.md",
+      "quote": "The comparison is not\napples-to-apples and is gated against regression in CI"
+    }
+  ],
+  "checked": "2026-12-09"
+}

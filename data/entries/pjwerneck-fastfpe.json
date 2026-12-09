@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/pjwerneck/fastfpe",
+  "name": "fastfpe (FF1 and FF3-1 format-preserving encryption for Python, in Rust)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "The ff3 package (mysto/python-fpe), the pure-Python FF3-1 reference implementation",
+  "verdict": "confirm",
+  "verdict_reason": "An encrypt-plus-decrypt round trip of FF3-1 takes 0.008-0.011 ms against 0.110-0.189 ms for the ff3 package, 13.2x to 16.8x faster, growing with plaintext length; the harness is in tests/benchmark.py.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the CPU and the timeit harness are given, but no Python, Rust or ff3 versions and no date.",
+  "claimed_speedup": "FF3-1 encrypt+decrypt round trip, 12-byte plaintext: 0.110 vs 0.008 ms/op (13.2x); 24-byte: 0.189 vs 0.011 ms/op (16.8x)",
+  "workload": "10,000 FF3-1 encrypt+decrypt round trips of random 12- to 24-character plaintexts over a 62-character alphabet, repeated 5 times, through each library's Python API",
+  "metric": "mean time per operation",
+  "hardware": "Intel Core i7-8700 @ 3.20GHz",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/pjwerneck/fastfpe/blob/50b12d20517d375435906c031462cfd49f524c9c/README.md#performance",
+  "repo_url": "https://github.com/pjwerneck/fastfpe",
+  "docs_url": "https://pypi.org/project/fastfpe/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.8+ abi3 wheels for Linux (x86_64, aarch64), macOS universal2 and Windows (x64, arm64)",
+  "install": "pip install fastfpe",
+  "maintenance_status": "active (0.2.1; last commit 2026-02-05)",
+  "stars": null,
+  "last_commit": "2026-02-05",
+  "one_liner": "FF1/FF3-1 format-preserving encryption for Python backed by the rust-fpe crate, 13-17x faster than the pure-Python ff3 reference package.",
+  "how_it_is_fast": "The Feistel rounds, radix conversion and AES calls run in Rust (the rust-fpe crate) in one call per operation, instead of the ff3 package doing per-round big-integer and string arithmetic in Python.",
+  "use_it_when": [
+    "Tokenizing or masking many card numbers, IDs or other fixed-format fields with FF1 or FF3-1 from Python"
+  ],
+  "skip_it_when": [
+    "You need only a handful of operations; at about 0.1 ms each the pure-Python package is already fast enough",
+    "New designs that would choose FF3-1: the README itself recommends FF1"
+  ],
+  "caveats": [
+    "The benchmark measures only FF3-1; no FF1 comparison is published",
+    "Single machine, no Python or library versions, no date"
+  ],
+  "tradeoffs": [
+    "A compiled wheel instead of a pure-Python dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pjwerneck/fastfpe/blob/50b12d20517d375435906c031462cfd49f524c9c/README.md",
+      "quote": "As expected, fastfpe is much faster than the reference python implementation.\nThe gains are more pronounced with larger plaintexts."
+    },
+    {
+      "url": "https://github.com/pjwerneck/fastfpe/blob/50b12d20517d375435906c031462cfd49f524c9c/README.md",
+      "quote": "The following benchmarks were performed on an Intel(R) Core(TM) i7-8700 CPU @\n3.20GHz."
+    },
+    {
+      "url": "https://github.com/pjwerneck/fastfpe/blob/50b12d20517d375435906c031462cfd49f524c9c/README.md",
+      "quote": "Running 10,000 iterations, 5 times each, 12-byte plaintext\n--------------------------------------------------\n\nPython implementation: 0.110 ms/op (± 0.001 ms)\nRust implementation:   0.008 ms/op (± 0.000 ms)\nRust is 13.2x faster"
+    },
+    {
+      "url": "https://github.com/pjwerneck/fastfpe/blob/50b12d20517d375435906c031462cfd49f524c9c/README.md",
+      "quote": "Running 10,000 iterations, 5 times each, 24-byte plaintext\n--------------------------------------------------\n\nPython implementation: 0.189 ms/op (± 0.004 ms)\nRust implementation:   0.011 ms/op (± 0.000 ms)\nRust is 16.8x faster"
+    },
+    {
+      "url": "https://github.com/pjwerneck/fastfpe/blob/50b12d20517d375435906c031462cfd49f524c9c/tests/benchmark.py",
+      "quote": "py_test = \"assert py_cipher.decrypt(py_cipher.encrypt(plaintext)) == plaintext\""
+    }
+  ],
+  "checked": "2026-12-09"
+}
