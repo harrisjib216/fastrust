@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/DMOJ/dmoj-rust",
+  "name": "dmoj (unsynchronized print!/println! for online judges)",
+  "domain": "tooling",
+  "category": "buffered-stdout",
+  "baseline": "std's print!/println! (stdout locked on every call and line-buffered)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says its print!/println! are about 10 times faster than std's, with no benchmark. The gain comes from writing into one global BufWriter flushed at exit, without locking or flushing per line, which plain std code gets by locking stdout once and wrapping it in a BufWriter; the crate gives up thread safety for it, is AGPL-licensed and has been untouched since 2016.",
+  "evidence_tier": "D",
+  "tier_reason": "One first-party sentence; no benchmark, workload or numbers beyond the factor.",
+  "claimed_speedup": "print! and println! about 10 times faster than the std macros (no measurements published).",
+  "workload": "Printing many lines to stdout from a single-threaded competitive-programming solution",
+  "metric": "output time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2016-09",
+  "benchmark_url": "https://github.com/DMOJ/dmoj-rust/blob/634b65a95e36f0ee1a88dbc99f71df693c03ef0a/README.md",
+  "repo_url": "https://github.com/DMOJ/dmoj-rust",
+  "docs_url": "https://docs.rs/dmoj",
+  "license": "AGPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Targets with libc (it registers an atexit flush)",
+  "install": "cargo add dmoj",
+  "maintenance_status": "abandoned (last commit 2016-11-07)",
+  "stars": null,
+  "last_commit": "2016-11-07",
+  "one_liner": "Drop-in print!/println! macros for online judges claiming about 10x faster output by buffering stdout without locks.",
+  "how_it_is_fast": "The macros write into a single global BufWriter<Stdout> behind a not-thread-safe wrapper and flush it only at process exit, so each call skips std's stdout lock and its LineWriter flush on every newline.",
+  "use_it_when": [
+    "A single-threaded online-judge solution that prints a lot through print!/println! and you want buffering without rewriting the output calls"
+  ],
+  "skip_it_when": [
+    "Any program you can edit: let mut out = BufWriter::new(stdout().lock()) with writeln! gets the same buffering safely",
+    "Output from more than one thread: the macros sacrifice thread safety"
+  ],
+  "caveats": [
+    "No benchmark behind the 10x figure",
+    "AGPL-3.0 licence"
+  ],
+  "tradeoffs": [
+    "Not thread-safe; output appears only when the buffer fills, on flush!, or at exit"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/DMOJ/dmoj-rust/blob/634b65a95e36f0ee1a88dbc99f71df693c03ef0a/README.md",
+      "quote": "These versions are about 10 times faster and fully API compatible, but sacrifice thread safety."
+    },
+    {
+      "url": "https://github.com/DMOJ/dmoj-rust/blob/634b65a95e36f0ee1a88dbc99f71df693c03ef0a/src/io/stdout.rs",
+      "quote": "NotThreadSafe::new(BufWriter::new(io::stdout()))"
+    },
+    {
+      "url": "https://github.com/DMOJ/dmoj-rust/blob/634b65a95e36f0ee1a88dbc99f71df693c03ef0a/src/io/stdout.rs",
+      "quote": "libc::atexit(flush_stdout_at_exit);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -183,6 +183,7 @@
     {"slug": "developer-tools", "title": "Developer tools (coverage, spell checking, Cargo subcommands)", "default": "The established tool for each job: cargo-tarpaulin for coverage, codespell for spell checking, cargo-udeps for unused dependencies"},
     {"slug": "plain-text-accounting", "title": "Plain-text accounting", "default": "Beancount 3 (Python), hledger or Ledger"},
     {"slug": "cli-tools", "title": "Command-line tools", "default": "GNU coreutils, findutils, grep, sed and awk"},
+    {"slug": "buffered-stdout", "title": "Buffered stdout and console output", "default": "std's print!/println! (stdout locked per call and line-buffered); a locked stdout wrapped in BufWriter"},
     {"slug": "static-sites", "title": "Static site generators and docs builders", "default": "Hugo, Jekyll or Docusaurus"},
     {"slug": "version-control", "title": "Version control", "default": "git (C) and libgit2 (through git2)"},
     {"slug": "terminals-and-editors", "title": "Terminals, editors and shells", "default": "The platform's default terminal (xterm or GNOME Terminal, Terminal.app, conhost or Windows Terminal), tmux, VS Code or Vim, bash or zsh with a native prompt, and fzf"},

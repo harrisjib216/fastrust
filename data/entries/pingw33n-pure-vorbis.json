@@ -1,0 +1,57 @@
+{
+  "id": "https://github.com/pingw33n/pure_vorbis",
+  "name": "pure_vorbis (pure-Rust Vorbis decoder)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "libvorbis, the reference Vorbis decoder",
+  "verdict": "reject",
+  "verdict_reason": "Its own README says the decoder is about 2x slower than the reference implementation, and it lacks floor 0 and residue 0 support; it was published once in 2016 and never updated.",
+  "evidence_tier": "D",
+  "tier_reason": "One first-party sentence with no benchmark data; the bench harness in the repository has no published results.",
+  "claimed_speedup": "Slower than the default: about 2x slower than the reference decoder, per the README (no figures published).",
+  "workload": "Decoding Vorbis audio packets",
+  "metric": "decode time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2016-09",
+  "benchmark_url": "https://github.com/pingw33n/pure_vorbis/blob/fa039746813118c543777ff2e6c9ffc43d7212a8/README.md",
+  "repo_url": "https://github.com/pingw33n/pure_vorbis",
+  "docs_url": "https://docs.rs/pure_vorbis",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets",
+  "install": "cargo add pure_vorbis",
+  "maintenance_status": "abandoned (last commit 2016-09-07)",
+  "stars": null,
+  "last_commit": "2016-09-07",
+  "one_liner": "Early pure-Rust Vorbis decoder that its author says runs about 2x slower than the reference libvorbis.",
+  "how_it_is_fast": "It is not a speed play: a from-scratch pure-Rust decoder whose appeal is having no C dependency.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need speed or full format coverage: it is slower than the reference decoder and lacks floor 0 and residue 0",
+    "You want pure Rust: lewton is the maintained pure-Rust Vorbis decoder"
+  ],
+  "caveats": [
+    "The 2x figure is a single sentence with no measurements"
+  ],
+  "tradeoffs": [
+    "Floor 0 and residue 0 are not implemented"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pingw33n/pure_vorbis/blob/fa039746813118c543777ff2e6c9ffc43d7212a8/README.md",
+      "quote": "This implementation is about 2x slower than the reference."
+    },
+    {
+      "url": "https://github.com/pingw33n/pure_vorbis/blob/fa039746813118c543777ff2e6c9ffc43d7212a8/README.md",
+      "quote": "Floor 0 is not supported."
+    },
+    {
+      "url": "https://github.com/pingw33n/pure_vorbis/blob/fa039746813118c543777ff2e6c9ffc43d7212a8/README.md",
+      "quote": "Residue 0 is not implemented."
+    }
+  ],
+  "checked": "2026-12-09"
+}

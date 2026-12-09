@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/aidanhs/ayzim",
+  "name": "ayzim (Rust rewrite of Emscripten's asm.js optimizer)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Emscripten's C++ asm.js optimizer ('Emopt', Emscripten 1.36)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports 2x to 6x lower memory and ~25% (-O2) to ~50% (-O3) faster runs than Emopt, from the author's own builds with no published data. The asm.js optimizer it replaces belonged to Emscripten's fastcomp pipeline, which has since been dropped for the LLVM WebAssembly backend and Binaryen, and ayzim has not been touched since 2017.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party and anecdotal ('I've seen'); compare.sh times both binaries, but no inputs, results or machine are published.",
+  "claimed_speedup": "Memory between 2x and 6x lower than Emopt, depending on the passes run; ~25% faster on -O2 (registerize) and ~50% faster on -O3 (registerizeHarder). No figures published.",
+  "workload": "Running Emscripten's asm.js optimizer passes over large asm.js output (the motivating file was about 700MB)",
+  "metric": "peak memory and run time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2016-11",
+  "benchmark_url": "https://github.com/aidanhs/ayzim/blob/e0a0b680f61b3668bf2bebfd47f961d966b72b7c/README.md",
+  "repo_url": "https://github.com/aidanhs/ayzim",
+  "docs_url": "",
+  "license": "MIT/NCSA",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and Windows (CI on Travis and AppVeyor); master needs a 2017 nightly toolchain",
+  "install": "cargo install ayzim (built with nightly-2017-03-03)",
+  "maintenance_status": "abandoned (last commit 2017-04-07)",
+  "stars": null,
+  "last_commit": "2017-04-07",
+  "one_liner": "Drop-in Rust rewrite of Emscripten's asm.js optimizer that its author reports used 2-6x less memory and ran 25-50% faster, for a pipeline Emscripten has since retired.",
+  "how_it_is_fast": "A pass-for-pass rewrite of the C++ optimizer in Rust; the README credits most of the gain to lower memory use and notes that Emopt suffers on Windows from features missing in MSVC.",
+  "use_it_when": [
+    "You are stuck maintaining an old fastcomp-era Emscripten build of a very large asm.js file"
+  ],
+  "skip_it_when": [
+    "Any current Emscripten toolchain: the asm.js optimizer pipeline it replaces is gone"
+  ],
+  "caveats": [
+    "No published measurements, inputs or hardware",
+    "Tied to Emscripten 1.36-era asm.js output and a 2017 nightly Rust"
+  ],
+  "tradeoffs": [
+    "The README notes minor output differences from Emopt and that it is probably a little buggy"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aidanhs/ayzim/blob/e0a0b680f61b3668bf2bebfd47f961d966b72b7c/README.md",
+      "quote": "Ayzim consumes significantly less memory than Emopt - I've seen between 2x and 6x reduction depending on the passes I was running"
+    },
+    {
+      "url": "https://github.com/aidanhs/ayzim/blob/e0a0b680f61b3668bf2bebfd47f961d966b72b7c/README.md",
+      "quote": "Ayzim also happens to be a bit faster - ~25% faster on `-O2` (when registerize is used) and ~50% faster on `-O3` (when registerizeHarder is used)."
+    },
+    {
+      "url": "https://github.com/aidanhs/ayzim/blob/e0a0b680f61b3668bf2bebfd47f961d966b72b7c/README.md",
+      "quote": "Ayzim is a rewrite of the [Emscripten asm.js optimizer](https://github.com/kripken/emscripten/tree/1.36.0/tools/optimizer) (referred to here as 'Emopt') in Rust (from C++)."
+    },
+    {
+      "url": "https://github.com/aidanhs/ayzim/blob/e0a0b680f61b3668bf2bebfd47f961d966b72b7c/README.md",
+      "quote": "Master currently needs: `rustup default nightly-2017-03-03`"
+    }
+  ],
+  "checked": "2026-12-09"
+}
