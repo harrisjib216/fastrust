@@ -70,6 +70,7 @@
 | [**encoding_rs (WHATWG character encodings)**](utf8-and-unicode/hsivonen-encoding-rs.md) | Firefox's WHATWG encoding library: legacy decode 3x to 48x as fast as rust-encoding in 2018, but default CJK legacy encode is up to 100x slower. | A | 🟡 Holds up in part |
 | [**icu_normalizer (ICU4X Unicode normalization)**](utf8-and-unicode/unicode-org-icu4x-icu-normalizer.md) | ICU4X's NFC/NFD/NFKC/NFKD normalizer: 1.8x to 109x faster than the older Rust normalizer in its author's 2022 run, which measured unic-normal while labelling it unicode-normalization. | A | 🟡 Holds up in part |
 | [**simd_cesu8 (SIMD CESU-8 and Modified UTF-8 encoding and decoding)**](utf8-and-unicode/seancroach-simd-cesu8.md) | CESU-8/MUTF-8 codec: 25x faster than cesu8 encoding text that needs no rewriting, but slower decoding the surrogate pairs that set CESU-8 apart from UTF-8. | A | 🟡 Holds up in part |
+| [**@fengmk2/iconv (encoding_rs charset conversion for Node.js via napi-rs, against iconv-lite)**](utf8-and-unicode/fengmk2-iconv.md) | encoding_rs charset conversion for Node.js: ~9x faster than iconv-lite on long single-byte text, but 20-68x slower encoding GBK/Big5 and slower on short strings. | C | 🟡 Holds up in part |
 | [**ascii_set**](utf8-and-unicode/jneem-ascii-set.md) | 128-bit bitmask for ASCII character-class membership; faster than std's Unicode char methods only for sets of three or more ranges in its 2015 benchmark. | C | 🟡 Holds up in part |
 | [**faster-chars-count (UTF-8 char counting)**](utf8-and-unicode/aobatact-faster-chars-count.md) | Counts UTF-8 chars by counting non-continuation bytes a word or 32 bytes at a time; std's chars().count() adopted the word-at-a-time approach in Rust 1.60, so the published lead is out of date. | C | 🟡 Holds up in part |
 | [**xutf (UTF-8/16/32 transcoding and terminal text)**](utf8-and-unicode/can1357-xutf.md) | Branchless pext/pdep UTF transcoder plus terminal text primitives; 10x+ std's per-char transcoding, but only sometimes ahead of simdutf and encoding_rs. | C | 🟡 Holds up in part |
@@ -98,6 +99,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**fast-ignore-rs (Rust/napi-rs reimplementation of the fast-ignore gitignore matcher)**](glob-and-path-matching/drunktrader-fast-ignore-rs.md) | fast-ignore's gitignore matcher in Rust: up to 4.5x faster with many patterns or long paths, but slower than the JavaScript original on small rule sets unless you batch. | A | ✅ Holds up |
+| [**rs-minimatch (regex-free Rust glob matcher with minimatch's API, via napi-rs)**](glob-and-path-matching/dilukangelosl-rs-minimatch.md) | A Rust glob matcher with minimatch's API and no regex compilation: 2.6x faster matching and 3.4x faster compiling than minimatch, on one directional run. | C | ✅ Holds up |
 | [**zlob (SIMD glob and file walker, Zig with Rust bindings)**](glob-and-path-matching/dmtrkovalenko-zlob.md) | Zig glob and file-walking library with a Rust crate; 2.0x to 3.4x faster than the glob crate on a Linux kernel tree and 3.3x faster than walkdir for a plain walk. | C | ✅ Holds up |
 | [**glob-match**](glob-and-path-matching/devongovett-glob-match.md) | Allocation-free glob matcher that interprets the pattern in place; beats globset only when globset recompiles each pattern, and is 2-4x slower than a compiled globset matcher. | B | 🟡 Holds up in part |
 | [**@rust-gear/glob (file globbing for Node.js, against fast-glob)**](glob-and-path-matching/rust-gear-project-rust-gear-glob.md) | Rust glob for Node.js (globset matching and a rayon-parallel directory walk) whose globSync ran 2.4x-2.9x faster than fast-glob's sync API and 1.3x-1.6x faster than its async API on a 50k-file tree. | C | 🟡 Holds up in part |
@@ -112,6 +115,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**frizbee (SIMD fuzzy matcher with typo tolerance)**](string-similarity/saghen-frizbee.md) | SIMD Smith-Waterman fuzzy matcher, about 4x faster than nucleo on Chromium paths and 17x to 46x on Arabic and Korean text in its author's benchmarks, with optional typo tolerance. | A | ✅ Holds up |
+| [**rapid-fuzzy (Rust fuzzy search on the nucleo matcher plus string metrics for Node.js and WebAssembly, against fuse.js, fuzzysort and uFuzzy)**](string-similarity/derodero24-rapid-fuzzy.md) | Fuzzy search and string metrics for JavaScript from a Rust core: about 180x fuse.js and 1.6x fuzzysort on 10,000 items, but slower than fuzzysort on small lists. | A | ✅ Holds up |
 | [**nucleo (fzf-style fuzzy matcher)**](string-similarity/helix-editor-nucleo.md) | fzf-scoring fuzzy matcher from the Helix editor, measured 3x to 9x faster than skim's fuzzy-matcher in its own and an independent benchmark. | B | ✅ Holds up |
 | [**eddie (edit distance and Jaro metrics)**](string-similarity/thaumant-eddie.md) | Edit-distance crate that beat strsim 0.9 by 1.2x to 12x in 2019; strsim has since rewritten its slowest metric and eddie has not been touched since 2020. | C | 🟡 Holds up in part |
 | [**hamming_rs (AVX2 bitwise Hamming distance and popcount)**](string-similarity/jewave-hamming-rs.md) | Bitwise Hamming distance and popcount over byte slices with an AVX2 Harley-Seal path, about 3x faster than the hamming crate on large buffers. | C | 🟡 Holds up in part |
@@ -214,6 +218,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**limn (lexical syntax highlighter, against syntect)**](syntax-highlighting/ekesti-limn.md) | Lexical syntax highlighter with runtimes for Rust, Go, JS and Zig; its Rust side made HTML 66x-189x faster than syntect on small files, with less precise highlighting. | A | ✅ Holds up |
+| [**rill-highlight (Shiki-compatible TextMate highlighter in Rust and WebAssembly, against Shiki)**](syntax-highlighting/2018kguo-rill-highlight.md) | Shiki's TextMate tokenizer reimplemented in Rust/WebAssembly with byte-identical output, about 4.6x to 5.5x faster than Shiki's JavaScript engine in Node. | C | ✅ Holds up |
 | [**syntect (Sublime Text syntax highlighting)**](syntax-highlighting/trishume-syntect.md) | Library that highlights code with Sublime Text grammars; in 2017 hand timings it was about 3x faster than VS Code's highlighter but about 6x slower than Sublime Text itself. | D | 🟡 Holds up in part |
 
 ## [Text wrapping](text-wrapping/README.md)
