@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@r1ck404/fast-pako (pako's zlib ported to Rust/WebAssembly, against pako)**](r1ck404-fast-packages-fast-pako.md) | pako's zlib ported to Rust/WebAssembly with byte-identical output; ungzip 5-6x, inflate 4x and level-1 deflate 3x faster than pako, default-level deflate about 2x. | A | ✅ Holds up |
 | [**gzp (parallel gzip compression)**](sstadick-gzp.md) | Parallel gzip, zlib, deflate and Snappy writer built on flate2; about 15x faster gzip compression on 16 threads than on one, with standard gzip output. | A | ✅ Holds up |
 | [**sirocco (pure-Rust DEFLATE, zlib and gzip)**](srijs-sirocco.md) | Pure-Rust port of libdeflate's design with zlib's levels and streaming: 2.3x to 6.4x zlib's compression speed at the same ratio, and 15% to 82% faster inflate than zlib-rs. | A | ✅ Holds up |
 | [**zlib-rs (flate2 zlib-rs backend)**](trifectatechfoundation-zlib-rs.md) | Rust port of zlib-ng as a flate2 backend; inflates about 1.3x and deflates 1.9x to 2.6x faster than flate2's default miniz_oxide. | A | ✅ Holds up |
@@ -13,6 +14,8 @@
 | [**noflate (no_std sans-io DEFLATE/zlib/gzip)**](sile-noflate.md) | Dependency-free, no_std, safe-Rust DEFLATE/zlib/gzip codec; decodes 1.9x to 2.5x faster than flate2 (miniz_oxide), but encodes slower than flate2 on newer CPUs and on small inputs. | A | 🟡 Holds up in part |
 | [**zlib-ng via flate2 (libz-ng-sys backend)**](rust-lang-libz-sys-zlib-ng.md) | flate2's zlib-ng C backend: level-6 deflate 2.1x to 2.7x faster than miniz_oxide; inflate gains are small to none. | A | 🟡 Holds up in part |
 | [**libdeflater (libdeflate bindings)**](libdeflater-libdeflater.md) | Bindings to libdeflate for whole-buffer gzip/zlib; 2019 README shows 2-3x over flate2's old C miniz default. | C | 🟡 Holds up in part |
+| [**wasm-fast-compress (@addmaple/gzip, lz4 and brotli in Rust/WebAssembly, against pako, lz4js and brotli)**](addmaple-wasm-fast-compress.md) | Rust/WebAssembly gzip, LZ4 and Brotli for the browser: gzip 3.1-5.0x faster than pako and LZ4 2.9x faster than lz4js on 1.28 MB of JSON; its 90x Brotli claim doesn't add up. | C | 🟡 Holds up in part |
 | [**zenflate (pure-Rust libdeflate port)**](imazen-zenflate.md) | Safe pure-Rust libdeflate port: 2x faster than miniz_oxide at level 6 and faster on decode, but flate2 on zlib-rs still decodes Silesia files faster. | C | 🟡 Holds up in part |
 | [**zune-inflate (DEFLATE/zlib/gzip decoder)**](etemesi254-zune-image-zune-inflate.md) | Pure-Rust whole-buffer inflate modelled on libdeflate: about 1.85x faster than flate2/miniz_oxide on zlib data, level on gzip, and 1.5x to 2.5x slower than libdeflate. | C | 🟡 Holds up in part |
+| [**gzippy (parallel gzip, against pigz and GNU gzip)**](jackdanger-gzippy.md) | Rust gzip/pigz drop-in billed as 'the fastest parallel gzip' whose only published pigz comparison has it 5.5% slower at -9 on 4 threads. | C | ❌ Doesn't hold up |
 | [**libflate (pure-Rust DEFLATE, zlib and gzip)**](sile-libflate.md) | A pure-Rust DEFLATE/zlib/gzip implementation whose own benchmark has it decoding 1.41x slower than flate2 and encoding faster only by compressing less; not a speed upgrade. | C | ❌ Doesn't hold up |

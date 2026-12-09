@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@r1ck404/fast-pako (pako's zlib ported to Rust/WebAssembly, against pako)**](deflate-and-gzip/r1ck404-fast-packages-fast-pako.md) | pako's zlib ported to Rust/WebAssembly with byte-identical output; ungzip 5-6x, inflate 4x and level-1 deflate 3x faster than pako, default-level deflate about 2x. | A | ✅ Holds up |
 | [**gzp (parallel gzip compression)**](deflate-and-gzip/sstadick-gzp.md) | Parallel gzip, zlib, deflate and Snappy writer built on flate2; about 15x faster gzip compression on 16 threads than on one, with standard gzip output. | A | ✅ Holds up |
 | [**sirocco (pure-Rust DEFLATE, zlib and gzip)**](deflate-and-gzip/srijs-sirocco.md) | Pure-Rust port of libdeflate's design with zlib's levels and streaming: 2.3x to 6.4x zlib's compression speed at the same ratio, and 15% to 82% faster inflate than zlib-rs. | A | ✅ Holds up |
 | [**zlib-rs (flate2 zlib-rs backend)**](deflate-and-gzip/trifectatechfoundation-zlib-rs.md) | Rust port of zlib-ng as a flate2 backend; inflates about 1.3x and deflates 1.9x to 2.6x faster than flate2's default miniz_oxide. | A | ✅ Holds up |
@@ -15,8 +16,10 @@
 | [**noflate (no_std sans-io DEFLATE/zlib/gzip)**](deflate-and-gzip/sile-noflate.md) | Dependency-free, no_std, safe-Rust DEFLATE/zlib/gzip codec; decodes 1.9x to 2.5x faster than flate2 (miniz_oxide), but encodes slower than flate2 on newer CPUs and on small inputs. | A | 🟡 Holds up in part |
 | [**zlib-ng via flate2 (libz-ng-sys backend)**](deflate-and-gzip/rust-lang-libz-sys-zlib-ng.md) | flate2's zlib-ng C backend: level-6 deflate 2.1x to 2.7x faster than miniz_oxide; inflate gains are small to none. | A | 🟡 Holds up in part |
 | [**libdeflater (libdeflate bindings)**](deflate-and-gzip/libdeflater-libdeflater.md) | Bindings to libdeflate for whole-buffer gzip/zlib; 2019 README shows 2-3x over flate2's old C miniz default. | C | 🟡 Holds up in part |
+| [**wasm-fast-compress (@addmaple/gzip, lz4 and brotli in Rust/WebAssembly, against pako, lz4js and brotli)**](deflate-and-gzip/addmaple-wasm-fast-compress.md) | Rust/WebAssembly gzip, LZ4 and Brotli for the browser: gzip 3.1-5.0x faster than pako and LZ4 2.9x faster than lz4js on 1.28 MB of JSON; its 90x Brotli claim doesn't add up. | C | 🟡 Holds up in part |
 | [**zenflate (pure-Rust libdeflate port)**](deflate-and-gzip/imazen-zenflate.md) | Safe pure-Rust libdeflate port: 2x faster than miniz_oxide at level 6 and faster on decode, but flate2 on zlib-rs still decodes Silesia files faster. | C | 🟡 Holds up in part |
 | [**zune-inflate (DEFLATE/zlib/gzip decoder)**](deflate-and-gzip/etemesi254-zune-image-zune-inflate.md) | Pure-Rust whole-buffer inflate modelled on libdeflate: about 1.85x faster than flate2/miniz_oxide on zlib data, level on gzip, and 1.5x to 2.5x slower than libdeflate. | C | 🟡 Holds up in part |
+| [**gzippy (parallel gzip, against pigz and GNU gzip)**](deflate-and-gzip/jackdanger-gzippy.md) | Rust gzip/pigz drop-in billed as 'the fastest parallel gzip' whose only published pigz comparison has it 5.5% slower at -9 on 4 threads. | C | ❌ Doesn't hold up |
 | [**libflate (pure-Rust DEFLATE, zlib and gzip)**](deflate-and-gzip/sile-libflate.md) | A pure-Rust DEFLATE/zlib/gzip implementation whose own benchmark has it decoding 1.41x slower than flate2 and encoding faster only by compressing less; not a speed upgrade. | C | ❌ Doesn't hold up |
 
 ## [Zstandard, LZ4, Snappy and Brotli](other-codecs/README.md)
@@ -25,6 +28,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@r1ck404/fast-brotli-wasm (rewritten Rust brotli hot paths, against brotli-wasm)**](other-codecs/r1ck404-fast-packages-fast-brotli-wasm.md) | The Rust brotli crates with rewritten encoder hot paths and a new decoder, as a byte-identical brotli-wasm drop-in: compression 2.4-3.4x and decompression 2.0-2.3x faster. | A | ✅ Holds up |
 | [**bzip2-turbo (BZip2 codec translated from 7-Zip)**](other-codecs/scryer-media-bzip2-turbo.md) | BZip2 codec translated from 7-Zip with the bzip2 crate's API; 1.5-1.8x faster encoding and 1.25-1.3x faster decoding on one thread, and it scales across threads. | A | ✅ Holds up |
 | [**draco-rust (draco-core, pure-Rust Draco codec)**](other-codecs/filyus-draco-rust.md) | Pure-Rust Draco mesh and point-cloud codec, bitstream-compatible with Google's; 1.67-3.14x faster encode and 1.30-2.02x faster decode than C++ Draco 1.5.9. | A | ✅ Holds up |
 | [**lzma-turbo (LZMA, LZMA2 and .xz codec)**](other-codecs/scryer-media-lzma-turbo.md) | Port of 7-Zip's LZMA/LZMA2/.xz codec; compresses about 1.9x faster than xz at identical output and decodes at 7-Zip speed, 1.5-3x faster than other Rust LZMA crates. | A | ✅ Holds up |

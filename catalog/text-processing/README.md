@@ -14,6 +14,7 @@
 | [**resharp (RE#, derivative-based regex engine)**](regex/ieviev-resharp.md) | Derivative-based regex engine with intersection, complement and lookarounds; the author measures it ahead of regex on many workloads, but it has no captures and compiles slower. | A | 🟡 Holds up in part |
 | [**hyperscan (Rust bindings to Intel Hyperscan)**](regex/flier-rust-hyperscan.md) | Rust bindings to Intel's Hyperscan; tops rebar's search ranking and wins big on multi-pattern scans, but with different match semantics and slow compiles. | B | 🟡 Holds up in part |
 | [**regex-filtered (FilteredRE2-style prefiltering for regex)**](regex/ua-parser-uap-rust-regex-filtered.md) | RE2's FilteredRE2 idea on top of the regex crate: about 13x faster than trying 633 regexes in turn and 1.25x faster than FilteredRE2 in its one published run. | C | 🟡 Holds up in part |
+| [**ReXile (regex engine tuned for fast compilation, against the regex crate)**](regex/ksd-co-rexile.md) | Small safe-Rust regex engine with lookaround and backreferences that claims 10-100x faster pattern compilation than regex, without published current measurements; matching is mixed. | C | 🟡 Holds up in part |
 | [**rure-go (Go bindings to Rust's regex)**](regex/burntsushi-rure-go.md) | cgo bindings that let Go programs use Rust's regex engine; 1.4x to 411x faster than Go's regexp on large haystacks in 2016, but slower on tiny inputs because of cgo call overhead. | C | 🟡 Holds up in part |
 | [**wellformed-validate**](regex/hariria-wellformed.md) | Hand-written TIN/SSN/ZIP format validators; the README's 94x win over regex compares against a scan of every built-in pattern, not one regex. | C | 🟡 Holds up in part |
 | [**pcre2 (Rust bindings to PCRE2 with JIT)**](regex/burntsushi-rust-pcre2.md) | Rust bindings to PCRE2; the JIT wins some rebar workloads but is about 2x slower than the regex crate overall. | C | ❌ Doesn't hold up |
@@ -113,6 +114,7 @@
 |---|---|:-:|---|
 | [**imara-diff (Myers and Histogram line diff)**](diffing/pascalkuthe-imara-diff.md) | Line diff library with git's Histogram and a heuristic Myers that diffed 2.8x to 4.7x faster than similar in an independent run; its own 30x claim has no data. | B | 🟡 Holds up in part |
 | [**diff-match-patch-rs**](diffing/anubhabb-diff-match-patch-rs.md) | Rust port of Google's diff-match-patch; patch_apply is 17x to 23x faster than other Rust ports, but diffing is roughly level with them and behind go-diff. | C | 🟡 Holds up in part |
+| [**rapid-diff (jsdiff's line diff ported to Rust, native addon and WebAssembly, against jsdiff)**](diffing/imnitish-dev-rapid-diff.md) | Rust port of jsdiff's line diff and patch functions with identical output; 3-10x faster natively in Node, but its WebAssembly build is only 1.4-2x faster than jsdiff 10. | C | 🟡 Holds up in part |
 
 ## [CRDTs for collaborative text](crdts/README.md)
 
