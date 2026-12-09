@@ -130,6 +130,7 @@
     {"slug": "llm-gateways", "title": "LLM gateways and routers", "default": "LiteLLM proxy (Python)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
+    {"slug": "automatic-differentiation", "title": "Automatic differentiation", "default": "num-dual (forward-mode dual numbers)"},
     {"slug": "differential-equations", "title": "Differential equations", "default": "SUNDIALS CVODE/IDA through bindings, or SciPy solve_ivp"},
     {"slug": "interpolation-and-splines", "title": "Interpolation and spline curves", "default": "The splines and bspline crates"},
     {"slug": "optimization-solvers", "title": "Numerical optimization and LP/MILP solvers", "default": "argmin for nonlinear optimization; HiGHS (via the highs crate) for LP/MILP"},
