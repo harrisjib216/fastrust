@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/timelydataflow/timely-dataflow#sort",
+  "name": "timely_sort (LSB radix sort)",
+  "domain": "collections",
+  "category": "sorting-and-searching",
+  "baseline": "Rust's default Vec::sort() (the 2016 stable merge sort)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README shows the write-combining radix sorter 1.6x to 1.7x faster than sort() in early 2016, but the bench that produced the sort() numbers sorted an already-ascending range (0..n) and timed a clone, not random data; the plain radix sorter only broke even at 2^20 elements; and std's sorts have been rewritten since (stable sort in Rust 1.15 and again as driftsort in 1.81, plus sort_unstable from 1.20, now ipnsort).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README with libtest output and public benchmark code at the same commit; no CPU, OS or compiler version.",
+  "claimed_speedup": "README, 2^20 to 2^25 u32 values: sort() 19,182,135 ns/iter (218 MB/s) at 2^20 and 672,753,001 ns/iter (199 MB/s) at 2^25; plain LSB radix 19,704,006 and 458,974,307 ns/iter; software write-combining radix 11,996,260 (349 MB/s) and 395,547,731 ns/iter (339 MB/s). About 1.6x to 1.7x faster with write-combining; the plain radix sorter is about even at 2^20 and 1.5x faster at 2^25 (derived from page data).",
+  "workload": "Sorting 2^20 to 2^25 u32 keys (random for the radix sorters, an ascending range for sort() in the 2016 bench)",
+  "metric": "time per sort (ns/iter) and MB/s",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust nightly (#![feature(test)]); version not stated",
+  "benchmark_date": "2016-02",
+  "benchmark_url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+  "repo_url": "https://github.com/TimelyDataflow/timely-dataflow",
+  "docs_url": "https://docs.rs/timely_sort",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add timely_sort (last release 0.1.6, April 2017)",
+  "maintenance_status": "abandoned (removed from the timely-dataflow repository in March 2021; last release April 2017)",
+  "stars": null,
+  "last_commit": "2021-03-10",
+  "one_liner": "Frank McSherry's cache-aware LSB radix sorter from timely dataflow; 1.6x to 1.7x faster than 2016's Vec::sort() on u32 in its README, against a baseline that sorted pre-sorted input.",
+  "how_it_is_fast": "Elements are pushed into per-byte buckets as they arrive and sorted by least-significant byte first; the software write-combining variant keeps each bucket's head on its own cache line, spread over a few pages, so scattering writes stay in L1 instead of evicting cache lines.",
+  "use_it_when": [
+    "Historical reference for cache-aware radix sorting of integer keys; for new code, compare a maintained radix sort against sort_unstable on your data"
+  ],
+  "skip_it_when": [
+    "You need a maintained crate; it was removed from timely-dataflow in 2021",
+    "Keys are not fixed-width integers or you need a comparison-based or stable general sort"
+  ],
+  "caveats": [
+    "The sort() baseline in the bench at the README commit sorted 0..n (already ascending) and included a Vec clone, while the radix benches sorted random values",
+    "The README says 2 << 20 to 2 << 25 elements, but the benches use 1 << 20 to 1 << 25",
+    "Measured against the 2016 merge sort; std's stable sort was rewritten in 1.15 and 1.81 (driftsort), and sort_unstable (pdqsort from 1.20, ipnsort from 1.81) is much faster on random integers",
+    "Machine and compiler not stated; the author warns the cache-line logic may be broken for untested cases"
+  ],
+  "tradeoffs": [
+    "Extra buffers roughly the size of the input",
+    "Only for keys that map to unsigned integers"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "For performance, consider sorting increasing numbers of random `u32` data. Here we go from `2 << 20` to `2 << 25` elements, using Rust's default `sort()`:"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "test msort_u32_20    ... bench:  19,182,135 ns/iter (+/- 1,022,566) = 218 MB/s"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "test msort_u32_25    ... bench: 672,753,001 ns/iter (+/- 11,634,847) = 199 MB/s"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "test rsort_u32_20    ... bench:  19,704,006 ns/iter (+/- 1,643,605) = 212 MB/s"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "test rsort_u32_25    ... bench: 458,974,307 ns/iter (+/- 17,849,213) = 292 MB/s"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "test rsortswc_u32_20 ... bench:  11,996,260 ns/iter (+/- 1,615,053) = 349 MB/s"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "test rsortswc_u32_25 ... bench: 395,547,731 ns/iter (+/- 19,570,709) = 339 MB/s"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/README.md",
+      "quote": "When we go to software write-combining, which keeps the heads of each of the buffers on their own cache line, spread across just a few pages to avoid eviction, we get even better numbers:"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/benches/benches.rs",
+      "quote": "#[bench] fn msort_u32_20(bencher: &mut Bencher) { merge_sort(bencher, 0u32..(1<<20)); }"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/benches/benches.rs",
+      "quote": "#[bench] fn rsortswc_u32_20(bencher: &mut Bencher) { radix_sort_swc::<u32,_,_>(bencher, 1 << 20, &|&x| x); }"
+    },
+    {
+      "url": "https://github.com/TimelyDataflow/timely-dataflow/blob/5ed884c41217c7f015c9c1a4e4376eb20f57c6c8/sort/benches/benches.rs",
+      "quote": "let mut data = vector.clone();\n        data.sort();"
+    }
+  ],
+  "checked": "2026-12-09"
+}

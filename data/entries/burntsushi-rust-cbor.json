@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/burntsushi/rust-cbor",
+  "name": "cbor (rust-cbor)",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "rustc-serialize's JSON encoder and decoder (the 2015 default serialization stack)",
+  "verdict": "reject",
+  "verdict_reason": "The author's 'very rough' 2015 numbers show CBOR encoding a medium document 5.8x faster than rustc-serialize JSON but encoding small documents 3.1x slower, and decoding only 1.1-1.2x faster. Both sides are obsolete: the README says the crate is unmaintained and to use serde_cbor, crates.io marks it deprecated, and rustc-serialize has been superseded by serde.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output that the author calls 'very rough (and too simplistic)'; no hardware or compiler version.",
+  "claimed_speedup": "Medium document: encoding 1379671 ns/iter vs 8053979 ns for JSON (289 vs 70 MB/s); decoding 15525074 vs 18356213 ns (25 vs 30 MB/s, CBOR being the smaller input). Small document: encoding 2685 vs 862 ns, decoding 1299 vs 1471 ns",
+  "workload": "Encoding and decoding a small and a medium Rust value to and from CBOR and JSON through rustc-serialize's Encodable/Decodable",
+  "metric": "time per operation (ns/iter) and MB/s",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly rustc of February 2015 (version not stated)",
+  "benchmark_date": "2015-02",
+  "benchmark_url": "https://github.com/BurntSushi/rust-cbor/blob/1d0cef7adeae17c3ea324bc347601136c3bd444e/README.md",
+  "repo_url": "https://github.com/BurntSushi/rust-cbor",
+  "docs_url": "https://docs.rs/cbor",
+  "license": "Unlicense/MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std",
+  "install": "cargo add cbor (deprecated; 0.4.2, June 2026)",
+  "maintenance_status": "abandoned (README says unmaintained since 2019; 0.4.2 in June 2026 only marks the crate deprecated)",
+  "stars": null,
+  "last_commit": "2026-06-29",
+  "one_liner": "BurntSushi's 2015 CBOR codec on rustc-serialize; its rough benchmark against JSON is mixed and the author marks the crate unmaintained.",
+  "how_it_is_fast": "CBOR is a binary encoding of JSON's data model, so encoding writes length-prefixed values without escaping or number formatting. Decoding went through an intermediate syntax tree, which the README names as the reason decoding was slow.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Always: the author says to use another crate; serde_cbor, which the README points to, has itself been unmaintained since 2021, so ciborium or minicbor are the current choices."
+  ],
+  "caveats": [
+    "The author calls the benchmarks 'very rough (and too simplistic)' and says absolute performance is 'pretty bad'.",
+    "JSON's MB/s figures are over a larger input than CBOR's, so time per operation is the fairer comparison.",
+    "Both libraries in the comparison are obsolete."
+  ],
+  "tradeoffs": [
+    "Built on rustc-serialize rather than serde.",
+    "No indefinite-length encoding."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/BurntSushi/rust-cbor/blob/1d0cef7adeae17c3ea324bc347601136c3bd444e/README.md",
+      "quote": "THIS PROJECT IS UNMAINTAINED. USE\n[`serde_cbor`](https://github.com/pyfisch/cbor)\nINSTEAD."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-cbor/blob/1d0cef7adeae17c3ea324bc347601136c3bd444e/README.md",
+      "quote": "Here are some very rough (and too simplistic) benchmarks that compare CBOR with\nJSON. Absolute performance is pretty bad (sans CBOR encoding), but this should\nat least give a good ballpark for relative performance with JSON:"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-cbor/blob/1d0cef7adeae17c3ea324bc347601136c3bd444e/README.md",
+      "quote": "test decode_medium_cbor   ... bench:  15525074 ns/iter (+/- 348424) = 25 MB/s\ntest decode_medium_json   ... bench:  18356213 ns/iter (+/- 620645) = 30 MB/s\ntest decode_small_cbor    ... bench:      1299 ns/iter (+/- 6) = 30 MB/s\ntest decode_small_json    ... bench:      1471 ns/iter (+/- 11) = 38 MB/s\ntest encode_medium_cbor   ... bench:   1379671 ns/iter (+/- 24828) = 289 MB/s\ntest encode_medium_json   ... bench:   8053979 ns/iter (+/- 110462) = 70 MB/s"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-cbor/blob/1d0cef7adeae17c3ea324bc347601136c3bd444e/README.md",
+      "quote": "test encode_small_cbor    ... bench:      2685 ns/iter (+/- 69) = 14 MB/s\ntest encode_small_json    ... bench:       862 ns/iter (+/- 1) = 64 MB/s"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-cbor/blob/1d0cef7adeae17c3ea324bc347601136c3bd444e/README.md",
+      "quote": "Relatedly, a compounding reason why decoding CBOR is so slow is because it is\ndecoded into an intermediate abstract syntax first."
+    }
+  ],
+  "checked": "2026-12-09"
+}

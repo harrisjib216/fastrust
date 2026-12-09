@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/brooooooklyn/sourcemap-decoder",
+  "name": "sourcemap-decoder (Neon binding to the sourcemap crate)",
+  "domain": "tooling",
+  "category": "javascript-extensions",
+  "baseline": "Mozilla's source-map 0.7 npm package (SourceMapConsumer.originalPositionFor)",
+  "verdict": "reject",
+  "verdict_reason": "The README's 50794 µs vs 39 µs (about 1300x) compares unlike work: the Rust side parses the whole source map in the SourceMapDecoder constructor, outside the timed region, while source-map 0.7 parses its mappings lazily on the first originalPositionFor call, which is the call being timed; it is also one call timed once, and the two libraries returned different source paths.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README with the benchmark script and a MacBook Pro hardware listing, but a single timed call, and the script times different work on each side.",
+  "claimed_speedup": "One originalPositionFor-style lookup (line 1, column 195778) in a webpack source map: JavaScript parse time 50794 microseconds vs Rust parse time 39 microseconds. About 1300x (derived from page data)",
+  "workload": "One position lookup in a bundled webpack source map, after constructing each library's consumer object",
+  "metric": "time for one call (microseconds, from microtime)",
+  "hardware": "MacBook Pro (MacBookPro14,2), Intel Core i5 3.1 GHz, 2 cores, 16 GB",
+  "os": "macOS 10.13.3",
+  "toolchain": "",
+  "benchmark_date": "2018-01",
+  "benchmark_url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/README.md",
+  "repo_url": "https://github.com/brooooooklyn/sourcemap-decoder",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust and JavaScript",
+  "platforms": "Node.js versions supported by Neon 0.1 (2018); builds Rust at npm install time",
+  "install": "npm install sourcemap-decoder (needs a Rust toolchain and neon-cli 0.1)",
+  "maintenance_status": "abandoned (last commit January 2018)",
+  "stars": null,
+  "last_commit": "2018-01-27",
+  "one_liner": "A 2018 Neon binding exposing getsentry's sourcemap crate to Node.js; its 50794 µs vs 39 µs claim against Mozilla's source-map times source-map's lazy mapping parse but not the binding's eager one.",
+  "how_it_is_fast": "The map is read and parsed by the sourcemap crate once in the constructor, and each lookup is a native call into the parsed index; the advertised gap comes mainly from where the parse cost falls, not from a faster lookup.",
+  "use_it_when": [
+    "Studying a 2018 example of a Neon binding; for real use, call the sourcemap crate directly or use a maintained binding"
+  ],
+  "skip_it_when": [
+    "Any current Node.js project: it depends on Neon 0.1 and has not been updated since January 2018",
+    "You need a fair comparison: measure parse plus lookup on both sides"
+  ],
+  "caveats": [
+    "The timed JavaScript call includes source-map's lazy parse of all mappings; the Rust parse happens in the untimed constructor",
+    "One call timed once, with no warm-up or repetition",
+    "The two results differ: JavaScript returned webpack:///src/utils/logger/logger.ts and Rust webpack:///./src/utils/logger/logger.ts",
+    "source-map 0.7 itself parses mappings with Rust compiled to WebAssembly, so the baseline is not plain JavaScript"
+  ],
+  "tradeoffs": [
+    "Native addon compiled at install time, so every user needs a Rust toolchain",
+    "Takes a file path rather than an in-memory map"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/README.md",
+      "quote": "JavaScript parse time 50794 microseconds\nRust parse time: 39 microseconds\nJavaScript parse result, Source: webpack:///src/utils/logger/logger.ts, Line: 56\nRust parse result, Source: webpack:///./src/utils/logger/logger.ts, Line: 56"
+    },
+    {
+      "url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/README.md",
+      "quote": "Model Identifier: MacBookPro14,2\nProcessor Name: Intel Core i5\nProcessor Speed: 3.1 GHz"
+    },
+    {
+      "url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/benchmark/index.js",
+      "quote": "const sourcemapDecoder = new SourceMapDecoder(mapPath)"
+    },
+    {
+      "url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/benchmark/index.js",
+      "quote": "line: 1,\n    column: 195778"
+    },
+    {
+      "url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/benchmark/index.js",
+      "quote": "const startJavascript = microtime.now()\n  const jsResult = sourcemapConsumer.originalPositionFor({"
+    },
+    {
+      "url": "https://github.com/brooooooklyn/sourcemap-decoder/blob/b23dc7c74c38b5f8819a0e944ea313220f9309b4/native/src/lib.rs",
+      "quote": "let sm: SourceMap = SourceMap::from_reader(file_content).unwrap();\n      Ok(SourceMapCache { sm })"
+    },
+    {
+      "url": "https://github.com/mozilla/source-map/blob/86d105bfda30fc71aba95c21f2e665a384b5b69f/lib/source-map-consumer.js",
+      "quote": "BasicSourceMapConsumer.prototype._getMappingsPtr = function () {\n  if (this._mappingsPtr === 0) {\n    this._parseMappings(this._mappings, this.sourceRoot);\n  }"
+    }
+  ],
+  "checked": "2026-12-09"
+}

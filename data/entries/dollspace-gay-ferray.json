@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/dollspace-gay/ferray",
+  "name": "ferray (NumPy reimplementation in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "NumPy 2.4.4 called from Python (single-threaded ufuncs and reductions, pocketfft, OpenBLAS matmul)",
+  "verdict": "downgrade",
+  "verdict_reason": "The NumPy column is timed from Python with time.perf_counter_ns around each call, while ferray is timed inside a separate Rust binary (ferray-bench, started by subprocess), so NumPy's per-call Python dispatch (about 1-2 us) is counted on one side only. That is most of the small-size headline: mean/1K is 1.8 us vs 133 ns and var/1K 7.1 us vs 247 ns, and those timings are not what `import ferray as np` would see through its Python bindings. At 1M elements ferray's ufuncs run on rayon's global pool (an 8-thread P-core pool) against single-threaded NumPy, which accounts for the 4.2x sin/cos; where both are bandwidth-bound NumPy still wins (mean/1M 1.3x).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script, hardware, NumPy and Rust versions and build flags are published, but the two sides are timed in different processes and languages, so the ratios do not describe either the Rust or the Python use on its own.",
+  "claimed_speedup": "Faster than NumPy on 40 of 55 benchmarks: var/1K 7.1 us vs 247 ns (28.8x), fft/64 2.4 us vs 138 ns (17.2x), mean/1K 1.8 us vs 133 ns (13.4x), sin/1M 8.84 ms vs 2.10 ms (4.2x); NumPy wins mean/1M (140.3 us vs 176.9 us)",
+  "workload": "Element-wise transcendental functions, sum/mean/var/std, matmul and FFT on float64 arrays of 1K to 1M elements, median of 10 runs after 3 warmups",
+  "metric": "Median wall-clock time per call",
+  "hardware": "Intel Core i7-14700K (Raptor Lake), 8-thread P-core pool",
+  "os": "Linux 6.6.87 (WSL2)",
+  "toolchain": "Rust 1.95, release, LTO, target-cpu=native; Python 3.13.12, NumPy 2.4.4",
+  "benchmark_date": "2026-04-30",
+  "benchmark_url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+  "repo_url": "https://github.com/dollspace-gay/ferray",
+  "docs_url": "https://docs.rs/ferray",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (pulp SIMD, rayon, faer, rustfft); PyO3 bindings in ferray-python",
+  "platforms": "Rust crates; Python package built with maturin",
+  "install": "cargo add ferray",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-25",
+  "one_liner": "A NumPy-compatible array library in Rust with Python bindings; its 'faster than NumPy on 40 of 55' scorecard compares an in-binary Rust loop with NumPy timed from Python.",
+  "how_it_is_fast": "Runtime-dispatched SIMD kernels (pulp) for ufuncs and reductions, rayon parallelism above about 100K elements, a hand-tuned GEMM on faer, and rustfft with plan caching; called from Rust there is no interpreter dispatch per operation.",
+  "use_it_when": [
+    "Rust code that wants a NumPy-shaped array API, where the in-process Rust timings apply",
+    "Large float64 transcendental or FFT work where multi-threaded kernels pay off"
+  ],
+  "skip_it_when": [
+    "Python code expecting the README ratios at small sizes: they exclude the Python call overhead the bindings add",
+    "Bandwidth-bound reductions on large arrays, where NumPy is level or ahead"
+  ],
+  "caveats": [
+    "NumPy timed from Python per call; ferray timed inside a Rust benchmark binary run as a subprocess",
+    "Large-size wins come from rayon multi-threading against single-threaded NumPy",
+    "The Python bindings themselves are not benchmarked"
+  ],
+  "tradeoffs": [
+    "A reimplementation: numerical results differ from NumPy by a few ULP in places (the report lists the tolerances)",
+    "Multi-threaded by default, which competes with other parallelism in the process"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/README.md",
+      "quote": "**Faster than NumPy** on 40 of 55 benchmarks (73 %)"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/README.md",
+      "quote": "Benchmarked against NumPy 2.4.4 on Linux (Rust 1.95, LTO, target-cpu=native, Raptor Lake 14700K with 8-thread P-core pool)."
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+      "quote": "**Environment:** Linux 6.6.87 (WSL2), Python 3.13.12, NumPy 2.4.4, Rust 1.95 (release, LTO, target-cpu=native)"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+      "quote": "| mean     | 1K   | 1.8 us    | 133 ns     | **13.4x** | **ferray** |"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+      "quote": "| mean     | 1M   | 140.3 us  | 176.9 us   | 1.3x   | NumPy  |"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+      "quote": "| var      | 1K   | 7.1 us    | 247 ns     | **28.8x** | **ferray** |"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+      "quote": "| sin      | 1M   | 8.84 ms   | 2.10 ms    | **4.2x** | **ferray** |"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/BENCHMARKS.md",
+      "quote": "| 64     | 2.4 us   | 138 ns   | **17.2x** | **ferray** |"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/benchmarks/speed_benchmark.py",
+      "quote": "t0 = time.perf_counter_ns()\n        func(data)\n        t1 = time.perf_counter_ns()"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/benchmarks/speed_benchmark.py",
+      "quote": "result = subprocess.run(\n        [bench_bin, \"batch\"],"
+    },
+    {
+      "url": "https://github.com/dollspace-gay/ferray/blob/63fde06c3f6c5b4650e1f4b8c5ad52fedbfb0a68/ferray-ufunc/src/helpers.rs",
+      "quote": "/// Uses rayon's **global** pool via `par_chunks_mut`"
+    }
+  ],
+  "checked": "2026-12-09"
+}

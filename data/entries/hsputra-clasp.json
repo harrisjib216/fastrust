@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/hsputra/clasp",
+  "name": "Clasp (clasp-jwt, JWT/JWKS verification for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "PyJWT with the cryptography backend (PyJWT[crypto]); python-jose with its default pure-Python rsa/ecdsa backends",
+  "verdict": "confirm",
+  "verdict_reason": "The headline is measured against properly configured PyJWT rather than a strawman, and the page explains why that gap is modest; the large 16-43x numbers are explicitly against python-jose's pure-Python fallback. The scripts are simple single-threaded loops anyone can rerun, though no machine or versions accompany the printed figures. PyJWT's jwt.decode re-prepares the raw secret on every call while Clasp's key object is built once outside the loop, which is part of the HS256 gap.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; runnable scripts are committed, but no hardware, Python or library versions are given for the published numbers.",
+  "claimed_speedup": "HS256 decode 5.53x faster than PyJWT[crypto]; RS256 16.0x and ES256 42.6x faster than python-jose pure-Python backend; JWKS cache hit 1.45x faster than PyJWT with an in-process cached key, 5.22x faster than PyJWT re-fetching from Redis",
+  "workload": "Verifying the same signed token 50,000 times in a single-threaded loop; JWKS cache-hit verification",
+  "metric": "Verifications per second",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/README.md",
+  "repo_url": "https://github.com/hsputra/clasp",
+  "docs_url": "https://pypi.org/project/clasp-jwt/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust with PyO3 bindings",
+  "platforms": "Python wheels; Rust crate clasp-jwt",
+  "install": "pip install clasp-jwt",
+  "maintenance_status": "active (pre-1.0 alpha)",
+  "stars": null,
+  "last_commit": "2026-08-04",
+  "one_liner": "Rust JWT/JWKS verifier for Python; 5.5x faster than properly configured PyJWT on HS256, with bigger wins only against python-jose's pure-Python fallback.",
+  "how_it_is_fast": "Header parsing, base64url decoding, claim validation and the signature check all run in Rust on a key object prepared once; the JWKS cache lives in-process on the Rust side.",
+  "use_it_when": [
+    "High-rate token verification in Python services",
+    "Projects running python-jose without the cryptography extra"
+  ],
+  "skip_it_when": [
+    "Low request rates, where PyJWT verification is already microseconds",
+    "Token issuing or OAuth2 introspection, which Clasp does not implement"
+  ],
+  "caveats": [
+    "No hardware or versions published with the numbers",
+    "PyJWT benchmark passes the raw secret on every call; Clasp reuses a prepared key",
+    "Alpha; API may change"
+  ],
+  "tradeoffs": [
+    "A compiled dependency instead of a pure-Python one",
+    "Smaller feature set than PyJWT (verification only)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/README.md",
+      "quote": "| vs. properly-configured PyJWT (`cryptography` backend), HS256 `decode()` | **5.53x faster** |"
+    },
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/README.md",
+      "quote": "| vs. `python-jose`'s default pure-Python backend (a common unintentional misconfiguration — see below), RS256 | **16.0x faster** |"
+    },
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/README.md",
+      "quote": "| vs. `python-jose`'s default pure-Python backend, ES256 | **42.6x faster** |"
+    },
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/README.md",
+      "quote": "| JWKS cache-hit, vs. PyJWT with the key cached in-process (zero I/O, apples-to-apples) | **1.45x faster** |"
+    },
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/README.md",
+      "quote": "| JWKS cache-hit, vs. PyJWT re-fetching the key from Redis on every call | **5.22x faster** |"
+    },
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/benchmarks/hs256_vs_pyjwt.py",
+      "quote": "for _ in range(N):\n    jwt.decode(token, SECRET, algorithms=[\"HS256\"])"
+    },
+    {
+      "url": "https://github.com/hsputra/clasp/blob/de600b4c3509199e390c895fd6ab0d9d37e55e53/benchmarks/hs256_vs_pyjwt.py",
+      "quote": "N = 50_000"
+    }
+  ],
+  "checked": "2026-12-09"
+}

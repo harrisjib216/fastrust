@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/russfellows/dgen-rs",
+  "name": "dgen-py (dgen-rs, synthetic data generation for storage and ML benchmarks)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "os.urandom (single thread) and NumPy's Generator (rng.bytes, np.random.random + astype + np.linalg.norm)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 203x headline divides 28-thread Xoshiro256++ output (69.09 GB/s) by single-threaded os.urandom (0.34 GB/s), a cryptographic generator with a different purpose; against NumPy's best multi-threaded attempt the ratio is about 50x. The 28x vector-generation figure compares 28 Rust threads producing float32 directly with NumPy generating float64 on one thread, converting with astype and normalising in separate passes. dgen-py is genuinely much faster for filling buffers with test data, and its dedup/compression controls have no NumPy equivalent, but the ratios mostly measure threads and a non-cryptographic generator.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the CPU and test size are stated and the repository has benchmark scripts, but no Python, NumPy or rustc versions.",
+  "claimed_speedup": "Raw bytes: dgen-py streaming 69.09 GB/s on 28 threads vs NumPy best case ~1.4 GB/s (28 threads) and os.urandom 0.34 GB/s (1 thread), 203x; float32 vectors 1,000,000 x 1,536: NumPy 20986.9 ms vs 755.3 ms (27.8x); 10,000 x 512: 65.7 ms vs 4.5 ms (14.7x)",
+  "workload": "Generating 100 GB of random bytes; generating L2-normalised float32 vectors for vector-database benchmarks",
+  "metric": "Throughput (GB/s) and time per batch",
+  "hardware": "Intel Xeon Platinum 8280L, 28 vCPU",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+  "repo_url": "https://github.com/russfellows/dgen-rs",
+  "docs_url": "https://pypi.org/project/dgen-py/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (rayon, Xoshiro256++) with PyO3 bindings",
+  "platforms": "Python wheels; Rust crate dgen-data",
+  "install": "pip install dgen-py",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-10",
+  "one_liner": "Rust data generator for storage and ML benchmarks; its 203x-over-os.urandom headline pits 28 threads of a non-cryptographic PRNG against one thread of the OS CSPRNG.",
+  "how_it_is_fast": "Xoshiro256++ keystreams are generated in parallel chunks with rayon straight into a reusable buffer pool, returned to Python zero-copy, with dedup and compression ratios applied by block reuse rather than separate passes.",
+  "use_it_when": [
+    "Filling storage or object-store benchmarks with many GB of test data",
+    "Generating large synthetic embedding sets for vector-database benchmarks",
+    "Data that needs controlled dedup or compression ratios"
+  ],
+  "skip_it_when": [
+    "Anything security-sensitive: use os.urandom or secrets",
+    "Statistical work needing NumPy's distributions and reproducible streams"
+  ],
+  "caveats": [
+    "203x is against single-threaded os.urandom, a CSPRNG",
+    "Vector benchmark compares float64 NumPy plus conversion and normalisation passes with direct float32 generation on 28 threads",
+    "README text also says the 203x was on a 24 vCPU VM, while the table says 28 vCPU"
+  ],
+  "tradeoffs": [
+    "Output is not cryptographically secure",
+    "Returns BytesView buffers rather than NumPy arrays"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "**System:** Intel Xeon Platinum 8280L, 28 vCPU — 100 GB test"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "| `os.urandom()` (baseline) | 1 | 0.34 GB/s | 1× | minimal |"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "| NumPy best-case (SFC64, 28 threads)† | 28 | ~1.4 GB/s | 4× | 100 GB RAM |"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "| **dgen-py streaming (32 MB chunks)** | **28** | **69.09 GB/s** | **203×** | **32 MB RAM** |"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "**50× faster than the best NumPy**, **203× faster than `os.urandom`** on a 24 vCPU VM"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "**Real-world speedup vs. NumPy** (`np.random.random((n,dim)).astype(np.float32)`\n+ `np.linalg.norm` + divide"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "| 10,000 × 512      | 65.7 ms   | 4.5 ms   | **14.7×** |"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/README.md",
+      "quote": "| 1,000,000 × 1,536 | 20986.9 ms| 755.3 ms | **27.8×** |"
+    },
+    {
+      "url": "https://github.com/russfellows/dgen-rs/blob/ef7ed299a47de0fae32ec6f29ae0cd4cd6beca7a/src/generator.rs",
+      "quote": "use rand_xoshiro::Xoshiro256PlusPlus;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

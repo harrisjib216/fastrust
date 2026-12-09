@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/burntsushi/suffix",
+  "name": "suffix (suffix tables)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "str::contains (a linear scan of the text per query)",
+  "verdict": "downgrade",
+  "verdict_reason": "Once the table is built, a lookup is a binary search, so on a 100,000-byte text an absent needle took 177 ns (50 ns for contains) against 84,645 ns for str::contains, and a repeated longer needle 102-228 ns against 2,964 ns. The index advantage is real for many queries over one text, but the scan numbers are from 2016 and std's str::contains has since gained a memchr path for one-byte needles and a SIMD search for needles up to 32 bytes, so today's gap is smaller. Building the table is excluded from every number, and a needle that occurs at the very start is found by the scan in 19 ns, between the table's contains (8 ns) and positions (162 ns).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party cargo bench output with the benchmark code in the repository; no hardware or compiler version, and the author calls the numbers very rough.",
+  "claimed_speedup": "100,000-byte DNA text, table construction excluded: absent one-letter needle 84,645 ns/iter with str::contains vs 177 ns for SuffixTable::positions and 50 ns for SuffixTable::contains; a longer needle that occurs 2,964 ns vs 228 ns (all positions) and 102 ns (contains); a one-letter needle found at the start 19 ns for the scan vs 162 ns (positions) and 8 ns (contains)",
+  "workload": "Searching a 100,000-character FASTA string for 'H' (absent), 'C' and 'ACTTACGTGTCTGC' with str::contains vs a prebuilt SuffixTable",
+  "metric": "time per query (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Nightly rustc of 2016 (version not stated)",
+  "benchmark_date": "2016-12",
+  "benchmark_url": "https://github.com/BurntSushi/suffix/blob/166a975bc9e85a9340567cef86c7c11c08a0860e/README.md",
+  "repo_url": "https://github.com/BurntSushi/suffix",
+  "docs_url": "https://docs.rs/suffix",
+  "license": "Unlicense/MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "All Rust targets with std",
+  "install": "cargo add suffix",
+  "maintenance_status": "stale (last commit October 2023, last release 1.3.0 in July 2022)",
+  "stars": null,
+  "last_commit": "2023-10-10",
+  "one_liner": "Suffix array for many substring queries over one fixed text in logarithmic time; its 478x lead over str::contains is a 2016 number, before std's scan gained memchr and SIMD paths.",
+  "how_it_is_fast": "SuffixTable stores the sorted starting positions of every suffix (built in linear time with SA-IS), so finding a needle is a binary search over the table that compares the needle with at most O(log n) suffixes, instead of reading the whole text. Absent needles are found absent as quickly as present ones.",
+  "use_it_when": [
+    "You run many substring queries against the same large, fixed text and can pay construction time and memory once.",
+    "Most queries miss, which is the worst case for a scan."
+  ],
+  "skip_it_when": [
+    "You search a text once or a few times: building the table costs far more than a scan.",
+    "Memory is tight: the table holds a u32 per byte of text, four times the text size.",
+    "You need searches over byte strings larger than 4 GiB (u32 indices)."
+  ],
+  "caveats": [
+    "Construction time is excluded from every search number.",
+    "The scan baseline was measured in 2016; std's str::contains now calls memchr for one-byte needles and a SIMD search for needles up to 32 bytes on x86_64 and aarch64.",
+    "positions() returns all matches while the scan stops at the first, so the 'exists_many' rows compare different work; the contains() rows are the like-for-like ones."
+  ],
+  "tradeoffs": [
+    "Four bytes of index per byte of text.",
+    "The text is fixed once the table is built."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/BurntSushi/suffix/blob/166a975bc9e85a9340567cef86c7c11c08a0860e/README.md",
+      "quote": "Note that these benchmarks\nexplicitly do not include the construction of the suffix table."
+    },
+    {
+      "url": "https://github.com/BurntSushi/suffix/blob/166a975bc9e85a9340567cef86c7c11c08a0860e/README.md",
+      "quote": "test search_scan_exists_many            ... bench:       2,964 ns/iter (+/- 180)\ntest search_scan_exists_one             ... bench:          19 ns/iter (+/- 1)\ntest search_scan_not_exists             ... bench:      84,645 ns/iter (+/- 3,558)\ntest search_suffix_exists_many          ... bench:         228 ns/iter (+/- 65)\ntest search_suffix_exists_many_contains ... bench:         102 ns/iter (+/- 10)\ntest search_suffix_exists_one           ... bench:         162 ns/iter (+/- 13)\ntest search_suffix_exists_one_contains  ... bench:           8 ns/iter (+/- 0)\ntest search_suffix_not_exists           ... bench:         177 ns/iter (+/- 21)\ntest search_suffix_not_exists_contains  ... bench:          50 ns/iter (+/- 6)"
+    },
+    {
+      "url": "https://github.com/BurntSushi/suffix/blob/166a975bc9e85a9340567cef86c7c11c08a0860e/tests/bench.rs",
+      "quote": "fn search_scan_not_exists(b: &mut Bencher) {\n    let s = include_str!(\"AP009048_100000.fasta\");\n    b.iter(|| {\n        s.contains(\"H\");"
+    },
+    {
+      "url": "https://github.com/BurntSushi/suffix/blob/166a975bc9e85a9340567cef86c7c11c08a0860e/src/table.rs",
+      "quote": "table: Cow<'t, [u32]>,"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/dc658f12508b07c607491bf9f8c9e63f441c6832/library/core/src/str/pattern.rs",
+      "quote": "if self.len() == 1 {\n                    return haystack.as_bytes().contains(&self.as_bytes()[0]);\n                }"
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/dc658f12508b07c607491bf9f8c9e63f441c6832/library/core/src/str/pattern.rs",
+      "quote": "if self.len() <= 32 {\n                    if let Some(result) = simd_contains(self, haystack) {"
+    }
+  ],
+  "checked": "2026-12-09"
+}

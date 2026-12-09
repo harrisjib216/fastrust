@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/mpecan/rable",
+  "name": "Rable (bash parser, Rust reimplementation of Parable)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Parable, the pure-Python bash parser it replaces API-for-API",
+  "verdict": "confirm",
+  "verdict_reason": "A drop-in replacement measured against the pure-Python original through the Python API on the same inputs, passing all 1,604 of Parable's tests; about 10x is typical for moving a recursive-descent parser from Python to Rust. Only four inputs are timed and no machine is stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script and a just recipe are public, but no hardware or versions are given.",
+  "claimed_speedup": "Overall 2.1ms vs 221us (9.5x); simple command 41us vs 5us (8.1x); 5-stage pipeline 144us vs 14us (10.6x); nested compound 265us vs 27us (10.0x); complex real-world script 640us vs 67us (9.5x)",
+  "workload": "Parsing four bash inputs to S-expression ASTs through the Python API, 1,000 iterations each",
+  "metric": "Time per parse",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+  "repo_url": "https://github.com/mpecan/rable",
+  "docs_url": "https://pypi.org/project/rable/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with PyO3 bindings",
+  "platforms": "Python 3.12+ wheels; Rust crate",
+  "install": "pip install rable",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-10",
+  "one_liner": "Rust reimplementation of the Parable bash parser with the same Python API; about 9.5x faster than the pure-Python original.",
+  "how_it_is_fast": "The same lexer and recursive-descent grammar compiled to native code, producing the AST in Rust and converting it to Python objects once.",
+  "use_it_when": [
+    "Tools that parse many shell scripts (linters, security scanners, AI agents checking commands)"
+  ],
+  "skip_it_when": [
+    "Parsing a handful of short commands, where Parable is already sub-millisecond"
+  ],
+  "caveats": [
+    "Only four inputs timed",
+    "No hardware or versions stated",
+    "Where Parable and bash disagree, Rable follows bash, so outputs can differ from Parable"
+  ],
+  "tradeoffs": [
+    "Compiled wheel instead of pure Python"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+      "quote": "Rable is approximately **9.5x faster** than Parable across all test inputs:"
+    },
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+      "quote": "| Simple command | 41us | 5us | 8.1x |"
+    },
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+      "quote": "| Pipeline (5 stages) | 144us | 14us | 10.6x |"
+    },
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+      "quote": "| Nested compound | 265us | 27us | 10.0x |"
+    },
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+      "quote": "| Complex real-world script | 640us | 67us | 9.5x |"
+    },
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/README.md",
+      "quote": "| **Overall** | **2.1ms** | **221us** | **9.5x** |"
+    },
+    {
+      "url": "https://github.com/mpecan/rable/blob/a0d71920c28b15744d4e84a5ff6e51d8eba67519/tests/benchmark.py",
+      "quote": "iterations = 1000"
+    }
+  ],
+  "checked": "2026-12-09"
+}

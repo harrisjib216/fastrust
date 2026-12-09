@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/ysbach/reducers",
+  "name": "reducers (NumPy reductions in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "NumPy 2.4.6 reductions (mean, median, var, percentile and their nan* forms) and Bottleneck 1.6.0",
+  "verdict": "downgrade",
+  "verdict_reason": "The README promises reductions 'several times (>100 times for nanpercentiles)' faster than NumPy and Bottleneck, but the project's own recorded tables never show 100x: 1-D nanpercentile is 1.2-4.8x, and the axis page says axis nanpercentile/nanquantile are outside the matrix with no speed claim made. The measured wins are real but come from three sources: Python call overhead at small sizes (median of 30 elements 18x faster than NumPy yet 2x slower than Bottleneck), 14 rayon threads against single-threaded NumPy at large sizes, and NumPy's slow nanmedian along an axis (59x).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark scripts, full raw output, commit, machine, thread settings and dependency versions are all published.",
+  "claimed_speedup": "1-D float64, length 30: median 4.54 vs 0.25 us (18.18x vs NumPy, 0.50x vs Bottleneck); length 10^7: median 2.50x, var 1.41x, mean 0.89x, nanpercentile 117531.96 vs 45452.63 us (2.59x); (100, 100, 100) axis=0 nanmedian 28.10 vs 0.47 ms (59.39x vs NumPy, 15.85x vs Bottleneck); README: \">100 times for nanpercentiles\"",
+  "workload": "Reductions over contiguous float32/float64 arrays of 30 to 10 million elements and over 3-D stacks along an axis, median of 15 samples",
+  "metric": "Median time per call",
+  "hardware": "Apple M4 Pro (14 rayon threads)",
+  "os": "macOS 26.6 arm64",
+  "toolchain": "maturin develop --release; Python 3.13.11, NumPy 2.4.6, Bottleneck 1.6.0",
+  "benchmark_date": "2026-09-08",
+  "benchmark_url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+  "repo_url": "https://github.com/ysbach/reducers",
+  "docs_url": "https://pypi.org/project/reducers/",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (rayon) with PyO3 bindings",
+  "platforms": "Python wheels; kernels usable as a Rust crate",
+  "install": "pip install reducers",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Rust reductions for NumPy arrays; real wins on nan-aware axis medians and small calls, but the README's '>100x for nanpercentiles' is not in its own benchmark tables.",
+  "how_it_is_fast": "Thin PyO3 entry points with optional input validation, selection-based medians and percentiles instead of full sorts, fused NaN handling, and rayon parallelism over large inputs and stacks.",
+  "use_it_when": [
+    "nanmedian / nanvar / nanstd along an axis of image stacks",
+    "Many reductions on short arrays, where call overhead dominates"
+  ],
+  "skip_it_when": [
+    "Single-threaded comparisons or code already parallelised at a higher level: the large-array gains are mostly threads",
+    "Plain sum and mean of large arrays, where NumPy is level or faster",
+    "Short-array medians, where Bottleneck is faster"
+  ],
+  "caveats": [
+    "README >100x nanpercentile claim not backed by the recorded tables",
+    "Large-input numbers use 14 rayon threads against single-threaded NumPy and Bottleneck",
+    "Local timings on one laptop"
+  ],
+  "tradeoffs": [
+    "NumPy-like subset only: no out, keepdims, where, dtype or percentile methods other than linear",
+    "Multi-threaded by default"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/README.md",
+      "quote": "the most time-consuming reductions like large arrays or deep stacks, `median`, `percentile` or `quantile`, `var` and `std` are frequently several times (>100 times for nanpercentiles) faster than numpy and bottleneck."
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "### length 30"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance.qmd",
+      "quote": "| Machine | Apple M4 Pro, macOS 26.6, arm64 |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance.qmd",
+      "quote": "| Python / NumPy / Bottleneck | 3.13.11 / 2.4.6 / 1.6.0 |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance.qmd",
+      "quote": "| Rayon / other thread pools | 14 / 1 |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "| `median` | 4.54 | 0.12 | 0.25 | **18.18x** | 0.50x |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "### length 10^7"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "| `median` | 70134.54 | 67513.58 | 28021.33 | **2.50x** | **2.41x** |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "| `mean` | 1198.33 | - | 1353.00 | 0.89x | - |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "| `var` | 5038.17 | - | 3585.33 | **1.41x** | - |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/array-1d-benchmarks.qmd",
+      "quote": "| `nanpercentile` | 117531.96 | - | 45452.63 | **2.59x** | - |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/axis-benchmarks.qmd",
+      "quote": "| `nanmedian` | 28.10 | 7.50 | 0.47 | **59.39x** | **15.85x** |"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/axis-benchmarks.qmd",
+      "quote": "### (100, 100, 100), axis=0"
+    },
+    {
+      "url": "https://github.com/ysbach/reducers/blob/e275a11ff40287d4f7b1361b211370c0818abfe1/docs/quarto/performance/axis-benchmarks.qmd",
+      "quote": "Axis `nanpercentile`/`nanquantile` are outside this matrix; no speed claim is made\nfor them."
+    }
+  ],
+  "checked": "2026-12-09"
+}

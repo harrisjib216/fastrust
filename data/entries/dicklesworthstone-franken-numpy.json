@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/dicklesworthstone/franken_numpy",
+  "name": "FrankenNumPy (fnp_python, NumPy-compatible module in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "NumPy 2.4.3's own functions, called from Python on the same operands",
+  "verdict": "confirm",
+  "verdict_reason": "The comparison is done the way the others in this category usually aren't: both arms run in one Python process on the same operands, interleaved with a NumPy-vs-NumPy null, outputs checked byte-identical before timing. The large wins are where NumPy has no fast path (float16 arithmetic, integer matmul with no integer BLAS, isin, string ops), and the page says so; its whole-surface sweep finds most functions at parity (54% of 929 cells within 0.9-1.1x).",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but with public scripts and data, a pinned nightly toolchain and stated build profile, the machine, the NumPy version and an A/A null to bound the noise.",
+  "claimed_speedup": "float16 matmul 256x256 59x; int64 matmul 256x256 20x; isin f64 16M x 65,536 201x; strings.translate 69x; gradient 2.2x; whole-surface sweep of 929 cells: 38% below 0.9x NumPy time, 54% within 0.9-1.1x; end-to-end jobs 2.70-2.98x, 3.87-4.50x and 3.76-4.21x",
+  "workload": "NumPy functions that fnp_python implements natively (292 of numpy.__all__), at 4,096 and 2^20 elements plus selected shapes, and three end-to-end jobs",
+  "metric": "Median time ratio (NumPy time / fnp time)",
+  "hardware": "AMD Ryzen Threadripper PRO 5975WX (64 logical CPUs, under load ~4-6)",
+  "os": "Linux",
+  "toolchain": "Rust nightly-2026-08-31, release-perf profile (thin LTO, codegen-units=1); NumPy 2.4.3",
+  "benchmark_date": "2026-10-08",
+  "benchmark_url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+  "repo_url": "https://github.com/dicklesworthstone/franken_numpy",
+  "docs_url": null,
+  "license": "MIT with an OpenAI/Anthropic rider (custom terms)",
+  "usability": "copyable",
+  "language": "Rust with PyO3 bindings (fnp-python)",
+  "platforms": "Python wheel built from source with maturin (no PyPI release); Rust crates on crates.io",
+  "install": "maturin build --release, then pip install the wheel",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "A clean-room NumPy reimplementation exposed as fnp_python; carefully measured wins over NumPy where NumPy lacks a fast path (float16, integer GEMM, isin, strings), parity elsewhere.",
+  "how_it_is_fast": "Native Rust kernels over NumPy's own buffers (zero-copy typed slices) for the dtypes, layouts and sizes they cover, with rayon above size thresholds, and NumPy itself as the fallback for everything else.",
+  "use_it_when": [
+    "float16 arithmetic and reductions, integer matrix products, isin/sort on bool and small ints, numpy.strings operations",
+    "Pipelines that also want bit-exact, NumPy-compatible RNG streams"
+  ],
+  "skip_it_when": [
+    "Large float64 BLAS work, where NumPy already calls OpenBLAS",
+    "Code that needs a PyPI release or stable API: there is none yet"
+  ],
+  "caveats": [
+    "Measured on a 64-thread workstation with default thread pools while NumPy runs single-threaded for most functions",
+    "Not published to PyPI; the wheel must be built locally"
+  ],
+  "tradeoffs": [
+    "Falls back to NumPy for anything without a native route, so NumPy stays a dependency",
+    "Custom license with a rider that excludes some parties"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "Every ratio in the table below and in the loss-map paragraph comes from one run: `fnp_python` and NumPy's own function on the same operands in ONE process, interleaved with a NumPy-vs-NumPy A/A null"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "Host `thinkstation1` (AMD Ryzen Threadripper PRO 5975WX, 64 logical CPUs, load ~4-6 during the runs), NumPy 2.4.3, `fnp_python` built with `--profile release-perf`"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "| **`float16`** (NumPy has no f16 arithmetic or BLAS) | `matmul` 256x256 **59x**"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "| **Integer GEMM** (no integer BLAS in NumPy) | `matmul` int64 256x256 **20x**"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "| **Sort / set operations** | `isin` f64 16M x 65,536 **201x**"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "| **Strings** (65,536 x `U16`) | `strings.translate` **69x**"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "| **Reductions / scans** | `gradient` **2.2x**"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "of 929 cells, 38% run below 0.9x NumPy's time, 54% within 0.9-1.1x"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "**2.70-2.98x**, float16 dynamic-range audit (`frexp` -> `bincount` -> `ldexp` over 2M-8M samples) **3.87-4.50x**, int64 critical-access exposure (`matmul` -> `max` / `argmax` -> `ptp` over 4,096-16,384 accounts) **3.76-4.21x** faster than NumPy"
+    },
+    {
+      "url": "https://github.com/dicklesworthstone/franken_numpy/blob/4cfec83fc9d16876b1cdd1fe4b087472d92de120/README.md",
+      "quote": "Requirements: **Rust nightly `nightly-2026-08-31`**"
+    }
+  ],
+  "checked": "2026-12-09"
+}
