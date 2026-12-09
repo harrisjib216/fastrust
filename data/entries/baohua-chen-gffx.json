@@ -1,0 +1,97 @@
+{
+  "id": "https://github.com/Baohua-Chen/GFFx",
+  "name": "GFFx (indexed GFF3 annotation extraction and region queries)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "gffread 0.12.8 for ID-based extraction (the fastest existing tool), bedtools for region retrieval and coverage; gffutils 0.13, bcbio-gff and AGAT 1.4.1 also timed",
+  "verdict": "downgrade",
+  "verdict_reason": "The GigaScience paper reports median runtimes of 0.37-1.62 s for extracting 100,000 feature IDs, 10.54- to 80.27-fold faster than gffread, and 0.10-0.46 s for 100,000 region queries against 3.52-11.04 s for bedtools (19.42- to 61.82-fold), over 100 replicates on 8 annotations. These timings query an index built in advance, while gffread and bedtools read the raw file every time. Index construction is compared only with gffutils' database build (5.81- to 8.45-fold faster), so the headline ratios apply to repeated queries, not to one-off jobs. Coverage against bedtools is 7-14x on sorted BAMs but falls to 1.11x for depth on an unsorted human BAM.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (GFFx's authors); tool versions, replicate counts and the machine are stated and a benchmark repository is public, but the per-file timings are in supplementary tables and the comparison leaves out index build time.",
+  "claimed_speedup": "100,000 ID extractions: 0.37 to 1.62 seconds, 10.54- to 80.27-fold faster than gffread; 100,000 region queries: 0.10 to 0.46 seconds vs bedtools 3.52 to 11.04 seconds (19.42- to 61.82-fold), other GFF tools at least 201-fold slower; coverage on sorted BAMs vs bedtools by 11.58 times (Arabidopsis breadth) and 10.83 times and 6.93 times (depth), but depth only 2.41 times and 1.11 times on unsorted BAMs; indexing 5.81- to 8.45-fold faster than gffutils",
+  "workload": "Eight GFF3 annotations (human hg38 and other plant and animal genomes): extract the models of 100,000 random feature IDs, retrieve features in 100,000 random 20 kbp regions, and compute coverage breadth and depth from Arabidopsis and human BAMs; 100 replicates per file.",
+  "metric": "time (median wall time)",
+  "hardware": "2x Intel Xeon Gold 6448H (32 cores/64 threads each), 1 TB DDR4, Micron 7450 NVMe SSDs",
+  "os": "",
+  "toolchain": "gffread 0.12.8, gffutils 0.13, bcbio-gff 0.7.1, AGAT 1.4.1",
+  "benchmark_date": "2025",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+  "repo_url": "https://github.com/Baohua-Chen/GFFx",
+  "docs_url": "https://docs.rs/gffx",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (cargo; Rust 1.70+)",
+  "install": "cargo install gffx",
+  "maintenance_status": "active (last commit 2025-12-18)",
+  "stars": null,
+  "last_commit": "2025-12-18",
+  "one_liner": "Rust GFF3 toolkit with an on-disk index: 10-80x faster ID extraction than gffread and 19-62x faster region queries than bedtools once the index is built.",
+  "how_it_is_fast": "Builds compact indices that map each gene or transcript model and each feature ID to byte offsets in the original file, plus per-chromosome interval trees, then serves queries from a memory-mapped GFF by copying byte ranges instead of parsing lines.",
+  "use_it_when": [
+    "Many repeated ID or region lookups against the same large annotation (human, pangenome)",
+    "Pipelines that already keep a gffutils database and want something lighter"
+  ],
+  "skip_it_when": [
+    "A single extraction from a file you will not query again: the index has to be built first, and that cost is not in the headline ratios",
+    "Depth on unsorted BAMs, where the advantage over bedtools was 1.11x"
+  ],
+  "caveats": [
+    "Query timings exclude index construction, which the gffread and bedtools runs do not need",
+    "First-party benchmark; per-file numbers are in supplementary tables"
+  ],
+  "tradeoffs": [
+    "Index files on disk next to the annotation; more memory than gffutils (2.77 GB to index hg38)"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "Benchmarks across multiple genomes show 10–80 times faster ID-based extraction, 20–60 times faster region retrieval, and 7–14 times faster coverage profiling than existing tools, while maintaining low memory use and small index size."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "achieved median runtimes ranging from 0.37 to 1.62 seconds"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "corresponding to 10.54- to 80.27-fold speedups over the second fastest tool,"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "delivered the fastest region-based retrieval, with median runtimes ranging from 0.10 to 0.46 seconds"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "was the next fastest, requiring 3.52 to 11.04 seconds (19.42- to 61.82-fold slower), while dedicated GFF processors were at least 201-fold slower."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "These benchmarks used the same 8 annotation GFF files as above, with 100 replicates per file. In each replicate, we randomly sampled 100,000 feature identifiers once and applied the same subset consistently across all tools to extracted the corresponding entries."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "All benchmarks were performed on a dedicated compute node equipped with 2× Intel Xeon Gold 6448H CPUs (32 cores/64 threads each), 1 TB DDR4 RAM, and dual Micron 7450 MTFDKCB960TFR NVMe SSDs (total capacity 1.92 TB)."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": ", achieving speedups of 5.81- to 8.45-fold ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "by 11.58 times in"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": "for breadth and by 10.83 times and 6.93 times for depth ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": ", whereas the depth speedup was more modest at 2.41 times and 1.11 times ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12548526/fullTextXML",
+      "quote": ". All index files are generated in advance from a GFF3 file (cream box) via the index module."
+    }
+  ],
+  "checked": "2026-12-09"
+}

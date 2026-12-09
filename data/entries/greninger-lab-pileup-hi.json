@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/greninger-lab/pileup-hi",
+  "name": "pileup-hi (multithreaded samtools-compatible pileup)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "samtools mpileup (single-threaded, and a parallelized per-region samtools script); sambamba mpileup and perbase base-depth also timed",
+  "verdict": "downgrade",
+  "verdict_reason": "The Bioinformatics paper's headline 'up to 13× faster than samtools mpileup' (12.6x in the results) compares pileup-hi on 12 threads with samtools on one thread. Against the parallelized samtools mpileup script at equal thread counts, pileup-hi reduced runtime by only 1.8-2.1x, though it does so with output hash-identical to samtools across all datasets and passes samtools' regression tests. At equal 12-thread counts it was also up to 3.2x faster than sambamba mpileup and up to 7.4x faster than perbase base-depth, which writes a different output format. Output was discarded during timing, so disk write cost is excluded.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; triplicate runs, output hashes and samtools regression tests, with versions in the supplement, but no hardware in the text and the 13x headline mixes thread counts.",
+  "claimed_speedup": "Up to 12.6 × vs samtools mpileup (12 threads vs one thread); 1.8–2.1× vs parallelized samtools mpileup at equivalent thread counts; up to 3.2 × vs sambamba mpileup and up to 7.4 × vs perbase base-depth, both using 12 threads; never exceeded 5 GB of memory",
+  "workload": "Generating mpileup output from BAMs across five datasets (bacterial WGS, a Rocoto pepper genome, human WGS from Ultima and others), output discarded to avoid disk bottlenecks, in triplicate.",
+  "metric": "time (wall time) and peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+  "repo_url": "https://github.com/greninger-lab/pileup-hi",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btag721",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust (links htslib)",
+  "platforms": "Linux and macOS (cargo; needs htslib 1.2.2+)",
+  "install": "cargo install pileup-hi",
+  "maintenance_status": "active (last commit 2026-11-18)",
+  "stars": null,
+  "last_commit": "2026-11-18",
+  "one_liner": "Multithreaded Rust pileup with byte-identical samtools mpileup output: 1.8-2.1x faster than parallelized samtools at equal threads; the 13x headline is 12 threads against one.",
+  "how_it_is_fast": "Splits the reference into chunks processed by independent threads (rewinding to catch mates for overlap correction), each writing a temporary file that is merged at the end, instead of samtools' single read-process-write thread.",
+  "use_it_when": [
+    "Large eukaryotic references or deep alignments where single-threaded samtools mpileup is the bottleneck",
+    "You need exactly samtools-identical mpileup output, or the compact histo format"
+  ],
+  "skip_it_when": [
+    "You already split samtools mpileup by region across cores: the remaining gain is about 2x",
+    "Unindexed alignments (multithreaded mode needs an index)"
+  ],
+  "caveats": [
+    "The 13x headline compares 12 threads with one",
+    "Output discarded during timing, so write costs are not measured",
+    "No hardware stated"
+  ],
+  "tradeoffs": [
+    "samtools mpileup uses less memory; pileup-hi up to 1.73 GB more"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "is up to 13× faster than samtools mpileup, 3.2× faster than sambamba mpileup, and up to 8× faster than"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "by up to 12.6 × (Rocoto pepper, 12 threads vs one thread), and faster than"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "(run with the same thread count) by up to 7.4 × (Rocoto pepper, both using 12 threads)."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "by up to 3.2 × (Human WGS—Ultima, both using 12 threads). Compared to the parallelized"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "still reduced runtime by 1.8–2.1×."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "outputting the standard mpileup format. To ensure that throughput comparisons were not arbitrarily bottlenecked by disk speed, output of benchmarked tools was discarded for performance testing."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "). The resulting hashes were identical across all datasets, including instances where"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13656176/fullTextXML",
+      "quote": "never exceeded 5 GB of memory usage across all thread counts and input files tested (mean = 1.04 GB), while"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/sagc-bioinformatics/mgikit",
+  "name": "mgikit (demultiplexing MGI FASTQ files)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "splitBarcode 2.0.0, MGI's official demultiplexer and the only other tool that reads MGI FASTQ barcodes as they come off the sequencer",
+  "verdict": "confirm",
+  "verdict_reason": "The Bioinformatics application note times mgikit 0.1.3 against splitBarcode 2.0.0, both on a single thread: mgikit was 1.2 to 2.6 times faster on every dataset tested, with peak memory of 14 GB against 17.8 GB, and assigned reads to samples exactly as splitBarcode did (it also keeps input read order and UMIs, which splitBarcode does not). The gain is modest, and the benchmarked version predates mgikit's multithreading (added after 0.1.6).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, single-threaded comparison with both tool versions and a loosely described machine (an Intel 2.80 GHz Linux box); per-dataset timings are in a table.",
+  "claimed_speedup": "Single thread: between 1.2 and 2.6 times faster than splitBarcode across all datasets; peak memory 14 GB vs 17.8 GB",
+  "workload": "Demultiplexing gzip-compressed MGI paired-end and single-end FASTQ runs (several datasets of different sizes) by sample index with a Hamming-distance threshold, writing per-sample FASTQ files and reports.",
+  "metric": "time (minutes) and peak memory",
+  "hardware": "Intel 2.80 GHz machine, 32 GB RAM",
+  "os": "Linux",
+  "toolchain": "mgikit 0.1.3, splitBarcode 2.0.0",
+  "benchmark_date": "2024",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+  "repo_url": "https://github.com/sagc-bioinformatics/mgikit",
+  "docs_url": "https://sagc-bioinformatics.github.io/mgikit/",
+  "license": "Academic Free License 3.0 for non-commercial use; commercial use by agreement",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (precompiled static binaries, or build with cargo)",
+  "install": "Download a static binary from the repository's bins directory, or cargo build --release",
+  "maintenance_status": "active (2.2.0; last commit 2026-11-04)",
+  "stars": null,
+  "last_commit": "2026-11-04",
+  "one_liner": "Rust demultiplexer for MGI FASTQ: 1.2-2.6x faster than MGI's splitBarcode single-threaded, with identical sample assignment and less memory.",
+  "how_it_is_fast": "Precomputes every index variant within the allowed Hamming distance into a lookup table, so each read's barcode is assigned with a hash lookup instead of comparing it against every sample.",
+  "use_it_when": [
+    "Demultiplexing MGI/DNBSEQ runs, especially with UMIs or mixed libraries",
+    "You want Illumina-style read headers and file names from MGI data"
+  ],
+  "skip_it_when": [
+    "Commercial use without a licence agreement",
+    "Illumina BCL data, where bcl-convert or bcl2fastq are the standard"
+  ],
+  "caveats": [
+    "Modest, first-party, single-threaded numbers from version 0.1.3; later versions are multithreaded but not re-benchmarked in the paper"
+  ],
+  "tradeoffs": [
+    "Non-commercial licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+      "quote": "(V0.1.3) against splitBarcode (V2.0.0) as they are the only tools that can be used for the same datasets in real scenarios and without reformatting datasets."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+      "quote": "was between 1.2 and 2.6 times faster than splitBarcode for all tested datasets as shown in"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+      "quote": ". Tests were done using a single thread on an Intel 2.80 GHz machine with 32 GB RAM and a Linux system. During this evaluation, the peak of memory utilization by"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+      "quote": "was 14 GB compared to 17.8 GB by splitBarcode."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+      "quote": "assigns sample reads exactly the same as splitBarcode output (Tested on DS03 and DS04 in"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11427695/fullTextXML",
+      "quote": "Multi-threading is implemented in mgikit in all versions after v0.1.6."
+    }
+  ],
+  "checked": "2026-12-09"
+}
