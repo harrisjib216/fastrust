@@ -19,7 +19,7 @@
   "repo_url": "https://github.com/Yasas1994/PHANOTATE-rs",
   "docs_url": "https://docs.rs/phanotate-rs",
   "license": "GPL-3.0",
-  "usability": "drop-in",
+  "usability": "copyable",
   "language": "Rust (CLI and library) with PyO3 Python bindings",
   "platforms": "Linux and macOS binaries; crates.io, PyPI, Bioconda and Homebrew",
   "install": "conda install -c bioconda phanotate-rs (or pip install phanotate-rs, cargo install phanotate-rs)",
