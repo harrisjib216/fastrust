@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/asg017/sqlite-fastrand",
+  "name": "sqlite-fastrand (SQLite random-number extension)",
+  "domain": "crypto-and-hashing",
+  "category": "random-numbers",
+  "baseline": "SQLite's built-in random() and randomblob() functions",
+  "verdict": "confirm",
+  "verdict_reason": "The README reports fastrand_int64() about 2.6x faster than random() and fastrand_blob() about 1.6x faster than randomblob(), from a public hyperfine script over a million calls; the gain is plausible because the extension uses the non-cryptographic fastrand (wyrand) generator, while SQLite's built-ins draw from its cryptographic-quality PRNG. Only rounded ratios are published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; bench.sh (hyperfine, 1e6 integers and 1e5 1 KiB blobs) is public, but only rounded ratios are published, with no machine, SQLite version or date.",
+  "claimed_speedup": "fastrand_int64() about 2.6x faster than random(); fastrand_blob() about 1.6x faster than randomblob()",
+  "workload": "select count(random()) over generate_series of 1e6 rows vs the same with fastrand_int64(); 1e5 blobs of 1024 bytes with randomblob vs fastrand_blob, in the sqlite3 CLI",
+  "metric": "query wall time (hyperfine)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/asg017/sqlite-fastrand/blob/2fdf7ed5117bad3385d3b3c643bb0b36336cf12e/README.md",
+  "repo_url": "https://github.com/asg017/sqlite-fastrand",
+  "docs_url": "https://docs.rs/sqlite-fastrand",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Loadable SQLite extension for Linux x86_64, macOS and Windows; Python, Node, Deno and Datasette packages",
+  "install": "Load the fastrand0 extension (pip install sqlite-fastrand, npm install sqlite-fastrand, or cargo add sqlite-fastrand)",
+  "maintenance_status": "stale (last commit 2023-11-27)",
+  "stars": null,
+  "last_commit": "2023-11-27",
+  "one_liner": "SQLite extension with fastrand-backed random functions, about 2.6x faster than SQLite's random() and 1.6x faster than randomblob().",
+  "how_it_is_fast": "Uses the small non-cryptographic wyrand generator from the fastrand crate instead of SQLite's cryptographic-quality PRNG.",
+  "use_it_when": [
+    "Generating large volumes of random test data inside SQLite",
+    "You want ranges, seeds, booleans or characters without abs(random()) % n tricks"
+  ],
+  "skip_it_when": [
+    "You need unpredictable values (tokens, IDs exposed to users): the output is not cryptographically secure"
+  ],
+  "caveats": [
+    "Only rounded ratios, no absolute times or machine",
+    "Pre-1.0 extension unchanged since 2023"
+  ],
+  "tradeoffs": [
+    "Not cryptographically secure"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/asg017/sqlite-fastrand/blob/2fdf7ed5117bad3385d3b3c643bb0b36336cf12e/README.md",
+      "quote": "According to my local benchmarks, `fastrand_int64()` is about 2.6x faster than SQLite's `random()`, and `fastrand_blob()` is about 1.6x faster than `randomblob()`."
+    },
+    {
+      "url": "https://github.com/asg017/sqlite-fastrand/blob/2fdf7ed5117bad3385d3b3c643bb0b36336cf12e/README.md",
+      "quote": "However, it yields psuedo-random results and isn't \"truly\" random."
+    },
+    {
+      "url": "https://github.com/asg017/sqlite-fastrand/blob/2fdf7ed5117bad3385d3b3c643bb0b36336cf12e/bench.sh",
+      "quote": "hyperfine --warmup=10 \\\n  \"sqlite3 :memory: 'select count(random()) from generate_series(1, $END);'\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

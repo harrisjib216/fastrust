@@ -1,0 +1,116 @@
+{
+  "id": "https://github.com/ghpr-asia/quicklog",
+  "name": "quicklog (deferred-formatting logger)",
+  "domain": "server-and-networking",
+  "category": "logging-and-tracing",
+  "baseline": "tracing with tracing-subscriber fmt and a tracing-appender non-blocking writer, and delog",
+  "verdict": "downgrade",
+  "verdict_reason": "The numbers measure call-site latency only: quicklog copies the arguments and defers formatting and I/O to an explicit flush, while the tracing setup formats each event on the calling thread, so \"almost 200x faster\" (104.14 ns vs 22.423 µs for a vector of 10 large structs) is not end-to-end logging cost. The small-struct row (28.619 ns vs 629.91 µs for tracing) is about 22,000x (derived from page data) and out of line with the other rows, which suggests a units or setup error.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion results with the benchmark code in the repository and the machine named; no build flags or date in the README (the repository pins Rust 1.72 in rust-toolchain.toml).",
+  "claimed_speedup": "\"almost 200x faster than tracing and delog for large structs\": vector of 10 large structs quicklog 104.14 ns vs tracing 22.423 µs and delog 21.589 µs; single struct with 100 array elements 62.436 ns vs 2.6572 µs and 2.7683 µs; small struct 28.619 ns vs 629.91 µs and 721.19 µs",
+  "workload": "One info! call logging a Debug-formatted struct (10 large structs, one 100-element struct, or a small struct of primitives), writers and flushers are no-ops",
+  "metric": "call-site latency per log call (criterion estimate)",
+  "hardware": "2020 M1 MacBook Air, 16 GB RAM (the README says \"16 core\")",
+  "os": "macOS",
+  "toolchain": "Rust 1.72 (rust-toolchain.toml)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+  "repo_url": "https://github.com/ghpr-asia/quicklog",
+  "docs_url": "https://docs.rs/quicklog",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add quicklog",
+  "maintenance_status": "stale (last commit 2024-03-08)",
+  "stars": null,
+  "last_commit": "2024-03-08",
+  "one_liner": "Single-threaded logger that defers formatting and I/O to flush!(), cutting call-site latency to about 100 ns where formatting tracing takes about 22 µs.",
+  "how_it_is_fast": "Log macros copy the arguments into a preallocated buffer and record a timestamp; formatting and writing happen later when flush!() runs, ideally on another thread.",
+  "use_it_when": [
+    "Hot-path latency matters more than total logging cost (trading, low-latency services)",
+    "You can call flush! regularly off the critical path"
+  ],
+  "skip_it_when": [
+    "You need tracing spans, structured fields, or its ecosystem of subscribers",
+    "Logs must be written promptly even if the process crashes before a flush"
+  ],
+  "caveats": [
+    "Compares deferred logging with tracing formatting inline; total CPU per log line is not measured",
+    "The tracing small-struct row in microseconds looks like a units or setup error",
+    "The benchmarks install the global tracing subscriber with try_init in each function, so only the first call installs it",
+    "Numbers from 2023; the crate has been quiet since March 2024"
+  ],
+  "tradeoffs": [
+    "Arguments must be cloned or serialized into the buffer at the call site",
+    "Single-threaded design: flushing is manual"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "Fast single-threaded logging framework, almost 200x faster than `tracing` and `delog` for large structs."
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "Flushing is deferred until `flush!()` macro is called."
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "Measurements are made on a 2020 16 core M1 Macbook Air with 16 GB RAM."
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| quicklog | **103.76 ns** | **104.14 ns** | **104.53 ns** |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| tracing  | 22.336 µs     | 22.423 µs     | 22.506 µs     |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| delog    | 21.528 µs     | 21.589 µs     | 21.646 µs     |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "### Logging a single struct with 100 array elements"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "### Logging a struct with a vector of 10 large structs"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| quicklog | **61.399 ns** | **62.436 ns** | **63.507 ns** |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| tracing  | 2.6501 µs     | 2.6572 µs     | 2.6646 µs     |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| delog    | 2.7610 µs     | 2.7683 µs     | 2.7761 µs     |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| quicklog | **28.561 ns** | **28.619 ns** | **28.680 ns** |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| tracing  | 627.79 µs     | 629.91 µs     | 632.06 µs     |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/README.md",
+      "quote": "| delog    | 719.54 µs     | 721.19 µs     | 722.96 µs     |"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/quicklog/benches/quicklog_benchmark.rs",
+      "quote": "// error can just be due to the subscriber already being init in prev bench run, so we ignore it"
+    },
+    {
+      "url": "https://github.com/ghpr-asia/quicklog/blob/914cb6d402d722e8f2ffa3d3fc68a4cf4323cabc/quicklog/benches/quicklog_benchmark.rs",
+      "quote": "let (non_blocking, guard) = tracing_appender::non_blocking(NoopWriter {});"
+    }
+  ],
+  "checked": "2026-12-09"
+}

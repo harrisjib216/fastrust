@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/alexevanczuk/packs",
+  "name": "pks / packs (packwerk reimplementation)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "packwerk, Shopify's Ruby gem for package boundaries in Rails monoliths (run with and without Spring)",
+  "verdict": "confirm",
+  "verdict_reason": "hyperfine on a large Rails app shows pks update at 2.219 s against 21.439 s for packwerk with Spring (9.66x) and 29.653 s without (13.37x), and a single-file check at 579.9 ms against 6749.6 ms and 16693.2 ms (11.64x and 28.79x). That supports the README's \"currently ~10-20x\"; the 20x heading is a goal it reaches only on single files without Spring.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine tables with a public benchmark script, but on an unnamed private codebase and machine, with no date; warm cache only.",
+  "claimed_speedup": "Whole codebase, hot cache: pks update 2.219 s vs bin/packwerk update 21.439 s (9.66x) and DISABLE_SPRING=1 29.653 s (13.37x); single file: pks check 579.9 ms vs 6749.6 ms (11.64x) and 16693.2 ms (28.79x); README: \"Currently ~10-20x as fast as the ruby implementation\"",
+  "workload": "packwerk update over a whole Rails monolith and check of one file, hot cache, hyperfine",
+  "metric": "wall time (hyperfine mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo build --release (rust-toolchain 1.81)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+  "repo_url": "https://github.com/alexevanczuk/packs",
+  "docs_url": "https://docs.rs/pks",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS (x86_64, aarch64), Linux x86_64",
+  "install": "cargo install pks (or the release binaries)",
+  "maintenance_status": "active (last commit 2026-02-24)",
+  "stars": null,
+  "last_commit": "2026-02-24",
+  "one_liner": "Rust reimplementation of the packwerk Rails boundary checker, about 10-13x faster on a whole codebase and 12-29x on a single file.",
+  "how_it_is_fast": "A compiled binary that parses Ruby files in parallel and caches per-file references, without booting the Rails app or Ruby VM that packwerk needs.",
+  "use_it_when": [
+    "Large Rails monoliths using packwerk, where update/check runs in CI or editor hooks"
+  ],
+  "skip_it_when": [
+    "You rely on packwerk behaviour pks does not reproduce (verify outputs match first, as the README asks)"
+  ],
+  "caveats": [
+    "Single private codebase on an unnamed machine",
+    "Hot cache only; cold-cache times are not reported",
+    "The --experimental-parser mode is slower (2.506 s, 1041.3 ms)"
+  ],
+  "tradeoffs": [
+    "A separate implementation that must track packwerk behaviour"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/README.md",
+      "quote": "## Run 20x faster than `packwerk` on most projects"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/README.md",
+      "quote": "- Currently ~10-20x as fast as the ruby implementation."
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "Note that benchmarks are done with cache only."
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `../pks/target/release/pks update` | 2.219 ± 0.221 | 2.049 | 2.469 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `DISABLE_SPRING=1 bin/packwerk update` | 29.653 ± 2.329 | 27.122 | 31.706 | 13.37 ± 1.70 |"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `bin/packwerk update` | 21.439 ± 2.535 | 19.080 | 24.120 | 9.66 ± 1.49 |"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `../pks/target/release/pks check config/initializers/inflections.rb` | 579.9 ± 22.7 | 564.6 | 606.0 | 1.00 |"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `DISABLE_SPRING=1 bin/packwerk check config/initializers/inflections.rb` | 16693.2 ± 455.8 | 16361.6 | 17213.0 | 28.79 ± 1.37 |"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `bin/packwerk check config/initializers/inflections.rb` | 6749.6 ± 106.0 | 6658.2 | 6865.8 | 11.64 ± 0.49 |"
+    },
+    {
+      "url": "https://github.com/alexevanczuk/packs/blob/953d016a8cf7aa1a813391f29de969289404c6f5/BENCHMARKS.md",
+      "quote": "| `../pks/target/release/pks --experimental-parser update` | 2.506 ± 0.260 | 2.316 | 2.803 | 1.13 ± 0.16 |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

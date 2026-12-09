@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/synerise/cleora",
+  "name": "Cleora / pycleora (graph and hypergraph embeddings)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Reference implementations of DeepWalk, node2vec, ProNE, FastRP and RandNE (and pycleora 3.2)",
+  "verdict": "confirm",
+  "verdict_reason": "The time table backs the headline: ogbn-arxiv at 1024 dimensions takes 1.4 s against 10.0 s for RandNE, the fastest baseline (about 7x), and 17.4 min for DeepWalk (about 750x, derived from page data); on Yelp 7.8 s against 53.6 s and 97.1 min. The README also reports accuracy alongside speed, and it notes that the baselines run their reference implementations rather than its own NumPy versions.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark scripts are in the repository, the runs are medians of three on a stated 24-thread machine, and the kernel benchmark names the CPUs (Intel Core Ultra 9 275HX, Apple M4).",
+  "claimed_speedup": "ogbn-arxiv: Cleora 1.4 s vs RandNE 10.0 s, FastRP 13.1 s, ProNE 2.9 min, DeepWalk 17.4 min, node2vec 18.1 min; Yelp: 7.8 s vs RandNE 53.6 s, DeepWalk 97.1 min; README: \"7 times faster than the fastest baseline and 700 times faster than DeepWalk\"; one iteration on 12 million edges 0.74 s for pycleora 4.0.0 vs 5.39 s for 3.2.1 on 24 threads",
+  "workload": "Embedding whole graphs (Cora to Yelp) at 1024 dimensions, one method at a time; an R-MAT graph of 0.6 million nodes and 12 million edges for the per-iteration kernel",
+  "metric": "time to embed (median of three runs), peak memory",
+  "hardware": "24-thread laptop (kernel table: Intel Core Ultra 9 275HX; also Apple M4 Mac mini)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+  "repo_url": "https://github.com/Synerise/cleora",
+  "docs_url": "https://docs.rs/cleora",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core with Python bindings (PyO3)",
+  "platforms": "Linux, macOS, Windows (Python 3.10+)",
+  "install": "pip install pycleora (the cleora crate on crates.io is the older 1.x command-line release)",
+  "maintenance_status": "active (last commit 2026-11-19)",
+  "stars": null,
+  "last_commit": "2026-11-19",
+  "one_liner": "Graph embeddings by iterated neighbour averaging in Rust: 1.4 s on ogbn-arxiv against 10.0 s for the fastest baseline and 17.4 min for DeepWalk.",
+  "how_it_is_fast": "No random walks or SGD: each iteration multiplies the embedding matrix by the normalised adjacency, processed in 16-column blocks so random reads stay in cache, with work split by matrix entries across threads.",
+  "use_it_when": [
+    "Embedding large graphs or hypergraphs (baskets, sessions) on CPU",
+    "You need deterministic embeddings without tuning learning rates or epochs"
+  ],
+  "skip_it_when": [
+    "You need inductive GNN features learned end-to-end with labels"
+  ],
+  "caveats": [
+    "First-party benchmark; baselines are run by the authors",
+    "The crates.io crate (created 2023) is the old 1.x CLI; current development is the pycleora Python package",
+    "No OS or toolchain stated for the time table"
+  ],
+  "tradeoffs": [
+    "Embeddings follow from graph structure (and optional features) only; quality depends on the number of iterations"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "dimensions in 1.4 seconds on a laptop CPU: 7 times faster than the fastest baseline and 700 times faster than DeepWalk"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "Time to embed the whole graph at 1024 dimensions, one method at a time on an idle 24-thread machine (median of three runs; single runs for the longest ones):"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "| Dataset | Cleora | pycleora 3.2 default | DeepWalk | node2vec | Walklets | NetMF | GraRep | HOPE | ProNE | FastRP | RandNE |"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "| ogbn-arxiv | **1.4 s** | 1.8 min | 17.4 min | 18.1 min | n/a (size) | n/a (size) | n/a (size) | n/a (size) | 2.9 min | 13.1 s | 10.0 s |"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "| Yelp | **7.8 s** | 4.2 min | 97.1 min | 99.8 min | n/a (size) | n/a (size) | n/a (size) | n/a (size) | 13.1 min | 67.7 s | 53.6 s |"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "| Intel Core Ultra 9 275HX (24 threads) | 3.2.1 | 24 | 17.8 s | 5.39 s |"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "| | 4.0.0 | 24 | 1.19 s | 0.74 s |"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "0.6 million nodes, 12 million edges, 1024 dimensions; best of three runs:"
+    },
+    {
+      "url": "https://github.com/Synerise/cleora/blob/5b0c11d7ac9cb9d81be8a88d696b4797e3d628fd/README.md",
+      "quote": "The algorithms in `pycleora.algorithms` are convenience implementations. The benchmark on this page does not use them: it runs the reference implementations."
+    }
+  ],
+  "checked": "2026-12-09"
+}

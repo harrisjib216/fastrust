@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/tennisbowling/ajsonrpc",
+  "name": "ajsonrpc (WebSocket JSON-RPC router for Ethereum nodes)",
+  "domain": "crypto-and-hashing",
+  "category": "blockchain",
+  "baseline": "The web3 crate's WebSocket transport, and plain HTTP JSON-RPC through reqwest",
+  "verdict": "downgrade",
+  "verdict_reason": "The 1-million-request table (36.1 s vs 72.7 s for web3) supports about 2x, close to the stated 2.1x. The second claim does not match its own table: at 100 concurrent requests reqwest HTTP takes 20.674 ms against 3.1792 ms, about 6.5x (derived from page data), not 8x. No benchmark code is published and the client and geth ran on different machines.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party README numbers from a single setup, with no benchmark code in the repository and no toolchain or repetition count.",
+  "claimed_speedup": "1 million concurrent eth_syncing requests: ajsonrpc 36.1s vs web3 72.7s (\"2.1x faster\"); 100 concurrent requests: ajsonrpc 3.1792ms vs web3 5.5222ms vs http (reqwests) 20.674ms (\"8x slower\")",
+  "workload": "eth_syncing JSON-RPC calls to a geth node over WebSocket (ajsonrpc, web3) or HTTP (reqwest)",
+  "metric": "total time for the batch of requests",
+  "hardware": "Client on an AMD Ryzen 5 2600X (written \"26000x\"), geth on a Ryzen 9 5950X",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2023",
+  "benchmark_url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+  "repo_url": "https://github.com/tennisbowling/ajsonrpc",
+  "docs_url": "https://docs.rs/ajsonrpc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Tokio target",
+  "install": "cargo add ajsonrpc",
+  "maintenance_status": "stale (last commit 2023-12-16)",
+  "stars": null,
+  "last_commit": "2023-12-16",
+  "one_liner": "Multiplexed WebSocket JSON-RPC router for Ethereum nodes, about 2x the web3 crate on a million concurrent requests.",
+  "how_it_is_fast": "One WebSocket connection with responses routed to waiting callers by id through oneshot channels, skipping per-request HTTP connections and full response typing.",
+  "use_it_when": [
+    "Firing very many concurrent JSON-RPC calls at one node over WebSocket"
+  ],
+  "skip_it_when": [
+    "You need typed Ethereum APIs or responses whose id is not a string (the router assumes it)"
+  ],
+  "caveats": [
+    "No benchmark code published",
+    "web3 has been superseded by ethers-rs and alloy, which were not compared",
+    "The 8x HTTP claim is about 6.5x by the table"
+  ],
+  "tradeoffs": [
+    "Assumes well-formed responses with string ids; dropping a receiver is not supported"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "Ran on a Ryzen 5 26000x and `geth` was on a Ryzen 9 5950x. All requests were `eth_syncing` requests."
+    },
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "1 million requests were made concurrently."
+    },
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "| 36.1s                   |  72.7s               |"
+    },
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "`ajsonrpc` is 2.1x faster than `web3` in this case."
+    },
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "100 concurrent requests:"
+    },
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "| 3.1792ms                |   5.5222ms           |  20.674ms                       |"
+    },
+    {
+      "url": "https://github.com/tennisbowling/ajsonrpc/blob/068b593282a4d12482b2509ff8feb668528bc7ff/README.md",
+      "quote": "\"normal\" http requests are 8x slower than `ajsonrpc`"
+    }
+  ],
+  "checked": "2026-12-09"
+}
