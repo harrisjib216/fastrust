@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/sinelaw/fresh",
+  "name": "Fresh (terminal text editor with lazy loading of huge files)",
+  "domain": "tooling",
+  "category": "terminals-and-editors",
+  "baseline": "Neovim, Emacs and VS Code opening the same file",
+  "verdict": "downgrade",
+  "verdict_reason": "Opening a 2 GB log file took about 600 ms in Fresh against about 6.5 s in Neovim, 10 s in Emacs and 20 s in VS Code, because Fresh reads only the visible piece of a large file while the others load it whole. That holds for its design, but it is one informal run on unstated hardware, with no editor versions or settings (Neovim and Emacs both have large-file modes), and it measures opening only, not search or editing across the file.",
+  "evidence_tier": "D",
+  "tier_reason": "A one-off 'quick benchmark' in the author's Show HN post, with approximate figures and no hardware, versions or script.",
+  "claimed_speedup": "2 GB log file with ANSI codes: Fresh ~600ms, ~36 MB; Neovim ~6.5 seconds, ~2 GB; Emacs ~10 seconds, ~2 GB; VS Code ~20 seconds, OOM killed",
+  "workload": "Opening a 2 GB log file containing ANSI color codes",
+  "metric": "load time and memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-12-03",
+  "benchmark_url": "https://news.ycombinator.com/item?id=46135067",
+  "repo_url": "https://github.com/sinelaw/fresh",
+  "docs_url": "https://getfresh.dev/",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows terminals",
+  "install": "cargo install fresh-editor (or release binaries)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Non-modal terminal editor that opens huge files lazily: ~600 ms for a 2 GB log vs 6.5 s in Neovim, in one informal run.",
+  "how_it_is_fast": "Files over 10 MB are opened lazily through a piece tree that reads chunks on demand, shows byte offsets until a line index is requested, and skips starting a language server.",
+  "use_it_when": [
+    "Viewing or lightly editing multi-gigabyte logs in a terminal"
+  ],
+  "skip_it_when": [
+    "Normal-sized source files, where startup differences between editors are small",
+    "Operations that must scan the whole file, which still cost a full read"
+  ],
+  "caveats": [
+    "One informal run, approximate numbers",
+    "No editor versions, settings or hardware",
+    "Only Fresh rendered the ANSI colors, so the work differed"
+  ],
+  "tradeoffs": [
+    "Large files show byte offsets instead of line numbers until scanned"
+  ],
+  "evidence": [
+    {
+      "url": "https://news.ycombinator.com/item?id=46135067",
+      "quote": "I did a quick benchmark loading a 2GB log file with ANSI color codes."
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=46135067",
+      "quote": "Fresh:   Load Time: *~600ms*     | Memory: *~36 MB*"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=46135067",
+      "quote": "Neovim:  Load Time: ~6.5 seconds | Memory: ~2 GB"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=46135067",
+      "quote": "Emacs:   Load Time: ~10 seconds  | Memory: ~2 GB"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=46135067",
+      "quote": "VS Code: Load Time: ~20 seconds  | Memory: OOM Killed (~4.3 GB available)"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=46135067",
+      "quote": "(Only Fresh rendered the ansi colors.)"
+    },
+    {
+      "url": "https://github.com/sinelaw/fresh/blob/0bc9abb438aa12eefa4c0449e5adce1fab6bd06f/docs/features/navigation.md",
+      "quote": "Large files open instantly because Fresh loads them lazily, a piece at a time, and they don't start a language server."
+    }
+  ],
+  "checked": "2026-12-09"
+}

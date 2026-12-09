@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/runmat-org/runmat",
+  "name": "RunMat (MATLAB-language runtime with a JIT, against GNU Octave)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "GNU Octave 9.4.0 run as octave --no-gui per script",
+  "verdict": "reject",
+  "verdict_reason": "The 150-180x launch figures time whole processes: the runner wraps each 'octave --no-gui --eval run(script)' and each RunMat invocation in the shell's time, so every Octave number includes its roughly 0.9 s startup. All four Octave results, including the 'startup' script, fall between 0.82 and 0.92 s while RunMat's are all about 5 ms, so the table measures process startup, not matrix operations, math functions or loops; the per-operation tic/toc timings the scripts print were never parsed. Octave's stderr was discarded, so a failed run would not show.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the scripts, runner and raw YAML are in the repository with the machine and Octave version, but the method cannot separate startup from the workloads.",
+  "claimed_speedup": "Apple M2 Max, avg seconds Octave vs RunMat interpreter vs JIT: Startup Time 0.9147 vs 0.0050 vs 0.0053 (172x–183x); Matrix Operations 0.8220 vs 0.0050 vs 0.0050 (164x); Mathematical Functions 0.8677 vs 0.0057 vs 0.0053 (153x–163x); Control Flow 0.8757 vs 0.0057 vs 0.0057 (155x). Headline: 150–180x faster than GNU Octave",
+  "workload": "Four small .m scripts (matrix add/multiply/transpose up to 500x500; sin/cos/exp/log/sqrt/sum/mean/std on up to 500k elements; loops up to 10,000 iterations), each run as a fresh process, one warm-up and three timed runs",
+  "metric": "wall-clock time per process (shell time)",
+  "hardware": "Apple M2 Max, 12 cores, 32 GB",
+  "os": "macOS (Darwin 24.6.0)",
+  "toolchain": "runmat 0.0.1 with BLAS/LAPACK; GNU Octave 9.4.0",
+  "benchmark_date": "2025-08-07",
+  "benchmark_url": "https://runmat.org/blog/introducing-runmat",
+  "repo_url": "https://github.com/runmat-org/runmat",
+  "docs_url": "https://runmat.org/",
+  "license": "BUSL-1.1 for 0.7.0 and later; earlier releases MIT with added attribution and copyleft terms",
+  "usability": "mixed",
+  "language": "Rust",
+  "platforms": "macOS, Linux, Windows; browser (WASM)",
+  "install": "Release binaries or installer from runmat.org",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "MATLAB-syntax runtime in Rust; its launch '150-180x faster than Octave' timed whole processes, so every Octave figure is mostly Octave's ~0.9 s startup.",
+  "how_it_is_fast": "A small native binary starts in milliseconds and runs scripts in a bytecode interpreter with a Cranelift JIT for hot code; GNU Octave loads a large runtime at every launch.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want to know whether RunMat computes faster than Octave: compare the in-script tic/toc timings, which the launch table ignored",
+    "You need an OSI open-source license: 0.7.0 and later are under the Business Source License"
+  ],
+  "caveats": [
+    "Startup dominates every Octave timing",
+    "Octave stderr discarded during timing",
+    "Microsecond workloads (up to 500x500 matrices) next to a 0.9 s startup"
+  ],
+  "tradeoffs": [
+    "Business Source License from 0.7.0"
+  ],
+  "evidence": [
+    {
+      "url": "https://runmat.org/blog/introducing-runmat",
+      "quote": "In our launch benchmarks on an Apple M2 Max, RunMat was 150–180x faster than GNU Octave across startup, matrix operations, mathematical functions, and control flow."
+    },
+    {
+      "url": "https://runmat.org/blog/introducing-runmat",
+      "quote": "Startup Time 0.9147 0.0050 0.0053 172x–183x faster"
+    },
+    {
+      "url": "https://runmat.org/blog/introducing-runmat",
+      "quote": "Matrix Operations 0.8220 0.0050 0.0050 164x faster"
+    },
+    {
+      "url": "https://runmat.org/blog/introducing-runmat",
+      "quote": "Mathematical Functions 0.8677 0.0057 0.0053 153x–163x faster"
+    },
+    {
+      "url": "https://runmat.org/blog/introducing-runmat",
+      "quote": "Control Flow 0.8757 0.0057 0.0057 155x faster"
+    },
+    {
+      "url": "https://github.com/runmat-org/runmat/blob/d776132f5d68f76c52d2b15b32f6f4e4427164c2/benchmarks/README.md",
+      "quote": "- **Matrix Operations** (`matrix_operations.m`): add, matmul, transpose, scalar-mul over sizes `[100, 300, 500]`."
+    },
+    {
+      "url": "https://github.com/runmat-org/runmat/blob/d776132f5d68f76c52d2b15b32f6f4e4427164c2/benchmarks/README.md",
+      "quote": "Per-size timings are printed by the scripts via `fprintf`, while the runner measures total wall-clock time per script (warmup + repeated runs) for the YAML."
+    },
+    {
+      "url": "https://github.com/runmat-org/runmat/blob/d776132f5d68f76c52d2b15b32f6f4e4427164c2/benchmarks/run_benchmarks.sh",
+      "quote": "time_output=$( { time octave --no-gui --eval \"run('$script')\" 2>/dev/null ; } 2>&1 )"
+    },
+    {
+      "url": "https://github.com/runmat-org/runmat/blob/d776132f5d68f76c52d2b15b32f6f4e4427164c2/benchmarks/results/benchmark_20250807_221200.yaml",
+      "quote": "version: \"9.4.0\""
+    },
+    {
+      "url": "https://github.com/runmat-org/runmat/blob/d776132f5d68f76c52d2b15b32f6f4e4427164c2/benchmarks/results/benchmark_20250807_221200.yaml",
+      "quote": "model: \"Apple M2 Max\""
+    },
+    {
+      "url": "https://github.com/runmat-org/runmat/blob/28f52e4a39e4b375e0dd6ea888d4a5068dfe26c2/LICENSE.md",
+      "quote": "Business Source License 1.1"
+    }
+  ],
+  "checked": "2026-12-09"
+}

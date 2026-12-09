@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/ryanbieber/farseer",
+  "name": "Farseer (Prophet-style forecasting with a Rust core, against Prophet)",
+  "domain": "numerics-and-media",
+  "category": "statistical-models",
+  "baseline": "Prophet (Python), which fits its Stan model with CmdStan's L-BFGS through cmdstanpy",
+  "verdict": "reject",
+  "verdict_reason": "The 5-10x claim has no benchmark script, hardware or versions behind it, and the README's two tables disagree with each other (Prophet ~15-20s vs ~20s for 1,000 observations; '5-8x' vs '6.7x'). Farseer compiles Prophet's own prophet.stan and fits it with CmdStan's L-BFGS, the same optimizer Prophet calls for series of 100 or more points, so a 5-8x gap in fitting would need explaining; the multi-core figures compare 8 cores against Prophet's single-threaded default.",
+  "evidence_tier": "D",
+  "tier_reason": "Approximate, rounded first-party figures ('~8-10s') with no code, hardware or versions; directional at best.",
+  "claimed_speedup": "1,000 daily observations: Prophet ~15-20s vs Farseer ~8-10s single thread, ~2-3s on 8 cores ('5-8x faster'). Second table: 1000 obs ~20s vs ~8s vs ~3s (6.7x); 2000 obs ~40s vs ~15s vs ~5s (8x). Headline: 5-10x faster",
+  "workload": "Fitting a forecasting model to 100-2,000 daily observations (no script or dataset in the repository)",
+  "metric": "fit time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+  "repo_url": "https://github.com/ryanbieber/farseer",
+  "docs_url": "https://ryanbieber.github.io/farseer/",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust (PyO3) calling CmdStan",
+  "platforms": "CPython via PyPI; needs a CmdStan-compiled model",
+  "install": "pip install farseer",
+  "maintenance_status": "stale (0.2.2; last commit 2025-11-01)",
+  "stars": null,
+  "last_commit": "2025-11-01",
+  "one_liner": "Prophet look-alike with a Rust core that runs Prophet's own Stan model through the same CmdStan L-BFGS; its 5-10x speedup has no benchmark behind it.",
+  "how_it_is_fast": "Data preparation and Fourier features are computed in Rust, and fitting can run CmdStan with several threads; the optimization itself is Prophet's model under CmdStan, as in Prophet.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You want a faster Prophet: profile your Prophet fit first; the optimizer is the same",
+    "GPL-3.0 is a problem for your codebase"
+  ],
+  "caveats": [
+    "No benchmark code, hardware or library versions",
+    "README tables contradict each other",
+    "Multi-core numbers against a single-threaded default",
+    "No activity since November 2025"
+  ],
+  "tradeoffs": [
+    "GPL-3.0-or-later license, unlike Prophet's MIT"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+      "quote": "| **🚀 Performance** | Rust-powered, 5-10x faster | Python/Stan |"
+    },
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+      "quote": "**Benchmark: 1000 observations, daily data**"
+    },
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+      "quote": "| **Prophet** | ~15-20s | N/A (not supported) | ~200MB |\n| **Farseer** | ~8-10s | **~2-3s (8 cores)** ⚡ | ~50MB |"
+    },
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+      "quote": "**Speedup: 5-8x faster** with multithreading!"
+    },
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+      "quote": "| 1000 obs | ~20s | ~8s | ~3s | 6.7x |\n| 2000 obs | ~40s | ~15s | ~5s | 8x |"
+    },
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/README.md",
+      "quote": "We fit models using **Rust-optimized algorithms** and **CmdStan's L-BFGS optimizer**"
+    },
+    {
+      "url": "https://github.com/ryanbieber/farseer/blob/dab612945c67b39426cd5ea2d5897ae9a31286a2/build_prophet_model.sh",
+      "quote": "model_source=\"${repo_root}/stan/prophet.stan\""
+    },
+    {
+      "url": "https://github.com/facebook/prophet/blob/bc14ac2f7a14b70e4f3755b108acb5ccd6b2265e/python/prophet/models.py",
+      "quote": "algorithm='Newton' if cast(float, data_list['T']) < 100 else 'LBFGS',"
+    }
+  ],
+  "checked": "2026-12-09"
+}
