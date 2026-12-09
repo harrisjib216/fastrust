@@ -124,6 +124,14 @@
 | [**rsntp (multi-threaded NTP server front end)**](network-daemons/mlichvar-rsntp.md) | Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets. | D | ✅ Holds up |
 | [**RustyBGP (multi-threaded BGP daemon)**](network-daemons/osrg-rustybgp.md) | Multi-threaded Rust BGP daemon that converged full tables from 100 neighbors over 5x faster than BIRD or FRRouting in an independent 2021 test, but lost in that tester's smaller or earlier runs. | B | 🟡 Holds up in part |
 
+## [Identity and directory servers](identity-and-auth/README.md)
+
+**The default:** OpenLDAP, FreeIPA or Keycloak.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Kanidm (identity management server)**](identity-and-auth/kanidm-kanidm.md) | Identity management server (read-only LDAP, OAuth2/OIDC, RADIUS, Unix logins) whose README claims 3x faster searches and 5x faster writes than FreeIPA, from an unpublished 2023 test. | D | 🟡 Holds up in part |
+
 ## [GraphQL servers, parsers and federation routers](graphql/README.md)
 
 **The default:** async-graphql for servers, graphql-parser for parsing, Apollo Router or @apollo/gateway for federation.
