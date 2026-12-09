@@ -1,0 +1,104 @@
+{
+  "id": "https://github.com/ilgrad/betula-cluster",
+  "name": "betula-cluster (BETULA CF-tree clustering in Rust for Python)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "scikit-learn 1.9.1 KMeans, MiniBatchKMeans, GaussianMixture and Birch",
+  "verdict": "confirm",
+  "verdict_reason": "On the published setup betula fits a million points in 0.212 s against 2.09 s for scikit-learn KMeans, 3.39 s for GaussianMixture and 7.00 s for Birch, with both libraries given all eight cores and clustering quality tied on blobs and digits. The speed comes from summarizing the data into at most a few thousand CF-tree leaves before clustering, and the README states where it loses: scikit-learn is 2.9x faster on sparse TF-IDF and sklearn Birch scores better on covtype.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark harness in the repository with CPU, OS, Python and scikit-learn versions, rustc version, build flags and thread settings recorded, and three seeds per quality cell; first-party.",
+  "claimed_speedup": "1 M points: betula-kmeans 0.212 s vs sklearn-kmeans 2.09 s (9.9×), sklearn-minibatch 2.62 s (12.4×), sklearn-gmm 3.39 s (16.0×), sklearn-birch 7.00 s (33×). Streams 10 M in ~55 MB vs ~5.0 GB for in-core KMeans (91× less). Losses: scikit-learn 2.9× faster on raw 20-newsgroups TF-IDF (0.56 s vs 1.62 s).",
+  "workload": "Fit time on 1 million 2-D synthetic Gaussian blobs at max_leaves 2000, plus quality (ARI) on synthetic and real datasets (digits, MNIST, covtype, 20-newsgroups)",
+  "metric": "Fit time (s), peak RSS, adjusted Rand index",
+  "hardware": "AMD Ryzen 7 5800HS (8 cores / 16 threads), 38 GiB RAM",
+  "os": "Fedora Linux 44, kernel 7.2.13",
+  "toolchain": "rustc 1.99.1, maturin --release with LTO and codegen-units=1, portable wheel; Python 3.14.8, NumPy 2.5.2, scikit-learn 1.9.1; OMP_NUM_THREADS=8, rayon default",
+  "benchmark_date": "2026-10-29",
+  "benchmark_url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+  "repo_url": "https://github.com/ilgrad/betula-cluster",
+  "docs_url": "https://pypi.org/project/betula-cluster/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings, rayon)",
+  "platforms": "CPython 3.11-3.15 wheels including free-threaded builds; Rust crate",
+  "install": "pip install betula-cluster",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "BIRCH-family clustering in Rust for Python: about 10x faster than scikit-learn KMeans and 33x faster than its Birch at a million points, at matching quality on most published datasets.",
+  "how_it_is_fast": "One streaming pass builds a BETULA clustering-feature tree that summarizes the points into a bounded number of numerically stable leaves; k-means, GMM, Ward, spectral or HDBSCAN then run on the leaves rather than on all N points, so cost after the O(N) build is set by max_leaves and memory stays flat.",
+  "use_it_when": [
+    "Clustering millions of dense, low-to-moderate-dimensional rows from Python, or streaming data larger than memory",
+    "Hierarchical (Ward) or GMM clustering at sizes scikit-learn's O(N^2) or in-core methods can't reach"
+  ],
+  "skip_it_when": [
+    "Sparse high-dimensional text features (scikit-learn was faster on TF-IDF)",
+    "Data where uneven cell mass hurts the leaf summary (sklearn Birch won on covtype)",
+    "You need exact per-point k-means on small data"
+  ],
+  "caveats": [
+    "Speed rows use 2-D synthetic blobs; quality is reported separately with a larger leaf budget",
+    "The approximation is the source of the speed: leaf resolution trades accuracy for time",
+    "First-party benchmark, though it publishes its losses"
+  ],
+  "tradeoffs": [
+    "Results depend on max_leaves",
+    "Binary wheel dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| **betula-kmeans** | **0.212 s** | 1× |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| sklearn-kmeans | 2.09 s | 9.9× |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| sklearn-minibatch | 2.62 s | 12.4× |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| sklearn-gmm | 3.39 s | 16.0× |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| sklearn-birch | 7.00 s | **33×** |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| CPU | AMD Ryzen 7 5800HS (8 cores / 16 threads) |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| OS / kernel | Fedora Linux 44, kernel 7.2.13 |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| Python / NumPy / SciPy / scikit-learn | 3.14.8 / 2.5.2 / 1.18.1 / 1.9.1 |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/bench/RESULTS.md",
+      "quote": "| Rust | rustc 1.99.1 |"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/README.md",
+      "quote": "> **Re-measured 2026-10-29 against the current tree, on a machine read as idle.**"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/README.md",
+      "quote": "streams **10 M in a flat ~55 MB** where an in-core KMeans\n  needs **~5.0 GB** (**91× less**, and the gap grows without bound)"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/README.md",
+      "quote": "On sparse\n  20-newsgroups scikit-learn is **2.9× faster** on raw TF-IDF\n  (0.56 s vs 1.62 s)"
+    },
+    {
+      "url": "https://github.com/ilgrad/betula-cluster/blob/a2862d13456986bf8603e9f94cbfcb6faf5b713f/README.md",
+      "quote": "But `sklearn-birch` beats **every**\n  betula head on `covtype` (0.131 vs 0.091)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

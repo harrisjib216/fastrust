@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/birchkwok/numpack",
+  "name": "NumPack (NumPy array storage in Rust)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "NumPy .npy files through np.save / np.load (and np.load(mmap_mode='r') for lazy loads)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 344x 'Row Replacement' compares NumPack's in-place update with an NPY baseline that loads the whole 38 MB array, edits 100 rows and re-saves it; np.load(path, mmap_mode='r+') can overwrite those rows in place without the rewrite. Appending is a real format difference, since .npy has no append, and NumPack's lazy load is cheaper than np.load with mmap. But the 1.64x 'Full Load' times NumPack on a handle opened outside the timed loop against np.load opening the file each time, and NumPack's own table shows its save is slower than np.save (11.94 ms vs 6.48 ms).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark script in the repository (unified_benchmark.py); the machine is only 'macOS Apple Silicon' and no versions are given.",
+  "claimed_speedup": "1M rows × 10 columns float32 (38.1MB): Full Load 4.00ms vs 6.56ms (1.64x); Lazy Load 0.002ms vs 0.102ms (51x); Replace 100 rows 0.040ms vs 13.74ms (344x); Append 100 rows 0.054ms vs 18.26ms (338x); Random Access (100) 0.004ms vs 0.002ms (~equal); Save 11.94ms vs 6.48ms",
+  "workload": "Saving, loading, lazily opening, replacing 100 rows of and appending 100 rows to a 1M x 10 float32 array",
+  "metric": "Time per operation (ms)",
+  "hardware": "Apple Silicon Mac",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2025-12-20",
+  "benchmark_url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+  "repo_url": "https://github.com/birchkwok/numpack",
+  "docs_url": "https://pypi.org/project/numpack/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3 bindings, rayon, SIMD)",
+  "platforms": "CPython 3.9+ wheels; Rust crate",
+  "install": "pip install numpack",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-30",
+  "one_liner": "Rust-backed NumPy array store with in-place updates and appends; its 344x 'replace' headline is against rewriting a whole .npy file, which memory-mapped NumPy avoids.",
+  "how_it_is_fast": "Arrays are stored in a mutable, memory-mapped container format managed from Rust, so replacing or appending rows writes only the affected bytes and metadata instead of rewriting a monolithic .npy file; batch modes keep the file open across many edits.",
+  "use_it_when": [
+    "Arrays that grow by appends or are updated row-wise many times between reads",
+    "Workloads that open many arrays lazily"
+  ],
+  "skip_it_when": [
+    "Write-once data, where np.save is faster and .npy is universally readable",
+    "In-place row edits of fixed-size arrays, which np.load(mmap_mode='r+') already does"
+  ],
+  "caveats": [
+    "NPY 'replace' baseline rewrites the full file instead of using an r+ memory map",
+    "Full Load timing excludes NumPack's open() but includes np.load's file open",
+    "Machine only described as macOS Apple Silicon"
+  ],
+  "tradeoffs": [
+    "Custom on-disk format that other tools can't read",
+    "Slower saves than np.save"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "*Tested on macOS Apple Silicon, 1M rows × 10 columns, Float32 (38.1MB)*"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "| Full Load | 4.00ms | 6.56ms | **1.64x** |"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "| Lazy Load | 0.002ms | 0.102ms | **51x** |"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "| Replace 100 rows | 0.040ms | 13.74ms | **344x** |"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "| Append 100 rows | 0.054ms | 18.26ms | **338x** |"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "| Random Access (100) | 0.004ms | 0.002ms | ~equal |"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/README.md",
+      "quote": "| Save | 11.94ms | 6.48ms |"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/unified_benchmark.py",
+      "quote": "def replace_op():\n            arr = np.load(path)\n            arr[:100] = replace_data\n            np.save(path, arr)"
+    },
+    {
+      "url": "https://github.com/birchkwok/numpack/blob/f52f68f566627c4a46c4efc15eeb1dd2b20388e6/unified_benchmark.py",
+      "quote": "_ = npk_load.load(array_name, lazy=False)"
+    }
+  ],
+  "checked": "2026-12-09"
+}
