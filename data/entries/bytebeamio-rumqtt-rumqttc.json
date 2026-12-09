@@ -1,0 +1,85 @@
+{
+  "id": "https://github.com/bytebeamio/rumqtt#rumqttc",
+  "name": "rumqttc (MQTT client)",
+  "domain": "storage",
+  "category": "datastore-clients",
+  "baseline": "Eclipse Paho Go client (paho.mqtt.golang 1.2.0)",
+  "verdict": "reject",
+  "verdict_reason": "The repository's client benchmark shows rumqttc's async client at 317,000 msg/s against 17,000 for Paho Go, but the two programs do different things. rumqttc keeps up to 100 QoS 1 publishes in flight, while the Paho program waits for each publish's acknowledgement before sending the next, so the gap measures pipelining, not client efficiency. The runs also used different message counts, and no machine or broker is stated. No comparison with the Paho Rust or C clients was published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark code and a results file are in the repository, but no hardware, broker or toolchain is stated, and the result file dates from January 2021.",
+  "claimed_speedup": "100-byte QoS 1 publishes to a broker on localhost: rumqttc async 317000 msg/s over 1000000 messages, rumqttc sync 185644, Paho Go 17000 over 100000 messages. That is 18.6x and 10.9x Paho Go (derived from page data).",
+  "workload": "One connection publishing 100-byte QoS 1 messages to hello/world topics on a broker at localhost:1883 and counting acknowledgements: 1,000,000 messages for rumqttc with up to 100 in flight; 100,000 for Paho Go, one at a time (Publish, then Wait).",
+  "metric": "throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo run --release; Go with paho.mqtt.golang 1.2.0",
+  "benchmark_date": "2021-01",
+  "benchmark_url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/results/clients.txt",
+  "repo_url": "https://github.com/bytebeamio/rumqtt",
+  "docs_url": "https://docs.rs/rumqttc",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Tokio (async client) and a blocking client; Linux, macOS, Windows",
+  "install": "cargo add rumqttc",
+  "maintenance_status": "active (rumqttc 0.25.1, November 2025; last repository commit 2026-05-01)",
+  "stars": null,
+  "last_commit": "2026-05-01",
+  "one_liner": "Async and blocking MQTT client for Rust; its published 18x lead over Paho Go compares 100 in-flight publishes with one at a time.",
+  "how_it_is_fast": "The async client's event loop pipelines publishes up to the configured in-flight limit and matches acknowledgements as they arrive. The Paho Go program in the comparison did not pipeline, so the benchmark does not separate this from per-message cost.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Don't choose it over Paho on the strength of this benchmark; compare with the same in-flight window and message count"
+  ],
+  "caveats": [
+    "Paho Go's Publish returns a token that can be waited on later, so it can pipeline too; the benchmark program waits on each one before sending the next.",
+    "The Paho Go throughput is computed with integer division of messages by milliseconds, so it is rounded down to a multiple of 1,000.",
+    "Paho Rust benchmarks (pahosync, pahoasync) are commented out of the benchmark script.",
+    "Results date from January 2021 (rumqttc 0.x of that time); rumqttc and the Paho clients have changed since."
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/results/clients.txt",
+      "quote": "\"id\": \"rumqtt-async\",\n  \"messages\": 1000000,\n  \"payload_size\": 100,\n  \"throughput\": 317000"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/results/clients.txt",
+      "quote": "\"id\": \"rumqtt-sync\",\n  \"messages\": 1000000,\n  \"payload_size\": 100,\n  \"throughput\": 185644"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/results/clients.txt",
+      "quote": "\"id\": \"paho-go\",\n    \"messages\": 100000,\n    \"payload_size\": 100,\n    \"throughput\": 17000"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/go.mod",
+      "quote": "github.com/eclipse/paho.mqtt.golang v1.2.0"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/clients/paho.go",
+      "quote": "token := c.client.Publish(\"hello/world\", 1, false, text)\n\t\ttoken.Wait()"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/clients/paho.go",
+      "quote": "throughputMillis := int64(c.total) / timeTaken"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/clients/rumqttasync.rs",
+      "quote": "mqttoptions.set_inflight(100);"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/clients/rumqttasync.rs",
+      "quote": "let qos = QoS::AtLeastOnce;"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/clients/rumqttasync.rs",
+      "quote": "MqttOptions::new(id, \"localhost\", 1883);"
+    },
+    {
+      "url": "https://github.com/bytebeamio/rumqtt/blob/e886a788935d1b78a666b45124b9036cd6d14002/benchmarks/clients/clients.sh",
+      "quote": "# cargo run --bin pahoasync --release | tee -a results/clients.txt\n# cargo run -q --bin pahosync --release | tee -a results/clients.txt\ngo run clients/paho.go | tee -a results/clients.txt"
+    }
+  ],
+  "checked": "2026-12-08"
+}
