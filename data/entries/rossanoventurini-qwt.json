@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/rossanoventurini/qwt",
+  "name": "qwt (Quad Wavelet Tree)",
+  "domain": "collections",
+  "category": "succinct-data-structures",
+  "baseline": "The wavelet tree in sdsl-lite 2.1.1 (C++); sucds 0.8.1 and simple-sds 0.3.1 in Rust",
+  "verdict": "confirm",
+  "verdict_reason": "On a 4 GiB English text with 168 symbols, the uncompressed Qwt256 answers access, rank and select in 584, 613 and 1623 ns against 1178, 1223 and 2900 ns for sdsl-lite and 1078, 1136 and 3088 ns for sucds, about 2x faster while using less space (4616 MiB vs 6089 and 5376). The Huffman-compressed HQwt variants are faster still. The result is also published in two peer-reviewed papers by the authors.",
+  "evidence_tier": "A",
+  "tier_reason": "The benchmark examples, dataset and exact command (with -C target-cpu=native) are in the repository, and the README states the CPU, OS, kernel and rustc version. First-party (the authors' own structure), backed by their DCC 2024 and SPE 2025 papers.",
+  "claimed_speedup": "10 million dependent queries on a 4 GiB text, latency in ns (access / rank / select) and space: Qwt256 584 / 613 / 1623, 4616 MiB; sdsl-lite 2.1.1 1178 / 1223 / 2900, 6089 MiB; sucds 0.8.1 1078 / 1136 / 3088, 5376 MiB; simple-sds 0.3.1 1000 / 1123 / 2879, 6383 MiB; with rank prefetching Qwt256Pfs rank 434; Huffman-compressed HQwt256Pfs 334 / 263 / 952 in 2713 MiB",
+  "workload": "10 million random access, rank and select queries, each depending on the previous answer, over the first 4 GiB of the Gutenberg \"Big English\" corpus (168 distinct symbols), single thread",
+  "metric": "query latency (ns per query), space (MiB)",
+  "hardware": "Intel Core i9-9900KF (8 cores, 3.60 GHz base), 64 GiB RAM",
+  "os": "Ubuntu 23.04, Linux 6.2.0-36",
+  "toolchain": "Rust 1.73.0, --release, RUSTFLAGS=\"-C target-cpu=native\"",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+  "repo_url": "https://github.com/rossanoventurini/qwt",
+  "docs_url": "https://docs.rs/qwt",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; the fast paths use x86_64 and aarch64 popcount and prefetch instructions",
+  "install": "cargo add qwt",
+  "maintenance_status": "active (last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Rust wavelet tree on a 4-ary layout that halves cache misses, answering access, rank and select about 2x faster than sdsl-lite and sucds in less space.",
+  "how_it_is_fast": "A 4-ary (quad) wavelet matrix halves the tree height, so each query takes half as many cache misses; 256- or 512-symbol blocks with precomputed counts keep each level's rank cheap, and an optional small model prefetches the next level's cache lines for rank.",
+  "use_it_when": [
+    "Building compressed full-text indexes (FM-index, backward search) or other structures dominated by rank/select over a sequence",
+    "Large alphabets where binary wavelet trees take many levels and cache misses"
+  ],
+  "skip_it_when": [
+    "Small sequences that fit in cache, where the authors note structures perform about the same",
+    "Plain bit vectors: you need a rank/select bit vector, not a wavelet tree"
+  ],
+  "caveats": [
+    "Benchmark by the structure's authors, on one machine",
+    "No benchmark date; Rust 1.73.0 and Ubuntu 23.04 place it in late 2023 or 2024",
+    "The rank results depend on choosing query symbols by their frequency in the text, as the README explains"
+  ],
+  "tradeoffs": [
+    "The prefetching (Pfs) variants spend extra space on the prediction model",
+    "Read-only: the structure is built once from the sequence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "An experimental evaluation shows that the quad wavelet tree improves the latency of access, rank, and select queries by a factor of $\\approx$ 2 compared to other implementations of wavelet trees (e.g., the implementation in the widely used C++ Succinct Data Structure Library ([SDSL](https://github.com/simongog/sdsl-lite)))."
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "The experiments use a single thread on a server machine with 8 Intel i9-9900KF cores with base frequencies of 3.60 GHz running Ubuntu 23.04 LTS kernel version 6.2.0-36. The code is compiled with Rust 1.73.0."
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "The text has an alphabet with 168 distinct symbols."
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "The prefix of size 4 GiB was used."
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| Implementation                                  | *access* (ns) | *rank* (ns) | *select* (ns) | space (MiB) | Language |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| [SDSL 2.1.1](https://github.com/simongog/sdsl-lite) |          1178 |         1223 |          2900 |        6089 | C++ |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| [Sucds 0.8.1](https://github.com/kampersanda/sucds) |         1078   |      1136    |       3088    |        5376 | Rust |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| [Simple-SDS 0.3.1](https://github.com/jltsiren/simple-sds) |       1000      |      1123     |       2879    |        6383 | Rust |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| Qwt256                                       |      584     |   613       |      1623     |       4616 | C++/Rust |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| Qwt256Pfs                                    |       581    |      434    |     1625      |        4621 | Rust |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "| HQwt256Pfs                                   |        334   |      263    |       952    |    2713     | Rust |"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "RUSTFLAGS=\"-C target-cpu=native\" cargo run --release --example perf_wavelet_tree -- --input-file big_english.4GiB --access --rank --select --qwt256 --qwt512 --qwt256pfs --qwt512pfs"
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "The code measures the *latency* of the queries by forcing the input of each query to depend on the output of the previous one."
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "The following command builds the wavelet trees (QWT 256 and 512 with or without prefetching support) on this input text and runs 10 million random *access*, *rank*, and *select* queries."
+    },
+    {
+      "url": "https://github.com/rossanoventurini/qwt/blob/cd79c1ad24d3558d0c2b8be488b28442ad3a3931/README.md",
+      "quote": "a shared L3 cache of size 16 MiB, and 64 GiB of RAM."
+    }
+  ],
+  "checked": "2026-12-09"
+}

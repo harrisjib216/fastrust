@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/adriangb/pgpq",
+  "name": "pgpq (Arrow/Parquet to Postgres binary COPY encoder)",
+  "domain": "storage",
+  "category": "sql-drivers",
+  "baseline": "PostgreSQL COPY ... FORMAT CSV through psql \\copy from a CSV file; DuckDB's postgres extension also measured",
+  "verdict": "confirm",
+  "verdict_reason": "Loading the 2,463,931-row January 2022 NYC taxi Parquet file, encoding to Postgres binary with pgpq and copying through psql took 3.39 s against 6.10 s for psql's CSV COPY, and streaming binary from Python took 2.47 s including the Parquet read, ahead of DuckDB's postgres extension at 2.92 s. Encoding alone handles about 1M rows in 0.35 s. These are single timings on one laptop, but the margin is large and the CSV path is given the advantage of a pre-exported file.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Jupyter notebooks with the code and outputs in the repository and the machine stated, but each figure is a single run and no toolchain is given.",
+  "claimed_speedup": "COPY 2463931 rows into Postgres: Binary (python) 2.47 s and Binary (psql) 3.39 s vs CSV (psql) 6.10 s and DuckDB (python) 2.92 s; encoding about 1M rows takes 0.3498361110687256 s (less than 1 second)",
+  "workload": "Bulk-loading the NYC Yellow Cab trip data for January 2022 (Parquet, 2,463,931 rows) into a fresh Postgres table, truncated and vacuumed between methods",
+  "metric": "wall time of one load (seconds)",
+  "hardware": "M1 Max MacBook Pro; Postgres in Docker Desktop with 10 CPUs and 8 GB RAM",
+  "os": "macOS (Postgres in a Linux container)",
+  "toolchain": "",
+  "benchmark_date": "2024-03-12",
+  "benchmark_url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+  "repo_url": "https://github.com/adriangb/pgpq",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Python wheels (pip install pgpq) on Linux, macOS and Windows; Rust core crate",
+  "install": "pip install pgpq",
+  "maintenance_status": "active (last commit 2026-12-01)",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Rust encoder that streams Arrow/Parquet data into Postgres's binary COPY format, loading 2.46M taxi rows in 2.47-3.39 s against 6.10 s for psql's CSV COPY.",
+  "how_it_is_fast": "Converts Arrow record batches column-wise into Postgres's binary COPY wire format in Rust, so Postgres skips text parsing and type inference, and no intermediate CSV has to be written.",
+  "use_it_when": [
+    "Loading Parquet or other Arrow data into Postgres without an intermediate CSV",
+    "You need typed, null-safe bulk loads that CSV handles poorly"
+  ],
+  "skip_it_when": [
+    "Data already sits in clean CSV and Postgres-side parsing is not the bottleneck",
+    "You need nested list types, which the encoder forbids"
+  ],
+  "caveats": [
+    "Each method was timed once, on a laptop with Postgres in Docker",
+    "The CSV timing excludes exporting the Parquet file to CSV, which the README notes favours CSV",
+    "First-party benchmark"
+  ],
+  "tradeoffs": [
+    "Postgres binary COPY is version- and type-strict: column types must match the encoder's schema"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "# on an M1 Max MacBook Pro"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "# with 10 CPU and 8GB of RAM as per Docker Desktop settings"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "DuckDB (python): 2.92"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "CSV (psql): 6.10"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "Binary (psql): 3.39"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "Binary (python): 2.47"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "COPY 2463931"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "# psql is the \"gold standard\" so it's worth comparing to it"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/copy.ipynb",
+      "quote": "# read the table to be fair to the other methods which are reading from disk"
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/README.md",
+      "quote": "Benchmarks using the NYC Yellow Cab dataset show that it takes `pgpq` [less than 1 second to encode 1M rows](py/benches/encode.ipynb) and that the [cost of encoding + binary copy is lower than the cost of a native CSV copy](py/benches/copy.ipynb) (which ignores the cost of a CSV export if the data was a Parquet file in the first place)."
+    },
+    {
+      "url": "https://github.com/adriangb/pgpq/blob/e247457fad8b6ea089bc783e4ca752e246aaedc4/py/benches/encode.ipynb",
+      "quote": "0.3498361110687256"
+    }
+  ],
+  "checked": "2026-12-09"
+}
