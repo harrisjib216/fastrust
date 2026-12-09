@@ -13,6 +13,7 @@
 | [**resharp (RE#, derivative-based regex engine)**](regex/ieviev-resharp.md) | Derivative-based regex engine with intersection, complement and lookarounds; the author measures it ahead of regex on many workloads, but it has no captures and compiles slower. | A | 🟡 Holds up in part |
 | [**hyperscan (Rust bindings to Intel Hyperscan)**](regex/flier-rust-hyperscan.md) | Rust bindings to Intel's Hyperscan; tops rebar's search ranking and wins big on multi-pattern scans, but with different match semantics and slow compiles. | B | 🟡 Holds up in part |
 | [**regex-filtered (FilteredRE2-style prefiltering for regex)**](regex/ua-parser-uap-rust-regex-filtered.md) | RE2's FilteredRE2 idea on top of the regex crate: about 13x faster than trying 633 regexes in turn and 1.25x faster than FilteredRE2 in its one published run. | C | 🟡 Holds up in part |
+| [**rure-go (Go bindings to Rust's regex)**](regex/burntsushi-rure-go.md) | cgo bindings that let Go programs use Rust's regex engine; 1.4x to 411x faster than Go's regexp on large haystacks in 2016, but slower on tiny inputs because of cgo call overhead. | C | 🟡 Holds up in part |
 | [**wellformed-validate**](regex/hariria-wellformed.md) | Hand-written TIN/SSN/ZIP format validators; the README's 94x win over regex compares against a scan of every built-in pattern, not one regex. | C | 🟡 Holds up in part |
 | [**pcre2 (Rust bindings to PCRE2 with JIT)**](regex/burntsushi-rust-pcre2.md) | Rust bindings to PCRE2; the JIT wins some rebar workloads but is about 2x slower than the regex crate overall. | C | ❌ Doesn't hold up |
 
@@ -128,6 +129,7 @@
 | [**infino (BM25 search over Parquet)**](full-text-search/infino-ai-infino.md) | Rust search library storing BM25 and vector indexes inside Parquet files; 1.9x to 2.4x faster than Lucene 10.6 on top-k in its own run of the search-benchmark-game. | A | ✅ Holds up |
 | [**SeekStorm (lexical search library and server)**](full-text-search/seekstorm-seekstorm.md) | Rust lexical and vector search engine that shards each index per core; 7-9x lower latency than single-threaded Lucene and tantivy in its own benchmark, much less per core. | A | 🟡 Holds up in part |
 | [**Quickwit (log search engine on object storage)**](full-text-search/quickwit-oss-quickwit.md) | Log search engine on tantivy that searches straight from object storage; far faster than Loki on keyword search in its own test, level with Elasticsearch on ClickBench. | B | 🟡 Holds up in part |
+| [**ParadeDB pg_search (BM25 full-text search extension for PostgreSQL)**](full-text-search/paradedb-paradedb.md) | Tantivy-based BM25 index inside Postgres; Neon measured 1.4x to 1,100x (median ~17x) faster queries than tuned GIN full-text search on 10M rows. | C | 🟡 Holds up in part |
 | [**tantivy (full-text search library)**](full-text-search/quickwit-oss-tantivy.md) | Lucene-style full-text search library in Rust; its README claims 2x faster than Lucene, but the current runs of its own benchmark have Lucene 10 ahead on top-k. | A | ❌ Doesn't hold up |
 
 ## [Language detection, tokenization, spelling and hyphenation](nlp-text/README.md)

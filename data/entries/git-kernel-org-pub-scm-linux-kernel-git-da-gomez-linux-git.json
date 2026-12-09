@@ -1,0 +1,99 @@
+{
+  "id": "https://git.kernel.org/pub/scm/linux/kernel/git/da.gomez/linux.git",
+  "name": "Rust XArray (rxarray, a Rust reimplementation of the kernel's XArray)",
+  "domain": "concurrency-and-runtime",
+  "category": "kernels-and-drivers",
+  "baseline": "The C XArray (lib/xarray.c) called from Rust through the kernel's existing Rust XArray bindings",
+  "verdict": "downgrade",
+  "verdict_reason": "In the posted benchmark, storing 100,000 pointer entries took a median 1,713,935 ns with the 64-slot Rust XArray6 against 2,763,015 ns for the C XArray through bindings, about 1.6x faster (derived from page data), and the 16-slot XArray4 about 1.18x. But it is one sequential-write workload in a QEMU guest, the Rust version lacks RCU, internal locking, marks, multi-index entries and the advanced API, and the author says the C side probably does more work per store and the result only matters to Rust callers.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party patch cover letter (Samsung), mirrored by LWN and discussed in LWN's Kangrejos 2026 report. It gives sample counts, entry counts, min/median/max/mean and the QEMU guest size, and the benchmark module was posted with the series, but the host CPU, kernel config and rustc version are not stated.",
+  "claimed_speedup": "1000 samples x 100000 entries, ns per sample (median / mean): store_ptr_rxarray6 1713935 / 1744127; store_ptr_rxarray4 2339906 / 2381492; store_ptr_xarray (C through bindings) 2763015 / 2867016; store_int_rxarray6 822036 and store_int_rxarray4 1366102 with no C counterpart. Cover letter: store_ptr_rxarray6 \"is 1.6x faster than through the C XArray bindings\". XArray4 vs C about 1.18x on the median (derived from page data). LWN's Kangrejos report: the Rust code is \"a bit faster\" than the C implementation",
+  "workload": "A new in-kernel benchmark module (lib/xarray_benchmark_rust.rs with a rust/kernel/bench.rs harness) storing 100,000 entries sequentially, repeated for 1000 samples, with pointer entries (KBox) or integer entries, in a QEMU guest with 8 cores and 4 GiB of RAM. The C XArray is driven through the existing Rust bindings, which have no value-entry API, so integer stores have no C comparison.",
+  "metric": "time (ns per sample of 100,000 stores)",
+  "hardware": "QEMU guest with 8 cores and 4 GiB of RAM (host CPU not stated)",
+  "os": "Linux (rxarray series on the 7.4 development tree)",
+  "toolchain": "",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://lwn.net/Articles/1096689/",
+  "repo_url": "https://git.kernel.org/pub/scm/linux/kernel/git/da.gomez/linux.git",
+  "docs_url": "https://lwn.net/Articles/1100520/",
+  "license": "GPL-2.0",
+  "usability": "copyable",
+  "language": "Rust (kernel library code in rust/kernel/rxarray.rs)",
+  "platforms": "Linux with CONFIG_RUST; Rust callers only (no C API yet)",
+  "install": "Out of tree: the rxarray-next branch of the author's tree on git.kernel.org; posted for 7.4 but not in mainline as of 7.4-rc6",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "A Rust rewrite of the kernel XArray whose sequential pointer stores ran about 1.6x faster than the C XArray via bindings, with most XArray features missing.",
+  "how_it_is_fast": "rxarray is a fixed-height radix tree of 16- or 64-slot nodes chosen at compile time through const parameters (XArray4, XArray6), with entries stored as tagged pointers or bounded integers. It has no internal locking or RCU (writes need &mut, so callers lock externally) and always walks the full tree depth, so a store does less bookkeeping than the C XArray's locked, RCU-safe, variable-height path; recursive tree code was restructured so LLVM could turn it into loops.",
+  "use_it_when": [
+    "Rust kernel code (drivers such as rnull or Tyr) that needs an index-to-object map and does its own locking",
+    "Experimenting with safer XArray APIs or A/B benchmarking kernel data structures with the posted bench harness"
+  ],
+  "skip_it_when": [
+    "C callers, or anything that needs RCU lock-free reads, search marks, multi-index entries or the advanced xas_*() API",
+    "Memory-sensitive users: the tree only grows and does not shrink yet",
+    "Production kernels: the series is not merged"
+  ],
+  "caveats": [
+    "One workload (sequential stores) in a QEMU guest; random, read, erase and multithreaded workloads are planned but not measured",
+    "The author notes the C XArray through bindings is probably doing more work per store (locking, RCU-safe updates), so the comparison is not like-for-like",
+    "rxarray always walks the full tree height, which may cost more than C's variable height for small indices on read paths that were not measured",
+    "LWN's report quotes the author as unwilling to say the Rust version is faster until feature parity",
+    "The benchmark module is not in the author's rxarray-next branch (v2 of the series, October 2026), and no updated numbers have been published since v1"
+  ],
+  "tradeoffs": [
+    "No internal locking: every writer needs exclusive access, unlike C XArray's built-in spinlock and RCU readers",
+    "Compile-time node size (const generics, currently through type aliases) instead of C's runtime-sized nodes",
+    "Not yet a replacement for C users; adding a C FFI is future work"
+  ],
+  "evidence": [
+    {
+      "url": "https://lwn.net/Articles/1096689/",
+      "quote": "The following table is a summary of the benchmark results on a QEMU\ninstance with 8 cores and 4 GiB of RAM:"
+    },
+    {
+      "url": "https://lwn.net/Articles/1096689/",
+      "quote": "1000 samples x 100000 entries, ns per sample:\nbenchmark                   min       median          max         mean      runtime\nstore_int_rxarray4      1347510      1366102      2069508      1389890       2.065s\nstore_int_rxarray6       809970       822036      1327207       840727       1.417s\nstore_ptr_rxarray4      2292776      2339906      3440329      2381492       3.953s\nstore_ptr_rxarray6      1687739      1713935      2815930      1744127       3.226s\nstore_ptr_xarray        2636308      2763015      5184648      2867016       4.494s"
+    },
+    {
+      "url": "https://lwn.net/Articles/1096689/",
+      "quote": "Currently, the benchmark shows that storing pointer entries in the\nXArray6 configuration (`store_ptr_rxarray6`) is 1.6x faster than\nthrough the C XArray bindings. There is no C row for integer entries\nyet, as the bindings have no value-entry API."
+    },
+    {
+      "url": "https://lwn.net/Articles/1096689/",
+      "quote": "Note that this version does not include all features, so the comparison\nis against a C XArray (through bindings) doing probably more work\nper store. And that the result is only significant for Rust callers."
+    },
+    {
+      "url": "https://lwn.net/Articles/1096689/",
+      "quote": "Currently, it has support\nfor sequential write workloads but the idea is to extend it to support\nread/write sequential/random as well as multithreading workloads."
+    },
+    {
+      "url": "https://lwn.net/Articles/1100520/",
+      "quote": "Currently, his Rust code is \"a bit faster\" than the C implementation,\nalthough not all of the more obscure XArray features are implemented, so he\ndoesn't want to definitively say that the Rust implementation is faster\nyet."
+    },
+    {
+      "url": "https://lwn.net/Articles/1100520/",
+      "quote": "A naive porting of the C code\nwas noticeably slower, because LLVM was not able to turn recursive calls to\ntree-handling code into loops."
+    },
+    {
+      "url": "https://lwn.net/Articles/1100520/",
+      "quote": "Right now, the tree\nonly expands and never shrinks."
+    },
+    {
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/da.gomez/linux.git/plain/rust/kernel/rxarray.rs?id=29f1617aa1dbd0803736403cd63c4965873fa621",
+      "quote": "The C XArray uses RCU for lock-free reads and an internal spinlock for writes. This\n//! implementation does not provide internal locking."
+    },
+    {
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/da.gomez/linux.git/plain/rust/kernel/rxarray.rs?id=29f1617aa1dbd0803736403cd63c4965873fa621",
+      "quote": "This implementation always walks\n//! the full levels, whatever the largest stored index is."
+    },
+    {
+      "url": "https://git.kernel.org/pub/scm/linux/kernel/git/da.gomez/linux.git/plain/rust/kernel/rxarray.rs?id=29f1617aa1dbd0803736403cd63c4965873fa621",
+      "quote": "pub type XArray6<T> = XArray<T, 6, 64>;"
+    }
+  ],
+  "checked": "2026-12-08"
+}

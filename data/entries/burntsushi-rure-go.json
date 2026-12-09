@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/burntsushi/rure-go",
+  "name": "rure-go (Go bindings to Rust's regex)",
+  "domain": "text-processing",
+  "category": "regex",
+  "baseline": "Go's standard library regexp package (as of April 2016, Go 1.6 era)",
+  "verdict": "downgrade",
+  "verdict_reason": "On Rust's own regex benchmarks over a 0.5 MB haystack, calling Rust's regex from Go is 1.4x to 411x faster than Go's regexp on all but one pattern, largely because Rust has a lazy DFA and Go's regexp does not. But cgo call overhead of about 220 ns makes it slower on small inputs (Go's MatchEasy1_32 is 86 ns vs 229 ns), RepeatedClassNegation is 4x slower, the author warns that Go's own suite is distorted by Rust's literal optimizations, and every number dates from 2016.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark packages are in the repository and the README shows benchcmp output, but no machine, Go or Rust versions are given.",
+  "claimed_speedup": "Rust regex's suite ported to Go, FindAll on one 0.5MB haystack, MB/s Go vs rure: Sherlock 3805.25 vs 7861.29 (2.07x); SherlockNoCase 9.76 vs 509.87 (52.24x); HolmesCowordWatson 2.15 vs 883.32 (410.85x); NoMatchUncommon 15335.81 vs 21447.14 (1.40x); RepeatedClassNegation 4.68 vs 1.09 (0.23x). Go's own regexp suite, ns/op Go vs rure: Literal 140 vs 229; MatchEasy1_32 86.0 vs 229; MatchEasy0_1K 648 vs 222; MatchHard_1M 99616880 vs 229",
+  "workload": "Two suites run with go test -bench and compared with benchcmp: Go's regexp benchmarks (literal, anchored, one-pass and Easy/Medium/Hard patterns over haystacks of 32 bytes to 32 MB), and Rust regex's 'sherlock' benchmarks ported to Go, which iterate matches in C to avoid per-match cgo calls.",
+  "metric": "throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "go test -cpu 1; Rust regex built with cargo build --release from regex-capi; versions not stated (2016)",
+  "benchmark_date": "2016-04",
+  "benchmark_url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+  "repo_url": "https://github.com/BurntSushi/rure-go",
+  "docs_url": "https://pkg.go.dev/github.com/BurntSushi/rure-go",
+  "license": "Unlicense OR MIT",
+  "usability": "copyable",
+  "language": "Go and C (cgo) over Rust's regex-capi",
+  "platforms": "Anywhere cgo and Rust's regex-capi build; you link the C library yourself",
+  "install": "cargo build --release --manifest-path regex/regex-capi/Cargo.toml, set CGO_LDFLAGS to its target/release, then go get github.com/BurntSushi/rure-go",
+  "maintenance_status": "stale (last commit 2023-12-11)",
+  "stars": null,
+  "last_commit": "2023-12-11",
+  "one_liner": "cgo bindings that let Go programs use Rust's regex engine; 1.4x to 411x faster than Go's regexp on large haystacks in 2016, but slower on tiny inputs because of cgo call overhead.",
+  "how_it_is_fast": "Rust's regex (like RE2) runs a lazy DFA, expands alternations and classes into literal prefixes for memchr, Boyer-Moore or Aho-Corasick prefilters, unrolls the DFA inner loop, and runs end-anchored regexes in reverse from the end of the haystack, where Go's regexp falls back to NFA simulation or backtracking. FindAll loops in C so only one cgo call is paid per search batch.",
+  "use_it_when": [
+    "Go services that search large texts (logs, documents) with case-insensitive or alternation-heavy regexes",
+    "You already accept cgo and can ship the regex-capi library"
+  ],
+  "skip_it_when": [
+    "Matching many short strings: each cgo call costs around 220 ns, which loses to Go's regexp on 32-byte inputs",
+    "You need a pure-Go build, cross-compilation without a C toolchain, or Go's exact regexp semantics",
+    "Haystacks larger than Go's int can index: offsets are converted unchecked"
+  ],
+  "caveats": [
+    "All numbers are from April 2016; Go's regexp and Rust's regex have both changed since and none of it has been rerun",
+    "The author says Go's own suite is dramatically distorted: Hard1 never runs the regex engine and the anchored Easy/Medium/Hard cases run in constant time in reverse",
+    "No machine or version information"
+  ],
+  "tradeoffs": [
+    "cgo: slower calls, harder builds and cross-compilation, and a C library to distribute",
+    "Unchecked size_t to int offset conversion"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "Rust's regex engine hits a performance ceiling because of cgo function call\n   overhead. As a result, Go is faster on some benchmarks."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "Several of the benchmarks are dramatically distorted because of\n   optimizations in Rust's regex engine."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkLiteral                          140             229           +63.57%"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkMatchEasy0_1K                    648             222           -65.74%"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkMatchEasy1_32                    86.0            229           +166.28%"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkMatchHard_1M                     99616880        229           -100.00%"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "In particular, they\nuse `FindAll()` on a single `0.5MB` haystack, which iterates over successive\nmatches in C to avoid cgo function call overhead."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkSherlock                       3805.25      7861.29      2.07x"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkSherlockNoCase                 9.76         509.87       52.24x"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkNoMatchUncommon                15335.81     21447.14     1.40x"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkHolmesCowordWatson             2.15         883.32       410.85x"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "BenchmarkRepeatedClassNegation          4.68         1.09         0.23x"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "The principal reason for the performance difference is that Rust's regex engine\n(like RE2) has a lazy DFA."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md",
+      "quote": "$ go test github.com/BurntSushi/rure-go/bench/rust -cpu 1 -run / -bench ."
+    }
+  ],
+  "checked": "2026-12-08"
+}

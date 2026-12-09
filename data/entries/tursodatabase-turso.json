@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/tursodatabase/turso",
+  "name": "Turso (SQLite-compatible database engine rewritten in Rust), concurrent writes",
+  "domain": "storage",
+  "category": "embedded-databases",
+  "baseline": "SQLite (single-writer, WAL, full synchronous mode) running the same multi-threaded insert benchmark",
+  "verdict": "downgrade",
+  "verdict_reason": "The '4x the write throughput of SQLite' comes from one shape: 8 threads, each transaction spending 1 ms in a CPU busy-loop before inserting 100 rows, where SQLite's single writer lock serializes the compute. With no compute and several threads Turso's MVCC BEGIN CONCURRENT was 16% faster, and single-threaded SQLite was faster than Turso. The feature was a technology preview at the time, and the post gives no hardware.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post by Turso's founders and engineers, with the benchmark loop shown and results only in charts; no machine, versions or raw data are given.",
+  "claimed_speedup": "100-row insert transactions, full synchronous mode: SQLite 150k rows/s with no compute, falling to 80k rows/s with 1ms of compute per transaction regardless of threads; Turso 'up to 4x' (8 threads, 1ms compute), 16% faster with multiple threads and no compute, slower than SQLite single-threaded",
+  "workload": "Each thread runs transactions of 100 INSERTs into one table (optionally after a CPU busy-loop of a set number of microseconds inside the transaction), committed with fsync, across 1 to 8 threads; Turso uses BEGIN CONCURRENT (MVCC), SQLite its normal write lock.",
+  "metric": "rows inserted per second",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Turso Beta with the MVCC technology preview (October 2025)",
+  "benchmark_date": "2025-10-06",
+  "benchmark_url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+  "repo_url": "https://github.com/tursodatabase/turso",
+  "docs_url": "https://docs.turso.tech/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (bindings for JavaScript, Python, Go, Java and others)",
+  "platforms": "Linux, macOS, Windows, WebAssembly",
+  "install": "cargo add turso, or the language packages and CLI from the project",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "SQLite-compatible Rust database with MVCC concurrent writers; up to 4x SQLite's write throughput only when transactions hold the lock while doing CPU work.",
+  "how_it_is_fast": "BEGIN CONCURRENT transactions write to an in-memory MVCC row-version index (after Hekaton) and check row-level conflicts only at commit, so several threads can do work inside write transactions at once instead of queuing on SQLite's single database-wide write lock.",
+  "use_it_when": [
+    "Write transactions that read, compute or call out (business logic, ML inference) while open, under several threads",
+    "You want to avoid SQLITE_BUSY errors from concurrent writers without moving to a client-server database"
+  ],
+  "skip_it_when": [
+    "Single-threaded or batch-insert workloads, where SQLite was as fast or faster",
+    "Production data that cannot tolerate an experimental feature: MVCC was a technology preview without CREATE INDEX support"
+  ],
+  "caveats": [
+    "The 4x needs 8 threads and a 1 ms busy-loop inside each transaction",
+    "Conflicting transactions abort and must be retried by the application",
+    "No hardware or version details in the post"
+  ],
+  "tradeoffs": [
+    "MVCC keeps full copies of row versions in memory",
+    "Not every SQLite feature or extension is supported by the rewrite"
+  ],
+  "evidence": [
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "When concurrent writes are used, we achieve up to 4x the write throughput of SQLite, while also removing the dreaded SQLITE_BUSY error that is all too familiar to many SQLite users."
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "let's take the following benchmark that executes 100 row inserts per transaction using SQLite"
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "even with full synchronous mode, which ensures that transactions are durable by calling fsync() for every commit"
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "With no compute time, SQLite inserts 150k rows per second, but with 1ms of compute time, throughput drops to 80k rows per second."
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "When there is no compute time, and a single thread is used, SQLite actually outperforms Turso."
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "However, Turso is 16% faster than SQLite when more threads are used and there is no compute time (all the system is doing is writing rows)."
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "For workloads with 1ms of compute time, and 8 threads, Turso write transactions are 4x faster than SQLite's."
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "The MVCC implementation in Turso is currently in an early technology preview stage, indicating it is intended for experimental use and evaluation, rather than production use."
+    },
+    {
+      "url": "https://turso.tech/blog/beyond-the-single-writer-limitation-with-tursos-concurrent-writes",
+      "quote": "Oct 6, 2025"
+    }
+  ],
+  "checked": "2026-12-08"
+}

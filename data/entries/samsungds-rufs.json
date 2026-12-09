@@ -1,0 +1,91 @@
+{
+  "id": "https://github.com/samsungds/rufs",
+  "name": "RUFS (Rust UFS host controller driver for Linux)",
+  "domain": "concurrency-and-runtime",
+  "category": "kernels-and-drivers",
+  "baseline": "The in-tree C UFS driver (ufshcd) on the SCSI midlayer, on the same Intel UFS 2.1 hardware",
+  "verdict": "downgrade",
+  "verdict_reason": "The RFC's only hardware numbers show RUFS ahead on 4 KiB random reads (48.91-61.26 vs 41.56-41.60 kIOPS, +17.6% to +47.4%), but the author flags that gain as low-confidence: RUFS's randread runs varied by a coefficient of variation of 28-57% against under 0.8% for C, with three samples per point and UIC errors logged on both drivers. Random writes and mixed I/O are at parity (within 1.1%). The case for the driver is architectural (dropping the SCSI midlayer), not proven speed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party RFC cover letter from the Samsung author, reported by LWN's mirror of the posting. It states the I/O engine, block size, queue depth, job counts, sample count and the exact tree measured, and the code is public, but the fio job files, CPU, kernel config and compiler are not given and each point has only three samples.",
+  "claimed_speedup": "4 KiB direct io_uring at QD32 per job over 1/2/4 jobs, RUFS vs C kIOPS: randread 48.91-61.26 vs 41.56-41.60 (+17.6% to +47.4%); randwrite 8.19-8.30 vs 8.21-8.22 (-0.4% to +1.1%); randrw read 5.26-5.34 vs 5.28-5.38 (-0.9% to -0.4%); randrw write 5.27-5.34 vs 5.29-5.37 (-0.8% to -0.5%). RUFS randread CV 28-57% vs below 0.8% for C; stable write and mixed points differed by no more than 1.1%",
+  "workload": "fio-style 4 KiB direct I/O through io_uring at queue depth 32 per job, with 1, 2 and 4 jobs, three samples per point: random read, random write, and mixed random read/write, against a UFS 2.1 device on an Intel PCI UFS host controller, comparing RUFS (blk-mq native, no SCSI midlayer) with the C ufshcd driver.",
+  "metric": "throughput (kIOPS)",
+  "hardware": "Intel PCI UFS host controller with a UFS 2.1 device (CPU not stated)",
+  "os": "Linux v7.2 development tree (the SamsungDS/rufs rufs-7.2 branch)",
+  "toolchain": "",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://lwn.net/Articles/1093887/",
+  "repo_url": "https://github.com/SamsungDS/rufs",
+  "docs_url": "https://lwn.net/Articles/1093887/",
+  "license": "GPL-2.0-only",
+  "usability": "copyable",
+  "language": "Rust (kernel driver; depends on Rust block, DMA, IRQ and platform abstractions not yet in mainline)",
+  "platforms": "Linux with CONFIG_RUST; PCI frontend (QEMU UFS model, Intel and Samsung IDs) and Qualcomm platform frontend",
+  "install": "Out of tree: build the SamsungDS/rufs kernel tree (rfc/rufs-public, based on v7.3-rc2) with CONFIG_RUFS; not merged upstream",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-03",
+  "one_liner": "A Rust UFS host driver that bypasses the SCSI midlayer; its RFC shows parity on writes and a noisy, low-confidence +17.6% to +47.4% on random reads.",
+  "how_it_is_fast": "RUFS exposes UFS logical units as native blk-mq block devices, the way NVMe does, instead of routing I/O through the SCSI midlayer and ufshcd. It builds the SCSI CDBs inside UFS command UPIUs itself, maps blk-mq tags directly to UFS task tags, completes requests per multi-circular-queue completion queue and returns polled completions in blk-mq batches, so the per-I/O path is shorter than SCSI's.",
+  "use_it_when": [
+    "Evaluating a block-layer-native UFS stack on Qualcomm or Intel PCI UFS hosts for development or research",
+    "You want the reads-heavy, high-queue-depth path without the SCSI midlayer and can tolerate an RFC-quality driver"
+  ],
+  "skip_it_when": [
+    "Production devices: timeout recovery, error handling and power management are not implemented yet",
+    "Write-heavy or mixed workloads, where the RFC measured no difference from the C driver",
+    "You need a mainline driver: RUFS depends on Rust abstractions that have not been merged"
+  ],
+  "caveats": [
+    "The randread gain comes with a 28-57% coefficient of variation over three samples; the author calls it preliminary",
+    "Both drivers logged platform UIC errors during the measurements",
+    "Measured on an older UFS 2.1 part with single-doorbell (SDB) mode; MCQ was tested only on the QEMU model, without published numbers",
+    "Only 4 KiB io_uring at QD32 was measured; latency, sequential throughput, CPU use and power were not reported",
+    "Measured on the v7.2 tree; the posted RFC was ported to v7.3-rc2 and only compile-tested there"
+  ],
+  "tradeoffs": [
+    "Drops the SCSI midlayer's error handling and power management, which RUFS still has to reimplement",
+    "UFS devices appear as new blk-mq devices rather than sd SCSI disks, which changes device naming and tooling",
+    "Needs CONFIG_RUST and a set of out-of-tree Rust kernel abstractions"
+  ],
+  "evidence": [
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "This RFC introduces RUFS, a UFS host controller driver that sits directly\non the block layer and does not use the SCSI midlayer. UFS logical units\nare exposed as native blk-mq block devices, the same way NVMe namespaces\nare. The driver is written in Rust."
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "On Intel UFS 2.1 hardware, 4 KiB direct io_uring at QD32/job gave\nthese optimized-mode ranges over 1/2/4 jobs (three samples):"
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "randread  read   48.91-61.26  41.56-41.60  +17.6% to +47.4%\n  randwrite write  8.19-8.30    8.21-8.22    -0.4% to +1.1%\n  randrw    read   5.26-5.34    5.28-5.38    -0.9% to -0.4%\n  randrw    write  5.27-5.34    5.29-5.37    -0.8% to -0.5%"
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "RUFS randread had a CV of 28-57%, versus below 0.8% for C. Its apparent\ngain therefore has low confidence and should be treated as preliminary.\nBoth drivers also logged platform UIC errors. Stable write and mixed\npoints differed by no more than 1.1%."
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "The v7.2 development version has been exercised with SDB and MCQ on the\nQEMU UFS model, including ext4 fio workloads and module load/unload cycles.\nSDB probe and normal I/O have also been exercised on Intel PCI and Qualcomm\nUFS hardware."
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "Full timeout recovery, error handling, and power management remain\nfollow-up work."
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "Map shared blk-mq tags directly to UFS task tags, retain request ownership\nwhile commands are in flight, dispatch completion per MCQ completion queue,\nand return polled completions through the blk-mq completion batch."
+    },
+    {
+      "url": "https://lwn.net/Articles/1093887/",
+      "quote": "The driver depends on Rust block, DMA, IRQ, and platform abstractions that\nare intentionally excluded from this posting."
+    },
+    {
+      "url": "https://github.com/SamsungDS/rufs/blob/1fec3019553cd87b4caec22a0a0c60940df8dfad/drivers/rufs/Kconfig",
+      "quote": "Enable the experimental Rust UFS host controller driver. RUFS exposes\n\t  UFS logical units as native blk-mq block devices without depending on\n\t  the SCSI midlayer."
+    }
+  ],
+  "checked": "2026-12-08"
+}

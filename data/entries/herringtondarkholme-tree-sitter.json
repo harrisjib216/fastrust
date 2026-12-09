@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/herringtondarkholme/tree-sitter",
+  "name": "tree-sitter-sg (ast-grep's Rust rewrite of the Tree-sitter runtime)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "The upstream Tree-sitter runtime written in C, used through its Rust binding (the 'C / normal' build), with the same generated grammars",
+  "verdict": "downgrade",
+  "verdict_reason": "On the author's benchmarks the Rust runtime parses 29.74% faster, traverses trees 10.16% faster and cuts ast-grep's end-to-end user CPU by 22.2%, with identical output. But it gets there partly by dropping features: incremental reparsing of an old tree and loading Wasm-compiled grammars are gone, so it is not a replacement for editors; peak memory is 20-30% higher; and the hardware and harness are not published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party write-up with a results table; the fork is public but the post does not give the machine, compiler or the exact benchmark commands.",
+  "claimed_speedup": "Normalized throughput, C = 100: raw parsing 129.74 (+29.74%, peak RSS 8.42–25.70 MiB vs 8.48–21.41 MiB); tree traversal 110.16 (+10.16%, RSS 22.20 vs 20.38 MiB). ast-grep outline over a TypeScript repository: user CPU 0.960 s vs 1.233 s (−22.2%), RSS 34.43 vs 26.52 MiB (+29.8%)",
+  "workload": "Parser benchmark over several language fixtures, a tree-traversal benchmark, and ast-grep's real workload: parse every file of the opencode TypeScript repository and walk each tree to extract a structural outline.",
+  "metric": "throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-07",
+  "benchmark_url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+  "repo_url": "https://github.com/HerringtonDarkholme/tree-sitter",
+  "docs_url": "https://docs.rs/tree-sitter-sg",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with raw pointers and unsafe blocks for ABI compatibility with generated C parsers)",
+  "platforms": "Wherever the Tree-sitter Rust binding builds; generated C grammars and external scanners stay compatible; no Wasm grammar loading",
+  "install": "cargo add tree-sitter-sg (the library is still named tree_sitter)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-12",
+  "one_liner": "A Rust rewrite of Tree-sitter's C runtime for whole-file parsing; about 30% faster raw parsing and 22% less CPU in ast-grep, at the cost of incremental reparsing and some memory.",
+  "how_it_is_fast": "Most parses never fork, so the parser keeps a straight stack and only builds Tree-sitter's graph-structured GLR stack when the grammar actually becomes ambiguous; subtrees are allocated from an arena with compact indexes, and editing-only bookkeeping is kept out of a fresh parse. Incremental old-tree reuse was removed altogether, which took its machinery out of the hot path.",
+  "use_it_when": [
+    "Batch tools that parse whole files from scratch: code search, linters, code-intelligence for AI agents",
+    "You use ast-grep, which is the workload this was tuned for"
+  ],
+  "skip_it_when": [
+    "Editors and language servers that reparse incrementally on every keystroke: old-tree reuse is gone",
+    "You load grammars compiled to WebAssembly",
+    "Memory is tighter than CPU: peak RSS is 20-30% higher"
+  ],
+  "caveats": [
+    "Hardware, compiler and benchmark commands are not stated; the parser fixtures are summarized as one normalized number",
+    "The post reports an earlier version that was 30% faster in the parser benchmark yet slower end to end, so parser-only numbers don't predict application speed",
+    "Written largely by AI agents under review; the runtime still relies on many unsafe blocks"
+  ],
+  "tradeoffs": [
+    "No incremental reparsing and no Wasm grammar loading",
+    "About 8 MiB more peak memory in the ast-grep run"
+  ],
+  "evidence": [
+    {
+      "url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+      "quote": "Raw parsing Throughput: 100 RSS: 8.48–21.41 MiB Throughput: 129.74 RSS: 8.42–25.70 MiB +29.74% throughput +20.0% RSS upper bound"
+    },
+    {
+      "url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+      "quote": "Tree traversal Throughput: 100 RSS: 20.38 MiB Throughput: 110.16 RSS: 22.20 MiB +10.16% throughput +8.9% RSS"
+    },
+    {
+      "url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+      "quote": "Complete ast-grep outline User CPU: 1.233 s RSS: 26.52 MiB User CPU: 0.960 s RSS: 34.43 MiB −22.2% user CPU +29.8% RSS"
+    },
+    {
+      "url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+      "quote": "Native loading of WebAssembly-compiled languages and incremental old-tree reuse were removed."
+    },
+    {
+      "url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+      "quote": "The agent ran that binary across opencode, a real TypeScript repository."
+    },
+    {
+      "url": "https://ast-grep.github.io/blog/tree-sitter-rust-rewrite.html",
+      "quote": "How could a parser become thirty percent faster while the application became slower?"
+    },
+    {
+      "url": "https://github.com/HerringtonDarkholme/tree-sitter/blob/a271a20f8434616c2737fd87d9210ce5fed0daf1/README.md",
+      "quote": "This fork builds a new concrete syntax tree from the complete input on every parse."
+    },
+    {
+      "url": "https://github.com/HerringtonDarkholme/tree-sitter/blob/a271a20f8434616c2737fd87d9210ce5fed0daf1/lib/Cargo.toml",
+      "quote": "name = \"tree-sitter-sg\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

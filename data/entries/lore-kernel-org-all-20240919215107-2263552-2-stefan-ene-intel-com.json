@@ -1,0 +1,82 @@
+{
+  "id": "https://lore.kernel.org/all/20240919215107.2263552-2-stefan.ene@intel.com/",
+  "name": "perf script --new_script (C and Rust event-processing plugins, RFC)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "perf script's built-in Python and Perl scripting (perf script -s), as of kernel 6.11",
+  "verdict": "downgrade",
+  "verdict_reason": "The RFC says compiled C and Rust plugins process perf events \"between 2x to 5x\" faster than the Python and Perl scripting, with Rust fastest, but publishes no workload, event counts, timings or hardware. Replacing an embedded interpreter with native code makes a speedup plausible, but the series was never merged, so there is nothing to install, and mainline perf's existing --dlfilter shared-object hook already runs native event code.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party RFC cover letter (an Intel internship project) mirrored by LWN; a bare range with no benchmark, data, or hardware.",
+  "claimed_speedup": "\"between 2x to 5x speed improvement\" for C and Rust event processing over perf script's Python and Perl scripting; \"anywhere between 2 to 5 times faster\", \"with Rust being the fastest all across\". No timings published",
+  "workload": "Not stated. The RFC adds a perf script --new_script option that loads a compiled .so built from a C or Rust template (tools/perf/new_script_templates) for custom event processing, compared with equivalent Python and Perl scripts.",
+  "metric": "time",
+  "hardware": "",
+  "os": "Linux 6.11-era perf",
+  "toolchain": "",
+  "benchmark_date": "2024-09",
+  "benchmark_url": "https://lwn.net/Articles/991040/",
+  "repo_url": null,
+  "docs_url": "https://lwn.net/Articles/991040/",
+  "license": "GPL-2.0",
+  "usability": "copyable",
+  "language": "C (perf core changes) with C and Rust plugin templates",
+  "platforms": "Linux perf",
+  "install": "Not available: the RFC v1 series was never merged; apply the three patches to a 6.11-era tools/perf by hand",
+  "maintenance_status": "abandoned (RFC v1 from September 2024, no later version)",
+  "stars": null,
+  "last_commit": "2024-09-19",
+  "one_liner": "An unmerged perf RFC adding compiled C and Rust event-processing plugins, claimed 2x to 5x faster than perf's Python and Perl scripts with no data shown.",
+  "how_it_is_fast": "Event-processing code is compiled ahead of time into a shared object that perf calls directly through function pointers, the same dynamic-library approach as --dlfilter, instead of handing every sample to perf's embedded Python or Perl interpreter and building interpreter objects for its fields.",
+  "use_it_when": [
+    "As a pointer: if perf script -s Python processing is your bottleneck, native code through mainline perf's --dlfilter is the supported way to get the same effect"
+  ],
+  "skip_it_when": [
+    "Any real use: the option does not exist in mainline perf",
+    "One-off analysis where writing Python is faster than compiling a plugin"
+  ],
+  "caveats": [
+    "No numbers beyond a 2x-5x range: no workload, event count, trace size, hardware or per-language timings",
+    "Never merged and no follow-up version was posted",
+    "Mainline perf already offers --dlfilter for native, shared-object event handling, which the RFC itself builds on"
+  ],
+  "tradeoffs": [
+    "Plugins must be compiled against perf's headers and an ABI, unlike Python scripts",
+    "Rust plugins go through a C ABI shim (new_script_rs_lib.h)"
+  ],
+  "evidence": [
+    {
+      "url": "https://lwn.net/Articles/991040/",
+      "quote": "With the perf-script custom event processing functionality for C and Rust, we noticed between 2x to 5x speed improvement with our new methods compared to the existent Python and Perl scripting methods."
+    },
+    {
+      "url": "https://lwn.net/Articles/991040/",
+      "quote": "As last tested, the C and Rust approach are anywhere between 2 to 5 times faster than the existent Python and Perl scripting methods, with Rust being the fastest all across!"
+    },
+    {
+      "url": "https://lwn.net/Articles/991040/",
+      "quote": "As of kernel version 6.11, the perf tool has a large overhead for data processing using Python and Perl, given the languages having to use their respective perf built-in interpreters."
+    },
+    {
+      "url": "https://lwn.net/Articles/991040/",
+      "quote": "The new option gave us the flexibility to make use of the fast dlfilter dynamic library approach, as opposed to implementing another interpreting methodology."
+    },
+    {
+      "url": "https://lwn.net/Articles/991040/",
+      "quote": "[RFC v1 0/3] C and Rust support for perf script"
+    },
+    {
+      "url": "https://lwn.net/Articles/991040/",
+      "quote": "tools/perf/util/new_script_rs_lib.h      |  35 +++"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/b83b037f934ea2bca81cc159e11e6814bb435ac7/tools/perf/builtin-script.c",
+      "quote": "OPT_STRING(0, \"dlfilter\", &dlfilter_file, \"file\", \"filter .so file name\"),"
+    },
+    {
+      "url": "https://github.com/torvalds/linux/blob/b83b037f934ea2bca81cc159e11e6814bb435ac7/tools/perf/Documentation/perf-dlfilter.txt",
+      "quote": "This option is used to process data through a custom filter provided by a\ndynamically loaded shared object file."
+    }
+  ],
+  "checked": "2026-12-08"
+}

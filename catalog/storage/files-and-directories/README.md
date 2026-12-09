@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**UltraFastFileSearch (UFFS, NTFS file search engine)**](skyllc-ai-ultrafastfilesearch.md) | A Rust NTFS search engine that reads the Master File Table into a compact index served by a daemon, answering filename queries about 2.8x faster than Everything at the median. | A | ✅ Holds up |
 | [**linereader (borrowed-slice line reader)**](freaky-rust-linereader.md) | Buffered reader that hands out lines as borrowed byte slices; 1.3x BufRead::read_until and 2.1x lines() in a 2019 benchmark. | C | ✅ Holds up |
 | [**std fs::DirEntry::metadata relative to the open directory, fstatat instead of lstat (Rust 1.28)**](std-fs-direntry-metadata-fstatat.md) | Since Rust 1.28, DirEntry::metadata stats the entry relative to the open directory instead of by full path: about 1.3-1.6x faster on a warm cache in its PR. | C | ✅ Holds up |
 | [**std::io::copy offloaded to copy_file_range, sendfile and splice on Linux (Rust 1.50)**](std-io-copy-kernel-copy.md) | Since Rust 1.50, io::copy between std file descriptors on Linux uses copy_file_range, sendfile or splice: 1.4-5.8x faster on 128 KiB copies in its PR. | C | ✅ Holds up |

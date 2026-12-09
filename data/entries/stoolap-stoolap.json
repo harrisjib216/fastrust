@@ -1,0 +1,146 @@
+{
+  "id": "https://github.com/stoolap/stoolap",
+  "name": "Stoolap (embedded SQL database)",
+  "domain": "storage",
+  "category": "embedded-databases",
+  "baseline": "SQLite through rusqlite 0.40.2 (bundled SQLite), opened in memory with the same schema and indexes; DuckDB through the duckdb crate 1.10501.0 also in the table",
+  "verdict": "downgrade",
+  "verdict_reason": "Stoolap beats SQLite on 50 of 53 operations in its own suite, by up to 499x, but every case is a prepared statement repeated hundreds of times over a 10,000-row in-memory table, and the largest wins come from shortcuts rather than faster execution: COUNT(DISTINCT age) in 0.20 us reads the distinct-key count of the age index instead of scanning. On the plain single-row paths the margin is small (UPDATE by ID 0.52 vs 0.53 us, INSERT 0.67 vs 1.36 us), and Stoolap was measured 2.5 months after the comparators with a different best-of rule.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the harness (examples/benchmark.rs and the compare crate) is in the repository and the release profile is in Cargo.toml, but the machine is only 'Apple Silicon', the rustc version isn't stated, and Stoolap and the comparators were run on different dates with different best-of counts.",
+  "claimed_speedup": "Microseconds per operation, Stoolap vs SQLite (DuckDB): SELECT by ID 0.06 vs 0.16 (69.70); Aggregation (GROUP BY) 46.06 vs 1126.52 (102.80); COUNT DISTINCT 0.20 vs 92.07 (190.66); Compare with subquery 2.55 vs 1273.44 (247.97); INNER JOIN 8.29 vs 12.07 (307.31); UPDATE by ID 0.52 vs 0.53 (70.94); INSERT single 0.67 vs 1.36 (122.53). Losses: CASE expression 4.55 vs 4.24, COALESCE + IS NOT NULL 2.78 vs 2.56, Multiple CTEs 14.89 vs 14.77, Derived table 348.66 vs DuckDB 223.94. Tally: 50 wins / 3 losses vs SQLite (94%), top win 499x",
+  "workload": "A users table of 10,000 rows in memory; each of 53 statements (point lookups, index and range scans, updates, deletes, inserts, joins, subqueries, window functions, DISTINCT, LIKE, CTEs) is prepared once and executed 500, 250 or 50 times, reporting the mean per execution. Stoolap is the best of 25 runs, SQLite and DuckDB the best of 10.",
+  "metric": "latency",
+  "hardware": "Apple Silicon (model not stated)",
+  "os": "macOS (implied by Apple Silicon; not stated)",
+  "toolchain": "cargo build --release with the crate's profile (lto = \"thin\", codegen-units = 1, panic = \"abort\", opt-level 3); rustc version not stated (MSRV 1.89)",
+  "benchmark_date": "2026-11-17",
+  "benchmark_url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+  "repo_url": "https://github.com/stoolap/stoolap",
+  "docs_url": "https://docs.rs/stoolap",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets; also a CLI, a C FFI and a WebAssembly build for the browser playground",
+  "install": "cargo add stoolap",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "A pure-Rust embedded SQL database with MVCC and hybrid row/columnar storage; its own suite beats in-memory SQLite on 50 of 53 operations, the biggest wins coming from index shortcuts.",
+  "how_it_is_fast": "Hot rows live in an in-memory MVCC arena and are sealed on checkpoint into immutable columnar volumes with LZ4 row groups, dictionaries and zone maps. Statements are planned once when prepared, joins and indexes are chosen at run time, Rayon runs scans and aggregations in parallel, and a semantic cache answers a query from a cached superset of its rows (a narrower range, a stricter AND, a subset IN list) without touching storage.",
+  "use_it_when": [
+    "Embedded workloads in Rust that run many repeated or narrowing analytical queries over the same tables (dashboards, drill-downs)",
+    "You want MVCC transactions, window functions, time-travel (AS OF) queries and vector search in one pure-Rust dependency",
+    "Avoiding a C toolchain matters (no libsqlite3, no DuckDB C++ build)"
+  ],
+  "skip_it_when": [
+    "You need SQLite's file format, tooling, ecosystem or decades of hardening",
+    "Write-heavy OLTP where the result cache is constantly invalidated: single-row UPDATE and INSERT are within 2x of SQLite",
+    "Large columnar scans on data bigger than memory, where DuckDB is the established choice"
+  ],
+  "caveats": [
+    "Several of the biggest wins use answers SQLite doesn't precompute: COUNT(DISTINCT col) on an indexed column is the index's distinct-key count, so the 460x on COUNT DISTINCT is not a scan-versus-scan comparison",
+    "10,000 rows in memory only; no persistence, no larger tables, no concurrency, and microsecond timings averaged over a few hundred executions",
+    "Stoolap numbers are from 2026-11-17 (best of 25), SQLite and DuckDB from 2026-09-03 (best of 10); the compare crate now pins rusqlite 0.41 and duckdb 1.20000, not the versions in the table",
+    "Machine given only as 'Apple Silicon'; first-party with no variance reported"
+  ],
+  "tradeoffs": [
+    "A young engine (0.5.x) with its own SQL dialect and file format",
+    "The semantic result cache trades memory for latency (64 entries per table by default) and is invalidated by any write to the table"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Rows | 10,000 |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Platform | Apple Silicon |\n| Sampling | best of 25 runs for Stoolap; best of 10 for SQLite and DuckDB |\n| Measured | Stoolap 2026-11-17, `main` at 253631c9; SQLite and DuckDB 2026-09-03 |\n| SQLite | rusqlite v0.40.2 |\n| DuckDB | duckdb v1.10501.0 |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "STOOLAP vs SQLite:    50 wins / 3 losses (94% win rate)"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| SELECT by ID | **0.06** | 0.16 | 69.70 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| UPDATE by ID | **0.52** | 0.53 | 70.94 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| INSERT single | **0.67** | 1.36 | 122.53 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Aggregation (GROUP BY) | **46.06** | 1126.52 | 102.80 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| INNER JOIN | **8.29** | 12.07 | 307.31 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| CASE expression | 4.55 | **4.24** | 180.82 | SQLite |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| COUNT DISTINCT | **0.20** | 92.07 | 190.66 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| COALESCE + IS NOT NULL | 2.78 | **2.56** | 72.09 | SQLite |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Multiple CTEs (2) | 14.89 | **14.77** | 265.89 | SQLite |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Derived table (FROM sub) | 348.66 | 700.80 | **223.94** | DuckDB |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Compare with subquery | **2.55** | 1273.44 | 247.97 | Stoolap |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/BENCHMARKS.md",
+      "quote": "| Compare with subquery | 2.55 us | 1273.44 us | **499x** |"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/examples/benchmark.rs",
+      "quote": "let count_distinct_stmt = db.prepare(\"SELECT COUNT(DISTINCT age) FROM users\").unwrap();"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/examples/benchmark.rs",
+      "quote": "const ROW_COUNT: usize = 10_000;\nconst ITERATIONS: usize = 500; // Point queries"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/compare/src/bin/benchmark_sqlite.rs",
+      "quote": "Connection::open_in_memory().unwrap()"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/src/storage/traits/table.rs",
+      "quote": "/// Get the count of distinct non-null values from an indexed column.\n    /// Used for COUNT(DISTINCT col) optimization without cloning all values."
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/examples/benchmark.rs",
+      "quote": "db.execute(\"CREATE INDEX idx_users_age ON users(age)\", ())"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/docs/_docs/performance/semantic-cache.md",
+      "quote": "Stoolap implements semantic query caching, an intelligent result caching system that can answer new queries by filtering cached results from previous queries."
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/compare/Cargo.toml",
+      "quote": "rusqlite = { version = \"0.41\", features = [\"bundled\"], optional = true }"
+    },
+    {
+      "url": "https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/Cargo.toml",
+      "quote": "[profile.release]\nlto = \"thin\"\ncodegen-units = 1\npanic = \"abort\"\nopt-level = 3"
+    }
+  ],
+  "checked": "2026-12-08"
+}

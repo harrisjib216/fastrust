@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/ierofantis/streaming_sql_engine",
+  "name": "streaming-sql-engine Rust join kernels (sse_native)",
+  "domain": "storage",
+  "category": "query-engines",
+  "baseline": "DuckDB 2.0.1 reading and joining the same CSV files (and the project's own earlier pure-Python joins)",
+  "verdict": "confirm",
+  "verdict_reason": "For the one job it targets, a two-file equality join of 5M-row CSVs written back to CSV, the Rust kernel finished in 0.41x of DuckDB's time on most data shapes with about a tenth of the memory (95-164 MB vs 1.2-1.3 GB) and replaced 2-minute pure-Python joins with 1.5-1.6 s; on wide rows DuckDB was faster (8.1 s vs 9.6 s), as the author points out.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark scripts and per-run reports (machine, versions, ranges, result checksums) are committed, but the machine is a laptop identified only by its CPU family, DuckDB read columns as text to match the engine, and no rustc is stated.",
+  "claimed_speedup": "Join two 5M-row CSVs and write 4,800,000 rows: both files sorted, Rust merge join 1.5 s / 52 MB and file index join 1.6 s / 95 MB vs DuckDB 4.4 s / 1,208 MB, Python merge join 122 s / 68 MB and hash join 134 s / 4,089 MB. File B shuffled 2.36 s / 99 MB vs DuckDB 5.70 s / 1,254 MB (0.41x); both shuffled 2.08 s vs 5.11 s (0.41x); wide rows (2,405 MB input) 9.62 s vs 8.1 s (1.18x, DuckDB faster). SQL queries through the engine vs its pure-Python path: join with filters 72.2 s vs 1.0 s (71x), full join 63.6 s vs 4.4 s (14x)",
+  "workload": "Read two CSV files of 5M rows (503 MB), join them on one key and write the 4.8M-row result as CSV, under six data shapes (sorted, shuffled, wide rows, repeated keys, sparse matches); each run in a fresh process with the inputs in the OS file cache, results checked by row count and checksum.",
+  "metric": "wall-clock time and peak memory",
+  "hardware": "Laptop with an Intel Family 6 Model 140 CPU (4 cores / 8 threads), 31.7 GB RAM",
+  "os": "Windows 11",
+  "toolchain": "sse_native release profile (opt-level 3, lto = true) via maturin; Python 3.14.3; rustc not stated",
+  "benchmark_date": "2026-12-04",
+  "benchmark_url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/README.md",
+  "repo_url": "https://github.com/Ierofantis/streaming_sql_engine",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Python with Rust kernels (PyO3)",
+  "platforms": "CPython wheels; measured on Windows",
+  "install": "pip install streaming-sql-engine",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rust join kernels for a Python streaming SQL engine that join two multi-million-row CSV files about 2.4x faster than DuckDB with about a tenth of its memory, for that one narrow job.",
+  "how_it_is_fast": "Fields stay as bytes and are copied from input to output without being parsed into strings; the unsorted join stores one 64-bit key hash and file offset per row instead of the rows themselves, and sorted inputs use a streaming merge join, so memory stays near 100 MB while all eight threads work.",
+  "use_it_when": [
+    "Joining large CSV files on one key on a machine with limited memory",
+    "The project's Python SQL engine is already in use and its joins are the bottleneck"
+  ],
+  "skip_it_when": [
+    "Anything beyond a two-file equality join: DuckDB is a full analytical database",
+    "Wide rows, where DuckDB was faster",
+    "Files larger than RAM or many-core machines, which were not measured"
+  ],
+  "caveats": [
+    "One job on one laptop; the author says it is not a general comparison with DuckDB",
+    "DuckDB read all columns as text to match the engine; with its own type detection it was up to 16% faster and used 6-26% less memory",
+    "The Python joins were run once each; Rust and DuckDB are medians of 3 or 5 runs"
+  ],
+  "tradeoffs": [
+    "Narrow: equality joins on one key and byte copying, not typed analytics",
+    "A compiled extension inside an otherwise pure-Python package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/README.md",
+      "quote": "| Python, file index join | 129 s | 194 MB |\n| Python, in-memory hash join | 134 s | 4,089 MB |\n| Python, merge join | 122 s | 68 MB |\n| **Rust, file index join** | **1.6 s** | **95 MB** |\n| **Rust, merge join** | **1.5 s** | **52 MB** |\n| DuckDB 2.0.1 | 4.4 s | 1,208 MB |"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/README.md",
+      "quote": "| Wide rows (2.4 GB input) | 9.6 s | 8.1 s | 106 MB | 2,301 MB |"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/README.md",
+      "quote": "- **DuckDB reads the columns as text** here, as this engine does. With its own type detection it was up to 16% faster and used 6–26% less memory."
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/README.md",
+      "quote": "- **This is one job, not a general comparison.** DuckDB is a full analytical database; the Rust kernels do a two-file equality join on one key and copy bytes from input to output. On wide rows DuckDB is faster."
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/README.md",
+      "quote": "| Join, every row returned | 4,800,000 | 63.6 s | 4.4 s | 14x | 2,952 MB | 164 MB |\n| Join with a filter on each file | 128,506 | 72.2 s | 1.0 s | 71x | 3,102 MB | 105 MB |"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/benchmarks/results/rust-vs-duckdb-5m.md",
+      "quote": "- Machine: Intel64 Family 6 Model 140 Stepping 1, GenuineIntel, 4 physical, 8 logical cores, 31.7 GB RAM, Windows-11-10.0.26300-SP0\n- Versions: Python 3.14.3, DuckDB 2.0.1, sse_native 0.1.0"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/benchmarks/results/rust-vs-duckdb-5m.md",
+      "quote": "- Date: 2026-12-04T22:51:21"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/benchmarks/results/rust-vs-duckdb-5m.md",
+      "quote": "| sse-index | 2.36 s | 1.88 – 5.09 s | 99 MB | 4,800,000 | 0.41x |\n| duckdb | 5.70 s | 5.07 – 5.91 s | 1,254 MB | 4,800,000 | 1.00x |"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/benchmarks/results/rust-vs-duckdb-5m.md",
+      "quote": "| sse-index | 2.08 s | 1.68 – 2.28 s | 97 MB | 4,800,000 | 0.41x |\n| duckdb | 5.11 s | 3.93 – 5.91 s | 1,280 MB | 4,800,000 | 1.00x |"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/benchmarks/results/rust-vs-duckdb-5m.md",
+      "quote": "Input 2,405 MB. Engines agree on the result: yes (row count and checksum).\n\n| Engine | Median time | Fastest – slowest | Peak memory | Rows out | Time against duckdb |\n|---|---|---|---|---|---|\n| sse-index | 9.62 s | 8.56 – 11.79 s | 106 MB | 4,800,000 | 1.18x |"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/native/Cargo.toml",
+      "quote": "opt-level = 3"
+    },
+    {
+      "url": "https://github.com/Ierofantis/streaming_sql_engine/blob/c79ea3643dc8735d5d14b737c8bab1cb6d91b71f/native/Cargo.toml",
+      "quote": "lto = true"
+    }
+  ],
+  "checked": "2026-12-08"
+}
