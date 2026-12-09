@@ -1,0 +1,99 @@
+{
+  "id": "https://github.com/danmcleran/tinymind-rs",
+  "name": "tinymind-rs (port of the tinymind C++ embedded neural-network library)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "tinymind (C++), the header-only embedded neural-network library it ports, built with gcc 13.2.1 -O3 for the same Cortex-M4F and Cortex-M0+ boards (its portable build, and its build using the Cortex-M4 SMLAD DSP instructions)",
+  "verdict": "downgrade",
+  "verdict_reason": "On real STM32 boards with matched compiler settings and bit-identical outputs, the Rust port takes fewer cycles than tinymind (C++)'s portable build on most models, 5% to 40% fewer on the int8 CNNs and about half on the 16-bit FFT, but it is slower on the M0+ digits classifier (1.12 vs 1.02 ms), uses 42% more cycles for detection post-processing on the M4F, and the C++ build with the Cortex-M4 DSP instructions is faster than the Rust on every inference model measured.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the board harness and model generators are public, both compilers and their flags are pinned (Rust 1.100.0 with LLVM 23.1.5, gcc 13.2.1 -O3) and matched setting by setting, results are cross-checked by output hashes, and the dates of each row are stated.",
+  "claimed_speedup": "STM32F411 (Cortex-M4F, 100 MHz) and STM32L031 (Cortex-M0+, 32 MHz), Rust vs tinymind (C++): int8 digits classifier 191 µs vs 210 µs on the M4F, 1.12 ms vs 1.02 ms on the M0+; KWS-shaped CNN 1.89 ms and 20.3 ms, 26% and 12% fewer cycles than the C++'s portable build; MLPerf Tiny keyword spotting and ResNet-8 108 ms and 588 ms, 31% fewer cycles; residual digits CNN 287,801 and 719,369 cycles, 40% and 5% fewer; 256-point 16-bit FFT 41,991 and 91,430 cycles, 'about half and 10% fewer' than the best gcc -O3 build; MobileNetV3 1,275,193 cycles (12.8 ms), 10% fewer; detection post-processing 107,082 and 653,218 cycles, 42% and 6% more than the C++. The C++ build with SMLAD is faster than the Rust on every inference model (digits CNN in int8: 166,055 cycles)",
+  "workload": "Inference (and some on-device training) of int8, int16 and fixed-point networks ported from tinymind (C++) and TFLite, on the same two microcontroller boards with the same models, inputs and compiler settings, checking that both builds produce the same output hash and counting cycles.",
+  "metric": "cycles and time per inference",
+  "hardware": "STM32F411 (Cortex-M4F, 100 MHz) and STM32L031 (Cortex-M0+, 32 MHz, 32 KB flash, 8 KB RAM)",
+  "os": "Bare metal",
+  "toolchain": "Rust 1.100.0 (LLVM 23.1.5), opt-level = 3, lto = true, codegen-units = 1, panic = abort, -C target-cpu=cortex-m4 / cortex-m0plus; C++ with gcc 13.2.1 -O3 -mcpu matched",
+  "benchmark_date": "2026-12-01",
+  "benchmark_url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+  "repo_url": "https://github.com/danmcleran/tinymind-rs",
+  "docs_url": "https://docs.rs/tinymind",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "no_std; CI builds for thumbv7em-none-eabihf (Cortex-M4F) and thumbv6m-none-eabi (Cortex-M0+); also runs on desktop hosts",
+  "install": "cargo add tinymind",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "A no_std Rust port of the tinymind C++ embedded neural-network library that matches its outputs bit for bit and beats its portable build on most models, but not its Cortex-M4 DSP build.",
+  "how_it_is_fast": "Same algorithms and fixed-point arithmetic as the C++, verified by output hashes, built with compiler settings matched flag by flag, so the cycle differences come from the Rust code and LLVM's code generation rather than from options. The C++ build that uses the Cortex-M4's SMLAD dual multiply-accumulate instructions explicitly is faster than the Rust on every inference model.",
+  "use_it_when": [
+    "You want tinymind-style quantized inference or on-device learning in a no_std Rust firmware without a C++ toolchain",
+    "Your target lacks DSP extensions (Cortex-M0+) or you compare against tinymind's portable build"
+  ],
+  "skip_it_when": [
+    "You can use tinymind (C++)'s SMLAD build on a Cortex-M4: it was faster than the Rust on every inference model measured",
+    "Your workload is dominated by double-precision code on the M4F, such as detection post-processing, where Rust's software float routines were about half as fast as the C++ toolchain's"
+  ],
+  "caveats": [
+    "First-party; the baseline is the same author's C++ library, and the main comparison is against its portable build rather than its fastest one",
+    "Target tuning matters: -C target-cpu=cortex-m4 makes int8 networks up to a third faster but small Q16.16 networks about a third slower through an LLVM scheduler issue",
+    "A partial port; only the ported paths are compared"
+  ],
+  "tradeoffs": [
+    "API not stable before 1.0",
+    "Slower than tinymind (C++)'s DSP-instruction build on Cortex-M4 parts"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "It has also run on two boards, an STM32F411 (Cortex-M4F, 100 MHz) and an\nSTM32L031 (Cortex-M0+, 32 MHz, 32 KB flash, 8 KB RAM), next to tinymind (C++)\nbuilt for the same boards with the same models, inputs and compiler settings:"
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "- tinymind (C++)'s int8 digits classifier: the Rust build gives the same output\n  hash as the C++ build, in 191 µs per inference on the M4F (C++: 210 µs) and\n  1.12 ms on the M0+ (C++: 1.02 ms).\n- tinymind (C++)'s KWS-shaped convolutional network: the same output hash, in\n  1.89 ms on the M4F and 20.3 ms on the M0+, 26% and 12% fewer cycles than the\n  C++'s portable build."
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "(ResNet-8) models, translated from TFLite: the C++'s output hashes, in 108 ms\n  and 588 ms, 31% fewer cycles than the C++'s portable build for each."
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "A 256-point 16-bit FFT (`int8::QFft1D`) gives tinymind (C++)'s spectrum hash, in 41,991 cycles\n  on the M4F and 91,430 on the M0+: about half and 10% fewer than the best\n  gcc `-O3` build of the C++."
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "In int8, 287,801 cycles\n  on the M4F and 719,369 on the M0+, 40% and 5% fewer than the C++'s portable\n  build"
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "(`tflite_mobilenet_v3_int8`): TFLite Micro's output hash, in 1,275,193\n  cycles (12.8 ms), 10% fewer than the C++'s portable build."
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "- Detection post-processing (192 anchors, fast NMS): the C++'s hash in\n  107,082 cycles on the M4F and 653,218 on the M0+, 42% and 6% more than the\n  C++. On the M4F its double arithmetic runs in Rust's software routines,\n  about half as fast as the C++ toolchain's"
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "On the M4F, tinymind (C++)'s build with the Cortex-M4's DSP instructions (SMLAD)\nis faster than the Rust on every inference model measured (the digits CNN in int8:\n166,055 cycles)."
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/README.md",
+      "quote": "tuning for the core (`-C target-cpu=cortex-m4`, set by your\napplication) makes the int8 networks up to a third faster but small Q16.16\nnetworks such as the anomaly demo about a third slower"
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/bench/README.md",
+      "quote": "with Rust 1.100.0 (LLVM 23.1.5) and the build settings below (the real-input\nFFT rows on 2026-11-15, the log-mel and anomaly-score rows on 2026-11-25,\nthe digits and MobileNetV3 rows on 2026-12-01, with the same compiler)"
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/bench/README.md",
+      "quote": "C++ figures are tinymind (C++)'s own\n(`docs/benchmarks.md`, gcc 13.2.1 `-O3`), measured on these same boards."
+    },
+    {
+      "url": "https://github.com/danmcleran/tinymind-rs/blob/e9e7675e8d1a3f0dbefc6acfbab87d72013b378e/bench/README.md",
+      "quote": "| Optimisation | `-O3` | `opt-level = 3` | `Cargo.toml` |\n| Core | `-mcpu=cortex-m4` / `-mcpu=cortex-m0plus` | `-C target-cpu=cortex-m4` / `cortex-m0plus` | `.cargo/config.toml` |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

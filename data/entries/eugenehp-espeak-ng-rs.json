@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/eugenehp/espeak-ng-rs",
+  "name": "espeak-ng-rs (pure-Rust port of eSpeak NG)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "The eSpeak NG C text-to-speech engine, invoked as the espeak-ng command-line program in a subprocess",
+  "verdict": "reject",
+  "verdict_reason": "The README's '~9 000x' first-phoneme speedup compares an in-process Rust call with spawning the espeak-ng binary for every request, which the README itself says accounts for the whole difference, so it measures process start-up rather than either engine. Its numbers also do not match the committed benchmark report, where the Rust first-phoneme latency is 112 to 172 us rather than ~606 ns, a ratio of roughly 50x (derived from page data), and the report's header says eSpeak NG was not installed for that run. No comparison against libespeak-ng called in process is published.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party and internally inconsistent: the README's headline figures cannot be found in the committed Criterion report, and the baseline is a subprocess rather than the C library.",
+  "claimed_speedup": "README: first-phoneme latency Rust ~606 ns vs C subprocess ~5.5 ms, ~9 000x; synthesizer 380x real time. BENCHMARK.md (2026-05-11, Darwin arm64, rustc 1.95.0): latency/first_phoneme c_cli de/guten 10.121 ms and en/hello 7.877 ms vs rust de/guten 129.998 µs, en/hello 150.481 µs, fr/bonjour 112.122 µs. Roughly 50x to 78x, all of it subprocess start-up (derived from page data)",
+  "workload": "Time from a text input to the first phoneme for short words and phrases (de 'guten', en 'hello', fr 'bonjour'): the Rust library called in process versus the espeak-ng CLI launched as a subprocess per call, which includes process spawn, library initialisation and data-file loading.",
+  "metric": "latency",
+  "hardware": "Apple silicon Mac (Darwin 25.4.0 arm64)",
+  "os": "macOS (Darwin 25.4.0)",
+  "toolchain": "rustc 1.95.0 (2026-04-14), Criterion",
+  "benchmark_date": "2026-05-11",
+  "benchmark_url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/README.md",
+  "repo_url": "https://github.com/eugenehp/espeak-ng-rs",
+  "docs_url": "https://docs.rs/espeak-ng",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (pure Rust; needs eSpeak NG data files for authentic voices)",
+  "install": "cargo add espeak-ng (cargo install espeak-ng for the CLI)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "A pure-Rust port of the eSpeak NG speech synthesizer whose '9,000x faster' claim is a comparison with launching the C program in a subprocess, and does not match its own benchmark report.",
+  "how_it_is_fast": "There is no engine-level speedup claimed: the gain comes from calling the dictionary lookup and rule engine in process instead of starting a new espeak-ng process, initialising the shared library and loading its data files for every request.",
+  "use_it_when": [
+    "You need eSpeak NG-compatible phonemization or synthesis inside a Rust program without linking the C library",
+    "You currently shell out to espeak-ng per request and want to avoid the process start-up cost"
+  ],
+  "skip_it_when": [
+    "You already link libespeak-ng in process: no comparison against the library itself is published",
+    "You need exact parity with upstream in every case: the README notes -x output can still diverge in a few stress edge cases"
+  ],
+  "caveats": [
+    "The baseline is a subprocess per call, so the ratio measures process creation and initialisation, not synthesis",
+    "The README's ~606 ns and ~5.5 ms do not appear in the committed BENCHMARK.md, whose Rust first-phoneme rows are 112 to 172 µs and C rows 7.2 to 10.1 ms",
+    "BENCHMARK.md's header reports 'eSpeak NG: not installed' while still listing C subprocess rows, and notes that some Rust rows measured stub code at the time",
+    "Single Apple silicon machine; first-party"
+  ],
+  "tradeoffs": [
+    "GPL-3.0-or-later, like eSpeak NG",
+    "Needs eSpeak NG's data files for authentic voices; the data-free path uses a generic formant voice"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/README.md",
+      "quote": "| First-phoneme latency | **~606 ns** | ~5.5 ms | **~9 000×** |\n| Synthesizer throughput | **380× real-time** | — | — |"
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/README.md",
+      "quote": "The Rust speedup over C subprocess comes entirely from eliminating process-spawn and\nshared-library initialisation overhead — the in-process dictionary lookup + rule engine\nreturns the first phoneme in under a microsecond."
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/BENCHMARK.md",
+      "quote": "Generated: 2026-05-11 18:46 UTC  \nPlatform: `Darwin 25.4.0 arm64`  \nRust: `rustc 1.95.0 (59807616e 2026-04-14)`  \neSpeak NG: `not installed`"
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/BENCHMARK.md",
+      "quote": "> During the stub phase, Rust `text_to_ipa` rows measure error-path overhead\n> only and will be replaced by real numbers as each module is implemented."
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/BENCHMARK.md",
+      "quote": "| c_cli    | de/guten       | 10.121 ms  | ±2.490 ms   |\n| c_cli    | en/hello       | 7.877 ms   | ±339.980 µs |"
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/BENCHMARK.md",
+      "quote": "| rust     | de/guten       | 129.998 µs | ±2.594 µs   |\n| rust     | en/hello       | 150.481 µs | ±4.226 µs   |"
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/BENCHMARK.md",
+      "quote": "| rust     | fr/bonjour     | 112.122 µs | ±2.932 µs   |"
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/BENCHMARK.md",
+      "quote": "- **c\\_cli** benchmarks include subprocess spawn + espeak-ng initialisation +\n  data file loading on every call"
+    },
+    {
+      "url": "https://github.com/eugenehp/espeak-ng-rs/blob/ab792ae67e81e2991785605cc7eb09ee0487b5a2/Cargo.toml",
+      "quote": "license     = \"GPL-3.0-or-later\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
