@@ -27,6 +27,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](database-servers/particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |
+| [**pgrust (PostgreSQL rewritten in Rust, with the Gravity engine and pgrcolumnar)**](database-servers/malisper-pgrust.md) | PostgreSQL rewritten in Rust with a JIT-compiled vectorized engine and columnar tables; on ClickBench it beats ClickHouse 2.2x hot and 6.5x cold on a c6a.4xlarge. | B | ✅ Holds up |
+| [**ScramDB (PostgreSQL-compatible HTAP database)**](database-servers/scramdb-com.md) | Closed-source, PostgreSQL-compatible HTAP database; on ClickBench it is 390x faster than stock PostgreSQL and ahead of distributed rivals, but level with DuckDB. | B | ✅ Holds up |
 | [**Readyset (SQL query cache for Postgres and MySQL)**](database-servers/readysettech-readyset.md) | Rust caching proxy for Postgres and MySQL that keeps query results fresh from replication; 2x Postgres on all-hit key lookups, 6x-26x on heavy GitLab queries. | C | 🟡 Holds up in part |
 | [**SurrealDB (multi-model database server)**](database-servers/surrealdb-surrealdb.md) | Multi-model database in Rust; on its own crud-bench it writes single records 1.6x-2.1x faster than PostgreSQL 18 but reads and scans 1.6x-2.3x slower. | C | 🟡 Holds up in part |
 
@@ -36,12 +39,15 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**CtrlB (observability data lake, query engine over Parquet)**](query-engines/ctrlb-ai.md) | Closed-source observability lake that queries Parquet in place; its October ClickBench run is 2.4-3.9x faster than DuckDB hot, though native ClickHouse still leads. | B | ✅ Holds up |
 | [**Krishiv (Spark-compatible engine)**](query-engines/krishivai-krishiv-engine.md) | Spark-compatible SQL and DataFrame engine in Rust, run in-process with no JVM; 10.4x faster than Spark 4.2.0 on TPC-H SF100 and 7x on ClickBench. | B | ✅ Holds up |
+| [**Pivot (Pivotlake analytics database on Parquet, Iceberg and Delta Lake)**](query-engines/pivotlake-pivot.md) | Rust analytics database that queries Parquet, Iceberg and Delta Lake in place; on ClickBench it beats DuckDB 2-3x and matches or beats native ClickHouse. | B | ✅ Holds up |
 | [**Sail (Spark-compatible engine)**](query-engines/lakehq-sail.md) | Rust engine built on DataFusion that serves Spark SQL and DataFrame code over Spark Connect; about 10x faster than Spark on TPC-H, and 2x-16x on ClickBench. | B | ✅ Holds up |
 | [**DataFusion Comet (native Spark accelerator)**](query-engines/apache-datafusion-comet.md) | Spark plugin that runs Spark SQL operators natively on DataFusion; 2x faster than Spark 4.2 on 1 TB TPC-DS, but no faster on ClickBench in an older release. | C | ✅ Holds up |
 | [**Apache DataFusion (embeddable SQL query engine)**](query-engines/apache-datafusion.md) | Extensible Rust SQL engine over Arrow and Parquet; its 'fastest Parquet engine' ClickBench claim held on hot runs in 2024, but DuckDB 2.0 is now level or ahead. | B | 🟡 Holds up in part |
 | [**Daft (distributed dataframe engine)**](query-engines/eventual-inc-daft.md) | Python dataframe and SQL engine with a Rust core for tabular and multimodal data; 3.3x Spark on its own old TPC-H run, 2.4x on ClickBench, but well behind DuckDB on one machine. | B | 🟡 Holds up in part |
 | [**Polars (DataFrame and SQL query engine)**](query-engines/pola-rs-polars.md) | Rust DataFrame and SQL engine; about 100x faster than pandas, but its 'fastest on every benchmark' lead over DuckDB holds only on the machines and sizes its page shows. | B | 🟡 Holds up in part |
+| [**roastedDuck (DuckDB 1.5.6-compatible engine ported to Rust)**](query-engines/amirbaron-roastedduck.md) | Independent Rust reimplementation of DuckDB 1.5.6; within 2% of DuckDB on ClickBench at 16 vCPU, but up to 2.3x slower on 192-vCPU machines. | B | 🟡 Holds up in part |
 | [**Spice.ai OSS (Cayenne accelerator)**](query-engines/spiceai-spiceai.md) | SQL federation and acceleration runtime on DataFusion; its Cayenne accelerator beats plain DataFusion hot on ClickBench, but not standalone DuckDB as its blog implies. | B | 🟡 Holds up in part |
 | [**Ballista (distributed DataFusion)**](query-engines/apache-datafusion-ballista.md) | Distributed SQL engine that runs DataFusion plans across a cluster; its 2.3x-3.6x over Spark is first-party, against Spark 4.1.3 run separately. | C | 🟡 Holds up in part |
 | [**Databend (cloud data warehouse)**](query-engines/databendlabs-databend.md) | Rust cloud data warehouse on object storage; its 1.25x-faster-than-Snowflake claim is a 2024 first-party TPC-H run, and independent runs have it well behind ClickHouse. | C | 🟡 Holds up in part |
@@ -105,6 +111,7 @@
 | [**kafkit-client (pure-Rust Kafka 4.x client)**](datastore-clients/crates-io-crates-kafkit-client.md) | Young pure-Rust client for Kafka 4.x; its README reports 10x rdkafka's produce rate and 3.7x its consume rate in one local run that cannot be reproduced. | C | 🟡 Holds up in part |
 | [**scylla (ScyllaDB Rust Driver, async CQL driver)**](datastore-clients/scylladb-scylla-rust-driver.md) | Pure-Rust shard-aware CQL driver for ScyllaDB and Cassandra; about 3x faster than gocql in a 2021 run, level with the DataStax C++ driver in charts. | C | 🟡 Holds up in part |
 | [**fred (async Redis and Valkey client)**](datastore-clients/aembke-fred-rs.md) | Async Redis/Valkey client with automatic pipelining; its own benchmark had it level with redis-rs unpipelined, and its 10x lead came against a pooled, non-sharing redis-rs. | C | ❌ Doesn't hold up |
+| [**rumqttc (MQTT client)**](datastore-clients/bytebeamio-rumqtt-rumqttc.md) | Async and blocking MQTT client for Rust; its published 18x lead over Paho Go compares 100 in-flight publishes with one at a time. | C | ❌ Doesn't hold up |
 
 ## [In-memory caches](caches/README.md)
 

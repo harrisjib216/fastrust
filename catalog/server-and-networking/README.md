@@ -73,6 +73,16 @@
 | [**sockudo-ws**](websockets/sockudo-sockudo-ws.md) | WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18. | C | 🟡 Holds up in part |
 | [**yawc (Yet Another WebSocket Crate)**](websockets/infinitefield-yawc.md) | WebSocket library with compression and HTTP/2 support; 1.25-1.41x tokio-tungstenite's throughput in its authors' run, with tuned buffers and batched replies. | C | 🟡 Holds up in part |
 
+## [Message brokers and MQTT](message-brokers/README.md)
+
+**The default:** Mosquitto or EMQX for MQTT; Apache Kafka for logs.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**krabka (Kafka-compatible broker, formerly Crabka)**](message-brokers/krabka-io-krabka-broker.md) | Kafka-wire-compatible broker with its own KRaft quorum; its authors measure 131% of Apache Kafka 4.3.1's median max-rate throughput on one VM, with most of the gain on 100-byte messages. | C | 🟡 Holds up in part |
+| [**RustKafka (Kafka-compatible broker)**](message-brokers/yuhuotech-rustkafka.md) | Very new Kafka-protocol broker in safe Rust; its author's single-VM run puts it 2% to 48% ahead of Kafka 4.4.0 on producer throughput and 4x on a cold read. | C | 🟡 Holds up in part |
+| [**rumqttd (MQTT broker)**](message-brokers/bytebeamio-rumqtt-rumqttd.md) | Embeddable MQTT broker in Rust; its only published comparison is from 2017, for an earlier codebase, and shows it level with Mosquitto. | C | ❌ Doesn't hold up |
+
 ## [HTTP, DNS and wire-protocol parsing](protocol-parsing/README.md)
 
 **The default:** httparse for HTTP/1 heads, h2's built-in HPACK, hickory-proto for DNS messages.
@@ -100,6 +110,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Phantun (UDP over fake-TCP obfuscator)**](vpns-and-tunnels/dndx-phantun.md) | Rust UDP-over-fake-TCP obfuscator that delivered 1.7-3.1x udp2raw's throughput in its author's 2022 AWS test, using more cores to do it. | C | ✅ Holds up |
 | [**rathole (NAT-traversal reverse tunnel)**](vpns-and-tunnels/rathole-org-rathole.md) | Rust frp alternative for exposing services behind NAT; its 2021 loopback test beat frp 0.38 4.4x on TCP, a 2025 third-party run 1.8x, both CPU-bound. | B | 🟡 Holds up in part |
 | [**BoringTun (Cloudflare's userspace WireGuard)**](vpns-and-tunnels/cloudflare-boringtun.md) | Cloudflare's Rust userspace WireGuard; it never published speed numbers, and the one independent iperf3 test put it at half of wireguard-go's throughput. | B | ❌ Doesn't hold up |
 
@@ -146,4 +157,6 @@
 | [**ztunnel (Istio ambient mode's node proxy)**](proxies/istio-ztunnel.md) | Istio's Rust per-node mTLS proxy; ambient mode added a twelfth of the Envoy sidecars' p99 latency in an independent test, but it only handles L4. | B | ✅ Holds up |
 | [**Ferron 3 (web server and reverse proxy)**](proxies/ferronweb-ferron.md) | Rust web server whose own benchmarks show 1.5x NGINX on tiny files and cached pages, while its chart data has NGINX 1.8x faster as a reverse proxy. | A | 🟡 Holds up in part |
 | [**Pingora (Cloudflare's proxy framework)**](proxies/cloudflare-pingora.md) | Cloudflare's Rust proxy framework; cut CPU 70% vs its NGINX/Lua service, but a third-party one-core test puts it at 0.62x stock NGINX on plain HTTP/1.1. | A | 🟡 Holds up in part |
+| [**Aralez (Pingora-based reverse proxy)**](proxies/sadoyan-aralez.md) | Pingora-based Rust reverse proxy whose README chart beats NGINX, while its own fuller benchmark has NGINX ahead 1.7-1.9x until NGINX starts failing. | C | 🟡 Holds up in part |
+| [**binserve (static web server)**](proxies/mufeedvh-binserve.md) | Rust static web server that tied tuned NGINX and beat untuned NGINX 1.7x in its author's 2022 laptop wrk run. | C | 🟡 Holds up in part |
 | [**rpxy (HTTP reverse proxy)**](proxies/junkurihara-rust-rpxy.md) | Rust HTTP reverse proxy whose "30-60% faster than NGINX" claim was withdrawn by its author in 2026 as an artifact of Docker Desktop on macOS. | C | ❌ Doesn't hold up |
