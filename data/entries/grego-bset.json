@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/grego/bset",
+  "name": "bset (const byte and ASCII sets)",
+  "domain": "text-processing",
+  "category": "string-search",
+  "baseline": "u8::is_ascii_* methods and match on byte ranges (std)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2021 nightly #[bench] results have the stacked byte set testing alphanumerics in 620 ns per 1 KiB against 1,574 ns for is_ascii_alphanumeric, and lowercase in 451 ns against 752 ns. But the plain ASCII set, the variant most people would pick, is slower than std for letters (1,027 vs 820 ns) and lowercase (1,197 vs 752 ns), and the README's 'consistently outperforms' applies only to the stacked byte version. The numbers are from one undated run with no hardware or compiler, on random bytes rather than text. The crate has had no commit since March 2021, and LLVM's vectorisation of simple range checks has improved since, so the std side may have closed the gap.",
+  "evidence_tier": "C",
+  "tier_reason": "Runnable nightly #[bench] code in the repository; no hardware, toolchain or date; first-party.",
+  "claimed_speedup": "Per 1 KiB of random bytes: alphanumeric byte stack 620 ns vs is_ascii_alphanumeric 1,574 ns; lowercase byte stack 451 ns vs is_ascii_lowercase 752 ns; URI reserved byte stack 610 ns vs match 1,294 ns; but letter ascii set 1,027 ns vs is_ascii_alphabetic 820 ns and lowercase ascii set 1,197 ns vs 752 ns",
+  "workload": "Count bytes of a 1024-byte random buffer that belong to a set (lowercase, alphabetic, alphanumeric, URI reserved)",
+  "metric": "ns per iteration (libtest #[bench])",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (libtest #[bench]); version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+  "repo_url": "https://github.com/grego/bset",
+  "docs_url": "https://docs.rs/bset",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "no_std; any Rust target",
+  "install": "cargo add bset",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2021-03-14",
+  "one_liner": "Const-constructible byte and ASCII sets packed as bitmasks; the stacked byte-set variant beat std's is_ascii_* by 1.7-2.5x in a 2021 run, while the plain ASCII set was slower than std for letters.",
+  "how_it_is_fast": "Membership is one table load and a bit test (up to eight sets share one 256-byte table in a stack), replacing chains of range comparisons.",
+  "use_it_when": [
+    "Custom byte classes (URI reserved, delimiters) that std has no method for",
+    "Several classes tested on the same bytes, where a stack shares one table"
+  ],
+  "skip_it_when": [
+    "Standard ASCII classes: is_ascii_* is as fast or faster for letters and lowercase in the crate's own numbers",
+    "You need maintained code"
+  ],
+  "caveats": [
+    "Random-byte input, one undated nightly run, no hardware",
+    "Plain AsciiSet loses to std in two of the four classes",
+    "Unmaintained since March 2021"
+  ],
+  "tradeoffs": [
+    "A ByteStack costs 256 bytes versus 32 for a single ByteSet"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "Stacked full byte set version consistently outperforms both `match`ing and `std`\n`is_ascii_*` functions. For some simple sets, the set version can be a bit slower."
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "test alnum_byte_stack       ... bench:         620 ns/iter (+/- 33) = 1651 MB/s\ntest alnum_is_alnum         ... bench:       1,574 ns/iter (+/- 70) = 650 MB/s"
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "test letter_ascii_set       ... bench:       1,027 ns/iter (+/- 42) = 997 MB/s"
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "test letter_is_alphabetic   ... bench:         820 ns/iter (+/- 42) = 1248 MB/s"
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "test lowercase_ascii_set    ... bench:       1,197 ns/iter (+/- 52) = 855 MB/s"
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "test lowercase_byte_stack   ... bench:         451 ns/iter (+/- 14) = 2270 MB/s\ntest lowercase_is_lowercase ... bench:         752 ns/iter (+/- 33) = 1361 MB/s"
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/README.md",
+      "quote": "test uri_byte_stack         ... bench:         610 ns/iter (+/- 35) = 1678 MB/s\ntest uri_match              ... bench:       1,294 ns/iter (+/- 45) = 791 MB/s"
+    },
+    {
+      "url": "https://github.com/grego/bset/blob/9ef793321b22d6793ab6eab47f762f97279f30f8/benches/main.rs",
+      "quote": "let mut input = [0_u8; SAMPLE_SIZE];\n    thread_rng().fill(&mut input);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

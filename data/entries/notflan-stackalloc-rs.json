@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/notflan/stackalloc-rs",
+  "name": "stackalloc (runtime-sized stack buffers via alloca)",
+  "domain": "concurrency-and-runtime",
+  "category": "allocators",
+  "baseline": "Allocating the same buffer as a Vec on the heap (std, system allocator)",
+  "verdict": "confirm",
+  "verdict_reason": "For a 1,024-byte buffer the README's #[bench] numbers show an uninitialised stack buffer in 3 ns against 13 ns for a Vec, and a zeroed one in 17-22 ns against 36-37 ns, in line with the claim of about 50% or more for small arrays. The benchmark only allocates and frees, so it measures malloc and free against a stack-pointer bump through a C trampoline; in real code the saving is a few nanoseconds per buffer and shrinks as the buffer grows, as the README says. No hardware or toolchain is given.",
+  "evidence_tier": "C",
+  "tier_reason": "libtest benchmarks in the repository; no hardware, allocator or toolchain stated; first-party.",
+  "claimed_speedup": "1024 bytes: stackalloc uninit 3 ns/iter vs Vec 13 ns/iter (55 ns with a runtime size); zeroed 22 ns (17 ns runtime size) vs 36 ns (37 ns)",
+  "workload": "Allocate and drop a 1024-byte buffer, uninitialised or zeroed, with a compile-time or runtime size",
+  "metric": "ns per iteration (libtest #[bench])",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (libtest #[bench]); version not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/notflan/stackalloc-rs/blob/d67e596e43052ff60bcf396c31a7891c77f9f7de/README.md",
+  "repo_url": "https://github.com/notflan/stackalloc-rs",
+  "docs_url": "https://docs.rs/stackalloc",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Targets with a C compiler for the alloca trampoline (built by build.rs)",
+  "install": "cargo add stackalloc",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-01",
+  "one_liner": "Safe closure API for runtime-sized stack buffers through a C alloca trampoline; 3 vs 13 ns to get a 1 KiB uninitialised buffer compared with Vec.",
+  "how_it_is_fast": "Calls a small C function that alloca()s the buffer in its own frame and passes a slice to your closure, so allocation is a stack-pointer adjustment instead of a malloc/free pair.",
+  "use_it_when": [
+    "Hot paths that need a short-lived buffer whose size is only known at runtime and is small",
+    "no-alloc or allocation-sensitive code"
+  ],
+  "skip_it_when": [
+    "Buffers of more than a few KiB (stack overflow risk, and the gain shrinks)",
+    "Fixed sizes, where an array or SmallVec avoids the FFI call"
+  ],
+  "caveats": [
+    "Measures allocation only, not use of the buffer",
+    "No hardware or allocator stated",
+    "First-party"
+  ],
+  "tradeoffs": [
+    "Needs a C compiler at build time",
+    "Large or unbounded sizes can overflow the stack",
+    "The buffer only lives inside the closure"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/notflan/stackalloc-rs/blob/d67e596e43052ff60bcf396c31a7891c77f9f7de/README.md",
+      "quote": "For small (1k or lower) element arrays `stackalloc` can outperform `Vec` by about 50% or more. This performance difference decreases are the amount of memory allocated grows."
+    },
+    {
+      "url": "https://github.com/notflan/stackalloc-rs/blob/d67e596e43052ff60bcf396c31a7891c77f9f7de/README.md",
+      "quote": "test tests::bench::stackalloc_of_uninit_bytes_known   ... bench:           3 ns/iter (+/- 0)\ntest tests::bench::stackalloc_of_uninit_bytes_unknown ... bench:           3 ns/iter (+/- 0)\ntest tests::bench::stackalloc_of_zeroed_bytes_known   ... bench:          22 ns/iter (+/- 0)\ntest tests::bench::stackalloc_of_zeroed_bytes_unknown ... bench:          17 ns/iter (+/- 0)\ntest tests::bench::vec_of_uninit_bytes_known          ... bench:          13 ns/iter (+/- 0)\ntest tests::bench::vec_of_uninit_bytes_unknown        ... bench:          55 ns/iter (+/- 0)\ntest tests::bench::vec_of_zeroed_bytes_known          ... bench:          36 ns/iter (+/- 2)\ntest tests::bench::vec_of_zeroed_bytes_unknown        ... bench:          37 ns/iter (+/- 0)"
+    },
+    {
+      "url": "https://github.com/notflan/stackalloc-rs/blob/d67e596e43052ff60bcf396c31a7891c77f9f7de/src/tests.rs",
+      "quote": "const SIZE: usize = 1024;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

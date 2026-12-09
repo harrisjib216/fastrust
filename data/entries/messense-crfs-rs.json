@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/messense/crfs-rs",
+  "name": "crfs (pure Rust port of CRFsuite tagging)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "CRFsuite (C) through the crfsuite Rust binding 0.3.1",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only number is one micro-benchmark: tagging a nine-item sequence with the repository's tiny test model, 579 ns for crfs against 1185 ns for CRFsuite, about 2x. That measures per-call overhead more than CRF inference, and the CRFsuite side goes through a binding that allocates a CString for every attribute name on every call, so the gap is mostly FFI marshalling. It says little about tagging real feature-rich sequences with a production-sized model.",
+  "evidence_tier": "C",
+  "tier_reason": "Runnable Criterion benchmark in the repository and the machine named, but one tiny model, no toolchain, first-party.",
+  "claimed_speedup": "tag/crfs 579 ns/iter vs tag/crfsuite 1185 ns/iter, about 2.0x (ratio derived from page data)",
+  "workload": "Create a tagger from the bundled tests/model.crfsuite and tag one 9-item sequence of weighted string attributes",
+  "metric": "Time per tagging call (Criterion, bencher output)",
+  "hardware": "MacBook Pro (13-inch, M4 MAX, 2024)",
+  "os": "macOS (implied by the machine)",
+  "toolchain": "",
+  "benchmark_date": "2026-02-01",
+  "benchmark_url": "https://github.com/messense/crfs-rs/blob/a8b5e9914629983b0cc0e6080e7e53a060673024/README.md",
+  "repo_url": "https://github.com/messense/crfs-rs",
+  "docs_url": "https://docs.rs/crfs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; pure Rust",
+  "install": "cargo add crfs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-15",
+  "one_liner": "Pure Rust reader and Viterbi tagger for CRFsuite models; 579 vs 1185 ns per call on a toy model, where the C side pays for its binding's string conversions.",
+  "how_it_is_fast": "Reads the CRFsuite model file in place and runs Viterbi in Rust, so attribute lookups take &str directly instead of converting every attribute to a C string and crossing FFI.",
+  "use_it_when": [
+    "You tag with existing CRFsuite models and want no C dependency",
+    "Many short sequences where per-call overhead matters"
+  ],
+  "skip_it_when": [
+    "You need to train models with the full set of CRFsuite algorithms",
+    "You want a measured speedup on large models: none is published"
+  ],
+  "caveats": [
+    "The CRFsuite side converts every attribute to a CString per call inside the crfsuite binding",
+    "Toy 9-item sequence and test model only",
+    "First-party"
+  ],
+  "tradeoffs": [
+    "Feature coverage follows the port, not upstream CRFsuite"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/messense/crfs-rs/blob/a8b5e9914629983b0cc0e6080e7e53a060673024/README.md",
+      "quote": "Performance comparsion with CRFsuite on MacBook Pro (13-inch, M4 MAX, 2024)"
+    },
+    {
+      "url": "https://github.com/messense/crfs-rs/blob/a8b5e9914629983b0cc0e6080e7e53a060673024/README.md",
+      "quote": "test tag/crfs ... bench:         579 ns/iter (+/- 15)\ntest tag/crfsuite ... bench:        1185 ns/iter (+/- 20)"
+    },
+    {
+      "url": "https://github.com/messense/crfs-rs/blob/a8b5e9914629983b0cc0e6080e7e53a060673024/README.md",
+      "quote": "Last updated on 2026-02-01."
+    },
+    {
+      "url": "https://github.com/messense/crfs-rs/blob/a8b5e9914629983b0cc0e6080e7e53a060673024/benches/crf_bench.rs",
+      "quote": "let buf = fs::read(\"tests/model.crfsuite\").unwrap();"
+    },
+    {
+      "url": "https://github.com/messense/crfs-rs/blob/a8b5e9914629983b0cc0e6080e7e53a060673024/benches/crf_bench.rs",
+      "quote": "let mut tagger = model.tagger().unwrap();\n            let _res = tagger.tag(black_box(&xseq)).unwrap();"
+    },
+    {
+      "url": "https://docs.rs/crate/crfsuite/0.3.1/source/src/lib.rs",
+      "quote": "let name_cstr = CString::new(&attr.name[..]).unwrap();"
+    }
+  ],
+  "checked": "2026-12-09"
+}

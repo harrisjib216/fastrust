@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/aobatact/faster_chars_count",
+  "name": "faster-chars-count (UTF-8 char counting)",
+  "domain": "text-processing",
+  "category": "utf8-and-unicode",
+  "baseline": "std's str::chars().count() as of 2021",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2021 table shows the crate's word-at-a-time count 7.8x faster than std on 10,000 ASCII bytes (604.66 ns vs 4.7231 us) and its AVX2 path faster still. Rust 1.60 then gave Chars::count its own word-at-a-time counter of non-continuation bytes, the same idea as the crate's portable path, so the std baseline in the table no longer exists. Only the AVX2 path might still lead on long strings, and nobody has measured it against current std. The table also has an implausible row: AVX2 takes 14.206 us for 10,000 three-byte characters, slower than for 1,000. The crate has not changed since 2021.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion numbers with no hardware or toolchain, measured before std's change.",
+  "claimed_speedup": "Repeated 'a': length 10000 std 4.7231 us vs chars_count 604.66 ns and AVX2 91.757 ns; length 1000 475.17 ns vs 67.364 ns and 17.839 ns. Repeated '錆': length 1000 std 1.4210 us vs 193.98 ns",
+  "workload": "Count chars in strings of repeated one-byte or three-byte UTF-8 characters, lengths 1 to 10000",
+  "metric": "Time per count",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/aobatact/faster_chars_count/blob/2ae9c735d9fc5ddc6a100e4a58e4c83150e344d9/README.md",
+  "repo_url": "https://github.com/aobatact/faster_chars_count",
+  "docs_url": "https://docs.rs/faster-chars-count",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; AVX2 path on x86_64",
+  "install": "cargo add faster-chars-count",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2021-11-18",
+  "one_liner": "Counts UTF-8 chars by counting non-continuation bytes a word or 32 bytes at a time; std's chars().count() adopted the word-at-a-time approach in Rust 1.60, so the published lead is out of date.",
+  "how_it_is_fast": "Counts bytes that are not UTF-8 continuation bytes (0b10xxxxxx) eight bytes at a time in a u64, or 32 at a time with AVX2, instead of decoding each char.",
+  "use_it_when": [
+    "Pinned toolchains older than Rust 1.60"
+  ],
+  "skip_it_when": [
+    "Any current toolchain: str::chars().count() already counts a word at a time"
+  ],
+  "caveats": [
+    "Baseline is pre-1.60 std",
+    "One AVX2 measurement in the table is clearly off",
+    "Unmaintained since 2021"
+  ],
+  "tradeoffs": [
+    "Extra dependency for a few nanoseconds at best"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/aobatact/faster_chars_count/blob/2ae9c735d9fc5ddc6a100e4a58e4c83150e344d9/README.md",
+      "quote": "Library for counting length of chars faster than `Chars::count()`"
+    },
+    {
+      "url": "https://github.com/aobatact/faster_chars_count/blob/2ae9c735d9fc5ddc6a100e4a58e4c83150e344d9/README.md",
+      "quote": "|1000|475.17 ns|67.364 ns|17.839 ns|\n|10000|4.7231 us|604.66 ns|91.757 ns|"
+    },
+    {
+      "url": "https://github.com/aobatact/faster_chars_count/blob/2ae9c735d9fc5ddc6a100e4a58e4c83150e344d9/README.md",
+      "quote": "|1000|1.4210 us |193.98 ns|40.435 ns |\n|10000|1.8505 us|270.60 ns|14.206 us|"
+    },
+    {
+      "url": "https://github.com/aobatact/faster_chars_count/blob/2ae9c735d9fc5ddc6a100e4a58e4c83150e344d9/src/lib.rs",
+      "quote": "Idea is that we only needs to count the byte witch is not a continuation byte."
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/7737e0b5c4103216d6fd8cf941b7ab9bdbaace7c/library/core/src/str/count.rs",
+      "quote": "To count the number of characters, we can just count the number of bytes in\n//! the string which are not continuation bytes, which can be done many bytes at\n//! a time fairly easily."
+    },
+    {
+      "url": "https://github.com/rust-lang/rust/blob/7737e0b5c4103216d6fd8cf941b7ab9bdbaace7c/library/core/src/str/iter.rs",
+      "quote": "fn count(self) -> usize {\n        super::count::count_chars(self.as_str())"
+    }
+  ],
+  "checked": "2026-12-09"
+}

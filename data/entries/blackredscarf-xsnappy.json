@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/blackredscarf/xsnappy",
+  "name": "xsnappy (Snappy port)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "Google's C++ Snappy (a prebuilt libsnappy.dll committed to the repository)",
+  "verdict": "reject",
+  "verdict_reason": "The README shows xsnappy 2.5-5x faster than 'cpp', but the C++ numbers are far below what C++ Snappy normally does. Its txt2 decompression is 176.779 M/s here, while rust-snappy's README measured C++ Snappy 1.1.8 at 916.6 MB/sec on the same file on a similar i7-6900K. xsnappy's own 488.38 M/s is about half of that and of snap's 1001.8. The C++ side is a libsnappy.dll of unknown version and build flags shipped in the repository, which looks like an unoptimised build. On the same comparison xsnappy also compresses urls at 461.47 M/s against 566.3 MB/sec for C++ and 542.0 for snap. xsnappy is a single 2021 release.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion results with the CPU named; the baseline binary's build is unknown.",
+  "claimed_speedup": "Claimed: compress urls 102.937 M/s (cpp) vs 461.47 M/s; decompress txt2 176.779 M/s vs 488.38 M/s; decompress html 542.587 M/s vs 1.4985 G/s. Reference: rust-snappy README has C++ Snappy 1.1.8 at 916.6 MB/sec (txt2 decompress) and 566.3 MB/sec (urls compress) on an i7-6900K",
+  "workload": "Compress and decompress the Snappy test corpus, allocating a fresh output Vec per call",
+  "metric": "Throughput (Criterion)",
+  "hardware": "Intel i7-8700K",
+  "os": "Windows (prebuilt DLL)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/blackredscarf/xsnappy/blob/370c7541ad810f2b94b1d0b0b989b3ba452d2622/README.md",
+  "repo_url": "https://github.com/blackredscarf/xsnappy",
+  "docs_url": "https://docs.rs/xsnappy",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add xsnappy",
+  "maintenance_status": "abandoned",
+  "stars": null,
+  "last_commit": "2021-02-28",
+  "one_liner": "Rust Snappy port whose 2.5-5x lead over C++ rests on a prebuilt DLL that runs several times slower than C++ Snappy measured elsewhere; snap is faster than xsnappy.",
+  "how_it_is_fast": "A straightforward port of the Go/C++ Snappy block format; no technique beyond the reference design.",
+  "use_it_when": [
+    "Never in preference to snap"
+  ],
+  "skip_it_when": [
+    "Always: use snap (BurntSushi/rust-snappy), which matches C++ Snappy"
+  ],
+  "caveats": [
+    "The C++ baseline is a committed libsnappy.dll of unknown version and flags",
+    "Single release in 2021"
+  ],
+  "tradeoffs": [
+    "Raw block format only"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/blackredscarf/xsnappy/blob/370c7541ad810f2b94b1d0b0b989b3ba452d2622/README.md",
+      "quote": "Benchmarks were run on an Intel i7-8700K."
+    },
+    {
+      "url": "https://github.com/blackredscarf/xsnappy/blob/370c7541ad810f2b94b1d0b0b989b3ba452d2622/README.md",
+      "quote": "compress/zflat01_urls           102.937 M/s           461.47 M/s"
+    },
+    {
+      "url": "https://github.com/blackredscarf/xsnappy/blob/370c7541ad810f2b94b1d0b0b989b3ba452d2622/README.md",
+      "quote": "decompress/uflat00_html         542.587 M/s           1.4985 G/s"
+    },
+    {
+      "url": "https://github.com/blackredscarf/xsnappy/blob/370c7541ad810f2b94b1d0b0b989b3ba452d2622/README.md",
+      "quote": "decompress/uflat06_txt2         176.779 M/s           488.38 M/s"
+    },
+    {
+      "url": "https://github.com/blackredscarf/xsnappy/blob/370c7541ad810f2b94b1d0b0b989b3ba452d2622/snappy_test/README.md",
+      "quote": "needn't install anything on Windows because I have added the `libsnappy.dll` in this directory."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-snappy/blob/26973271c231caca7619107a4b9033a1cbfd3139/README.md",
+      "quote": "decompress/uflat07_txt2 1.09 130.2±0.93µs 916.6 MB/sec 1.00 119.2±0.96µs 1001.8 MB/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-snappy/blob/26973271c231caca7619107a4b9033a1cbfd3139/README.md",
+      "quote": "compress/zflat01_urls 1.00 1182.3±8.89µs 566.3 MB/sec 1.04 1235.3±11.99µs 542.0 MB/sec"
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-snappy/blob/26973271c231caca7619107a4b9033a1cbfd3139/README.md",
+      "quote": "These benchmarks were run with Snappy/C++ 1.1.8."
+    },
+    {
+      "url": "https://github.com/BurntSushi/rust-snappy/blob/26973271c231caca7619107a4b9033a1cbfd3139/README.md",
+      "quote": "Benchmarks were run on an Intel i7-6900K."
+    }
+  ],
+  "checked": "2026-12-09"
+}
