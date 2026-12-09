@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/otl/xort",
+  "name": "xort (parallel sort, against GNU sort)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU coreutils sort 9.4 under LC_ALL=C, using all cores",
+  "verdict": "confirm",
+  "verdict_reason": "With both tools in the C locale on the same 4 cores and output checked byte-identical, xort sorted 10M integers 2.37x faster, 8M text lines 1.74x faster and an external (-S 4M) sort of 10M ints 1.39x faster (derived from page data). The README deliberately avoids GNU sort's slow UTF-8 collation, so these are conservative; multi-key -k sorts are only on par.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the hyperfine script that generates the results file is in the repository, the CPU, core count, kernel and tool versions are recorded, outputs are verified identical before timing, and the release profile is in Cargo.toml; only 3 timed runs per case.",
+  "claimed_speedup": "4-core Xeon @ 2.80GHz, LC_ALL=C, hyperfine: 10M ints -n 4.81 s vs 2.03 s (2.37×); 10M decimals 4.92 s vs 2.32 s (2.12×); 8M text lines 2.15 s vs 1.23 s (1.74×); -u 2.54 s vs 1.54 s (1.65×); top-100 2.12 s vs 0.64 s (3.33×, against full sort); external -S 4M on 10M rows 8.080 s vs 5.794 s",
+  "workload": "In-memory sorts of 1M-100M generated integers, decimals and text lines across several distributions, field-key sorts, and an external merge sort with a 4 MB memory budget",
+  "metric": "wall time (hyperfine mean of 3 runs after a warm-up)",
+  "hardware": "Intel Xeon Processor @ 2.80GHz, 4 cores, 15.7 GiB RAM (virtual machine, ext4)",
+  "os": "Linux 6.18.5",
+  "toolchain": "Release profile with thin LTO and codegen-units = 1; GNU sort 9.4; hyperfine 1.20.0",
+  "benchmark_date": "2026-07",
+  "benchmark_url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/benchmarks/results.md",
+  "repo_url": "https://github.com/otl/xort",
+  "docs_url": "https://docs.rs/xort",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like systems; single binary",
+  "install": "cargo install xort",
+  "maintenance_status": "stale (last commit 2026-07-08; release 0.1.1 in June 2026)",
+  "stars": null,
+  "last_commit": "2026-07-08",
+  "one_liner": "Parallel, GNU-flag-compatible sort with byte-identical C-locale output: 1.7-2.4x faster than GNU sort on 4 cores, plus CSV, JSONL and top-N modes.",
+  "how_it_is_fast": "It sorts in parallel across all cores, compares raw bytes, extracts each key once up front (decorate-sort-undecorate) instead of re-parsing per comparison, and for -n on exact i64 values switches to a stable LSD radix sort; --top N does bounded selection instead of a full sort.",
+  "use_it_when": [
+    "Large sort pipelines in scripts where GNU sort is the bottleneck",
+    "You want sort | head, sort | uniq -c, CSV or JSONL sorting in one tool"
+  ],
+  "skip_it_when": [
+    "Locale-aware collation: xort compares bytes like LC_ALL=C",
+    "Multi-key -k sorts, where it measured roughly on par with GNU"
+  ],
+  "caveats": [
+    "One 4-core VM, 3 runs per case",
+    "The --top 3.33x compares bounded selection with a full sort",
+    "Single author; young project with few releases"
+  ],
+  "tradeoffs": [
+    "Uses every core by default, which may contend with other work in a pipeline"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/README.md",
+      "quote": "Measured with [`hyperfine`](https://github.com/sharkdp/hyperfine) against\n**GNU coreutils sort 9.4**. To be fair, **both tools run under `LC_ALL=C` and\nuse all cores** — we deliberately do *not* exploit GNU sort's much larger\nslowdown in a UTF-8 locale. Output is verified **byte-identical** to GNU."
+    },
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/README.md",
+      "quote": "| Numeric, 10M ints (`-n`) | 4.81 s | **2.03 s** | **2.37×** |\n| Float, 10M decimals (`-n`) | 4.92 s | **2.32 s** | **2.12×** |\n| Text, 8M lines | 2.15 s | **1.23 s** | **1.74×** |\n| Unique text, 8M lines (`-u`) | 2.54 s | **1.54 s** | **1.65×** |\n| Top-100, 10M ints (`--top 100`) | 2.12 s | **0.64 s** | **3.33×** |"
+    },
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/README.md",
+      "quote": "multi-key sorts\n(e.g. `-k2,2 -k3,3n`) land **roughly on par** with GNU"
+    },
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/benchmarks/results.md",
+      "quote": "| CPU | Intel(R) Xeon(R) Processor @ 2.80GHz |\n| Cores | 4 |\n| RAM | 15.7 GiB |\n| Kernel | Linux 6.18.5 |"
+    },
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/benchmarks/results.md",
+      "quote": "- 3 timed runs, 1 warmup (page cache primed); inputs are regular files."
+    },
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/benchmarks/results.md",
+      "quote": "| `GNU sort -S 4M` | 8.080 ± 0.052 | 8.024 | 8.126 | 3.67 ± 0.17 |\n| `xort -S 4M (external)` | 5.794 ± 0.102 | 5.679 | 5.873 | 2.63 ± 0.13 |"
+    },
+    {
+      "url": "https://github.com/otl/xort/blob/b5f4307581478c4a0fd5cc1a94a7aacbbb5d09fd/benchmarks/results.md",
+      "quote": "Forced spill with `-S 4M` on 10000000 rows"
+    }
+  ],
+  "checked": "2026-12-09"
+}
