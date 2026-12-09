@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Prns (personal-rns: a Rust reimplementation of the Reticulum network stack, no_std core, with TypeScript and other SDKs)**](kenakafrosty-prns.md) | A Rust reimplementation of Reticulum that moves a median 9.6x (1.0-110x) the throughput of stock Python RNS 1.5.4 across 30 published loopback comparisons. | A | ✅ Holds up |
 | [**rDNS (rdns-server, caching DNS resolver and authoritative server)**](zerosandonesllc-rdns.md) | Rust DNS server whose own benchmark puts it level with multi-threaded Unbound on cached queries, not faster, with Unbound ahead on latency. | C | ✅ Holds up |
 | [**Rustyfin (Jellyfin-compatible media server)**](mensonones-rustyfin.md) | Rust media server speaking the Jellyfin API; starts in 0.6 s vs 6.0 s and idles at 11 MiB vs 391 MiB against Jellyfin 12.4 in the same container. | C | ✅ Holds up |
 | [**rsntp (multi-threaded NTP server front end)**](mlichvar-rsntp.md) | Experimental multi-threaded NTP server front end that, in a chart from chrony's own maintainer, keeps answering at higher request rates than chronyd before dropping packets. | D | ✅ Holds up |

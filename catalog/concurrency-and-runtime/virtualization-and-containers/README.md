@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**Kiri (container runtime with a Docker Engine API)**](libracoder-kiri.md) | A Docker-API-compatible container engine whose own benchmarks start a container 3.7x faster than Docker Engine on Linux and 80x faster than Docker Desktop on a Mac. | C | ✅ Holds up |
+| [**kern (daemonless rootless container runtime and AI-agent sandbox in Rust; kern-sandbox and kern-pi on npm, kern-sandbox on PyPI)**](getkern-kern.md) | A daemonless rootless container runtime that starts a box in about 3.6-4 ms, 80x faster than docker run but 3.6x faster than rootless runc and level with bubblewrap. | A | 🟡 Holds up in part |
 | [**microsandbox (local libkrun microVM sandboxes)**](superradcompany-microsandbox.md) | Rust microVM sandbox runner on libkrun: a 320 ms cold start vs 463 ms for docker run in the vendor's bare-metal harness; the speed is libkrun's. | A | 🟡 Holds up in part |
 | [**Monty (Pydantic's sandboxed Python interpreter in Rust)**](pydantic-monty.md) | Pydantic's Rust Python-subset sandbox: 0.8 ms to a new pooled sandbox vs 195 ms for a Docker container start, but slower than plain exec() and not full Python. | A | 🟡 Holds up in part |
 | [**boxr (daemonless OCI container engine)**](kchaitanya863-boxr.md) | Rust OCI container engine with a Podman-compatible CLI; starts a trivial container in 134 ms vs Podman's 217 ms in one outside test. | B | 🟡 Holds up in part |

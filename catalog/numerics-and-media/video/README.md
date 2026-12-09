@@ -7,6 +7,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**shepherd (distributed ffmpeg chunk encoder)**](martindisch-shepherd.md) | Splits a video into chunks and encodes them on several SSH hosts with ffmpeg; 1.77x faster with four machines and 2.42x with six than the fastest one alone. | C | ✅ Holds up |
+| [**vapoursynth-fftspectrum-rs (FFT spectrum VapourSynth plugin)**](sgt0-vapoursynth-fftspectrum-rs.md) | Drop-in FFT-spectrum VapourSynth filter on rustfft; 2.29x faster than the fftspectrum plugin on 1080p frames, at about 4x the CPU time. | C | ✅ Holds up |
 | [**rav1d (AV1 decoder, Rust port of dav1d)**](memorysafety-rav1d.md) | Memory-safe Rust port of the dav1d AV1 decoder; it aims for parity with dav1d but runs about 5-9% slower in every published measurement. | A | 🟡 Holds up in part |
 | [**rust_h265 (pure-Rust HEVC decoder)**](roticv-rust-h265.md) | Standalone pure-Rust HEVC decoder that by its own benchmarks is 1.5x-1.6x slower than single-threaded FFmpeg on 8-bit video and 1.3x-1.5x faster on 10-bit. | A | 🟡 Holds up in part |
 | [**av1oxide (pure-Rust AV1 decoder reimplementing dav1d)**](hakantr-av1oxide.md) | Pure-Rust, libdav1d-ABI-compatible AV1 decoder: 1.2x to 1.4x slower than dav1d overall, faster on one of sixteen workloads. | C | 🟡 Holds up in part |

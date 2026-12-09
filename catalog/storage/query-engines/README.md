@@ -7,6 +7,8 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**ArrowMetal (datafusion-arrowmetal GPU optimizer rule)**](singhpratech-arrowmetal.md) | DataFusion optimizer rule that runs large sorts and some group-bys on the Apple silicon GPU: full sorts 6.9-28.8x faster than DataFusion on an M4 Max. | A | ✅ Holds up |
+| [**datafox (embeddable Datalog engine in Rust, with npm and Bun bindings)**](leostera-datafox.md) | An embeddable Datalog engine that, on its own published suite, runs 1.6-12.9x faster than the fastest of Soufflé, Ascent, Crepe, datafrog and Nemo on one thread and 4.5-20x faster on 16-20 threads. | A | ✅ Holds up |
+| [**FlowState (Rust as-of joins and streaming temporal alignment, PyPI: flowstate-asof)**](ryanjhamby-flowstate.md) | A Rust as-of join and streaming alignment library that beats pandas merge_asof 4-6x but is about 1.4x slower than Polars, as its README says. | A | ✅ Holds up |
 | [**CtrlB (observability data lake, query engine over Parquet)**](ctrlb-ai.md) | Closed-source observability lake that queries Parquet in place; its October ClickBench run is 2.4-3.9x faster than DuckDB hot, though native ClickHouse still leads. | B | ✅ Holds up |
 | [**Krishiv (Spark-compatible engine)**](krishivai-krishiv-engine.md) | Spark-compatible SQL and DataFrame engine in Rust, run in-process with no JVM; 10.4x faster than Spark 4.2.0 on TPC-H SF100 and 7x on ClickBench. | B | ✅ Holds up |
 | [**Pivot (Pivotlake analytics database on Parquet, Iceberg and Delta Lake)**](pivotlake-pivot.md) | Rust analytics database that queries Parquet, Iceberg and Delta Lake in place; on ClickBench it beats DuckDB 2-3x and matches or beats native ClickHouse. | B | ✅ Holds up |
