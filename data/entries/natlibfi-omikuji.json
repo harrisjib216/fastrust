@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/natlibfi/omikuji",
+  "name": "Omikuji (Parabel/Bonsai extreme multi-label classifier)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "The original C++ Parabel implementation (Prabhu et al., 2018), and the original Bonsai implementation",
+  "verdict": "confirm",
+  "verdict_reason": "On a quad-core i7-6700 Omikuji trained Parabel-style trees 1.3x (EURLex-4K, 18 s vs 14 s) to 1.7x (Amazon-670K, 404 s vs 234 s) faster than the C++ original with the same precision, and Bonsai-style trees 2.6x to 4.6x faster. The gain comes from parallelizing within each tree, whereas Parabel only runs one thread per tree (3 trees by default), so it holds or grows on more cores. The numbers date from 2019 on one machine, but the Parabel and Bonsai baselines have not changed since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party runs on public XC-repository datasets with the CPU named and precision reported alongside time; no compiler versions, flags or run counts are given.",
+  "claimed_speedup": "Training time on a quad-core i7-6700, Parabel vs Omikuji (balanced, cluster.k=2): EURLex-4K 18s vs 14s, Amazon-670K 404s vs 234s, WikiLSHTC-325K 959s vs 659s, 'trains 1.3x to 1.7x faster' at equal P@1/3/5; Bonsai vs Omikuji (unbalanced k-means trees): EURLex-4K 87s vs 19s, Amazon-670K 5,759s vs 1,753s, WikiLSHTC-325K 11,156s vs 4,259s, 'training 2.6x to 4.6x faster'",
+  "workload": "Train partitioned label trees on three Extreme Classification Repository datasets (EURLex-4K, Amazon-670K, WikiLSHTC-325K) and score precision at 1/3/5",
+  "metric": "Training wall-clock time, with P@1, P@3, P@5",
+  "hardware": "Intel Core i7-6700 (quad-core), all cores allowed",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019",
+  "benchmark_url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+  "repo_url": "https://github.com/NatLibFi/omikuji",
+  "docs_url": "https://docs.rs/omikuji",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (with Python bindings)",
+  "platforms": "Any Rust target; PyPI wheels for CPython 3.10-3.14 on manylinux x86_64, macOS universal2 and Windows",
+  "install": "cargo install omikuji --features cli, or pip install omikuji",
+  "maintenance_status": "active (maintained by the National Library of Finland since August 2026; last commit 2026-10-12)",
+  "stars": null,
+  "last_commit": "2026-10-12",
+  "one_liner": "Rust reimplementation of Parabel and Bonsai extreme multi-label tree classifiers that trains 1.3-1.7x (Parabel) and 2.6-4.6x (Bonsai) faster on four cores at the same precision.",
+  "how_it_is_fast": "Parallelizes both across trees and within a tree (clustering and per-node linear classifiers run on a work-stealing pool), so it is not limited to one thread per tree like the C++ Parabel; sparse features and liblinear-style solvers are implemented natively.",
+  "use_it_when": [
+    "You train extreme multi-label models (thousands to millions of labels) on a multi-core machine",
+    "You use Annif or want Parabel/Bonsai-quality models from Python"
+  ],
+  "skip_it_when": [
+    "You need deep-learning XMC methods (AttentionXML, transformers) that beat tree models on precision",
+    "You only have as many cores as Parabel has trees, where the gap shrinks"
+  ],
+  "caveats": [
+    "2019 measurements on one quad-core machine; never re-run",
+    "Bonsai precision on the two large datasets is copied from the paper because the original could not finish prediction on that machine",
+    "The speedup comes from using more cores than Parabel's default three trees"
+  ],
+  "tradeoffs": [
+    "Memory use on the largest datasets is not reported"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "All tests below are run on a quad-core Intel® Core™ i7-6700 CPU, and we allowed as many cores to be utilized as possible."
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "Compared to the [original implementation](http://manikvarma.org/code/Parabel/download.html) written in C++, which can only utilize the same number of CPU cores as the number of trees (3 by default), Omikuji maintains the same level of precision but trains 1.3x to 1.7x faster on our quad-core machine."
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "|  EURLex-4K      \t| P@1        \t| 82.2    \t| 82.1                                     \t|\n|                 \t| P@3        \t| 68.8    \t| 68.8                                     \t|\n|                 \t| P@5        \t| 57.6    \t| 57.7                                     \t|\n|                 \t| Train Time \t| 18s     \t| 14s                                      \t|"
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "| Amazon-670K     \t| P@1        \t| 44.9    \t| 44.8                                     \t|\n|                 \t| P@3        \t| 39.8    \t| 39.8                                     \t|\n|                 \t| P@5        \t| 36.0    \t| 36.0                                     \t|\n|                 \t| Train Time \t| 404s    \t| 234s                                     \t|"
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "|  WikiLSHTC-325K \t| P@1        \t| 65.0    \t| 64.8                                     \t|\n|                 \t| P@3        \t| 43.2    \t| 43.1                                     \t|\n|                 \t| P@5        \t| 32.0    \t| 32.1                                     \t|\n|                 \t| Train Time \t| 959s    \t| 659s                                     \t|"
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "Omikuji also achieves the same precisions while training 2.6x to 4.6x faster on our quad-core machine."
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "|  EURLex-4K      \t| P@1        \t| 82.8    \t| 83.0                                                         \t|\n|                 \t| P@3        \t| 69.4    \t| 69.5                                                         \t|\n|                 \t| P@5        \t| 58.1    \t| 58.3                                                         \t|\n|                 \t| Train Time \t| 87s     \t| 19s                                                          \t|"
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "| Amazon-670K     \t| P@1        \t| 45.5*   \t| 45.6                                                         \t|\n|                 \t| P@3        \t| 40.3*   \t| 40.4                                                         \t|\n|                 \t| P@5        \t| 36.5*   \t| 36.6                                                         \t|\n|                 \t| Train Time \t| 5,759s  \t| 1,753s                                                       \t|"
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "|  WikiLSHTC-325K \t| P@1        \t| 66.6*   \t| 66.6                                                         \t|\n|                 \t| P@3        \t| 44.5*   \t| 44.4                                                         \t|\n|                 \t| P@5        \t| 33.0*   \t| 33.0                                                         \t|\n|                 \t| Train Time \t| 11,156s \t| 4,259s                                                       \t|"
+    },
+    {
+      "url": "https://github.com/NatLibFi/omikuji/blob/5d5d54efdc96769047aa144cf3585c8d48135b25/README.md",
+      "quote": "Since August 2026, the codebase is maintained by the National Library of Finland"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/aldaronlau/png_pong",
+  "name": "png_pong (pure Rust PNG/APNG encoder and decoder)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "The png crate (image-rs), 0.16.8 in the comparison; lodepng alongside",
+  "verdict": "reject",
+  "verdict_reason": "png_pong's own table shows the default png crate faster almost everywhere: decoding a 256x256 sRGBA file took 901.98 µs against 686.29 µs for png, and encoding a 64x64 sRGBA image 700.80 µs against 203.02 µs (about 3.5x slower, derived from page data). The README itself says png 'has caught up'. png_pong only beats lodepng, which it was ported from. The table was made in 2021 against png 0.16.8, and png has since gained much faster inflate and filtering, so the gap is unlikely to have closed.",
+  "evidence_tier": "C",
+  "tier_reason": "Public Criterion comparison crate with pinned versions of every library and the Rust version stated; no hardware, and the README marks the table as out of date.",
+  "claimed_speedup": "Rust 1.52.1, µs: decode sRGBA 256x256 png_pong 901.98 vs png 686.29 vs lodepng 982.76; decode sRGB 256x256 752.95 vs 643.09; encode sRGBA 64x64 png_pong 700.80 vs png 203.02 vs lodepng 982.63",
+  "workload": "Decode and encode eight PNG test images from 1x1 to 4096x4096 (sRGB and sRGBA) in memory",
+  "metric": "Time per image (Criterion, µs)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust 1.52.1",
+  "benchmark_date": "2021-05",
+  "benchmark_url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/README.md",
+  "repo_url": "https://github.com/AldaronLau/png_pong",
+  "docs_url": "https://docs.rs/png_pong",
+  "license": "(Apache-2.0 OR BSL-1.0 OR MIT) AND Zlib",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target (MSRV 1.91); forbids unsafe",
+  "install": "cargo add png_pong",
+  "maintenance_status": "active (last commit 2026-07-15)",
+  "stars": null,
+  "last_commit": "2026-07-15",
+  "one_liner": "Safe pure-Rust PNG/APNG codec derived from lodepng; faster than lodepng but slower than the default png crate in its own benchmarks.",
+  "how_it_is_fast": "Replaced lodepng's own inflate with miniz_oxide and rewrote the codec around pix rasters, which is why it beats lodepng; it has no SIMD filtering or fast inflate path like the png crate's.",
+  "use_it_when": [
+    "You need APNG encoding or chunk-level PNG access with #![forbid(unsafe_code)] and a pix-based API"
+  ],
+  "skip_it_when": [
+    "You just need fast PNG encode or decode: the png crate (or image, which wraps it) was faster in png_pong's own table"
+  ],
+  "caveats": [
+    "Table is from Rust 1.52.1 and png 0.16.8 (2021); the README says 'TODO: Update'",
+    "No hardware stated",
+    "The libpng-sys rows are not valid: the bench passes a null buffer when encoding RGBA and a row stride of width (not width x channels) when decoding, and ignores the return codes"
+  ],
+  "tradeoffs": [
+    "Slower than png on most sizes in both directions"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/README.md",
+      "quote": "[png] - The one everyone uses (used to be able to load less pngs than\n  png\\_pong and slower, but has caught up)."
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/README.md",
+      "quote": "TODO: Update, ran on older png\\_pong and Rust 1.52.1"
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/README.md",
+      "quote": "| Library    | sRGB 1x1 | sRGBA 1x1 | sRGB 64x64 | sRGBA 64x64 | sRGB 256x256 | sRGBA 256x256 | sRGB 4096x4096 | sRGBA 4096x4096 |\n|------------|----------|-----------|------------|-------------|--------------|---------------|----------------|-----------------|\n| png_pong   | 41.956   | 8.2661    | 1\\_025.7   | 700.80      | 2\\_646.1     | 5\\_061.5      | 587\\_320       | 3\\_587\\_100     |\n| png        | 29.538   | 9.4122    | 213.49     | 203.02      | 944.99       | 1\\_534.3      | 201\\_680       | 1\\_535\\_300     |\n| lodepng    | 59.989   | 10.700    | 1\\_399.3   | 982.63      | 3\\_391.3     | 6\\_664.7      | 831\\_190       | 3\\_394\\_900     |"
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/README.md",
+      "quote": "| Library    | sRGB 1x1 | sRGBA 1x1 | sRGB 64x64 | sRGBA 64x64 | sRGB 256x256 | sRGBA 256x256 | sRGB 4096x4096 | sRGBA 4096x4096 |\n|------------|----------|-----------|------------|-------------|--------------|---------------|----------------|-----------------|\n| png_pong   | 7.7520   | 3.9459    | 77.981     | 99.384      | 752.95       | 901.98        | 178\\_880       | 570\\_200        |\n| png        | 8.1195   | 6.6107    | 54.834     | 71.873      | 643.09       | 686.29        | 128\\_000       | 355\\_080        |\n| lodepng    | 5.8958   | 5.4527    | 77.050     | 97.762      | 882.83       | 982.76        | 230\\_570       | 563\\_210        |"
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/comparison/Cargo.toml",
+      "quote": "png = \"=0.16.8\""
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/comparison/benches/png.rs",
+      "quote": "let decoder = png::Decoder::new(data);"
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/comparison/benches/libpng.rs",
+      "quote": "let memory: *mut std::ffi::c_void = std::ptr::null_mut();"
+    },
+    {
+      "url": "https://github.com/AldaronLau/png_pong/blob/95f54d329e1d90f38df18928703a26905095c374/comparison/benches/libpng.rs",
+      "quote": "let row_stride = png_image.width as i32;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -125,6 +125,7 @@
     {"slug": "metrics", "title": "Metrics", "default": "The prometheus crate (tikv's rust-prometheus), or metrics with metrics-exporter-prometheus"},
     {"slug": "templates", "title": "HTML templates", "default": "Tera or Handlebars (templates parsed at runtime)"},
     {"slug": "proxies", "title": "Proxies, load balancers and web servers", "default": "NGINX or HAProxy (Envoy for service-mesh sidecars)"},
+    {"slug": "circuit-breakers", "title": "Circuit breakers", "default": "failsafe (failsafe-rs)"},
     {"slug": "llm-gateways", "title": "LLM gateways and routers", "default": "LiteLLM proxy (Python)"}]},
   {"slug": "numerics-and-media", "title": "Numerics and media", "categories": [
     {"slug": "linear-algebra", "title": "Linear algebra", "default": "nalgebra and ndarray"},
