@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/zyansheep/cupchan",
+  "name": "cupchan (overwriting triple-buffer channel)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "crossbeam-channel 0.5 (bounded 3 and 10) and flume 0.10",
+  "verdict": "downgrade",
+  "verdict_reason": "The lazy reader finishes the 5,000-value run in 102,177 ns against 227,330 ns for crossbeam bounded(10), but it is an overwriting slot: the reader just waits for the last value and may skip intermediate ones, while crossbeam and flume deliver all 5,000. In greedy mode cupchan is no faster than crossbeam bounded(3) and slower than bounded(10). The README itself says to use crossbeam or flume to move every message.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party nightly bencher output with benchmark code in the repository; no hardware or rustc version stated.",
+  "claimed_speedup": "5_000 64-bit integers sent between two threads: cupchan lazy 102,177 ns, cupchan greedy 404,699 ns, crossbeam bounded(10) 227,330 ns, crossbeam bounded(3) 406,431 ns, flume 725,894 ns.",
+  "workload": "One writer thread publishing 0..5,000 while the reader polls until it sees the last value (cupchan) or receives every value (crossbeam, flume)",
+  "metric": "time per run (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (cargo bench with #[bench])",
+  "benchmark_date": "2022-03",
+  "benchmark_url": "https://github.com/zyansheep/cupchan/blob/3f13ce97640c79dda133b12283f1813aeacc2745/README.md",
+  "repo_url": "https://github.com/zyansheep/cupchan",
+  "docs_url": "https://docs.rs/cupchan",
+  "license": "LGPL-2.1 AND MIT AND BSD-2-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std threads",
+  "install": "cargo add cupchan",
+  "maintenance_status": "abandoned (last commit 2022-03-20)",
+  "stars": null,
+  "last_commit": "2022-03-20",
+  "one_liner": "Wait-free single-slot channel that hands the latest value from one thread to another by swapping three buffers; faster than crossbeam only when skipping intermediate values is acceptable.",
+  "how_it_is_fast": "Three buffers ('cups') are relabelled writer/storage/reader with one atomic fetch_update on a u8, so neither side ever blocks or copies a queue; the reader always sees the newest flushed value and older ones are overwritten.",
+  "use_it_when": [
+    "Publishing the latest state (a config, a frame, a sensor reading) from one thread to another where only the newest value matters"
+  ],
+  "skip_it_when": [
+    "Every message must be delivered: use crossbeam-channel, flume or std::sync::mpsc",
+    "More than one reader or writer"
+  ],
+  "caveats": [
+    "The benchmark compares a lossy latest-value slot with lossless queues",
+    "No hardware or compiler details",
+    "The triple_buffer crate solves the same problem and was not compared"
+  ],
+  "tradeoffs": [
+    "Intermediate values are dropped by design",
+    "Single producer, single consumer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/zyansheep/cupchan/blob/3f13ce97640c79dda133b12283f1813aeacc2745/README.md",
+      "quote": "Each benchmark represents 5_000 64-bit integers being sent."
+    },
+    {
+      "url": "https://github.com/zyansheep/cupchan/blob/3f13ce97640c79dda133b12283f1813aeacc2745/README.md",
+      "quote": "test tests::bench_crossbeam_chan_cap_10 ... bench:     227,330 ns/iter (+/- 53,862)\ntest tests::bench_crossbeam_chan_cap_3  ... bench:     406,431 ns/iter (+/- 73,856)\ntest tests::bench_cupchan_greedy        ... bench:     404,699 ns/iter (+/- 36,296)\ntest tests::bench_cupchan_lazy          ... bench:     102,177 ns/iter (+/- 10,770)\ntest tests::bench_flume_chan            ... bench:     725,894 ns/iter (+/- 107,237)"
+    },
+    {
+      "url": "https://github.com/zyansheep/cupchan/blob/3f13ce97640c79dda133b12283f1813aeacc2745/README.md",
+      "quote": "This crate is faster than crossbeam & flume for what it is supposed to do (stream updated values lazily). If you just need to move and consume data as fast as possible, use those crates instead."
+    },
+    {
+      "url": "https://github.com/zyansheep/cupchan/blob/3f13ce97640c79dda133b12283f1813aeacc2745/src/lib.rs",
+      "quote": "while current < MAX - 1 {\n\t\t\tthread::yield_now();\n\t\t\tcurrent = *reader;\n\t\t}"
+    },
+    {
+      "url": "https://github.com/zyansheep/cupchan/blob/3f13ce97640c79dda133b12283f1813aeacc2745/src/lib.rs",
+      "quote": "let mut current = 0;\n\t\tfor _ in 0..MAX {\n\t\t\tcurrent = rx.recv().unwrap();\n\t\t}"
+    }
+  ],
+  "checked": "2026-12-09"
+}

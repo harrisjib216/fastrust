@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/paulchernoch/quantogram",
+  "name": "quantogram (streaming quantiles with log-sized histogram bins)",
+  "domain": "collections",
+  "category": "probabilistic-filters",
+  "baseline": "The quantiles crate's CKMS sketch (0.7) and zw-fast-quantile, all configured for 1% error",
+  "verdict": "confirm",
+  "verdict_reason": "On the author's benchmark (code in the repository) quantogram answers a median after every insert about 30x faster than CKMS at 50,000 samples and inserts about 18x faster, while zw-fast-quantile inserts faster but queries far slower. The 1% targets are not the same guarantee: CKMS bounds rank error, quantogram bounds relative error of the value. The crate has not changed since March 2022, and the numbers carry no hardware or compiler details.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party bencher output with the benchmark source in the repository; no CPU, OS or rustc version given.",
+  "claimed_speedup": "Insert plus median after each insert, 50,000 samples: quantogram 15,898,549 ns vs CKMS 491,125,737 ns (30x faster than CKMS and 489x faster than ZW). Insert only, 50,000 samples: 6,046,822 ns vs CKMS 111,633,379 ns; ZW inserts faster (2.26x slower than ZW at 100,000 samples).",
+  "workload": "Adding N random f64 samples and querying the median after each insertion (and an insert-only variant), N from 1,000 to 100,000",
+  "metric": "time per benchmark iteration (ns/iter)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022-03",
+  "benchmark_url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+  "repo_url": "https://github.com/paulchernoch/quantogram",
+  "docs_url": "https://docs.rs/quantogram",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add quantogram",
+  "maintenance_status": "abandoned (last commit 2022-03-08)",
+  "stars": null,
+  "last_commit": "2022-03-08",
+  "one_liner": "Histogram-based streaming quantile estimator with a relative-error bound that queries about 30x faster than the quantiles crate's CKMS at 50,000 samples on the author's benchmark.",
+  "how_it_is_fast": "Samples go into logarithmically sized bins (a coarse power-of-two level plus a fine skip map), so insertion is a bin increment and a quantile query walks cumulative counts at the coarse level before scanning only the matching fine range, instead of maintaining and compressing a CKMS tuple list.",
+  "use_it_when": [
+    "Monitoring loops that compare each new reading against a running median or percentile",
+    "Streams where a bounded relative error on the value is the accuracy you want"
+  ],
+  "skip_it_when": [
+    "You need a rank-error guarantee, mergeable sketches or a maintained crate: t-digest, DDSketch or UDDSketch implementations cover these",
+    "Insert-heavy workloads that query rarely, where ZW-style summaries or a sorted Vec win"
+  ],
+  "caveats": [
+    "CKMS's 1% is a rank-error bound and quantogram's 1% a relative value error, so equal error settings are not equal accuracy",
+    "No hardware, OS or compiler details; numbers from 2022",
+    "The quantiles crate is itself old; newer sketches were not compared"
+  ],
+  "tradeoffs": [
+    "Up to several hundred KB per sketch at the default 1% accuracy",
+    "The mode estimate is skewed by the logarithmic bin widths"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "By the time you reach 50,000 insertions and queries, `Quantogram` is 30x faster than CKMS and 489x faster than ZW."
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "test bench_median_050000_qg   ... bench:  15,898,549 ns/iter (+/- 1,154,243)"
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "test bench_median_050000_ckms ... bench: 491,125,737 ns/iter (+/- 18,854,159)"
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "test bench_insert_050000_qg   ... bench:   6,046,822 ns/iter (+/- 539,280)"
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "test bench_insert_050000_ckms ... bench: 111,633,379 ns/iter (+/- 7,329,546)"
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "At 100,000 samples, the ratio is Quantogram being 2.26x slower than ZW"
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/readme.md",
+      "quote": "All are tuned to an error of 1%."
+    },
+    {
+      "url": "https://github.com/paulchernoch/quantogram/blob/65bf841126acbec91c8dcc4d83c5005a2aebde00/benches/quantiles.rs",
+      "quote": "let mut ckms = CKMS::<f64>::new(0.01);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

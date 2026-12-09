@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/xiangpenghao/congee",
+  "name": "Congee (concurrent adaptive radix tree, ART-OLC)",
+  "domain": "collections",
+  "category": "concurrent-maps",
+  "baseline": "Concurrent hash maps (DashMap, flurry, evmap) and RwLock<HashMap>/RwLock<BTreeMap>, via conc-map-bench",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says basic operations are faster than most hash tables and range scans an order of magnitude faster, but the evidence is conc-map-bench charts with no numbers in text. Those charts show Congee far ahead of RwLock-wrapped maps, flurry and evmap, yet behind DashMap at every thread count up to 32 on the read-heavy and exchange workloads, passing it only at 40 threads. Keys are limited to 8 bytes.",
+  "evidence_tier": "D",
+  "tier_reason": "Results only as chart images in the README; no hardware, toolchain or raw numbers given.",
+  "claimed_speedup": "Faster than most hash tables for basic operations, range scans an order of magnitude faster; reaches 150Mop/s on 32 cores.",
+  "workload": "conc-map-bench read-heavy, exchange and rapid-grow mixes with u64 keys, 1 to 40 threads",
+  "metric": "throughput (Mop/s)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/XiangpengHao/congee/blob/c64633e8cd108a2663b8a34b1c57e147a164d7c7/README.md",
+  "repo_url": "https://github.com/XiangpengHao/congee",
+  "docs_url": "https://docs.rs/congee",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "x86_64 and other 64-bit targets (SIMD node search)",
+  "install": "cargo add congee",
+  "maintenance_status": "stale (last commit 2025-09-26)",
+  "stars": null,
+  "last_commit": "2025-09-26",
+  "one_liner": "Concurrent adaptive radix tree for 8-byte keys with optimistic lock coupling; ordered range scans, and point throughput that trails DashMap until very high thread counts in its own charts.",
+  "how_it_is_fast": "An adaptive radix tree (node sizes 4/16/48/256 with SIMD search in Node16) synchronised by optimistic lock coupling: readers take no locks and validate version counters, writers lock only the nodes they change, and memory is reclaimed with epochs.",
+  "use_it_when": [
+    "Concurrent maps keyed by u64 that also need ordered range scans",
+    "Database-style indexes where a hash map's lack of ordering is the problem"
+  ],
+  "skip_it_when": [
+    "Point lookups and updates only: DashMap or papaya are simpler and at least as fast below very high thread counts",
+    "Keys that are not 8 bytes"
+  ],
+  "caveats": [
+    "Only chart images; no numbers, machine or compiler details",
+    "The performance-tracking page linked from the README was not checked"
+  ],
+  "tradeoffs": [
+    "Fixed 8-byte keys",
+    "Epoch guards must be pinned for every operation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/XiangpengHao/congee/blob/c64633e8cd108a2663b8a34b1c57e147a164d7c7/README.md",
+      "quote": "due to this specialization, congee has great performance -- basic operations are faster than most hash tables, range scan is an order of magnitude faster."
+    },
+    {
+      "url": "https://github.com/XiangpengHao/congee/blob/c64633e8cd108a2663b8a34b1c57e147a164d7c7/README.md",
+      "quote": "- Concurrent, super scalable, it reaches 150Mop/s on 32 cores."
+    },
+    {
+      "url": "https://github.com/XiangpengHao/congee/blob/c64633e8cd108a2663b8a34b1c57e147a164d7c7/README.md",
+      "quote": "- Not for arbitrary key size. This library only supports 8 byte key."
+    },
+    {
+      "url": "https://github.com/XiangpengHao/congee/blob/c64633e8cd108a2663b8a34b1c57e147a164d7c7/README.md",
+      "quote": "Benchmarked with the [`conc-map-bench`](https://github.com/xacrimon/conc-map-bench)"
+    }
+  ],
+  "checked": "2026-12-09"
+}
