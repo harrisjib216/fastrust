@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/allenap/rust-petname",
+  "name": "petname (random human-readable name generator, CLI and library)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "The upstream petname command (/usr/bin/petname on Ubuntu), which is a shell script",
+  "verdict": "downgrade",
+  "verdict_reason": "The Rust binary generated one name in 0.004 s against 0.038 s for the upstream script, and 1,000 one-name invocations took 2.293 s against 32.058 s. The baseline is a shell script, though, and the README itself says the Go version is comparable in speed; the headline ~408,000x compares a thousand separate script launches with one Rust process printing ten million names via --count.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party shell `time` output with no hardware, OS version or build details; the script timings date from 2020 and the Rust timings were updated in 2026, possibly on another machine.",
+  "claimed_speedup": "One name: /usr/bin/petname real 0m0.038s vs 0m0.004s. 1,000 invocations: 0m32.058s vs 0m2.293s. --count=10000000 in 0m0.785s, which the README calls ~408,000 times faster and about 12.7 million petnames a second. Per invocation that is about 9.5x faster for one name and 14x over 1,000 runs (derived from page data)",
+  "workload": "Generating random two-word names: one per process, 1,000 processes in a shell loop, and ten million names from one process with --count",
+  "metric": "wall time (shell `time`, real)",
+  "hardware": "",
+  "os": "Ubuntu (implied by /usr/bin/petname; version not stated)",
+  "toolchain": "cargo build --release (rustc version not stated)",
+  "benchmark_date": "2026-03-08",
+  "benchmark_url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+  "repo_url": "https://github.com/allenap/rust-petname",
+  "docs_url": "https://docs.rs/petname",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; library and command-line tool",
+  "install": "cargo install petname (CLI) or cargo add petname (library)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-09",
+  "one_liner": "Rust rewrite of the petname shell script; about 10x faster per name and far faster in batch mode, though the Go version is said to match it.",
+  "how_it_is_fast": "A compiled binary with the word lists built in starts in milliseconds, where the script spawns a shell and helper processes for every name; --count and --stream generate many names inside one process, writing them into a reused buffer.",
+  "use_it_when": [
+    "You generate many names from scripts or pipelines and process start-up cost adds up",
+    "You want the generator as a Rust library"
+  ],
+  "skip_it_when": [
+    "You name one thing at a time, where 38 ms against 4 ms makes no difference",
+    "You already use the Go petname, which the README says is comparable in speed"
+  ],
+  "caveats": [
+    "The baseline is a shell script, not an optimized implementation",
+    "The ~408,000x figure compares per-process generation with batch generation in one process",
+    "The script timings were recorded in 2020 and the Rust ones in 2026; the README does not say they share a machine"
+  ],
+  "tradeoffs": [
+    "Word lists are compiled into the binary, which makes it larger than the script"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "$ time /usr/bin/petname\nfit-lark\n\nreal    0m0.038s"
+    },
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "$ time target/release/petname\ncontiguous-seriema\n\nreal    0m0.004s"
+    },
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "$ time { for i in $(seq 1000); do /usr/bin/petname; done; } > /dev/null\n\nreal    0m32.058s"
+    },
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "$ time { for i in $(seq 1000); do target/release/petname; done; } > /dev/null\n\nreal    0m2.293s"
+    },
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "$ time target/release/petname --count=10000000 > /dev/null\n\nreal    0m0.785s"
+    },
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "That's ~408,000 (four hundred and eight thousand) times faster, for about 12.7\nmillion petnames a second on this hardware."
+    },
+    {
+      "url": "https://github.com/allenap/rust-petname/blob/a80733a5b317dcb0b929a7009490927a0fb190eb/README.md",
+      "quote": "To be fair, `/usr/bin/petname` is a shell script. The Go command-line version\n(available from the golang-petname package on Ubuntu) is comparable to the Rust\nversion for speed"
+    }
+  ],
+  "checked": "2026-12-08"
+}

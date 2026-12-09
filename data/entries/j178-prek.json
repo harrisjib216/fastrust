@@ -1,0 +1,93 @@
+{
+  "id": "https://github.com/j178/prek",
+  "name": "prek (Git hook manager compatible with pre-commit)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "pre-commit 4.6.1 (Python), the standard Git hook framework, running the same .pre-commit-config.yaml",
+  "verdict": "downgrade",
+  "verdict_reason": "How much faster depends on whether prek can replace the hooks. With ten no-op hooks the framework itself was 1.78x faster than pre-commit (3.40x with one hook); running the 13 pre-commit-hooks checks as their original Python implementations it took 1,534 ms against 1,942 ms, about 1.27x. The headline 24.29x comes only after prek swaps those hooks for its built-in Rust versions and adds priority groups and a two-project split, and the docs themselves say a slow hook such as cargo clippy leaves about 1.05x.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the scripts are public at a pinned commit and the page states the machine, OS, every tool version, and the sampling (5 warmups, 30 hyperfine runs, pooled median).",
+  "claimed_speedup": "Ten no-op hooks: prek saves 234 ms, gap narrows from 3.40x (one hook) to 1.78x (ten). 13 pre-commit-hooks checks, fast path off: pre-commit 1,942 ms vs prek 1,534 ms. Fast path on: 105 ms (14.59x vs 1,534 ms). Plus priority: 94 ms (16.37x). Plus two concurrent projects: 80 ms, 19.19x vs the no-fast-path run and 24.29x vs pre-commit. Without the fast path prek is about 1.27x faster than pre-commit (derived from page data)",
+  "workload": "A repository of 960 workload files, clean worktree, warm hook environments and file caches: 1 or 10 local hooks running `true`, then 13 hooks from pre-commit-hooks v6.0.0 run with optimizations added one at a time; installation and network time excluded",
+  "metric": "wall time (pooled median of 30 runs)",
+  "hardware": "Apple M3 Pro, 12 cores, 18 GiB RAM",
+  "os": "macOS 27.0",
+  "toolchain": "prek 0.5.5 PyPI binary wheel; pre-commit 4.6.1 on Python 3.14.6; hyperfine 1.20.0; Git 2.54.0",
+  "benchmark_date": "2026-10-05",
+  "benchmark_url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+  "repo_url": "https://github.com/j178/prek",
+  "docs_url": "https://prek.j178.dev/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt binaries for macOS, Linux and Windows",
+  "install": "uv tool install prek, pip install prek, brew install prek, or cargo install --locked prek",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Rust reimplementation of pre-commit that reads the same config; 1.3-1.8x faster on generic hooks, up to 24x when its built-in Rust hooks and concurrency apply.",
+  "how_it_is_fast": "A native binary starts faster than Python and does less work per hook. For hooks it recognizes from pre-commit-hooks it runs built-in Rust implementations that report whether they changed files, so it can skip the git diff that pre-commit runs before and after every hook (14 diffs for 13 hooks). Hooks with the same priority and sibling projects in a monorepo run concurrently, and Python environments are built with uv.",
+  "use_it_when": [
+    "Your hooks are mostly quick checks from pre-commit-hooks, which prek runs natively",
+    "Commits feel slow because the framework, not the hooks, dominates: many hooks, a large repository where git diff is expensive",
+    "You can mark independent hooks with priorities or split a monorepo into projects"
+  ],
+  "skip_it_when": [
+    "One slow hook (a type checker, cargo clippy) dominates the run, so framework savings are small",
+    "You rely on pre-commit behaviour prek does not reproduce exactly; check its compatibility notes first"
+  ],
+  "caveats": [
+    "Forward and reverse run orders differed by up to 14%, which the page says is close to the smaller scheduling gains",
+    "The 24.29x stacks three prek-only features on top of the fast path; the like-for-like run of the same Python hooks was 1.27x",
+    "One machine (macOS on Apple silicon); git diff cost, and so the gap, varies with repository size",
+    "Measured with prek 0.5.5; the repository is at 0.6.x"
+  ],
+  "tradeoffs": [
+    "The fast path runs prek's own reimplementations rather than the pinned hook code; it can be disabled with PREK_NO_FAST_PATH=1",
+    "Priority groups need care: hooks that modify the same files must not share one"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "prek saves 234 ms in absolute time, while the\nrelative gap narrows from 3.40x to 1.78x."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "Now we replace `true` with 13 unique hooks from\n[`pre-commit-hooks`](https://github.com/pre-commit/pre-commit-hooks)."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "The `pre-commit` reference takes 1,942 ms. prek completes the same workload in\n1,534 ms, 21% less time."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "The median falls from\n1,534 ms to 105 ms: 93% less time, or a 14.59x speedup."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "With the fast path retained, priority scheduling lowers the median from 105 ms\nto 94 ms, another 11% reduction. That is 16.37x faster than the no-fast-path\nbaseline."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "Across the complete ladder, prek falls from 1,534 ms to 80 ms: 94.8% less\ntime, or a 19.19x speedup. The final configuration is 24.29x faster than the\n`pre-commit` reference."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "If `cargo clippy` takes\n30 seconds, even cutting everything around it from roughly 1.5 seconds to 0.1\nseconds only changes the total from 31.5 seconds to 30.1 seconds: about a 1.05x\nspeedup."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "- Date: 2026-10-05\n- OS: macOS 27.0\n- CPU: Apple M3 Pro, 12 cores\n- RAM: 18 GiB\n- prek: `0.5.5` (PyPI binary wheel)\n- pre-commit: `4.6.1`\n- Python: `3.14.6`"
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "- Variation: forward and reverse medians differed by up to 14%, relative to the\n  faster order; treat these timings and ratios as approximate."
+    },
+    {
+      "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
+      "quote": "In the versions measured here, `pre-commit` captures one diff before running the\nhooks and another after every hook that executes. Thirteen executed hooks can\ntherefore require 14 diffs."
+    }
+  ],
+  "checked": "2026-12-08"
+}

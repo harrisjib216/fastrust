@@ -1,0 +1,92 @@
+{
+  "id": "https://github.com/bvibber/mtpng",
+  "name": "mtpng (multithreaded PNG encoder)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "libpng built with gcc (2018 measurements); the png crate, the Rust default, was never compared",
+  "verdict": "downgrade",
+  "verdict_reason": "In 2018 mtpng encoded a dual-4K screenshot on one thread in 555 ms against libpng's 850 ms on a 2015 i7 and 1,124 ms against 1,695 ms on a Xeon E5520, and multithreading took it to 248 ms and 155 ms. On a Raspberry Pi 3B+ under 32-bit Linux it was slower than libpng single-threaded (6,068 vs 5,368 ms). The libpng figures are eight years old, the author's own notes say the method used to time libpng is lost, and the 2026 refresh has no libpng or png-crate column.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, informal: per-machine timings in docs/perf.md with the encode command, but the libpng side has no recorded method, and the README gives the 2018 toolchain (Rust 1.29.0) only for the headline claim.",
+  "claimed_speedup": "Dual-4K screenshot, default options. 2015 MacBook Pro i7, Linux: libpng gcc 850 ms, mtpng 555 ms (1 thread), 302 ms (2), 248 ms (4). Xeon E5520: libpng 1695 ms, mtpng 1124 ms (1 thread), 155 ms (16). Raspberry Pi 3B+ armhf: libpng 5368 ms vs mtpng 6068 ms (1 thread), 1875 ms (4); aarch64: 4692 vs 4311 ms. Single-threaded that is 1.5x faster than libpng on both x86 machines and 0.88x on 32-bit ARM (derived from page data)",
+  "workload": "Re-encoding a dual-4K screenshot PNG (samples/dual4k.png) at default options, fastest of several runs",
+  "metric": "time (ms)",
+  "hardware": "MacBook Pro 13\" 2015 (Core i7 3.1 GHz, 2 cores + HT); 2x Xeon E5520; Raspberry Pi 3B+ (Cortex-A53)",
+  "os": "Linux x86_64, macOS, Raspbian (armhf) and Fedora 29 (aarch64)",
+  "toolchain": "Rust 1.29.0 (September 2018), cargo run --release; libpng built with gcc",
+  "benchmark_date": "2018-09-26",
+  "benchmark_url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+  "repo_url": "https://github.com/bvibber/mtpng",
+  "docs_url": "https://docs.rs/mtpng",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows, iOS; C API included",
+  "install": "cargo add mtpng",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "Parallel PNG encoder; in 2018 it beat libpng 1.5x on one x86 thread and much more with many, but lost single-threaded on 32-bit ARM and was never compared with the png crate.",
+  "how_it_is_fast": "The image is split into chunks (256 KiB by default) whose filtering and deflate compression run on a thread pool, in the style of pigz, with the deflate streams joined so the output is one valid PNG; the filter step itself is also faster than libpng's.",
+  "use_it_when": [
+    "You encode large PNGs (4K screenshots and up) and have spare cores",
+    "Encode latency matters more than the last fraction of a percent of file size"
+  ],
+  "skip_it_when": [
+    "Images are under 128 KiB of pixel data, where the README says there is no multithreading gain",
+    "You already use the png crate's fast compression mode, which this project never benchmarked against",
+    "You target 32-bit ARM single-threaded, where it measured slower than libpng"
+  ],
+  "caveats": [
+    "The libpng comparison dates from 2018 (Rust 1.29.0) and docs/perf.md carries the note \"@fixme how did I measure those libpng times? need to recreate that\"",
+    "The 2026 data on current machines times mtpng alone, with no baseline",
+    "One test image; compression ratio is a little worse than libpng's because each chunk's deflate stream starts fresh"
+  ],
+  "tradeoffs": [
+    "Slightly larger files than libpng at the default chunk size",
+    "Spawns or borrows a thread pool, which is wasted on small images"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "- libpng gcc         --  850 ms (target to beat)\n- libpng clang       --  900 ms\n- mtpng @  1 thread  --  555 ms -- 1.0x (victory!)\n- mtpng @  2 threads --  302 ms -- 1.8x\n- mtpng @  4 threads --  248 ms -- 2.2x (HT)"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "- libpng gcc         -- 1695 ms (target to beat)\n- mtpng @  1 thread  -- 1124 ms -- 1.0x (winning!)"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "Refurbed old Dell workstation\nXeon E5520 2.26 GHz"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "- mtpng @ 16 threads --  155 ms -- 7.3x (HT)"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "Linux armhf (Raspian):\n- libpng gcc         -- 5368 ms\n- mtpng @  1 thread  -- 6068 ms -- 1.0x\n- mtpng @  2 threads -- 3126 ms -- 1.9x\n- mtpng @  4 threads -- 1875 ms -- 3.2x\n\nLinux aarch64 (Fedora 29):\n- libpng gcc         -- 4692 ms\n- mtpng @  1 thread  -- 4311 ms -- 1.0x"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "@fixme how did I measure those libpng times? need to recreate that"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "MacBook Pro 13\" 2015\n5th-gen Core i7 3.1 GHz\n2 cores + Hyper-Threading"
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/readme.md",
+      "quote": "As of September 26, 2018 with Rust 1.29.0, single-threaded performance on Linux x86_64 is ~30-40% faster than libpng saving the same [dual-4K screenshot sample image](https://raw.githubusercontent.com/bvibber/mtpng/master/samples/dual4k.png) on Linux and macOS x86_64."
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/readme.md",
+      "quote": "At the default settings, files whose uncompressed data is less than 128 KiB will not see any multi-threading gains, but may still run faster than libpng due to faster filtering."
+    },
+    {
+      "url": "https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md",
+      "quote": "Raspberry Pi 3B+\nCortex A53 1.4 GHz"
+    }
+  ],
+  "checked": "2026-12-08"
+}
