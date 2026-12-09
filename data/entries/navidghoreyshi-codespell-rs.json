@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/navidghoreyshi/codespell-rs",
+  "name": "codespell-rs (spell checker for code, against Python codespell)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "codespell 2.4.3 on Python 3.12, the common misspelling checker for source trees",
+  "verdict": "confirm",
+  "verdict_reason": "On a 4-core laptop, the port with byte-identical output scanned the Linux 6.12 tree 9.24x faster than codespell and the codespell repository 7.04x faster, with start-up 9x-20x faster; its own caveats show the smallest gains (5.6x-6.8x) on option-heavy and stdin runs. The Rust side was even measured with overflow checks and debug assertions still on.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but scripts/bench.sh and the raw hyperfine JSON are in the repository, tables are generated from them, and the CPU, kernel, Python, codespell, hyperfine and rustc versions and pinned corpora are recorded.",
+  "claimed_speedup": "hyperfine on an Intel Core i7-4500U, codespell 2.4.3 vs codespell-rs: Linux 6.12 tree (86,618 files) 3m 08.9s vs 20.44 s (9.24×); with -w 4m 03.2s vs 27.65 s (8.80×); option-heavy run 3m 21.3s vs 29.57 s (6.81×); codespell repository 409 ms vs 58 ms (7.04×); one small file 155 ms vs 8 ms (19.86×); --version 55 ms vs 6 ms (9.18×); 50 MB on stdin 24.93 s vs 4.45 s (5.61×)",
+  "workload": "Checking the Linux 6.12 source tree, the codespell repository, one small file and 50 MB piped on stdin, with default and option-heavy command lines and in write (-w) mode",
+  "metric": "wall time (hyperfine mean of 2-10 runs), peak RSS",
+  "hardware": "Intel Core i7-4500U @ 1.80GHz, 4 CPUs, 15 GiB",
+  "os": "Linux 7.0 (x86_64)",
+  "toolchain": "rustc 1.100.1, release profile at the time with overflow checks and debug assertions; codespell 2.4.3 on Python 3.12.10; hyperfine 1.19.0",
+  "benchmark_date": "2026-12-01",
+  "benchmark_url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/BENCHMARKS.md",
+  "repo_url": "https://github.com/NavidGhoreyshi/codespell-rs",
+  "docs_url": "https://docs.rs/codespell-rs",
+  "license": "GPL-2.0-only",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Static Linux musl binary and cargo install on any Rust target",
+  "install": "cargo install codespell-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Rust port of codespell with byte-identical findings; 7x-9x faster on real source trees and 9x-20x faster to start than the Python tool.",
+  "how_it_is_fast": "The dictionaries are compiled into the binary instead of loaded and parsed at every start-up, words are matched without Python's per-line regex and dictionary overhead, and large files are streamed. Start-up drops from about 155 ms to 8 ms, and per-line work runs as compiled code.",
+  "use_it_when": [
+    "You run codespell in CI or pre-commit and want identical results faster",
+    "You check large trees such as a kernel or monorepo"
+  ],
+  "skip_it_when": [
+    "You already use typos, a separate Rust spell checker with its own dictionaries and output format",
+    "Your runs are dominated by many -L words and --ignore-regex options, where the gain is smallest"
+  ],
+  "caveats": [
+    "One old 4-core laptop CPU (i7-4500U, 2013)",
+    "The Rust numbers were recorded with overflow checks and debug assertions on; the author's own A/B reruns of the shipped profile ranged from 1.10x to 1.31x faster again",
+    "Memory can exceed the Python tool on dense -w runs (232.1 MiB vs 187.3 MiB on one fixture)",
+    "Version 0.2 of a port first published to crates.io in December 2026"
+  ],
+  "tradeoffs": [
+    "GPL-2.0-only, like codespell",
+    "Must track codespell's dictionary releases to stay identical"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/README.md",
+      "quote": "| scenario | codespell 2.4.3 | codespell-rs | speedup |\n|---|---|---|---|\n| Startup: `--version` | 55 ms ± 9 ms (10 runs) | 6 ms ± 2 ms (10 runs) | **9.18×** |\n| Startup: one small file | 155 ms ± 9 ms (10 runs) | 8 ms ± 1 ms (10 runs) | **19.86×** |\n| Medium repo: the codespell tree | 409 ms ± 18 ms (10 runs) | 58 ms ± 4 ms (10 runs) | **7.04×** |\n| Large repo: Linux 6.12 (86,618 files) | 3m 08.9s ± 2.86 s (3 runs) | 20.44 s ± 361 ms (3 runs) | **9.24×** |\n| Large repo with `-w` (throwaway copy) | 4m 03.2s ± 64.79 s (2 runs) | 27.65 s ± 641 ms (2 runs) | **8.80×** |\n| Builtins `clear,rare,informal,code,names` + 50 `-L` words + 2 `--ignore-regex`, Linux tree | 3m 21.3s ± 1.92 s (3 runs) | 29.57 s ± 1.04 s (3 runs) | **6.81×** |\n| stdin: 50 MB piped in | 24.93 s ± 925 ms (10 runs) | 4.45 s ± 182 ms (10 runs) | **5.61×** |"
+    },
+    {
+      "url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/README.md",
+      "quote": "**Honest caveats.** The port is *not* faster in every scenario: the\noption-heavy and stdin runs gain the least (5.6-6.8x)"
+    },
+    {
+      "url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/BENCHMARKS.md",
+      "quote": "cpu: model name\t: Intel(R) Core(TM) i7-4500U CPU @ 1.80GHz"
+    },
+    {
+      "url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/BENCHMARKS.md",
+      "quote": "rustc: rustc 1.100.1 (20ddd0171 2026-11-25)"
+    },
+    {
+      "url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/BENCHMARKS.md",
+      "quote": "> **Profile note.** The AFTER figures were recorded with the old `release`\n> profile, which still had overflow checks and debug assertions"
+    },
+    {
+      "url": "https://github.com/NavidGhoreyshi/codespell-rs/blob/f48493a4b754e96f3a12ae4b3a644a78645b8d55/bench-results/after-provenance.txt",
+      "quote": "note: BEFORE and AFTER were both re-measured on 2026-12-01"
+    }
+  ],
+  "checked": "2026-12-09"
+}
