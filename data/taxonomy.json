@@ -148,6 +148,7 @@
     {"slug": "ml-inference", "title": "ML inference and tokenizers", "default": "Hugging Face tokenizers 0.23 for tokenization; onnxruntime through ort or PyTorch through tch for inference; llama.cpp for quantized LLMs"},
     {"slug": "agent-frameworks", "title": "AI agent frameworks", "default": "LangChain/LangGraph (Python)"},
     {"slug": "ml-training", "title": "Model training (gradient boosting and AutoML)", "default": "LightGBM or XGBoost tuned with Optuna; AutoGluon for AutoML"},
+    {"slug": "word-embeddings", "title": "Word embedding training", "default": "Google's original word2vec C tool, gensim or fastText"},
     {"slug": "deep-learning-frameworks", "title": "Deep learning frameworks", "default": "PyTorch in eager mode driven from Python"},
     {"slug": "classical-ml", "title": "Classical machine learning (clustering, trees, regression)", "default": "scikit-learn"},
     {"slug": "statistical-models", "title": "Statistical models (mixed-effects and regression)", "default": "R lme4/stats or Python statsmodels"},
