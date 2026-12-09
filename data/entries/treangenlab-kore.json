@@ -1,0 +1,56 @@
+{
+  "id": "https://github.com/treangenlab/kore",
+  "name": "kore (bacterial genome completeness and contamination)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "CheckM/CheckM2 and BUSCO",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says kore is \"nearly 2-3x faster than existing approaches\" and positions it as a stand-in for BUSCO/CheckM/CheckM2, but gives no timings, datasets, thread counts or hardware, and the paper it refers to is not linked. A core-genome alignment approach avoiding gene calling could plausibly be faster, but the figure is unsupported on the page.",
+  "evidence_tier": "D",
+  "tier_reason": "A single directional sentence in the README with no measurements.",
+  "claimed_speedup": "nearly 2-3x faster than existing approaches, and more for large batches",
+  "workload": "Estimating completeness and contamination of bacterial assemblies",
+  "metric": "Not stated",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/treangenlab/kore/blob/be59d80d4e9f85660db324d80a90ad48cf7c4561/README.md",
+  "repo_url": "https://github.com/treangenlab/kore",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (Bioconda)",
+  "install": "conda install -c bioconda kore",
+  "maintenance_status": "active (0.1.0; last commit 2026-12-04)",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "A Rust estimator of bacterial genome completeness and contamination from species core genomes, claimed 2-3x faster than CheckM2/BUSCO without published timings.",
+  "how_it_is_fast": "Aligns the species' core genome DNA directly to the assembly instead of calling and searching genes, so there is no annotation step.",
+  "use_it_when": [
+    "Your genomes belong to species with core genomes in kore's database"
+  ],
+  "skip_it_when": [
+    "Rare or novel species: the authors recommend CheckM2 there",
+    "You need a documented speed advantage"
+  ],
+  "caveats": [
+    "No benchmark data on the page",
+    "Species coverage limited to the prebuilt database"
+  ],
+  "tradeoffs": [
+    "Needs a species core-genome database"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/treangenlab/kore/blob/be59d80d4e9f85660db324d80a90ad48cf7c4561/README.md",
+      "quote": "It is pretty much a stand-in replacement for BUSCO/CheckM/CheckM2."
+    },
+    {
+      "url": "https://github.com/treangenlab/kore/blob/be59d80d4e9f85660db324d80a90ad48cf7c4561/README.md",
+      "quote": "2. **Speed** -- *kore* is nearly 2-3x faster than existing approaches, and more if you run large batches of genomes altogether."
+    }
+  ],
+  "checked": "2026-12-09"
+}

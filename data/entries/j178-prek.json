@@ -41,7 +41,8 @@
     "Forward and reverse run orders differed by up to 14%, which the page says is close to the smaller scheduling gains",
     "The 24.29x stacks three prek-only features on top of the fast path; the like-for-like run of the same Python hooks was 1.27x",
     "One machine (macOS on Apple silicon); git diff cost, and so the gap, varies with repository size",
-    "Measured with prek 0.5.5; the repository is at 0.6.x"
+    "Measured with prek 0.5.5; the repository is at 0.6.x",
+    "An independent run by Hugo van Kemenade (2025) across 84 real repositories found prek 2.16x faster than pre-commit on run --all-files and 4.50x on install-hooks"
   ],
   "tradeoffs": [
     "The fast path runs prek's own reimplementations rather than the pinned hook code; it can be disabled with PREK_NO_FAST_PATH=1",
@@ -87,7 +88,15 @@
     {
       "url": "https://github.com/j178/prek/blob/1832213e1560131685110d2294c112390a6f2a72/docs/benchmark.md",
       "quote": "In the versions measured here, `pre-commit` captures one diff before running the\nhooks and another after every hook that executes. Thirteen executed hooks can\ntherefore require 14 diffs."
+    },
+    {
+      "url": "https://hugovk.dev/blog/2025/ready-prek-go/",
+      "quote": "run --all-files 17m13s 7m59s 2.16 install-hooks 10m48s 2m24s 4.50 hyperfine 39.841s 5.539s 7.19"
+    },
+    {
+      "url": "https://hugovk.dev/blog/2025/ready-prek-go/",
+      "quote": "I then ran each tool with run --all-files in serial on the 126 repos I have cloned right now, 84 of which have a .pre-commit-config.yaml file."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-09"
 }

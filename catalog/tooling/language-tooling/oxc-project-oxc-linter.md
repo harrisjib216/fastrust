@@ -52,11 +52,12 @@ Oxlint parses each file once with oxc's arena-allocated parser, builds semantic 
 - The type-aware runs used ESLint 9.39.1, which has --concurrency, but ran it without the flag
 - Biome is compared on one rule only (no-debugger), which mostly measures file walking and parsing
 - No OS, Node.js version or ESLint cache settings are stated; hyperfine ignored non-zero exit codes, so both tools reported lint errors
+- An independent migration (Unipos, February 2026, 2,400-file React Native app, M1 Pro) measured oxlint at 1.6 s against uncached ESLint at 22.8 s, but with JS plugins before optimization oxlint took 5.4 s, slower than ESLint with a warm cache (2.4 s)
 
 ## Evidence
 
 <details>
-<summary>26 quotes from the sources, checked 2026-12-08</summary>
+<summary>28 quotes from the sources, checked 2026-12-09</summary>
 
 > Oxlint is 50x - 100x faster than ESLint depending on the number of CPU cores.
 >
@@ -161,5 +162,13 @@ Oxlint parses each file once with oxc's arena-allocated parser, builds semantic 
 > Our early testers have seen a speedup of around 1.30x as a starting point, while one even reported a 3.01x improvement .
 >
 > — [eslint.org/blog/2025/08/multithread-linting/](https://eslint.org/blog/2025/08/multithread-linting/)
+
+> 計測環境: MacBook Pro (Apple M1 Pro / 32GB RAM) / Node.js v24.12.0 / oxlint v1.50.0 / oxfmt v0.35.0 / oxlint-tsgolint v0.15.0
+>
+> — [zenn.dev/unipos/articles/react-native-oxlint-oxfmt-migration](https://zenn.dev/unipos/articles/react-native-oxlint-oxfmt-migration)
+
+> oxlint JS Plugins最適化後 1.6s 1.6s 1.6s 1.6s oxlint --type-aware 4.8s 3.2s 3.1s 3.7s oxlint JS Plugins最適化前 6.0s 5.1s 5.3s 5.4s ESLint キャッシュなし 22.1s 23.4s 22.8s 22.8s ESLint キャッシュあり（2回目以降） - 2.6s 2.2s 2.4s
+>
+> — [zenn.dev/unipos/articles/react-native-oxlint-oxfmt-migration](https://zenn.dev/unipos/articles/react-native-oxlint-oxfmt-migration)
 
 </details>

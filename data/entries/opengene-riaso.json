@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/opengene/riaso",
+  "name": "RIASO (spatial transcriptomics analysis)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "scanpy (also stereopy, Seurat and Giotto)",
+  "verdict": "confirm",
+  "verdict_reason": "On one 2,931-spot mouse brain slice the full default chain takes about 12 s against about 75 s for scanpy and 29 s for stereopy, with lower peak memory. Steps are not all equivalent algorithms (riaso's PCA is slower than stereopy or Seurat; neighbors and UMAP implementations differ), and no hardware or versions are given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party step table for a single small dataset with no hardware, versions or repeat counts.",
+  "claimed_speedup": "Total ≈12 s vs scanpy ≈75, stereopy ≈29, Seurat ≈396, Giotto ≈201; normalize + log1p 0.03 vs 13.48 s; neighbors 0.16 vs 22.32 s; peak memory 1.67 GB",
+  "workload": "Read, QC, filter, normalize, HVG, scale, PCA, neighbors, UMAP, clustering and marker genes on a 2,931-spot x 27,154-gene slice",
+  "metric": "Wall time per step (seconds) and peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/OpenGene/riaso/blob/16fb1a3ba55ca25d6d2affc4d9e1121966f06779/README.md",
+  "repo_url": "https://github.com/OpenGene/riaso",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (Bioconda), Python bindings (riasopy)",
+  "install": "conda install -c bioconda riaso (or pip install riasopy)",
+  "maintenance_status": "active (0.1.1; last commit 2026-11-12)",
+  "stars": null,
+  "last_commit": "2026-11-12",
+  "one_liner": "A Rust spatial-transcriptomics pipeline (CLI and Python bindings) that runs a standard scanpy-style analysis about 6x faster than scanpy on one slice.",
+  "how_it_is_fast": "A compiled pipeline over sparse matrices with native readers for GEF/GEM and h5ad, avoiding AnnData copies and Python overhead between steps.",
+  "use_it_when": [
+    "You process many Stereo-seq or Visium-style slices with the default chain"
+  ],
+  "skip_it_when": [
+    "You need scanpy's exact algorithms or plugin ecosystem"
+  ],
+  "caveats": [
+    "One small dataset; no hardware or versions",
+    "PCA is slower than stereopy and Seurat",
+    "Different algorithms per step make totals a pipeline comparison, not like-for-like"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/OpenGene/riaso/blob/16fb1a3ba55ca25d6d2affc4d9e1121966f06779/README.md",
+      "quote": "The benchmark uses a 2,931-spot × 27,154-gene mouse brain slice, comparing riaso with scanpy, stereopy, Seurat and Giotto."
+    },
+    {
+      "url": "https://github.com/OpenGene/riaso/blob/16fb1a3ba55ca25d6d2affc4d9e1121966f06779/README.md",
+      "quote": "| Normalize + log1p | 0.03 | 13.48 | 0.25 | 2.28 | 4.68 |"
+    },
+    {
+      "url": "https://github.com/OpenGene/riaso/blob/16fb1a3ba55ca25d6d2affc4d9e1121966f06779/README.md",
+      "quote": "| PCA | 6.95 | 11.01 | 0.52 | 1.01 | 7.79 |\n| Neighbors | 0.16 | 22.32 | 10.45 | 0.67 | 0.58 |"
+    },
+    {
+      "url": "https://github.com/OpenGene/riaso/blob/16fb1a3ba55ca25d6d2affc4d9e1121966f06779/README.md",
+      "quote": "| Total | ≈12 | ≈75 | ≈29 | ≈396 | ≈201 |"
+    },
+    {
+      "url": "https://github.com/OpenGene/riaso/blob/16fb1a3ba55ca25d6d2affc4d9e1121966f06779/README.md",
+      "quote": "| riaso | 1.67 | marker |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

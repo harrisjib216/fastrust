@@ -1,0 +1,53 @@
+{
+  "id": "https://github.com/felixkrueger/snpsplit",
+  "name": "SNPsplit 1.0 (Rust rewrite, allele-specific read splitting)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "SNPsplit 0.9.x, the Perl scripts calling samtools",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports 3 to 5 times faster with --parallel 8 and under 1 GB of memory against about 9 GB for Perl, but gives no timings, dataset sizes or hardware. The Perl version has no parallelism, so the speed figure sets an 8-way Rust run against a single-threaded Perl one; the per-thread gain is not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party prose summary of the authors' test data without published measurements.",
+  "claimed_speedup": "with --parallel 8 it ran 3 to 5 times faster; under 1 GB where the Perl used about 9 GB",
+  "workload": "Splitting aligned reads by allele with SNPsplit on the authors' test data",
+  "metric": "Wall time and memory (not tabulated)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/FelixKrueger/SNPsplit/blob/75de7b60e4571ed0ed650e28a52297b01870f881/README.md",
+  "repo_url": "https://github.com/FelixKrueger/SNPsplit",
+  "docs_url": "https://felixkrueger.github.io/SNPsplit/rust/",
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux x86_64/aarch64, macOS Apple Silicon (prebuilt binaries, Bioconda)",
+  "install": "cargo install snpsplit (or conda install -c conda-forge -c bioconda snpsplit)",
+  "maintenance_status": "active (1.0.1; last commit 2026-11-16)",
+  "stars": null,
+  "last_commit": "2026-11-16",
+  "one_liner": "SNPsplit 1.0 rewrites the Perl allele-specific read splitter in Rust with the same output, about 9x less memory and an opt-in parallel mode.",
+  "how_it_is_fast": "A single binary reads BAM natively instead of piping through samtools, and --parallel N spreads the tagging work across threads; it also drops the Perl version's deliberate pauses after warnings.",
+  "use_it_when": [
+    "You run SNPsplit on large BAMs and memory or samtools dependencies are a problem"
+  ],
+  "skip_it_when": [
+    "You need a documented per-thread speedup before switching"
+  ],
+  "caveats": [
+    "No timings, data sizes or hardware published",
+    "Speed figure compares 8 threads against single-threaded Perl"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/FelixKrueger/SNPsplit/blob/75de7b60e4571ed0ed650e28a52297b01870f881/README.md",
+      "quote": "On our test data it used under 1 GB where the Perl used about 9 GB,\nand with `--parallel 8` it ran 3 to 5 times faster;"
+    },
+    {
+      "url": "https://github.com/FelixKrueger/SNPsplit/blob/75de7b60e4571ed0ed650e28a52297b01870f881/docs/rust.md",
+      "quote": "| Parallelism | none | `--parallel N`, opt-in |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

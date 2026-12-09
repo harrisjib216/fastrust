@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/genpat-it/dist2mst-rs",
+  "name": "dist2mst-rs (minimum spanning trees from distance matrices)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "dist2mst, the same group's Python + Numba tool",
+  "verdict": "confirm",
+  "verdict_reason": "The table gives 0.26 s vs 0.004 s on a 1,000-sample matrix and 2m 53s vs 0.19 s on 5,000 (65x and 912x). The README itself attributes the bulk to replacing an O(V^3) Prim's loop with the O(V^2) min_dist version, so the ~900x is an algorithmic fix that a Python rewrite could largely match, not a language effect.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with the machine named; no benchmark script, repeat counts or versions.",
+  "claimed_speedup": "~900x speedup; 1,000 x 1,000: 0.26s vs 0.004s (65x); 5,000 x 5,000: 2m 53s vs 0.19s (912x); 20,000 x 20,000 in 3.4s",
+  "workload": "Building a minimum spanning tree from a symmetric TSV distance matrix",
+  "metric": "Wall time",
+  "hardware": "4x Intel Xeon Gold 6252N @ 2.30GHz (192 threads)",
+  "os": "Linux x86_64",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/genpat-it/dist2mst-rs/blob/43f5f9dda637707edbbcdc5b27a125734b9db022/README.md",
+  "repo_url": "https://github.com/genpat-it/dist2mst-rs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (Bioconda, Docker), static binary",
+  "install": "conda install -c bioconda dist2mst-rs",
+  "maintenance_status": "active (0.1.0; last commit 2026-04-15)",
+  "stars": null,
+  "last_commit": "2026-04-15",
+  "one_liner": "A Rust rewrite of the Python/Numba dist2mst that builds minimum spanning trees from distance matrices 65-912x faster, mostly by fixing an O(V^3) loop.",
+  "how_it_is_fast": "O(V^2) Prim's with a min_dist array instead of scanning all pairs each step, a flat row-major matrix, memory-mapped and rayon-parallel TSV parsing.",
+  "use_it_when": [
+    "You build MSTs from cgMLST or SNP distance matrices with thousands of samples"
+  ],
+  "skip_it_when": [
+    "Small matrices where the Python tool already returns in under a second"
+  ],
+  "caveats": [
+    "Most of the gain comes from an algorithmic fix, not Rust",
+    "The 20,000-sample Python time is an estimate, not a measurement",
+    "Rust run used a 192-thread machine for parallel parsing"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/genpat-it/dist2mst-rs/blob/43f5f9dda637707edbbcdc5b27a125734b9db022/README.md",
+      "quote": "Rust rewrite of [dist2mst](https://github.com/genpat-it/dist2mst) with **~900x speedup**."
+    },
+    {
+      "url": "https://github.com/genpat-it/dist2mst-rs/blob/43f5f9dda637707edbbcdc5b27a125734b9db022/README.md",
+      "quote": "| 1,000 x 1,000 | 0.26s | **0.004s** | 65x |\n| 5,000 x 5,000 | 2m 53s | **0.19s** | 912x |\n| 20,000 x 20,000 | hours* | **3.4s** | - |"
+    },
+    {
+      "url": "https://github.com/genpat-it/dist2mst-rs/blob/43f5f9dda637707edbbcdc5b27a125734b9db022/README.md",
+      "quote": "**System:** 4x Intel Xeon Gold 6252N @ 2.30GHz (192 threads), Linux x86_64"
+    },
+    {
+      "url": "https://github.com/genpat-it/dist2mst-rs/blob/43f5f9dda637707edbbcdc5b27a125734b9db022/README.md",
+      "quote": "1. **O(V²) Prim's with min_dist array** — the Python version runs O(V³) by scanning all (unused, used) pairs each step."
+    }
+  ],
+  "checked": "2026-12-09"
+}

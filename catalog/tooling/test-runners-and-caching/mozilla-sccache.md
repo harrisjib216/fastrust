@@ -22,7 +22,7 @@
 
 sccache can skip recompiling crates it has seen before, but it publishes no Rust timing numbers, and its own docs exclude much of a Rust build from caching: crates that invoke the linker (bin, dylib, cdylib, proc-macro) and, unless SCCACHE_ALLOW_INCREMENTAL=cache is set, anything compiled incrementally. Expect gains on clean CI builds of dependencies, not on local incremental rebuilds.
 
-**Why tier D:** No benchmark numbers from the project or from any source found.
+**Why tier D:** The project publishes no benchmark numbers; the only measurement found is an independent single-machine clean-build test (NeoSmart, 2024) that showed slowdowns, not the shared-cache CI case sccache targets.
 
 ## Use it when
 
@@ -46,13 +46,14 @@ sccache sits between Cargo and rustc as a compiler wrapper. When an invocation m
 
 ## Problems with the evidence
 
-- No published Rust numbers found from the project or third parties
+- The project publishes no Rust numbers; the one independent benchmark found measured slowdowns on a single machine
 - Hit rates depend on identical flags, paths and toolchains
+- An independent single-machine benchmark (NeoSmart, July 2024, 16-core Threadripper 1950X, rustc 1.81 nightly) found sccache slowed clean builds by 23% to 153% and never sped one up; it did not test a shared CI cache
 
 ## Evidence
 
 <details>
-<summary>4 quotes from the sources, checked 2026-12-05</summary>
+<summary>6 quotes from the sources, checked 2026-12-09</summary>
 
 > It is used as a compiler wrapper and avoids compilation when possible
 >
@@ -69,5 +70,13 @@ sccache sits between Cargo and rustc as a compiler wrapper. When an invocation m
 > `SCCACHE_ALLOW_INCREMENTAL=cache` caches them too.
 >
 > — [github.com/mozilla/sccache/blob/90c1afaa5f3e41994208d844c60c550923c…](https://github.com/mozilla/sccache/blob/90c1afaa5f3e41994208d844c60c550923c268e1/README.md)
+
+> using sccache slowed down the clean build by anywhere from 23% (in the case of no -Zthreads ) to 153% (in the case of -Zthreads set to 8 or 16)
+>
+> — [neosmart.net/blog/benchmarking-rust-compilation-speedups-and-slowdo…](https://neosmart.net/blog/benchmarking-rust-compilation-speedups-and-slowdowns-from-sccache-and-zthreads/)
+
+> Shockingly enough, there was not a single configuration where the usage of sccache ended up speeding up compilation over the baseline without it
+>
+> — [neosmart.net/blog/benchmarking-rust-compilation-speedups-and-slowdo…](https://neosmart.net/blog/benchmarking-rust-compilation-speedups-and-slowdowns-from-sccache-and-zthreads/)
 
 </details>

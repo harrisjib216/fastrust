@@ -1,0 +1,61 @@
+{
+  "id": "https://github.com/alejandrogzi/chromsize",
+  "name": "chromsize (chromosome sizes from FASTA)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "seqkit fx2tab, samtools faidx, pyfaidx, UCSC faSize and awk one-liners",
+  "verdict": "confirm",
+  "verdict_reason": "Across nine assemblies from 0.01 to 40 Gb the table gives chromsize 3.4-5.5x ahead of seqkit and 15-40x ahead of samtools faidx and awk (0.43 s vs 1.696 s and 14.074 s on GRCh38), and on gzipped CHM13 7.631 s vs 18.993 s for seqkit with 16 threads. chromsize uses all cores by default while most baselines are single-threaded, and samtools also writes a full index.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with every command line and a benchmark binary in the repo; hardware and versions are not stated.",
+  "claimed_speedup": "GRCh38: 0.43 s vs seqkit 1.696 (X 3.9), samtools 14.074 (X 32.7); PAN1.0 (40.10 Gb): 4.606 vs seqkit 18.664 (X 4.1); CHM13-T2T.fa.gz: 7.631 s vs seqkit 18.993 s at 16 cores",
+  "workload": "Writing a chrom.sizes table for assemblies from S. cerevisiae to P. annectens (0.01-40 Gb), plain and gzipped",
+  "metric": "Wall time (seconds)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/alejandrogzi/chromsize/blob/e5c1c6dd021214ee10e76ce5e23448f3f9d6a5b4/README.md",
+  "repo_url": "https://github.com/alejandrogzi/chromsize",
+  "docs_url": "https://docs.rs/chromsize",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS; Python package py-chromsize",
+  "install": "cargo install chromsize",
+  "maintenance_status": "active (0.0.34; last commit 2026-03-17)",
+  "stars": null,
+  "last_commit": "2026-03-17",
+  "one_liner": "A Rust chrom.sizes generator that is about 4x faster than seqkit and 15-40x faster than samtools faidx or awk on FASTA assemblies.",
+  "how_it_is_fast": "Memory-maps the FASTA, counts bases with memchr/bytecount across rayon threads, and decompresses gzip with zlib-ng.",
+  "use_it_when": [
+    "You compute chromosome sizes for large or many assemblies in a pipeline"
+  ],
+  "skip_it_when": [
+    "You need the .fai index anyway: samtools faidx produces it as a by-product"
+  ],
+  "caveats": [
+    "Multithreaded by default against mostly single-threaded baselines",
+    "No hardware or tool versions stated"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/alejandrogzi/chromsize/blob/e5c1c6dd021214ee10e76ce5e23448f3f9d6a5b4/README.md",
+      "quote": "| seqkit    | `seqkit fx2tab --length --name --header-line {assembly} > chrom.sizes`"
+    },
+    {
+      "url": "https://github.com/alejandrogzi/chromsize/blob/e5c1c6dd021214ee10e76ce5e23448f3f9d6a5b4/README.md",
+      "quote": "| H. sapiens     | GRCh38      | 3.10      | 0.43      | 1.696 (X 3.9) | 12.393 (X 28.8)| 12.432 (X 28.9)| 13.681 (X 31.8)| 7.414 (X 17.2) | 7.284 (X 16.9) | 13.102 (X 30.5)| 6.37 (X 14.8)  | 14.074 (X 32.7)|"
+    },
+    {
+      "url": "https://github.com/alejandrogzi/chromsize/blob/e5c1c6dd021214ee10e76ce5e23448f3f9d6a5b4/README.md",
+      "quote": "| P. annectens   | PAN1.0      | 40.10     | 4.606     | 18.664 (X 4.1)|"
+    },
+    {
+      "url": "https://github.com/alejandrogzi/chromsize/blob/e5c1c6dd021214ee10e76ce5e23448f3f9d6a5b4/README.md",
+      "quote": "| seqkit    | 16                         | 18.993 s ± 0.132 s     |\n| chromsize | default (max_cpus: 16)     | 7.631 s ± 0.010 s      |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "https://github.com/gtema/openstack",
+  "name": "osc (OpenStack CLI in Rust)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "python-openstackclient",
+  "verdict": "confirm",
+  "verdict_reason": "hyperfine timings against a public cloud give 68ms vs 1.54s for catalog list and 709ms vs 4.0s for a 10-entry server list; most of the gap is Python interpreter and plugin startup, so it shrinks as API latency grows (object list of 10,000 files: 1.7s vs 3.8s), which the README itself notes.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine table with the client CPU named; no run counts, versions or variance, and results depend on a public cloud.",
+  "claimed_speedup": "catalog list 1.54s vs 68ms; server list (10 entries) 4.0s vs 709ms; object list (10000 files) 3.8s vs 1.7s",
+  "workload": "Common list commands against a public OpenStack cloud with token caching",
+  "metric": "Wall time per command (hyperfine)",
+  "hardware": "Intel i5-5250 (2 cores)",
+  "os": "",
+  "toolchain": "hyperfine",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gtema/openstack/blob/73cb960d79d3cdcdd368a6a03d6cfed0fe237262/README.md",
+  "repo_url": "https://github.com/gtema/openstack",
+  "docs_url": "https://docs.rs/openstack_cli",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows (release installers)",
+  "install": "cargo install openstack_cli (or the release installer script)",
+  "maintenance_status": "active (0.15.0; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A Rust OpenStack command-line client whose list commands return 2-20x sooner than python-openstackclient, mostly by skipping Python startup.",
+  "how_it_is_fast": "A single compiled binary with generated API bindings starts in milliseconds, where python-openstackclient imports many plugins on every invocation.",
+  "use_it_when": [
+    "You script many short OpenStack CLI calls"
+  ],
+  "skip_it_when": [
+    "Long-running API calls dominate: the gap narrows to about 2x",
+    "You need a command only python-openstackclient implements"
+  ],
+  "caveats": [
+    "Results depend on API latency of one public cloud",
+    "No repeat counts or variance shown"
+  ],
+  "tradeoffs": [
+    "Different command syntax and output formats in places"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gtema/openstack/blob/73cb960d79d3cdcdd368a6a03d6cfed0fe237262/README.md",
+      "quote": "between `python-openstackclient` (isolated virtual environment) and `osc` on\nthe Intel i5-5250 (2 cores) on a reference public cloud (not local devstack)"
+    },
+    {
+      "url": "https://github.com/gtema/openstack/blob/73cb960d79d3cdcdd368a6a03d6cfed0fe237262/README.md",
+      "quote": "| `catalog list` | 1.54s | 68ms |"
+    },
+    {
+      "url": "https://github.com/gtema/openstack/blob/73cb960d79d3cdcdd368a6a03d6cfed0fe237262/README.md",
+      "quote": "| `server list` (10 entries) | 4.0s | 709ms |"
+    },
+    {
+      "url": "https://github.com/gtema/openstack/blob/73cb960d79d3cdcdd368a6a03d6cfed0fe237262/README.md",
+      "quote": "| `object list` (10000 files) | 3.8s | 1.7s |"
+    },
+    {
+      "url": "https://github.com/gtema/openstack/blob/73cb960d79d3cdcdd368a6a03d6cfed0fe237262/README.md",
+      "quote": "High amount of long API requests causes smaller performance\ndifference."
+    }
+  ],
+  "checked": "2026-12-09"
+}

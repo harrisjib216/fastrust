@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/ssmurfgg04-gif/dsv",
+  "name": "dsv (maintained xsv fork with Parquet and JSONL)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "xsv 0.13.0 (BurntSushi's original, unmaintained)",
+  "verdict": "confirm",
+  "verdict_reason": "The claim is modest and the head-to-head supports it: on xsv's own 47.7 MB worldcitiespop benchmark file, on the same laptop, dsv was faster on stats (0.96 vs 1.42 s, 1.48x), numeric sort (0.61 vs 0.85 s, 1.39x), sort (1.15x) and frequency (1.11x), tied on count and select, and slower on search (0.89x) and flatten (0.93x). The page calls the figures unscientific and attributes the gains to newer csv and regex crates and LTO rather than algorithmic changes. Its comparison with xsv's 2016 published numbers on a different machine is not like-for-like and is ignored here.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine runs (2 warmups, 10 runs, best time) with the machine, dataset and commands stated; one old laptop, and minimum rather than mean times.",
+  "claimed_speedup": "i5-4210M, worldcitiespop_mil.csv, best of 10 (xsv vs dsv): count 129.2 vs 134.1 ms (0.96); select 211.1 vs 201.4 ms (1.05); search 163.4 vs 182.7 ms (0.89); sort 2.71 vs 2.35 s (1.15); sort -N 0.85 vs 0.61 s (1.39); frequency 3.83 vs 3.44 s (1.11); stats 1.42 vs 0.96 s (1.48); flatten 4.36 vs 4.69 s (0.93)",
+  "workload": "xsv commands over worldcitiespop_mil.csv (47.7 MB, 1,000,000 rows, 7 columns) held in the page cache",
+  "metric": "Wall time (hyperfine minimum of 10 runs)",
+  "hardware": "Intel i5-4210M (2 cores, 4 threads), 16 GB RAM, HDD",
+  "os": "",
+  "toolchain": "--release with lto = \"thin\", codegen-units = 1 (dsv); --release (xsv 0.13.0)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+  "repo_url": "https://github.com/ssmurfgg04-gif/dsv",
+  "docs_url": null,
+  "license": "Unlicense/MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows (crates.io, cargo-binstall, Homebrew tap, AUR)",
+  "install": "cargo install dsv",
+  "maintenance_status": "active (0.13.2; last commit 2026-10-09)",
+  "stars": null,
+  "last_commit": "2026-10-09",
+  "one_liner": "Maintained xsv fork adding Parquet/JSONL; 1.1-1.5x faster than xsv 0.13.0 on sort, frequency and stats, level or slightly slower elsewhere.",
+  "how_it_is_fast": "It keeps xsv's design (csv crate streaming, optional indexes for random access) and gains mostly from newer csv and regex crate versions and a release profile with thin LTO and a single codegen unit.",
+  "use_it_when": [
+    "You use xsv and want a maintained drop-in with Parquet and JSONL input and output"
+  ],
+  "skip_it_when": [
+    "You expect a large speedup over xsv: gains are up to 1.5x on a few commands"
+  ],
+  "caveats": [
+    "Single old dual-core laptop; minimum times; described by the author as unscientific",
+    "The cross-machine comparison with xsv's 2016 published numbers is not like-for-like"
+  ],
+  "tradeoffs": [
+    "Larger binary and dependency tree with Arrow/Parquet support"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/README.md",
+      "quote": "Modern fork of [BurntSushi/xsv](https://github.com/BurntSushi/xsv)"
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/README.md",
+      "quote": "dsv beats upstream xsv on the same hardware on`sort`, numeric`sort`,`frequency`, and`stats` (up to 48% faster), and ties on`count`/`select`."
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+      "quote": "(47.7 MB, 1,000,000 rows, 7 columns)"
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+      "quote": "Both binaries built in `--release` on an Intel i5-4210M (2 cores, 4 threads),\n16 GB RAM, mechanical HDD, input cached in page cache."
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+      "quote": "count           129.2 ms   134.1 ms   0.96      xsv (tie)\nselect          211.1 ms   201.4 ms   1.05      dsv (tie)\nsearch          163.4 ms   182.7 ms   0.89      xsv\nsort            2.71  s    2.35  s    1.15      dsv\nsort -N         0.85  s    0.61  s    1.39      dsv\nfrequency       3.83  s    3.44  s    1.11      dsv\nstats           1.42  s    0.96  s    1.48      dsv\nflatten         4.36  s    4.69  s    0.93      xsv (tie)"
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+      "quote": "head-to-head comparison against upstream `xsv` v0.13.0"
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+      "quote": "These are some very basic and unscientific benchmarks"
+    },
+    {
+      "url": "https://github.com/ssmurfgg04-gif/dsv/blob/45b3a87ec9ead53755fe5aeb3d2be96304281054/BENCHMARKS.md",
+      "quote": "- dsv is built with `lto = \"thin\"`, `strip = \"symbols\"`, `codegen-units = 1`\n  and newer versions of csv/regex than upstream xsv"
+    }
+  ],
+  "checked": "2026-12-09"
+}

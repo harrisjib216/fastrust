@@ -51,11 +51,12 @@ uv resolves with a PubGrub-based solver that fetches only the metadata it needs 
 - The comparisons are against pip-tools (pip-sync and pip-compile), Poetry and PDM, not plain pip install
 - One project (Trio's docs requirements) on macOS, where uv uses reflinks; BENCHMARKS.md notes results vary widely by OS, filesystem and package set
 - No CPU or network conditions are stated, which matter most for cold-cache runs
+- Independent production report (Streamlit Community Cloud, April 2024): switching every app from pip to uv cut average dependency install time from 60 s to 20 s, about 3x, well below the 10-100x headline
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-09</summary>
 
 > - [10-100x faster](https://github.com/astral-sh/uv/blob/main/BENCHMARKS.md) than `pip`.
 >
@@ -100,5 +101,13 @@ uv resolves with a PubGrub-based solver that fetches only the metadata it needs 
 > ![install-warm](https://github.com/user-attachments/assets/84118aaa-d030-4e29-8f1e-9483091ceca3)
 >
 > — [github.com/astral-sh/uv/blob/bb710c9be5cf80211b8d19065534bbc4374719…](https://github.com/astral-sh/uv/blob/bb710c9be5cf80211b8d19065534bbc437471993/BENCHMARKS.md)
+
+> In mid-April 2024, we switched all users of pip on Streamlit Community Cloud to uv, resulting in the average dependency install time dropping from 60 to 20 seconds.
+>
+> — [discuss.streamlit.io/t/pip-vs-uv-how-streamlit-cloud-sped-up-app-lo…](https://discuss.streamlit.io/t/pip-vs-uv-how-streamlit-cloud-sped-up-app-load-times-by-55/74700)
+
+> This meant that total average spin up times dropped 55% - from 90 to 40 seconds.
+>
+> — [discuss.streamlit.io/t/pip-vs-uv-how-streamlit-cloud-sped-up-app-lo…](https://discuss.streamlit.io/t/pip-vs-uv-how-streamlit-cloud-sped-up-app-load-times-by-55/74700)
 
 </details>
