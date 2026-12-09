@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/ratel-rust/ratel-core",
+  "name": "Ratel (JavaScript parser, measured through its Node.js FFI)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Esprima (esprima.parseScript), the JavaScript parser the README names; the benchmark also runs acorn, babylon, espree, typescript, flow-parser and others",
+  "verdict": "downgrade",
+  "verdict_reason": "The only evidence is a 2018 bar chart in which Ratel's parser beats Esprima and the other JavaScript parsers on one small file, and the comparison is uneven: Ratel's ast() returns the AST serialized as a JSON string while the JavaScript parsers build object trees. The parser was incomplete by the README's own account and the project stopped in December 2019.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers only in a chart image with no hardware, Node.js or rustc version; the bench-runner script that produced it is public (ffi/benches/colors.js).",
+  "claimed_speedup": "No numbers in text. The README's chart (operations per second parsing one small source file) shows Ratel ahead of Esprima, acorn, espree, Babel, shift and TypeScript; README: 'can run circles around even the fastest parsers built in JavaScript'.",
+  "workload": "Parse one short CommonJS module of colour helper functions with each parser in a bench-runner suite, Ratel through its neon FFI with minified AST output",
+  "metric": "operations per second (chart only)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "neon build --release, run with npm run benches; rustc and Node.js versions not stated",
+  "benchmark_date": "2018-10",
+  "benchmark_url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/README.md",
+  "repo_url": "https://github.com/ratel-rust/ratel-core",
+  "docs_url": "https://docs.rs/ratel",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target for the crate; Node.js through neon for the FFI; a WebAssembly build in ratel-wasm",
+  "install": "Git dependency on ratel-rust/ratel-core (crates.io has only ratel 0.7.0 from 2016)",
+  "maintenance_status": "abandoned (last commit 2019-12-17)",
+  "stars": null,
+  "last_commit": "2019-12-17",
+  "one_liner": "Early Rust JavaScript parser and transformer; a 2018 chart shows its parser, called from Node.js, out-running Esprima and other JavaScript parsers on one small file.",
+  "how_it_is_fast": "The tokenizer and parser are native code that builds the AST in an arena, and the FFI hands back the whole tree as one serialized string rather than creating a JavaScript object per node.",
+  "use_it_when": [
+    "Reading an early design of an arena-allocated JavaScript parser in Rust; for real parsing the category's maintained Rust parsers are the comparison point"
+  ],
+  "skip_it_when": [
+    "You need modern JavaScript or TypeScript syntax coverage: the README calls the parser incomplete and it has not changed since 2019",
+    "You need an AST as JavaScript objects: the FFI returns a JSON string you would still have to parse"
+  ],
+  "caveats": [
+    "Ratel's ast() returns a JSON string while the JavaScript parsers return object trees, so the chart does not compare like with like",
+    "A single short input; no throughput on large files",
+    "The chart dates from October 2018 and lists no hardware or versions",
+    "The crates.io release (0.7.0, 2016) is older than the code measured"
+  ],
+  "tradeoffs": [
+    "Incomplete grammar coverage",
+    "Crossing the Node.js FFI and re-parsing the JSON output costs time the chart does not show"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/README.md",
+      "quote": "While still incomplete, the Parser part of **Ratel** can run circles around even the fastest parsers built in JavaScript, here it is compared to [Esprima](http://esprima.org/) using the ratel FFI."
+    },
+    {
+      "url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/README.md",
+      "quote": "The benchmarks visualized above can be executed in the `ffi` folder using the `npm run benches` command."
+    },
+    {
+      "url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/ffi/benches/colors.js",
+      "quote": "['ratel', '../', (module) => module.ast(SOURCE, true)],"
+    },
+    {
+      "url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/ffi/benches/colors.js",
+      "quote": "['esprima', 'esprima', (module) => module.parseScript(SOURCE)],"
+    },
+    {
+      "url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/ffi/native/src/lib.rs",
+      "quote": "fn ast(mut cx: FunctionContext) -> JsResult<JsString> {"
+    },
+    {
+      "url": "https://github.com/ratel-rust/ratel-core/blob/e55a1310ba69a3f5ce2a9a6eef643feced02ac08/ffi/native/src/lib.rs",
+      "quote": "Ok(cx.string(&result))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

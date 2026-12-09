@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/kpcyrd/nude-rs",
+  "name": "nude-rs (nude crate: skin-region nudity detection)",
+  "domain": "numerics-and-media",
+  "category": "computer-vision",
+  "baseline": "nude.py (hhatto's Python port) and nude.js, the implementations nude-rs ports",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's only evidence is a 2019 bar chart in which nude-rs takes a small fraction of nude.js's time and nude.js well under nude.py's; there are no figures in text, the scripts for the Python and JavaScript runs are not published, and the Rust timer starts only after the images are decoded.",
+  "evidence_tier": "D",
+  "tier_reason": "Chart-only result (docs/benchmark.png, April 2019) with no hardware or versions; only the Rust side's benchmark (examples/bench.rs) is public.",
+  "claimed_speedup": "No numbers in text. The README chart of classifying the same four images ten times each shows nude-rs far faster than nude.js, which is far faster than nude.py.",
+  "workload": "Classify a small set of test images repeatedly (the Rust example loops ten times over the images given on the command line)",
+  "metric": "total time (chart only)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2019-04",
+  "benchmark_url": "https://github.com/kpcyrd/nude-rs/blob/d67a9fdebd5024c594cdf2d5cbc7c8b0688ca0e3/README.md",
+  "repo_url": "https://github.com/kpcyrd/nude-rs",
+  "docs_url": "https://docs.rs/nude",
+  "license": "LGPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any target the image crate supports",
+  "install": "cargo add nude",
+  "maintenance_status": "abandoned (last commit 2023-09-18)",
+  "stars": null,
+  "last_commit": "2023-09-18",
+  "one_liner": "Rust port of the nude.js/nude.py skin-region heuristic; the README's chart shows it classifying images far faster than both, with no published figures.",
+  "how_it_is_fast": "The same pixel-classification and region-growing heuristic, compiled to native code over the image crate's in-memory buffers instead of running in a Python or JavaScript interpreter.",
+  "use_it_when": [
+    "You already use this specific skin-colour heuristic and want it without a Python or Node.js runtime"
+  ],
+  "skip_it_when": [
+    "You need reliable nudity classification: the README calls the library experimental and offers no support for false positives or negatives",
+    "You need a maintained crate"
+  ],
+  "caveats": [
+    "Numbers exist only in a chart; nude.js and nude.py harnesses are not published",
+    "The Rust benchmark decodes the images before starting its timer, so image loading is excluded on the Rust side",
+    "No hardware, compiler, Python or Node.js versions are stated",
+    "The algorithm is a 2005 skin-colour heuristic, not a trained model"
+  ],
+  "tradeoffs": [
+    "LGPL-3.0 licence",
+    "Accuracy is that of the original heuristic"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kpcyrd/nude-rs/blob/d67a9fdebd5024c594cdf2d5cbc7c8b0688ca0e3/README.md",
+      "quote": "High performance nudity detection in rust. This is a port based on [nude.js]\nand [nude.py]."
+    },
+    {
+      "url": "https://github.com/kpcyrd/nude-rs/blob/d67a9fdebd5024c594cdf2d5cbc7c8b0688ca0e3/README.md",
+      "quote": "![benchmark](docs/benchmark.png)"
+    },
+    {
+      "url": "https://github.com/kpcyrd/nude-rs/blob/d67a9fdebd5024c594cdf2d5cbc7c8b0688ca0e3/README.md",
+      "quote": "Please consider this library experimental."
+    },
+    {
+      "url": "https://github.com/kpcyrd/nude-rs/blob/d67a9fdebd5024c594cdf2d5cbc7c8b0688ca0e3/examples/bench.rs",
+      "quote": "let start = Instant::now();\n\n    for img in imgs {\n        for _ in 0..10 {\n            let _ = nude::scan(&img).analyse();\n        }\n    }"
+    }
+  ],
+  "checked": "2026-12-09"
+}
