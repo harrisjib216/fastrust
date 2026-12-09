@@ -1,0 +1,53 @@
+{
+  "id": "https://github.com/conradludgate/iter-num-tools",
+  "name": "iter_num_tools (linspace and numeric range iterators)",
+  "domain": "numerics-and-media",
+  "category": "linear-algebra",
+  "baseline": "itertools-num 0.1.3's linspace (from the rust-ndarray project) and a hand-written (0..=n).map(...) iterator over std",
+  "verdict": "downgrade",
+  "verdict_reason": "Its benchmark shows lin_space at 65.6 ns against 117.6 ns for itertools-num, but only 3% faster than the hand-written std iterator (67.8 ns), so against plain std there is no meaningful speedup; the value is the API (logspace, arange, grid spaces), not speed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party criterion output in the README with the bench in the repository, but no hardware, OS or rustc version, from 2021.",
+  "claimed_speedup": "linspace [1.0, 3.0] x100, then map and collect: iter-num-tools 65.579 ns, hand-written std 67.762 ns, itertools-num 117.59 ns (criterion midpoints). That is 1.79x faster than itertools-num and 1.03x faster than std (derived from page data).",
+  "workload": "Generating 100 evenly spaced f64 values in [1.0, 3.0], multiplying each by 2 and collecting into a Vec",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-06",
+  "benchmark_url": "https://github.com/conradludgate/iter-num-tools/blob/a269da6fa5051af6a67063cdf229c74de40e6c1a/README.md",
+  "repo_url": "https://github.com/conradludgate/iter-num-tools",
+  "docs_url": "https://docs.rs/iter_num_tools",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add iter_num_tools",
+  "maintenance_status": "stale (last commit January 2024)",
+  "stars": null,
+  "last_commit": "2024-01-06",
+  "one_liner": "linspace/logspace/arange iterators for floats that beat itertools-num by about 1.8x but are level with a hand-written std map.",
+  "how_it_is_fast": "lin_space computes each value as start + i * step from an integer counter (no accumulated floating-point error, nothing to branch on) and implements ExactSizeIterator and TrustedLen-style size hints, so collect allocates once.",
+  "use_it_when": [
+    "You want numpy-style linspace, logspace, arange or grid iterators with correct inclusive/exclusive ends"
+  ],
+  "skip_it_when": [
+    "Speed is the reason: a one-line (0..n).map(|i| start + i as f64 * step) is as fast",
+    "You already use ndarray, which has Array::linspace"
+  ],
+  "caveats": [
+    "The README's std version is not equivalent: it yields 101 values with step (end-start)/100 while lin_space yields 100",
+    "Single 2021 run with no hardware stated",
+    "itertools-num 0.1.3 is from 2018 and little used today"
+  ],
+  "tradeoffs": [
+    "A dependency for something std can express in one line"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/conradludgate/iter-num-tools/blob/a269da6fa5051af6a67063cdf229c74de40e6c1a/README.md",
+      "quote": "There is already a project called [`itertools-num`](https://docs.rs/itertools-num/0.1.3/itertools_num/) which has quite a few downloads but it\nisn't optimised for speed or flexibility.\n\n(try this benchmark for yourself: clone the repo and run `cargo bench --bench \"linspace\" --all-features`)\n\n```\nLinSpace/linspace [1.0, 3.0] x100 (iter-num-tools)\n                        time:   [65.311 ns 65.579 ns 65.898 ns]\nLinSpace/linspace [1.0, 3.0] x100 (std)\n                        time:   [67.545 ns 67.762 ns 68.047 ns]\nLinSpace/linspace [1.0, 3.0] x100 (itertools-num)\n                        time:   [117.05 ns 117.59 ns 118.23 ns]"
+    }
+  ],
+  "checked": "2026-12-08"
+}

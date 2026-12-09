@@ -1,0 +1,52 @@
+{
+  "id": "https://github.com/spitfire05/rnc",
+  "name": "rnc / newline-converter (line-ending converter)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "dos2unix (the C tool; the SourceForge build on Windows)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's own goal is parity, and that is what it reports on Linux: roughly the same speed as dos2unix, about 0.1 s apart on a ~100MB file. The 'twice as fast' on Windows is a single sentence with no timings, file or machine.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party prose only: no timings, hardware, versions or benchmark command for the dos2unix comparison.",
+  "claimed_speedup": "Linux: roughly similar to dos2unix, about 0.1s difference converting a ~100MB file; Windows: twice as fast as dos2unix.",
+  "workload": "Converting line endings in a file of about 100 MB",
+  "metric": "wall-clock time",
+  "hardware": "",
+  "os": "Linux and Windows",
+  "toolchain": "",
+  "benchmark_date": "2020-05",
+  "benchmark_url": "https://github.com/spitfire05/rnc/blob/a190f105f43a5963b698d24490b05deb4893145a/README.md",
+  "repo_url": "https://github.com/spitfire05/rnc",
+  "docs_url": "https://docs.rs/newline-converter",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, Windows, macOS, Android shell (written for platforms where dos2unix is missing or broken)",
+  "install": "cargo install rust-newline-converter-cli (binary rnc); cargo add newline-converter for the library",
+  "maintenance_status": "abandoned (no commits since March 2023)",
+  "stars": null,
+  "last_commit": "2023-03-23",
+  "one_liner": "dos2unix-like line-ending converter in Rust that its author reports as level with dos2unix on Linux and twice as fast on Windows, without published timings.",
+  "how_it_is_fast": "The library converts whole buffers in one pass over the bytes, handling only valid newline sequences (\\r\\n and \\n), and the CLI streams files through it.",
+  "use_it_when": [
+    "dos2unix is missing or broken on the platform (the stated motivation)",
+    "You want line-ending conversion as a library call (newline-converter)"
+  ],
+  "skip_it_when": [
+    "dos2unix is available and speed is the reason: no measured advantage on Linux"
+  ],
+  "caveats": [
+    "No published timings at all, only a sentence",
+    "The CLI flags are not compatible with dos2unix"
+  ],
+  "tradeoffs": [
+    "A lone \\r is not treated as a newline, unlike some dos2unix modes"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/spitfire05/rnc/blob/a190f105f43a5963b698d24490b05deb4893145a/README.md",
+      "quote": "One of the main developement goals, was to achieve conversion times not worse that the ones of `dos2unix`. On Linux host, the performance is roughly similar (about 0.1s difference when converting ~100MB file), while on windows `rnc` is twice as fast as `dos2unix` (version downloaded from https://sourceforge.net/projects/dos2unix/)."
+    }
+  ],
+  "checked": "2026-12-08"
+}

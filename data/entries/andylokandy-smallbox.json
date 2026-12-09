@@ -1,0 +1,54 @@
+{
+  "id": "https://github.com/andylokandy/smallbox",
+  "name": "smallbox (inline small Box)",
+  "domain": "collections",
+  "category": "small-vectors-and-strings",
+  "baseline": "std Box::new (a heap allocation per value)",
+  "verdict": "downgrade",
+  "verdict_reason": "Its own benchmark shows the win and the cost: creating a box for a small item is about 7x faster than Box (0.995 ns vs 7.391 ns median) because it stays inline, but a value that does not fit the inline space is about 1.8x slower than Box (25 ns vs 14.2 ns), and a large inline space is no faster than Box for a 512-byte item.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party divan benchmark with the code in benches/, and the CPU (Ryzen 9 7950X3D) and OS (Ubuntu 22.04) stated; no rustc version.",
+  "claimed_speedup": "Median create-and-drop time: small item - Box 7.391 ns vs SmallBox 0.995 ns (S1 space) and 1.005 ns (S64); large [usize; 64] item - Box 14.2 ns vs SmallBox 14.9 ns inline in S64 and 25 ns spilled to the heap from S1. Small items about 7.4x faster; spilled large items about 1.8x slower (derived from page data).",
+  "workload": "Constructing and dropping a SmallBox or Box holding a bool or a [usize; 64] array, with inline space of 1 or 64 words",
+  "metric": "time per construction (divan median)",
+  "hardware": "AMD Ryzen 9 7950X3D 16-core",
+  "os": "Ubuntu 22.04",
+  "toolchain": "",
+  "benchmark_date": "2025-07",
+  "benchmark_url": "https://github.com/andylokandy/smallbox/blob/b1ed5857c5a081236d3bba7ad4289a2c7e8e7e33/README.md",
+  "repo_url": "https://github.com/andylokandy/smallbox",
+  "docs_url": "https://docs.rs/smallbox",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; no_std; unsized coercion (SmallBox<dyn Trait>) needs the nightly coerce feature or the smallbox! macro",
+  "install": "cargo add smallbox",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-29",
+  "one_liner": "A Box that stores values up to a chosen size inline and only heap-allocates larger ones: about 7x faster than Box for small values, slower than Box when it spills.",
+  "how_it_is_fast": "The value is written into an inline buffer of the chosen size (S1, S4, S64 words) when it fits, so construction and drop involve no allocator call; larger values fall back to a heap allocation.",
+  "use_it_when": [
+    "Many short-lived boxed trait objects or closures that are usually small",
+    "Avoiding allocator traffic in hot paths or no_std code"
+  ],
+  "skip_it_when": [
+    "Values usually exceed the inline space: the spill path was about 1.8x slower than Box",
+    "You move the box often: the inline buffer is copied on every move"
+  ],
+  "caveats": [
+    "Measures only construction and drop, not access or moves",
+    "Single machine, no rustc version"
+  ],
+  "tradeoffs": [
+    "SmallBox<T, S> is always at least the size of its inline space, even when the value spilled to the heap",
+    "Moving a SmallBox copies the inline buffer, unlike moving a Box pointer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/andylokandy/smallbox/blob/b1ed5857c5a081236d3bba7ad4289a2c7e8e7e33/README.md",
+      "quote": "# Benchmark\n\nThe test platform is Ubuntu 2204 on AMD Ryzen 9 7950X3D 16-Core Processor.\n\n```\ncompare                             fastest       │ slowest       │ median        │ mean          │ samples │ iters\n├─ box_large_item                   13.96 ns      │ 14.44 ns      │ 14.2 ns       │ 14.16 ns      │ 100     │ 12800\n├─ box_small_item                   7.313 ns      │ 7.512 ns      │ 7.391 ns      │ 7.392 ns      │ 100     │ 25600\n├─ smallbox_large_item_large_space  14.13 ns      │ 49.42 ns      │ 14.9 ns       │ 15.07 ns      │ 100     │ 12800\n├─ smallbox_large_item_small_space  23.91 ns      │ 26.09 ns      │ 25 ns         │ 24.94 ns      │ 100     │ 6400\n├─ smallbox_small_item_large_space  0.995 ns      │ 1.025 ns      │ 1.005 ns      │ 1.003 ns      │ 100     │ 102400\n╰─ smallbox_small_item_small_space  0.985 ns      │ 1.015 ns      │ 0.995 ns      │ 0.996 ns      │ 100     │ 102400"
+    }
+  ],
+  "checked": "2026-12-08"
+}
