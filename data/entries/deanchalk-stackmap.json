@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/deanchalk/stackmap",
+  "name": "stackmap",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::HashMap for maps of up to about 32 entries",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports 14 ns vs 84 ns to insert 8 i32 keys and 11 vs 21 ns to look them up, a plausible win for a linear-scan array map. But the repository has no benchmark code, the machine is not stated, and with String keys the gap shrinks to 112 vs 163 ns and 73 vs 89 ns.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers in the README with no benchmark code in the repository, no hardware, toolchain or date.",
+  "claimed_speedup": "Insert 8 i32 keys 14 ns vs HashMap 84 ns; lookup 11 vs 21 ns; with String keys insert 112 vs 163 ns and lookup 73 vs 89 ns",
+  "workload": "Inserting and looking up 8 entries with i32 and String keys",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/deanchalk/stackmap/blob/f51a88e7587184fc17172606ba36b39226a6493b/README.md",
+  "repo_url": "https://github.com/deanchalk/stackmap",
+  "docs_url": "https://docs.rs/stackmap",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable",
+  "install": "cargo add stackmap",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2025-05-16",
+  "one_liner": "Fixed-capacity, stack-only map using linear search; reported several times faster than HashMap for 8 small keys, with no benchmark code to check.",
+  "how_it_is_fast": "Entries live in an inline array searched linearly, so a small map needs no heap allocation, no hashing and no pointer chasing; for a handful of entries a cache-resident scan beats hashing.",
+  "use_it_when": [
+    "Maps hold a handful of entries (under about 32) with cheap keys such as integers",
+    "You want no heap allocation for the map's own storage"
+  ],
+  "skip_it_when": [
+    "Maps grow past a few dozen entries: every operation is O(N) and the README says the gap narrows or reverses beyond ~32",
+    "Keys are expensive to compare, such as long strings"
+  ],
+  "caveats": [
+    "No benchmark code is published in the repository, so the numbers can't be reproduced",
+    "No hardware, compiler or date is given; last commit May 2025"
+  ],
+  "tradeoffs": [
+    "Capacity is fixed at compile time; inserting past it fails",
+    "Linear-time operations"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/deanchalk/stackmap/blob/f51a88e7587184fc17172606ba36b39226a6493b/README.md",
+      "quote": "Insert 8 elements (i32 keys):\n  StackMap:  14 ns\n  HashMap:   84 ns"
+    },
+    {
+      "url": "https://github.com/deanchalk/stackmap/blob/f51a88e7587184fc17172606ba36b39226a6493b/README.md",
+      "quote": "Lookup 8 elements (i32 keys):\n  StackMap:  11 ns\n  HashMap:   21 ns"
+    },
+    {
+      "url": "https://github.com/deanchalk/stackmap/blob/f51a88e7587184fc17172606ba36b39226a6493b/README.md",
+      "quote": "Insert 8 elements (String keys):\n  StackMap:  112 ns\n  HashMap:   163 ns"
+    },
+    {
+      "url": "https://github.com/deanchalk/stackmap/blob/f51a88e7587184fc17172606ba36b39226a6493b/README.md",
+      "quote": "Lookup 8 elements (String keys):\n  StackMap:   73 ns\n  HashMap:    89 ns"
+    },
+    {
+      "url": "https://github.com/deanchalk/stackmap/blob/f51a88e7587184fc17172606ba36b39226a6493b/README.md",
+      "quote": "The gap narrows or reverses as collection sizes grow beyond ~32 elements."
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/ssmichael1/numeris",
+  "name": "numeris",
+  "domain": "numerics-and-media",
+  "category": "linear-algebra",
+  "baseline": "nalgebra (and faer) for small fixed-size matrices",
+  "verdict": "downgrade",
+  "verdict_reason": "The README table backs the headline decompositions: QR 6x6 83.4 ns vs nalgebra's 208 ns, symmetric eigen 6x6 303 vs 535 ns, SVD 6x6 607 vs 915 ns. But nalgebra wins 4x4 and 6x6 matmul, LU, and Cholesky 4x4 (11.5 vs 25.1 ns), and faer is faster at 200x200 matmul, so it is not a general speedup.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Criterion comparison with the bench in the repository, but the hardware is only 'Apple Silicon', with no rustc version, flags or date.",
+  "claimed_speedup": "QR 4x4 46.0 ns vs nalgebra 90.6 ns, QR 6x6 83.4 vs 208 ns; SVD 6x6 607 vs 915 ns; symmetric eigen 6x6 303 vs 535 ns. Slower: matmul 4x4 6.7 vs 4.9 ns, Cholesky 4x4 25.1 vs 11.5 ns; matmul 200x200 306 us vs faer 179 us",
+  "workload": "Small fixed-size (4x4, 6x6) and dynamic (50x50, 200x200) matrix multiply and LU, QR, SVD, Cholesky and symmetric eigendecompositions in f64",
+  "metric": "time per operation",
+  "hardware": "Apple Silicon (aarch64, NEON); model not stated",
+  "os": "macOS (implied)",
+  "toolchain": "Criterion",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+  "repo_url": "https://github.com/ssmichael1/numeris",
+  "docs_url": "https://docs.rs/numeris",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; no_std, WASM; SIMD on NEON and x86",
+  "install": "cargo add numeris",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "no_std numerics library whose small-matrix QR, SVD and eigendecompositions beat nalgebra by 1.5-2.5x, while nalgebra keeps the edge on matmul, LU and Cholesky.",
+  "how_it_is_fast": "Const-generic stack matrices with column-major [[T; M]; N] storage and hand-written SIMD kernels, so small decompositions run without heap allocation or dynamic dispatch.",
+  "use_it_when": [
+    "You do many small QR, SVD or symmetric eigen decompositions (robotics, filters, orbit determination)",
+    "You need no_std or WASM and an optimisation/ODE toolkit in the same crate"
+  ],
+  "skip_it_when": [
+    "Your hot path is small matmul, LU or Cholesky, where nalgebra was faster in the README",
+    "Your matrices are 200x200 or larger: faer was 1.7x faster at matmul"
+  ],
+  "caveats": [
+    "First-party; machine only given as 'Apple Silicon', no rustc version or flags",
+    "No x86 numbers are published"
+  ],
+  "tradeoffs": [
+    "Smaller ecosystem and fewer decompositions for large dynamic matrices than nalgebra or faer"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "Measured on Apple Silicon (aarch64, NEON) with Criterion. Compared against [nalgebra](https://crates.io/crates/nalgebra) and [faer](https://crates.io/crates/faer)."
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| matmul 4x4 | 6.7 ns | **4.9 ns** | 56 ns |"
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| matmul 200x200 (dyn) | 306 us | 293 us | **179 us** |"
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| QR 4x4 | **46.0 ns** | 90.6 ns | 299 ns |"
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| QR 6x6 | **83.4 ns** | 208 ns | 439 ns |"
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| SVD 6x6 | **607 ns** | 915 ns | 1.85 us |"
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| Cholesky 4x4 | 25.1 ns | **11.5 ns** | 130 ns |"
+    },
+    {
+      "url": "https://github.com/ssmichael1/numeris/blob/de29c2c542e2941a6936e9f9f785b6b69b251e2d/README.md",
+      "quote": "| Eigen sym 6x6 | **303 ns** | 535 ns | 1.08 us |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/abso1ut3zer0/nexus",
+  "name": "nexus-collections (RbTree and BTree)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::BTreeMap",
+  "verdict": "downgrade",
+  "verdict_reason": "The slab-backed RbTree halves lookup cost against BTreeMap (16 vs 36 cycles p50 at 10k entries) and cuts growing-insert p999 from 3714 to 612 cycles, but the README's own table shows std BTreeMap is faster at p50 for insert (186 vs 237-303 cycles) and remove (195 vs 220-283).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party rdtsc-cycle measurements with the benches and a methodology file in the repository, but the CPU, compiler and date are not named.",
+  "claimed_speedup": "get (hit) 16 cycles (RbTree) vs std BTreeMap 36; pop_first 24 vs 51; insert (growing) p999 612 vs 3714. Slower at p50: insert (steady) 303 (RbTree) and 237 (BTree) vs 186; remove 283 and 220 vs 195",
+  "workload": "Sorted-map get, insert, remove, pop_first and entry operations at a 10,000-entry population, batched 100 ops per rdtsc pair",
+  "metric": "CPU cycles per operation (p50, and p999 for growing inserts)",
+  "hardware": "Unnamed CPU, taskset-pinned P-cores, turbo on",
+  "os": "Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Abso1ut3Zer0/nexus/blob/41cfd931967994805448ecac202b404e6681088f/nexus-collections/README.md",
+  "repo_url": "https://github.com/Abso1ut3Zer0/nexus",
+  "docs_url": "https://docs.rs/nexus-collections",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable",
+  "install": "cargo add nexus-collections",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-06",
+  "one_liner": "Slab-backed intrusive lists, heaps and sorted maps for low-latency code; RbTree lookups about 2x faster than BTreeMap, inserts slower at the median.",
+  "how_it_is_fast": "Nodes come from a pre-allocated slab and are addressed by handles, so inserts never hit the global allocator and lookups walk a compact red-black tree; this flattens tail latency more than it speeds up the median.",
+  "use_it_when": [
+    "Tail latency matters more than median throughput, as in order books or timer wheels",
+    "Workloads are lookup-, pop- or entry-heavy"
+  ],
+  "skip_it_when": [
+    "Inserts and removes dominate and you care about median cost: BTreeMap was faster at p50",
+    "You can't size the slab in advance"
+  ],
+  "caveats": [
+    "CPU model and compiler not named; turbo was on",
+    "The README's p999 figure for RbTree growing inserts (612) differs from BENCHMARKS.md in the same directory (684), so treat the tail numbers as approximate"
+  ],
+  "tradeoffs": [
+    "Capacity comes from a slab that must be allocated up front",
+    "Handle-based intrusive API is more involved than BTreeMap"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Abso1ut3Zer0/nexus/blob/41cfd931967994805448ecac202b404e6681088f/nexus-collections/README.md",
+      "quote": "p50 floors, taskset-pinned P-cores, turbo on, best-of-5."
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/nexus/blob/41cfd931967994805448ecac202b404e6681088f/nexus-collections/README.md",
+      "quote": "| get (hit) | **16** | 31 | 36 |\n| insert (steady) | 303 | **237** | 186 |\n| remove | 283 | **220** | 195 |\n| pop_first | **24** | 43 | 51 |"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/nexus/blob/41cfd931967994805448ecac202b404e6681088f/nexus-collections/README.md",
+      "quote": "| insert (growing) p999 | **612** | 698 | 3714 |"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/nexus/blob/41cfd931967994805448ecac202b404e6681088f/nexus-collections/README.md",
+      "quote": "std\nwins p50 on mutation but explodes at p999 on growing insert (3714 cycles\nvs nexus RbTree's 612)"
+    }
+  ],
+  "checked": "2026-12-08"
+}

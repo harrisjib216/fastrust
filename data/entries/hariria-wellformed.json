@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/hariria/wellformed",
+  "name": "wellformed-validate",
+  "domain": "text-processing",
+  "category": "regex",
+  "baseline": "regex::Regex::is_match for short format checks (SSN, EIN, ZIP)",
+  "verdict": "downgrade",
+  "verdict_reason": "A hand-written byte check for an 11-character SSN format at 1.4 ns is plausible and faster than any regex, but the '132 ns' regex figure is not a single Regex::is_match: the repository's regex benchmark (scan_ssn) runs PatternDb::scan, which tries every built-in pattern and collects matches into a set. The 94x ratio therefore overstates the gap against one compiled regex.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party local Criterion numbers with no hardware, compiler or date; the benchmark code is published and shows what was actually timed.",
+  "claimed_speedup": "SSN format check 1.4 ns hand-written vs 132 ns 'Regex' (94x) and 8,000 ns Vectorscan",
+  "workload": "Validating one short ASCII SSN string",
+  "metric": "time per check",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Criterion",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/README.md",
+  "repo_url": "https://github.com/hariria/wellformed",
+  "docs_url": "https://docs.rs/wellformed-validate",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "portable; optional Vectorscan backend",
+  "install": "cargo add wellformed-validate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-06-30",
+  "one_liner": "Hand-written TIN/SSN/ZIP format validators; the README's 94x win over regex compares against a scan of every built-in pattern, not one regex.",
+  "how_it_is_fast": "Fixed-format checks are direct byte comparisons with early exit, fully inlined, with no automaton or allocation.",
+  "use_it_when": [
+    "You validate US tax IDs or ZIP codes at very high rates and want the IRS rules built in"
+  ],
+  "skip_it_when": [
+    "You need arbitrary patterns: a single precompiled regex::Regex is the simpler tool and much faster than the README's 132 ns suggests for one pattern"
+  ],
+  "caveats": [
+    "The regex number comes from PatternDb::scan over all built-in patterns, not a single Regex::is_match as the README table labels it",
+    "The Vectorscan figure includes building a new scanner on every scan call",
+    "No hardware, compiler or date"
+  ],
+  "tradeoffs": [
+    "Only the fixed formats the crate ships"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/README.md",
+      "quote": "| Hand-written (`is_ssn_format`) | 1.4 ns |\n| Regex (`Regex::is_match`) | 132 ns |"
+    },
+    {
+      "url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/README.md",
+      "quote": "| Hand-written | 1.4 ns | 1x |\n| Regex | 132 ns | 94x slower |\n| Vectorscan | 8,000 ns | 5,714x slower |"
+    },
+    {
+      "url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/README.md",
+      "quote": "These figures come from local criterion benchmarks on short ASCII identifiers."
+    },
+    {
+      "url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/benches/pattern_matching.rs",
+      "quote": "group.bench_function(\"scan_ssn\", |b| b.iter(|| db.scan(black_box(\"123-45-6789\"))));"
+    },
+    {
+      "url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/src/patterns.rs",
+      "quote": "for (id, regex) in &COMPILED.patterns {\n                if regex.is_match(input) {\n                    result.matches.insert(*id);"
+    },
+    {
+      "url": "https://github.com/hariria/wellformed/blob/31b1ac87852cdb5666c5ec9420f78b972b3d57d2/wellformed-validate/src/patterns.rs",
+      "quote": "let mut scanner = match BlockScanner::new(&self.database) {"
+    }
+  ],
+  "checked": "2026-12-08"
+}
