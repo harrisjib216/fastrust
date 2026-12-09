@@ -1,0 +1,82 @@
+{
+  "id": "https://crates.io/crates/uindex",
+  "name": "uindex (in-memory PEG-structured index)",
+  "domain": "storage",
+  "category": "embedded-databases",
+  "baseline": "In-memory SQLite driven from Python's sqlite3 module",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports uindex inserting a triple in 4.36 µs against SQLite's 12.52 µs and answering a single-row query in 4.00 µs against 7.94 µs, but SQLite was driven from Python, so every SQLite operation also pays interpreter and driver overhead that the Rust side does not; on a three-table join query SQLite was faster (12.82 µs vs 16.94 µs). uindex has no persistence and uses 2 to 3 times SQLite's memory, the author says it is not an SQLite alternative, and the source repository is no longer reachable.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party numbers in the crate README; no hardware or versions stated, and the linked benchmark code is gone with the repository.",
+  "claimed_speedup": "Simple triples: insert 4.36 vs 12.52 μs, query 4.00 vs 7.94 μs; two-row intersection query 9.69 vs 21.79 μs; three-table schema: insert 10.25 vs 47.56 μs (SQLite also checked for duplicates), query 16.94 vs 12.82 μs (SQLite faster).",
+  "workload": "Up to 10,000,000 triples (or 1,000,000 rows per table) held in memory; single-answer and join queries",
+  "metric": "μs per operation",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2021-05",
+  "benchmark_url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/uindex",
+  "license": "GPL-3.0+",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add uindex",
+  "maintenance_status": "abandoned (last release 2021-05-23; GitLab repository no longer public)",
+  "stars": null,
+  "last_commit": "2021-05-23",
+  "one_liner": "Experimental in-memory index over PEG-parsed facts that beat in-memory SQLite driven from Python on simple inserts and lookups, but not on a join.",
+  "how_it_is_fast": "Facts are parsed by a user-supplied PEG grammar into paths of a tree index, so a fully specified query is a path lookup that does not depend on database size, and everything stays in Rust memory with no SQL layer.",
+  "use_it_when": [
+    "Research or prototypes that query tree-structured facts with variables, where SQL schemas are awkward"
+  ],
+  "skip_it_when": [
+    "Anything needing persistence, transactions or a maintained engine",
+    "Join-style relational queries, where SQLite was faster"
+  ],
+  "caveats": [
+    "SQLite was measured through Python, adding interpreter and driver overhead to every operation",
+    "No hardware or versions stated; benchmark code links point to a repository that no longer exists",
+    "Version 0.1, in memory only"
+  ],
+  "tradeoffs": [
+    "2 to 3 times SQLite's memory for the same data",
+    "No persistence"
+  ],
+  "evidence": [
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "Here we compare the performance of uindex with the performance of in memory SQLite (driven from python). This is not to say that uindex can be considered an alternative to SQLite,"
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "Typically, a uindex db would take between 2 and 3 times the memory of a SQLite db with the same data."
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "insert 4.36 +/- 0.45 μs 12.52 +/- 1.26 μs query 4.00 +/- 0.53 μs 7.94 +/- 0.91 μs"
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "query 9.69 +/- 0.73 μs 21.79 +/- 2.55 μs"
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "insert 10.25 +/- 0.86 μs 47.56 +/- 8.01 μs query 16.94 +/- 1.06 μs 12.82 +/- 0.75 μs"
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "Note that for SQLite, in this case we wanted to check for duplicates before inserting, affecting the performance."
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "We added up to 10.000.000 entries,"
+    },
+    {
+      "url": "https://static.crates.io/readmes/uindex/uindex-0.1.1.html",
+      "quote": "At the moment uindex does not even have persistence;"
+    }
+  ],
+  "checked": "2026-12-09"
+}

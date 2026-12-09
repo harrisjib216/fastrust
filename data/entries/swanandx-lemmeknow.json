@@ -1,0 +1,57 @@
+{
+  "id": "https://github.com/swanandx/lemmeknow",
+  "name": "lemmeknow (identify strings and file contents)",
+  "domain": "tooling",
+  "category": "security-tools",
+  "baseline": "pywhat (Python), which it reimplements with the same regex database",
+  "verdict": "confirm",
+  "verdict_reason": "Contributor-run hyperfine comparisons report lemmeknow 33.13 ± 9.74 times faster than pywhat on an 8.7 MB file and 3.29 ± 0.77 times faster on one string; the single-string gap is mostly Python start-up and the file gap is compiled Rust regexes against Python's re. Only the ratios are published (the timings are in images), on an unstated Windows machine, and both projects have been idle since early 2024 or earlier.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine summary ratios in the README; absolute times only in whisker-plot images, no hardware or versions stated.",
+  "claimed_speedup": "8.7 MB file (floss.exe): 33.13 ± 9.74 times faster than pywhat; single string: 3.29 ± 0.77 times faster (README: \"around 33x\" and \"3x\").",
+  "workload": "Identifying patterns (addresses, keys, hashes, URLs and so on) in an 8.7 MB binary and in one short string",
+  "metric": "wall-clock time (hyperfine), ratio only",
+  "hardware": "",
+  "os": "Windows (.exe binaries)",
+  "toolchain": "",
+  "benchmark_date": "2022-03",
+  "benchmark_url": "https://github.com/swanandx/lemmeknow/blob/1ed4a6b75540bae403d834857a0ddc371f1ac2f9/README.md",
+  "repo_url": "https://github.com/swanandx/lemmeknow",
+  "docs_url": "https://docs.rs/lemmeknow",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows and WebAssembly",
+  "install": "cargo install lemmeknow (or cargo add lemmeknow for the library)",
+  "maintenance_status": "stale (last commit 2024-02-01)",
+  "stars": null,
+  "last_commit": "2024-02-01",
+  "one_liner": "Rust replacement for pywhat that identifies what a string or file contains, about 33x faster on an 8.7 MB file and 3x on a single string.",
+  "how_it_is_fast": "pywhat's regex database is embedded at build time and compiled once into regex-crate automata, which are matched natively (spread across patterns with rayon for longer inputs) instead of looped over in CPython.",
+  "use_it_when": [
+    "CTF or triage pipelines that run pywhat-style identification over large files or many inputs",
+    "Embedding the identifier in a Rust tool or in WebAssembly"
+  ],
+  "skip_it_when": [
+    "You depend on pywhat's Python API or its exact filtering options"
+  ],
+  "caveats": [
+    "Ratios only; absolute times are in images and the machine and versions are not stated",
+    "Single-string ratio is dominated by Python interpreter start-up",
+    "Both lemmeknow and pywhat have been idle for years"
+  ],
+  "tradeoffs": [
+    "The pattern database is a snapshot embedded at build time; new patterns need a new release"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/swanandx/lemmeknow/blob/1ed4a6b75540bae403d834857a0ddc371f1ac2f9/README.md",
+      "quote": "lemmeknow is around **33x faster** than pywhat for a file of 8.7MB, and it is **3x faster** for a single string!"
+    },
+    {
+      "url": "https://github.com/swanandx/lemmeknow/blob/1ed4a6b75540bae403d834857a0ddc371f1ac2f9/README.md",
+      "quote": "| *Summary*: `lemmeknow.exe floss.exe` ran **33.13 ± 9.74** times faster than `pywhat floss.exe` | *Summary*: `lemmeknow.exe 3FZ..Zc5` ran **3.29 ± 0.77** times faster than `pywhat 3FZ..Zc5` |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

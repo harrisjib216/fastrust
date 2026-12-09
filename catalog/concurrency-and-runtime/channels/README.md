@@ -24,4 +24,5 @@
 | [**flume**](zesterer-flume.md) | MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design. | D | 🟡 Holds up in part |
 | [**hel-rs (Hybrid Event Link)**](vladbpython-hel.md) | A sharded bounded MPMC/SPSC channel with one API for sync and async, charted ahead of sharded crossbeam-channel and flume on dedicated cores. | D | 🟡 Holds up in part |
 | [**kanal**](fereidani-kanal.md) | MPMC channel with sync and async APIs that leads most of its own 2025 charts against std mpsc and crossbeam, though not bounded SPSC. | D | 🟡 Holds up in part |
+| [**omango (bounded SPSC/MPMC queues)**](tqtrungse-omango.md) | Lock-free bounded and unbounded SPSC/MPMC queues plus WaitGroup and single-flight helpers; chart-only claims of beating std's sync_channel and crossbeam-channel. | D | 🟡 Holds up in part |
 | [**postage (async channels: broadcast, dispatch, mpsc, watch)**](austinjones-postage-rs.md) | A feature-rich, executor-agnostic async channel library whose own benchmarks show it no faster than tokio's channels and twice as slow as async-std's on a round trip. | C | ❌ Doesn't hold up |

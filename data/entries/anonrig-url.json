@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/anonrig/url",
+  "name": "url-wasm (WHATWG URL parser in Rust for Node.js via WebAssembly)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "Node.js's built-in WHATWG URL and URLSearchParams (C++ in Node core, early 2022)",
+  "verdict": "reject",
+  "verdict_reason": "This 2022 attempt to replace Node's URL parser with Rust compiled to WebAssembly came out slower in its author's own benchmark: a URL constructor that only scanned the input once was 27% slower than Node's built-in, and URLSearchParams set and append were 86% and 95% slower. The author traced the cost to UTF-16/UTF-8 conversion across the JavaScript-WebAssembly boundary, abandoned the approach, and went on to write the parser in another language instead.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party write-up with the benchmarkify code shown, but no hardware, Node.js version or raw numbers beyond percentages.",
+  "claimed_speedup": "Slower, not faster: URL constructor '27% slower than the actual implementation'; URLSearchParams set and append '86% adnd 95% slower'; a hand-written JS layer instead of wasm-pack's glue narrowed the gap ('18% compared to 8% performance degregation')",
+  "workload": "new URL('https://www.google.com/path/to/something') and 100 URLSearchParams.set calls, Rust/WASM build vs Node's built-in classes",
+  "metric": "Operations per second (benchmarkify, minSamples 1000)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "wasm-pack build with opt-level=3 and lto = true",
+  "benchmark_date": "2022-02",
+  "benchmark_url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+  "repo_url": "https://github.com/anonrig/url",
+  "docs_url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust compiled to WebAssembly",
+  "platforms": "Node.js (WebAssembly)",
+  "install": "Not published as a usable package; build from the repository with wasm-pack",
+  "maintenance_status": "abandoned (last commit May 2022; incomplete parser)",
+  "stars": null,
+  "last_commit": "2022-05-31",
+  "one_liner": "Rust/WebAssembly WHATWG URL parser prototype for Node.js that measured 27-95% slower than Node's built-in URL classes and was abandoned.",
+  "how_it_is_fast": "It isn't: each call copies and transcodes the JavaScript string (UTF-16) into WebAssembly memory (UTF-8) and back, which costs more than the parsing it saves.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Any use: Node's built-in URL is faster, and Node has since moved to a native C++ parser (Ada)",
+    "Small, string-heavy operations called from JavaScript, where the WebAssembly boundary cost dominates"
+  ],
+  "caveats": [
+    "Prototype with an incomplete URL state machine at the time of the benchmark",
+    "Percentages only; no absolute numbers or Node.js version"
+  ],
+  "tradeoffs": [
+    "String marshalling across the JS/WASM boundary on every call"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+      "quote": "My Rust URL implementation , which didn’t really do anything expect iterating through the input 1 time, was 27% slower than the actual implementation."
+    },
+    {
+      "url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+      "quote": "Which was really shocking for me is that my URLSearchParams implementation was 86% adnd 95% slower for set and append functions, which basically just manipulated a vector inside Rust."
+    },
+    {
+      "url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+      "quote": "Upon researching and reading I’ve realized that UTF-16 to UTF-8 conversion between WebAssembly and Node.js using TextEncoder and TextDecoder was the primarily reason and the bottleneck."
+    },
+    {
+      "url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+      "quote": "I’ve made the implementation faster. (18% compared to 8% performance degregation)."
+    },
+    {
+      "url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+      "quote": "After adding the 2 options, I saw 3-5% performance improvement compared to previous one. It was not enough."
+    },
+    {
+      "url": "https://www.yagiz.co/implementing-node-js-url-parser-in-webassembly-with-rust/",
+      "quote": "it was not the correct technology for small operations including high string encoding and decoding."
+    },
+    {
+      "url": "https://github.com/anonrig/url/blob/04538c02743a19769fd7e3934f867a665706c795/Cargo.toml",
+      "quote": "description = \"WHATWG URL Parser written in Rust compiled to WebAssembly\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

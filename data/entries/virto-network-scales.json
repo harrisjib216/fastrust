@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/virto-network/scales",
+  "name": "scales / scale-serialization (dynamic SCALE codec, against scale-value)",
+  "domain": "data-formats",
+  "category": "binary-serialization",
+  "baseline": "scale-value (Parity's dynamic SCALE Value type) for type-info-driven encoding and decoding; parity-scale-codec for the static derive path",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '~5x faster on encode and ~27x on decode, while staying fully dynamic' compares different work. The 283 ns encode number is scales encoding a compile-time Rust struct through serde, not its dynamic JSON-plus-registry path, against scale-value encoding a dynamic Value; the 73 ns decode is a lazy zero-copy field iteration against scale-value's full allocating decode. The like-for-like row, decoding to JSON, is 1.7 vs 2.9 us, 1.7x (derived from page data). Against parity-scale-codec, the static default, scales is about 19x slower to encode (283 vs 15 ns, derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the Criterion bench ships in the published crate, but no hardware or toolchain is given and the headline ratios mix non-equivalent operations.",
+  "claimed_speedup": "Transfer struct (73 bytes): encode parity-scale-codec 15 ns, scales (serde) 283 ns, scale-value 1.6 µs. Decode + field access 48 ns, 73 ns (iter), 2.0 µs. Decode to JSON scales 1.7 µs vs scale-value 2.9 µs. README: ~5× faster than scale-value on encode and ~27× faster on decode",
+  "workload": "Encode and decode a 4-field Transfer struct (73 bytes of SCALE) with type information from a compressed registry",
+  "metric": "Criterion time per operation",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-03",
+  "benchmark_url": "https://docs.rs/crate/scale-serialization/1.0.0/source/README.md",
+  "repo_url": "https://github.com/virto-network/scales",
+  "docs_url": "https://docs.rs/scale-serialization",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any (no_std capable; aimed at embedded and zkVM targets)",
+  "install": "cargo add scale-serialization",
+  "maintenance_status": "active (1.0.0 in March 2026; the GitHub repo's main branch stops at January 2024)",
+  "stars": null,
+  "last_commit": "2024-01-17",
+  "one_liner": "serde-based dynamic SCALE codec with a compact type registry: 1.7x faster than scale-value decoding to JSON; its 5x/27x headline compares unlike operations.",
+  "how_it_is_fast": "Decodes lazily from borrowed bytes (a Value is a cursor over the input plus a type id) and uses a compressed registry mapped to serde's data model, instead of building an owned Value tree.",
+  "use_it_when": [
+    "You must handle SCALE data whose types are only known at runtime (wallets, indexers, zkVM guests) and want less allocation than scale-value"
+  ],
+  "skip_it_when": [
+    "Types are known at compile time: parity-scale-codec derives were 19x faster to encode and faster to decode"
+  ],
+  "caveats": [
+    "Encode comparison uses scales' static serde path, not its dynamic path",
+    "Decode comparison is lazy iteration vs full materialization",
+    "Hardware not stated; the 1.0.0 source is not on the GitHub repo's main branch"
+  ],
+  "tradeoffs": [
+    "Field-by-name access re-walks the encoding from the start; use the iterator for many fields"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/README.md",
+      "quote": "| Encode | 15 ns | 283 ns | 1.6 µs |"
+    },
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/README.md",
+      "quote": "| Decode + field access | 48 ns | 73 ns (iter) | 2.0 µs |"
+    },
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/README.md",
+      "quote": "| Decode → JSON | — | 1.7 µs | 2.9 µs |"
+    },
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/README.md",
+      "quote": "scales is ~5× faster than scale-value on encode and ~27× faster on decode, while staying\nfully dynamic."
+    },
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/benches/comparison.rs",
+      "quote": "group.bench_function(\"scales (serde)\", |b| {\n        b.iter(|| scale_serialization::to_vec(black_box(&transfer)).unwrap())\n    });"
+    },
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/benches/comparison.rs",
+      "quote": "group.bench_function(\"scales (json + type_info)\", |b| {"
+    },
+    {
+      "url": "https://docs.rs/crate/scale-serialization/1.0.0/source/benches/comparison.rs",
+      "quote": "// Sequential field iteration (cursor-based, O(n))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

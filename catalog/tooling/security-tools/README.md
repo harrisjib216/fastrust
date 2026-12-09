@@ -7,9 +7,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**boreal (YARA-compatible scanning engine)**](vthib-boreal.md) | YARA-compatible scanning engine in Rust; in its own benchmark scans 2x to 9x faster than libyara on 27 of 28 rule-set and file pairs, with compile times close to YARA's. | A | ✅ Holds up |
+| [**Cracken (mask wordlist generator, against hashcat maskprocessor and crunch)**](shmuelamar-cracken.md) | Mask and hybrid wordlist generator about 25% faster than hashcat's maskprocessor and 30x+ faster than crunch. | A | ✅ Holds up |
 | [**evtx (Windows event log parser and evtx_dump)**](omerbenamram-evtx.md) | Windows .evtx parser in Rust; dumps a 30 MB log about 34x faster than libevtx and over 2,000x faster than python-evtx on one thread, and uses all cores. | A | ✅ Holds up |
 | [**Kingfisher (secret scanner)**](mongodb-kingfisher.md) | Secret scanner derived from Nosey Parker; in MongoDB's own run about 2.6x to 9x faster than Gitleaks and 4x to 94x faster than TruffleHog across nine repositories. | A | ✅ Holds up |
 | [**Nosey Parker (secret scanner)**](praetorian-inc-noseyparker.md) | Retired Hyperscan-based secret scanner; in a competitor's 2026 run about 3x to 8x faster than Gitleaks and 3x to 70x faster than TruffleHog on nine repositories. | B | ✅ Holds up |
+| [**lemmeknow (identify strings and file contents)**](swanandx-lemmeknow.md) | Rust replacement for pywhat that identifies what a string or file contains, about 33x faster on an 8.7 MB file and 3x on a single string. | C | ✅ Holds up |
 | [**YARA-X (Rust rewrite of YARA)**](virustotal-yara-x.md) | VirusTotal's Rust rewrite of YARA; scans faster than libyara in nearly every independent case, but compiles and loads rules several times slower. | A | 🟡 Holds up in part |
 | [**haylxon (hxn, headless-Chrome web screenshotter)**](pwnwriter-haylxon.md) | Headless-Chrome screenshot CLI with tab pooling, reported 8x to 14x faster than gowitness, a gap that mostly reflects gowitness's default 3-second delay. | C | 🟡 Holds up in part |
 | [**Pyscan (Python dependency vulnerability scanner)**](ohaswin-pyscan.md) | A Rust scanner for vulnerable Python dependencies that queries OSV in one batch request and peaks near 50 MB, several times less than pip-audit or Safety, while matching or beating their run time. | C | 🟡 Holds up in part |

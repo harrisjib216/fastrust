@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/incsw/geoip2-rs",
+  "name": "geoip2 (MaxMind DB reader)",
+  "domain": "server-and-networking",
+  "category": "ip-geolocation",
+  "baseline": "maxminddb 0.27.2 (oschwald/maxminddb-rust), the usual Rust reader for GeoIP2/GeoLite2 .mmdb files",
+  "verdict": "confirm",
+  "verdict_reason": "On a Ryzen 5 3600 with a February 2026 nightly, geoip2's default build decodes a City record in 1,782 ns against maxminddb's 1,916 ns and a Country record in 908 ns against 994 ns, a 7% to 9% lead; with each crate's unchecked-UTF-8 option the gap widens to 1.7x to 1.9x. The benchmark looks up one IP address in a loop, so it measures hot-cache decoding, and maxminddb has since moved from 0.27 to 0.33.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark code in the repository, with the toolchain, CPU and OS stated; first-party, and it needs the paid GeoIP2 databases to reproduce.",
+  "claimed_speedup": "Default features: City 1,782.38 vs 1,915.71 ns/iter, Country 908.45 vs 993.89 ns/iter (1.07x and 1.09x). geoip2 unsafe-str vs maxminddb unsafe-str-decode: City 999.06 vs 1,708.32 ns/iter, Country 467.06 vs 875.96 ns/iter (1.71x and 1.88x). maxminddb with simdutf8: 1,870.60 and 960.99 ns/iter. Ratios derived from page data.",
+  "workload": "Looking up and decoding the City or Country record for one IPv4 address (81.2.69.142) in the paid GeoIP2-City and GeoIP2-Country databases, read into memory",
+  "metric": "ns per lookup (libtest bench)",
+  "hardware": "AMD Ryzen 5 3600",
+  "os": "Ubuntu 20.04.3 LTS",
+  "toolchain": "cargo 1.95.0-nightly",
+  "benchmark_date": "2026-02",
+  "benchmark_url": "https://github.com/IncSW/geoip2-rs/blob/b3b31855aed3a83a442efec00ba20c500253ec71/README.md",
+  "repo_url": "https://github.com/IncSW/geoip2-rs",
+  "docs_url": "https://docs.rs/geoip2",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add geoip2",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-02-20",
+  "one_liner": "Borrowing MaxMind DB reader that decodes GeoIP2 records 7-9% faster than maxminddb by default and up to 1.9x faster with unchecked UTF-8.",
+  "how_it_is_fast": "Derive-generated decoders (geoip2-codegen) read records straight into structs of borrowed &str fields, with localized-name maps kept as flat Vec<(&str, &str)> rather than ordered maps; the unsafe-str feature also skips UTF-8 validation of strings from the database.",
+  "use_it_when": [
+    "High-volume IP enrichment (log pipelines, request middleware) where per-lookup decode cost adds up"
+  ],
+  "skip_it_when": [
+    "You need maxminddb's newer API features or field-level decoding; the default-feature gain is under 10%",
+    "You cannot trust the .mmdb file, in which case keep UTF-8 validation on"
+  ],
+  "caveats": [
+    "One IP address looked up repeatedly; cache-hot, and results are not passed through black_box",
+    "Compared against maxminddb 0.27.2; maxminddb is now 0.33",
+    "Needs the paid GeoIP2 databases to reproduce"
+  ],
+  "tradeoffs": [
+    "unsafe-str trusts the database's strings to be valid UTF-8"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/IncSW/geoip2-rs/blob/b3b31855aed3a83a442efec00ba20c500253ec71/README.md",
+      "quote": "Tested on paid DB on cargo 1.95.0-nightly, Ryzen 5 3600, Ubuntu 20.04.3 LTS."
+    },
+    {
+      "url": "https://github.com/IncSW/geoip2-rs/blob/b3b31855aed3a83a442efec00ba20c500253ec71/README.md",
+      "quote": "### [IncSW/geoip2-rs](https://github.com/IncSW/geoip2-rs) `default` ``` city      1,782.38 ns/iter (+/- 28.49) country     908.45 ns/iter (+/- 7.62) ``` `unsafe-str` ``` city        999.06 ns/iter (+/- 8.87) country     467.06 ns/iter (+/- 5.79) ```"
+    },
+    {
+      "url": "https://github.com/IncSW/geoip2-rs/blob/b3b31855aed3a83a442efec00ba20c500253ec71/README.md",
+      "quote": "### [oschwald/maxminddb-rust](https://github.com/oschwald/maxminddb-rust) 0.27.2. `default` ``` city      1,915.71 ns/iter (+/- 29.17) country     993.89 ns/iter (+/- 47.24) ``` `simdutf8` ``` city      1,870.60 ns/iter (+/- 32.75) country     960.99 ns/iter (+/- 22.91) ``` `unsafe-str-decode` ``` city      1,708.32 ns/iter (+/- 27.23) country     875.96 ns/iter (+/- 44.86) ```"
+    },
+    {
+      "url": "https://github.com/IncSW/geoip2-rs/blob/b3b31855aed3a83a442efec00ba20c500253ec71/benches/geoip.rs",
+      "quote": "let ip = IpAddr::from_str(\"81.2.69.142\").unwrap(); b.iter(|| { reader.lookup(ip).unwrap(); });"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**butteraugli (pure Rust perceptual image-difference metric)**](imazen-butteraugli.md) | Pure Rust port of libjxl's Butteraugli image-difference metric that matches its scores to within 0.0002% and runs 1.5x to 2.2x faster single-threaded, more with rayon. | A | ✅ Holds up |
 | [**fast_image_resize (SIMD image resizing)**](cykooz-fast-image-resize.md) | SIMD image resizer that downsizes 5-27x faster than the image crate's resize, depending on filter, pixel format and CPU. | A | ✅ Holds up |
 | [**jpeg-lossless-wasm (DICOM JPEG Lossless decoder in Rust/WebAssembly, against jpeg-lossless-decoder-js)**](arifsisman-jpeg-lossless-wasm.md) | Rust/WebAssembly DICOM JPEG Lossless decoder, a drop-in for jpeg-lossless-decoder-js that decoded 5.2-9.8x faster in Node and 6.6-11.2x in Chromium with identical output. | A | ✅ Holds up |
 | [**oxipng (lossless PNG optimizer)**](oxipng-oxipng.md) | Multithreaded lossless PNG optimizer; an independent run found it 1.2x-8.4x faster than optipng at default settings on 14 images, with smaller files on 12. | B | ✅ Holds up |

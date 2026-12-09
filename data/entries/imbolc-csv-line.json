@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/imbolc/csv-line",
+  "name": "csv-line (deserialize one CSV line, against the csv and csv-core crates)",
+  "domain": "data-formats",
+  "category": "parsers-and-csv",
+  "baseline": "The csv crate (a ReaderBuilder per line) and csv-core (a new Reader per line, then csv::ByteRecord::deserialize)",
+  "verdict": "downgrade",
+  "verdict_reason": "csv-line parses one line in 176.50 ns against 13,190.73 ns for csv's ReaderBuilder and 12,840.18 ns for csv-core, about 73x (derived from page data), but both baselines build a new reader inside every iteration, and constructing a csv-core Reader (its DFA) and csv's buffered reader is most of that cost. Code that keeps one reader alive across lines, the normal csv pattern, wasn't measured. The gain is real only when lines arrive one at a time and you won't keep a reader around.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party libtest bench in the repo; no hardware or toolchain stated (nightly is required for #[bench]).",
+  "claimed_speedup": "One line: csv_builder 13,190.73 ns/iter, csv_core 12,840.18 ns/iter, csv_line 176.50 ns/iter, serde_json (equivalent JSON object) 88.24 ns/iter",
+  "workload": "Deserialize the line \"foo,bar\",,1,true into a 4-field serde struct (String, Option<String>, i32, bool)",
+  "metric": "libtest ns/iter",
+  "hardware": "",
+  "os": "",
+  "toolchain": "nightly (#![feature(test)])",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/imbolc/csv-line/blob/3cb885ee898a2263e31810414f628d31c30976f7/README.md",
+  "repo_url": "https://github.com/imbolc/csv-line",
+  "docs_url": "https://docs.rs/csv-line",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any",
+  "install": "cargo add csv-line",
+  "maintenance_status": "stale (0.3.0 in July 2025)",
+  "stars": null,
+  "last_commit": "2025-07-19",
+  "one_liner": "Deserializes a single CSV line into a serde type without building a csv::Reader; 73x faster only against creating a reader per line.",
+  "how_it_is_fast": "A small hand-written line splitter fills a csv::StringRecord and deserializes it, skipping csv::Reader construction (buffer allocation and csv-core's DFA build) on every call.",
+  "use_it_when": [
+    "Lines arrive one at a time from different sources (log lines, messages, CLI args) and you'd otherwise build a csv::Reader per line"
+  ],
+  "skip_it_when": [
+    "Parsing a whole file or stream: one csv::Reader reused across records avoids the setup cost the benchmark measures"
+  ],
+  "caveats": [
+    "Baselines construct a reader inside the timed closure",
+    "Hardware not stated"
+  ],
+  "tradeoffs": [
+    "Single-line only; no headers, quoting edge cases follow the csv crate's decisions"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/imbolc/csv-line/blob/3cb885ee898a2263e31810414f628d31c30976f7/README.md",
+      "quote": "test csv_builder ... bench:      13,190.73 ns/iter (+/- 793.61)\ntest csv_core    ... bench:      12,840.18 ns/iter (+/- 633.12)\ntest csv_line    ... bench:         176.50 ns/iter (+/- 5.15)\ntest serde_json  ... bench:          88.24 ns/iter (+/- 2.12"
+    },
+    {
+      "url": "https://github.com/imbolc/csv-line/blob/3cb885ee898a2263e31810414f628d31c30976f7/benches/csv-line.rs",
+      "quote": "fn csv_builder_decode<T: DeserializeOwned>(data: &str) -> T {\n    let mut rdr = csv::ReaderBuilder::new()\n        .has_headers(false)\n        .from_reader(data.as_bytes());"
+    },
+    {
+      "url": "https://github.com/imbolc/csv-line/blob/3cb885ee898a2263e31810414f628d31c30976f7/benches/csv-line.rs",
+      "quote": "let mut rdr = Reader::new();\n    let (_result, _, _, num_ends) = rdr.read_record(input, &mut output, &mut ends);"
+    }
+  ],
+  "checked": "2026-12-09"
+}

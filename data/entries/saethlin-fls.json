@@ -1,0 +1,79 @@
+{
+  "id": "https://github.com/saethlin/fls",
+  "name": "fls (libc-less ls)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU ls (coreutils), with eza and lsd also measured",
+  "verdict": "confirm",
+  "verdict_reason": "perf stat -r100 on an Ubuntu 22.04 AWS instance puts fls ahead of GNU ls in every column: 0.31 s vs 0.40 s for a recursive listing of / (about 1.3x), 1.9 s vs 3.0 s with colours forced, and 0.68 ms vs 1.6 ms and 0.8 ms vs 4.3 ms on a home directory. The large ratios are on millisecond workloads, where the README itself credits glibc start-up; the recursive whole-filesystem gain is a more modest 1.3x to 1.6x.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party perf stat runs with the commands as column headers; the instance type, filesystem and tool versions are not given.",
+  "claimed_speedup": "--color=never -R / : fls 0.31 s vs GNU ls 0.40 s, eza 3.3 s, lsd 7.5 s; --color=always -R / : 1.9 s vs 3.0 s, 6.7 s, 10 s; --color=auto ~ : 0.68 ms vs 1.6 ms, 1.8 ms, 4.4 ms; --color=auto -l ~ : 0.8 ms vs 4.3 ms, 5.3 ms, 5.1 ms. That is 1.29x, 1.58x, 2.35x and 5.4x faster than GNU ls (derived from page data).",
+  "workload": "Recursive listing of / to /dev/null or the terminal, and listing the home directory with and without -l",
+  "metric": "wall time (perf stat -r100)",
+  "hardware": "AWS instance (type not stated)",
+  "os": "Ubuntu 22.04",
+  "toolchain": "nightly (rust-toolchain.toml)",
+  "benchmark_date": "2023-10",
+  "benchmark_url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+  "repo_url": "https://github.com/saethlin/fls",
+  "docs_url": null,
+  "license": "GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux only; builds with a nightly toolchain",
+  "install": "cargo install --git https://github.com/saethlin/fls (the crates.io release is 0.1.0 from 2021)",
+  "maintenance_status": "stale (last commit 2025-04-14)",
+  "stars": null,
+  "last_commit": "2025-04-14",
+  "one_liner": "A #![no_std], libc-free ls for Linux that beats GNU ls by 1.3x on recursive listings and by 2x to 5x on small directories.",
+  "how_it_is_fast": "Calls getdents64 directly and uses the d_type it returns to skip most stat calls; links nothing, so there is no glibc start-up; under --color=auto it colours only from file name and d_type rather than stat-ing every entry.",
+  "use_it_when": [
+    "Interactive ls on Linux where you want GNU-compatible output that scripts can still parse",
+    "Huge directories on slow network or HPC filesystems where avoiding stat matters"
+  ],
+  "skip_it_when": [
+    "macOS or other non-Linux systems",
+    "You need --color=auto colours that reflect permissions or symlink targets, which fls only sets from information getdents64 returns"
+  ],
+  "caveats": [
+    "Single unnamed AWS instance; filesystem and GNU ls, eza and lsd versions not stated",
+    "Millisecond-scale results are dominated by process start-up rather than listing work",
+    "The crates.io release is from 2021; current code installs from git and needs nightly"
+  ],
+  "tradeoffs": [
+    "Nearly, not fully, POSIX-compliant",
+    "--color=auto output differs from GNU ls because fls avoids stat calls"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "## Wall time benchmarks, run on an Ubuntu 22.04 AWS instance with `perf stat -r100`"
+    },
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "| `fls`    | 0.31 s                         | 1.9 s               | 0.68 ms        | 0.8 ms            |"
+    },
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "| GNU `ls` | 0.40 s                         | 3.0 s               | 1.6 ms         | 4.3 ms            |"
+    },
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "| `eza`    | 3.3 s                          | 6.7 s               | 1.8 ms         | 5.3 ms            |"
+    },
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "| `lsd`    | 7.5 s                          | 10 s                | 4.4 ms         | 5.1 ms            |"
+    },
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "Note that `fls` will crush GNU `ls` on tiny workloads for the same reason that an `x86_64-unknown-linux-musl` hello world program is faster than an `x86_64-unknown-linux-gnu` hello world: glibc is dynamically linked and unconditionally runs a lot of global initialization code before `main`."
+    },
+    {
+      "url": "https://github.com/saethlin/fls/blob/5bd969463fb9140094f5a1a4f1915b49a77dc0a2/README.md",
+      "quote": "We directly call `getdents64` and parse the output, instead of juggling calls to `read_dir`."
+    }
+  ],
+  "checked": "2026-12-09"
+}

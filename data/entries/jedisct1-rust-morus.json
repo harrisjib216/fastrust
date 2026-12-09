@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/jedisct1/rust-morus",
+  "name": "morus (MORUS-1280-128 AEAD, against RustCrypto aes-gcm and chacha20poly1305)",
+  "domain": "crypto-and-hashing",
+  "category": "crypto-hashes-and-ciphers",
+  "baseline": "RustCrypto aes-gcm 0.9.4 (AES-128-GCM) and chacha20poly1305 0.9.1",
+  "verdict": "downgrade",
+  "verdict_reason": "On 16 KB messages MORUS ran 3.76 G/s natively vs 1.91 G/s for aes-gcm and 1.48 G/s for chacha20-poly1305, and 1.07 G/s vs 193.05 M/s for chacha20-poly1305 under Wasmtime, so the speed claim holds for these crates. But the baselines are 2021 RustCrypto releases pinned in the bench (aes-gcm 0.9), the numbers are undated, and MORUS was not chosen for the CAESAR final portfolio and has published cryptanalysis; for speed on AES hardware the same author's AEGIS is the usual recommendation.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the bench (benchmark-simple, 16 KB in-place encryption) is in the repo with target-cpu=native and the laptop CPU named, but no date or Rust version, and the baseline crate versions are old.",
+  "claimed_speedup": "16 KB messages, native: aes128-gcm 1.91 G/s, chacha20-poly1305 1.48 G/s, morus 3.76 G/s. WebAssembly (Wasmtime): aes128-gcm 44.13 M/s, chacha20-poly1305 193.05 M/s, morus 1.07 G/s",
+  "workload": "Encrypt a 16,384-byte buffer in place with a fixed key and nonce, repeatedly",
+  "metric": "bytes per second",
+  "hardware": "MacBook Pro, 2.4 GHz Intel Core i9",
+  "os": "macOS",
+  "toolchain": "RUSTFLAGS=-C target-cpu=native; aes-gcm 0.9.4, chacha20poly1305 0.9.1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/README.md",
+  "repo_url": "https://github.com/jedisct1/rust-morus",
+  "docs_url": "https://docs.rs/morus",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any, including no_std and WebAssembly",
+  "install": "cargo add morus",
+  "maintenance_status": "active (0.1.5 in September 2025; commit November 2026)",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "Pure-Rust MORUS-1280-128 AEAD: about 2x RustCrypto AES-GCM natively and 5x ChaCha20-Poly1305 under WebAssembly, using 2021 crate versions.",
+  "how_it_is_fast": "MORUS updates a 1280-bit state with only XOR, AND and rotations on 256-bit words, which vectorize well and need no AES instructions, so it stays fast on WebAssembly and CPUs without AES-NI.",
+  "use_it_when": [
+    "You need a fast AEAD on WebAssembly or CPUs without hardware AES and accept a non-standard cipher"
+  ],
+  "skip_it_when": [
+    "You need a standardized, widely reviewed AEAD (AES-GCM, ChaCha20-Poly1305)",
+    "Hardware AES is available: AEGIS-128L is faster and better analyzed"
+  ],
+  "caveats": [
+    "Baselines are aes-gcm 0.9.4 and chacha20poly1305 0.9.1; newer RustCrypto releases and ring/aws-lc-rs are faster",
+    "Undated results on one laptop"
+  ],
+  "tradeoffs": [
+    "MORUS was a CAESAR finalist but not selected for the final portfolio"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/README.md",
+      "quote": "| aes128-gcm        | 1.91 G/s |\n| chacha20-poly1305 | 1.48 G/s |\n| morus             | 3.76 G/s |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/README.md",
+      "quote": "| aes128-gcm                   | 44.13 M/s  |\n| chacha20-poly1305            | 193.05 M/s |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/README.md",
+      "quote": "| morus                        | 1.07 G/s   |"
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/README.md",
+      "quote": "Benchmarks take a 16384 bytes input block. Results are in bytes per second."
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/README.md",
+      "quote": "Macbook Pro - 2,4 GHz Intel Core i9."
+    },
+    {
+      "url": "https://github.com/jedisct1/rust-morus/blob/726983e1a2e6d8cc88de1b8abc6aaa140a5f6484/Cargo.toml",
+      "quote": "aes-gcm = \"0.9.4\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

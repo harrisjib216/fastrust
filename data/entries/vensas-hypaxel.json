@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/vensas/hypaxel",
+  "name": "Hypaxel (streaming XLSX writer and reader for Node.js and browsers, in Rust)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "ExcelJS 4.4.0 (streaming writer/reader and in-memory workbook) and SheetJS 0.20.3, the usual JavaScript xlsx libraries",
+  "verdict": "confirm",
+  "verdict_reason": "Writing 100,000 rows x 10 columns took 130 ms against 811 ms for ExcelJS's streaming writer and 3,830 ms for an in-memory ExcelJS workbook; reading took 163 ms against 1,297 ms for ExcelJS's streaming reader, and 1M-row runs keep the same ratios with lower peak memory. In Chrome the WebAssembly build wrote 100k rows in 145 ms against 1,653 ms for SheetJS. Single runs, but the gaps are far larger than run-to-run noise.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the benchmark scripts are in the repository and the machine, OS, Node.js, Chrome and competitor versions are stated; each case runs in its own process.",
+  "claimed_speedup": "Write 100k rows: 130 ms vs ExcelJS streaming writer 811 ms and in-memory workbook 3,830 ms; 1M rows 1.19 s vs 7.63 s. Read 100k rows: 163 ms vs ExcelJS streaming reader 1,297 ms and SheetJS 2,160 ms; 1M rows 1.57 s vs 13.05 s. Chrome, 100k rows: 145 ms vs SheetJS 1,653 ms and ExcelJS 2,816 ms (about 6.2x write and 8.0x read vs ExcelJS streaming, 11.4x vs SheetJS in Chrome; ratios derived from page data)",
+  "workload": "Writing and reading 10 columns per row (five numbers, three strings, a Date and a boolean) at 100k and 1M rows in Node.js, and building an XLSX Blob in headless Chrome",
+  "metric": "time and peak RSS",
+  "hardware": "Apple M1 Max",
+  "os": "macOS 26.6",
+  "toolchain": "Node.js 22.23.2; Chrome 158.0.8127.36; hypaxel 0.5 (Rust via napi-rs, WebAssembly build for browsers)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+  "repo_url": "https://github.com/vensas/hypaxel",
+  "docs_url": "https://hypaxel.libs.vensas.de",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (napi-rs for Node.js, WebAssembly for browsers), with TypeScript API",
+  "platforms": "Node.js 22+; browsers via WebAssembly (Chrome/Edge 96+, Firefox 79+, Safari 15+); also Python, .NET, Go, Java and PHP bindings",
+  "install": "npm install hypaxel",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-05",
+  "one_liner": "Constant-memory XLSX writer and reader in Rust for Node and browsers: about 6x faster writes and 8x faster reads than ExcelJS's streaming API.",
+  "how_it_is_fast": "Rows are encoded to sheet XML and deflated in Rust as they arrive, without building a JavaScript object per cell; the reader streams rows in batches with memory bounded by the shared-string table.",
+  "use_it_when": [
+    "Web services exporting or importing large spreadsheets",
+    "Generating xlsx client-side in the browser"
+  ],
+  "skip_it_when": [
+    "You need to edit existing workbooks or rich formatting ExcelJS offers",
+    "Files that will be read by ExcelJS, unless cellReferences: true is set"
+  ],
+  "caveats": [
+    "First-party, single runs on one machine",
+    "Benchmark date not stated"
+  ],
+  "tradeoffs": [
+    "Native or WebAssembly binary instead of pure JavaScript"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "Measured on an Apple M1 Max (macOS 26.6) with Node.js 22.23.2 against ExcelJS 4.4.0."
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "Writing 10 columns per row: five numbers, three strings (one unique per row), a `Date` and a boolean."
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| Case | 100k rows | Peak RSS | 1M rows | Peak RSS |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| Hypaxel, arrays, streamed | 130 ms | 84 MB | 1.19 s | 101 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| ExcelJS, streaming writer | 811 ms | 170 MB | 7.63 s | 604 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| ExcelJS, in-memory workbook | 3,830 ms | 1,300 MB | not run | not run |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| Hypaxel, rows, sync | 163 ms | 108 MB | 1.57 s | 148 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| ExcelJS, streaming reader | 1,297 ms | 275 MB | 13.05 s | 595 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| SheetJS, read and sheet_to_json | 2,160 ms | 440 MB | not run | not run |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "Measured on an Apple M1 Max (macOS 26.6) with Chrome 158.0.8127.36, SheetJS 0.20.3 and ExcelJS 4.4.0."
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| Hypaxel (WebAssembly) | 145 ms | 5.0 MB | 455 ms | 15.2 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| SheetJS | 1,653 ms | 15.1 MB | 6,502 ms | 45.5 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "| ExcelJS | 2,816 ms | 5.8 MB | 8,775 ms | 17.5 MB |"
+    },
+    {
+      "url": "https://github.com/vensas/hypaxel/blob/114824c5907879f5c77aba237d003d579c016dbc/node/README.md",
+      "quote": "These are single runs, so treat small differences as noise."
+    }
+  ],
+  "checked": "2026-12-09"
+}

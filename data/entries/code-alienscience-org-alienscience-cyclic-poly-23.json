@@ -1,0 +1,68 @@
+{
+  "id": "https://code.alienscience.org/alienscience/cyclic-poly-23",
+  "name": "cyclic-poly-23 (cyclic polynomial rolling hash, against the adler32 crate)",
+  "domain": "crypto-and-hashing",
+  "category": "checksums-and-fast-hashes",
+  "baseline": "The adler32 crate's RollingAdler32 (remove + update per byte for rolling; from_buffer for whole blocks)",
+  "verdict": "confirm",
+  "verdict_reason": "For a sliding window the cyclic polynomial is 7.4x faster than RollingAdler32 in the author's table (1254 vs 170 MB/sec, derived from page data), more than the README's 'around 5 times'; for hashing a whole block Adler32 is faster (2562 vs 2127 MB/sec), as the README says. The adler32 crate's rolling update does modular arithmetic per byte, so the comparison is fair but against a slow rolling baseline; gear hashes used by FastCDC are the usual fast choice for chunking.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the easybench harness is in the repo and runs both hashes on the same random buffer, but the machine is only 'a laptop' and no toolchain is given.",
+  "claimed_speedup": "Rolling 1000-byte window over 1 MB: Cyclic Poly 32bit 1254 MB/sec, 64bit 1048 vs Adler32 170 (7.4x, derived from page data). Single block: 2127 vs Adler32 2562 MB/sec (Adler32 faster). README headline: around 5 times faster",
+  "workload": "Roll a 1000-byte window over 1,000,000 random bytes; and hash a single 1 MB block",
+  "metric": "MB/sec reported by easybench",
+  "hardware": "A laptop (model not stated)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://code.alienscience.org/alienscience/cyclic-poly-23/raw/commit/8c41b3a3adfbc148788c9e1668967198b8a15acc/README.md",
+  "repo_url": "https://code.alienscience.org/alienscience/cyclic-poly-23",
+  "docs_url": "https://docs.rs/cyclic-poly-23",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any (no_std-friendly pure Rust)",
+  "install": "cargo add cyclic-poly-23",
+  "maintenance_status": "active (0.4.0 in April 2025; last commit September 2025)",
+  "stars": null,
+  "last_commit": "2025-09-20",
+  "one_liner": "Cohen's cyclic-polynomial (buzhash-style) rolling hash: 7x faster than adler32's rolling mode, slower than Adler32 on whole blocks.",
+  "how_it_is_fast": "Each slide is a rotate, two table lookups and two XORs; Adler32's rolling remove/update needs modular reductions per byte.",
+  "use_it_when": [
+    "You need a rolling and decomposable hash over a sliding window (n-gram hashing, block matching)"
+  ],
+  "skip_it_when": [
+    "Hashing whole blocks: Adler32 (or crc32fast) was faster",
+    "Content-defined chunking where the fastcdc crate's gear hash already fits"
+  ],
+  "caveats": [
+    "Baseline is the adler32 crate's RollingAdler32, not a gear or Rabin-Karp hash",
+    "Hardware and toolchain unstated"
+  ],
+  "tradeoffs": [
+    "Cyclic polynomial hashes have weaker distribution guarantees than cryptographic or 64-bit mixing hashes; the repo ships a collision test"
+  ],
+  "evidence": [
+    {
+      "url": "https://code.alienscience.org/alienscience/cyclic-poly-23/raw/commit/8c41b3a3adfbc148788c9e1668967198b8a15acc/README.md",
+      "quote": "| Cyclic Poly 32bit | 1254   |\n| Cyclic Poly 64bit | 1048   |\n| Adler32           | 170    |"
+    },
+    {
+      "url": "https://code.alienscience.org/alienscience/cyclic-poly-23/raw/commit/8c41b3a3adfbc148788c9e1668967198b8a15acc/README.md",
+      "quote": "| Cyclic Poly 32bit | 2127   |\n| Cyclic Poly 64bit | 2126   |\n| Adler32           | 2562   |"
+    },
+    {
+      "url": "https://code.alienscience.org/alienscience/cyclic-poly-23/raw/commit/8c41b3a3adfbc148788c9e1668967198b8a15acc/README.md",
+      "quote": "The rolling hash calculation is around 5 times faster than Adler32."
+    },
+    {
+      "url": "https://code.alienscience.org/alienscience/cyclic-poly-23/raw/commit/8c41b3a3adfbc148788c9e1668967198b8a15acc/README.md",
+      "quote": "Performance comparisons were done on a laptop and are relative to the [adler32 crate](https://docs.rs/adler32/latest/adler32/)."
+    },
+    {
+      "url": "https://code.alienscience.org/alienscience/cyclic-poly-23/raw/commit/8c41b3a3adfbc148788c9e1668967198b8a15acc/benches/bench.rs",
+      "quote": "adler32.remove(blocksize, v[i - blocksize]);\n        adler32.update(v[i]);"
+    }
+  ],
+  "checked": "2026-12-09"
+}
