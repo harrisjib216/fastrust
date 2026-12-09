@@ -1,0 +1,94 @@
+{
+  "id": "https://github.com/adrien-berchet/wkb_wkt_converter",
+  "name": "wkb_wkt_converter (streaming WKT/WKB geometry conversion)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "shapely 2.x (GEOS) round-trips such as to_wkb(from_wkt(wkt)), called once per geometry",
+  "verdict": "confirm",
+  "verdict_reason": "The README's pytest-benchmark tables hold as published: WKT to WKB is 37.3x faster for a point (140 ns vs 5.2 µs) and 9.0x-10.9x for 1,000-vertex geometries, but WKB to WKT on a 1,000-vertex polygon is only 1.2x (118.3 µs vs 140.8 µs). Small-geometry ratios mostly measure shapely's per-call overhead and its building of a full GEOS geometry; shapely's vectorized array calls were not tested.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the pytest-benchmark harness is in the repository, regenerated into the README by a script, with the date, CPU and Python version stated; the Rust toolchain is not given.",
+  "claimed_speedup": "wkt_to_wkb: Point 140 ns vs 5.2 µs (37.3×), Polygon 1000 pts 40.7 µs vs 444.0 µs (10.9×); wkb_to_wkt: Point 148 ns vs 3.9 µs (26.3×), LineString 1000 pts 38.9 µs vs 118.2 µs (3.0×), Polygon 1000 pts 118.3 µs vs 140.8 µs (1.2×); to_wkt(wkt) without normalization (a pass-through) 521 ns vs 306.5 µs (588.0×)",
+  "workload": "One geometry per call: points, 5-vertex and 1,000-vertex linestrings and polygons, a geometry collection and a multipolygon, converted between WKT, WKB and hex WKB",
+  "metric": "mean latency per call (pytest-benchmark)",
+  "hardware": "12th Gen Intel Core i7-12700KF",
+  "os": "",
+  "toolchain": "Python 3.12.3; maturin release build (Rust version not stated)",
+  "benchmark_date": "2026-05-05",
+  "benchmark_url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+  "repo_url": "https://github.com/adrien-berchet/wkb_wkt_converter",
+  "docs_url": "https://docs.rs/wkb_wkt_converter",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust, with PyO3 Python bindings",
+  "platforms": "Any Rust target (zero runtime dependencies); Python 3.10+",
+  "install": "pip install wkb-wkt-converter (or cargo add wkb_wkt_converter)",
+  "maintenance_status": "active (0.6.3; last commit 2026-06-30)",
+  "stars": null,
+  "last_commit": "2026-06-30",
+  "one_liner": "Zero-dependency Rust (and Python) converter between WKT/EWKT and WKB/EWKB; 9x-37x faster than shapely round-trips per WKT-to-WKB call, but only 1.2x-3x for large WKB-to-WKT conversions.",
+  "how_it_is_fast": "It streams text to bytes (and back) directly, writing count fields as placeholders and patching them afterwards, instead of building a GEOS geometry object and serializing it again as shapely does.",
+  "use_it_when": [
+    "You only need to translate geometry encodings (for example PostGIS EWKB to WKT) without geometric operations",
+    "You convert many small geometries one at a time from Python or Rust"
+  ],
+  "skip_it_when": [
+    "You already hold shapely geometries or need validation, reprojection or spatial operations",
+    "You convert large geometries from WKB to WKT, where the gain was 1.2x-3x"
+  ],
+  "caveats": [
+    "Author-run microbenchmark; shapely is called per scalar geometry, not through its vectorized array API",
+    "The 100x-588x to_wkt rows compare a pass-through fast path with a full shapely parse and re-serialization",
+    "Trusted-valid fast paths may pass malformed geometry bodies through as invalid output, per the README"
+  ],
+  "tradeoffs": [
+    "Output is little-endian EWKB for full conversions; it does no geometry validation"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "*2026-05-05 — Python 3.12.3 — 12th Gen Intel(R) Core(TM) i7-12700KF*"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "Times are mean latency per call (lower is better). Speedup = shapely mean ÷ wkb_wkt_converter mean."
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "| Point | 140 ns | 5.2 µs | 37.3× |"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "| Polygon (1000 pts) | 40.7 µs | 444.0 µs | 10.9× |"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "| Point | 148 ns | 3.9 µs | 26.3× |"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "| LineString (1000 pts) | 38.9 µs | 118.2 µs | 3.0× |"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "| Polygon (1000 pts) | 118.3 µs | 140.8 µs | 1.2× |"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "#### `to_wkt(wkt)` — `normalize_wkt=False` (fast path, no WKB round-trip)"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "| LineString (1000 pts) | 521 ns | 306.5 µs | 588.0× |"
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/README.md",
+      "quote": "trusted-valid fast paths may pass through malformed\n  geometry bodies as invalid output bytes/text."
+    },
+    {
+      "url": "https://github.com/adrien-berchet/wkb_wkt_converter/blob/740fbfdb2378857d2383ead3bdd3b094f60d9d67/benchmarks/bench_python_api.py",
+      "quote": "benchmark(lambda: to_wkb(from_wkt(wkt)))"
+    }
+  ],
+  "checked": "2026-12-09"
+}

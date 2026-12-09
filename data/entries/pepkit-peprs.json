@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/pepkit/peprs",
+  "name": "peprs (Rust implementation of the PEP sample-metadata specification)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "peppy, the pure-Python reference implementation of PEP, with eido for schema validation",
+  "verdict": "confirm",
+  "verdict_reason": "The README table has peprs loading a project 7x faster at 5 samples, 196x at 1,000 and 877x-1,288x at 50,000-600,000 samples (0.339 s vs 297.433 s at 600,000), and validating 9x-20x faster from 20 samples up. At 5 samples validation is slower (0.012 s vs 0.004 s); peppy's per-sample object construction is what scales badly.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is in the repository (peprs-py/bench), but the generated test projects, hardware and versions are not published.",
+  "claimed_speedup": "Initialization (seconds), peppy vs peprs: 1,000 samples 0.851 vs 0.004 (196x); 100,000 samples 87.613 vs 0.068 (1,288x); 600,000 samples 297.433 vs 0.339 (877x). Validation: 1,000 samples 0.166 vs 0.008 (20x); 600,000 samples 84.452 vs 4.339 (19x); 5 samples 0.004 vs 0.012 (0.4x)",
+  "workload": "Loading synthetic PEP projects (config.yaml plus sample table) of 5 to 600,000 samples and validating them against a bedboss eido schema",
+  "metric": "time (seconds, mean of 3 runs)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "maturin develop build of peprs-py (Rust version not stated)",
+  "benchmark_date": "2026-03",
+  "benchmark_url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/README.md",
+  "repo_url": "https://github.com/pepkit/peprs",
+  "docs_url": "https://pep.databio.org/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust, with PyO3 Python bindings, a CLI and WebAssembly",
+  "platforms": "Python wheels via pip; Rust crates; WebAssembly build",
+  "install": "pip install peprs",
+  "maintenance_status": "active (0.3.0; last commit 2026-11-27)",
+  "stars": null,
+  "last_commit": "2026-11-27",
+  "one_liner": "Rust rewrite of the PEP sample-metadata library with Polars/Pandas interop; loads large projects 200x-1,288x faster than peppy and validates them about 20x faster.",
+  "how_it_is_fast": "The sample table is parsed and its modifiers applied as columnar data in Rust, instead of peppy building one Python Sample object per row and applying attribute rules in Python loops.",
+  "use_it_when": [
+    "Pipelines that load PEP projects with thousands to hundreds of thousands of samples",
+    "You want PEP metadata as a Polars or Pandas DataFrame quickly"
+  ],
+  "skip_it_when": [
+    "Projects with a handful of samples, where both load in milliseconds and validation was slower with peprs",
+    "You rely on peppy plugins or looper features not yet ported"
+  ],
+  "caveats": [
+    "Author-run benchmark with no hardware or version details; the synthetic projects are generated, not committed",
+    "The near-flat peprs load times from 5 to 100,000 samples suggest fixed costs dominate, so ratios at large sizes mostly reflect peppy's per-sample cost"
+  ],
+  "tradeoffs": [
+    "The rest of the PEP ecosystem (looper, pipestat, pephub client) is still being ported"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/README.md",
+      "quote": "Comparison of **peppy** (pure Python) vs **peprs** (Rust bindings). Averaged over 3 runs per sample size."
+    },
+    {
+      "url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/README.md",
+      "quote": "| peppy | 0.019 | 0.026 | 0.096 | 0.428 | 0.851 | 4.226 | 8.700 | 44.017 | 87.613 | 297.433 |\n| peprs | 0.003 | 0.002 | 0.002 | 0.003 | 0.004 | 0.014 | 0.036 | 0.043 | 0.068 | 0.339 |\n| **speedup** | **7x** | **15x** | **50x** | **149x** | **196x** | **306x** | **244x** | **1,021x** | **1,288x** | **877x** |"
+    },
+    {
+      "url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/README.md",
+      "quote": "| peppy | 0.004 | 0.006 | 0.017 | 0.070 | 0.166 | 0.685 | 1.380 | 6.928 | 14.208 | 84.452 |\n| peprs | 0.012 | 0.001 | 0.002 | 0.008 | 0.008 | 0.038 | 0.079 | 0.423 | 0.794 | 4.339 |\n| **speedup** | **0.4x** | **9x** | **10x** | **9x** | **20x** | **18x** | **17x** | **16x** | **18x** | **19x** |"
+    },
+    {
+      "url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/README.md",
+      "quote": "| Library | 5 | 20 | 100 | 500 | 1,000 | 5,000 | 10,000 | 50,000 | 100,000 | 600,000 |"
+    },
+    {
+      "url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/peprs-py/bench/pyvrs.py",
+      "quote": "project = PeppyProject(path)"
+    },
+    {
+      "url": "https://github.com/pepkit/peprs/blob/c0322fd980e387bf46614735fcef9d1289278c7c/peprs-py/bench/pyvrs.py",
+      "quote": "DEFAULT_SCHEMA = f\"{_BENCH_PEPS_DIR}/bedboss_schema.yaml\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

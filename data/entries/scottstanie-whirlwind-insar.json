@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/scottstanie/whirlwind-insar",
+  "name": "Whirlwind (InSAR phase unwrapping)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "SNAPHU (C), the standard statistical-cost network-flow phase unwrapper, run single-tile and tiled",
+  "verdict": "confirm",
+  "verdict_reason": "The paper backs the README: on a 74-Mpixel Sentinel-1 interferogram Whirlwind took 209 s and 8.7 GB against 5823 s and 21.2 GB for single-tile SNAPHU (28x), and on seven NISAR Antarctic frames it ran a median 21x faster (12-132x) while matching 99.4% of SNAPHU's integer-cycle assignments. Against SNAPHU's 5x5 tiled mode (1166 s) the gain is about 5.6x, so 'one to two orders of magnitude' applies to single-tile SNAPHU.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party arXiv preprint with open code and public data; the hardware and SNAPHU build used for the timings are not stated in the paper.",
+  "claimed_speedup": "Ridgecrest 74-Mpixel interferogram: Whirlwind 209 s vs single-tile SNAPHU 5823 s (28x) and tiled SNAPHU 1166 s, peak memory 40% of SNAPHU's; seven NISAR Antarctic frames: median 21x faster, 4.4 min vs 1.9 h in total; Sentinel-1 time series: 6 hours on 4 CPUs vs 26 hours on 10 CPUs for tiled SNAPHU",
+  "workload": "2-D phase unwrapping of large interferograms: a 74-Mpixel Sentinel-1 frame of the 2019 Ridgecrest earthquakes, seven 14-25 Mpixel NISAR frames, and a full Sentinel-1 time-series stack",
+  "metric": "wall time and peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://arxiv.org/abs/2609.36267",
+  "repo_url": "https://github.com/scottstanie/whirlwind-insar",
+  "docs_url": "https://arxiv.org/abs/2609.36267",
+  "license": "BSD-3-Clause OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust, with Python bindings and a CLI",
+  "platforms": "PyPI wheels (whirlwind-insar), Docker image, Rust CLI from source",
+  "install": "pip install whirlwind-insar",
+  "maintenance_status": "active (0.10.0; last commit 2026-09-29)",
+  "stars": null,
+  "last_commit": "2026-09-29",
+  "one_liner": "Rust minimum-cost-flow InSAR phase unwrapper; 28x faster than single-tile SNAPHU on a 74-Mpixel interferogram with 40% of its peak memory, about 5.6x faster than tiled SNAPHU.",
+  "how_it_is_fast": "Costs are fixed likelihood ratios from multilook phase statistics stored in a compact integer lookup table, so the problem stays a linear min-cost flow solved by a parallel-augmenting successive-shortest-path solver with Dial bucket queues, instead of SNAPHU's iterative relinearized network optimization.",
+  "use_it_when": [
+    "Unwrapping large or many interferograms where SNAPHU dominates processing time or memory",
+    "Production pipelines (NISAR, Sentinel-1) that need lower-memory, single-tile unwrapping"
+  ],
+  "skip_it_when": [
+    "You need SNAPHU's exact solutions for continuity with existing products",
+    "Small interferograms where SNAPHU already finishes quickly"
+  ],
+  "caveats": [
+    "Authors' preprint, not yet peer reviewed; hardware for timings not stated",
+    "Headline 28x is against single-tile SNAPHU; tiled SNAPHU took 1166 s, about 5.6x slower (derived)",
+    "Agreement with SNAPHU on NISAR products was above 99% of pixels for 93% of 6,014 products, not all"
+  ],
+  "tradeoffs": [
+    "Different cost model from SNAPHU, so unwrapped results are not identical"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/abs/2609.36267",
+      "quote": "On a 74-Mpixel Sentinel-1 interferogram of the 2019 Ridgecrest earthquakes, Whirlwind runs in 209 s, 28x faster than single-tile SNAPHU, while using 40% of the peak memory."
+    },
+    {
+      "url": "https://arxiv.org/abs/2609.36267",
+      "quote": "on seven challenging 77-MHz Antarctic frames, Whirlwind ran a median 21x faster than SNAPHU while matching 99.4% of its integer-cycle assignments."
+    },
+    {
+      "url": "https://arxiv.org/html/2609.36267v1",
+      "quote": "Whirlwind unwraps the frame in a single tile in 209 s (3.5 minutes) and uses 8.7 GB of RAM. Single-tile SNAPHU takes 5823 s (97 minutes) and 21.2 GB"
+    },
+    {
+      "url": "https://arxiv.org/html/2609.36267v1",
+      "quote": "tiled configuration with single-tile reoptimization takes 1166 s and 10.2 GB."
+    },
+    {
+      "url": "https://arxiv.org/html/2609.36267v1",
+      "quote": "The combined runtime of all seven frames for Whirlwind is 4.4 min, compared with 1.9 h for SNAPHU"
+    },
+    {
+      "url": "https://arxiv.org/html/2609.36267v1",
+      "quote": "took 26 hours using 10 CPUs (two interferograms and ten total tile processes running concurrently). Whirlwind took 6 hours total using 4 CPUs"
+    },
+    {
+      "url": "https://github.com/scottstanie/whirlwind-insar/blob/0ff1df60de3d44699da2fcf801bd5cf02ceda8c7/README.md",
+      "quote": "It runs one to two orders of magnitude faster than single-tile SNAPHU, with less than half the peak memory."
+    }
+  ],
+  "checked": "2026-12-09"
+}

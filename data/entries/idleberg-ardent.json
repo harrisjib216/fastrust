@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/idleberg/ardent",
+  "name": "Ardent (NSIS script formatter in Rust)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "dent (@nsis/dent-cli), the TypeScript NSIS formatter run on Node.js that Ardent shares its specification with",
+  "verdict": "confirm",
+  "verdict_reason": "One hyperfine run on a large NSIS example puts ardent check at 3.0 ms against dent check's 80.3 ms, 26.65 ± 12.73 times faster. The ratio is credible for what it is, a native binary against a Node.js CLI whose time is mostly runtime startup, and the README is candid that speed is a negligible factor for NSIS files, which are usually short.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine output with the machine stated; no tool versions, Node.js version or input size beyond the example file name, and a single file.",
+  "claimed_speedup": "ardent check Examples/bigtest.nsi 3.0 ms ± 1.4 ms vs dent check 80.3 ms ± 6.4 ms: 26.65 ± 12.73 times faster",
+  "workload": "Checking the formatting of one NSIS script (Examples/bigtest.nsi) without writing changes",
+  "metric": "wall time (hyperfine mean ± σ; 402 and 36 runs)",
+  "hardware": "Apple M2 Pro, 32 GB RAM",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2026-08-25",
+  "benchmark_url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+  "repo_url": "https://github.com/idleberg/ardent",
+  "docs_url": "https://idleberg.github.io/ardent/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any platform Rust targets; distributed through crates.io",
+  "install": "cargo install ardent",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "NSIS formatter in Rust sharing dent's spec; checks a large script in 3 ms against dent's 80 ms, mostly Node.js startup.",
+  "how_it_is_fast": "A native binary with lookup tables generated at build time from the dent specification, so a check is a single parse and compare with no JavaScript runtime to start.",
+  "use_it_when": [
+    "You format or check NSIS scripts in CI or editor hooks and do not want a Node.js dependency",
+    "Many NSIS files are checked per run, where per-invocation startup adds up"
+  ],
+  "skip_it_when": [
+    "You already have Node.js and dent in the toolchain; for typical short NSIS files both finish in well under a second"
+  ],
+  "caveats": [
+    "One file, one machine; the ± 12.73 spread comes from ardent's 2.2-22.3 ms range",
+    "The gap is mostly process startup rather than formatting work"
+  ],
+  "tradeoffs": [
+    "The README calls itself an opinionated formatter; output follows the shared dent-spec conformance cases"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "Speed is a neglectible factor for formatting NSIS files, which are usually relatively short. However, if this is an important factor for you, take note of these benchmarks run on an Apple M2 Pro with 32GB of RAM."
+    },
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "Benchmark 1: ardent check Examples/bigtest.nsi\n  Time (mean ± σ):       3.0 ms ±   1.4 ms"
+    },
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "Range (min … max):     2.2 ms …  22.3 ms    402 runs"
+    },
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "Benchmark 2: dent check Examples/bigtest.nsi\n  Time (mean ± σ):      80.3 ms ±   6.4 ms"
+    },
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "Range (min … max):    76.3 ms … 116.3 ms    36 runs"
+    },
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "26.65 ± 12.73 times faster than dent check Examples/bigtest.nsi"
+    },
+    {
+      "url": "https://github.com/idleberg/ardent/blob/90cdf1edb03d59fb008537e88d9f884c0d74dcbf/README.md",
+      "quote": "[`dent`](https://www.npmjs.org/package/@nsis/dent-cli), the TypeScript implementation"
+    }
+  ],
+  "checked": "2026-12-09"
+}
