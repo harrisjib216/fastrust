@@ -157,3 +157,11 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**syntect (Sublime Text syntax highlighting)**](syntax-highlighting/trishume-syntect.md) | Library that highlights code with Sublime Text grammars; in 2017 hand timings it was about 3x faster than VS Code's highlighter but about 6x slower than Sublime Text itself. | D | 🟡 Holds up in part |
+
+## [Text wrapping](text-wrapping/README.md)
+
+**The default:** textwrap.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**bwrap (allocation-free greedy text wrapping)**](text-wrapping/micl2e2-bwrap.md) | A no_std greedy text wrapper whose README chart beats textwrap by a wide margin on multi-megabyte single paragraphs, against textwrap's slower optimal-fit default. | D | 🟡 Holds up in part |

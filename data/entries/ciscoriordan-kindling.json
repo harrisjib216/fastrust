@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/ciscoriordan/kindling",
+  "name": "Kindling (Kindle MOBI/AZW3 builder, kindlegen replacement)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "Amazon's kindlegen (deprecated in 2020, now only inside Kindle Previewer 3), run under Rosetta 2 on Apple Silicon for the dictionary case; KCC (Kindle Comic Converter, Python) for comics",
+  "verdict": "downgrade",
+  "verdict_reason": "The ~7,000x dictionary figure is a 6-second build against a kindlegen run reported as '12+ hours, frequent OOM', and the README attributes it to skipping kindlegen's inflection index and to Rosetta 2 emulation: Kindling writes no separate inflection index, so the two tools don't produce the same structure. The book and comic rows (about 40x and 30x) are more like-for-like, but none of the rows give a machine, kindlegen version or repeat count.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README table with rounded timings and no hardware, versions, method or benchmark script; the 12+ hour baseline is a reported range, not a measurement.",
+  "claimed_speedup": "Greek dictionary (80K headwords, 452K entries): kindlegen 12+ hours with frequent OOM vs 6 seconds (~7,000x); Divine Comedy with 138 illustrations (29MB of images): 19 seconds vs 0.5 seconds (~40x); Pepper & Carrot comic (20 images): 1.4 seconds vs 0.05 seconds (~30x). Against KCC, a 200-page comic: ~30 seconds vs ~3 seconds.",
+  "workload": "Building a Kindle dictionary from a Greek lexicon with inflected forms, an illustrated EPUB book, and comics (20 and 200 pages) into Kindle MOBI/AZW3.",
+  "metric": "build time",
+  "hardware": "",
+  "os": "macOS on Apple Silicon implied for the dictionary run (kindlegen under Rosetta 2); otherwise not stated",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+  "repo_url": "https://github.com/ciscoriordan/kindling",
+  "docs_url": "https://docs.rs/kindling-mobi",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Prebuilt binaries for macOS (Apple Silicon and Intel), Linux x86_64 and Windows x86_64",
+  "install": "cargo install kindling-mobi, or a release binary",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Rust replacement for Amazon's deprecated kindlegen; its ~7,000x dictionary speedup comes from not building kindlegen's inflection index, while books and comics build about 30-40x faster.",
+  "how_it_is_fast": "A native multi-threaded binary (image work through the image crate and rayon) instead of a 32-bit x86 kindlegen run under Rosetta 2. For dictionaries it indexes headwords and inflected forms in the orth index directly and writes no separate inflection index, avoiding the superlinear inflection-rule computation kindlegen performs.",
+  "use_it_when": [
+    "You build Kindle dictionaries, especially for heavily inflected languages, where kindlegen takes hours or runs out of memory",
+    "You need headless, scriptable MOBI/AZW3 builds in CI now that kindlegen is deprecated"
+  ],
+  "skip_it_when": [
+    "You need byte-for-byte kindlegen output, including its separate inflection index",
+    "You publish through Kindle Direct Publishing, which takes EPUB directly and needs no local MOBI build"
+  ],
+  "caveats": [
+    "The dictionary comparison isn't like-for-like: Kindling's dictionaries have no separate inflection index (header field 0xFFFFFFFF), which kindlegen spends most of its time building",
+    "kindlegen's time includes Rosetta 2 emulation on Apple Silicon; no native x86 run is given",
+    "Rounded timings with no hardware, versions or repeat counts"
+  ],
+  "tradeoffs": [
+    "A reverse-engineered format writer: device compatibility is tested by the author, and huffdic compression is off by default because no Kindle has opened such a file yet",
+    "Images are always re-encoded as JPEG"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "| Greek dictionary (80K headwords, 452K entries) | 12+ hours, frequent OOM | 6 seconds | ~7,000x |"
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "| Divine Comedy (138 illustrations, 29MB of images) | 19 seconds | 0.5 seconds | ~40x |"
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "| Pepper & Carrot comic (20 images) | 1.4 seconds | 0.05 seconds | ~30x |"
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "| Comic conversion (200 pages) | ~30 seconds | ~3 seconds |"
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "The ~7,000x dictionary speedup comes from skipping *kindlegen*'s complex inflection index computation (which scales superlinearly) and avoiding Rosetta 2 overhead on Apple Silicon."
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "This means kindling writes **no separate inflection index**, and the inflection index field in the MOBI header (offset 28) is `0xFFFFFFFF`."
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "Amazon deprecated *kindlegen* in 2020, leaving no supported way to build Kindle MOBIs."
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "It is off by default because no Kindle has yet opened a huffdic file kindling wrote."
+    },
+    {
+      "url": "https://github.com/ciscoriordan/kindling/blob/8d7d4713a0f2b389e139296874fffbd5422c53fd/README.md",
+      "quote": "| Image format | PNG/JPEG (PNG causes blank pages on Scribe) | JPEG only (safest for all Kindle devices) |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -63,6 +63,14 @@
 |---|---|:-:|---|
 | [**ultragraph (DeepCausality's CSR graph library)**](graphs/deepcausality-rs-deep-causality.md) | Graph library whose builder freezes into a dual CSR layout; up to 1,358x faster than its own petgraph-MatrixGraph predecessor, never compared with petgraph's list or CSR types. | C | 🟡 Holds up in part |
 
+## [Tree data structures](trees/README.md)
+
+**The default:** ego-tree or indextree (arena trees addressed by node ids).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**tree-flat (pre-order tree stored in flat vectors)**](trees/mamcx-tree-flat.md) | A tree stored as three pre-order Vecs; its one published 5x over ego-tree comes from a benchmark where only the ego-tree side does a linear search and both clone the tree. | C | ❌ Doesn't hold up |
+
 ## [Small vectors and strings](small-vectors-and-strings/README.md)
 
 **The default:** Vec and String.

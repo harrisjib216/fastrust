@@ -1,0 +1,108 @@
+{
+  "id": "https://github.com/polylint/skif",
+  "name": "skif (dependency and dead-code linter for JavaScript/TypeScript monorepos)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "knip 6.45.1 (Node.js) for unused files, exports and dependencies; sherif 1.13.0 and syncpack 15.3.3 for manifest and version-policy checks",
+  "verdict": "confirm",
+  "verdict_reason": "On 7 pinned public repositories where knip completes, a full skif run was 4x-8x faster (median 5.5x), e.g. 2.6 s vs 12.9 s on vscode and 5.1 s vs 21.7 s on n8n, in a published CI workflow with pinned tool versions and medians of 15 runs. The manifest-check comparison is mixed and stated as such: skif --no-js is up to 7.9x faster than sherif but slower on 3 of 12 targets.",
+  "evidence_tier": "A",
+  "tier_reason": "Generated from a public benchmark workflow run with the skif commit, rustc 1.100.0, the CPU and VM, pinned corpus and tool versions, and hyperfine medians; first-party.",
+  "claimed_speedup": "README: \"4.0–8.0x faster than knip\" (median 5.5x) for dead-code analysis; \"up to 7.9x faster than sherif\" (median 3.2x), and slower on 3 of 12 targets; \"1.6–22.3x faster than syncpack\" (median 8.6x). Benchmarks page, skif vs knip: tanstack-query 359 ms vs 2.9 s (8x), npm-cli 83 ms vs 539 ms (7x), vscode 2.6 s vs 12.9 s (5x), n8n 5.1 s vs 21.7 s (4x). knip fails on create-t3-turbo and vue-core.",
+  "workload": "Full lint runs (with --no-cache) on pinned checkouts of public monorepos with dependencies installed (create-t3-turbo, vue-core, tanstack-query, babel, npm-cli, angular, vscode, n8n, next-js) plus generated workspaces of 50, 500 and 2000 packages; knip runs with the same configuration on the large repositories.",
+  "metric": "wall time per run (median of 15, or 5 on the largest repositories)",
+  "hardware": "GitHub-hosted runner: Intel Xeon 6975P-C, 4 logical CPUs (2 physical cores), 15.3 GiB, KVM",
+  "os": "Ubuntu 24.04.5 LTS (Linux 7.0.0-1014-aws)",
+  "toolchain": "rustc 1.100.0 (0ef1bc386 2026-11-09); hyperfine 1.20.0",
+  "benchmark_date": "2026-11-17",
+  "benchmark_url": "https://polylint.github.io/skif/guides/benchmarks/",
+  "repo_url": "https://github.com/polylint/skif",
+  "docs_url": "https://polylint.github.io/skif/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (JavaScript/TypeScript parsing with oxc)",
+  "platforms": "Native binaries, or through npm on Node.js 22, 24, 26 and Bun 1.x, on macOS, Linux and Windows",
+  "install": "pnpm add -D @polylint/skif, cargo binstall skif-cli, or brew install polylint/tap/skif",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Rust linter that covers knip, sherif and syncpack in one binary; a full run is 4-8x faster than knip on large public monorepos, with mixed results against the already-native sherif.",
+  "how_it_is_fast": "Parses JavaScript and TypeScript with oxc and builds the module graph in parallel in a native binary, reading tool configurations statically instead of loading and executing them in Node.js as knip does; an on-disk parse cache (on by default, off in the benchmark) skips unchanged files.",
+  "use_it_when": [
+    "knip is slow or fails on your monorepo and you want unused-file, export and dependency checks in CI",
+    "You want one tool and config for sherif, syncpack and knip checks"
+  ],
+  "skip_it_when": [
+    "You only run sherif-style manifest checks on a large repository: skif --no-js was slower than sherif on vscode, n8n and next-js",
+    "You depend on knip plugins or behaviour skif's static configuration reading doesn't reproduce"
+  ],
+  "caveats": [
+    "knip fails outright on two of the nine repositories and exits with an error after its report on n8n and next-js, so those times are for partial runs",
+    "On angular, vscode, n8n and next-js both tools run with the benchmark's configuration rather than the repository's own",
+    "sherif is itself a Rust binary; the sherif comparison is mostly start-up and scope, not Rust versus JavaScript",
+    "A 2-core GitHub runner with background load (load average 5.71 before the run)"
+  ],
+  "tradeoffs": [
+    "A newer tool than knip, with its own rule set and results that agree with knip only to the degree the parity table reports",
+    "Large repositories still take seconds and several hundred MiB (844 MiB peak on n8n)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/polylint/skif/blob/88eb2af1d70710b2ca7922a0caaa3d0bbf478d8d/README.md",
+      "quote": "[**4.0–8.0x faster than knip**](https://polylint.github.io/skif/guides/benchmarks/#speed) (median 5.5x) for dead-code analysis, on 7 pinned public repositories where knip completes"
+    },
+    {
+      "url": "https://github.com/polylint/skif/blob/88eb2af1d70710b2ca7922a0caaa3d0bbf478d8d/README.md",
+      "quote": "[**up to 7.9x faster than sherif**](https://polylint.github.io/skif/guides/benchmarks/#speed) (median 3.2x), and slower on 3 of 12 targets for manifest and workspace checks"
+    },
+    {
+      "url": "https://github.com/polylint/skif/blob/88eb2af1d70710b2ca7922a0caaa3d0bbf478d8d/README.md",
+      "quote": "[**1.6–22.3x faster than syncpack**](https://polylint.github.io/skif/guides/benchmarks/#speed) (median 8.6x)"
+    },
+    {
+      "url": "https://github.com/polylint/skif/blob/88eb2af1d70710b2ca7922a0caaa3d0bbf478d8d/README.md",
+      "quote": "(knip fails on create-t3-turbo and vue-core and on n8n and next-js it exits with an error after its report)"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "skif 0.9.0 at 69850aeed43d built with rustc 1.100.0 (0ef1bc386 2026-11-09) against knip 6.45.1, sherif 1.13.0, syncpack 15.3.3, measured on 2026-11-17 on a GitHub-hosted runner"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "Intel(R) Xeon(R) 6975P-C, 4 logical CPUs (2 physical cores), 15.3 GiB memory, hypervisor KVM, load average 5.71"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "Medians of 15 runs after 3 warmup runs (5 runs after 1 warmup run on angular, vscode, n8n and next-js) (hyperfine 1.20.0)"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "tanstack-query 359 ms 2.9 s 8x"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "npm-cli 83 ms 539 ms 7x"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "vscode 2.6 s 12.9 s 5x"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "n8n 5.1 s 21.7 s 4x"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "vscode 34 ms 27 ms 100 ms"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "n8n 5.1 s 844 MiB"
+    },
+    {
+      "url": "https://polylint.github.io/skif/guides/benchmarks/",
+      "quote": "Every number above is measured with --no-cache."
+    }
+  ],
+  "checked": "2026-12-08"
+}

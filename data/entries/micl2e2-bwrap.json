@@ -1,0 +1,111 @@
+{
+  "id": "https://github.com/micl2e2/bwrap",
+  "name": "bwrap (allocation-free greedy text wrapping)",
+  "domain": "text-processing",
+  "category": "text-wrapping",
+  "baseline": "textwrap 0.16.0 with default features, calling textwrap::wrap(text, 80), which uses the optimal-fit algorithm by default",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's chart shows textwrap's time climbing steeply with input size while bwrap stays near zero, but the comparison is of different algorithms on an unusual input: textwrap's default is optimal-fit (it minimizes raggedness), bwrap fills lines greedily, and each sample is a single paragraph of random a-e 'words' up to 5MB long with no line breaks. Each size was timed once, as whole-process wall time under bash, and the results are only in images; a textwrap run with WrapAlgorithm::FirstFit, the comparable mode, was not measured.",
+  "evidence_tier": "D",
+  "tier_reason": "Numbers are only in chart images; the benchmark scripts are public and the CPU is stated, but each point is a single timed process run.",
+  "claimed_speedup": "README chart only: wrapping samples from 512KB to 5MB at width 80 on an i5-3337u/8G machine, textwrap's wall time grows superlinearly to tens of seconds at the largest sample while bwrap's stays a small fraction of a second; bwrap is also shown ahead of go-wordwrap, a Java wordwrap and textflowcpp. The bench repository's top-level chart, from a different run, shows the curves converging instead",
+  "workload": "bench-wrap-libs generates 10 files of random characters from 'abcde' and space, 512 KB to 5 MB each, with no newlines; each library's small program reads stdin, wraps at width 80 and prints, and bash's `time` measures `cat sample | program` once per file.",
+  "metric": "time (process wall time); peak memory in a second chart",
+  "hardware": "Intel Core i5-3337U, 8 GB",
+  "os": "Linux",
+  "toolchain": "cargo build --release, bwrap 1.1.1 with use_std vs textwrap 0.16.0; rustc version not stated",
+  "benchmark_date": "2023-08",
+  "benchmark_url": "https://github.com/micl2e2/bwrap/blob/13e37d908095407a974c90a96efab1c7f3873736/README.md",
+  "repo_url": "https://github.com/micl2e2/bwrap",
+  "docs_url": "https://docs.rs/bwrap",
+  "license": "MIT OR GPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any, including no_std (heap allocation only with the use_std feature)",
+  "install": "cargo add bwrap (add the use_std feature for String-returning helpers)",
+  "maintenance_status": "stale (last commit February 2024)",
+  "stars": null,
+  "last_commit": "2024-02-17",
+  "one_liner": "A no_std greedy text wrapper whose README chart beats textwrap by a wide margin on multi-megabyte single paragraphs, against textwrap's slower optimal-fit default.",
+  "how_it_is_fast": "bwrap scans the input once and breaks lines greedily, with no heap allocation by default and O(n) time, as its README states. textwrap's default optimal-fit mode instead considers break points across the whole paragraph to minimize raggedness and allocates a Vec of lines, which costs far more on a paragraph that is megabytes long.",
+  "use_it_when": [
+    "You wrap text on no_std or embedded targets where allocation is unavailable",
+    "You wrap very long unbroken paragraphs and greedy line filling is acceptable"
+  ],
+  "skip_it_when": [
+    "You want the balanced line breaks of optimal-fit wrapping, textwrap's default",
+    "Your text is ordinary paragraphs of normal length, where neither library takes measurable time",
+    "You can switch textwrap to WrapAlgorithm::FirstFit, the like-for-like comparison nobody measured"
+  ],
+  "caveats": [
+    "Numbers only in images; the README notes the data is 'for reference only'",
+    "Each input size was timed once, including process start-up, reading the file through cat, and printing",
+    "The samples contain no newlines, so every input is one paragraph of up to 5 MB, far from typical text",
+    "textwrap's default wrap algorithm is optimal-fit when its smawk feature is on (it is by default); bwrap is greedy, so the two produce different output",
+    "Two charts in the benchmark repository disagree: the one the README links shows a large gap, while the top-level result-rtime.png from another run shows the libraries converging",
+    "The benchmark is the bwrap author's own"
+  ],
+  "tradeoffs": [
+    "Greedy line breaks are more ragged than optimal-fit",
+    "Without use_std, the caller supplies the output buffer and gets an error if it is too small"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/micl2e2/bwrap/blob/13e37d908095407a974c90a96efab1c7f3873736/README.md",
+      "quote": "Below are the performance comparisons among several text-wrapping\nlibraries in different dimensions:"
+    },
+    {
+      "url": "https://github.com/micl2e2/bwrap/blob/13e37d908095407a974c90a96efab1c7f3873736/README.md",
+      "quote": "The data above is obtained on an i5-3337u/8G machine and is for\n    reference only."
+    },
+    {
+      "url": "https://github.com/micl2e2/bwrap/blob/13e37d908095407a974c90a96efab1c7f3873736/README.md",
+      "quote": "No heap allocation happens by default."
+    },
+    {
+      "url": "https://github.com/micl2e2/bwrap/blob/13e37d908095407a974c90a96efab1c7f3873736/README.md",
+      "quote": "The time/space complexity is *O(n)* by default"
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/README.md",
+      "quote": "They are **generated randomly** from the characters pool consisting of alphabets \"abcde\" and ASCII space \" \", it results in 10 files of size ranging from 512KB to 5MB"
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/README.md",
+      "quote": "All libraries are assigned the **same task**: take samples from standard in, wrap them with an 80-width limit, then print out the result to standard out."
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/gen-sample-linear.bash",
+      "quote": "cat /dev/random | tr -dc 'abcde[= =]' | head -c $((i*1024*512)) >/tmp/sample-$i.txt"
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/bench-rtime.bash",
+      "quote": "for i in $(seq 1 $N_SAMPLE)\n    do\n\tsleep 3s\n\talltimes_output=$({ time bash run_rtime_use_$what_lib.bash $i; } 2>&1)"
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/run_rtime_use_textwrap.bash",
+      "quote": "cat /tmp/sample-$1.txt | $bin_path &>/dev/null"
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/use_textwrap/src/main.rs",
+      "quote": "let parts = textwrap::wrap(&buf_stdin, 80);"
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/use_textwrap/Cargo.toml",
+      "quote": "textwrap = \"0.16.0\""
+    },
+    {
+      "url": "https://github.com/micl2e2/bench-wrap-libs/blob/72338d28bb9e21f14c90c538519760b6e1c266ac/use_bwrap_easy/Cargo.toml",
+      "quote": "bwrap = { version = \"1.1.1\", features = [\"use_std\"] }"
+    },
+    {
+      "url": "https://github.com/mgeisler/textwrap/blob/3c052a06a66bdec9434f7dfdd4839c431207ddf9/src/wrap_algorithms.rs",
+      "quote": "/// The best wrapping algorithm is used by default, i.e.,\n    /// [`WrapAlgorithm::OptimalFit`] if available, otherwise\n    /// [`WrapAlgorithm::FirstFit`]."
+    },
+    {
+      "url": "https://github.com/mgeisler/textwrap/blob/3c052a06a66bdec9434f7dfdd4839c431207ddf9/Cargo.toml",
+      "quote": "default = [\"unicode-linebreak\", \"unicode-width\", \"smawk\"]"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/agenticsorg/lean-agentic",
+  "name": "lean-agentic (hash-consed term equality)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "Structural (recursive) equality of type-theory terms, which the README puts at 45 ns",
+  "verdict": "reject",
+  "verdict_reason": "The '150x faster term equality' headline (0.3 ns vs 45 ns) has no measurement behind it: the crate has no benchmarks, the workspace's criterion benches cover only the agent runtime, and the one timing loop (in the WASM demo) re-interns the same variable 1,000 times and compares the returned ids, with no structural baseline at all. With hash-consing, equality is a comparison of two u32 TermIds, so it is trivially sub-nanosecond; the cost moves to construction, where every term is hashed and looked up in a HashMap, and that cost is not reported.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party figures with no harness that produces them; the only timing code measures something else.",
+  "claimed_speedup": "Hash-consed equality 0.3ns vs 45ns structural comparison (150x); arena allocation 1.9ns (5.25x). No benchmark in the repository produces these figures.",
+  "workload": "Not specified. The only timing code (leanr-wasm benchmarkEquality) creates the variable 42 a thousand times through the interning arena and compares each id with the previous one.",
+  "metric": "ns per equality check (as stated)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/lean-agentic/README.md",
+  "repo_url": "https://github.com/agenticsorg/lean-agentic",
+  "docs_url": "https://docs.rs/lean-agentic",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; WASM build for the npm package",
+  "install": "cargo add lean-agentic",
+  "maintenance_status": "active (repository commits in November 2026; the only crates.io release is 0.1.0 from 2025-10-25)",
+  "stars": null,
+  "last_commit": "2026-11-06",
+  "one_liner": "Lean-style dependent type kernel with hash-consed terms; its '150x faster equality' figure is not backed by any benchmark.",
+  "how_it_is_fast": "Every term is interned in an arena: constructing a term hashes it, looks the hash up in a HashMap of candidate ids and compares kinds, and returns the existing TermId on a hit. Two interned terms are then equal exactly when their u32 ids are equal, so an equality check is one integer comparison instead of a walk over both trees.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need measured performance numbers: none are published for the type checker or the claimed equality speedup",
+    "Construction-heavy workloads, where the per-term hashing and HashMap lookup of interning is the real cost and is unmeasured"
+  ],
+  "caveats": [
+    "The 45 ns structural-equality baseline does not correspond to any code in the repository",
+    "The WASM 'benchmarkEquality' loop times interning plus id comparison of an identical leaf term, not structural equality of non-trivial terms",
+    "The same '150x faster' phrase is reused elsewhere in the README for an unrelated AgentDB retrieval claim",
+    "Sharing terms and checking identity before recursing is a common technique in proof kernels, so unshared structural equality is not the realistic default for this kind of tool"
+  ],
+  "tradeoffs": [
+    "Interning costs a hash and a map lookup on every term construction, and the arena keeps all terms alive",
+    "Equality by id only works for terms from the same arena"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/lean-agentic/README.md",
+      "quote": "- **⚡ Hash-Consing**: 150x faster term equality (0.3ns vs 45ns structural comparison)"
+    },
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/lean-agentic/README.md",
+      "quote": "| Hash-consed equality | 0.3ns | 150x |\n| Arena allocation | 1.9ns | 5.25x |"
+    },
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/lean-agentic/README.md",
+      "quote": "- **0.3ns** equality (150x faster than structural)"
+    },
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/lean-agentic/src/term.rs",
+      "quote": "#[derive(Debug, Copy, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]\npub struct TermId(u32);"
+    },
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/lean-agentic/src/arena.rs",
+      "quote": "// Check cache for existing term\n        if let Some(candidates) = self.cache.get(&hash) {"
+    },
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/leanr-wasm/src/lib.rs",
+      "quote": "// Create 1000 identical terms\n        let start = Instant::now();\n        let mut last_id = self.arena.mk_var(42);\n        for _ in 0..1000 {\n            let id = self.arena.mk_var(42);\n            let _ = id == last_id; // O(1) pointer equality\n            last_id = id;\n        }"
+    },
+    {
+      "url": "https://github.com/agenticsorg/lean-agentic/blob/a8b10e8597ce835dd6e294a3ef069e3471876945/README.md",
+      "quote": "- **150x faster retrieval** vs legacy (100µs vs 15ms)"
+    }
+  ],
+  "checked": "2026-12-08"
+}

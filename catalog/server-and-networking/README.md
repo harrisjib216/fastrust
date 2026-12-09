@@ -16,6 +16,7 @@
 | [**ntex (web framework, actix-web fork)**](web-frameworks/ntex-rs-ntex.md) | actix-style web framework that beats default-config axum 1.3-2.2x on HttpArena but is within 2-9% of thread-per-core axum on TechEmpower. | A | 🟡 Holds up in part |
 | [**ohkami**](web-frameworks/ohkami-rs-ohkami.md) | Runtime-agnostic Rust web framework with its own HTTP/1 stack that beats default axum 1.2-1.3x on trivial routing but trailed it on TechEmpower's database tests. | A | 🟡 Holds up in part |
 | [**xitca-web (HTTP library and web framework)**](web-frameworks/hfqr-xitca-web.md) | Rust web framework with its own HTTP stack; ahead of axum on pipelined plaintext in TechEmpower, level on JSON and fortunes. | A | 🟡 Holds up in part |
+| [**Laravel Rust (Laravel for Rust web framework)**](web-frameworks/laravel-rust-framework.md) | Laravel's full-stack Rust framework; 18x Laravel PHP's throughput in its vendor benchmark, but only about 9% ahead of Rocket on the same test. | C | 🟡 Holds up in part |
 | [**wayfind (HTTP path router)**](web-frameworks/swornsystems-wayfind.md) | Radix-tree HTTP path router with inline and multi-segment wildcards; its own benchmarks show it beating matchit by about 1.3x, matchit's show the reverse. | C | 🟡 Holds up in part |
 | [**water_http**](web-frameworks/hassansharara-water-http.md) | Macro-driven HTTP/1 and HTTP/2 framework claiming 2.3x actix-web's throughput, from rounded local numbers with no setup described. | D | 🟡 Holds up in part |
 | [**Rocket 0.5**](web-frameworks/rwf2-rocket.md) | Macro-driven Rust web framework that lists speed as a focus but trails axum 1.4x to 1.8x on ordinary requests in HttpArena and the-benchmarker, and 5x or more in TechEmpower. | A | ❌ Doesn't hold up |
@@ -113,6 +114,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**packet_parser (Ethernet-to-application packet parser)**](packet-processing/akmot9-packet-parser.md) | Zero-copy parser from Ethernet up to the application layer; far faster than etherparse's PacketHeaders, but pnet_packet's views still decode layers 2-4 in about half the time. | A | 🟡 Holds up in part |
+| [**Sniffnet (PCAP import)**](packet-processing/gyulyvgc-sniffnet.md) | A Rust network-monitoring GUI that imported a 1.6 GB PCAP in about 25 s against Wireshark's 55 s in one run on an old MacBook Air. | C | 🟡 Holds up in part |
 | [**Aya (pure-Rust eBPF library)**](packet-processing/aya-rs-aya.md) | Pure-Rust eBPF library with no libbpf or C toolchain; an independent study found it at parity with libbpf at best, not faster. | B | ❌ Doesn't hold up |
 
 ## [VPNs and tunnels](vpns-and-tunnels/README.md)

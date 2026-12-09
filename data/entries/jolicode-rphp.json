@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/jolicode/rphp",
+  "name": "rphp (PHP runtime in Rust)",
+  "domain": "concurrency-and-runtime",
+  "category": "language-runtimes",
+  "baseline": "The official PHP engine (Zend, targeting PHP 8.5), and PHP served by FrankenPHP in classic mode",
+  "verdict": "reject",
+  "verdict_reason": "The project frames itself as rebuilding PHP on 'a faster, safer foundation', but its own announcement says the VM is 5 to 15 times slower than PHP on pure PHP code. The one faster result, a fork-per-request mode beating PHP/FrankenPHP classic mode on the Symfony Demo, is given without numbers and compares against a mode that rebuilds application state on every request, which PHP's own worker modes also avoid.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post with ranges and no published benchmark code, hardware or PHP configuration.",
+  "claimed_speedup": "Pure PHP code: rphp between 5 and 15 times slower than PHP. Fork mode around 30 times faster than rphp's own classic execution mode; on the Symfony Demo, fork mode 'faster than PHP / FrankendPHP in classic mode' (no number given)",
+  "workload": "Unstated pure-PHP code without native function calls, and the Symfony Demo application (Doctrine ORM, Twig, API Platform, PostgreSQL) served per request.",
+  "metric": "execution time / request throughput",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-07-29",
+  "benchmark_url": "https://jolicode.com/blog/writing-the-php-virtual-machine-in-rust-with-a-lot-of-help-from-ai",
+  "repo_url": "https://github.com/jolicode/rphp",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (research project)",
+  "install": "Build from source (cargo build --release); not published as a crate",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-29",
+  "one_liner": "An AI-built PHP runtime in Rust; its authors report it 5-15x slower than PHP on pure code, faster only via a fork-per-request mode against PHP's classic mode.",
+  "how_it_is_fast": "It is not faster at executing PHP: its register VM trails the Zend engine. The fork mode boots the application once and forks a pre-initialized process per request, skipping framework bootstrap, which is the same state-reuse idea as PHP's worker modes (FrankenPHP worker mode, Octane).",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Running PHP in production: the README says not to",
+    "Looking for faster PHP execution: the Zend engine is 5-15x faster on pure code; for bootstrap savings use FrankenPHP worker mode or Octane"
+  ],
+  "caveats": [
+    "No benchmark code, hardware or PHP configuration published; results are ranges in a blog post",
+    "The fork-mode comparison is against PHP's classic mode, not against PHP worker modes that also skip per-request bootstrap",
+    "Written largely by an AI agent; compatibility is still incomplete"
+  ],
+  "tradeoffs": [
+    "Research project, explicitly not for production"
+  ],
+  "evidence": [
+    {
+      "url": "https://jolicode.com/blog/writing-the-php-virtual-machine-in-rust-with-a-lot-of-help-from-ai",
+      "quote": "For pure PHP code without external or native function calls, it is currently between 5 and 15 times slower than PHP."
+    },
+    {
+      "url": "https://jolicode.com/blog/writing-the-php-virtual-machine-in-rust-with-a-lot-of-help-from-ai",
+      "quote": "However, fork mode is around 30 times faster than the VM"
+    },
+    {
+      "url": "https://jolicode.com/blog/writing-the-php-virtual-machine-in-rust-with-a-lot-of-help-from-ai",
+      "quote": "On the Symfony Demo application, avoiding the repeated reconstruction of application state is enough to make the VM faster than PHP / FrankendPHP in classic mode despite its slower interpreter."
+    },
+    {
+      "url": "https://github.com/jolicode/rphp/blob/67ef61e68048a2a508cae3bb0834cfe69863fe46/README.md",
+      "quote": "rebuild its guts on a faster, safer\nfoundation without breaking the ecosystem that depends on it."
+    },
+    {
+      "url": "https://github.com/jolicode/rphp/blob/67ef61e68048a2a508cae3bb0834cfe69863fe46/README.md",
+      "quote": "Do not run it in production."
+    }
+  ],
+  "checked": "2026-12-08"
+}

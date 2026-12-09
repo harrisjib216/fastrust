@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/awxkee/erydanos",
+  "name": "erydanos (scalar and SIMD math routines)",
+  "domain": "numerics-and-media",
+  "category": "math-functions",
+  "baseline": "The libm crate 0.2.8 (Rust port of musl libm), single-precision sinf, cbrtf, powf, asinf and atanf",
+  "verdict": "reject",
+  "verdict_reason": "The README's table against libm (sine 17.884 ns vs 28.595 ns, pow 67.465 vs 172.71 ns, asin 23.953 vs 350.39 ns) comes from a harness that cannot support it: neither side's results are used or passed through black_box, each iteration calls the same function seven times on the same input, a thread_rng draw is inside the timed loop, the 'Tan libm' benchmark actually calls libm::sinf, and the 'Cbrt libm' line is a copy of the Erydanos line. The README itself describes performance as comparable to libm, sometimes faster and sometimes slower.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party Criterion output pasted without hardware, OS or compiler, from a harness whose results are unusable as a comparison.",
+  "claimed_speedup": "Criterion, 7 calls per iteration: sine 17.884 ns vs 28.595 ns (libm); tan 27.607 ns vs 29.165 ns ('Tan libm' calls sinf); pow 67.465 ns vs 172.71 ns; asin 23.953 ns vs 350.39 ns; atan 21.115 ns vs 20.309 ns; cbrt has no libm figure (the libm line repeats Erydanos's 23.452 ns).",
+  "workload": "Criterion: per iteration draw one random f32 and call the function seven times on it, for erydanos and for the libm crate, discarding the results.",
+  "metric": "time per iteration (7 calls)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "criterion 0.3, libm 0.2.8; rustc not stated",
+  "benchmark_date": "2024-07",
+  "benchmark_url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+  "repo_url": "https://github.com/awxkee/erydanos",
+  "docs_url": "https://docs.rs/erydanos",
+  "license": "Apache-2.0 OR BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Scalar on all targets; NEON on aarch64, SSE4.1 and AVX2 on x86",
+  "install": "cargo add erydanos",
+  "maintenance_status": "active (last release 0.2.18 in April 2025; last commit 2026-04-04)",
+  "stars": null,
+  "last_commit": "2026-04-04",
+  "one_liner": "Scalar, NEON, SSE and AVX math routines (sin, pow, asin and others) whose published speedups over libm come from a broken benchmark.",
+  "how_it_is_fast": "Polynomial approximations with ULP error up to about 1.5, cheaper than libm's correctly rounded or near-correctly rounded algorithms, with explicit SIMD variants that evaluate four or eight lanes at once and runtime selection of an SSE4.1 or NEON path for the scalar entry points.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need accurate results: the routines target ULP under 1.5, which the README says may be too high for some applications",
+    "You are choosing on speed: measure against std or libm yourself, because the published comparison is not valid"
+  ],
+  "caveats": [
+    "Results are discarded without black_box, so the optimizer is free to fold the seven identical calls or remove pure calls altogether, differently for each library",
+    "The 'Tan libm' benchmark calls libm::sinf, so the tan row compares tan with sine",
+    "The 'Cbrt libm' result is missing; the README prints the Erydanos line twice",
+    "The baseline is the pure-Rust libm crate, not std's f32 methods that call the platform libm",
+    "No hardware, OS or compiler is stated, and the table dates from July 2024"
+  ],
+  "tradeoffs": [
+    "Lower accuracy than libm (up to about 1.5 ULP)",
+    "A partial set of functions: the README lists fmod as unimplemented"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "All methods reasonable fast for general purpose use. Performance comparable to libm, sometimes faster, sometimes slower,\nbut may be worse than CPU integrated solutions."
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Sine Erydanos time:   [17.785 ns 17.884 ns 18.095 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Sine libm time:   [27.928 ns 28.595 ns 29.398 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Tan Erydanos time:   [27.593 ns 27.607 ns 27.621 ns]\\\nTan libm time:   [28.854 ns 29.165 ns 29.467 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Cbrt Erydanos time:   [23.260 ns 23.452 ns 23.650 ns]\\\nCbrt Erydanos time:   [23.260 ns 23.452 ns 23.650 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Pow Erydanos time:   [66.930 ns 67.465 ns 68.025 ns]\\\nPow libm time:   [170.74 ns 172.71 ns 174.67 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Asin Erydanos time:   [23.730 ns 23.953 ns 24.156 ns]\\\nAsin libm time:   [349.02 ns 350.39 ns 352.24 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Atan Erydanos time:   [20.882 ns 21.115 ns 21.347 ns]\\\nAtan libm time:   [20.128 ns 20.309 ns 20.494 ns]"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/README.md",
+      "quote": "Almost all routines have *ULP* under 1.5 that is absolutely enough for media processing application (for some media\napplication it can be too high)."
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/app/benches/general/main.rs",
+      "quote": "c.bench_function(\"Tan libm\", |b| {\n        b.iter(|| {\n            let tan_value: f32 = rng.gen_range(0f32..1.0f32);\n            libm::sinf(tan_value);"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/app/benches/general/main.rs",
+      "quote": "let sine_value: f32 = rng.gen_range(0f32..1.0f32);\n            _ = sine_value.esin();\n            _ = sine_value.esin();"
+    },
+    {
+      "url": "https://github.com/awxkee/erydanos/blob/c42f2eeb4dd4f25c544bc2de321161dae1cb93f6/app/Cargo.toml",
+      "quote": "libm = \"0.2.8\""
+    }
+  ],
+  "checked": "2026-12-08"
+}
