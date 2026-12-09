@@ -97,6 +97,7 @@
     {"slug": "spatial-indexes", "title": "Spatial indexes", "default": "The kdtree crate or rstar"},
     {"slug": "computational-geometry", "title": "Polygon clipping and triangulation", "default": "geo's algorithms, or Clipper2/earcut.hpp through bindings"},
     {"slug": "geospatial", "title": "Geospatial formats and algorithms", "default": "GEOS, PROJ, GDAL and H3 C/C++ libraries through bindings (tippecanoe for vector tiling)"},
+    {"slug": "bioinformatics", "title": "Bioinformatics formats and algorithms", "default": "The established C/C++ tools: htslib/samtools, kseq/seqtk, BWA/minimap2, parasail/ksw2, FastANI/Mash, Kraken2"},
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"},
     {"slug": "ui-layout", "title": "UI layout", "default": "Yoga (C++) through bindings, such as the yoga crate"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
