@@ -1,0 +1,90 @@
+{
+  "id": "https://github.com/soumyarupsarkar/sparsync",
+  "name": "sparsync (rsync-style sync over QUIC and io_uring)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "rsync over SSH (rsync's daemon mode also measured); version not stated",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's '30% faster on initial syncs and up to 10x faster on subsequent syncs' compares sparsync's own QUIC daemon against rsync tunnelled through SSH, on localhost with 1,008 files and 20 MB: 404 vs 582 ms initially, 29 vs 245 ms with no changes. Against rsync's unencrypted daemon the initial sync is 1.74-1.75x slower (396-402 vs 228-230 ms), and sparsync over SSH, the mode that matches 'rsync over SSH', is 1.74x to 1.98x slower than rsync in every phase. The repeat-sync gains are real but rest on a separate daemon and a single small dataset over loopback.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party medians of three to five runs from scripts in the repository, on an unnamed 'personal laptop' with no CPU, kernel or rsync version given.",
+  "claimed_speedup": "March 7, 2026 (sparsync QUIC vs rsync over SSH, ms): initial 404 vs 582 (0.69x), no changes 29 vs 245 (0.12x), changed 52 vs 262 (0.20x). Versus rsync daemon: initial 396 vs 228 (1.74x), no changes 31 vs 137 (0.23x), changed 57 vs 156 (0.37x). sparsync over SSH stdio vs rsync over SSH: 1.74x (first), 1.98x (second), 1.96x (changed)",
+  "workload": "Syncing a generated tree of 1,000 4 KB files and eight 2 MB files (20,873,216 bytes) over localhost: initial copy, no-change re-sync, and re-sync after appending a line to 100 files",
+  "metric": "Median milliseconds (sparsync time divided by rsync time; below 1 is faster)",
+  "hardware": "A personal laptop (not specified)",
+  "os": "Linux (kernel 6.0+ recommended)",
+  "toolchain": "",
+  "benchmark_date": "2026-03-07",
+  "benchmark_url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+  "repo_url": "https://github.com/soumyarupsarkar/sparsync",
+  "docs_url": "https://docs.rs/sparsync",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux only; client and server must run the same binary version",
+  "install": "cargo install sparsync",
+  "maintenance_status": "stale (0.1.12, described as experimental; last commit 2026-03-08)",
+  "stars": null,
+  "last_commit": "2026-03-08",
+  "one_liner": "Linux rsync alternative with its own QUIC daemon; 8x faster than rsync-over-SSH on no-change re-syncs of a 20 MB tree, but slower than rsync's daemon on first copies.",
+  "how_it_is_fast": "A remote sparsync daemon speaks its own protocol over QUIC with mTLS, batches control messages and reuses long-lived streams, and the client scans, hashes and transfers in parallel stages on the Spargio io_uring runtime, so repeat syncs exchange little more than a quick-check of metadata.",
+  "use_it_when": [
+    "Repeated syncs of large trees of small files between Linux machines where you can run a daemon and open a UDP port"
+  ],
+  "skip_it_when": [
+    "You can only use SSH: the project says it likely won't be faster than rsync then, and its SSH-stdio numbers are about 2x slower",
+    "Mixed Mac and Linux machines, or anything needing rsync protocol compatibility"
+  ],
+  "caveats": [
+    "Loopback only, one 20 MB dataset, three to five runs",
+    "The 'rsync over SSH' baseline pays for encryption and an SSH session that sparsync's QUIC path replaces with its own; against rsync's daemon the first sync is slower",
+    "Experimental: the README says to test carefully before using it for important data"
+  ],
+  "tradeoffs": [
+    "Requires running and enrolling a server daemon and opening UDP ports",
+    "Strict version and endianness matching between client and server"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/README.md",
+      "quote": "In our current published benchmarks (involving lots of little files), `sparsync` is about **30% faster than rsync-over-SSH on initial syncs and up to 10x faster on subsequent syncs.**"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/README.md",
+      "quote": "The latest section (March 7, 2026) includes medians from repeated localhost-loopback runs on a personal laptop."
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/README.md",
+      "quote": "If you cannot use that deployment model, `sparsync` still supports SSH stdio transport, but likely won't be faster than plain `rsync`."
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "| Initial sync | 404 | 582 | 0.69x |\n| Second sync (no changes) | 29 | 245 | 0.12x |\n| Changed sync | 52 | 262 | 0.20x |"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "- `files=1008`\n- `bytes=20873216`"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "| Initial sync | 396 | 228 | 1.74x |\n| Second sync (no changes) | 31 | 137 | 0.23x |\n| Changed sync | 57 | 156 | 0.37x |"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "| Initial sync | 402 | 230 | 1.75x |"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "- `sparsync over SSH stdio`: `1.74x` (first), `1.98x` (second), `1.96x` (changed)"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "(`1000` files total, `4096` bytes each, random `/dev/urandom` payloads)"
+    },
+    {
+      "url": "https://github.com/soumyarupsarkar/sparsync/blob/213ad2128b39873afe9b628a6681087ef833f645/BENCHMARKS.md",
+      "quote": "(`8` files total, `2097152` bytes each, random `/dev/urandom` payloads)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

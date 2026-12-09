@@ -1,0 +1,70 @@
+{
+  "id": "https://github.com/manish59/grit",
+  "name": "GRIT (genomic interval toolkit)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "bedtools (intersect, merge, subtract, closest, coverage, window) with -sorted where available",
+  "verdict": "confirm",
+  "verdict_reason": "On 10M synthetic intervals the README gives 1.5 s vs 6.8 s for intersect and 0.3 s vs 3.7 s for merge (median of 3, hyperfine, M1 Pro), and the benchmark doc reports 6.7x-13.9x at 50M with SHA256 output parity. GRIT is run with --streaming --assume-sorted, and some bedtools commands compared (window, coverage) have no sorted streaming mode, which inflates those ratios.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with scripts in benchmarks/ and hardware stated, but synthetic data, three runs and no versions.",
+  "claimed_speedup": "10M intervals: intersect 6.8s vs 1.5s, merge 3.7s vs 0.3s, subtract 9.5s vs 1.5s, closest 9.7s vs 2.0s; 50M x 25M: window 46.5s vs 10m46s (13.9x), intersect 14.3s vs 1m35s (6.7x)",
+  "workload": "Interval operations on synthetic sorted BED files (bedtools random) at 10M and 50M intervals",
+  "metric": "Median wall time of 3 runs (hyperfine)",
+  "hardware": "Apple M1 Pro, 16GB RAM",
+  "os": "macOS",
+  "toolchain": "hyperfine",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/manish59/grit/blob/5f59a8562b4b346dcd0f5f798422dea6baebf16c/README.md",
+  "repo_url": "https://github.com/manish59/grit",
+  "docs_url": "https://docs.rs/grit-genomics",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (crates.io, Bioconda recipe, Homebrew)",
+  "install": "cargo install grit-genomics",
+  "maintenance_status": "active (0.1.1; last commit 2026-03-03)",
+  "stars": null,
+  "last_commit": "2026-03-03",
+  "one_liner": "A Rust reimplementation of common bedtools commands that streams sorted input and runs 4-14x faster with near-constant memory.",
+  "how_it_is_fast": "Streaming sweeps over pre-sorted input with O(k) memory, memory-mapped parsing with memchr, fast integer/float formatting (itoa, ryu) and rayon.",
+  "use_it_when": [
+    "Your BED files are already sorted and large",
+    "You want bedtools-compatible output with less memory"
+  ],
+  "skip_it_when": [
+    "Unsorted input: the fast path needs --assume-sorted",
+    "You rely on bedtools commands GRIT does not implement"
+  ],
+  "caveats": [
+    "Synthetic uniform data only",
+    "Ratios for window and coverage compare streaming GRIT against non-streaming bedtools modes",
+    "No tool versions"
+  ],
+  "tradeoffs": [
+    "Requires sorted input for the streaming mode"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/manish59/grit/blob/5f59a8562b4b346dcd0f5f798422dea6baebf16c/README.md",
+      "quote": "- **Hardware**: Apple M1 Pro, 16GB RAM"
+    },
+    {
+      "url": "https://github.com/manish59/grit/blob/5f59a8562b4b346dcd0f5f798422dea6baebf16c/README.md",
+      "quote": "- **Methodology**: Median of 3 runs, hyperfine for timing"
+    },
+    {
+      "url": "https://github.com/manish59/grit/blob/5f59a8562b4b346dcd0f5f798422dea6baebf16c/README.md",
+      "quote": "| intersect | 6.8s | 1.5s | With `--streaming --assume-sorted` |\n| merge | 3.7s | 0.3s | With `--assume-sorted` |\n| subtract | 9.5s | 1.5s | With `--streaming --assume-sorted` |\n| closest | 9.7s | 2.0s | With `--streaming --assume-sorted` |"
+    },
+    {
+      "url": "https://github.com/manish59/grit/blob/5f59a8562b4b346dcd0f5f798422dea6baebf16c/docs/benchmarks.md",
+      "quote": "### Execution Time Comparison (50M x 25M intervals)"
+    },
+    {
+      "url": "https://github.com/manish59/grit/blob/5f59a8562b4b346dcd0f5f798422dea6baebf16c/docs/benchmarks.md",
+      "quote": "| window | 46.5s | 10m46s | - | **13.9x** |\n| merge | 1.5s | 15.6s | 11.7s | **10.6x** |\n| coverage | 11.3s | 1m34s | - | **8.4x** |\n| intersect | 14.3s | 1m35s | 20.4s | **6.7x** |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

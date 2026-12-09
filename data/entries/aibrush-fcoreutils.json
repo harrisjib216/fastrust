@@ -1,0 +1,137 @@
+{
+  "id": "https://github.com/AiBrush/fcoreutils",
+  "name": "fcoreutils (Rust GNU coreutils replacement with SIMD and mmap)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU coreutils as installed on GitHub's ubuntu-latest runner (version not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's per-tool speedups (wc 24.8x, sort 13.9x, unexpand 36.2x) are, as it says, the peak across each tool's scenarios. In the v0.22.5 run's raw data, wc is 17.7x on a 10 MB file but 0.8x on 1 MB and 1.0x for wc -l; cut is 0.5x on 100 KB; cat is 0.6-0.7x on plain passthrough; sha256sum is 0.5x over 10 files. Across all 367 timed scenarios the median is 1.1x and 135 are slower than GNU (derived from page data). The large wins on 10 MB inputs are real; the headline overstates the typical case, and the 'independent' test repository belongs to the same GitHub account.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: hyperfine on GitHub Actions ubuntu-latest runners, with scripts and per-scenario JSON public, but no CPU, GNU coreutils version or locale recorded, and each tool benchmarked in a separate CI job.",
+  "claimed_speedup": "README peaks vs GNU: wc 24.8x, sort 13.9x, uniq 12.2x, cut 7.7x, tr 7.5x, unexpand 36.2x, cat 1.9x, sha256sum 1.2x. v0.22.5 raw data (GNU mean s, f mean s, speedup): wc default 10MB 0.046203 / 0.002604 (17.7); wc default 1MB 0.004438 / 0.005613 (0.8); wc -l 10MB 0.001388 / 0.001457 (1.0); sort -n 10MB 0.075521 / 0.005543 (13.6); cut -d, -f1 100KB 0.000845 / 0.001569 (0.5); cat passthrough 10MB 0.001486 / 0.001988 (0.7); sha256sum 10 files 0.001355 / 0.00252 (0.5); median of 367 scenarios 1.1x (derived from page data)",
+  "workload": "367 command scenarios across 101 coreutils tools on generated 100 KB to 10 MB text, CSV and binary files, plus multi-file cases",
+  "metric": "Wall time (hyperfine mean, 3 warmups and 10 runs)",
+  "hardware": "GitHub Actions ubuntu-latest runner (CPU not recorded)",
+  "os": "Linux x86_64 (Ubuntu)",
+  "toolchain": "fcoreutils v0.22.5 release binaries",
+  "benchmark_date": "2026-03-15",
+  "benchmark_url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+  "repo_url": "https://github.com/AiBrush/fcoreutils",
+  "docs_url": "https://docs.rs/fcoreutils",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (plus optional x86-64 assembly builds of some tools)",
+  "platforms": "Linux x86_64 and aarch64, macOS arm64 and Windows (compatibility tested mainly on Linux x86_64)",
+  "install": "cargo install fcoreutils (binaries are prefixed with f, e.g. fwc, fsort)",
+  "maintenance_status": "active (crate 0.22.x; last commit 2026-03-17)",
+  "stars": null,
+  "last_commit": "2026-03-17",
+  "one_liner": "Rust coreutils with f-prefixed binaries; up to 18-36x faster than GNU on 10 MB inputs, but a 1.1x median across 367 scenarios and slower on many small ones.",
+  "how_it_is_fast": "Tools memory-map their input and scan it with SIMD byte searches, use splice for copying, and split large inputs across threads in tools such as wc, sort, uniq, cut, tr and base64, where GNU's implementations work through the input in one thread.",
+  "use_it_when": [
+    "Batch processing of multi-megabyte files with wc, sort, uniq, cut, tr or base64"
+  ],
+  "skip_it_when": [
+    "Small inputs and many-file invocations, where start-up dominates and it is often slower than GNU",
+    "Scripts that depend on exact GNU behaviour in the few areas where compatibility tests still fail (e.g. numfmt locales)"
+  ],
+  "caveats": [
+    "Headline numbers are per-tool maxima across scenarios",
+    "The 'independent' benchmark repository is maintained by the same account",
+    "CI runners vary between jobs and the GNU version and locale are not recorded"
+  ],
+  "tradeoffs": [
+    "Binaries are 10-30x larger than GNU's (e.g. wc 629.2 KB vs 54.5 KB)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "Speedup is peak across all benchmark scenarios."
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| wc | ✅ 77/77 | **24.8x** | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| sort | ✅ 111/111 | **13.9x** | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| uniq | ✅ 85/85 | **12.2x** | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| unexpand | ✅ 26/26 | **36.2x** | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| cut | ✅ 96/96 | **7.7x** | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| tr | ✅ 59/59 | **7.5x** | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| cat | ✅ 49/49 | 1.9x | I/O-bound — near kernel splice limit |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "| sha256sum | ✅ 34/34 | 1.2x | |"
+    },
+    {
+      "url": "https://github.com/AiBrush/fcoreutils/blob/29d0bfab6616bff965663bba21cf40510731631a/README.md",
+      "quote": "*Source: [AiBrush/coreutils-rs-independent-test](https://github.com/AiBrush/coreutils-rs-independent-test) — Linux x86_64, GitHub Actions, hyperfine*"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"timestamp\": \"2026-03-15T12:20:19Z\""
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"warmup\": 3,\n      \"runs\": 10,"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"default 10MB text\",\n          \"gnu_mean\": 0.046203,\n          \"f_mean\": 0.002604,\n          \"speedup\": 17.7"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"default 1MB text\",\n          \"gnu_mean\": 0.004438,\n          \"f_mean\": 0.005613,\n          \"speedup\": 0.8"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"-l 10MB text\",\n          \"gnu_mean\": 0.001388,\n          \"f_mean\": 0.001457,\n          \"speedup\": 1.0"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"-n numeric 10MB\",\n          \"gnu_mean\": 0.075521,\n          \"f_mean\": 0.005543,\n          \"speedup\": 13.6"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"-d, -f1 100KB text\",\n          \"gnu_mean\": 0.000845,\n          \"f_mean\": 0.001569,\n          \"speedup\": 0.5"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"passthrough 10MB\",\n          \"gnu_mean\": 0.001486,\n          \"f_mean\": 0.001988,\n          \"speedup\": 0.7"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"passthrough 1MB\",\n          \"gnu_mean\": 0.000734,\n          \"f_mean\": 0.001223,\n          \"speedup\": 0.6"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/results/benchmarks/v0.22.5/linux_x86_64.json",
+      "quote": "\"name\": \"10 files\",\n          \"gnu_mean\": 0.001355,\n          \"f_mean\": 0.00252,\n          \"speedup\": 0.5"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/README.md",
+      "quote": "| wc | 629.2 KB | 54.5 KB |"
+    },
+    {
+      "url": "https://github.com/AiBrush/coreutils-rs-independent-test/blob/325c307e3be02d361972d57c0cc195ba59ca6dbf/.github/workflows/ci.yml",
+      "quote": "name: Bench/${{ matrix.tool }}\n    needs: setup\n    runs-on: ubuntu-latest"
+    }
+  ],
+  "checked": "2026-12-09"
+}

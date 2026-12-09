@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/nbafrank/uvr",
+  "name": "uvr (R package and project manager)",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "R's install.packages and renv",
+  "verdict": "downgrade",
+  "verdict_reason": "Installing tidyverse takes 0.57 s with uvr sync vs 14.92 s with install.packages, but only 0.81 s with renv using its global cache, so against the usual reproducibility tool the gain is 1.1-1.4x (derived). uvr resolves dependencies ahead of time with uvr lock and only the install is timed, while the other tools resolve inline.",
+  "evidence_tier": "A",
+  "tier_reason": "Benchmark script and a Dockerfile pinning R, Rust toolchain and the CRAN snapshot are public; the README run names the machine class, R and uvr versions; first-party.",
+  "claimed_speedup": "tidyverse (100 packages): uvr sync 0.57s vs renv 0.81s vs install.packages 14.92s; jsonlite: 0.52s vs 0.56s vs 2.95s",
+  "workload": "Installing jsonlite, ggplot2 or tidyverse into an empty library from P3M binaries with warm index caches",
+  "metric": "Median install wall time of 5 runs",
+  "hardware": "Apple Silicon (arm64)",
+  "os": "macOS",
+  "toolchain": "R 4.6.0, uvr 0.4.6",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/nbafrank/uvr/blob/26b3972e2e7f01b77a7c186d41fb2a3fda7c144c/README.md",
+  "repo_url": "https://github.com/nbafrank/uvr",
+  "docs_url": "https://nbafrank.github.io/uvr/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "macOS, Linux, Windows",
+  "install": "curl install script from the repository (install.sh / install.ps1)",
+  "maintenance_status": "active (0.4.6; last commit 2026-12-02)",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "A uv-style R package manager in Rust; installs are much faster than install.packages but only slightly faster than renv with its cache.",
+  "how_it_is_fast": "Pre-resolved lockfiles, parallel downloads of P3M binaries and a global package cache, with no R process in the install path.",
+  "use_it_when": [
+    "You want lockfile-based, reproducible R environments that also pin the R version"
+  ],
+  "skip_it_when": [
+    "You already use renv with a warm cache and install speed is your only concern"
+  ],
+  "caveats": [
+    "Resolution (uvr lock) is excluded from uvr's time but included for the other tools",
+    "Warm caches; pak not measured in this run"
+  ],
+  "tradeoffs": [
+    "A separate tool outside R's own package management"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/nbafrank/uvr/blob/26b3972e2e7f01b77a7c186d41fb2a3fda7c144c/README.md",
+      "quote": "Install wall time (empty library, index caches warm). All tools use P3M as CRAN mirror. Median of 5 runs on Apple Silicon (arm64), R 4.6.0, uvr 0.4.6."
+    },
+    {
+      "url": "https://github.com/nbafrank/uvr/blob/26b3972e2e7f01b77a7c186d41fb2a3fda7c144c/README.md",
+      "quote": "| jsonlite  | 1        | **0.52s**  | 0.56s  | 2.95s              |"
+    },
+    {
+      "url": "https://github.com/nbafrank/uvr/blob/26b3972e2e7f01b77a7c186d41fb2a3fda7c144c/README.md",
+      "quote": "| tidyverse | 100      | **0.57s**  | 0.81s  | 14.92s             |"
+    },
+    {
+      "url": "https://github.com/nbafrank/uvr/blob/26b3972e2e7f01b77a7c186d41fb2a3fda7c144c/README.md",
+      "quote": "uvr pre-resolves dependencies into a lockfile (`uvr lock`); only `uvr sync` (install) is timed. The other tools resolve dependencies inline."
+    }
+  ],
+  "checked": "2026-12-09"
+}

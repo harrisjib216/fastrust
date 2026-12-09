@@ -1,0 +1,74 @@
+{
+  "id": "https://github.com/moold/fastmd5",
+  "name": "fastMD5",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "GNU coreutils md5sum",
+  "verdict": "downgrade",
+  "verdict_reason": "Only speed level 0 computes MD5, and it is 1.22-1.27x faster than md5sum in the README table, through vendored OpenSSL rather than Rust code. Level 1, sold as \"> 4× faster than GNU md5sum\", hashes the file with BLAKE3, and levels 2-9 (including the default 5) hash sampled blocks with BLAKE3, so the 11x-1020x rows are not MD5 checksums of the whole file.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party hyperfine table with file sizes, no hardware or versions; source read to see what each level computes.",
+  "claimed_speedup": "Level 0 ~20% faster than md5sum (1.594 vs 1.945 s on 1 GB, 1.22×; 141.837 vs 179.552 s on 90 GB, 1.27×); level 1 \"> 4× faster\" (0.454 s, 4.29×); level 2 up to 1020.27× on 90 GB (0.176 s)",
+  "workload": "Checksumming one file of 1, 10, 40 or 90 GB",
+  "metric": "Wall clock (hyperfine, three warm-ups, single core)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/README.md",
+  "repo_url": "https://github.com/moold/fastMD5",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (Bioconda)",
+  "install": "conda install -c bioconda fastmd5, or cargo build --release",
+  "maintenance_status": "active (1.2.0; last commit 2026-05-19)",
+  "stars": null,
+  "last_commit": "2026-05-19",
+  "one_liner": "A checksum CLI marketed as a faster md5sum; only its slowest level is MD5 (about 1.2x faster), the faster levels hash with BLAKE3 or sample blocks.",
+  "how_it_is_fast": "Level 0 reads the file on one thread and feeds OpenSSL's MD5 on another; level 1 switches to BLAKE3; levels 2-9 hash a fixed number of sampled blocks with BLAKE3 in parallel.",
+  "use_it_when": [
+    "You want md5sum-compatible output a little faster (level 0)",
+    "You want a quick approximate change check on huge files and accept a non-MD5, sampled digest (levels 2-9)"
+  ],
+  "skip_it_when": [
+    "You need real MD5 sums at levels other than 0",
+    "You need to detect any change in a file: sampled levels skip most bytes"
+  ],
+  "caveats": [
+    "Level 1 and above are not MD5, despite the tool name and the md5sum comparison",
+    "The default speed level (5) produces sampled digests",
+    "No hardware or md5sum version given"
+  ],
+  "tradeoffs": [
+    "Sampled digests miss changes outside the sampled blocks"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/README.md",
+      "quote": "* **0** – Full sequential computation, \\~20% faster than GNU `md5sum`, fully compatible with it."
+    },
+    {
+      "url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/README.md",
+      "quote": "* **1** – Full-file computation with optimized performance, up to **> 4× faster** than GNU `md5sum`."
+    },
+    {
+      "url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/README.md",
+      "quote": "| **GNU `md5sum`**| 1          | –                | 1.945          | 1.0×        |\n| `fastMD5`   | 1              | 0                | 1.594          | 1.22×       |\n| `fastMD5`   | 1              | 1                | 0.454          | 4.29×       |"
+    },
+    {
+      "url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/README.md",
+      "quote": "| **GNU `md5sum`**| **90**     | –                | **179.552**    | **1.0×**    |\n| `fastMD5`   | 90             | 0                | 141.837        | 1.27×       |\n| `fastMD5`   | 90             | 1                | 43.649         | 4.11×       |\n| `fastMD5`   | 90             | 2                | 0.176          | 1020.27×    |"
+    },
+    {
+      "url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/README.md",
+      "quote": "Wall-clock times were measured using `hyperfine` with three warm-up runs on a single CPU core."
+    },
+    {
+      "url": "https://github.com/moold/fastMD5/blob/eb700b4882167ddefbac0791819cf0d6f4fea110/src/main.rs",
+      "quote": "0 => hash_full_openssl_md5(path),\n        1 => hash_full_blake3(path),\n        _ => hash_sampled_blake3_pread(path, speed, thread.max(1)),"
+    }
+  ],
+  "checked": "2026-12-09"
+}

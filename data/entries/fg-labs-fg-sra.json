@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/fg-labs/fg-sra",
+  "name": "fg-sra (SRA to FASTQ/SAM/BAM conversion)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "NCBI SRA Toolkit fasterq-dump (and sam-dump)",
+  "verdict": "confirm",
+  "verdict_reason": "The README gives ~2.8 s vs ~7 s on a 9.5M-spot run, ~11.4 s vs ~25 s on an aligned 26M-spot run with identical output, and ~6.8 s vs ~99 s on 69.8M spots at 16 threads, while fg-sra also writes compressed BGZF where fasterq-dump writes plain text. Numbers are rounded single figures, the fasterq-dump thread count is not stated, and the archive decoding itself is NCBI's C library underneath.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party prose figures with accessions and laptop class named; no repeat counts, versions or fasterq-dump settings.",
+  "claimed_speedup": "SRR13232999: ~2.8 s (8 threads, BGZF output) vs ~7 s for fasterq-dump uncompressed; SRR1574798 (aligned): ~11.4 s and 3.8 GB vs ~25 s and 4.3 GB; ERR17774045 at 16 threads: ~6.8 s vs ~99 s",
+  "workload": "Converting SRA archives (2.9-14.1 Gbases, unaligned and aligned) to paired FASTQ",
+  "metric": "Wall time and peak memory",
+  "hardware": "Apple-silicon laptop; M4 Max for the 16-thread runs",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/fg-labs/fg-sra/blob/4b16fc66f37648d5933fe433e44c6d64a91e8bf4/README.md",
+  "repo_url": "https://github.com/fg-labs/fg-sra",
+  "docs_url": "https://docs.rs/fg-sra",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (crates.io, Bioconda)",
+  "install": "conda install -c bioconda fg-sra (or cargo install fg-sra)",
+  "maintenance_status": "active (0.2.1; last commit 2026-11-08)",
+  "stars": null,
+  "last_commit": "2026-11-08",
+  "one_liner": "A multithreaded Rust front end to NCBI's VDB library that dumps SRA archives to FASTQ 2-15x faster than fasterq-dump while also compressing the output.",
+  "how_it_is_fast": "Reads the archive through libncbi-vdb bindings but splits spots across threads, rebuilds aligned reads in parallel, and writes BGZF with zlib-ng.",
+  "use_it_when": [
+    "You convert many or large SRA runs to FASTQ or BAM locally"
+  ],
+  "skip_it_when": [
+    "You need fasterq-dump's exact file naming and option set without checking compatibility"
+  ],
+  "caveats": [
+    "Rounded single runs; fasterq-dump thread settings not stated",
+    "fasterq-dump wrote uncompressed output, so outputs differ in format"
+  ],
+  "tradeoffs": [
+    "Aligned archives load references into memory (about a byte per reference base)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fg-labs/fg-sra/blob/4b16fc66f37648d5933fe433e44c6d64a91e8bf4/README.md",
+      "quote": "`fg-sra fastq` converts SRR13232999 (9.5M paired spots, 2.9 Gbases, unaligned) to BGZF R1 and R2 at level 1 in ~2.8 s wall-clock with 8 threads on an Apple-silicon laptop; `fasterq-dump` takes ~7 s to write the same reads uncompressed."
+    },
+    {
+      "url": "https://github.com/fg-labs/fg-sra/blob/4b16fc66f37648d5933fe433e44c6d64a91e8bf4/README.md",
+      "quote": "On the aligned SRR1574798 (26M spots, 5.3 Gbases, 39 embedded references) it takes ~11.4 s and 3.8 GB, against ~25 s and 4.3 GB for `fasterq-dump`, with identical output."
+    },
+    {
+      "url": "https://github.com/fg-labs/fg-sra/blob/4b16fc66f37648d5933fe433e44c6d64a91e8bf4/README.md",
+      "quote": "At 16 threads on an M4 Max, ERR17774045 (69.8M paired spots, 14.1 Gbases, unaligned) takes ~6.8 s, against ~99 s for `fasterq-dump` writing uncompressed"
+    }
+  ],
+  "checked": "2026-12-09"
+}

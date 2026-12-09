@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/virologycharite/prseq",
+  "name": "prseq (FASTA/FASTQ reading for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "Biopython SeqIO and a pure-Python parser",
+  "verdict": "confirm",
+  "verdict_reason": "On ~9.8 GB of FASTA and ~19.5 GB of FASTQ the table gives prseq 8.090 s vs Biopython 15.920 s and 15.822 s vs 62.411 s, about 2x and 3.9x, and within 3% of a plain C parser. Single runs on one machine, and the inputs are synthetic.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party table with the machine named and the C and Python comparators in the repo; no versions or repeat counts.",
+  "claimed_speedup": "FASTA: prseq 8.090 s vs BioPython 15.920 s and pure Python 16.744 s; FASTQ: 15.822 s vs BioPython 62.411 s; about 2.0x and 3.9x faster than Biopython (derived from page data)",
+  "workload": "Parsing 1,000,000 synthetic sequences (100-20,000 bases) from a ~9.8 GB FASTA and a ~19.5 GB FASTQ in Python",
+  "metric": "Elapsed time and throughput (MB/s)",
+  "hardware": "Apple M2 Max, 96 GB RAM",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/VirologyCharite/prseq/blob/e89a866bad24818a8f106f3e5da52ee3537b0040/README.md",
+  "repo_url": "https://github.com/VirologyCharite/prseq",
+  "docs_url": "https://docs.rs/prseq",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Python wheels (PyPI) and a Rust crate",
+  "install": "pip install prseq",
+  "maintenance_status": "active (0.0.39; last commit 2026-10-22)",
+  "stars": null,
+  "last_commit": "2026-10-22",
+  "one_liner": "A Rust-backed FASTA/FASTQ reader for Python that parses about 2x (FASTA) to 4x (FASTQ) faster than Biopython and near C speed.",
+  "how_it_is_fast": "Records are parsed by a buffered Rust reader and handed to Python through PyO3, instead of Biopython's per-line Python parsing.",
+  "use_it_when": [
+    "Python pipelines that iterate over large FASTA/FASTQ files"
+  ],
+  "skip_it_when": [
+    "You need Biopython SeqRecord objects and annotations"
+  ],
+  "caveats": [
+    "Single synthetic dataset, one machine, no repeat counts",
+    "No Biopython version stated"
+  ],
+  "tradeoffs": [
+    "Returns plain id/sequence/quality records rather than Biopython objects"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/VirologyCharite/prseq/blob/e89a866bad24818a8f106f3e5da52ee3537b0040/README.md",
+      "quote": "- Test machine: Apple M2 Max with 96 GB RAM"
+    },
+    {
+      "url": "https://github.com/VirologyCharite/prseq/blob/e89a866bad24818a8f106f3e5da52ee3537b0040/README.md",
+      "quote": "| Rust/Python (prseq) |       8.090 |          1,207.79 |         1.021 |\n| C/Python            |       8.650 |          1,129.61 |         1.091 |\n| BioPython           |      15.920 |            613.74 |         2.009 |\n| Pure Python         |      16.744 |            583.54 |         2.113 |"
+    },
+    {
+      "url": "https://github.com/VirologyCharite/prseq/blob/e89a866bad24818a8f106f3e5da52ee3537b0040/README.md",
+      "quote": "| Rust/Python (prseq) |      15.822 |          1,230.31 |         1.027 |\n| C/Python            |      16.880 |          1,153.18 |         1.096 |\n| BioPython           |      62.411 |            311.89 |         4.051 |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

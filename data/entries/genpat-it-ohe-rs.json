@@ -1,0 +1,57 @@
+{
+  "id": "https://github.com/genpat-it/ohe-rs",
+  "name": "ohe-rs (one-hot encoding)",
+  "domain": "numerics-and-media",
+  "category": "classical-ml",
+  "baseline": "scikit-learn OneHotEncoder (sparse output)",
+  "verdict": "confirm",
+  "verdict_reason": "With 80 threads on 10M rows the table gives 26 ms vs 381 ms (15x) to 21 ms vs 740 ms (35x); the thread-scaling table shows 58 ms on one thread at K=10 and 273 ms at K=100,000, so about 5-7x of the gain survives without parallelism (derived). Medians of 7 with warm-up excluded, on a large server.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with benchmark scripts (benchmark.py, benchmark_threads.py) and the machine named, but no library versions.",
+  "claimed_speedup": "End to end, 10M rows: K = 10 26 ms vs 381 ms (15x); K = 1,000 21 ms vs 740 ms (35x); K = 100,000 56 ms vs 1,310 ms (23x); single-thread 58 ms and 273 ms, about 6.6x and 4.8x over scikit-learn (derived from page data)",
+  "workload": "Category discovery plus one-hot encoding of 10M rows at cardinality 10 to 100,000",
+  "metric": "Median wall time of 7 repeats",
+  "hardware": "2x Intel Xeon Gold 6542Y (80 cores), 504 GB RAM, NVIDIA L4",
+  "os": "Linux",
+  "toolchain": "80 rayon threads, uint8 output",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/genpat-it/ohe-rs/blob/c0635759e4ec24aa801a25548b9d5c71ae0e350a/README.md",
+  "repo_url": "https://github.com/genpat-it/ohe-rs",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Python 3.9+ wheels; optional CUDA",
+  "install": "pip install ohe-rs (or conda install -c bioconda ohe-rs)",
+  "maintenance_status": "active (0.1.0; last commit 2026-04-16)",
+  "stars": null,
+  "last_commit": "2026-04-16",
+  "one_liner": "A Rust one-hot encoder for Python that is 15-35x faster than scikit-learn's OneHotEncoder on 10M rows, about 5-7x of it on one thread.",
+  "how_it_is_fast": "Per-thread FxHashMap category discovery merged globally, direct CSR construction at about 13 bytes per row, and zero-copy NumPy hand-off through PyO3.",
+  "use_it_when": [
+    "You one-hot encode tens of millions of rows or thousands of genomic loci"
+  ],
+  "skip_it_when": [
+    "You need the scikit-learn transformer API inside a Pipeline"
+  ],
+  "caveats": [
+    "Headline uses 80 threads against single-threaded scikit-learn",
+    "Performance degrades beyond 16 threads on the test machine"
+  ],
+  "tradeoffs": [],
+  "evidence": [
+    {
+      "url": "https://github.com/genpat-it/ohe-rs/blob/c0635759e4ec24aa801a25548b9d5c71ae0e350a/README.md",
+      "quote": "**Machine:** 2x Intel Xeon Gold 6542Y (80 cores), 504 GB RAM, NVIDIA L4 (24 GB), Linux.\n**Protocol:** 10M rows, warm-up excluded, GC disabled, 7 repeats (median), uint8 output, 80 rayon threads."
+    },
+    {
+      "url": "https://github.com/genpat-it/ohe-rs/blob/c0635759e4ec24aa801a25548b9d5c71ae0e350a/README.md",
+      "quote": "| K = 10 | **26 ms** (387 M rows/s) | 381 ms | **15x** |\n| K = 1,000 | **21 ms** (468 M rows/s) | 740 ms | **35x** |\n| K = 100,000 | **56 ms** (179 M rows/s) | 1,310 ms | **23x** |"
+    },
+    {
+      "url": "https://github.com/genpat-it/ohe-rs/blob/c0635759e4ec24aa801a25548b9d5c71ae0e350a/README.md",
+      "quote": "| 1 | 58 ms | 273 ms | 24 ms |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,59 @@
+{
+  "id": "https://github.com/hobuinc/mgrs",
+  "name": "mgrs (Python MGRS conversion, Rust GEOTRANS backend)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "The same package's optimized GEOTRANS 3.10 C++ backend through pybind11",
+  "verdict": "confirm",
+  "verdict_reason": "Medians of ten interleaved passes over one million points give 28.7% to 53.1% less time (1.40x-2.13x) for the Rust translation, with both builds sharing pybind11, compiler and no CPU-specific tuning, and all six million forward records matching C++. One macOS ARM64 host, single-threaded.",
+  "evidence_tier": "A",
+  "tier_reason": "Pinned baseline commit, Rust and compiler versions, profile settings, seeded dataset hash and raw results are published; first-party.",
+  "claimed_speedup": "Per million conversions: scalar forward 0.5776 vs 0.4120 s (28.7%, 1.40x); scalar inverse 0.9528 vs 0.4995 s (1.91x); batch forward 0.2952 vs 0.1518 s (1.94x); batch inverse 0.8214 vs 0.3852 s (53.1%, 2.13x)",
+  "workload": "MGRS forward and inverse conversions of one million points at precision 5 through the Python API",
+  "metric": "Median seconds per million conversions (10 passes)",
+  "hardware": "macOS 26.5.2 ARM64 host",
+  "os": "macOS 26.5.2",
+  "toolchain": "Rust 1.90.0, release profile with thin LTO and one codegen unit; AppleClang 21.0.0; CPython 3.12.15",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/hobuinc/mgrs/blob/833192562c90f1b1377bd4232fb1cc9139950e17/benchmarks/python-rust.rst",
+  "repo_url": "https://github.com/hobuinc/mgrs",
+  "docs_url": "https://pypi.org/project/mgrs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Python wheels (PyPI), Rust crate and TypeScript/WASM packages",
+  "install": "pip install mgrs",
+  "maintenance_status": "active (last commit 2026-12-08)",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "The mgrs Python package now converts MGRS coordinates with a Rust port of GEOTRANS, 1.4-2.1x faster than its previous C++ backend.",
+  "how_it_is_fast": "A native Rust translation of GEOTRANS 3.10 behind the unchanged pybind11 API, with batch entry points that avoid per-point overhead.",
+  "use_it_when": [
+    "You convert large batches of coordinates to or from MGRS in Python"
+  ],
+  "skip_it_when": [
+    "You need bit-for-bit identical inverse results to GEOTRANS C++: they match within tolerance, not exactly"
+  ],
+  "caveats": [
+    "One host and single-threaded",
+    "Baseline is the same project's C++ backend, so this is Rust vs C++ rather than vs pure Python"
+  ],
+  "tradeoffs": [
+    "The extension grew in size and still needs a C++17 compiler for pybind11"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/hobuinc/mgrs/blob/833192562c90f1b1377bd4232fb1cc9139950e17/benchmarks/python-rust.rst",
+      "quote": "On macOS 26.5.2 ARM64 with CPython 3.12.15, the Rust backend reduced elapsed\ntime in all four public-API scenarios."
+    },
+    {
+      "url": "https://github.com/hobuinc/mgrs/blob/833192562c90f1b1377bd4232fb1cc9139950e17/benchmarks/python-rust.rst",
+      "quote": "* - Scalar forward\n     - 0.5776\n     - 0.4120\n     - 28.7%\n     - 1.40x\n   * - Scalar inverse\n     - 0.9528\n     - 0.4995\n     - 47.6%\n     - 1.91x\n   * - Batch forward\n     - 0.2952\n     - 0.1518\n     - 48.6%\n     - 1.94x\n   * - Batch inverse\n     - 0.8214\n     - 0.3852\n     - 53.1%\n     - 2.13x"
+    },
+    {
+      "url": "https://github.com/hobuinc/mgrs/blob/833192562c90f1b1377bd4232fb1cc9139950e17/benchmarks/python-rust.rst",
+      "quote": "The Rust engine\nuses Rust 1.90.0 and the workspace release profile (thin LTO, one codegen unit)."
+    }
+  ],
+  "checked": "2026-12-09"
+}

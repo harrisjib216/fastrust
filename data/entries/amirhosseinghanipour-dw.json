@@ -1,0 +1,114 @@
+{
+  "id": "https://github.com/amirhosseinghanipour/dw",
+  "name": "dw (dw-rs, parallel download accelerator)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "curl, one connection",
+  "verdict": "confirm",
+  "verdict_reason": "The claims are scoped the way the data supports them. Over unthrottled loopback dw's single stream moved 509 MiB/s against curl's 286 (about 1.8x); with the server capping each connection at 16 MiB/s, eight connections reached 79.9 MiB/s against 15.9 for curl and a single stream (5.03x); over the real Internet to a bandwidth-capped CDN every tool tied at about 6.8 MiB/s, which the page reports as the honest result. The 5x comes from parallel connections against a per-connection limit, as the README says, not from faster code.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with a reproducible cargo bench that runs the server in-process; the host is only 'Windows, 4-core', the numbers are best-of-N, and the server shares the machine with the client.",
+  "claimed_speedup": "Unthrottled loopback, 100 MiB: dw 1 conn 509 MiB/s vs curl 286 MiB/s ('~1.8× curl'); 16 conns 329 MiB/s. 16 MiB/s per-connection cap, 64 MiB: dw 8 conns 79.9 MiB/s (5.03×) vs curl 15.9 MiB/s. Real Internet (cachefly 100 MiB): curl 6.8, dw 4 conns 6.7, dw 16 conns 6.0 MiB/s. Work stealing vs coarse pieces on uneven connections: 167.9 vs 64.1 MiB/s (2.6×)",
+  "workload": "Downloading 64-128 MiB files from an in-process HTTP/1.1 loopback server (unthrottled, throttled per connection, or with half the connections 16x slower), plus a 100 MiB file from cachefly over the Internet",
+  "metric": "Throughput (MiB/s, best of N)",
+  "hardware": "Windows host, 4 cores (CPU not named)",
+  "os": "Windows",
+  "toolchain": "cargo build --release",
+  "benchmark_date": "2026-06",
+  "benchmark_url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+  "repo_url": "https://github.com/amirhosseinghanipour/dw",
+  "docs_url": null,
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows",
+  "install": "cargo install dw-rs",
+  "maintenance_status": "active (0.2.0; last commit 2026-06-06)",
+  "stars": null,
+  "last_commit": "2026-06-06",
+  "one_liner": "Parallel HTTP downloader; 5x curl against per-connection-throttled servers, 1.8x on unthrottled loopback, and a tie on a bandwidth-capped real link.",
+  "how_it_is_fast": "It probes the size with a one-byte ranged GET when HEAD is unhelpful, then fetches pieces over several connections, handing out small pieces from an atomic cursor so fast connections take more of the work, and writes them with buffered positioned writes and lock-free progress counters.",
+  "use_it_when": [
+    "Mirrors or paths that throttle each connection, where more connections add bandwidth",
+    "Links where some connections are much slower than others"
+  ],
+  "skip_it_when": [
+    "Your link's total bandwidth is the bottleneck: the README's own real-Internet run ties curl, and 16 connections were slower",
+    "Servers that do not support range requests"
+  ],
+  "caveats": [
+    "Loopback scenarios run the server on the same 4-core machine",
+    "Best-of-N numbers; the work-stealing multiple varied 2.6-4.1x between runs"
+  ],
+  "tradeoffs": [
+    "GPL-3.0 licence",
+    "Many connections can trigger server-side rate limits"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/README.md",
+      "quote": "`dw` is a blazingly fast, parallel download accelerator written in Rust."
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/README.md",
+      "quote": "- **Scales with connections** where it matters: **~5× faster** than a single\n  stream at 8 connections on a per-connection-throttled server."
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "Host: Windows, 4-core. Loopback HTTP/1.1. Best-of-N wall-clock."
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| dw (new)        |     1 | **509** | 1 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| curl            |     1 |   286 | 1 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "(509 MiB/s, ~1.8× curl)"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| dw (new)        |    16 |   329 | 16 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| dw (new)      |     8 |  79.9 | **5.03×** | 8 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| curl          |     1 |  15.9 |   1.00× | 1 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| dw (new), coarse (≈ static)  |  8 MiB | 64.1 | 1.00× |\n| dw (new), fine (work-steal)  |  1 MiB | **167.9** | **2.6×** |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| curl          |     1 |   6.8 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "| dw (new)      |     4 |   6.7 |\n| dw (new)      |    16 |   6.0 |"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "The honest result: this host's path to cachefly is **total-bandwidth-capped at\n~6.8 MiB/s**, so no tool — and no number of connections — can go faster."
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "(The exact multiple ranges ~2.6–4.1×\nacross runs depending on how the random slow connections land.)"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "### A. Unthrottled loopback (100 MiB, raw overhead + disk)"
+    },
+    {
+      "url": "https://github.com/amirhosseinghanipour/dw/blob/222baeb95f68abb1ef0a92a810ac5f5c8a7c30d6/BENCHMARKS.md",
+      "quote": "### D. Real Internet (cachefly 100 MiB, best of 2)"
+    }
+  ],
+  "checked": "2026-12-09"
+}
