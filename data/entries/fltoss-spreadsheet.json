@@ -1,0 +1,87 @@
+{
+  "id": "https://github.com/fltoss/spreadsheet",
+  "name": "Spreadsheet (calamine spreadsheet reader NIF for Elixir)",
+  "domain": "tooling",
+  "category": "elixir-extensions",
+  "baseline": "The pure-Elixir XLSX readers xlsx_reader 0.8.8 and xlsx_parser 0.1.2",
+  "verdict": "confirm",
+  "verdict_reason": "Reading a 10-row sheet takes 93.33 µs against 1.1 ms for xlsx_reader and 963.78 µs for xlsx_parser, and a 10,000 x 20 sheet takes 149.31 ms against 1.51 s and 2.81 s, so 10x to 19x faster as the README says (derived from page data). The memory claim ('~200-1200x less') is not comparable: Benchee counts only the calling process's heap, and the README itself notes that memory used inside the NIF is left out.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the Benchee script is in the repository and the results state the CPU, core count, RAM, OS kernel, Elixir/OTP versions, every library version and the date.",
+  "claimed_speedup": "README: '~11-12x faster' on 10 x 5 and '~10-20x faster' on 10,000 x 20. Results: small file spreadsheet 10715.02 ops/s (93.33 μs) vs xlsx_reader 911.37 (1.1 ms) and xlsx_parser 1037.58 (963.78 μs); large file 6.7 ops/s (149.31 ms) vs 0.66 (1.51 s) and 0.36 (2.81 s). Memory 3.21 MB vs 731.89 MB and 3800.93 MB, BEAM heap only",
+  "workload": "Benchee: parse a 10-row x 5-column and a 10,000-row x 20-column .xlsx file (mixed data types, written by xlsx_writer) into rows.",
+  "metric": "throughput",
+  "hardware": "11th Gen Intel Core i5-11500H @ 2.90GHz, 4 cores available, 30.58 GB RAM",
+  "os": "Linux (kernel 6.17)",
+  "toolchain": "Elixir 1.19.1, Erlang/OTP 28; spreadsheet 0.3.0 (calamine) vs xlsx_reader 0.8.8 and xlsx_parser 0.1.2",
+  "benchmark_date": "2025-10-29",
+  "benchmark_url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+  "repo_url": "https://github.com/fltoss/spreadsheet",
+  "docs_url": "https://hex.pm/packages/spreadsheet",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust NIF (calamine via Rustler) with an Elixir API",
+  "platforms": "Erlang/OTP with precompiled NIFs for Linux, macOS and Windows",
+  "install": "{:spreadsheet, \"~> 0.7\"} in mix.exs (Spreadsheet.parse(path))",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-26",
+  "one_liner": "A calamine-backed spreadsheet reader NIF for Elixir (.xlsx, .xls, .xlsb, .ods); 10-19x faster than the pure-Elixir xlsx_reader and xlsx_parser in its own benchmark.",
+  "how_it_is_fast": "calamine unzips the workbook and parses the sheet XML and shared strings with a streaming reader in Rust, then the NIF hands back plain Elixir rows. The pure-Elixir readers parse the same XML with Erlang XML parsers, building large intermediate term trees (hundreds of megabytes for 10,000 rows), so their time is dominated by allocation and garbage collection.",
+  "use_it_when": [
+    "Importing user-uploaded spreadsheets in Phoenix apps, especially thousands of rows",
+    "You need .xls, .xlsb or .ods as well as .xlsx"
+  ],
+  "skip_it_when": [
+    "Very large sheets on a memory budget: parsing isn't streamed, so each sheet is returned as one list",
+    "You need to write spreadsheets (use xlsx_writer or elixlsx)"
+  ],
+  "caveats": [
+    "First-party benchmark measured on spreadsheet 0.3.0; the current release is 0.7.x",
+    "Memory numbers exclude NIF-side allocation, so the 'less memory' ratios overstate the difference",
+    "xlsxir, another common pure-Elixir reader, is not in the comparison"
+  ],
+  "tradeoffs": [
+    "A NIF dependency (precompiled) instead of pure Elixir",
+    "Whole sheets are materialised; use :max_cells to bound memory"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/README.md",
+      "quote": "- **~11-12x faster** than pure Elixir implementations"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/README.md",
+      "quote": "- **~10-20x faster** parsing"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/README.md",
+      "quote": "Memory figures come from Benchee and only count memory allocated by the calling\nElixir process; memory used inside the NIF is not included."
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+      "quote": "**Date:** 2025-10-29"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+      "quote": "| xlsx_reader | 911.37 | 1.1 ms | 442.33 KB |\n| xlsx_parser | 1037.58 | 963.78 μs | 1.61 MB |\n| spreadsheet | 10715.02 | 93.33 μs | 2.71 KB |"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+      "quote": "| xlsx_reader | 0.66 | 1.51 s | 731.89 MB |\n| xlsx_parser | 0.36 | 2.81 s | 3800.93 MB |\n| spreadsheet | 6.7 | 149.31 ms | 3.21 MB |"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+      "quote": "- **CPU**: 11th Gen Intel(R) Core(TM) i5-11500H @ 2.90GHz\n- **CPU Cores**: 4 cores available\n- **Memory**: 30.58 GB\n- **Elixir**: 1.19.1\n- **Erlang/OTP**: 28"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+      "quote": "- **spreadsheet** (v0.3.0) - Rust-powered parser using Calamine via NIFs"
+    },
+    {
+      "url": "https://github.com/fltoss/spreadsheet/blob/4d1cf570aa90aec3b48837588bbaf027fdcb5dba/benchmarks/RESULTS.md",
+      "quote": "2. **Large file**: 10,000 rows × 20 columns (mixed data types)"
+    }
+  ],
+  "checked": "2026-12-09"
+}
