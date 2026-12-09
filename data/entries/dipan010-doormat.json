@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/dipan010/doormat",
+  "name": "doormat (spreadsheet credential scanner with a Rust .xlsx reader)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "doormat 0.4.0's openpyxl-based .xlsx reader (openpyxl after stripping style-only cells)",
+  "verdict": "confirm",
+  "verdict_reason": "Version 0.5.0 replaced openpyxl with its own Rust .xlsx reader, ported to give cell output identical to openpyxl 3.1's on all 15,871 Enron .xlsx files. According to the changelog and decision record 0021, the 10 slowest Enron workbooks load in 11.0 s instead of 61 s, 'measured alternately with main in one session'. That is the 'up to 5.5 times' headline. A 1.9-million-cell workbook takes about 3.4 s instead of 11 s, about 3.2x (derived from page data). The baseline is not plain openpyxl but 0.4.0's tuned path, which already stripped style-only cells and skipped cell-less parts; 0.4.0's changelog says that path took 58% less time than openpyxl's own loader on 300 files. The '5.5x' is a best case over the slowest workbooks. No hardware is given, no raw timings are committed, and the repository's bench harness measures precision and recall, not speed. python-calamine, the usual fast Rust alternative, is not compared.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with a stated method (alternating runs, identical output on a public corpus) but no hardware, script or raw timings for the speed figures.",
+  "claimed_speedup": "10 slowest Enron workbooks 11.0 s vs 61 s with 0.4.0 (up to 5.5 times); 1.9-million-cell workbook about 3.4 s vs about 11 s",
+  "workload": "Load large real-world .xlsx workbooks (Enron corpus) into cell tuples",
+  "metric": "seconds to load",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-11-09",
+  "benchmark_url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/docs/decisions/0021-rust-xlsx-reader.md",
+  "repo_url": "https://github.com/dipan010/doormat",
+  "docs_url": "https://dipan010.github.io/doormat/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3; zip, quick-xml)",
+  "platforms": "CPython wheels",
+  "install": "pip install doormat",
+  "maintenance_status": "active (0.5.0; last commit 2026-11-14)",
+  "stars": null,
+  "last_commit": "2026-11-14",
+  "one_liner": "A spreadsheet credential scanner whose Rust .xlsx reader matches openpyxl's output exactly and loads the slowest Enron workbooks about 5.5x faster.",
+  "how_it_is_fast": "Streams sheet XML with quick-xml and visits only cells present in the file, reproducing openpyxl's value conversions in Rust instead of building Python cell objects.",
+  "use_it_when": [
+    "You scan large .xlsx files for credentials and want openpyxl-identical cell values without openpyxl"
+  ],
+  "skip_it_when": [
+    "You only need a fast general .xlsx reader (python-calamine was not compared)"
+  ],
+  "caveats": [
+    "Up to 5.5x is the 10 slowest workbooks",
+    "Baseline is doormat's own tuned openpyxl path",
+    "No hardware or raw timings"
+  ],
+  "tradeoffs": [
+    "The reader is internal to doormat, not a general spreadsheet API"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/CHANGELOG.md",
+      "quote": "- Large `.xlsx` workbooks load up to 5.5 times faster: the 10 slowest Enron workbooks take 11.0 s instead of 61 s (alternating with 0.4.0 in one session), and a workbook with 1.9 million cells about 3.4 s instead of 11 s"
+    },
+    {
+      "url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/docs/decisions/0021-rust-xlsx-reader.md",
+      "quote": "The 10 slowest Enron workbooks load in 11.0 s instead of\n61 s, measured alternately with main in one session."
+    },
+    {
+      "url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/docs/decisions/0021-rust-xlsx-reader.md",
+      "quote": "Decision 0014 removed style-only cells before openpyxl parsed a\nsheet, but openpyxl still cost about 6 µs per cell with content"
+    },
+    {
+      "url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/CHANGELOG.md",
+      "quote": "On 300 Enron files timed back to back it takes 58% less time than openpyxl's own loader, with identical output"
+    },
+    {
+      "url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/CHANGELOG.md",
+      "quote": "Its output is identical to the openpyxl-based reader's on all 15,871 Enron `.xlsx` files"
+    },
+    {
+      "url": "https://github.com/dipan010/doormat/blob/d65bcac66a48f684f283b47eb3b3a273ebe6ea16/CHANGELOG.md",
+      "quote": "## [0.5.0] - 2026-11-09"
+    }
+  ],
+  "checked": "2026-12-09"
+}

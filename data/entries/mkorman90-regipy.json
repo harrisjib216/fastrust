@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/mkorman90/regipy",
+  "name": "regipy-rs (Rust REGF backend for the regipy Windows-registry parser)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "regipy's own pure-Python parser (regipy.registry, built on construct)",
+  "verdict": "confirm",
+  "verdict_reason": "This is a drop-in backend checked 1:1 against the Python parser over the test-hive corpus, and the big ratios hold in both committed runs. Full traversal with value decoding is 38x (NTUSER, 173 ms vs 5 ms) to 2,550x (SOFTWARE, 745.6 s vs 292 ms) in the README, and 78.9x to 1,975.0x in the newer 2026-09-13 run. The ratios grow with hive size because the Python value-decoding path slows down per key on large hives; without values, the parser alone is 6.8x-16.5x faster. The README table comes from the older 2026-07-11 run, and the two runs' Python baselines differ widely (NTUSER 173 ms vs 681.3 ms), so treat any single ratio as approximate. The CPU is not named.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party (in the regipy repository); a committed harness and dated raw tables, but only 'Linux x86_64' as hardware, and the two runs disagree on Python baselines.",
+  "claimed_speedup": "Full traversal + values: NTUSER.DAT 173 ms vs 5 ms (38x), SYSTEM 23.1 s vs 91 ms (253x), SOFTWARE 745.6 s vs 292 ms (2,550x); newer run 78.9x-1,975.0x; traversal without values 6.8x-16.5x",
+  "workload": "Load a registry hive and recurse all subkeys, with and without decoding values, on six real hives from 0.8 MB to 36 MB",
+  "metric": "best of 3 runs (newer run: median of 7 for Rust, 3 for Python, fresh process per cell)",
+  "hardware": "Linux x86_64 (CPU not stated)",
+  "os": "Linux (Fedora 42 kernel 6.19 in the first run)",
+  "toolchain": "Python 3.11.9 (first run), Python 3.12 (second run)",
+  "benchmark_date": "2026-09-13",
+  "benchmark_url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+  "repo_url": "https://github.com/mkorman90/regipy",
+  "docs_url": "https://pypi.org/project/regipy-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3) behind regipy's Python API",
+  "platforms": "CPython wheels",
+  "install": "pip install regipy[rust]",
+  "maintenance_status": "active (regipy 6.5.2, regipy-rs 0.1.0 alpha; last commit 2026-10-18)",
+  "stars": null,
+  "last_commit": "2026-10-18",
+  "one_liner": "An opt-in Rust backend for regipy that parses Windows registry hives about 7-17x faster and decodes full hives with values 40x to 2,000x faster, with identical output.",
+  "how_it_is_fast": "REGF cells are parsed from an mmap in Rust with lazy iterators and zero-copy names, replacing per-record construct parsing; only the returned dataclasses are built in Python.",
+  "use_it_when": [
+    "You run regipy over large SYSTEM or SOFTWARE hives in forensic pipelines"
+  ],
+  "skip_it_when": [
+    "You only load hives and look up a few keys (gains are small in absolute terms)"
+  ],
+  "caveats": [
+    "Alpha backend",
+    "Largest ratios reflect superlinear slowdown in the Python value path",
+    "README table is from the older of two runs, whose Python baselines differ"
+  ],
+  "tradeoffs": [
+    "Separate wheel (regipy-rs) to install"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/README.md",
+      "quote": "| NTUSER.DAT | 1,812 | 173 ms | 5 ms | **38x** |\n| UsrClass.dat | 6,205 | 948 ms | 17 ms | **55x** |\n| amcache.hve | 2,105 | 837 ms | 12 ms | **67x** |\n| SYSTEM | 30,756 | 23.1 s | 91 ms | **253x** |\n| SYSTEM (Win10 1709) | 43,211 | 118.7 s | 111 ms | **1,068x** |\n| SOFTWARE | 117,488 | 745.6 s | 292 ms | **2,550x** |"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+      "quote": "| NTUSER.DAT (0.8 MB) | full traversal + values (as_json) | 681.3 ms | 9.8 ms | 8.6 ms | 1.13x | 78.9x |"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+      "quote": "| SOFTWARE (36.0 MB) | full traversal + values (as_json) | 962,343 ms | 544.3 ms | 487.3 ms | 1.12x | 1,975.0x |"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+      "quote": "| amcache.hve (0.9 MB) | full traversal + values (as_json) | 1,815.5 ms | 21.7 ms | 18.4 ms | 1.18x | 98.6x |\n| | full traversal, no values | 40.7 ms | 6.8 ms | 6.0 ms | 1.14x | 6.8x |"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+      "quote": "| full traversal, no values | 733 ms | 45 ms | **16.5x** |"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+      "quote": "## 2026-09-13 — quality pass (lazy iterators, mmap, zero-alloc names)"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/regipy-rs/BENCHMARKS.md",
+      "quote": "- Machine: Linux-6.19.14-108.fc42.x86_64-x86_64-with-glibc2.41 / Python 3.11.9"
+    },
+    {
+      "url": "https://github.com/mkorman90/regipy/blob/c6de929abc37d8315d1c31aba5e937db636f3303/README.md",
+      "quote": "Full traversal with values (`recurse_subkeys`), best of 3 runs:"
+    }
+  ],
+  "checked": "2026-12-09"
+}

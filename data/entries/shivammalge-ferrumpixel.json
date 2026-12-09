@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/shivammalge/ferrumpixel",
+  "name": "FerrumPixel (Rust image preprocessing pipeline for Python)",
+  "domain": "numerics-and-media",
+  "category": "images",
+  "baseline": "The same 8-op chain in PIL, OpenCV 5.0.0 and NumPy",
+  "verdict": "downgrade",
+  "verdict_reason": "The project is open that it missed its own targets. A single-image full chain is slower than the baseline: 31.13 ms vs 16.92 ms (0.54x). The batch wins of 1.42x (N=8) and 1.88x (N=128) come from rayon running across the machine's 16 logical cores, while the baseline in benches/test_bench.py processes images one at a time in a Python list comprehension. At 108.4 vs 57.6 img/s on 16 threads, FerrumPixel is much slower per core. The report blames its scalar sharpen convolution and unfused passes against OpenCV's SIMD kernels. Resize alone is 1.90x. The batch benchmark repeats one 512x512 image N times.",
+  "evidence_tier": "A",
+  "tier_reason": "Public pytest-benchmark and criterion harness with a parity gate, plus a committed report stating CPU, OS, rustc 1.94.0, Python 3.11.9 and library versions; first-party.",
+  "claimed_speedup": "Batch full chain N=128: 1181.05 ms vs 2220.94 ms (1.88x, rayon vs sequential baseline); N=8 1.42x; resize 1.90x; single image 31.13 ms vs 16.92 ms (0.54x, slower)",
+  "workload": "8-op preprocessing chain (resize, crop, rotate, brightness, contrast, equalize, sharpen, normalize) on a 512x512 image, single and in batches of 8 and 128",
+  "metric": "pytest-benchmark wall time",
+  "hardware": "AMD Zen 3, 8 physical / 16 logical cores, 16.5 GB",
+  "os": "Windows 11 (10.0.26200)",
+  "toolchain": "rustc 1.94.0; Python 3.11.9; numpy 2.4.6, opencv 5.0.0, pillow 12.3.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/reports/phase4_report.md",
+  "repo_url": "https://github.com/shivammalge/ferrumpixel",
+  "docs_url": "https://pypi.org/project/ferrumpixel/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3, image crate, rayon)",
+  "platforms": "CPython wheels",
+  "install": "pip install ferrumpixel",
+  "maintenance_status": "active (1.0.0; last commit 2026-08-21)",
+  "stars": null,
+  "last_commit": "2026-08-21",
+  "one_liner": "A Rust image-preprocessing chain for Python that is slower than OpenCV per image (0.54x) and wins batches only by using all cores against a sequential baseline.",
+  "how_it_is_fast": "Batches spread images across rayon threads with the GIL released; individual ops are mostly scalar loops.",
+  "use_it_when": [
+    "You serve many concurrent preprocessing requests from Python threads and want the GIL released"
+  ],
+  "skip_it_when": [
+    "You process single images: OpenCV is about twice as fast",
+    "You can already parallelize OpenCV over a batch"
+  ],
+  "caveats": [
+    "Batch wins are multi-threaded vs a sequential baseline",
+    "Single-image chain is slower than OpenCV",
+    "Batch repeats one image"
+  ],
+  "tradeoffs": [
+    "Lower peak RSS in batch (0.88x)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/reports/phase4_report.md",
+      "quote": "| N=8 | 95.58 ms | 136.17 ms | **1.42x** | 83.7 img/s | 58.8 img/s |\n| **N=128** | **1181.05 ms** | **2220.94 ms** | **1.88x** | **108.4 img/s** | **57.6 img/s** |"
+    },
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/reports/phase4_report.md",
+      "quote": "| Single image, full chain, p50 | ≥3x faster | **0.54x** (31.13 ms vs 16.92 ms) | ❌ **missed** — slower than baseline |"
+    },
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/reports/phase4_report.md",
+      "quote": "| CPU | AMD (Family 25 / Zen 3), 8 physical / 16 logical cores |"
+    },
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/reports/phase4_report.md",
+      "quote": "| Rust | rustc 1.94.0 / cargo 1.94.0 |"
+    },
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/README.md",
+      "quote": "| `resize` alone | **1.90x faster** |"
+    },
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/test_bench.py",
+      "quote": "        return np.stack([baseline_chain(p) for p in batch_paths])"
+    },
+    {
+      "url": "https://github.com/shivammalge/ferrumpixel/blob/85d551e66c4239382fd022fb6a3d7082cfca886d/benches/test_bench.py",
+      "quote": "    batch_paths = [image_paths[1]] * n"
+    }
+  ],
+  "checked": "2026-12-09"
+}

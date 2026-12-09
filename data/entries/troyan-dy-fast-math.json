@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/troyan-dy/fast_math",
+  "name": "fast_math (Rust number-theory helpers for Python, PyPI: fast-math-rs)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "CPython operator/math builtins where they exist; hand-written Python loops otherwise",
+  "verdict": "confirm",
+  "verdict_reason": "The README table and docs/benchmarks.md agree, and the committed table includes the losses: add(2, 3) runs at 0.54x of operator.add, gcd at 0.86x of math.gcd and factorial at 0.61x of math.factorial, because a PyO3 call costs about 20 ns more than a C builtin. The wins are in functions that loop inside one call: fibonacci(90) 24.45x over a Python loop, is_prime on 1000 numbers near 10**18 5.51x over a Python Miller-Rabin, and primes_up_to(10**6) 8.99x over a Python sieve. Each figure is the best of 7 rounds, single-threaded, and the script checks that both sides agree first. Those baselines are plain Python, not gmpy2, sympy or a NumPy sieve, which the project does not compare against.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with a runnable script and committed JSON. The CPU is only given as 'Apple M-series'.",
+  "claimed_speedup": "fibonacci(90) 0.066 vs 1.621 µs Python loop (24.45x); is_prime 1000 numbers 896 vs 4,938 µs (5.51x); primes_up_to(10**6) 2,208 vs 19,848 µs (8.99x); add 0.54x, gcd 0.86x, factorial 0.61x vs C builtins",
+  "workload": "Single calls of integer helpers (add, pow, gcd, factorial, fibonacci, primality, sieve)",
+  "metric": "µs per call (best of 7)",
+  "hardware": "Apple M-series (model unstated)",
+  "os": "macOS",
+  "toolchain": "CPython 3.14.6, release build via uv sync",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+  "repo_url": "https://github.com/troyan-dy/fast_math",
+  "docs_url": "https://pypi.org/project/fast-math-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython abi3 wheels, plus free-threaded 3.14t",
+  "install": "pip install fast-math-rs",
+  "maintenance_status": "active (0.1.1; last commit 2026-10-24)",
+  "stars": null,
+  "last_commit": "2026-10-24",
+  "one_liner": "Rust integer helpers for Python that win 5-24x on loop-heavy calls and lose to C builtins on single cheap operations.",
+  "how_it_is_fast": "Runs whole loops (Fibonacci, Miller-Rabin in u128, a Vec<bool> sieve) inside one PyO3 call instead of Python bytecode.",
+  "use_it_when": [
+    "You need a sieve, primality test or similar loop on machine-sized integers from Python"
+  ],
+  "skip_it_when": [
+    "You call one cheap operation per call (operator and math builtins are faster)",
+    "You already use gmpy2, sympy or NumPy, which were not compared"
+  ],
+  "caveats": [
+    "Baselines are hand-written Python, not optimized libraries",
+    "CPU model unstated"
+  ],
+  "tradeoffs": [
+    "PyO3 call overhead of about 20 ns per call"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "Apple M-series, macOS, CPython 3.14.6, the release build of `uv sync`"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "| `add(2, 3)` | 0.048 | operator.add | 0.026 | 0.54x |"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "| `gcd(2**40, 6**15)` | 0.072 | math.gcd | 0.062 | 0.86x |"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "| `factorial(20)` | 0.051 | math.factorial | 0.031 | 0.61x |"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "| `fibonacci(90)` | 0.066 | Python loop | 1.621 | 24.45x |"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "| `is_prime, 1000 numbers ~10**18` | 896 | Python Miller-Rabin | 4,938 | 5.51x |"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "| `primes_up_to(10**6)` | 2,208 | Python sieve | 19,848 | 8.99x |"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "Each\nfigure is the best of 7 rounds of about 0.2 s, one call"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/docs/benchmarks.md",
+      "quote": "costs about 20 ns more than a call of a C builtin"
+    },
+    {
+      "url": "https://github.com/troyan-dy/fast_math/blob/33f02c5516a42a4d26e73445ab7caf011dcfb166/README.md",
+      "quote": "| `fibonacci(90)` | 66 ns | Python loop, 1.6 µs | 24x |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

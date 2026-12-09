@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/4thel00z/pptxboss",
+  "name": "pptxboss (Rust PowerPoint .pptx/.ppt reader, writer and verifier for Python)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "python-pptx 1.0.2 (plus markitdown and the Rust engines office-oxide, kreuzberg and undoc)",
+  "verdict": "confirm",
+  "verdict_reason": "The committed benchmarks/results.json matches the README: 7,942 files/s on one thread and 9,868 on all cores, vs 488 for python-pptx, over the 631 public test-suite decks every engine handled. On one thread that is about 16x (derived from page data). The README treats the one-thread row as the like-for-like comparison, checks paragraph-level agreement with python-pptx on every included file, and lists every exclusion with its reason. pptxboss also extracts chart and SmartArt text, which costs it 13% and the other engines skip. The corpus is small files, so per-file overhead dominates. results.json records pptxboss 0.1.0, an earlier build than the 2.4.0 release.",
+  "evidence_tier": "A",
+  "tier_reason": "Public harness and corpus-fetch script, committed raw results with engine versions, machine (macOS 26.4 arm64, 12 CPUs, Apple M3 Pro) and Python 3.12.10; first-party.",
+  "claimed_speedup": "Text extraction over 631 decks: 7,942 files/s one thread and 9,868 all cores vs python-pptx 488, markitdown 71; next Rust engine office-oxide 3,163. Real 43-slide deck: 1.38 ms one thread vs office-oxide 4.89 ms",
+  "workload": "Text extraction from Python over 631 .pptx files from the LibreOffice, Apache POI, python-pptx, pandoc and Open XML SDK test suites; two real decks of 7 and 43 slides",
+  "metric": "files/s and slides/s, best of 3 per file after a warm-up pass (best of 40 for the real decks)",
+  "hardware": "Apple M3 Pro (12 CPUs)",
+  "os": "macOS 26.4",
+  "toolchain": "Python 3.12.10; python-pptx 1.0.2, markitdown 0.1.7, office-oxide 0.1.10, kreuzberg 4.10.3, undoc 0.10.0; pptxboss 0.1.0",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md#benchmarks",
+  "repo_url": "https://github.com/4thel00z/pptxboss",
+  "docs_url": "https://pypi.org/project/pptxboss/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython 3.12+ wheels; also a CLI",
+  "install": "pip install pptxboss",
+  "maintenance_status": "active (2.4.0; last commit 2026-11-23)",
+  "stars": null,
+  "last_commit": "2026-11-23",
+  "one_liner": "A Rust PowerPoint reader for Python that extracts text about 16x faster than python-pptx on one thread, with paragraph-level agreement checked file by file.",
+  "how_it_is_fast": "Streams the deck ZIP and parses slide XML in Rust, returning only the text; slides can be spread across cores.",
+  "use_it_when": [
+    "You extract text or Markdown from many .pptx/.ppt files, e.g. for RAG ingestion",
+    "You also need to verify or generate decks"
+  ],
+  "skip_it_when": [
+    "You need python-pptx's full editing object model"
+  ],
+  "caveats": [
+    "Corpus is small test files, dominated by per-file cost",
+    "Benchmarked build was 0.1.0",
+    "Engine adapters are the author's own"
+  ],
+  "tradeoffs": [
+    "Chart and SmartArt text extraction costs 13% (can be disabled)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md",
+      "quote": "| pptxboss, all cores | 9,868 | 21,424 |\n| pptxboss, one thread (`threads=1`) | 7,942 | 17,243 |\n| office-oxide | 3,163 | 6,867 |\n| kreuzberg | 1,866 | 4,051 |\n| undoc | 1,831 | 3,975 |\n| python-pptx | 488 | 1,060 |\n| markitdown | 71 | 154 |"
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md",
+      "quote": "| 43 slides, wall | 4.89 ms | 1.38 ms | 0.44 ms |"
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md",
+      "quote": "the one-thread row is the like-for-like comparison, since\nthe other Rust engines run one thread per file"
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md",
+      "quote": "on this corpus that costs pptxboss 13% of its one-thread time"
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md",
+      "quote": "best of 3 per\nfile after a warm-up pass, aggregated over the 631 files every engine\nhandled, Apple M3 Pro."
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/benchmarks/results.json",
+      "quote": "\"python\": \"3.12.10\""
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/benchmarks/results.json",
+      "quote": "\"pptxboss\": \"0.1.0\""
+    },
+    {
+      "url": "https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/benchmarks/results.json",
+      "quote": "\"python-pptx\": \"1.0.2\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

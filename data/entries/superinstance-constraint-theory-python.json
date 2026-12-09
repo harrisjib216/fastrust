@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/SuperInstance/constraint-theory-python",
+  "name": "Constraint Theory Python (snap 2D vectors to exact Pythagorean points, PyPI: constraint-theory)",
+  "domain": "numerics-and-media",
+  "category": "spatial-indexes",
+  "baseline": "scipy.spatial.KDTree (figures given approximately, no harness)",
+  "verdict": "reject",
+  "verdict_reason": "The README's 'Performance Comparison' table gives every row as '**20x**' over scipy.spatial.KDTree, but each figure is approximate ('~100 ns' vs '~2 μs', '~74 μs' vs '~1.5 ms', '~740 μs' vs '~15 ms'). The scipy column is simply 20 times the Rust column, and the repository has no benchmark script and no scipy timing code. ONBOARDING.md gives the same Rust-side figures for an Apple M1 Max with no baseline at all. It also says batch operations are '2-5x faster than individual snaps', yet ~100 ns per single snap against ~74 μs per 1,000 is only about 1.35x (derived from page data). The scipy setup (number of reference points, single or batched query) is not stated.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, approximate round figures; no published script for either side.",
+  "claimed_speedup": "'20x' vs scipy.spatial.KDTree: single snap ~100 ns vs ~2 μs; batch 1,000 ~74 μs vs ~1.5 ms; batch 10,000 ~740 μs vs ~15 ms (none measured in the repo)",
+  "workload": "Snap 2D points to the nearest exact Pythagorean point on the unit circle",
+  "metric": "time per snap or batch",
+  "hardware": "Apple M1 Max (ONBOARDING.md; Rust side only)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/README.md",
+  "repo_url": "https://github.com/SuperInstance/constraint-theory-python",
+  "docs_url": "https://pypi.org/project/constraint-theory/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (PyO3)",
+  "platforms": "CPython wheels",
+  "install": "pip install constraint-theory",
+  "maintenance_status": "stale (1.0.1; last commit 2026-05-21)",
+  "stars": null,
+  "last_commit": "2026-05-21",
+  "one_liner": "A Rust unit-circle snapping library whose flat '20x faster than scipy KDTree' table is approximate and has no benchmark code behind it.",
+  "how_it_is_fast": "Queries a KD-tree built in Rust over precomputed Pythagorean triples, without Python per-point overhead.",
+  "use_it_when": [
+    "You need deterministic snapping of 2D directions to exact rational points"
+  ],
+  "skip_it_when": [
+    "You need a general nearest-neighbour index (use scipy.spatial.cKDTree or a spatial index crate)"
+  ],
+  "caveats": [
+    "Speedups are approximate and unmeasured in the repo",
+    "Single vs batch figures contradict the '2-5x' batching claim"
+  ],
+  "tradeoffs": [
+    "Only snaps to a fixed set of points on the unit circle"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/README.md",
+      "quote": "| Operation | Constraint Theory | scipy.spatial.KDTree | Speedup |"
+    },
+    {
+      "url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/README.md",
+      "quote": "| Single snap | ~100 ns | ~2 μs | **20x** |"
+    },
+    {
+      "url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/README.md",
+      "quote": "| Batch 1,000 | ~74 μs | ~1.5 ms | **20x** |"
+    },
+    {
+      "url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/README.md",
+      "quote": "| Batch 10,000 | ~740 μs | ~15 ms | **20x** |"
+    },
+    {
+      "url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/ONBOARDING.md",
+      "quote": "### Benchmarks (Apple M1 Max)"
+    },
+    {
+      "url": "https://github.com/SuperInstance/constraint-theory-python/blob/518cf8e877c923bf852ea0451a83e605164c3ddf/ONBOARDING.md",
+      "quote": "2. **Use batch operations** - 2-5x faster than individual snaps"
+    }
+  ],
+  "checked": "2026-12-09"
+}

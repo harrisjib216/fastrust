@@ -1,0 +1,64 @@
+{
+  "id": "https://github.com/anulum/scpn-control",
+  "name": "SCPN Control (plasma-control research toolkit with optional Rust kernels)",
+  "domain": "numerics-and-media",
+  "category": "scientific-simulation",
+  "baseline": "The project's own NumPy-vectorised Python implementation (single-threaded)",
+  "verdict": "downgrade",
+  "verdict_reason": "The only Python-vs-Rust speedup table (Kuramoto-Sakaguchi phase step) compares a rayon-parallel Rust kernel timed with Criterion against single-threaded NumPy timed separately. Even so, the Rust kernel is at parity or only slightly faster from N=256 up: 0.9x at 256, 1.4x at 1 000, 2.5x at 65 536. The 17.3x at N=64 rests on a Python time (0.050 ms) that is higher than its own N=256 time (0.029 ms). The README's own summary of the native handoff is a 1.024x wall-time speed-up, with production claims disallowed. The CPU is given only as 'AMD Ryzen'.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with committed harnesses, but different timers for the two sides, a multi-core vs single-thread setup, and an unnamed CPU model.",
+  "claimed_speedup": "Kuramoto step: N=64 0.050 vs 0.003 ms (17.3×), N=256 0.029 vs 0.033 ms (0.9×), N=1 000 1.4×, N=65 536 5.010 vs 1.980 ms (2.5×); native handoff wall-time speed-up 1.024x",
+  "workload": "One Kuramoto-Sakaguchi phase-oscillator step (ζ=0.5, Ψ=0.3) for N from 64 to 65,536 oscillators",
+  "metric": "ms per step (Criterion median for Rust; Python timing for NumPy)",
+  "hardware": "AMD Ryzen (model not stated)",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/anulum/scpn-control/blob/40802560463d11970daba9297461a0eaa4d38d91/docs/benchmarks.md",
+  "repo_url": "https://github.com/anulum/scpn-control",
+  "docs_url": "https://pypi.org/project/scpn-control/",
+  "license": "AGPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Python with optional Rust (PyO3, rayon) kernels",
+  "platforms": "CPython",
+  "install": "pip install scpn-control",
+  "maintenance_status": "active (0.25.0; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "A research plasma-control toolkit whose Rust Kuramoto kernel, run on all cores, is only 0.9x-2.5x faster than single-threaded NumPy at realistic sizes.",
+  "how_it_is_fast": "The phase update runs in Rust over 64-element chunks in parallel with rayon.",
+  "use_it_when": [
+    "You already use scpn-control and want its native path"
+  ],
+  "skip_it_when": [
+    "You expect large speedups over NumPy for mean-field oscillator steps"
+  ],
+  "caveats": [
+    "Multi-threaded Rust vs single-threaded NumPy",
+    "Different timing harnesses on each side",
+    "N=64 Python time looks anomalous"
+  ],
+  "tradeoffs": [
+    "AGPL-3.0 license"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/anulum/scpn-control/blob/40802560463d11970daba9297461a0eaa4d38d91/docs/benchmarks.md",
+      "quote": "| 64 | 0.050 | 0.003 | 17.3× |\n| 256 | 0.029 | 0.033 | 0.9× |\n| 1 000 | 0.087 | 0.062 | 1.4× |\n| 4 096 | 0.328 | 0.180 | 1.8× |\n| 16 384 | 1.240 | 0.544 | 2.3× |\n| 65 536 | 5.010 | 1.980 | 2.5× |"
+    },
+    {
+      "url": "https://github.com/anulum/scpn-control/blob/40802560463d11970daba9297461a0eaa4d38d91/docs/benchmarks.md",
+      "quote": "Python: NumPy vectorised (AMD Ryzen, single-thread).\nRust: Rayon `par_chunks_mut(64)` + criterion harness."
+    },
+    {
+      "url": "https://github.com/anulum/scpn-control/blob/40802560463d11970daba9297461a0eaa4d38d91/docs/benchmarks.md",
+      "quote": "Single `kuramoto_sakaguchi_step()` with ζ=0.5, Ψ=0.3."
+    },
+    {
+      "url": "https://github.com/anulum/scpn-control/blob/40802560463d11970daba9297461a0eaa4d38d91/README.md",
+      "quote": "the wall-time speed-up is 1.024x."
+    }
+  ],
+  "checked": "2026-12-09"
+}

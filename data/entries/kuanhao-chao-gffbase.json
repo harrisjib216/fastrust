@@ -1,0 +1,100 @@
+{
+  "id": "https://github.com/kuanhao-chao/gffbase",
+  "name": "gffbase (DuckDB-backed GTF/GFF3 annotation database with a Rust ingest core; gffutils successor)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "gffutils 0.14 (Python + SQLite)",
+  "verdict": "confirm",
+  "verdict_reason": "The README tables are generated from a committed measurement file, and a test fails if they drift. Speedups are published only after both engines' correctness signatures match. Ingest is 1.92× (GENCODE GTF, 3 min 36 s vs 6 min 54 s) to 3.62× (CHESS, 37.0 s vs 2 min 14 s) faster, into a smaller database. gffbase caps DuckDB at 8 threads while gffutils is single-threaded, but the project's own thread sweep shows only 1.05x-1.25x from threading, so the gain is mostly not parallelism. Each figure is one run on a 128-core EPYC. A per-id Python loop of db.children(i) is slower than gffutils, which the README states.",
+  "evidence_tier": "A",
+  "tier_reason": "Committed raw results JSON and generator, stated CPU (AMD EPYC 7702), OS, Python 3.11.16 and all library versions, commit and run time; first-party.",
+  "claimed_speedup": "Ingest: GENCODE v49 GTF 3 min 36 s vs 6 min 54 s (1.92×), GFF3 3.03×, RefSeq 3.13×, CHESS 37.0 s vs 2 min 14 s (3.62×), MANE 15.6 s vs 45.1 s (2.89×); thread scaling 1 to 10 threads only 1.05x-1.25x",
+  "workload": "Ingest five human genome annotations (0.5 M to 6.1 M lines, GTF and GFF3) into a queryable database",
+  "metric": "wall time of one ingest run per corpus",
+  "hardware": "AMD EPYC 7702 64-Core Processor, 128 cores, 1 TB RAM (gffbase capped at 8 threads)",
+  "os": "Linux 5.14 (EL9)",
+  "toolchain": "Python 3.11.16; gffbase 0.3.0, duckdb 1.5.5, pyarrow 25.0.1, gffutils 0.14",
+  "benchmark_date": "2026-09-27",
+  "benchmark_url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+  "repo_url": "https://github.com/kuanhao-chao/gffbase",
+  "docs_url": "https://pypi.org/project/gffbase/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust ingest producer (PyO3) with DuckDB and Arrow",
+  "platforms": "CPython 3.11+ wheels",
+  "install": "pip install gffbase",
+  "maintenance_status": "active (0.3.0; last commit 2026-09-27)",
+  "stars": null,
+  "last_commit": "2026-09-27",
+  "one_liner": "A gffutils-compatible annotation database that ingests human GTF/GFF3 files 1.9-3.6x faster via a Rust producer and DuckDB, with batched Arrow output for ML.",
+  "how_it_is_fast": "A Rust producer parses and deduplicates features and streams batches into DuckDB, building a banded R-tree during ingest instead of row-by-row SQLite inserts from Python.",
+  "use_it_when": [
+    "You build gffutils databases for large annotations",
+    "You extract features in bulk for ML pipelines"
+  ],
+  "skip_it_when": [
+    "Your code loops db.children(i) over your own id list (slower than gffutils; use the batched API)"
+  ],
+  "caveats": [
+    "One run per corpus",
+    "Peak RSS includes exhaustive validation and is large on big corpora"
+  ],
+  "tradeoffs": [
+    "DuckDB file instead of SQLite"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "| **GENCODE v49** (basic) | GTF | 6,068,892 | **3 min 36 s** | 6 min 54 s | **1.92×** |"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "| **GENCODE v49** (basic) | GFF3 | 6,066,054 | **3 min 13 s** | 9 min 45 s | **3.03×** |"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "| **RefSeq GRCh38.p14** | GFF3 | 4,932,571 | **2 min 5 s** | 6 min 31 s | **3.13×** |"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "| **CHESS 3.1.3** | GFF3 | 2,761,061 | **37.0 s** | 2 min 14 s | **3.62×** |"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "| **MANE v1.5** (Ensembl) | GFF3 | 524,834 | **15.6 s** | 45.1 s | **2.89×** |"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "**Measured on** AMD EPYC 7702 64-Core Processor · 128 cores · 1007.22 GB RAM"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "**Versions:** Python 3.11.16 · gffbase 0.3.0 · duckdb 1.5.5 · pyarrow 25.0.1 · gffutils 0.14"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/README.md",
+      "quote": "**Commit:** `b5aacca33cb0` · **Run:** 2026-09-27T15:07:53Z"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/docs/source/content/methodology.rst",
+      "quote": "   * - MANE v1.5\n     - 41.6 s\n     - 36.0 s\n     - 1.16x"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/docs/source/content/methodology.rst",
+      "quote": "   * - CHESS 3.1.3\n     - 99.1 s\n     - 94.6 s\n     - 1.05x"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/docs/source/content/methodology.rst",
+      "quote": "   * - RefSeq GRCh38.p14\n     - 425.4 s\n     - 340.9 s\n     - 1.25x"
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/docs/source/content/methodology.rst",
+      "quote": "The comparator is single-threaded, so neither engine's figure should be read\nas a parallel result."
+    },
+    {
+      "url": "https://github.com/kuanhao-chao/gffbase/blob/05d220f348c78091b44f18e375c8c38444dbe5f4/docs/source/content/tuning.rst",
+      "quote": "gffbase uses at most **8**"
+    }
+  ],
+  "checked": "2026-12-09"
+}
