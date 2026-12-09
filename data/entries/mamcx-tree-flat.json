@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/mamcx/tree-flat",
+  "name": "tree-flat (pre-order tree stored in flat vectors)",
+  "domain": "collections",
+  "category": "trees",
+  "baseline": "ego-tree 0.6.2 (a Vec-backed tree addressed by NodeId)",
+  "verdict": "reject",
+  "verdict_reason": "The published 5x on 'Iter Tree children' doesn't compare the two trees doing the same thing. In the benchmark, the ego-tree side finds its start node with a linear .find() over every node's value while the tree-flat side indexes straight to it, both sides clone the whole tree inside the timed closure, and the two children() iterators differ (ego-tree yields direct children, tree-flat every descendant). The author calls them 'silly benchmarks made by an amateur'; no fair comparison has been published since.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: the criterion benchmark is in the repository and the machine is stated, but no rustc version, a single published result, and the harness is flawed as described.",
+  "claimed_speedup": "Blog post, tree of 47.370 nodes with 10 levels, 'Iter Tree children': ego-tree 176.36 us vs tree-flat 33.451 us per iteration (567.01 Kelem/s vs 2.9894 Melem/s) on a MacBook Air (M1, 2020) with 16GB. About 5.3x (derived from page data)",
+  "workload": "benches/benchmark.rs builds the same pre-order hierarchy in both crates, then for each criterion iteration clones the tree, locates a node around the middle and iterates its children; the post shows the largest of several input sizes.",
+  "metric": "time per iteration",
+  "hardware": "MacBook Air (M1, 2020), 16 GB",
+  "os": "macOS",
+  "toolchain": "cargo bench with criterion (the default bench profile); rustc version not stated",
+  "benchmark_date": "2022-03-01",
+  "benchmark_url": "https://www.elmalabarista.com/blog/2022-flat-tree/",
+  "repo_url": "https://github.com/mamcx/tree-flat",
+  "docs_url": "https://docs.rs/tree-flat",
+  "license": "MIT/Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any (no dependencies)",
+  "install": "cargo add tree-flat",
+  "maintenance_status": "stale (alpha; last commit April 2023)",
+  "stars": null,
+  "last_commit": "2023-04-24",
+  "one_liner": "A tree stored as three pre-order Vecs; its one published 5x over ego-tree comes from a benchmark where only the ego-tree side does a linear search and both clone the tree.",
+  "how_it_is_fast": "Nodes are pushed in pre-order into three vectors (data, level, parent), so a node's descendants are the contiguous run of entries after it with a deeper level, and iterating them is a linear scan of adjacent memory with no pointer or id chasing. Lookup by NodeId is a direct index.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need to insert or move subtrees anywhere but at the end: the tree depends on build order and cannot be re-ordered",
+    "You need a maintained crate: it is an alpha release with no commits since April 2023",
+    "You are choosing on the published numbers: they measure a linear search and a tree clone on the ego-tree side"
+  ],
+  "caveats": [
+    "In the benchmark, ego::iter_children finds its start node with t.nodes().into_iter().find(...) on the value, a scan over all nodes, while flat::iter_children uses t.node(idx) directly; ego-tree can also look nodes up by NodeId",
+    "Both sides call i.clone() inside b.iter, so every iteration copies the whole tree and the timing includes the clone",
+    "tree-flat's children() yields every descendant (all following nodes deeper than the start), ego-tree's yields direct children only",
+    "flat::iter_parent iterates node.children(), not the parents, so the 'Iter Tree parents' group compares different operations too",
+    "Single machine, single published result, March 2022"
+  ],
+  "tradeoffs": [
+    "Append-only in pre-order: no re-parenting, no insertion in the middle",
+    "Parents and siblings are found by scanning levels, not by stored links"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.elmalabarista.com/blog/2022-flat-tree/",
+      "quote": "(All this is still some silly benchmarks made by an amateur, so check yourself before believing!)."
+    },
+    {
+      "url": "https://www.elmalabarista.com/blog/2022-flat-tree/",
+      "quote": "Building a tree of 47.370 nodes, with 10 levels, like:"
+    },
+    {
+      "url": "https://www.elmalabarista.com/blog/2022-flat-tree/",
+      "quote": "Iter Tree children/Ego/4 #5\n time: [174.10 us 176.36 us 178.90 us]\n thrpt: [558.98 Kelem/s 567.01 Kelem/s 574.37 Kelem/s]\nIter Tree children/Flat/4 #5\n time: [32.950 us 33.451 us 33.962 us]\n thrpt: [2.9445 Melem/s 2.9894 Melem/s 3.0349 Melem/s]\nMacBook Air (M1, 2020) : 16GB"
+    },
+    {
+      "url": "https://www.elmalabarista.com/blog/2022-flat-tree/",
+      "quote": "I also pick the excellent crate ego-tree to compare against"
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/benches/benchmark.rs",
+      "quote": "pub(crate) fn iter_children(run: u64, t: ETree<u64>) {\n        let idx = _get_child_node(run);\n        let node = t.nodes().into_iter().find(|x| *x.value() == idx).unwrap();"
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/benches/benchmark.rs",
+      "quote": "pub(crate) fn iter_children(run: u64, t: Tree<u64>) {\n        let idx = _get_child_node(run);\n        let node = t.node((idx as usize).into()).unwrap();"
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/benches/benchmark.rs",
+      "quote": "b.iter(|| f_ego(runs, i.clone()))"
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/benches/benchmark.rs",
+      "quote": "pub(crate) fn iter_parent(run: u64, t: Tree<u64>) {\n        let idx = _get_parent_node(run);\n        let node = t.node((idx as usize).into()).unwrap();\n\n        for _x in node.children() {}"
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/Cargo.toml",
+      "quote": "ego-tree = \"0.6.2\""
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/src/iter.rs",
+      "quote": "if level_child > level_parent {\n                Some(self.tree._make_node(node))"
+    },
+    {
+      "url": "https://github.com/mamcx/tree-flat/blob/36a428f9ae023aa144d5fe65acb89aa834b16b76/README.md",
+      "quote": "Note: The tree depends on the build order, so is not possible to re-order the tree\n(changing parents or levels) in a different order."
+    }
+  ],
+  "checked": "2026-12-08"
+}

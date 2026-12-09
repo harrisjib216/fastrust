@@ -18,6 +18,7 @@
     {"slug": "hashers", "title": "Hashers for maps and sets", "default": "std HashMap's RandomState (SipHash-1-3)"},
     {"slug": "maps-and-sets", "title": "Maps and sets", "default": "std HashMap, HashSet and BTreeMap"},
     {"slug": "graphs", "title": "Graph data structures and algorithms", "default": "petgraph"},
+    {"slug": "trees", "title": "Tree data structures", "default": "ego-tree or indextree (arena trees addressed by node ids)"},
     {"slug": "small-vectors-and-strings", "title": "Small vectors and strings", "default": "Vec and String"},
     {"slug": "sorting-and-searching", "title": "Sorting and searching", "default": "slice::sort, sort_unstable and binary_search"},
     {"slug": "concurrent-maps", "title": "Concurrent maps", "default": "Mutex<HashMap> or RwLock<HashMap>"},
@@ -61,7 +62,8 @@
     {"slug": "crdts", "title": "CRDTs for collaborative text", "default": "automerge or yrs"},
     {"slug": "full-text-search", "title": "Full-text search", "default": "Apache Lucene, usually through Elasticsearch, OpenSearch or Solr"},
     {"slug": "nlp-text", "title": "Language detection, tokenization, spelling and hyphenation", "default": "CLD2 for language detection, MeCab or KyTea for Japanese, Python jieba for Chinese, Hunspell for spelling, the hyphenation crate"},
-    {"slug": "syntax-highlighting", "title": "Syntax highlighting", "default": "Pygments, TextMate grammars in the editor, or tree-sitter highlight"}]},
+    {"slug": "syntax-highlighting", "title": "Syntax highlighting", "default": "Pygments, TextMate grammars in the editor, or tree-sitter highlight"},
+    {"slug": "text-wrapping", "title": "Text wrapping", "default": "textwrap"}]},
   {"slug": "crypto-and-hashing", "title": "Crypto and hashing", "categories": [
     {"slug": "crypto-hashes-and-ciphers", "title": "Cryptographic hashes and ciphers", "default": "The RustCrypto crates (sha2, aes-gcm and friends)"},
     {"slug": "similarity-hashes", "title": "Similarity (fuzzy) hashes (TLSH, ssdeep)", "default": "The tlsh crate (tlsh-rs, a Rust port of Trend Micro's reference TLSH), or ssdeep"},

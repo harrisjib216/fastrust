@@ -1,0 +1,110 @@
+{
+  "id": "https://github.com/khonsulabs/bonsaidb",
+  "name": "BonsaiDb (Rust document database on the Nebari storage engine)",
+  "domain": "storage",
+  "category": "database-servers",
+  "baseline": "PostgreSQL, through the commerce benchmark's PostgreSQL backend (SQLite and sled appear in the Nebari storage benchmarks)",
+  "verdict": "reject",
+  "verdict_reason": "The January 2022 claim that BonsaiDb beat PostgreSQL was withdrawn by its author four months later: Nebari never actually fsynced (File::flush is a no-op, and the benchmarks wrote to a tmpfs /tmp), and once durability was fixed writes were 'still very slow'. The project README still says transactional write performance is 'significantly slower than other databases', and no corrected comparison was ever published before work stopped in 2024.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: the commerce benchmark is in the repository and the VPS is described, but the results were charts only and were later retracted by the same author.",
+  "claimed_speedup": "January 2022 (charts only): 'BonsaiDb is faster than I had hoped!' against PostgreSQL on a Scaleway GP1-XS with 4 CPU cores and 16GB of RAM. May 2022 retraction: 'BonsaiDb is slower than previously reported'. After the fsync fix, an ACID insert of 1 KiB took 2.6 ms in Nebari, 4.11 ms in SQLite and 38.9 µs in sled, which reached that figure with sync_file_range rather than fdatasync",
+  "workload": "The commerce benchmark generates an e-commerce data set and plans for concurrent workers (look up a product by id, find one by name, create a cart, add to it, check out, review), with small to large data sets, read-heavy and write-heavy mixes and varying numbers of workers per core; the follow-up post's Nebari numbers are Criterion runs of one durable 1 KiB insert.",
+  "metric": "time (accumulated per operation; latency per durable insert)",
+  "hardware": "Scaleway GP1-XS: 4 CPU cores, 16 GB RAM, local NVMe (commerce benchmark); the author's Linux machine for the Nebari insert numbers",
+  "os": "Ubuntu 20.04 (commerce benchmark); Manjaro Linux (Nebari benchmarks)",
+  "toolchain": "",
+  "benchmark_date": "2022-01-18",
+  "benchmark_url": "https://bonsaidb.io/blog/commerce-benchmark/",
+  "repo_url": "https://github.com/khonsulabs/bonsaidb",
+  "docs_url": "https://docs.rs/bonsaidb",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows; embedded (local feature) or client/server",
+  "install": "cargo add bonsaidb --features local (embedded) or server/client",
+  "maintenance_status": "stale (alpha; last commit July 2024, last release 0.5.0 in October 2023)",
+  "stars": null,
+  "last_commit": "2024-07-25",
+  "one_liner": "A Rust-native document database whose 2022 benchmark showing it ahead of PostgreSQL was retracted by its author after finding its writes were never fsynced.",
+  "how_it_is_fast": "Nothing that survived: the early speed came from writes that weren't durable. Std's File::flush doesn't sync to disk, and the benchmarks ran on a tmpfs /tmp where fsync is free. With real fdatasync calls, each transaction pays a disk flush (about 2.6 ms on the author's machine), which Nebari had no write-ahead log to amortize; the author later wrote OkayWAL, a write-ahead log, for a storage rewrite.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "You need write throughput: the README says transactional writes are significantly slower than other databases",
+    "You need a maintained database: it is alpha software with no commits since July 2024",
+    "You need durability guarantees you can verify against a widely deployed engine"
+  ],
+  "caveats": [
+    "The commerce benchmark's numbers were published only as charts, and the post now carries an edit saying the benchmarks 'were discovered to have serious problems'",
+    "The flaw was found by an outside reader who traced the syscalls and saw no fsync",
+    "The sled figure in the follow-up is not durable in the same sense: sled used sync_file_range, which the Linux man page warns gives no guarantee for metadata or newly allocated blocks",
+    "No corrected BonsaiDb-vs-PostgreSQL numbers were ever published"
+  ],
+  "tradeoffs": [
+    "Queries are Rust code (map/reduce views) rather than SQL",
+    "Runs on a custom storage engine (Nebari) rather than an established one"
+  ],
+  "evidence": [
+    {
+      "url": "https://bonsaidb.io/blog/commerce-benchmark/",
+      "quote": "BonsaiDb is faster than I had hoped!"
+    },
+    {
+      "url": "https://bonsaidb.io/blog/commerce-benchmark/",
+      "quote": "Edit 2022-05-25: These benchmarks were discovered to have serious problems."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/commerce-benchmark/",
+      "quote": "run on a Scaleway GP1-XS instance running\nUbuntu 20.04 with 4 CPU cores, 16GB of RAM, and local NVME storage."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/commerce-benchmark/",
+      "quote": "I had no real\nindicator of how BonsaiDb would perform relative to PostgreSQL."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/commerce-benchmark/",
+      "quote": "Published 2022-01-18."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "tl;dr: BonsaiDb is slower than previously reported"
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "implementation for std::io::File is a no-op, as the \"true sink\" is the kernel,\nnot the disk."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "The answer: tmpfs, a\nfilesystem that acts like a RAM-disk and never persists your files except\nthrough memory paging."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "it was a little faster but was still very slow."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "Reading data from BonsaiDb is still very\nefficient, but due to mistakes in benchmarking, writes are quite slow for\nworkflows that insert or update a lot of data in a single collection."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "As you can see, Nebari sits in the middle with 2.6ms, SQLite is the slowest with\n4.11ms, and Sled reports an incredibly short 38.9μs."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "Sled isn't calling fdatasync() most of the time when you ask it\nto flush its buffers. It's using a different API: sync_file_range()."
+    },
+    {
+      "url": "https://bonsaidb.io/blog/durable-writes/",
+      "quote": "reported that they traced one of the Nebari examples and did not see any fsync\nsyscalls being executed."
+    },
+    {
+      "url": "https://github.com/khonsulabs/bonsaidb/blob/176dfd04b238ed21f844eb131e71c618dea41290/README.md",
+      "quote": "Around May 2022, a bug and a mistake in benchmarking were discovered. The bug\nwas promptly fixed, but the net result is that BonsaiDb's transactional write\nperformance is significantly slower than other databases."
+    },
+    {
+      "url": "https://github.com/khonsulabs/bonsaidb/blob/176dfd04b238ed21f844eb131e71c618dea41290/README.md",
+      "quote": "BonsaiDb is considered alpha software."
+    }
+  ],
+  "checked": "2026-12-08"
+}
