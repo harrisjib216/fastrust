@@ -7,3 +7,5 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**necsim-rust / rustcoalescence (parallel neutral biodiversity simulation)**](juntyr-necsim-rust.md) | Rust rewrite of the necsim biodiversity simulator; the plain port is only slightly ahead of C++ necsim, and the 48-hours-to-1-hour gains come from new event-skipping and parallel algorithms. | C | 🟡 Holds up in part |
+| [**Posidonius (N-body code with tidal effects)**](marblestation-posidonius.md) | Rust N-body code for tidal evolution of planetary systems; its 2017 paper reports it six times faster than the Fortran Mercury-T it reimplements, with no published timings. | D | 🟡 Holds up in part |
+| [**QArray (constant-capacitance quantum-dot array simulator, Rust and JAX cores)**](b-vanstraaten-qarray.md) | Quantum-dot charge-stability simulator with Rust and JAX cores; an order of magnitude or more faster than brute-force constant-capacitance solving, mostly thanks to its algorithm. | D | 🟡 Holds up in part |
