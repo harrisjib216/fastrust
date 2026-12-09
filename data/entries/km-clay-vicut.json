@@ -1,0 +1,105 @@
+{
+  "id": "https://github.com/km-clay/vicut",
+  "name": "vicut (Vim-motion text extraction and editing CLI)",
+  "domain": "tooling",
+  "category": "cli-tools",
+  "baseline": "sed and awk (versions not stated) doing the same field reformatting",
+  "verdict": "downgrade",
+  "verdict_reason": "On a generated 1,000,000-line file vicut --linewise took 296.0ms against 756.4ms for sed and 499.1ms for awk (2.6x and 1.7x, derived from page data), but vicut spreads lines over all cores of a 16-core Ryzen 9 9950X while sed and awk run on one, and the README concedes that awk and sed are faster for full-buffer processing. A parallelism win on one many-core machine, not a faster text engine.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; dataset generator command, exact commands and CPU/OS are given, but single wall-clock numbers with no run count, and sed/awk implementations and versions are unstated.",
+  "claimed_speedup": "Wall-clock time, sed / awk / vicut --linewise: 25,000 lines 20.0ms / 13.7ms / 11.9ms; 100,000 lines 76.0ms / 51.6ms / 35.2ms; 1,000,000 lines 756.4ms / 499.1ms / 296.0ms.",
+  "workload": "Reformatting generated lines like '00001) Provider-1 (City-1, State-1) [924.05 km]' into ' ---- '-delimited fields, 25k to 1M lines",
+  "metric": "wall-clock time (ms)",
+  "hardware": "AMD Ryzen 9 9950X (16-core)",
+  "os": "Arch Linux",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+  "repo_url": "https://github.com/km-clay/vicut",
+  "docs_url": "https://github.com/km-clay/vicut/wiki",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Unix-like systems with a Rust toolchain",
+  "install": "cargo install vicut",
+  "maintenance_status": "stale (0.4.2; last commit 2025-06-24)",
+  "stars": null,
+  "last_commit": "2025-06-24",
+  "one_liner": "Headless Vim-motion editor for shell pipelines; its parallel --linewise mode beat single-threaded sed and awk by 1.7x-2.6x on 1M lines on a 16-core CPU.",
+  "how_it_is_fast": "--linewise treats each input line as an independent buffer and processes lines in parallel with rayon; sed and awk are single-threaded streams.",
+  "use_it_when": [
+    "You think in Vim motions and want to script field extraction or edits, on large inputs and many-core machines"
+  ],
+  "skip_it_when": [
+    "Whole-buffer edits or small inputs, where the README says sed and awk are faster",
+    "Few-core machines, where the parallel advantage shrinks"
+  ],
+  "caveats": [
+    "16 cores against single-threaded tools",
+    "No run counts or sed/awk versions (GNU vs mawk/BWK awk matters)",
+    "The awk command in the 25,000-line table uses ' --- ' rather than ' ---- '"
+  ],
+  "tradeoffs": [
+    "Vim command syntax is terser but less familiar to non-Vim users than sed/awk"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "While tools like `awk` and `sed` do beat `vicut` in speed for full-buffer processing, `vicut`'s `--linewise` mode emulates the stream processing behaviors of `awk` and `sed` by treating each line of input as an independent buffer, and processing each in parallel."
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "### 25,000 lines"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 20.0ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 13.7ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 11.9ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "### 100,000 lines"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 76.0ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 51.6ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 35.2ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "### 1,000,000 lines"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 756.4ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 499.1ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "| 296.0ms          |"
+    },
+    {
+      "url": "https://github.com/km-clay/vicut/blob/0a69173fbd18f42f7f735d75564922e56b60ce34/README.md",
+      "quote": "*Benchmark recorded using an AMD Ryzen 9 9950X (16-Core) running Arch Linux*"
+    }
+  ],
+  "checked": "2026-12-09"
+}

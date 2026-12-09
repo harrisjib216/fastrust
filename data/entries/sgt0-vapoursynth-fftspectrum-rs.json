@@ -1,0 +1,84 @@
+{
+  "id": "https://github.com/sgt0/vapoursynth-fftspectrum-rs",
+  "name": "vapoursynth-fftspectrum-rs (FFT spectrum VapourSynth plugin)",
+  "domain": "numerics-and-media",
+  "category": "video",
+  "baseline": "The fftspectrum VapourSynth plugin (fftspectrum.FFTSpectrum, C++ with FFTW), plus a NumPy/OpenCV ModifyFrame script",
+  "verdict": "confirm",
+  "verdict_reason": "In a hyperfine run over 2,000 1080p frames (--end 1999) through vspipe, fftspectrum_rs averaged 13.909 s against 31.878 s for fftspectrum (2.29x) and 62.379 s for a NumPy/OpenCV ModifyFrame script (4.48x), 143.79 fps vs 62.74 fps. The wall-clock win comes with much more CPU: user time was 178.334 s against 44.497 s for fftspectrum, so it uses about 4x the CPU time to finish 2.3x sooner (derived from page data).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the full test script and hyperfine output (10 runs, warmup) are in the README, but the clip is private and the CPU and VapourSynth versions are not stated (the script pins 16 of 32 logical CPUs).",
+  "claimed_speedup": "vspipe --end 1999 on a 1080p clip: fftspectrum 31.878 s ± 0.853 s (62.74 fps), NumPy ModifyFrame 62.379 s (32.06 fps), fftspectrum_rs 13.909 s ± 0.146 s (143.79 fps); fftspectrum_rs 2.29 ± 0.07 times faster than fftspectrum and 4.48 ± 0.14 times faster than NumPy. User CPU time 178.334 s vs 44.497 s for fftspectrum.",
+  "workload": "Computing the log-magnitude FFT spectrum of the luma plane for 2,000 frames of a 1080p clip decoded with BestSource, output discarded by vspipe",
+  "metric": "wall time (s, mean of 10) and frames per second",
+  "hardware": "Not stated; the script sets core.set_affinity(range(0, 32, 2), 22000)",
+  "os": "",
+  "toolchain": "Rust 1.91.0-nightly; hyperfine --warmup 1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+  "repo_url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs",
+  "docs_url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Windows, Linux, macOS (VapourSynth plugin binaries)",
+  "install": "vsrepo install fftspectrum_rs",
+  "maintenance_status": "active (1.0.13; last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Drop-in FFT-spectrum VapourSynth filter on rustfft; 2.29x faster than the fftspectrum plugin on 1080p frames, at about 4x the CPU time.",
+  "how_it_is_fast": "The README credits fewer allocations, copies and transposes per frame; the measured user time (178 s against 44 s for 31.9 s and 13.9 s of wall time) also shows it keeps far more cores busy than the fftspectrum plugin.",
+  "use_it_when": [
+    "You render FFT spectrum previews of video in VapourSynth (for example to inspect resizing or ringing) and have idle cores"
+  ],
+  "skip_it_when": [
+    "CPU time rather than latency is the constraint, for example when many encodes run in parallel"
+  ],
+  "caveats": [
+    "The C++ plugin was fed 8-bit input and fftspectrum_rs 32-bit float input, as each requires",
+    "CPU model and plugin versions not stated; private clip",
+    "Higher total CPU time than the baseline"
+  ],
+  "tradeoffs": [
+    "Requires 32-bit float input and processes only the first plane"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "On 1080p clips, this plugin is about 2.2 times faster than\n`fftspectrum.FFTSpectrum()`. This is mostly accomplished by minimizing the\nnumber of allocations, copies, and transposes done."
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "core.set_affinity(range(0, 32, 2), 22000)"
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "Benchmark 1: vspipe test.py --end 1999 -o 0 .\n  Time (mean ± σ):     31.878 s ±  0.853 s    [User: 44.497 s, System: 1.592 s]"
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "Benchmark 2: vspipe test.py --end 1999 -o 1 .\n  Time (mean ± σ):     62.379 s ±  1.839 s"
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "Benchmark 3: vspipe test.py --end 1999 -o 2 .\n  Time (mean ± σ):     13.909 s ±  0.146 s    [User: 178.334 s, System: 18.904 s]"
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "2.29 ± 0.07 times faster than vspipe test.py --end 1999 -o 0 .\n    4.48 ± 0.14 times faster than vspipe test.py --end 1999 -o 1 ."
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "| fftspectrum       | 62.74 ± 1.68  | 59.38 … 65.21   |\n| numpy ModifyFrame | 32.06 ± 0.95  | 30.77 … 33.70   |\n| fftspectrum_rs    | 143.79 ± 1.51 | 141.18 … 146.32 |"
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "Rust v1.91.0-nightly and cargo may be used to build the project."
+    },
+    {
+      "url": "https://github.com/sgt0/vapoursynth-fftspectrum-rs/blob/d9b26b2e64f2a5ba2d4dbe8a4fc3280bc24d1e24/README.md",
+      "quote": "set_output(src_8.fftspectrum.FFTSpectrum(), \"fftspectrum\")"
+    }
+  ],
+  "checked": "2026-12-09"
+}

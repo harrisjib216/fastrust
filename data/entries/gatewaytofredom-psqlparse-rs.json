@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/gatewaytofredom/psqlparse-rs",
+  "name": "psqlparse-rs (drop-in sqlparse replacement with a Rust lexer and splitter)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "sqlparse 0.6.1 (pure Python)",
+  "verdict": "confirm",
+  "verdict_reason": "The committed benchmarks/bench.py is like for like: the same SQL strings and the same API calls, a warm-up, a median of 5 batches, single-threaded, and no caching in the source. The big numbers are for the paths done in Rust: split 266.21 µs vs 2.74 µs (97.1x) on x86-64 and 81.5x on an Apple M4, 200-statement split 76.6x / 83.3x, tokenize 17.2x to 25.6x. parse and format still run sqlparse-style grouping and filters in Python, so they gain only 1.9x to 2.5x. The '97x' headline is the best single row (one short statement); the CPU model and the Python and Rust versions are not given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party with a runnable script; hardware given only as 'x86-64' and 'Apple M4', no toolchain versions.",
+  "claimed_speedup": "split (simple) 266.21 µs vs 2.74 µs (97.1x) x86-64, 81.5x M4; split 200 statements 76.6x / 83.3x; tokenize 24.8x / 25.6x simple, 18.8x / 17.2x batch; parse 2.4x / 2.5x; format 1.9x / 2.0x",
+  "workload": "One 4-line SELECT with a JOIN, and a batch of 200 SELECT statements, through split, tokenize, parse and format (upper-case keywords, reindent)",
+  "metric": "median of 5 batches of mean per-call time in µs, after 5 warm-up calls",
+  "hardware": "Unnamed x86-64 machine and an Apple M4",
+  "os": "",
+  "toolchain": "sqlparse 0.6.1",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/gatewaytofredom/psqlparse-rs/blob/faa99d13d2cfb0fce021b38e2cdd277d60c889f6/README.md",
+  "repo_url": "https://github.com/gatewaytofredom/psqlparse-rs",
+  "docs_url": "https://pypi.org/project/psqlparse-rs/",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (PyO3) lexer and splitter with SIMD dispatch; grouping, filters and formatter in Python",
+  "platforms": "cp39-abi3 wheels for Linux, macOS and Windows; free-threaded Python ready",
+  "install": "pip install psqlparse-rs",
+  "maintenance_status": "active (0.1.0; last commit 2026-11-28)",
+  "stars": null,
+  "last_commit": "2026-11-28",
+  "one_liner": "A sqlparse-compatible package whose Rust lexer and splitter make split about 80-97x and tokenize about 17-26x faster; parse and format gain about 2x.",
+  "how_it_is_fast": "Lexing and statement splitting run in Rust with SIMD byte scanning; only the resulting strings or tokens cross back into Python.",
+  "use_it_when": [
+    "You call sqlparse.split or tokenize in a hot path (migrations, linters, log processing)"
+  ],
+  "skip_it_when": [
+    "Your work is mostly parse/format, where the gain is only about 2x"
+  ],
+  "caveats": [
+    "97x is the best row (split of one short statement)",
+    "CPU model and Python/Rust versions not stated"
+  ],
+  "tradeoffs": [
+    "Grouping and formatting are still in Python, which limits parse/format speedups"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gatewaytofredom/psqlparse-rs/blob/faa99d13d2cfb0fce021b38e2cdd277d60c889f6/README.md",
+      "quote": "| `split` (simple) | 266.21 µs | **2.74 µs** (97.1x) | 189.65 µs | **2.33 µs** (81.5x) |\n| `split` (200 statements) | 24,106.30 µs | **314.64 µs** (76.6x) | 17,675.32 µs | **212.17 µs** (83.3x) |\n| `tokenize` (simple) | 152.38 µs | **6.16 µs** (24.8x) | 133.18 µs | **5.21 µs** (25.6x) |\n| `tokenize` (200 statements) | 16,515.92 µs | **878.75 µs** (18.8x) | 13,127.40 µs | **761.33 µs** (17.2x) |\n| `parse` (simple) | 864.84 µs | **361.59 µs** (2.4x) | 562.30 µs | **226.41 µs** (2.5x) |\n| `format` (simple) | 1,042.42 µs | **540.91 µs** (1.9x) | 689.53 µs | **338.25 µs** (2.0x) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/psqlparse-rs/blob/faa99d13d2cfb0fce021b38e2cdd277d60c889f6/README.md",
+      "quote": "Measured against `sqlparse` 0.6.1 (`benchmarks/bench.py`):"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/psqlparse-rs/blob/faa99d13d2cfb0fce021b38e2cdd277d60c889f6/README.md",
+      "quote": "| Workload | `sqlparse` (x86-64) | `psqlparse` (x86-64) | `sqlparse` (Apple M4) | `psqlparse` (Apple M4) |"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/psqlparse-rs/blob/faa99d13d2cfb0fce021b38e2cdd277d60c889f6/benchmarks/bench.py",
+      "quote": "    for _ in range(5):\n        fn()\n    times = []\n    for _ in range(5):"
+    },
+    {
+      "url": "https://github.com/gatewaytofredom/psqlparse-rs/blob/faa99d13d2cfb0fce021b38e2cdd277d60c889f6/benchmarks/bench.py",
+      "quote": "    f\"SELECT id, name, 'val_{i}' FROM tbl_{i % 10} WHERE active = 1 AND score > {i * 1.5};\" for i in range(200)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

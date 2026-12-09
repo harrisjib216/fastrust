@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/zackees/reld",
+  "name": "reld (fork of the wild linker with lld bridges for Windows and macOS)",
+  "domain": "tooling",
+  "category": "linkers",
+  "baseline": "GNU ld (bfd) and LLD, the usual Linux linkers (rust-lld is Rust's default on x86_64 Linux); mold and wild also measured",
+  "verdict": "confirm",
+  "verdict_reason": "Linking a frozen LLVM/Clang 22.1.8 corpus on Linux, reld took a median 0.250 s and 530.344 MiB peak RSS against 3.643 s for GNU bfd, 0.417 s for LLD and 0.295 s for mold; the paired 95% intervals put it 38.7-42.1% faster than LLD and 13.3-16.8% faster than mold with about 30% less memory. It is essentially wild (0.262 s): the README itself says the data do not support claiming reld is much better than Wild. On Windows and macOS it currently delegates to lld, so the native speed applies to Linux ELF only.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party but rigorous: a public prebuilt link corpus, 12 trials per linker in balanced Williams blocks after warmups, bootstrap confidence intervals, output-identity checks and raw samples in a hosted CI run; the runner's CPU is not stated.",
+  "claimed_speedup": "Median link time / peak RSS: GNU bfd 3.643 s / 894.660 MiB; LLD 0.417 s / 753.797 MiB; mold 0.295 s / 760.838 MiB; Wild 0.262 s / 529.902 MiB; reld candidate 0.250 s / 530.344 MiB. Link-time reduction vs LLD 38.7–42.1%, vs mold 13.3–16.8%, vs Wild 2.2–5.6%.",
+  "workload": "Final link of a prebuilt LLVM/Clang C++ object corpus (compilation excluded), x86_64 Linux",
+  "metric": "median wall time (s) and peak RSS (MiB) over 12 trials",
+  "hardware": "GitHub Actions Linux runner (CPU not stated)",
+  "os": "Linux (x86_64-unknown-linux-gnu)",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+  "repo_url": "https://github.com/zackees/reld",
+  "docs_url": "https://zackees.github.io/reld/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux ELF native (x86_64, aarch64 verified); Windows and macOS through lld bridges; MSRV 1.98.1",
+  "install": "Release binaries from GitHub Releases (manifest at zackees.github.io/reld)",
+  "maintenance_status": "active (0.2.4; last commit 2026-12-03)",
+  "stars": null,
+  "last_commit": "2026-12-03",
+  "one_liner": "Linker fork of wild with lld bridges for Windows/macOS; links Clang 40% faster than LLD and 15% faster than mold on Linux, about the same as wild.",
+  "how_it_is_fast": "Inherits wild's highly parallel ELF linker core, which spreads symbol resolution, relocation and output writing across threads with low memory use; on other platforms it dispatches to lld.",
+  "use_it_when": [
+    "Link time dominates your Linux incremental build loop and you want a linker that also runs (via lld) on Windows and macOS from one configuration"
+  ],
+  "skip_it_when": [
+    "You only target Linux and can use wild directly, which measured within 2.2-5.6%",
+    "You need its speed on Windows or macOS, where it currently runs lld"
+  ],
+  "caveats": [
+    "One workload (Clang final link) on a hosted runner",
+    "Native engine is Linux ELF only; Windows and macOS figures are lld's",
+    "Young fork (0.2.x)"
+  ],
+  "tradeoffs": [
+    "Linker flags the native engine cannot honor fall back to the lld bridge"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+      "quote": "**A fork of the [`wild`](https://github.com/wild-linker/wild) linker** — with Windows,\nLinux, and macOS as co-equal targets"
+    },
+    {
+      "url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+      "quote": "It links a frozen LLVM/Clang C++ corpus that was compiled in advance, so **compilation is excluded**\nand only the final linker invocation is timed. Bars are medians from 12 measured trials in two\nbalanced six-linker Williams blocks after two warmups"
+    },
+    {
+      "url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+      "quote": "| GNU bfd | 3.643 s | 894.660 MiB |\n| LLD | 0.417 s | 753.797 MiB |\n| mold | 0.295 s | 760.838 MiB |\n| Wild | 0.262 s | 529.902 MiB |\n| reld baseline | 0.247 s | 530.152 MiB |\n| **reld candidate** | **0.250 s** | **530.344 MiB** |"
+    },
+    {
+      "url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+      "quote": "bfd (93.0–93.2% and 40.6–40.8%), LLD (38.7–42.1% and 29.5–29.8%), and mold (13.3–16.8% and\n30.1–30.5%). Against Wild, reld is 2.2–5.6% faster on wall time but statistically tied on RSS"
+    },
+    {
+      "url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+      "quote": "**does not support claiming that reld is way\nbetter than Wild or that this candidate is a performance breakthrough over its baseline**"
+    },
+    {
+      "url": "https://github.com/zackees/reld/blob/365dcfb453d71fb08595501ff7f50e3d0dd9df28/README.md",
+      "quote": "| Windows | PE/COFF | **Bridge** — delegates to `lld-link` (`rust-lld`) | Future (issue #7) |"
+    }
+  ],
+  "checked": "2026-12-09"
+}

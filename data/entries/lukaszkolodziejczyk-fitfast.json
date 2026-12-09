@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/lukaszkolodziejczyk/fitfast",
+  "name": "fitfast (Garmin FIT file decoder for Python, Rust core)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "The official pure-Python garmin-fit-sdk, plus fitdecode and fitparse",
+  "verdict": "downgrade",
+  "verdict_reason": "The like-for-like dict decode holds up: on a 3.6 MB, 147,482-message file, fitfast.parse() takes 0.15 s vs 2.57 s for garmin-fit-sdk (17x), 3.88 s for fitdecode and 6.72 s for fitparse, all single-threaded and warm. The headline 36x (0.075 s vs 2.68 s) adds a 'NumPy conversion' step after the SDK decode, but that step is not in the committed benchmarks/bench.py, so it cannot be reproduced. The 60x 'validate' row times fitfast.count() against a full SDK decode (the same 2.57 s), not a validation-only call. The hardware is only 'Apple M-series' and the test file is not published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the script is committed, but the hardware is vague, the input file is private, and the headline row is not in the script.",
+  "claimed_speedup": "Dict decode 0.15 s vs garmin-fit-sdk 2.57 s (17x), fitdecode 3.88 s (26x), fitparse 6.72 s (45x); headline FIT to NumPy 0.075 s vs 2.68 s (36x, conversion step not in the script); count 0.043 s vs full SDK decode 2.57 s (60x)",
+  "workload": "Decode a 3.6 MB, 147,482-message FIT activity file (77 km, 35k GPS records) in process",
+  "metric": "median wall time of repeated in-process runs after one warm-up",
+  "hardware": "Apple M-series (model not given)",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/README.md#benchmarks",
+  "repo_url": "https://github.com/lukaszkolodziejczyk/fitfast",
+  "docs_url": "https://pypi.org/project/fitfast/",
+  "license": "BSD-3-Clause",
+  "usability": "copyable",
+  "language": "Rust (PyO3) returning NumPy arrays or Python dicts",
+  "platforms": "abi3 wheels for Linux, macOS and Windows, CPython 3.10+",
+  "install": "pip install fitfast",
+  "maintenance_status": "active (0.1.0; last commit 2026-08-29)",
+  "stars": null,
+  "last_commit": "2026-08-29",
+  "one_liner": "A Rust FIT decoder for Python that decodes Garmin activity files about 17x faster than the official pure-Python SDK, like for like.",
+  "how_it_is_fast": "Decodes the binary FIT stream in Rust and builds NumPy columns directly, so no per-message Python objects are created on the columnar path.",
+  "use_it_when": [
+    "You batch-process Garmin/FIT activity archives from Python",
+    "You want record streams as NumPy columns for pandas or polars"
+  ],
+  "skip_it_when": [
+    "You need FIT encoding (decode only)"
+  ],
+  "caveats": [
+    "The 36x headline includes an SDK-to-NumPy conversion that the committed script does not contain",
+    "The 60x validate row compares against a full SDK decode",
+    "One private input file; hardware given only as Apple M-series"
+  ],
+  "tradeoffs": [
+    "Columnar output is float64 for every numeric field"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/README.md",
+      "quote": "| `fitfast.parse()` | **0.15 s** | **1×** |\n| `garmin-fit-sdk` (official, pure Python) | 2.57 s | 17× slower |\n| `fitdecode` | 3.88 s | 26× slower |\n| `fitparse` | 6.72 s | 45× slower |"
+    },
+    {
+      "url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/README.md",
+      "quote": "| `fitfast.records()` | **0.075 s** | **1×** |\n| `garmin-fit-sdk` (official) + NumPy conversion | 2.68 s | 36× slower |"
+    },
+    {
+      "url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/README.md",
+      "quote": "| `fitfast.count()` | **0.043 s** | **1×** |\n| `garmin-fit-sdk` (official) | 2.57 s | 60× slower |"
+    },
+    {
+      "url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/README.md",
+      "quote": "Decoding a 3.6 MB, 147,482-message activity file (a 77 km ultra with 35k GPS\nrecords), Apple M-series, median of repeated in-process runs:"
+    },
+    {
+      "url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/benchmarks/bench.py",
+      "quote": "        bench(\"garmin-fit-sdk (official)\", garmin, 3)"
+    },
+    {
+      "url": "https://github.com/lukaszkolodziejczyk/fitfast/blob/62b6edb455b827b4cf6b6cbdef1153631e276d3b/benchmarks/bench.py",
+      "quote": "    bench(\"fitfast.count\", lambda: fitfast.count(data), 20)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

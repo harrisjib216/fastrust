@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/Danixu/ziso_compressor_rust",
+  "name": "ziso (multithreaded ZSO/CSO disc-image compressor, Rust)",
+  "domain": "compression",
+  "category": "other-codecs",
+  "baseline": "The author's earlier single-threaded C++ ziso_compressor; maxcso, the usual multithreaded CSO/ZSO tool, is not compared",
+  "verdict": "downgrade",
+  "verdict_reason": "Compressing six PS2 images with LZ4HC was 4.8x-6.1x faster than the author's own single-threaded C++ tool (59.40 s vs 10.90 s on a 5.8 GB image), which is mostly multithreading on a 12-thread laptop CPU rather than a faster codec; decompression was 1.4x-1.7x faster on large images and 0.8x (slower) on the two small ones. The comparison is against a single-threaded predecessor, not maxcso, so it does not show ziso beating the tool most people use for this job.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; stated laptop (Intel i7-1355U, 32GB, Kubuntu 26.04), best of 3 runs, glibc build, but the game images are not shareable and the C++ baseline is single-threaded.",
+  "claimed_speedup": "Compression, C++ ZISO vs Rust ZISO: 24 - The Game (5.8GB) 59.40s vs 10.90s (5.4x); Silent Line (1.8GB) 25.42s vs 4.19s (6.1x); Arcade Classics (188MB) 2.41s vs 0.50s (4.8x). Decompression: 24 - The Game 4.77s vs 3.46s (1.4x); Armored Core - Last Raven 3.39s vs 2.00s (1.7x); Arcade Action (358MB) 0.26s vs 0.33s (0.8x).",
+  "workload": "Compressing and decompressing six PS2 disc images (188MB to 5.8GB) to and from ZSO (LZ4, default HC level 12)",
+  "metric": "wall time, best of 3 (s)",
+  "hardware": "Slimbook Elemental 15, Intel i7-1355U, 32GB RAM, NVMe",
+  "os": "Kubuntu 26.04",
+  "toolchain": "glibc build",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+  "repo_url": "https://github.com/Danixu/ziso_compressor_rust",
+  "docs_url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (glibc and static MUSL), Windows x64, macOS ARM64 and x64; MSRV 1.100.1",
+  "install": "Release binaries from GitHub, or cargo build --release",
+  "maintenance_status": "active (1.0.3; last commit 2026-11-30)",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Multithreaded LZ4 ZSO/CSO disc-image converter; 4.8x-6.1x faster compression than the author's single-threaded C++ predecessor on a 12-thread laptop, decompression 0.8x-1.7x.",
+  "how_it_is_fast": "Blocks are compressed in parallel by worker threads (automatic core detection) with separate reader and writer threads and bounded queues; the C++ predecessor compresses on one thread. MUSL builds link mimalloc with override because liblz4's HC optimal parser mallocs a work buffer per 2 KiB block.",
+  "use_it_when": [
+    "You convert PS2 ISOs to ZSO for OPL/PCSX2 and want multicore compression with LZ4HC"
+  ],
+  "skip_it_when": [
+    "You already use maxcso, which is also multithreaded and was not measured here",
+    "You mostly decompress small images, where ziso was slower than the single-threaded C++ tool"
+  ],
+  "caveats": [
+    "Baseline is the author's own single-threaded C++ tool, not maxcso",
+    "Best of 3 on one laptop; decompression is disk-bound per the README",
+    "Static MUSL builds before 1.0.2 were up to about 7x slower at HC level 12 (53.7 s vs 7.65 s on 4 GiB) until mimalloc was added"
+  ],
+  "tradeoffs": [
+    "Uses all cores by default",
+    "Only power-of-two block sizes from 2048 to 131072 are accepted, for PCSX2 compatibility"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "These benchmarks compare the original single-threaded C++ implementation with this multithreaded Rust version compiled with glibc. Testing was performed on a Slimbook Elemental 15 with an Intel i7-1355U processor and 32GB RAM running Kubuntu 26.04. Each benchmark was run 3 times and the best result is reported."
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "| 24 - The Game | 5.8GB | 5.2GB | 59.40s | 10.90s | 5.4x |"
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "| Arcade Classics Volume 1 | 188MB | 165MB | 2.41s | 0.50s | 4.8x |"
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "| Silent Line - Armored Core | 1.8GB | 1.4GB | 25.42s | 4.19s | 6.1x |"
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "| 24 - The Game | 5.8GB | 4.77s | 3.46s | 1.4x |\n| Arcade Action - 30 Games | 358MB | 0.26s | 0.33s | 0.8x |"
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "| Armored Core - Last Raven | 3.8GB | 3.39s | 2.00s | 1.7x |"
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "In this case the bottleneck is the NVME disk, so with small files the threads overhead is bigger than the performance improvement."
+    },
+    {
+      "url": "https://github.com/Danixu/ziso_compressor_rust/blob/400eea9c98b6042d2b5060eb7d73a8cd7be72bfd/README.md",
+      "quote": "4 GiB level-12 compression now takes 7.65 s instead of 53.7 s"
+    }
+  ],
+  "checked": "2026-12-09"
+}

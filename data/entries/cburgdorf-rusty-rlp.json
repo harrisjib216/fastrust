@@ -1,0 +1,76 @@
+{
+  "id": "https://github.com/cburgdorf/rusty-rlp",
+  "name": "rusty-rlp (Rust RLP encoder/decoder for Python)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "pyrlp's pure-Python encode_raw/decode_raw (pyrlp, the Ethereum Python RLP library)",
+  "verdict": "confirm",
+  "verdict_reason": "The README's timeit numbers show encoding at 0.00173 ms per loop against 0.016 ms for pyrlp (~9x) and decoding at 0.00595 ms against 0.014 ms (~2.35x) on small four-field RLP lists. pyrlp itself now lists rusty-rlp as its optional rust-backend extra and dispatches encode_raw/decode_raw to it when installed, which is about as strong an endorsement as a replacement gets. The numbers are old and undated, with no hardware or Python version.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark (benchmark.py run by make benchmark through python -m timeit -n 300) is public, but no hardware, Python or pyrlp version is given and the numbers predate the 2024 release.",
+  "claimed_speedup": "msec per loop, PyRLP vs rusty-rlp: encoding 0.016 vs 0.00173 (~9x); decoding 0.014 vs 0.00595 (~2.35x).",
+  "workload": "Encoding and decoding small RLP lists of four byte strings (8, 32, 1 and 16 bytes), as in Ethereum transaction-like records",
+  "metric": "time per loop (msec), python -m timeit -n 300",
+  "hardware": "",
+  "os": "",
+  "toolchain": "cargo build --release; python -m timeit -n 300",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cburgdorf/rusty-rlp/blob/998bc1a38cb510adbc5257c664c9a7fd20bca8bf/README.md",
+  "repo_url": "https://github.com/cburgdorf/rusty-rlp",
+  "docs_url": "https://github.com/cburgdorf/rusty-rlp/blob/998bc1a38cb510adbc5257c664c9a7fd20bca8bf/README.md",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "CPython 3.8-3.12 wheels via maturin/PyO3",
+  "install": "pip install rusty-rlp (or pip install 'rlp[rust-backend]' to have pyrlp use it)",
+  "maintenance_status": "stale (0.4.0 released 2024-04-17; last commit 2024-04-17)",
+  "stars": null,
+  "last_commit": "2024-04-17",
+  "one_liner": "PyO3 binding of the OpenEthereum rlp crate that pyrlp uses as its optional backend; about 9x faster RLP encoding and 2.35x faster decoding than pure-Python pyrlp.",
+  "how_it_is_fast": "Encoding and decoding run in the Rust rlp crate (from OpenEthereum) over Python bytes and lists via PyO3, instead of pyrlp's per-item Python recursion.",
+  "use_it_when": [
+    "Your Python code encodes or decodes many RLP items with pyrlp (install the rust-backend extra and pyrlp switches automatically)"
+  ],
+  "skip_it_when": [
+    "You need pyrlp's sedes (typed serializers): rusty-rlp only replaces encode_raw/decode_raw"
+  ],
+  "caveats": [
+    "Old, undated microbenchmark without hardware or versions",
+    "pyrlp's fallback warning says the Rust backend was 'Not currently functional for Python 3.11' at the time it was written; the 0.4.0 classifiers list 3.11 and 3.12",
+    "No release since April 2024"
+  ],
+  "tradeoffs": [
+    "A compiled extension (wheels or a Rust toolchain needed)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cburgdorf/rusty-rlp/blob/998bc1a38cb510adbc5257c664c9a7fd20bca8bf/README.md",
+      "quote": "We provide some benchmarks against [`pyrlp`](https://github.com/ethereum/pyrlp)."
+    },
+    {
+      "url": "https://github.com/cburgdorf/rusty-rlp/blob/998bc1a38cb510adbc5257c664c9a7fd20bca8bf/README.md",
+      "quote": "| PyRLP     |  0.016                  |   0.014               |\n| rusty-rlp |  0.00173 (~9x)          |   0.00595 (~2.35x)    |"
+    },
+    {
+      "url": "https://github.com/cburgdorf/rusty-rlp/blob/998bc1a38cb510adbc5257c664c9a7fd20bca8bf/Makefile",
+      "quote": "python -m timeit -n 300 -u msec  -s'import benchmark' 'benchmark.bench_rustyrlp_encoding()'"
+    },
+    {
+      "url": "https://github.com/cburgdorf/rusty-rlp/blob/998bc1a38cb510adbc5257c664c9a7fd20bca8bf/benchmark.py",
+      "quote": "bytes([random.getrandbits(8) for _ in range(0, 32)]),"
+    },
+    {
+      "url": "https://github.com/ethereum/pyrlp/blob/126926353c1e6d99e76ba1cd8c8eb9e84f66af01/pyproject.toml",
+      "quote": "rust-backend = [\n    \"rusty-rlp>=0.2.1\",\n]"
+    },
+    {
+      "url": "https://github.com/ethereum/pyrlp/blob/126926353c1e6d99e76ba1cd8c8eb9e84f66af01/rlp/codec.py",
+      "quote": "return rusty_rlp.decode_raw(item, strict, preserve_per_item_rlp)"
+    },
+    {
+      "url": "https://github.com/ethereum/pyrlp/blob/126926353c1e6d99e76ba1cd8c8eb9e84f66af01/rlp/codec.py",
+      "quote": "Not currently functional for Python 3.11"
+    }
+  ],
+  "checked": "2026-12-09"
+}
