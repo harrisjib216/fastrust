@@ -1,0 +1,67 @@
+{
+  "id": "https://github.com/giorgiomb/faster-or-curvature",
+  "name": "faster-or-curvature (orcut: exact Ollivier-Ricci curvature via min cuts)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "GraphRicciCurvature 0.6.1 (exact optimal transport, method=\"OTD\", one process)",
+  "verdict": "confirm",
+  "verdict_reason": "On real weighted networks, one core each and matching values to 1e-13 on every edge, orcut takes 0.0043 s against 0.069 s on Les Misérables (about 16x), 0.16 vs 3.7 s on the 11,636-edge OpenFlights k-NN graph (about 23x) and 5.4 vs 14.0 s on the 18,833-edge routes graph with real lengths (about 2.6x) (ratios derived from page data). The gain is mostly algorithmic, replacing a general optimal-transport solve per edge with one minimum cut, and shrinks where real-valued lengths force a network simplex. No hardware or Python version is given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the baseline's version and settings are stated and outputs are cross-checked, but no machine is named.",
+  "claimed_speedup": "Seconds on one core, orcut vs GraphRicciCurvature: Les Misérables (254 edges) 0.0043 vs 0.069; OpenFlights airports (11636 edges) 0.16 vs 3.7; OpenFlights routes (18833 edges) 5.4 vs 14.0",
+  "workload": "Ollivier-Ricci curvature of every edge of real weighted networks, uniform and heat-kernel measures",
+  "metric": "Seconds on one core",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/giorgiomb/faster-or-curvature/blob/4c7bfa87153266d018c312187f5d37ef810a4709/README.md",
+  "repo_url": "https://github.com/giorgiomb/faster-or-curvature",
+  "docs_url": "https://pypi.org/project/faster-or-curvature/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust native backend (also a numba kernel) for Python",
+  "platforms": "Wheels for Linux, macOS and Windows, Python 3.10+",
+  "install": "pip install faster-or-curvature",
+  "maintenance_status": "active (1.4.1; last commit 2026-12-01)",
+  "stars": null,
+  "last_commit": "2026-12-01",
+  "one_liner": "Exact Ollivier-Ricci curvature for Python, 16-23x faster than GraphRicciCurvature on real networks (2.6x with real edge lengths) by solving each edge as one min cut.",
+  "how_it_is_fast": "Each edge's Kantorovich dual has integral potentials in {0,1,2,3}, so its transport problem reduces to one minimum cut built from adjacency and common neighbours, run in Rust across all cores; no distance matrix is formed.",
+  "use_it_when": [
+    "Computing Ollivier-Ricci curvature on graphs with thousands of edges or more, e.g. for graph rewiring or community detection"
+  ],
+  "skip_it_when": [
+    "You need GraphRicciCurvature's Ricci-flow utilities rather than curvature values"
+  ],
+  "caveats": [
+    "No hardware stated",
+    "Gap narrows with real-valued edge lengths"
+  ],
+  "tradeoffs": [
+    "Numba backend needed for diagnostics and certificates"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/giorgiomb/faster-or-curvature/blob/4c7bfa87153266d018c312187f5d37ef810a4709/README.md",
+      "quote": "Against GraphRicciCurvature 0.6.1 (exact transport, `method=\"OTD\"`, one process) on real weighted\nnetworks, with the same values to 1e-13 on every edge"
+    },
+    {
+      "url": "https://github.com/giorgiomb/faster-or-curvature/blob/4c7bfa87153266d018c312187f5d37ef810a4709/README.md",
+      "quote": "| Les Misérables (length 1/co-occurrences) | 254 | uniform / heat | 0.0043 / 0.0039 | 0.069 / 0.059 |"
+    },
+    {
+      "url": "https://github.com/giorgiomb/faster-or-curvature/blob/4c7bfa87153266d018c312187f5d37ef810a4709/README.md",
+      "quote": "| OpenFlights airports, 6 nearest neighbours (km) | 11636 | uniform / heat | 0.16 / 0.17 | 3.7 / 3.9 |"
+    },
+    {
+      "url": "https://github.com/giorgiomb/faster-or-curvature/blob/4c7bfa87153266d018c312187f5d37ef810a4709/README.md",
+      "quote": "| OpenFlights routes (great-circle km) | 18833 | uniform | 5.4 | 14.0 |"
+    },
+    {
+      "url": "https://github.com/giorgiomb/faster-or-curvature/blob/4c7bfa87153266d018c312187f5d37ef810a4709/README.md",
+      "quote": "A native\nbackend (Rust) computes it on all cores with no JIT warm-up."
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,62 @@
+{
+  "id": "https://github.com/bug-ops/exarch",
+  "name": "exarch (secure archive extraction in Rust, with Python and Node bindings)",
+  "domain": "compression",
+  "category": "archives",
+  "baseline": "Python tarfile with filter='data' and zipfile.extractall (also Node tar/adm-zip)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says exarch outperforms native archive libraries, but against Python the published figure is a 1.10x average (1.43x best case) with no per-archive results, hardware or versions; a 10% difference on filesystem-bound extraction is small enough to be noise. The comparison itself is fair: Python's tarfile runs in its secure filter='data' mode while exarch applies its own size limits and path checks. The project's real selling point is safe extraction (zip-bomb, traversal and symlink checks) at roughly native speed, not a speedup.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party summary averages only; the comparison script is public but no results, machine or versions are published.",
+  "claimed_speedup": "vs Python tarfile/zipfile: 1.10x average, 1.43x max; vs Node.js tar/adm-zip: 1.75x average, 4.69x max",
+  "workload": "Extracting TAR and ZIP fixture archives to a temporary directory",
+  "metric": "Average speedup ratio",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/bug-ops/exarch/blob/22487d1b2c5afa3d19466e95c52e7b3cb62b268c/benches/compare_python.py",
+  "repo_url": "https://github.com/bug-ops/exarch",
+  "docs_url": "https://pypi.org/project/exarch/",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (with PyO3 and napi-rs bindings)",
+  "platforms": "crates.io, PyPI and npm packages",
+  "install": "pip install exarch",
+  "maintenance_status": "active (0.13.0; last commit 2026-12-07)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Rust archive extractor with built-in zip-bomb and path-traversal checks; about as fast as Python's tarfile/zipfile (1.10x on average), not meaningfully faster.",
+  "how_it_is_fast": "Extraction streams entries through Rust tar/zip readers with validation done per entry and permissions set atomically, avoiding Python-level per-member overhead.",
+  "use_it_when": [
+    "Extracting untrusted archives where you want enforced size, ratio and path limits"
+  ],
+  "skip_it_when": [
+    "Speed is the goal: Python 3.12+'s tarfile with filter='data' is within about 10%"
+  ],
+  "caveats": [
+    "Only averages published, no per-archive data or hardware"
+  ],
+  "tradeoffs": [
+    "Extra native dependency for safety features"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bug-ops/exarch/blob/22487d1b2c5afa3d19466e95c52e7b3cb62b268c/README.md",
+      "quote": "| vs Python tarfile/zipfile | **1.10x** faster | 1.43x |\n| vs Node.js tar/adm-zip | **1.75x** faster | 4.69x |"
+    },
+    {
+      "url": "https://github.com/bug-ops/exarch/blob/22487d1b2c5afa3d19466e95c52e7b3cb62b268c/README.md",
+      "quote": "exarch uses optimized I/O with atomic permission setting to outperform native archive libraries:"
+    },
+    {
+      "url": "https://github.com/bug-ops/exarch/blob/22487d1b2c5afa3d19466e95c52e7b3cb62b268c/benches/compare_python.py",
+      "quote": "tar.extractall(tmpdir, filter='data')"
+    },
+    {
+      "url": "https://github.com/bug-ops/exarch/blob/22487d1b2c5afa3d19466e95c52e7b3cb62b268c/benches/compare_python.py",
+      "quote": "config = exarch.SecurityConfig().max_file_size(500*1024*1024).max_total_size(1024*1024*1024)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

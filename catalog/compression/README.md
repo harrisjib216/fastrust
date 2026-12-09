@@ -97,6 +97,7 @@
 | [**LRGEX Compress (Windows right-click zstd archiver)**](archives/lrgex-compress.md) | Explorer right-click zstd archiver; 1.7x 7-Zip's fastest preset on average, but only ahead on data that does not compress. | C | 🟡 Holds up in part |
 | [**rawzip (zip archive reader and writer)**](archives/nickbabcock-rawzip.md) | Zero-dependency zip archive reader and writer; 9x faster than the zip crate at reading 100,000 tiny entries and 5.3x at writing, in its author's benchmark. | C | 🟡 Holds up in part |
 | [**rust-par2 (PAR2 verify and repair)**](archives/thedancingdeveloper-org-rust-par2.md) | Pure-Rust PAR2 verify and repair library; verifies damaged sets 1.5x faster than par2cmdline-turbo, but a full repair is slower unless verify was already run. | C | 🟡 Holds up in part |
+| [**exarch (secure archive extraction in Rust, with Python and Node bindings)**](archives/bug-ops-exarch.md) | Rust archive extractor with built-in zip-bomb and path-traversal checks; about as fast as Python's tarfile/zipfile (1.10x on average), not meaningfully faster. | D | 🟡 Holds up in part |
 
 ## [Content-defined chunking](content-defined-chunking/README.md)
 
