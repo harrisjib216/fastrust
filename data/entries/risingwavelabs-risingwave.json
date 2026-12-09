@@ -1,0 +1,122 @@
+{
+  "id": "https://github.com/risingwavelabs/risingwave",
+  "name": "RisingWave (streaming database)",
+  "domain": "storage",
+  "category": "data-infrastructure",
+  "baseline": "Apache Flink 1.16 SQL with RocksDB state on EBS (also with EBS raised to 12000 IOPS and 500 MB/s), reading Nexmark data from Kafka",
+  "verdict": "downgrade",
+  "verdict_reason": "RisingWave's own 2023 Nexmark run (RisingWave 0.19 against Flink 1.16) shows it ahead on 22 of 27 queries, but only 10 by more than 2x; the 520x and 660x headline wins are two of its own extra queries where Flink's plan or state handling falls over, the stateless queries are roughly level, and Flink is clearly faster on q5 and q16. The per-query results are only in an image, the Flink side is three major versions old, and the docs page still repeats the figures with no newer run.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party: versions, instance types and the Kafka-based Nexmark harness are published, but the per-query Flink and RisingWave throughputs for the comparison are in an image and no independent run exists.",
+  "claimed_speedup": "The report says RisingWave \"claims to provide a 10X improvement in performance compared to Flink\". Its Nexmark comparison (RisingWave 0.19 vs Flink 1.16, one c5.2xlarge each): RisingWave \"outperformed Flink in 22 out of 27 queries\", \"12 queries showed performance improvements of ≥50%\", \"10 queries demonstrated more than 2x performance improvement\", with q102 \"520x faster\", q104 \"660x faster\" and q7 \"62x faster\"; Flink was faster on q5 and q16, and stateless queries were within 90 to 110 percent. RisingWave-only throughput on a later nightly (8 vCPU, 16 GB): up to 893.2 kr/s on q1 and 770.0 kr/s on q7-rewrite.",
+  "workload": "Nexmark: the standard streaming queries (q0-q22, minus q6, q11, q13 and q14) plus five extra queries (q101-q105) over a 2-billion-event bid/auction/person stream pre-generated into Kafka, each query run alone for up to 60 minutes with exactly-once checkpoints to S3; throughput into a blackhole sink.",
+  "metric": "throughput (thousand records per second, as a percentage of Flink's)",
+  "hardware": "AWS c5.2xlarge (8 vCPU, 16 GB) for the compute node or task manager, a second for the frontend/meta or job manager, and one for Kafka",
+  "os": "",
+  "toolchain": "RisingWave 0.19 release build; Flink 1.16 with RocksDB state backend",
+  "benchmark_date": "2023-07",
+  "benchmark_url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+  "repo_url": "https://github.com/risingwavelabs/risingwave",
+  "docs_url": "https://docs.risingwave.com/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS; single-node binary, Docker, and Kubernetes (Helm or operator) with S3-compatible object storage for state",
+  "install": "curl -L https://risingwave.com/sh | sh, Docker image risingwavelabs/risingwave, or the Kubernetes operator",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases.",
+  "how_it_is_fast": "State lives in Hummock, its own LSM tree on S3 with a local block cache that knows which operator owns each key, instead of RocksDB used as a black box, so large join and aggregation state is cached and compacted with the query in mind. Plans are built straight from SQL (no general Java API underneath), and the executors are vectorized Rust over columnar chunks. Its biggest wins come from queries with 10-20 GB of state and from plans (dynamic filters, anti-joins) that Flink SQL executes poorly.",
+  "use_it_when": [
+    "Your streaming SQL keeps large state, such as multi-way joins and aggregations over long histories, where RisingWave's run showed its largest leads",
+    "You want to query materialized views directly over the Postgres wire protocol rather than sink them to a separate serving database"
+  ],
+  "skip_it_when": [
+    "Your jobs are mostly stateless filtering and projection, where the run found the two engines within about 10% because Kafka I/O dominates",
+    "You need Flink's DataStream API, CEP library or connector ecosystem",
+    "Your queries resemble q5 (window aggregation feeding a join) or q16 (distinct aggregation), where Flink was faster in this run"
+  ],
+  "caveats": [
+    "Run by RisingWave's team, who say they tuned Flink with nearly a year of experience; Flink's side is Flink 1.16 (2022) against RisingWave 0.19, and both have changed substantially since (Flink 2.x added disaggregated state)",
+    "The per-query results are an image; the docs page lists only RisingWave's throughput, from a nightly of March 2023, not Flink's",
+    "q101 to q105 are RisingWave's own additions to Nexmark, and the two largest ratios (q102, q104) come from them",
+    "Flink defined watermarks and so used emit-on-window-close semantics; RisingWave did not yet support it, which the report says explains q5"
+  ],
+  "tradeoffs": [
+    "State on object storage means cache misses go to S3; the report notes that shrinking compute-node memory or irregular access patterns degrade it",
+    "SQL only, with Python, Java or JavaScript UDFs, and no low-level programming API",
+    "Several moving parts (frontend, meta, compute and compactor nodes, plus a metadata store) for a production cluster"
+  ],
+  "evidence": [
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "Developed in Rust and specifically tailored for cloud environments, RisingWave claims to provide a 10X improvement in performance compared to Flink."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "To compare Flink and RisingWave, we used Flink version 1.16 and RisingWave version 0.19."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "For our tests, we utilized AWS EC2 c5.2xLarge instances, each of which features eight vCPUs and 16GB of memory."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "we increased the performance parameters to 12000 IOPS and 500 MB/s on top of using the default EBS gp3 to enhance Flink's performance."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "we allocated a separate machine for Kafka and generated a 2 billion data points dataset using the data generation tool."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "Each query was constrained to a maximum execution time of 60 minutes, and if it exceeded this time limit, it was promptly terminated."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "Notably, q102 achieved a performance improvement of over 520 times, and q104 achieved a performance improvement of 660 times compared to Flink."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "However, the main reason why we did not observe such performance improvement in these tests is that the network I/O introduced by the information transfer between Flink/RisingWave and Kafka became the primary bottleneck."
+    },
+    {
+      "url": "https://risingwave.com/blog/the-preview-of-stream-processing-performance-report-apache-flink-and-risingwave-comparison/",
+      "quote": "The RisingWave team has accumulated nearly a year of experience in optimizing Flink's performance."
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "RisingWave outperformed Flink in 22 out of 27 queries 12 queries showed performance improvements of ≥50% compared to Flink 10 queries demonstrated more than 2x performance improvement"
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "Dynamic filtering operations (q102: 520x faster) Anti-join operations (q104: 660x faster) Complex state management queries (q7: 62x faster)"
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "Comparable performance (90 to 110 percent of Flink)"
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "Window aggregations without EOWC support (q5) Distinct aggregations without split optimization (q16)"
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "reaching up to 893.2 thousand records per second (kr/s) in q1 and 770.0 kr/s in q7-rewrite."
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "Hardware: Cloud Isolation Environment using single-node instances (8 vCPUs, 16GB memory) with S3 storage."
+    },
+    {
+      "url": "https://docs.risingwave.com/get-started/rw-benchmarks-stream-processing",
+      "quote": "RisingWave version: nightly-20230309"
+    },
+    {
+      "url": "https://github.com/risingwavelabs/risingwave/blob/088bafa1b886a0f993f3aef9db3efc3e02d43bf0/README.md",
+      "quote": "replacing the traditional event streaming stack (e.g., Debezium + Kafka + Flink + serving DB) with a single system."
+    }
+  ],
+  "checked": "2026-12-08"
+}

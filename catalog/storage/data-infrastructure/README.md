@@ -1,0 +1,12 @@
+# Streaming, logging and analytics servers
+
+<sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md)</sub>
+
+**The default:** Kafka, Flink, Elasticsearch, Logstash/Fluentd/Fluent Bit, InfluxDB.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**GreptimeDB (observability database for metrics, logs and traces)**](greptimeteam-greptimedb.md) | Rust database for metrics, logs and traces on object storage; about 2x faster than Elasticsearch on JSONBench, but no longer first and behind ClickHouse. | B | 🟡 Holds up in part |
+| [**RisingWave (streaming database)**](risingwavelabs-risingwave.md) | Postgres-compatible streaming database in Rust; its 2023 Nexmark run beat Flink 1.16 on 22 of 27 queries, with the 520x and 660x wins on two corner cases. | C | 🟡 Holds up in part |
+| [**Arroyo (streaming SQL engine)**](arroyosystems-arroyo.md) | Rust streaming SQL engine on Arrow and DataFusion; its '10x faster sliding windows than Flink' rests on two 2023 charts with no Flink version or setup. | D | 🟡 Holds up in part |
+| [**Vector (observability data pipeline)**](vectordotdev-vector.md) | Rust log and metrics pipeline from Datadog; its README's 2019 throughput wins over Fluent Bit and Logstash were withdrawn by its own harness in 2026. | C | ❌ Doesn't hold up |
