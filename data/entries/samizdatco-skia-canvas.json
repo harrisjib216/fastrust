@@ -1,0 +1,124 @@
+{
+  "id": "https://github.com/samizdatco/skia-canvas",
+  "name": "Skia Canvas (Canvas API for Node.js, against node-canvas)",
+  "domain": "numerics-and-media",
+  "category": "graphics-and-fonts",
+  "baseline": "canvas 3.2.3 (node-canvas, the Cairo-based Canvas implementation for Node.js)",
+  "verdict": "confirm",
+  "verdict_reason": "In the October 2026 canvas-benchmarks run on an M3 MacBook Air, Skia Canvas awaited one operation at a time and was still 1.3x-9.3x faster than node-canvas across eleven drawing and export tests, and 1.6x-39.5x when iterations ran in parallel on its worker threads. The same run had @napi-rs/canvas, another Rust/Skia binding, at 1.0x-4.2x.",
+  "evidence_tier": "A",
+  "tier_reason": "Public benchmark repository with per-test scripts, a stated machine (Apple M3, macOS 15.7.5), Node.js 24.6.0 and every library version; it is run and published by Skia Canvas's author.",
+  "claimed_speedup": "Apple M3 MacBook Air, Node 24.6.0, mean per run, node-canvas vs Skia Canvas serial vs async: Path2D 133 ms vs 45 ms (3.0×) vs 20 ms (6.7×); Bezier curves 418 vs 45 (9.3×) vs 11 ms (39.5×); dense line chart 135 vs 25 (5.5×) vs 7 ms (20.4×); SVG to PNG 163 vs 33 (4.9×) vs 13 ms (12.8×); SVG to SVG 34 vs 4 (9.3×) vs 3 ms (10.7×); SVG to PDF 27 vs 5 (5.6×) vs 2 ms (17.0×); PDF.js to PNG 768 vs 458 (1.7×) vs 253 ms (3.0×); scale/rotate images 819 vs 124 (6.6×) vs 24 ms (33.5×); get/put ImageData 272 vs 212 (1.3×) vs 174 ms (1.6×); gradients 57 vs 7 (7.8×) vs 3 ms (16.3×); text 24 vs 14 (1.7×) vs 4 ms (5.7×). Startup 108 ms vs 7 ms",
+  "workload": "Eleven canvas-benchmarks tests (Path2D, Bezier curves, dense line chart, SVG import and export, PDF.js page rendering, image blits, ImageData round trips, gradients, text) repeated 20-250 times and encoded to PNG, SVG or PDF, plus cold-start latency",
+  "metric": "mean time per run (relative speed against node-canvas)",
+  "hardware": "MacBook Air (13-inch, M3, 2024), Apple M3 8 cores, 24 GB",
+  "os": "macOS 15.7.5 (Sequoia)",
+  "toolchain": "Node 24.6.0; skia-canvas 4.0.0-rc6; canvas 3.2.3; @napi-rs/canvas 1.0.10; canvaskit-wasm 0.42.0",
+  "benchmark_date": "2026-10-01",
+  "benchmark_url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+  "repo_url": "https://github.com/samizdatco/skia-canvas",
+  "docs_url": "https://skia-canvas.org/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (Neon) with prebuilt binaries for macOS, Linux (glibc and musl, x64 and arm64) and Windows; optional Metal and Vulkan GPU rendering",
+  "install": "npm install skia-canvas",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-02",
+  "one_liner": "Rust/Skia implementation of the browser Canvas API for Node.js that ran 1.3x-9.3x faster than Cairo-based node-canvas one operation at a time, and up to 39.5x with its multi-threaded async rendering.",
+  "how_it_is_fast": "Drawing goes through Skia (via rust-skia) instead of Cairo, so paths, gradients and image transforms use Skia's faster rasteriser and optional GPU backends, and PDF and SVG export are native Skia document backends rather than Cairo surfaces or bitmaps. Rendering and encoding run on Rust worker threads, so the async mode overlaps many renders, and its PNG encoder picks adaptive filters per image, which also shrinks output.",
+  "use_it_when": [
+    "You render charts, images, social cards or PDFs server-side with the Canvas API and node-canvas is the bottleneck",
+    "You export many images in parallel and can use the async API"
+  ],
+  "skip_it_when": [
+    "Your workload is ImageData pixel round trips: the gain there was 1.3x",
+    "You need node-canvas's exact Cairo output or its specific extensions"
+  ],
+  "caveats": [
+    "The benchmark is run and published by Skia Canvas's author; the scripts are public but no independent rerun is cited",
+    "Skia Canvas was a 4.0.0 release candidate in that run",
+    "Output files differ between libraries (Skia Canvas's Path2D PNG was 331 KB against 506 KB), so encoding work is not identical",
+    "The async figures run all iterations at once across threads, while node-canvas runs them one after another"
+  ],
+  "tradeoffs": [
+    "A larger native binary (Skia) than node-canvas's Cairo build",
+    "Font handling and text metrics follow Skia's shaping, so pixel output differs from node-canvas"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "- **System**: MacBook Air (13-inch, M3, 2024) / Apple Inc. Mac15,12\n- **CPU**: Apple M3 (2.4 GHz, 8 cores)"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "- **OS**: macOS 15.7.5 (Sequoia)\n- **Node**: 24.6.0"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "- [`canvas`](https://www.npmjs.com/package/canvas): v3.2.3\n- [`@napi-rs/canvas`](https://www.npmjs.com/package/@napi-rs/canvas): v1.0.10"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "- [`skia-canvas`](https://www.npmjs.com/package/skia-canvas): v4.0.0-rc6"
+    },
+    {
+      "url": "https://github.com/samizdatco/skia-canvas/blob/b967be5da47ad2a3653bd715b5b9c36bfa11de47/README.md",
+      "quote": "For each drawing test, the Cairo-based `canvas` library’s time is used as a baseline measurement and the other libraries’ **Relative Speed** values are presented as ‘*n* times faster’ multiples (e.g., `2×` means it ran in half the time)."
+    },
+    {
+      "url": "https://github.com/samizdatco/skia-canvas/blob/b967be5da47ad2a3653bd715b5b9c36bfa11de47/README.md",
+      "quote": "When running asynchronously, all the test iterations are begun simultaneously and are executed in parallel using the library’s multi-threading support."
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*          | ` 108 ms` ![ ](bars.svg#cold-start_canvas)    |\n| *@napi-rs/canvas* | `  71 ms` ![ ](bars.svg#cold-start_napi)      |\n| *skia-canvas*     | `   7 ms` ![ ](bars.svg#cold-start_skia-sync) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 133 ms` | ` 1.0×` ![ ](bars.svg#path2d_canvas)     | [` 506 KB`](snapshots/path2d_canvas.png)     |\n| *@napi-rs/canvas*      | `  99 ms` | ` 1.3×` ![ ](bars.svg#path2d_napi)       | [` 501 KB`](snapshots/path2d_napi.png)       |\n| *skia-canvas (serial)* | `  45 ms` | ` 3.0×` ![ ](bars.svg#path2d_skia-sync)  | [` 331 KB`](snapshots/path2d_skia-sync.png)  |\n| *skia-canvas (async)*  | `  20 ms` | ` 6.7×` ![ ](bars.svg#path2d_skia-async) | [` 331 KB`](snapshots/path2d_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 418 ms` | ` 1.0×` ![ ](bars.svg#beziers_canvas)     | [` 561 KB`](snapshots/beziers_canvas.png)     |\n| *@napi-rs/canvas*      | ` 181 ms` | ` 2.3×` ![ ](bars.svg#beziers_napi)       | [` 559 KB`](snapshots/beziers_napi.png)       |\n| *skia-canvas (serial)* | `  45 ms` | ` 9.3×` ![ ](bars.svg#beziers_skia-sync)  | [` 559 KB`](snapshots/beziers_skia-sync.png)  |\n| *skia-canvas (async)*  | `  11 ms` | `39.5×` ![ ](bars.svg#beziers_skia-async) | [` 559 KB`](snapshots/beziers_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 135 ms` | ` 1.0×` ![ ](bars.svg#line-chart_canvas)     | [` 339 KB`](snapshots/line-chart_canvas.png)     |\n| *@napi-rs/canvas*      | `  79 ms` | ` 1.7×` ![ ](bars.svg#line-chart_napi)       | [` 314 KB`](snapshots/line-chart_napi.png)       |\n| *skia-canvas (serial)* | `  25 ms` | ` 5.5×` ![ ](bars.svg#line-chart_skia-sync)  | [` 141 KB`](snapshots/line-chart_skia-sync.png)  |\n| *skia-canvas (async)*  | `   7 ms` | `20.4×` ![ ](bars.svg#line-chart_skia-async) | [` 141 KB`](snapshots/line-chart_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 163 ms` | ` 1.0×` ![ ](bars.svg#from-svg_canvas)     | [` 494 KB`](snapshots/from-svg_canvas.png)     |\n| *@napi-rs/canvas*      | ` 113 ms` | ` 1.4×` ![ ](bars.svg#from-svg_napi)       | [` 498 KB`](snapshots/from-svg_napi.png)       |\n| *skia-canvas (serial)* | `  33 ms` | ` 4.9×` ![ ](bars.svg#from-svg_skia-sync)  | [` 394 KB`](snapshots/from-svg_skia-sync.png)  |\n| *skia-canvas (async)*  | `  13 ms` | `12.8×` ![ ](bars.svg#from-svg_skia-async) | [` 394 KB`](snapshots/from-svg_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | `  34 ms` | ` 1.0×` ![ ](bars.svg#to-svg_canvas)     | [` 255 KB`](snapshots/to-svg_canvas.svg)     |\n| *@napi-rs/canvas*      | `  35 ms` | ` 1.0×` ![ ](bars.svg#to-svg_napi)       | [` 453 KB`](snapshots/to-svg_napi.svg)       |\n| *skia-canvas (serial)* | `   4 ms` | ` 9.3×` ![ ](bars.svg#to-svg_skia-sync)  | [` 174 KB`](snapshots/to-svg_skia-sync.svg)  |\n| *skia-canvas (async)*  | `   3 ms` | `10.7×` ![ ](bars.svg#to-svg_skia-async) | [` 174 KB`](snapshots/to-svg_skia-async.svg) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | `  27 ms` | ` 1.0×` ![ ](bars.svg#to-pdf_canvas)     | [` 142 KB`](snapshots/to-pdf_canvas.pdf)     |\n| *@napi-rs/canvas*      | `  28 ms` | ` 1.0×` ![ ](bars.svg#to-pdf_napi)       | [` 272 KB`](snapshots/to-pdf_napi.pdf)       |\n| *skia-canvas (serial)* | `   5 ms` | ` 5.6×` ![ ](bars.svg#to-pdf_skia-sync)  | [`  52 KB`](snapshots/to-pdf_skia-sync.pdf)  |\n| *skia-canvas (async)*  | `   2 ms` | `17.0×` ![ ](bars.svg#to-pdf_skia-async) | [`  52 KB`](snapshots/to-pdf_skia-async.pdf) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 768 ms` | ` 1.0×` ![ ](bars.svg#from-pdf_canvas)     | [` 3.1 MB`](snapshots/from-pdf_canvas.png)     |\n| *@napi-rs/canvas*      | ` 674 ms` | ` 1.1×` ![ ](bars.svg#from-pdf_napi)       | [` 3.4 MB`](snapshots/from-pdf_napi.png)       |\n| *skia-canvas (serial)* | ` 458 ms` | ` 1.7×` ![ ](bars.svg#from-pdf_skia-sync)  | [` 1.9 MB`](snapshots/from-pdf_skia-sync.png)  |\n| *skia-canvas (async)*  | ` 253 ms` | ` 3.0×` ![ ](bars.svg#from-pdf_skia-async) | [` 1.9 MB`](snapshots/from-pdf_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 819 ms` | ` 1.0×` ![ ](bars.svg#image-blit_canvas)     | [` 1.9 MB`](snapshots/image-blit_canvas.png)     |\n| *@napi-rs/canvas*      | ` 193 ms` | ` 4.2×` ![ ](bars.svg#image-blit_napi)       | [` 2.1 MB`](snapshots/image-blit_napi.png)       |\n| *skia-canvas (serial)* | ` 124 ms` | ` 6.6×` ![ ](bars.svg#image-blit_skia-sync)  | [` 2.0 MB`](snapshots/image-blit_skia-sync.png)  |\n| *skia-canvas (async)*  | `  24 ms` | `33.5×` ![ ](bars.svg#image-blit_skia-async) | [` 2.0 MB`](snapshots/image-blit_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | ` 272 ms` | ` 1.0×` ![ ](bars.svg#image-rw_canvas)     | [` 220 KB`](snapshots/image-rw_canvas.png)     |\n| *@napi-rs/canvas*      | ` 283 ms` | ` 1.0×` ![ ](bars.svg#image-rw_napi)       | [` 228 KB`](snapshots/image-rw_napi.png)       |\n| *skia-canvas (serial)* | ` 212 ms` | ` 1.3×` ![ ](bars.svg#image-rw_skia-sync)  | [` 175 KB`](snapshots/image-rw_skia-sync.png)  |\n| *skia-canvas (async)*  | ` 174 ms` | ` 1.6×` ![ ](bars.svg#image-rw_skia-async) | [` 175 KB`](snapshots/image-rw_skia-async.png) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | `  57 ms` | ` 1.0×` ![ ](bars.svg#gradients_canvas)     | [` 133 KB`](snapshots/gradients_canvas.jpg)     |\n| *@napi-rs/canvas*      | `  25 ms` | ` 2.3×` ![ ](bars.svg#gradients_napi)       | [` 130 KB`](snapshots/gradients_napi.jpg)       |\n| *skia-canvas (serial)* | `   7 ms` | ` 7.8×` ![ ](bars.svg#gradients_skia-sync)  | [` 130 KB`](snapshots/gradients_skia-sync.jpg)  |\n| *skia-canvas (async)*  | `   3 ms` | `16.3×` ![ ](bars.svg#gradients_skia-async) | [` 130 KB`](snapshots/gradients_skia-async.jpg) |"
+    },
+    {
+      "url": "https://github.com/samizdatco/canvas-benchmarks/blob/97227430c638abe4002ab028fcf7d84dec60475f/results/darwin-arm64/2026-10-01/index.md",
+      "quote": "| *canvas*               | `  24 ms` | ` 1.0×` ![ ](bars.svg#text_canvas)     | [` 161 KB`](snapshots/text_canvas.png)     |\n| *@napi-rs/canvas*      | `  19 ms` | ` 1.2×` ![ ](bars.svg#text_napi)       | [` 155 KB`](snapshots/text_napi.png)       |\n| *skia-canvas (serial)* | `  14 ms` | ` 1.7×` ![ ](bars.svg#text_skia-sync)  | [` 127 KB`](snapshots/text_skia-sync.png)  |\n| *skia-canvas (async)*  | `   4 ms` | ` 5.7×` ![ ](bars.svg#text_skia-async) | [` 127 KB`](snapshots/text_skia-async.png) |"
+    }
+  ],
+  "checked": "2026-12-08"
+}

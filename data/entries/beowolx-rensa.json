@@ -1,0 +1,75 @@
+{
+  "id": "https://github.com/beowolx/rensa",
+  "name": "Rensa (MinHash and LSH deduplication, Python package)",
+  "domain": "crypto-and-hashing",
+  "category": "similarity-hashes",
+  "baseline": "datasketch (MinHash and MinHashLSH, Python with NumPy); FastSketchLSH",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline '600x faster than Datasketch' (608.52x on average, 11.92x over FastSketch) is measured with Rensa's rho pipeline, which samples token positions, against Datasketch's full-set MinHash, so the two sides do not compute the same signatures; the README itself says rho's results depend on document length and token order. No figure is published for Rensa's full-set R-MinHash against Datasketch, the like-for-like comparison, and the per-dataset numbers are only in a chart.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script and its datasets are public, but no CPU, OS or versions are given and per-dataset results are only in an image.",
+  "claimed_speedup": "Average over seven datasets, sketch construction plus LSH duplicate detection (rho batch pipeline, 128 slots, eight bands, 0.8 threshold, one and eight threads): 608.52x faster than Datasketch, 11.92x faster than FastSketch",
+  "workload": "Build MinHash signatures and find near-duplicates with LSH on seven Hugging Face text datasets (FineFineWeb, CodeFeedback, AG News, Pinecone dedup, and others), in one-thread and eight-thread runs.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/benchmarks/full_benchmark.py",
+  "repo_url": "https://github.com/beowolx/rensa",
+  "docs_url": "https://pypi.org/project/rensa/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython wheels for Linux, macOS and Windows; runtime dispatch to NEON, AVX2 or AVX-512",
+  "install": "pip install rensa",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-30",
+  "one_liner": "Rust MinHash/LSH for Python; its sampling rho pipeline is 608x faster than Datasketch on average, a comparison against full-set MinHash rather than like for like.",
+  "how_it_is_fast": "R-MinHash adapts Fast Similarity Sketching so most tokens hash once into a slot rather than once per slot, skips updates that cannot change the signature, uses SIMD kernels chosen at run time, reads CPython strings directly and processes whole batches and LSH banding in Rust (with Rayon for large batches). The headline pipeline additionally samples token positions instead of hashing every token.",
+  "use_it_when": [
+    "You deduplicate large text corpora by token overlap and want a fast approximate filter before exact checks",
+    "You want compact 32-bit-slot signatures and batch APIs that avoid a Python object per document"
+  ],
+  "skip_it_when": [
+    "Token order or document length must not affect results: use full-set R-MinHash, which has no published comparison against Datasketch",
+    "You need Weighted MinHash or HyperLogLog, which Datasketch has and Rensa does not"
+  ],
+  "caveats": [
+    "The 608.52x average compares Rensa's sampling rho pipeline with Datasketch's full MinHash, not the same algorithm",
+    "No hardware, OS or library versions are stated; per-dataset times are only in a chart (bench_time_full_suite.png)",
+    "Signatures from Rensa 0.4.x and earlier are incompatible with 0.5.0 and later"
+  ],
+  "tradeoffs": [
+    "Signatures are not interchangeable with Datasketch's",
+    "Rho trades recall for throughput"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/README.md",
+      "quote": "Rensa's rho batch pipeline averaged **600× faster than Datasketch** and\n**12× faster than FastSketch**."
+    },
+    {
+      "url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/README.md",
+      "quote": "| Rensa vs. [Datasketch](https://ekzhu.com/datasketch/) | **608.52× faster** |"
+    },
+    {
+      "url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/README.md",
+      "quote": "| Rensa vs. [FastSketch](https://github.com/pzcddm/FastSketchLSH) | **11.92× faster** |"
+    },
+    {
+      "url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/README.md",
+      "quote": "measures sketch construction and\nduplicate detection together across seven datasets, using 128 signature slots,\neight LSH bands, a 0.8 threshold, and both one-thread and eight-thread runs. It\nuses Rensa's rho pipeline, which samples token positions to increase throughput."
+    },
+    {
+      "url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/README.md",
+      "quote": "Rho samples token\npositions, so document length and token order affect which duplicates it finds."
+    },
+    {
+      "url": "https://github.com/beowolx/rensa/blob/86b9c4c9e71ac383cb1d7fbb3dc50b473c25430e/benchmarks/full_benchmark.py",
+      "quote": "ENGINE_KEYS = (\"datasketch\", \"fastsketch\", \"rensa\")"
+    }
+  ],
+  "checked": "2026-12-08"
+}

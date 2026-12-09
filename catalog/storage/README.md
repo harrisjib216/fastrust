@@ -44,6 +44,7 @@
 | [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](database-servers/particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |
 | [**pgrust (PostgreSQL rewritten in Rust, with the Gravity engine and pgrcolumnar)**](database-servers/malisper-pgrust.md) | PostgreSQL rewritten in Rust with a JIT-compiled vectorized engine and columnar tables; on ClickBench it beats ClickHouse 2.2x hot and 6.5x cold on a c6a.4xlarge. | B | ✅ Holds up |
 | [**ScramDB (PostgreSQL-compatible HTAP database)**](database-servers/scramdb-com.md) | Closed-source, PostgreSQL-compatible HTAP database; on ClickBench it is 390x faster than stock PostgreSQL and ahead of distributed rivals, but level with DuckDB. | B | ✅ Holds up |
+| [**RadixOx**](database-servers/joshuabouchat-radixox.md) | A Redis-protocol key-value server on an adaptive radix tree and a hand-written io_uring loop, about 1.4x-1.6x Valkey's throughput on one to three cores. | C | ✅ Holds up |
 | [**PgDog (PostgreSQL pooler, load balancer and sharding proxy)**](database-servers/pgdogdev-pgdog.md) | Multi-threaded Rust Postgres pooler and sharding proxy; ahead of PgBouncer at high connection counts on an 8-core box, behind it on a 4 vCPU VM in an independent test. | B | 🟡 Holds up in part |
 | [**Ember (Redis-compatible distributed cache)**](database-servers/kacy-ember.md) | Rust Redis-compatible cache with Raft and sharding; 1.8-1.9x Redis in redis-benchmark, but behind Redis on mixed memtier workloads and p99 latency. | C | 🟡 Holds up in part |
 | [**FeOx Server (Redis-compatible server)**](database-servers/mehrantsi-feox-server.md) | Redis-protocol server on the FeOxDB engine; about 2x Redis's pipelined throughput on a 16-core Mac, against a Redis of unstated version and configuration. | C | 🟡 Holds up in part |
@@ -152,6 +153,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**kafka-crab-js (Kafka client for Node.js on Rust and librdkafka, against KafkaJS)**](datastore-clients/flash-tecnologia-crab-js.md) | Kafka client for Node.js built on Rust, napi-rs and librdkafka that consumed small messages 1.98x faster than KafkaJS in batch mode and 1.40x faster one message at a time, with less JS heap. | A | ✅ Holds up |
 | [**clickhouse-arrow (native-protocol ClickHouse client with Arrow)**](datastore-clients/georgeleepatterson-clickhouse-arrow.md) | ClickHouse client over the native protocol with Arrow RecordBatch I/O; 1.1x to 1.45x faster than the official HTTP client in its own benchmark. | A | 🟡 Holds up in part |
 | [**redust (async Redis client and RESP parser)**](datastore-clients/appellation-redust.md) | A small async Redis client whose README shows parity with redis-rs on single commands and about 1.3x on 1000-command pipelines; its RESP parser is several times faster in isolation. | A | 🟡 Holds up in part |
 | [**amqprs (async RabbitMQ / AMQP 0-9-1 client)**](datastore-clients/gftea-amqprs.md) | Lock-free async RabbitMQ client; published twice as fast as lapin 2.1 with a third of the CPU in its author's 2023 test, but level with it on consuming. | C | 🟡 Holds up in part |
@@ -169,6 +171,7 @@
 |---|---|:-:|---|
 | [**fliplru (two-generation LRU cache with a sizing signal)**](caches/ddalton-fliplru.md) | Two-generation LRU: 2.2x faster puts and 1.2x faster gets than the lru crate, but a lower hit ratio at equal memory. | A | ✅ Holds up |
 | [**quick_cache (S3-FIFO concurrent cache)**](caches/arthurprs-quick-cache.md) | Sharded S3-FIFO cache: up to 5.5x the hit ratio of Mutex<LRU> at similar per-op cost, about 4x faster than Mini Moka. | C | ✅ Holds up |
+| [**cachebox (in-memory caches, Python package)**](caches/awolverp-cachebox.md) | Rust-backed LRU/LFU/TTL caches and memoizing decorators for Python; 1.4-10.5x faster per operation than cachetools in its benchmark, short of the claimed 10-50x. | A | 🟡 Holds up in part |
 | [**schnellru (LRU map on one hash table)**](caches/koute-schnellru.md) | LRU map built into one hashbrown table; 1.06x-1.43x faster than the lru crate in a third-party run, short of the README's 'up to 2x'. | A | 🟡 Holds up in part |
 | [**moka (TinyLFU concurrent cache, with Mini Moka)**](caches/moka-rs-moka.md) | Caffeine-style cache with TTL and listeners; 4.5x the hit ratio of Mutex<LRU> on a search trace, but 7.3x the per-op cost. | B | 🟡 Holds up in part |
 | [**TinyUFO (Pingora's S3-FIFO + TinyLFU concurrent cache)**](caches/cloudflare-pingora-tinyufo.md) | Lock-free S3-FIFO + TinyLFU cache: 21x a Mutex<lru> on contended reads of 100 keys, but slower than Mutex<LRU> on every eviction-heavy trace. | B | 🟡 Holds up in part |

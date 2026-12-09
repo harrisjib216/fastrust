@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/brooooooklyn/simple-git",
+  "name": "@napi-rs/simple-git (libgit2 for Node.js, against spawning git)",
+  "domain": "tooling",
+  "category": "version-control",
+  "baseline": "Spawning the git CLI from Node.js with child_process.exec (what simple-git and most build tools do)",
+  "verdict": "confirm",
+  "verdict_reason": "Looking up a file's last commit date 1,000 times took 65 ms through the in-process libgit2 binding against 1.9 s for 1,000 concurrent `git log -1` child processes, about 29x. The gain is process-spawn overhead, not faster git internals, and the run is from 2022 on unstated hardware.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single run with the script in the repository (performance.mjs), but no hardware, OS, Node.js or git version and no repetition.",
+  "claimed_speedup": "1,000 lookups of a file's latest commit date: child process 1.9s, @napi-rs/simple-git 65ms, about 29x (derived from page data)",
+  "workload": "getFileLatestModifiedDateAsync('src/lib.rs') 1,000 times concurrently against 1,000 concurrent exec('git log -1 --format=%cd --date=iso src/lib.rs') calls in the package's own repository",
+  "metric": "total wall time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "@napi-rs/simple-git (git2-rs with vendored libgit2); Node.js and git versions not stated",
+  "benchmark_date": "2022-03-14",
+  "benchmark_url": "https://github.com/Brooooooklyn/simple-git/blob/566bf028cae9fe4af07a8e27d535186f4951d1f3/README.md",
+  "repo_url": "https://github.com/Brooooooklyn/simple-git",
+  "docs_url": "https://www.npmjs.com/package/@napi-rs/simple-git",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Node.js addon (napi-rs) with prebuilt binaries for Windows, macOS, Linux (glibc and musl), FreeBSD and Android; libgit2 and OpenSSL vendored",
+  "install": "npm install @napi-rs/simple-git",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-04",
+  "one_liner": "Node.js binding of git2-rs/libgit2 that answered 1,000 last-modified-date queries in 65 ms where spawning git took 1.9 s.",
+  "how_it_is_fast": "The repository is opened once and every query runs in-process through libgit2 on the libuv thread pool, so there is no fork/exec, no git startup (config, index and pack discovery) and no stdout parsing per call. Spawning git pays all of that for each of the 1,000 lookups.",
+  "use_it_when": [
+    "Static-site generators or docs tools that stamp last-modified dates on many files",
+    "Any tool that runs many small read-only git queries per build"
+  ],
+  "skip_it_when": [
+    "You run a handful of git commands: spawn cost is milliseconds and simplicity wins",
+    "You need full git CLI behaviour (hooks, credential helpers, porcelain output); libgit2 differs in places"
+  ],
+  "caveats": [
+    "One run from March 2022 with no hardware, OS, Node.js or git version",
+    "1,000 child processes were launched concurrently, which also measures the OS's process-spawn throughput",
+    "The speedup is per-call overhead; a single large git operation would not show it"
+  ],
+  "tradeoffs": [
+    "Bundles libgit2 and OpenSSL in the native binary",
+    "libgit2's feature set and edge-case behaviour lag the git CLI"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Brooooooklyn/simple-git/blob/566bf028cae9fe4af07a8e27d535186f4951d1f3/README.md",
+      "quote": "Compared with the `exec` function, which gets the file's latest modified date by spawning a child process. Getting the latest modified date from the file 1000 times:"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/simple-git/blob/566bf028cae9fe4af07a8e27d535186f4951d1f3/README.md",
+      "quote": "Child process took 1.9s\n@napi-rs/simple-git took 65ms"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/simple-git/blob/566bf028cae9fe4af07a8e27d535186f4951d1f3/performance.mjs",
+      "quote": "`git log -1 --format=%cd --date=iso ${FILE}`"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/simple-git/blob/566bf028cae9fe4af07a8e27d535186f4951d1f3/performance.mjs",
+      "quote": "repo.getFileLatestModifiedDateAsync(FILE)"
+    },
+    {
+      "url": "https://github.com/Brooooooklyn/simple-git/blob/566bf028cae9fe4af07a8e27d535186f4951d1f3/Cargo.toml",
+      "quote": "git2 = { version = \"0.21\", features = [\"default\", \"vendored-libgit2\", \"vendored-openssl\"] }"
+    }
+  ],
+  "checked": "2026-12-08"
+}

@@ -1,0 +1,83 @@
+{
+  "id": "https://github.com/vladbpython/hel",
+  "name": "hel-rs (Hybrid Event Link)",
+  "domain": "concurrency-and-runtime",
+  "category": "channels",
+  "baseline": "crossbeam-channel 0.5 bounded channels (one per shard, routed by the same key hash) and flume 0.12",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's charts show hel's sharded MPMC ahead of equally sharded crossbeam-channel and well ahead of flume in sync and Tokio async runs on an 8-core Intel and on Apple machines. The figures exist only as chart images, the gain comes from splitting one queue into independent per-core rings (which gives per-shard rather than global FIFO ordering), and the author recommends crossbeam or flume instead on cloud VMs with shared vCPUs.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; benchmark code is public, but every comparison number is in chart images, with hardware only in the chart titles.",
+  "claimed_speedup": "Charts only: hel's key-routed and round-robin sharded channels plotted above sharded crossbeam-channel and flume in messages per second for sync and async MPMC. The only figures in text are its own SPSC shards on an Apple M2 Max: '~250 M/s per element, ~410 M/s batched'",
+  "workload": "One million Binance trade-tick structs (~80 B, Copy) per run, sent through MPMC and SPSC configurations with varying producer and shard counts, sync threads and Tokio tasks.",
+  "metric": "throughput",
+  "hardware": "Intel Core i9 (T2 Mac, 2.3 GHz, 8 cores) under Ubuntu 26.04 and macOS; Apple M2 Max (from chart titles and README)",
+  "os": "Ubuntu 26.04 and macOS",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+  "repo_url": "https://github.com/vladbpython/hel",
+  "docs_url": "https://docs.rs/hel-rs",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any; tuned for dedicated cores on Linux and macOS",
+  "install": "cargo add hel-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-13",
+  "one_liner": "A sharded bounded MPMC/SPSC channel with one API for sync and async, charted ahead of sharded crossbeam-channel and flume on dedicated cores.",
+  "how_it_is_fast": "Instead of one ring shared by every producer, hel creates N independent Vyukov-style bounded rings and routes each message by key or round-robin, so producers rarely contend on the same tail index and SPSC shards need plain stores instead of CAS. Batched send/receive amortizes the atomic traffic further.",
+  "use_it_when": [
+    "Many producers and consumers on dedicated physical cores, where per-key ordering is enough",
+    "Code that needs the same channel from sync threads and async tasks, plus a worker pool that does not lose messages on handler panics"
+  ],
+  "skip_it_when": [
+    "Cloud VMs with shared vCPUs: the author recommends crossbeam or flume there",
+    "You need an unbounded queue, broadcast, global FIFO across all producers, or native select over several channels"
+  ],
+  "caveats": [
+    "No numbers in text for the comparisons; the charts are the only source",
+    "Sharding changes semantics: ordering holds per shard or key, not across the whole channel",
+    "Results depend on matching shard count to physical cores; the README notes 16 shards already slower on a 12-core M2 Max"
+  ],
+  "tradeoffs": [
+    "Memory grows with capacity times shard count",
+    "Capacity must be a power of two; fan-in through recv_any() is slower than dedicated consumers"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "A high-performance sharded bounded MPMC/SPSC channel library for Rust with unified sync and async API."
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "hel is also sharded. Instead of one ring buffer shared by all producers, hel creates N independent ring buffers."
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "> Benchmarks use 1 000 000 messages per run; payload is a Binance trade tick (Copy struct, &'static str fields, ~80 B). Higher is better."
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "![intel_linux_sync_mpmc](images/intel_linux_sync_mpmc.png)"
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "**Apple M2 Max (8 P-cores + 4 E-cores):**"
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "8 shards -> best for SPSC too (~250 M/s per element, ~410 M/s batched);"
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/README.md",
+      "quote": "For cloud VMs with shared vCPUs, consider crossbeam or flume."
+    },
+    {
+      "url": "https://github.com/vladbpython/hel/blob/7367110ce334a8173b5d2580199fa59ddef0109a/benches/trade_bench.rs",
+      "quote": ".map(|_| crossbeam_channel::bounded::<Trade>(1024))"
+    }
+  ],
+  "checked": "2026-12-08"
+}

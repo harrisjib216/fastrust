@@ -7,4 +7,5 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**floDl (Rust deep learning framework on libtorch)**](flodl-labs-flodl.md) | Rust deep learning framework on libtorch; training epochs ran up to 31% faster than eager PyTorch on dispatch-bound models and tied on compute-bound ones. | A | ✅ Holds up |
+| [**Ferrotensor (LoRA fine-tuning and training on any GPU through wgpu)**](puranikyashaswin-ferrotensor.md) | A Rust LoRA fine-tuning and training stack on wgpu that runs steps about 1.1x to 1.9x faster than eager PyTorch + PEFT on an A10G, but still loses to compiled PyTorch. | A | 🟡 Holds up in part |
 | [**burn-flex (Burn's CPU backend)**](tracel-ai-burn-burn-flex.md) | Burn's from-scratch CPU backend that replaced burn-ndarray; 2-4x faster on convolutions and large matmul in the team's own run, level on f32 elementwise ops. | C | 🟡 Holds up in part |

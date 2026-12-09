@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**@napi-rs/simple-git (libgit2 for Node.js, against spawning git)**](brooooooklyn-simple-git.md) | Node.js binding of git2-rs/libgit2 that answered 1,000 last-modified-date queries in 65 ms where spawning git took 1.9 s. | C | ✅ Holds up |
 | [**gitoxide (gix, pure-Rust Git: pack resolution, checkout, status)**](gitoxidelabs-gitoxide.md) | Pure-Rust Git implementation whose parallel pack resolution and checkout beat Git by 1.6x to 3.3x on many cores in its own 2026 runs, at near parity on one thread. | C | ✅ Holds up |
 | [**Mercurial's Rust extensions (hg-core, Rust status, rhg)**](foss-heptapod-net-mercurial-mercurial-devel.md) | The Rust core of Mercurial made hg status about 3x faster on large working copies in its developers' 2020 measurements, and update from an empty working copy up to 4x faster in 2024. | C | ✅ Holds up |
 | [**git-bolt-b3 (BLAKE3 + zstd Git storage prototype)**](jasonhadler25-git-bolt-b3.md) | Experimental Git storage engine on BLAKE3 and zstd; 24x faster ingest and 23x faster fsck than Git on Linux, but slower status and 10x larger history. | C | 🟡 Holds up in part |

@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/tochka-public/xmltodict_rs",
+  "name": "xmltodict-rs (XML to dict, Python package)",
+  "domain": "tooling",
+  "category": "python-extensions",
+  "baseline": "xmltodict, the pure-Python XML-to-dict converter it mirrors (0.13.x and 0.14.x behaviour)",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says 5-10x faster than xmltodict, and its table gives approximate factors only (parse ~8x, ~6x and ~5x for 0.3 KB, 15 KB and 150 KB documents; unparse ~10x, ~8x, ~7x). No timings, machine, or versions are published, so the numbers cannot be checked beyond the fact that a benchmark script exists; the gain also shrinks as documents grow.",
+  "evidence_tier": "D",
+  "tier_reason": "Directional, first-party factors (each prefixed with ~) with no raw timings, hardware or versions; only the benchmark script is public.",
+  "claimed_speedup": "5-10x faster than pure Python implementation. Parse: ~8x faster (0.3KB), ~6x faster (15KB), ~5x faster (150KB); unparse: ~10x, ~8x, ~7x faster",
+  "workload": "xmltodict.parse and unparse against xmltodict_rs on generated XML of about 0.3 KB, 15 KB and 150 KB.",
+  "metric": "latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Rust 1.91.0 (rust-toolchain.toml)",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/README.md",
+  "repo_url": "https://github.com/tochka-public/xmltodict_rs",
+  "docs_url": "https://pypi.org/project/xmltodict-rs/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython 3.10+ wheels",
+  "install": "pip install xmltodict-rs",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-10-23",
+  "one_liner": "An API-compatible Rust port of xmltodict; claims ~5-8x faster parse and ~7-10x faster unparse, with no published timings.",
+  "how_it_is_fast": "Parsing runs in Rust and builds the nested dicts directly, so the per-element SAX callbacks that xmltodict handles in Python (start, characters, end, attribute dict building) are skipped; unparse writes the XML string in Rust instead of through xml.sax.saxutils.",
+  "use_it_when": [
+    "You convert many small or medium XML documents to dicts with xmltodict and want the same output faster"
+  ],
+  "skip_it_when": [
+    "Documents are large: the claimed gain falls to ~5x at 150 KB, and a streaming parser (lxml iterparse) may suit better",
+    "You rely on xmltodict's streaming item_callback mode or on behaviour beyond the 0.13/0.14 compatibility lines"
+  ],
+  "caveats": [
+    "Only rounded factors are published: no times, machine, Python or library versions",
+    "First-party"
+  ],
+  "tradeoffs": [
+    "Version-pinned compatibility: each xmltodict_rs minor line matches one xmltodict minor line",
+    "A compiled dependency"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/README.md",
+      "quote": "-  **High Performance** - 5-10x faster than pure Python implementation"
+    },
+    {
+      "url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/README.md",
+      "quote": "| Operation | Small (0.3KB) | Medium (15KB) | Large (150KB) |"
+    },
+    {
+      "url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/README.md",
+      "quote": "| Parse     | ~8x faster    | ~6x faster    | ~5x faster    |"
+    },
+    {
+      "url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/README.md",
+      "quote": "| Unparse   | ~10x faster   | ~8x faster    | ~7x faster    |"
+    },
+    {
+      "url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/README.md",
+      "quote": "uv run python benches/accurate_benchmark.py"
+    },
+    {
+      "url": "https://github.com/tochka-public/xmltodict_rs/blob/3448cdda4b9d1b45c53c8212266b49b0f20eb911/rust-toolchain.toml",
+      "quote": "channel = \"1.91.0\""
+    }
+  ],
+  "checked": "2026-12-08"
+}

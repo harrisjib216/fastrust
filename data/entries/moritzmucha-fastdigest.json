@@ -1,0 +1,73 @@
+{
+  "id": "https://github.com/moritzmucha/fastdigest",
+  "name": "fastDigest (t-digest quantile sketches, Python package)",
+  "domain": "collections",
+  "category": "probabilistic-filters",
+  "baseline": "tdigest (CamDavidsonPilon/tdigest, pure Python); pytdigest (C core with NumPy)",
+  "verdict": "confirm",
+  "verdict_reason": "Building a t-digest from 1,000,000 values and estimating the median took 20 ms with fastDigest against 9,773 ms with the pure-Python tdigest package (480x) and 66 ms with the C-backed pytdigest (about 3.3x). 'Up to hundreds of times faster than other Python implementations' holds against tdigest; the gap to the compiled alternative is a few times, not hundreds.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark script is in the repository and the machine and Python version are stated, but the table is the average of ten runs of a single task, with no library versions.",
+  "claimed_speedup": "Construct a digest of 1,000,000 values and estimate the median: tdigest 9,773 ms (1x), pytdigest 66 ms (148x), fastdigest 20 ms (480x)",
+  "workload": "Construct a t-digest of 1,000,000 uniformly distributed random values and estimate the median, average of 10 consecutive runs.",
+  "metric": "time",
+  "hardware": "MacBook Pro (Apple M4 Pro)",
+  "os": "macOS 15.7.2 Sequoia",
+  "toolchain": "CPython 3.12.12",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/README.md",
+  "repo_url": "https://github.com/moritzmucha/fastdigest",
+  "docs_url": "https://pypi.org/project/fastdigest/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core (PyO3) with a Python API",
+  "platforms": "CPython 3.10+ wheels",
+  "install": "pip install fastdigest",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-15",
+  "one_liner": "A Rust t-digest for Python; builds a 1M-value digest and estimates the median 480x faster than the pure-Python tdigest package and 3.3x faster than pytdigest.",
+  "how_it_is_fast": "Values are buffered and merged into centroids in Rust in batches, so the per-value work (insertion, compression, centroid search) never runs in the interpreter; the tdigest package does that per value in Python over a balanced tree of centroids.",
+  "use_it_when": [
+    "You compute streaming or mergeable percentiles (latency p99, data profiling) from Python over large or many datasets",
+    "You are migrating from tdigest: fastDigest reads tdigest's dicts and keeps a similar API"
+  ],
+  "skip_it_when": [
+    "Data fits in memory and an exact numpy.percentile is fast enough"
+  ],
+  "caveats": [
+    "First-party, one task, one machine",
+    "The comparison with pytdigest (148x vs tdigest) shows a compiled alternative already gets most of the gain; fastDigest's lead over it is about 3.3x (derived from page data)"
+  ],
+  "tradeoffs": [
+    "A compiled dependency",
+    "Approximate quantiles, as with any t-digest"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/README.md",
+      "quote": "- **Blazing fast**: Rust-powered performance, up to hundreds of times faster than other Python implementations."
+    },
+    {
+      "url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/README.md",
+      "quote": "- *Task:* Construct a digest of 1,000,000 uniformly distributed random values and estimate their median (average of 10 consecutive runs).\n- *Test environment:* Python 3.12.12, MacBook Pro (M4 Pro), macOS 15.7.2 Sequoia"
+    },
+    {
+      "url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/README.md",
+      "quote": "| tdigest            | 9,773     | 1x             |"
+    },
+    {
+      "url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/README.md",
+      "quote": "| pytdigest          | 66        | 148x           |"
+    },
+    {
+      "url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/README.md",
+      "quote": "| **fastdigest**     | **20**    | **480x**       |"
+    },
+    {
+      "url": "https://github.com/moritzmucha/fastdigest/blob/34d322f073e48eadcf3c54ec112d14c04fc7594f/benchmark.py",
+      "quote": "N = 1_000_000  # size of the dataset"
+    }
+  ],
+  "checked": "2026-12-08"
+}
