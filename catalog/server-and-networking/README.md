@@ -38,6 +38,14 @@
 | [**hyper-util (hyper's own client, used directly instead of reqwest)**](http-clients/hyperium-hyper-util.md) | hyper's connection-pooling client without reqwest's layers: 1.4-1.6x the throughput at thousands of concurrent h2c requests on one core, but level with reqwest on sequential requests. | B | 🟡 Holds up in part |
 | [**ureq (blocking HTTP client)**](http-clients/algesten-ureq.md) | Blocking HTTP client with a small dependency tree; no measured speed advantage over reqwest for sequential requests. | B | ❌ Doesn't hold up |
 
+## [Web crawling and scraping frameworks](web-scraping/README.md)
+
+**The default:** Scrapy (Python).
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**kumo (async web crawling framework)**](web-scraping/wihlarkop-kumo.md) | Scrapy-style async crawler in Rust: 69x Scrapy and 3x Colly on a 0.08 s mock run, 4-31% faster on a real site, less memory. | A | 🟡 Holds up in part |
+
 ## [Protocol Buffers and RPC](protobuf-and-rpc/README.md)
 
 **The default:** prost and tonic.
@@ -115,6 +123,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**mail-parser (RFC 5322 and MIME e-mail parser)**](protocol-parsing/stalwartlabs-mail-parser.md) | Stalwart's zero-copy MIME parser: about 3x mailparse's throughput in its September 2026 benchmark, and 9x to 31x the C libraries GMime, VMime, libEtPan! and Dovecot. | A | ✅ Holds up |
+| [**rs1090 (Mode S / ADS-B decoder, with Python bindings)**](protocol-parsing/xoolive-jet1090-rs1090.md) | Mode S/ADS-B decoder: 2.2x Cython pyModeS on one core from Python, 21x pure-Python pyModeS with all cores in Rust. | C | ✅ Holds up |
 | [**sse-core (Server-Sent Events parser)**](protocol-parsing/pizzasbear-sse-rs.md) | Resumable state-machine parser for Server-Sent Events; 4x to 246x eventsource-stream's throughput and far less sensitive to fragmented reads. | C | ✅ Holds up |
 | [**mailrs (Rust mail-server suite and its standalone RFC 5322, iCalendar, SMTP and IMAP parser crates)**](protocol-parsing/goliajp-mailrs.md) | Rust mail-protocol parsers: 4x libical on iCalendar and up to 12.5x smtp-codec, but '31x Go net/mail' compares a lazy scan with a full parse. | C | 🟡 Holds up in part |
 | [**verilith-dns (Verus-verified DNS message parser and serializer)**](protocol-parsing/crates-io-crates-verilith-dns.md) | A formally verified DNS message parser and serializer whose own benchmark reads messages 2.9x to 4.9x and writes them 4.6x to 5x faster than hickory-proto. | C | 🟡 Holds up in part |

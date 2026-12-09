@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**DashMap (sharded RwLock hash map)**](xacrimon-dashmap.md) | Sharded concurrent HashMap with a HashMap-like &self API; scales far past RwLock<HashMap> under contention but is slower single-threaded. | A | ✅ Holds up |
 | [**leapfrog (LeapMap concurrent hash map)**](robclu-leapfrog.md) | Lock-free concurrent map using leapfrog probing; about 12x RwLock<HashMap> throughput at 16 threads on reads, with value-type restrictions. | A | ✅ Holds up |
+| [**folklore (lock-free fixed-capacity concurrent hash map)**](callumbirks-folklore.md) | Lock-free 'folklore' hash map from Maier et al.: 3.5x RwLock<HashMap> at 8 threads, but 2-byte values and fixed capacity only. | C | ✅ Holds up |
 | [**whirlwind (async sharded HashMap)**](fortress-build-whirlwind.md) | Sharded HashMap with async (tokio RwLock) shard locks; scales far past a single RwLock<HashMap> and edges out DashMap in an async benchmark. | C | ✅ Holds up |
 | [**evmap (left-right eventually consistent map)**](jonhoo-evmap.md) | Eventually consistent multi-value map built on left-right; lock-free reads that scale, at the cost of slow, batched writes. | A | 🟡 Holds up in part |
 | [**flurry (port of Java's ConcurrentHashMap)**](jonhoo-flurry.md) | Rust port of Java's ConcurrentHashMap; scales on reads but has memory and write-throughput problems its author acknowledges. | A | 🟡 Holds up in part |
