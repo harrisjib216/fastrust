@@ -1,0 +1,96 @@
+{
+  "id": "https://github.com/apoint123/ferrous-opencc",
+  "name": "ferrous-opencc (Simplified/Traditional Chinese conversion, against OpenCC C++)",
+  "domain": "text-processing",
+  "category": "nlp-text",
+  "baseline": "OpenCC (C++), the reference Open Chinese Convert library, using its own Google Benchmark suite on GitHub Actions macos-latest",
+  "verdict": "downgrade",
+  "verdict_reason": "The README's 3.2-5.9x conversion speedups compare ferrous-opencc's CI run with OpenCC's 2026-04-16 CI results (long-text s2t 327 ms, s2t x100000 718 ms). OpenCC 1.3.1's own benchmark of 2026-05-09 on the same runner type reports 73.5 ms and 107 ms for those cases, faster than ferrous-opencc's 103 ms and 126 ms, so the conversion advantage no longer holds against current OpenCC. Initialization remains far faster (s2t 785 µs vs 26,775 µs, about 34x, derived from page data) because ferrous-opencc embeds its dictionaries as FSTs.",
+  "evidence_tier": "C",
+  "tier_reason": "Both sides run mirrored benchmarks on GitHub Actions macos-latest and both suites are public, but the runs are on different VMs at different dates, and the README's baseline numbers predate an OpenCC release that changed them.",
+  "claimed_speedup": "README (vs OpenCC 2026-04-16): convert_long_text/s2t 103 ms vs 327 ms (~3.2x), convert/s2t/100000 126 ms vs 718 ms (~5.7x), init s2t 785 µs vs 26,385 µs (~34x). OpenCC 1.3.1 (2026-05-09): long-text s2t 73.5 ms, s2t/100000 107 ms, init s2t 26775 us",
+  "workload": "OpenCC's benchmark set: dictionary initialization per config, converting a long classical text (Zuozhuan) and 100-100,000 repeated lines",
+  "metric": "time per operation (Criterion vs Google Benchmark)",
+  "hardware": "GitHub Actions macos-latest runners",
+  "os": "macOS",
+  "toolchain": "",
+  "benchmark_date": "2026-04",
+  "benchmark_url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+  "repo_url": "https://github.com/apoint123/ferrous-opencc",
+  "docs_url": "https://docs.rs/ferrous-opencc",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; WASM and C bindings",
+  "install": "cargo add ferrous-opencc",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-11",
+  "one_liner": "Pure-Rust OpenCC with embedded FST dictionaries: about 34x faster to initialise, but its 3-6x conversion lead was against an OpenCC release that has since become faster than it.",
+  "how_it_is_fast": "Dictionaries are prebuilt finite-state transducers embedded in the binary, so a converter is ready without parsing dictionary files; conversion uses FST longest-prefix lookups.",
+  "use_it_when": [
+    "Many short-lived converters or cold starts (serverless, CLI), where initialization dominates",
+    "You want OpenCC conversion without a C++ dependency or WASM"
+  ],
+  "skip_it_when": [
+    "Bulk conversion speed is the goal: current OpenCC (1.3.1) converts long texts faster in its own benchmark"
+  ],
+  "caveats": [
+    "Cross-run comparison on different CI VMs",
+    "The README's OpenCC numbers predate OpenCC 1.3.1"
+  ],
+  "tradeoffs": [
+    "Embedded dictionaries enlarge the binary"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+      "quote": "All benchmarks were run on GitHub Actions (`macos-latest`) for a fair, apples-to-apples comparison with the [official OpenCC C++ benchmark]"
+    },
+    {
+      "url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+      "quote": "| `convert_long_text/s2t`   | 103 ms         | 327 ms     | ~3.2x   |"
+    },
+    {
+      "url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+      "quote": "| `convert/s2t/100000`      | 126 ms         | 718 ms     | ~5.7x   |"
+    },
+    {
+      "url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+      "quote": "| `s2t`   | 785 µs         | 26,385 µs  | ~34x    |"
+    },
+    {
+      "url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+      "quote": "OpenCC C++ results are from the [official OpenCC repository]"
+    },
+    {
+      "url": "https://github.com/BYVoid/OpenCC/blob/3c518094b40d5fe2a2761b5845b911b7943d4252/doc/benchmark.md",
+      "quote": "Results from Github CI, commit ID 2f56960 (ver.1.3.1), 2026-05-09, CMake macos-latest:"
+    },
+    {
+      "url": "https://github.com/BYVoid/OpenCC/blob/3c518094b40d5fe2a2761b5845b911b7943d4252/doc/benchmark.md",
+      "quote": "BM_Initialization/s2t/ocd2                                       26775   us      26771   us         27"
+    },
+    {
+      "url": "https://github.com/BYVoid/OpenCC/blob/3c518094b40d5fe2a2761b5845b911b7943d4252/doc/benchmark.md",
+      "quote": "BM_ConvertLongText/s2t/ocd2                                       73.5   ms       72.8   ms         11       25.63 MB/s"
+    },
+    {
+      "url": "https://github.com/BYVoid/OpenCC/blob/3c518094b40d5fe2a2761b5845b911b7943d4252/doc/benchmark.md",
+      "quote": "BM_Convert/s2t/ocd2/100000                                         107   ms        107   ms          7       42.11 MB/s"
+    },
+    {
+      "url": "https://github.com/BYVoid/OpenCC/blob/3c518094b40d5fe2a2761b5845b911b7943d4252/doc/benchmark.md",
+      "quote": "Results from Github CI, commit ID 9e80d5d, 2026-04-16, CMake macos-latest:"
+    },
+    {
+      "url": "https://github.com/BYVoid/OpenCC/blob/3c518094b40d5fe2a2761b5845b911b7943d4252/doc/benchmark.md",
+      "quote": "BM_ConvertLongText/s2t                327 ms          327 ms            2 bytes_per_second=5.45069M/s"
+    },
+    {
+      "url": "https://github.com/apoint123/ferrous-opencc/blob/08ee875359071d419157797566ebda69a11b546a/README.md",
+      "quote": "Utilizes `FST` (Finite State Transducers) for efficient dictionary lookups"
+    }
+  ],
+  "checked": "2026-12-09"
+}

@@ -1,0 +1,77 @@
+{
+  "id": "https://github.com/TongZhou2017/modtector",
+  "name": "Modtector (mutation and RT-stop signal counting for RNA modification and structure probing)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "bam-readcount (C++, the per-position base counter used for single-cell structure data) and samtools + bedtools pipelines; RNA-structure tools such as RNA Framework, ShapeMapper2 and icSHAPE-pipe also timed",
+  "verdict": "downgrade",
+  "verdict_reason": "The Bioinformatics application note's headline is a speedup exceeding 50-fold on single-cell data: across 143 cells Modtector averaged 2.96 minutes against 150.53 minutes for bam-readcount (50.84-fold), and 'over 100-fold' on other data. The text does not say how many threads Modtector used in that comparison (bam-readcount is single-threaded), and bam-readcount extracts only mutation signals. Against the samtools + bedtools pipeline across 1 to 64 threads the gain is a twofold speedup, and in the single-thread structure-probing benchmark Modtector was fastest in five of six datasets, with icSHAPE-pipe slightly faster in the sixth.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; scripts, commands and versions are deposited on Zenodo, but the text gives no hardware and the large ratios lack stated thread counts.",
+  "claimed_speedup": "Single-cell (n = 143): 2.96 minutes vs bam-readcount 150.53 minutes (50.84-fold); over 100-fold vs bam-readcount on other data; twofold speedup over samtools and bedtools pipelines; 22G human dataset in 5 minutes on 8 threads vs 64 threads for other multi-threaded tools",
+  "workload": "Counting mismatches and reverse-transcription stops per position from aligned RNA structure-probing and modification-mapping BAMs (E. coli, human HEK293, rRNA, and 143 single-cell BAMs).",
+  "metric": "time (wall time)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+  "repo_url": "https://github.com/TongZhou2017/modtector",
+  "docs_url": "https://crates.io/crates/modtector",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (rust-htslib)",
+  "platforms": "Linux and macOS (cargo)",
+  "install": "cargo install modtector",
+  "maintenance_status": "active (last commit 2026-02-08)",
+  "stars": null,
+  "last_commit": "2026-02-08",
+  "one_liner": "Rust mutation/RT-stop counter for RNA probing data: about 2x faster than samtools + bedtools pipelines; its 50x lead over bam-readcount on single-cell data comes without a stated thread count.",
+  "how_it_is_fast": "Counts mutation and stop events per strand and position in one multithreaded pass over the BAM through htslib, and applies corrections afterwards ('count-then-correct'), so counting parallelizes instead of interleaving with per-read correction.",
+  "use_it_when": [
+    "Joint mutation and RT-stop analysis (SHAPE-MaP, icSHAPE, m1A/m6A mapping) on large or single-cell datasets",
+    "Replacing samtools/bedtools plus custom scripts for per-position signals"
+  ],
+  "skip_it_when": [
+    "You only need generic per-base counts, where general pileup tools may suffice"
+  ],
+  "caveats": [
+    "Thread counts for the bam-readcount comparison are not stated in the text",
+    "bam-readcount extracts only mutation signals, so the tools do different work",
+    "First-party benchmark without hardware details"
+  ],
+  "tradeoffs": [
+    "Specialised to RNA modification and structure-probing signals"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": "It achieves multi-fold speedups on large-genome and high-coverage datasets, including completing HEK293 22G data analysis in 5 minutes, and show strong scalability on single-cell datasets with speedups exceeding 50-fold."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": "). Notably, it demonstrated a speedup of over 100-fold compared to bam-readcount, which is often used for single-cell data analysis ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": "In a real single-cell dataset test (n = 143), Modtector processed data in an average of 2.96 minutes, achieving a speedup of 50.84-fold over bam-readcount, which took an average of 150.53 minutes ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": "When compared with classic tools in RNA modification task, Modtector achieved a twofold speedup over conventional samtools ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": "For example, using only 8 threads, Modtector can process a 22G human dataset in just 5 minutes, whereas other multi-threaded tools require 64 threads to achieve comparable efficiency ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": ". Across the six representative resource benchmarks, Modtector achieved the fastest count-step runtime in five datasets and ranked second in the remaining dataset, where icSHAPE-pipe was slightly faster but extracted only four signal dimensions, whereas Modtector simultaneously extracted dual-signal and multi-feature information ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13533567/fullTextXML",
+      "quote": "presents challenges for tools like bam-readcount, which is slow and can only process mutation signals"
+    }
+  ],
+  "checked": "2026-12-09"
+}

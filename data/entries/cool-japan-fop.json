@@ -1,0 +1,66 @@
+{
+  "id": "https://github.com/cool-japan/fop",
+  "name": "fop (XSL-FO to PDF processor, against Apache FOP)",
+  "domain": "data-formats",
+  "category": "documents",
+  "baseline": "Apache FOP (Java), the XSL-FO formatter it reimplements",
+  "verdict": "reject",
+  "verdict_reason": "The README's 'real benchmark results' (10-1200x faster than Java FOP) are rounded approximations (~50 ms vs ~0.04 ms, <50 ms) with no machine, FOP version or method, and the repository's comparison benchmark only times the Rust crates; it says it 'can be used to compare against Java FOP' but never runs FOP. The 200x start-up row compares a JVM cold start with a native binary, which says nothing about formatting speed.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, approximate figures with no published Java measurement, hardware or harness for the baseline.",
+  "claimed_speedup": "Simple document render ~50ms vs ~0.04ms (~1200x); parse 1000-page doc ~500ms vs <50ms (~10x); startup ~2000ms (JVM) vs <10ms (~200x); headline 10-1200x",
+  "workload": "Unspecified: rendering a simple document and parsing a 1000-page XSL-FO document",
+  "metric": "time (approximate)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/cool-japan/fop/blob/053d00a5a29b4f1eac185691289498bb4c43c825/README.md",
+  "repo_url": "https://github.com/cool-japan/fop",
+  "docs_url": "https://docs.rs/fop",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add fop",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-05-16",
+  "one_liner": "Rust XSL-FO processor whose '10-1200x faster than Java FOP' table has no Java measurement behind it.",
+  "how_it_is_fast": "A native binary avoids JVM start-up; no profile of formatting work against FOP is published.",
+  "use_it_when": [],
+  "skip_it_when": [
+    "Choosing it over Apache FOP for speed on the strength of these numbers"
+  ],
+  "caveats": [
+    "Approximate numbers, no hardware or FOP version",
+    "The repository's benchmarks never run Java FOP",
+    "Start-up row compares JVM cold start"
+  ],
+  "tradeoffs": [
+    "Partial XSL-FO 1.1 coverage compared with Apache FOP"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/cool-japan/fop/blob/053d00a5a29b4f1eac185691289498bb4c43c825/README.md",
+      "quote": "Real benchmark results against Java Apache FOP:"
+    },
+    {
+      "url": "https://github.com/cool-japan/fop/blob/053d00a5a29b4f1eac185691289498bb4c43c825/README.md",
+      "quote": "| Simple document render | ~50ms | ~0.04ms | **~1200×** |\n| Parse 1000-page doc | ~500ms | <50ms | **~10×** |"
+    },
+    {
+      "url": "https://github.com/cool-japan/fop/blob/053d00a5a29b4f1eac185691289498bb4c43c825/README.md",
+      "quote": "| Startup time | ~2000ms (JVM) | <10ms | **~200×** |"
+    },
+    {
+      "url": "https://github.com/cool-japan/fop/blob/053d00a5a29b4f1eac185691289498bb4c43c825/README.md",
+      "quote": "**10–1200× faster than Java FOP**"
+    },
+    {
+      "url": "https://github.com/cool-japan/fop/blob/053d00a5a29b4f1eac185691289498bb4c43c825/benches/comparison_benchmarks.rs",
+      "quote": "//! These benchmarks measure key operations and can be used to compare\n//! against Java FOP or track performance regressions."
+    }
+  ],
+  "checked": "2026-12-09"
+}

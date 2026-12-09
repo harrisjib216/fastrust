@@ -1,0 +1,129 @@
+{
+  "id": "https://github.com/shnatsel/rust_derive_hash_fast",
+  "name": "derive_hash_fast (whole-struct hashing, against #[derive(Hash)])",
+  "domain": "collections",
+  "category": "hashers",
+  "baseline": "#[derive(Hash)], which feeds each field and slice element to the hasher separately",
+  "verdict": "confirm",
+  "verdict_reason": "In the published Criterion run, hashing a 128-bit compound struct with std's DefaultHasher took 8.09 ns instead of 13.00 ns (1.6x), a slice of 64-bit structs 0.97 µs instead of 7.00 µs (7.2x), and with rapidhash a 1,024-element slice of a u8 newtype 30.0 ns instead of 1.68 µs (about 56x; derived from page data). The README flags the one exception, which the data confirm: with FxHasher a 4-byte slice is slower (2.61 ns vs 1.88 ns). The author also notes bytemuck's and zerocopy's own ByteHash derives perform about the same.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark suite is in the repository and full Criterion reports are published, but the machine and rustc version are not stated.",
+  "claimed_speedup": "Criterion means, derive_hash_fast vs #[derive(Hash)]: std DefaultHasher compound 128-bit struct 8.0857 ns vs 13.003 ns, slice of compound 64-bit structs 966.94 ns vs 6.9994 µs; rapidhash slice of Newtype(u8) length 1024 30.039 ns vs 1.6762 µs; FxHasher slice of Newtype(u8) length 4 2.6066 ns vs 1.8760 ns (slower)",
+  "workload": "Hashing compound structs of 64-160 bits, slices of such structs and slices of a u8 newtype (length 4 and 1024) with std DefaultHasher, ahash, rapidhash, FxHasher and xxh3",
+  "metric": "time per hash (Criterion mean)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-08",
+  "benchmark_url": "https://shnatsel.github.io/derive_hash_benchmark_report/report/",
+  "repo_url": "https://github.com/Shnatsel/rust_derive_hash_fast",
+  "docs_url": "https://docs.rs/derive_hash_fast",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target",
+  "install": "cargo add derive_hash_fast",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2025-08-18",
+  "one_liner": "Hash a padding-free struct as one byte slice instead of field by field: 1.6-7x faster with std's hasher and up to about 56x on slices of newtypes.",
+  "how_it_is_fast": "Types proven padding-free by bytemuck or zerocopy are hashed as a single byte slice (one write call, and one call for a whole slice of them), letting the hasher use its bulk path instead of per-field writes with length prefixes.",
+  "use_it_when": [
+    "Hot hash maps or sets keyed by plain-old-data structs, or by slices of them"
+  ],
+  "skip_it_when": [
+    "Types with padding, pointers or fields whose equality is not bitwise",
+    "Very short slices hashed with FxHasher"
+  ],
+  "caveats": [
+    "Hash values differ from #[derive(Hash)] (and between endiannesses)",
+    "No hardware stated",
+    "bytemuck/zerocopy ByteHash derives are about as fast"
+  ],
+  "tradeoffs": [
+    "Requires a bytemuck or zerocopy derive on the type"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Shnatsel/rust_derive_hash_fast/blob/7b767ead674d074720288148fcc4199d9ce07d9d/README.md",
+      "quote": "**TL;DR:** `#[derive(Hash)]` hashes your struct fields and slice elements one by one, which is slow. This crate hashes the entire struct at once, which is much faster."
+    },
+    {
+      "url": "https://github.com/Shnatsel/rust_derive_hash_fast/blob/7b767ead674d074720288148fcc4199d9ce07d9d/README.md",
+      "quote": "I've published the raw results from a run [here](https://shnatsel.github.io/derive_hash_benchmark_report/report/)"
+    },
+    {
+      "url": "https://github.com/Shnatsel/rust_derive_hash_fast/blob/7b767ead674d074720288148fcc4199d9ce07d9d/README.md",
+      "quote": "If you are hashing a very short slice (64 bits or less) and you're using a function with a fast fixed-size path and slow variable-sized path (pretty much only `rustc_hash::FxHasher`), this approach may be slower."
+    },
+    {
+      "url": "https://github.com/Shnatsel/rust_derive_hash_fast/blob/7b767ead674d074720288148fcc4199d9ce07d9d/README.md",
+      "quote": "their performance when used in a `HashSet` is mostly identical to this crate"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Compound%20128-bit%20struct%20with%20%5Bderive%28Hash%29%5D/report/index.html",
+      "quote": "Mean 12.986 ns 13.003 ns 13.020 ns"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Compound%20128-bit%20struct%20with%20%5Bderive%28Hash%29%5D/report/index.html",
+      "quote": "std::hash::DefaultHasher/Compound 128-bit struct with [derive(Hash)]"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Compound%20128-bit%20struct%20with%20derive_hash_fast_zerocopy/report/index.html",
+      "quote": "Mean 8.0776 ns 8.0857 ns 8.0937 ns"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Compound%20128-bit%20struct%20with%20derive_hash_fast_zerocopy/report/index.html",
+      "quote": "std::hash::DefaultHasher/Compound 128-bit struct with derive_hash_fast_zerocopy"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Slice%20of%20compound%2064-bit%20structs%20with%20%5Bderive%28Hash%29%5D/report/index.html",
+      "quote": "Mean 6.9935 µs 6.9994 µs 7.0050 µs"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Slice%20of%20compound%2064-bit%20structs%20with%20%5Bderive%28Hash%29%5D/report/index.html",
+      "quote": "std::hash::DefaultHasher/Slice of compound 64-bit structs with [derive(Hash)]"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Slice%20of%20compound%2064-bit%20structs%20with%20derive_hash_fast_zerocopy/report/index.html",
+      "quote": "Mean 966.39 ns 966.94 ns 967.64 ns"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/std__hash__DefaultHasher/Slice%20of%20compound%2064-bit%20structs%20with%20derive_hash_fast_zerocopy/report/index.html",
+      "quote": "std::hash::DefaultHasher/Slice of compound 64-bit structs with derive_hash_fast_zerocopy"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rapidhash__RapidHasher/Slice%20of%20Newtype%28u8%29%20with%20%5Bderive%28Hash%29%5D%2C%20length%201024/report/index.html",
+      "quote": "Mean 1.6745 µs 1.6762 µs 1.6781 µs"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rapidhash__RapidHasher/Slice%20of%20Newtype%28u8%29%20with%20%5Bderive%28Hash%29%5D%2C%20length%201024/report/index.html",
+      "quote": "rapidhash::RapidHasher/Slice of Newtype(u8) with [derive(Hash)], length 1024"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rapidhash__RapidHasher/Slice%20of%20Newtype%28u8%29%20with%20derive_hash_fast_zerocopy%2C%20length%201024/report/index.html",
+      "quote": "Mean 29.944 ns 30.039 ns 30.133 ns"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rapidhash__RapidHasher/Slice%20of%20Newtype%28u8%29%20with%20derive_hash_fast_zerocopy%2C%20length%201024/report/index.html",
+      "quote": "rapidhash::RapidHasher/Slice of Newtype(u8) with derive_hash_fast_zerocopy, length 1024"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rustc_hash__FxHasher/Slice%20of%20Newtype%28u8%29%20with%20%5Bderive%28Hash%29%5D%2C%20length%204/report/index.html",
+      "quote": "Mean 1.8748 ns 1.8760 ns 1.8771 ns"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rustc_hash__FxHasher/Slice%20of%20Newtype%28u8%29%20with%20%5Bderive%28Hash%29%5D%2C%20length%204/report/index.html",
+      "quote": "rustc_hash::FxHasher/Slice of Newtype(u8) with [derive(Hash)], length 4"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rustc_hash__FxHasher/Slice%20of%20Newtype%28u8%29%20with%20derive_hash_fast_zerocopy%2C%20length%204/report/index.html",
+      "quote": "Mean 2.6059 ns 2.6066 ns 2.6075 ns"
+    },
+    {
+      "url": "https://shnatsel.github.io/derive_hash_benchmark_report/rustc_hash__FxHasher/Slice%20of%20Newtype%28u8%29%20with%20derive_hash_fast_zerocopy%2C%20length%204/report/index.html",
+      "quote": "rustc_hash::FxHasher/Slice of Newtype(u8) with derive_hash_fast_zerocopy, length 4"
+    }
+  ],
+  "checked": "2026-12-09"
+}

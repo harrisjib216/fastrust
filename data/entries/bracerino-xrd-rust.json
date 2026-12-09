@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/bracerino/xrd-rust",
+  "name": "XRD-Rust (Rust-accelerated pymatgen powder XRD calculator)",
+  "domain": "numerics-and-media",
+  "category": "computational-chemistry",
+  "baseline": "pymatgen's XRDCalculator (pure Python/NumPy), the de facto powder XRD simulator in materials-informatics workflows",
+  "verdict": "confirm",
+  "verdict_reason": "XRD-Rust keeps pymatgen's structure handling and replaces the hot loops of XRDCalculator, producing the same patterns. In the paper's current version (v3), on 33,142 MC3D structures the median serial SIMD speedup is 10.8x (MAD 1.8x), and 15.1x with 8 threads. On 515,181 COD structures it is 10.7x serial and 19.5x with 8 threads, with a worst case cut from 1437 min to 1 min. The serial figure is a like-for-like single-thread comparison, so the claim holds. Note that v1 of the paper reported only a 4.7x average on MC3D before the SIMD work, and the README now quotes 12.6x for MC3D, so the exact figure depends on version and settings.",
+  "evidence_tier": "C",
+  "tier_reason": "Written by the XRD-Rust authors and published in J. Appl. Cryst.; large public datasets and median/MAD statistics, but the abstract and README give no hardware or versions.",
+  "claimed_speedup": "MC3D (33 142 structures): median serial SIMD speedup 10.8x (MAD 1.8x), 15.1x (MAD 3.8x) with 8 threads, maximum runtime reduction 40.5 s to 0.9 s. COD (515 181 structures): 10.7x (MAD 4.2x) serial, 19.5x (MAD 10.0x) with 8 threads, maximum 1437 min to 1 min. Paper v1: MC3D average speedup of 4.7 +- 1.6. README: MC3D 12.6× median",
+  "workload": "Simulate powder XRD patterns (2θ 2-60°, Mo radiation per the README) for every structure in MC3D (33,142) and COD (515,181), XRDCalculatorRust vs pymatgen XRDCalculator, serial with SIMD and with 8 Rayon threads.",
+  "metric": "time (per-structure speedup, median)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-07",
+  "benchmark_url": "https://arxiv.org/abs/2602.11709v3",
+  "repo_url": "https://github.com/bracerino/xrd-rust",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust core with Python bindings (drop-in pymatgen class)",
+  "platforms": "Linux, macOS, Windows (Python 3.10-3.13 wheels)",
+  "install": "pip install xrd-rust",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-07-28",
+  "one_liner": "Drop-in Rust replacement for pymatgen's powder XRD calculator: about 10.8x median serial speedup on 33k MC3D structures and 10.7x on 515k COD structures, up to 19.5x with 8 threads.",
+  "how_it_is_fast": "Reimplements the per-reflection structure-factor and intensity loops of pymatgen's XRDCalculator in compiled Rust with SIMD vectorisation, optionally parallelised across reflections with Rayon, while pymatgen still parses structures.",
+  "use_it_when": [
+    "High-throughput XRD pattern generation (ML training sets) with pymatgen structures",
+    "Interactive diffraction tools where pymatgen's calculator is the bottleneck"
+  ],
+  "skip_it_when": [
+    "Small one-off calculations where pymatgen's per-structure time is already negligible"
+  ],
+  "caveats": [
+    "First-party benchmark; hardware not stated in the abstract or README",
+    "Reported figures changed across paper versions (4.7x average in v1, 10.8x median in v3) and the README (12.6x)"
+  ],
+  "tradeoffs": [
+    "Still depends on pymatgen for structure handling and symmetry"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/abs/2602.11709v3",
+      "quote": "For MC3D, XRD-Rust achieves a median serial SIMD speedup of 10.8x (median absolute deviation, MAD, 1.8x), increasing to 15.1x (MAD 3.8x) with 8-thread parallel execution, with a maximum runtime reduction from 40.5 s to 0.9 s."
+    },
+    {
+      "url": "https://arxiv.org/abs/2602.11709v3",
+      "quote": "For COD, the median serial SIMD acceleration reaches 10.7x (MAD 4.2x), while 8-thread parallel execution yields 19.5x (MAD 10.0x), with a maximum reduction from 1437 min to 1 min."
+    },
+    {
+      "url": "https://arxiv.org/abs/2602.11709v3",
+      "quote": "the Materials Cloud Three-Dimensional Structure Database (MC3D, 33 142 structures) and the Crystallography Open Database (COD, 515 181 structures)"
+    },
+    {
+      "url": "https://arxiv.org/abs/2602.11709v3",
+      "quote": "The method retains pymatgen for crystal structure handling while reimplementing the computationally intensive parts of the XRD calculation in Rust"
+    },
+    {
+      "url": "https://arxiv.org/abs/2602.11709v1",
+      "quote": "For the MC3D dataset, XRD-Rust achieves an average speedup of 4.7 +- 1.6"
+    },
+    {
+      "url": "https://github.com/bracerino/xrd-rust/blob/dbadf919cb1d8acbb74dd024889152cf1104ce49/README.md",
+      "quote": "- **MC3D** (33 142 structures): **⚡12.6×** median speedup (MAD 2.0×)"
+    }
+  ],
+  "checked": "2026-12-09"
+}

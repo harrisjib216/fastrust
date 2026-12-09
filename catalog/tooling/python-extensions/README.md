@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**BM3DORNL (BM3D streak/ring-artifact removal for neutron tomography)**](ornlneutronimaging-bm3dornl.md) | Rust BM3D ring-artifact remover for neutron tomography: 340x faster than the closed bm3d-streak-removal reference per sinogram, but 2.4x over TomoPy's stripe filters on the same Linux host. | A | ✅ Holds up |
 | [**css-inline (CSS inliner for HTML email, Python package)**](stranger6667-css-inline.md) | Rust-backed CSS inliner for HTML email; 16x-38x faster than premailer on emails and 993x on a large page, in its own reproducible benchmark. | A | ✅ Holds up |
 | [**django-rust-templates (Django template engine in Rust)**](masonlyons-rust-django-template-engine.md) | Rust reimplementation of Django's template language, byte-identical to stock Django; 15x faster rendering in the author's benchmark, about 3.5x on a full page. | A | ✅ Holds up |
 | [**ePyXID (XID generator, Python package)**](shpaker-epyxid.md) | Python bindings to the Rust xid crate; generates sortable 12-byte IDs 11x faster than uuid.uuid4 and 9x faster than python-ulid in an ID-library benchmark. | A | ✅ Holds up |
@@ -16,6 +17,7 @@
 | [**rsloop (asyncio event loop)**](rustedbytes-rsloop.md) | asyncio event loop in Rust on io_uring; by its own benchmarks 1.3x-3x stock asyncio and level with uvloop overall, behind it on TLS. | A | ✅ Holds up |
 | [**rustworkx (graph library for Python, formerly retworkx)**](qiskit-rustworkx.md) | Rust graph library for Python (Qiskit's graph engine); 11-110x faster than NetworkX on shortest paths and 2.6x on graph construction in its 2021 benchmarks. | A | ✅ Holds up |
 | [**RustyGraph (visibility graphs from time series, against ts2vg)**](paulmagos-rustygraph.md) | Visibility-graph library for time series with Python bindings: about 5-13x faster than ts2vg on one thread, 10-50x with all cores. | A | ✅ Holds up |
+| [**SCALib (side-channel analysis library)**](simple-crypto-scalib.md) | Rust-backed side-channel analysis library for Python; SNR, t-test and CPA 6x to over 100x faster than lascar and scared in SCABench, though thread counts are not equalised. | A | ✅ Holds up |
 | [**serpyco-rs (dataclass serialization and validation, Python package)**](ermakov-oleg-serpyco-rs.md) | Rust-backed dataclass (de)serializer with validation; loads about 53x faster than marshmallow and 3x faster than pydantic or mashumaro in its own benchmark, with dump gains much smaller. | A | ✅ Holds up |
 | [**text_chipper (token-budgeted Markdown-aware chunker for RAG, against LangChain's text splitters)**](devel0mer-text-chipper.md) | Rust chunker for RAG that splits Markdown on structure under a strict token budget and ran about 10x faster than LangChain's splitter and 2.4x faster than a bare tiktoken window, single-core. | A | ✅ Holds up |
 | [**toml-rs (TOML 1.0/1.1 parser and writer, Python package)**](lava-sh-toml-rs.md) | TOML 1.0/1.1 for Python in Rust; parses 19.7x faster than stdlib tomllib on Linux (10.8x on macOS) and ahead of rtoml, though rtoml writes about 2x faster. | A | ✅ Holds up |

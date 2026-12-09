@@ -1,0 +1,86 @@
+{
+  "id": "https://github.com/butterfly-osm/butterfly-osm",
+  "name": "butterfly-route (road routing engine, against OSRM)",
+  "domain": "numerics-and-media",
+  "category": "geospatial",
+  "baseline": "OSRM's contraction-hierarchy engine: over HTTP for the 'vs OSRM' figures, and libosrm's Table() wrapped in the project's sibling Arrow Flight server (drivetimes) for the 2-19x matrix table",
+  "verdict": "downgrade",
+  "verdict_reason": "Against OSRM over HTTP the README reports a tie at 200x200 and 2.7-4.8x at 500-1,000 sources. The 10-19x matrix figures come from a wrapper (drivetimes) that calls libosrm's Table() untiled, whose 50x50 case (381 ms) is slower than its 100x100 case (104 ms); the report itself says a re-tuned wrapper might close the gap. The same report finds libosrm 15x faster on batched point-to-point routes and butterfly's resident memory 12x larger (16 GiB vs 1.3 GiB).",
+  "evidence_tier": "C",
+  "tier_reason": "First-party but unusually candid: same host, same client and coordinates, a 20-core machine described, harness scripts in the repo and losses reported; the main baseline is the project's own wrapper rather than stock OSRM.",
+  "claimed_speedup": "Belgium, Arrow Flight: matrix 50x50 39 ms vs 381 ms (10x), 10 000×10 000 32.5 s vs 614.5 s (19x); isochrone time_s 1 800: 102 ms vs 238 ms (libvalhalla). Against OSRM CH over HTTP: tied at 200x200, 2.7x at 500x500, 4.8x at 1000x1000. route_batch at 10 k pairs ~15× slower than libosrm; resident memory 16 GiB vs 1.3 GiB",
+  "workload": "Car many-to-many duration matrices (50 to 10,000 points), isochrones and batched point-to-point routes on the Belgium OSM extract",
+  "metric": "client-observed wall time",
+  "hardware": "20-core single-socket host, 30 MiB L3, 62 GiB RAM",
+  "os": "Linux (Docker)",
+  "toolchain": "",
+  "benchmark_date": "2026-05-24",
+  "benchmark_url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/bench/route/results/2026-05-24-honest-flight-comparison/REPORT.md",
+  "repo_url": "https://github.com/butterfly-osm/butterfly-osm",
+  "docs_url": "https://docs.rs/butterfly-dl",
+  "license": "AGPL-3.0-or-later",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux server (Docker); REST and Arrow Flight gRPC",
+  "install": "docker run butterfly-route (see README); cargo install butterfly-dl for the downloader",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Edge-based CCH routing server that beats OSRM on large distance matrices (2.7-4.8x over HTTP, up to 19x against an untiled libosrm wrapper) but is 15x slower on batched routes and uses 12x the memory.",
+  "how_it_is_fast": "Bucket many-to-many queries over a customizable contraction hierarchy with K-lane batching and source tiling sized to the L3 cache, streamed over Arrow Flight; isochrones use PHAST with a block-gated downward scan.",
+  "use_it_when": [
+    "Large many-to-many duration matrices or bulk isochrones over a country-sized graph",
+    "You need exact turn restrictions and several modes in one server"
+  ],
+  "skip_it_when": [
+    "Batched point-to-point routing, where libosrm is about 15x faster",
+    "Memory-constrained deployments"
+  ],
+  "caveats": [
+    "Largest ratios are against the project's own libosrm wrapper",
+    "Single region (Belgium), single host"
+  ],
+  "tradeoffs": [
+    "About 12x OSRM's resident memory for the 4-mode Belgium graph",
+    "AGPL-3.0-or-later"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/README.md",
+      "quote": "- **vs OSRM CH (same host, interleaved)**: tied at 200×200, **2.7× faster**\n  at 500×500, **4.8× faster** at 1000×1000 over HTTP."
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/README.md",
+      "quote": "| 50×50        | 39 ms            | 381 ms                         | **10× faster** |\n| 100×100      | 52 ms            | 104 ms                         | **2× faster**  |"
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/README.md",
+      "quote": "| 10 000×10 000| **32.5 s**       | 614.5 s                        | **19× faster** |"
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/README.md",
+      "quote": "| 1 800  | 102 ms              | 238 ms                              | **2.3× faster** |"
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/README.md",
+      "quote": "- **P2P route batch (`route_batch`) is ~15× slower than drivetimes/libosrm\n  at 10 k pairs**"
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/README.md",
+      "quote": "- **Steady-state RSS is ~12× larger** (16 GiB vs 1.3 GiB on Belgium"
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/bench/route/results/2026-05-24-honest-flight-comparison/REPORT.md",
+      "quote": "- Host: 20-core single-socket, 30 MiB L3, 62 GiB RAM, 2026-05-24."
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/bench/route/results/2026-05-24-honest-flight-comparison/REPORT.md",
+      "quote": "drivetimes wraps **libosrm\n  CH** (for matrix/route/edges) and **libvalhalla** (for isochrone) directly\n  inside the same Flight server"
+    },
+    {
+      "url": "https://github.com/butterfly-osm/butterfly-osm/blob/4f70b1056643b5be5fcd691efcbcf64a5e7f4bdc/bench/route/results/2026-05-24-honest-flight-comparison/REPORT.md",
+      "quote": "Its libosrm\n  wrapper has not been re-tuned to use OSRM's Table API in a tiling way.\n  A re-tuned drivetimes might close the matrix gap somewhat at large N."
+    }
+  ],
+  "checked": "2026-12-09"
+}

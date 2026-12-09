@@ -63,6 +63,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**InqJet (low-latency logging, against tracing)**](logging-and-tracing/abso1ut3zer0-inqjet.md) | Logging macros that copy raw arguments into a ring buffer and format on a background thread: 3-20x lower per-call latency than tracing's non-blocking appender. | C | ✅ Holds up |
 | [**json-subscriber (JSON layer for tracing)**](logging-and-tracing/mladedav-json-subscriber.md) | Drop-in JSON logging layer for tracing; in its own Criterion runs spans and events cost 48%-89% less time than tracing-subscriber's JSON formatter. | C | ✅ Holds up |
 | [**fast_log (asynchronous log backend)**](logging-and-tracing/rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
 | [**fastrace (formerly minitrace)**](logging-and-tracing/fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
@@ -74,6 +75,7 @@
 | [**log_nonblock**](logging-and-tracing/ovr-log-nonblock.md) | log facade backend that hands records to a writer thread, so the caller returns 12x sooner than with simple_logger, though total output time is only about 1.5x better. | D | 🟡 Holds up in part |
 | [**pino-rs (Rust pino-compatible logger with Node.js bindings, against pino)**](logging-and-tracing/darwin808-pino-rs.md) | Rust reimplementation of pino with Node.js bindings whose 'faster than pino.js' headline is contradicted by its own with-fields result and by the repository's benchmark page, which has it 2.4x slower. | C | ❌ Doesn't hold up |
 | [**rlg (near-lock-free structured logging)**](logging-and-tracing/sebastienrousseau-rlg.md) | Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does. | C | ❌ Doesn't hold up |
+| [**rust-loguru**](logging-and-tracing/j-raghavan-rust-loguru.md) | Loguru-style logging API for Rust; its speed lead over log and tracing comes from benchmarking a handler that discards records unformatted. | C | ❌ Doesn't hold up |
 
 ## [WebSockets](websockets/README.md)
 
@@ -230,6 +232,7 @@
 | [**Pingora (Cloudflare's proxy framework)**](proxies/cloudflare-pingora.md) | Cloudflare's Rust proxy framework; cut CPU 70% vs its NGINX/Lua service, but a third-party one-core test puts it at 0.62x stock NGINX on plain HTTP/1.1. | A | 🟡 Holds up in part |
 | [**Aralez (Pingora-based reverse proxy)**](proxies/sadoyan-aralez.md) | Pingora-based Rust reverse proxy whose README chart beats NGINX, while its own fuller benchmark has NGINX ahead 1.7-1.9x until NGINX starts failing. | C | 🟡 Holds up in part |
 | [**binserve (static web server)**](proxies/mufeedvh-binserve.md) | Rust static web server that tied tuned NGINX and beat untuned NGINX 1.7x in its author's 2022 laptop wrk run. | C | 🟡 Holds up in part |
+| [**Rivet Guard (gateway, against Traefik)**](proxies/rivet-gg-rivet-guard.md) | Rivet's Rust gateway that replaced Traefik; its 2,000x is how fast new routes go live, gained by lazy lookups instead of config polling. | C | 🟡 Holds up in part |
 | [**rpxy (HTTP reverse proxy)**](proxies/junkurihara-rust-rpxy.md) | Rust HTTP reverse proxy whose "30-60% faster than NGINX" claim was withdrawn by its author in 2026 as an artifact of Docker Desktop on macOS. | C | ❌ Doesn't hold up |
 
 ## [LLM gateways and routers](llm-gateways/README.md)
@@ -244,4 +247,5 @@
 | [**Doubleword Control Layer (dwctl)**](llm-gateways/doublewordai-control-layer-public.md) | Rust AI gateway with auth and user management that added far less latency than LiteLLM in its maker's 2025 tests, with headline 450x and 15.3x figures each taken from a different best case. | C | 🟡 Holds up in part |
 | [**Fast LiteLLM (Rust acceleration for LiteLLM)**](llm-gateways/neul-labs-fast-litellm.md) | PyO3 extension that monkey-patches parts of LiteLLM; its own report shows a 1.22x average and slower token counting and routing. | C | 🟡 Holds up in part |
 | [**LiteLLM Rust gateway (LITELLM_RUST_FIRST)**](llm-gateways/berriai-litellm-rust-gateway.md) | LiteLLM's Rust front end for its Python proxy: far lower overhead in vendor runs, but the big ratios came from a toy forwarder and a branch, and the shipped path covers only /v1/messages. | C | 🟡 Holds up in part |
+| [**Bhumi (Python LLM API client with a Rust core)**](llm-gateways/justrach-bhumi.md) | Python LLM client with a Rust networking core; its speed claims rest on a few hosted-API calls, and its own analysis finds async calls 2.3x slower than the openai library. | D | ❌ Doesn't hold up |
 | [**Helicone AI Gateway**](llm-gateways/helicone-ai-gateway.md) | Helicone's Rust LLM gateway, whose README comparison against a "Typical Setup" has no named or measured baseline behind it. | D | ❌ Doesn't hold up |

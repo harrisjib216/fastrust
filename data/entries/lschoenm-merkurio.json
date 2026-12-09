@@ -1,0 +1,121 @@
+{
+  "id": "https://github.com/lschoenm/MerKurio",
+  "name": "MerKurio (k-mer based read extraction and BAM tagging)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "seqkit grep, GNU grep -f, seqtool, back_to_sequences, cookiecutter and fetch_reads_with_kmers, all single-threaded",
+  "verdict": "confirm",
+  "verdict_reason": "In the authors' hyperfine suite (S. aureus reads, 31-mer queries, everything single-threaded), MerKurio is fastest or tied in every single-end case. With 100 k-mers it takes 0.189 s against 4.647 s for seqkit grep (24.53x), 0.745 s for grep -f (3.93x) and 1.243 s for back_to_sequences (6.56x). With one million k-mers it takes 2.499 s against grep's 10.356 s (4.14x) and back_to_sequences' 3.066 s (1.23x). With one k-mer seqtool (0.065 s) and grep (0.084 s) come close to its 0.045 s. On paired-end reads with 100 k-mers, fetch_reads was slightly faster (0.510 vs 0.541 s). The paper's speed claim holds, with small margins at the extremes.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party benchmark with public scripts, hyperfine statistics, output cross-checks and tool versions, but no hardware stated; the arXiv abstract gives no numbers.",
+  "claimed_speedup": "Single-end FASTQ, mean of 100 runs (10 for 1M k-mers), single-threaded: 100 31-mers: MerKurio 0.189 s, seqkit 4.647 s (24.53x), seqtool 2.341 s (12.35x), grep 0.745 s (3.93x), back_to_sequences 1.243 s (6.56x). 1,000,000 31-mers: MerKurio 2.499 s, grep 10.356 s (4.14x), back_to_sequences 3.066 s (1.23x), cookiecutter 18.203 s (7.28x). One 31-mer: MerKurio 0.045 s, seqtool 0.065 s (1.46x), grep 0.084 s (1.87x). Paired-end 100 31-mers: fetch_reads 0.510 s, MerKurio 0.541 s (1.06x slower)",
+  "workload": "Extract FASTQ records containing any of 1, 100 or 1,000,000 query 31-mers from S. aureus Illumina reads (GAGE data), single-end and paired-end; hyperfine with 20 warmups and 100 runs (2 and 10 for the million-k-mer set); outputs checked against MerKurio's.",
+  "metric": "time",
+  "hardware": "",
+  "os": "",
+  "toolchain": "MerKurio 1.0.2, seqkit v2.14.0, seqtool 0.4.0-beta.3, GNU grep 3.11, back_to_sequences 0.7.0, cookiecutter 1.0.0",
+  "benchmark_date": "2026-09",
+  "benchmark_url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+  "repo_url": "https://github.com/lschoenm/MerKurio",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS, Windows (cargo or prebuilt binaries)",
+  "install": "cargo install merkurio",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-02",
+  "one_liner": "Rust tool that pulls FASTQ reads containing given k-mers; single-threaded, 24.5x faster than seqkit grep and 3.9-4.1x than grep -f, but only 1.23x ahead of back_to_sequences at 1M k-mers.",
+  "how_it_is_fast": "Picks the matcher per query set by empirically tuned rules on k and pattern count, choosing between BNDMq, rolling-hash k-mer lookup and Aho-Corasick, and reads FASTA/FASTQ through needletail.",
+  "use_it_when": [
+    "You extract reads, or tag BAM records, by any number of k-mers and want matching statistics",
+    "seqkit grep -s with many patterns is your current bottleneck"
+  ],
+  "skip_it_when": [
+    "Paired-end extraction with a few hundred k-mers where fetch_reads was as fast"
+  ],
+  "caveats": [
+    "First-party benchmark; hardware not stated",
+    "One small bacterial read set",
+    "Multithreaded comparisons are kept separate and not summarised"
+  ],
+  "tradeoffs": [
+    "Exact k-mer matching only (no mismatches)"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/abs/2609.39830v1",
+      "quote": "Benchmark comparisons demonstrate that MerKurio outperforms existing tools in terms of speed while providing additional utility including detailed matching statistics and comprehensive file format support."
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| seqkit | 4.647 | 0.075 | 4.535 | 4.919 | 24.53x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| seqtool | 2.341 | 0.070 | 2.222 | 2.455 | 12.35x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| grep | 0.745 | 0.029 | 0.707 | 0.800 | 3.93x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| back_to_sequences | 1.243 | 0.081 | 1.102 | 1.512 | 6.56x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| merkurio | 0.189 | 0.004 | 0.183 | 0.201 | 1.00x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| grep | 10.356 | 0.579 | 9.862 | 11.676 | 4.14x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| cookiecutter | 18.203 | 0.318 | 17.712 | 18.507 | 7.28x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| back_to_sequences | 3.066 | 0.034 | 3.026 | 3.130 | 1.23x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| merkurio | 2.499 | 0.860 | 0.955 | 3.177 | 1.00x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| seqtool | 0.065 | 0.003 | 0.061 | 0.074 | 1.46x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| grep | 0.084 | 0.006 | 0.077 | 0.105 | 1.87x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| merkurio | 0.045 | 0.004 | 0.040 | 0.059 | 1.00x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| fetch_reads | 0.510 | 0.007 | 0.498 | 0.526 | 1.00x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/summary.md",
+      "quote": "| merkurio | 0.541 | 0.007 | 0.532 | 0.563 | 1.06x |"
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/README.md",
+      "quote": "Single-end and paired-end FASTQ benchmarks use 1, 100, and 1,000,000 query 31-mers."
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/README.md",
+      "quote": "The smaller cases use 20 warmups and 100 timed runs; the million-query cases use 2 warmups and 10 timed runs."
+    },
+    {
+      "url": "https://github.com/lschoenm/MerKurio/blob/29b036d579edac63124edb483c09642e90c19463/benchmarks/results/versions.txt",
+      "quote": "* seqkit: seqkit v2.14.0"
+    }
+  ],
+  "checked": "2026-12-09"
+}

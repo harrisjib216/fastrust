@@ -1,0 +1,95 @@
+{
+  "id": "https://github.com/adelamodwala/jist",
+  "name": "jist (JSON path lookup, against jq)",
+  "domain": "data-formats",
+  "category": "json-querying",
+  "baseline": "jq (version not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "The one comparison is a single lookup of the last array element in a generated 3.3 GB file: jist 2.05 s and 4.5 GB of memory against jq at 34.17 s and 18 GB, about 17x faster (derived from page data). jq builds the whole document as a tree before running any filter, while jist only locates one path with simdjson, so the result shows the cost of jq's full parse rather than a like-for-like query engine. No jq version, run count or other query shapes are published.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party single table with the machine stated and the data generator in the repository; no jq version, toolchain or repeat runs.",
+  "claimed_speedup": "3.3GB input, get last element: jist 2.05s vs jq 34.17s (about 17x, derived from page data), memory 4.5GB vs 18GB, throughput 1600MB/s vs 96MB/s. Streaming fallback for 28.9GB input: 1:30s at 321MB/s with 9.7MB of memory, where jq ran out of RAM",
+  "workload": "Look up one path ([N].bar.baz style, the last element) in a generated JSON array of small objects, 3.3 GB and 28.9 GB",
+  "metric": "wall time, peak memory, throughput (MB/s)",
+  "hardware": "Intel i7-12700H, 64GB DDR5@4800MT RAM",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+  "repo_url": "https://github.com/adelamodwala/jist",
+  "docs_url": null,
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust, with the C++ simdjson library compiled in through autocxx",
+  "platforms": "Platforms with a C++ compiler for simdjson; tested on x86_64",
+  "install": "cargo install --git https://github.com/adelamodwala/jist (the jist crate on crates.io is an unrelated project)",
+  "maintenance_status": "stale (last commit 2025-02-15)",
+  "stars": null,
+  "last_commit": "2025-02-15",
+  "one_liner": "CLI that pulls one value out of a huge JSON file by path with simdjson; about 17x faster than jq on a 3.3 GB lookup, but it is not a jq-language engine.",
+  "how_it_is_fast": "Inputs under 4.2 GB are parsed with simdjson (C++, via autocxx) and only the requested path is materialised; larger inputs fall back to a streaming character lexer (json-tools) that keeps memory around 10 MB. jq instead builds the entire document in memory before filtering.",
+  "use_it_when": [
+    "You need one value or a schema summary from a multi-gigabyte JSON or NDJSON file",
+    "The file does not fit in RAM for jq; the streaming mode uses about 10 MB"
+  ],
+  "skip_it_when": [
+    "You need jq's filter language (map, select, reshaping); jist only does path lookup and schema summaries",
+    "A crates.io install is required; the crates.io jist is a different project"
+  ],
+  "caveats": [
+    "One query shape on one generated dataset",
+    "jq version not stated; jq's own --stream mode was not compared",
+    "Single-author project, last commit February 2025"
+  ],
+  "tradeoffs": [
+    "Builds C++ code, so it needs a C++ toolchain",
+    "GPL-3.0 licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| Time                           |   2.05s    | 34.17s  |"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| Memory                         |   4.5GB    | 18GB"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| Throughput                     | 1600MB/s"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| 96MB/s  |"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| 3.3GB input (get last element) |    jist    |   jq    |"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| 28.9GB input (get last element) |   jist    | jq (not enough ram) |"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| Time                            |  1:30s"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| Memory                          |  9.7MB"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "| Throughput                      | 321MB/s"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "_(Test machine: Intel i7-12700H, 64GB DDR5@4800MT RAM)_"
+    },
+    {
+      "url": "https://github.com/adelamodwala/jist/blob/125c27a454235d9771f0335f91e6214c8d6ca2eb/README.md",
+      "quote": "`jist` uses the state-of-the art [simdjson](https://github.com/simdjson/simdjson) library for parsing JSON input / files smaller than 4.2GB in size."
+    }
+  ],
+  "checked": "2026-12-09"
+}

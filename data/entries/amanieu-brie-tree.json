@@ -1,0 +1,65 @@
+{
+  "id": "https://github.com/amanieu/brie-tree",
+  "name": "brie-tree (SIMD B+ tree with integer keys, against BTreeMap)",
+  "domain": "collections",
+  "category": "maps-and-sets",
+  "baseline": "std::collections::BTreeMap with the same u32 keys",
+  "verdict": "confirm",
+  "verdict_reason": "By Amanieu d'Antras (hashbrown, parking_lot). The README claims lookups and insertions are 2-4x faster than BTreeMap and shows lookup and insert charts from a Ryzen 9 3950X; the divan benchmark comparing BTree and BTreeMap on sequential and pseudo-random u32 keys from 1 to 2^19 elements is in the repository, but the numbers exist only as chart images.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; a public divan harness (benches/btree.rs) and the CPU are given, but the results are published only as SVG charts with no numbers in text, and no rustc version or target features are stated.",
+  "claimed_speedup": "Lookups and insertions are 2-4x faster than `BTreeMap` (Ryzen 9 3950X, chart only)",
+  "workload": "Lookup and insert of u32 keys in sequential and pseudo-random order, tree sizes 1 to 2^19",
+  "metric": "time per operation (divan), chart only",
+  "hardware": "AMD Ryzen 9 3950X",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Amanieu/brie-tree/blob/9f79eaea94f3c089ba272125a38013c30bc06239/README.md",
+  "repo_url": "https://github.com/Amanieu/brie-tree",
+  "docs_url": "https://docs.rs/brie-tree",
+  "license": "Apache-2.0 OR MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target; SIMD node search for x86 SSE2 to AVX-512, AArch64 NEON/SVE and RISC-V RVV, chosen at compile time (unrolled binary search otherwise)",
+  "install": "cargo add brie-tree",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-14",
+  "one_liner": "Integer-keyed B+ tree with SIMD node search, charted at 2-4x faster lookups and inserts than std's BTreeMap.",
+  "how_it_is_fast": "Restricting keys to integers lets each node be searched with a SIMD compare over a fixed-width key array, and the B+ tree layout keeps values out of the search path; wider target features (AVX2, AVX-512) widen the search.",
+  "use_it_when": [
+    "Ordered maps keyed by integers (or types mapped to integers) where lookup/insert time matters",
+    "You can build with -C target-feature for SSE4.2/AVX2/AVX-512"
+  ],
+  "skip_it_when": [
+    "Keys are not integers",
+    "You need replace-on-insert semantics: BTree is a multi-map"
+  ],
+  "caveats": [
+    "Numbers only in charts",
+    "Gains depend on enabling target features beyond the x86-64 baseline"
+  ],
+  "tradeoffs": [
+    "Integer keys only; duplicate keys allowed; API differs from BTreeMap"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Amanieu/brie-tree/blob/9f79eaea94f3c089ba272125a38013c30bc06239/README.md",
+      "quote": "- Lookups and insertions are 2-4x faster than `BTreeMap`."
+    },
+    {
+      "url": "https://github.com/Amanieu/brie-tree/blob/9f79eaea94f3c089ba272125a38013c30bc06239/README.md",
+      "quote": "These benchmarks compare the standard library's `BTreeMap` with this crate's\n`BTree`. The benchmarks were run on a Ryzen 9 3950X system."
+    },
+    {
+      "url": "https://github.com/Amanieu/brie-tree/blob/9f79eaea94f3c089ba272125a38013c30bc06239/README.md",
+      "quote": "Restricting keys to integer types is what allows this crate to be so much faster"
+    },
+    {
+      "url": "https://github.com/Amanieu/brie-tree/blob/9f79eaea94f3c089ba272125a38013c30bc06239/benches/btree.rs",
+      "quote": "use std::{collections::BTreeMap, hint::black_box, ops::Bound};"
+    }
+  ],
+  "checked": "2026-12-09"
+}

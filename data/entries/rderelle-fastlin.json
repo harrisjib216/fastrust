@@ -1,0 +1,60 @@
+{
+  "id": "https://github.com/rderelle/fastlin",
+  "name": "fastlin (Mycobacterium tuberculosis lineage typing from reads)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "TB-profiler 4.4.2 (read mapping, the usual way MTBC lineages are assigned) and SKA 1.0 (split k-mers)",
+  "verdict": "downgrade",
+  "verdict_reason": "The Bioinformatics application note reports fastlin at least an order of magnitude faster than SKA and TB-profiler on 16 SRA samples on one CPU of an M2 MacBook Air, with 2 to 14 s per sample and at most 4 MB of memory against several GB. The authors note that both baselines are not dedicated to lineage typing and produce much more (all SNPs, drug-resistance predictions), so the comparison is between different jobs, and the baseline runtimes appear only in a figure. The claim holds only in the narrow sense that, if lineage is all you need, fastlin gets it in seconds.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party; the ratio is given only as 'at least an order of magnitude' with baseline timings in a figure, though the machine and tool versions are stated.",
+  "claimed_speedup": "16 SRA samples, single CPU: at least an order of magnitude faster than SKA and TB-profiler; 2 to 14 s per sample (under 5 s with an 80× k-mer coverage cap); 4 MB peak memory vs several GB",
+  "workload": "Assigning MTBC lineages (and detecting mixtures) from paired-end 150 bp FASTQ files of 16 SRA samples of varying depth by scanning reads for lineage barcode k-mers.",
+  "metric": "time (wall time per sample) and peak memory",
+  "hardware": "Apple M2 MacBook Air (2022), 8 GB RAM, single CPU",
+  "os": "macOS",
+  "toolchain": "fastlin 0.1.0, SKA 1.0, TB-profiler 4.4.2",
+  "benchmark_date": "2023",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10627351/fullTextXML",
+  "repo_url": "https://github.com/rderelle/fastlin",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btad648",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux and macOS (cargo, bioconda)",
+  "install": "cargo install fastlin (or conda install -c bioconda fastlin)",
+  "maintenance_status": "active (0.4.2; last commit 2025-06-22)",
+  "stars": null,
+  "last_commit": "2025-06-22",
+  "one_liner": "Rust MTBC lineage typer that answers in 2-14 s per sample, 'at least an order of magnitude' faster than TB-profiler or SKA, which do much more than lineage typing.",
+  "how_it_is_fast": "Looks only for the k-mers that span lineage-barcode SNPs (split k-mers with a variable middle base) and can stop reading a sample early once enough barcode coverage is seen, instead of mapping or counting all reads.",
+  "use_it_when": [
+    "Lineage typing and mixture detection across thousands of M. tuberculosis read sets",
+    "Very low-memory environments"
+  ],
+  "skip_it_when": [
+    "You also need drug-resistance calls or full SNP sets, which TB-profiler produces anyway"
+  ],
+  "caveats": [
+    "Baselines generate much more information than fastlin, so the speedup compares different tasks",
+    "Ratio given only as an order of magnitude; baseline timings are in a figure"
+  ],
+  "tradeoffs": [
+    "Limited to lineages defined by its barcode set"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10627351/fullTextXML",
+      "quote": "It is important to note that these two bioinformatics tools are not fully dedicated to lineage typing and generate more information than fastlin does (e.g. all SNPs, drug resistance predictions). For this benchmark we used 16 SRA samples representing a large range of sequencing depths, all composed of paired-end 150 bp reads. We observed that fastlin was at least an order of magnitude faster than SKA and TB-profiler, with running times ranging from 2 to 14 s per sample under default settings ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10627351/fullTextXML",
+      "quote": "). Using a maximum k-mer coverage threshold of 80×, fastlin’s running times were consistently under 5 s. Fastlin also exhibited minimal memory footprint, reaching a maximum use of only 4 MB in this benchmark, whereas both SKA and TB-profiler require several GB."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10627351/fullTextXML",
+      "quote": "Runtime benchmarks were performed with SKA v1.0 and TB-profiler v4.4.2 (with 6G RAM memory) and fastlin v0.1.0 on a Macbook Air laptop (M2, 8G RAM, 2022) using a single CPU."
+    }
+  ],
+  "checked": "2026-12-09"
+}

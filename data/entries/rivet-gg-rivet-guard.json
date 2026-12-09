@@ -1,0 +1,72 @@
+{
+  "id": "https://github.com/rivet-gg/rivet#guard",
+  "name": "Rivet Guard (gateway, against Traefik)",
+  "domain": "server-and-networking",
+  "category": "proxies",
+  "baseline": "Traefik configured through its HTTP provider (500 ms poll interval)",
+  "verdict": "downgrade",
+  "verdict_reason": "The 2,000x is route propagation delay, not proxy speed: Traefik took 1-2 seconds to pick up polled routes, so Rivet waited a fixed 2 seconds, while Rivet Guard looks each route up lazily in FoundationDB on the first request, at 0.1-1 ms. The gain comes from replacing polling with an on-demand lookup, which a gateway in any language could do; the post gives no request throughput or proxy latency comparison with Traefik. Guard is an internal, unpublished crate of the Rivet platform.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party engineering post with production-derived figures; no benchmark method, hardware or load numbers.",
+  "claimed_speedup": "Worst-case routing latency 1 millisecond vs a 2 second wait for Traefik to propagate routes (2,000x); route lookups take 0.1-1 ms",
+  "workload": "Time from provisioning a new actor or container until requests can be routed to it",
+  "metric": "route propagation latency",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-06-02",
+  "benchmark_url": "https://rivet.dev/blog/2025-06-02-faster-route-propagation-by-rewriting-our-traefik-gateway-in-rust/",
+  "repo_url": "https://github.com/rivet-gg/rivet",
+  "docs_url": null,
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Part of the Rivet engine (Linux servers)",
+  "install": "Not published separately (rivet-guard-core has publish = false); runs as part of a Rivet deployment",
+  "maintenance_status": "active (last commit 2026-12-09)",
+  "stars": null,
+  "last_commit": "2026-12-09",
+  "one_liner": "Rivet's Rust gateway that replaced Traefik; its 2,000x is how fast new routes go live, gained by lazy lookups instead of config polling.",
+  "how_it_is_fast": "A user-supplied routing function resolves each route on first request with a single FoundationDB key read and caches it, instead of Traefik polling a multi-megabyte JSON route table every 500 ms.",
+  "use_it_when": [
+    "You run Rivet and want to know why new actors are routable immediately"
+  ],
+  "skip_it_when": [
+    "You need a general-purpose reverse proxy: Guard is an unpublished internal component",
+    "You expect higher proxy throughput than Traefik: none was measured"
+  ],
+  "caveats": [
+    "Architecture change (polling to lazy lookup), not a like-for-like proxy benchmark",
+    "The 2 second figure is a fixed wait Rivet added, against Traefik's observed 1-2 s"
+  ],
+  "tradeoffs": [
+    "Routing depends on a FoundationDB lookup on the first request per route"
+  ],
+  "evidence": [
+    {
+      "url": "https://rivet.dev/blog/2025-06-02-faster-route-propagation-by-rewriting-our-traefik-gateway-in-rust/",
+      "quote": "2,000x faster route propagation by rewriting our Traefik gateway in Rust"
+    },
+    {
+      "url": "https://rivet.dev/blog/2025-06-02-faster-route-propagation-by-rewriting-our-traefik-gateway-in-rust/",
+      "quote": "Route lookups are a single key get operation, which takes between 0.1-1 ms. That means that our worst-case routing latency is 1 millisecond"
+    },
+    {
+      "url": "https://rivet.dev/blog/2025-06-02-faster-route-propagation-by-rewriting-our-traefik-gateway-in-rust/",
+      "quote": "which is 2,000x faster than our previous 2 second latency."
+    },
+    {
+      "url": "https://rivet.dev/blog/2025-06-02-faster-route-propagation-by-rewriting-our-traefik-gateway-in-rust/",
+      "quote": "Despite being configured as such, Traefik does not expose routes within 500 ms in practice. Instead, we found it reliably taking between 1-2 seconds. Therefore, we had to add an artificial timeout of 2 seconds"
+    },
+    {
+      "url": "https://rivet.dev/blog/2025-06-02-faster-route-propagation-by-rewriting-our-traefik-gateway-in-rust/",
+      "quote": "June 2, 2025"
+    },
+    {
+      "url": "https://github.com/rivet-gg/rivet/blob/b5cd937ba9a45b0773345ccb88cb1865d6878c19/engine/packages/guard-core/Cargo.toml",
+      "quote": "name = \"rivet-guard-core\"\npublish = false"
+    }
+  ],
+  "checked": "2026-12-09"
+}

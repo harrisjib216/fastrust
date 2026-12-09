@@ -1,0 +1,82 @@
+{
+  "id": "https://github.com/abso1ut3zer0/inqjet",
+  "name": "InqJet (low-latency logging, against tracing)",
+  "domain": "server-and-networking",
+  "category": "logging-and-tracing",
+  "baseline": "tracing with tracing_subscriber::fmt writing through tracing_appender::non_blocking to a file",
+  "verdict": "confirm",
+  "verdict_reason": "Measured as the producer's cost per log call (p50 over 100,000 calls), inqjet took 0.08-0.48 µs against tracing's 0.99-1.62 µs, 2.6-20.3x less, with p99.9 of 1-9 µs against 15-21 µs. The gain comes from moving formatting to a busy-spinning consumer thread, so the total work is not reduced; the hardware is not stated.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; the benchmark tests, both configurations and the methodology are public, but no CPU, OS or rustc version is given and only producer-side latency is measured.",
+  "claimed_speedup": "Median producer latency, inqjet vs tracing: static message 0.16us vs 0.99us (6.2x), single integer 0.11us vs 1.03us (9.4x), float {:.4} 0.08us vs 1.62us (20.3x), Debug Vec 0.46us vs 1.20us (2.6x)",
+  "workload": "100,000 info-level log calls per scenario with 0-6 arguments of integers, strings, floats and Debug values, written to a file",
+  "metric": "per-call latency percentiles (HDR histogram)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+  "repo_url": "https://github.com/Abso1ut3Zer0/inqjet",
+  "docs_url": "https://docs.rs/inqjet",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Any Rust target with std",
+  "install": "cargo add inqjet",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-05-25",
+  "one_liner": "Logging macros that copy raw arguments into a ring buffer and format on a background thread: 3-20x lower per-call latency than tracing's non-blocking appender.",
+  "how_it_is_fast": "Arguments that are plain data or strings are memcpy'd into a 1 MB ring buffer and formatted later on a consumer thread (busy-spinning in the benchmark); only Debug arguments are formatted eagerly, into a thread-local buffer.",
+  "use_it_when": [
+    "Latency-sensitive hot paths (trading, network services) where the logging thread's latency matters",
+    "You can spare a core for the consumer"
+  ],
+  "skip_it_when": [
+    "You need tracing's spans, structured fields or subscriber ecosystem",
+    "Throughput-bound systems where total CPU, not caller latency, matters"
+  ],
+  "caveats": [
+    "Producer latency only; formatting cost moves to the consumer",
+    "Consumer busy-spins on a dedicated core in the benchmark",
+    "No hardware stated; 25 ms drain sleeps every 1,000 calls"
+  ],
+  "tradeoffs": [
+    "A dedicated consumer core when busy-spinning; ring buffer memory"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "| static_msg | 0.16us | 0.99us | **6.2x** |\n| single_int | 0.11us | 1.03us | **9.4x** |"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "| float_precision | 0.08us | 1.62us | **20.3x** |\n| debug_vec | 0.46us | 1.20us | **2.6x** |"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "100,000 iterations per scenario | 1MB ring buffer | busy-spin consumer"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "100,000 iterations per scenario | non_blocking(262K) | file sink"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "- `tracing_subscriber::fmt` with `tracing_appender::non_blocking`"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "The producer memcpy's\nraw bytes instead of formatting."
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "- **Drain**: 25ms sleep every 1,000 iterations to let consumers keep up"
+    },
+    {
+      "url": "https://github.com/Abso1ut3Zer0/inqjet/blob/7a1826a3c3f8d565ad24038122c6f6ef57dc8c9f/BENCHMARKS.md",
+      "quote": "The\np99.9 gap widens further: inqjet 1-5us vs tracing 15-20us"
+    }
+  ],
+  "checked": "2026-12-09"
+}

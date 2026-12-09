@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**InqJet (low-latency logging, against tracing)**](abso1ut3zer0-inqjet.md) | Logging macros that copy raw arguments into a ring buffer and format on a background thread: 3-20x lower per-call latency than tracing's non-blocking appender. | C | ✅ Holds up |
 | [**json-subscriber (JSON layer for tracing)**](mladedav-json-subscriber.md) | Drop-in JSON logging layer for tracing; in its own Criterion runs spans and events cost 48%-89% less time than tracing-subscriber's JSON formatter. | C | ✅ Holds up |
 | [**fast_log (asynchronous log backend)**](rbatis-fast-log.md) | Channel-based log-crate backend; its 'extreme speed' has no baseline, and an independent run puts it 2.8x ahead of tracing's non_blocking writer on average with large stalls. | A | 🟡 Holds up in part |
 | [**fastrace (formerly minitrace)**](fast-fastrace.md) | Span-based tracing library whose '100x faster than tracing' comes from 2022 runs on the slowest of four VMs; elsewhere 29-36x at 100 spans and about 5x for one span. | A | 🟡 Holds up in part |
@@ -17,3 +18,4 @@
 | [**log_nonblock**](ovr-log-nonblock.md) | log facade backend that hands records to a writer thread, so the caller returns 12x sooner than with simple_logger, though total output time is only about 1.5x better. | D | 🟡 Holds up in part |
 | [**pino-rs (Rust pino-compatible logger with Node.js bindings, against pino)**](darwin808-pino-rs.md) | Rust reimplementation of pino with Node.js bindings whose 'faster than pino.js' headline is contradicted by its own with-fields result and by the repository's benchmark page, which has it 2.4x slower. | C | ❌ Doesn't hold up |
 | [**rlg (near-lock-free structured logging)**](sebastienrousseau-rlg.md) | Structured logger that enqueues records into a 65,536-slot ring buffer for a flusher thread; costs the caller about what tracing::info! does. | C | ❌ Doesn't hold up |
+| [**rust-loguru**](j-raghavan-rust-loguru.md) | Loguru-style logging API for Rust; its speed lead over log and tracing comes from benchmarking a handler that discards records unformatted. | C | ❌ Doesn't hold up |

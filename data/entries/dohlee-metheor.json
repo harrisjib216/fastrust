@@ -1,0 +1,81 @@
+{
+  "id": "https://github.com/dohlee/metheor",
+  "name": "Metheor (DNA methylation heterogeneity measures from bisulfite alignments)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "WSHPackage (the R reference implementation of PDR, FDRP, qFDRP, epipolymorphism and entropy, single- and multithreaded) and the original Perl script for MHL",
+  "verdict": "confirm",
+  "verdict_reason": "In the PLOS Computational Biology paper, Metheor computes the same heterogeneity measures as the reference implementations (identical PDR, MHL, PM and ME values; highly correlated FDRP/qFDRP, which depend on random read sampling) with speedups of up to 300-fold. Single-threaded Metheor was 13.7- to 175.8-fold faster than WSHPackage running on 32 threads over 20M simulated RRBS reads. Much of the gain is algorithmic (one pass over reads instead of per-CpG index lookups, and reservoir sampling for FDRP/qFDRP), and when only 5% of CpGs are queried, where WSHPackage's per-CpG approach should do best, the gap shrinks to 3-4-fold.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party, with the CPU, replicate counts and a public simulation repository stated; software versions and exact commands are not in the text and the per-measure timings are in a figure and table.",
+  "claimed_speedup": "Up to 300-fold depending on measure and data size; single-threaded Metheor 13.7∼175.8-fold faster than 32-thread WSHPackage (20M simulated RRBS reads); 3∼4-fold when 5% of CpGs are queried; CCLE RRBS, PDR 99.75 seconds per cell line vs an estimated about 5 days for 4-thread WSHPackage",
+  "workload": "Computing PDR, FDRP, qFDRP, epipolymorphism, methylation entropy, MHL and LPMD from RRBS alignments: simulated 1M-20M read sets, an Ewing sarcoma dataset, and 928 CCLE cell lines.",
+  "metric": "time (wall time)",
+  "hardware": "Intel Xeon E7-4850 2.10 GHz, 512 GB RAM",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2022",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+  "repo_url": "https://github.com/dohlee/metheor",
+  "docs_url": "https://doi.org/10.1371/journal.pcbi.1010946",
+  "license": "GPL-3.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux (conda)",
+  "install": "conda install -c dohlee metheor",
+  "maintenance_status": "active (last commit 2026-11-25)",
+  "stars": null,
+  "last_commit": "2026-11-25",
+  "one_liner": "Rust DNA methylation heterogeneity calculator: up to 300x faster than the R WSHPackage, and 13.7-175.8x faster single-threaded than WSHPackage on 32 threads.",
+  "how_it_is_fast": "Streams over aligned reads once (read-centric) instead of looking up reads per CpG through the alignment index, and uses reservoir sampling for the pairwise FDRP/qFDRP measures.",
+  "use_it_when": [
+    "Genome-wide heterogeneity measures over many RRBS or WGBS samples",
+    "You need PDR/PM/ME/MHL values identical to the reference implementations"
+  ],
+  "skip_it_when": [
+    "You only need a small subset of CpGs, where the advantage drops to 3-4x"
+  ],
+  "caveats": [
+    "First-party benchmark; tool versions not stated",
+    "FDRP and qFDRP values are not identical to WSHPackage because both sample reads randomly",
+    "Most of the speedup comes from a different algorithm, not only from the language"
+  ],
+  "tradeoffs": [
+    "Reads the whole BAM even when only a few CpGs are of interest"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "We observed significant speedups (up to 300-fold depending on measure and data size) for the computation of all DNA methylation heterogeneity measures ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "The running time for the computation of the three measures was measured using 20M simulated RRBS reads, with three replicates using each of 4, 8, 16 and 32 threads for WSHPackage. Surprisingly, we found that Metheor, only with a single thread, showed remarkable performance improvement (13.7∼175.8-fold faster) even compared to WSHPackage using 32 threads ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "However, we observed that Metheor still ran faster than WSHPackage for PDR, FDRP and qFDRP calculation even when only a subset of CpGs are considered (3∼4-fold speedups when 5% of CpGs are considered;"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "All the benchmark experiments were done on a server with Intel(R) Xeon(R) E7–4850 2.10 GHz CPU and 512GB of RAM."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "Specifically, we observed exactly identical results for PDR, MHL, PM and ME levels. For FDRP and qFDRP, values from Metheor and WSHPackage were not exactly the same because these measures depend on random sampling of sequencing reads and it is not possible to reproduce the random sampling process of the reference implementation."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "The computation of PDR, ME, PM and MHL for each cell line took 99.75, 144.52, 97.54 and 182.15 seconds on average, respectively, and the whole pipeline for 928 cell lines did not take more than one and an half hour. Since the running time estimation of four-threaded WSHPackage run for PDR yields about 5 days according to"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "Especially, we could achieve extreme speedup for FDRP and qFDRP calculation using reservoir sampling-based approach ("
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10062925/fullTextXML",
+      "quote": "This is why the read-centric algorithm used in Metheor empirically runs faster than CpG-centric ones."
+    }
+  ],
+  "checked": "2026-12-09"
+}

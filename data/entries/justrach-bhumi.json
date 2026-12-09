@@ -1,0 +1,89 @@
+{
+  "id": "https://github.com/justrach/bhumi",
+  "name": "Bhumi (Python LLM API client with a Rust core)",
+  "domain": "server-and-networking",
+  "category": "llm-gateways",
+  "baseline": "LiteLLM's Python client, the official openai Python library, and Google's GenAI SDK",
+  "verdict": "reject",
+  "verdict_reason": "The README's '2-3x faster' and 'up to 3.2x' throughput rest on calls to hosted LLM APIs, where response time is set by the provider's generation, not by the client; the January 2025 Gemini comparison gives Bhumi 4.26 s mean response against 5.55 s for the native SDK and 13.79 s for LiteLLM, with no request count or variance. The repository's own later analysis, from 5 requests to OpenAI, has Bhumi 1.60x faster in sync mode but 2.3x slower in async mode than the openai library, and blames the Rust core's extra async layer. Memory use is the same as the alternatives.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, a handful of live API calls whose latency is dominated by the remote model; the headline figures come from a chart image and a summary list without method.",
+  "claimed_speedup": "Gemini comparison: response time LiteLLM 13.79s, native 5.55s, Bhumi 4.26s, Google GenAI 6.76s; throughput 3.48, 8.65, 11.27 and 7.10 requests/s; peak memory 275.9MB, 279.6MB, 284.3MB, 284.8MB; 'up to 3.2x'. Against the openai library (5 requests): sync 6.630s vs 10.582s (1.60x faster), async 4.957s vs 2.140s (2.3x slower)",
+  "workload": "Chat completion requests to hosted Gemini and OpenAI models from Python, sequential and with asyncio.gather",
+  "metric": "response time, requests per second, peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-01-31",
+  "benchmark_url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+  "repo_url": "https://github.com/justrach/bhumi",
+  "docs_url": "https://pypi.org/project/bhumi/",
+  "license": "Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust (Tokio and reqwest) with a Python API",
+  "platforms": "Python 3.8+ wheels for Linux, macOS and Windows",
+  "install": "pip install bhumi",
+  "maintenance_status": "active (last commit 2026-01-22; 0.4.82)",
+  "stars": null,
+  "last_commit": "2026-01-22",
+  "one_liner": "Python LLM client with a Rust networking core; its speed claims rest on a few hosted-API calls, and its own analysis finds async calls 2.3x slower than the openai library.",
+  "how_it_is_fast": "Requests go from Python through PyO3 to a Tokio runtime and reqwest, with buffering and batching tuned by an evolutionary search; for remote LLM calls the provider's generation time dominates whatever the client saves.",
+  "use_it_when": [
+    "You want one client for several LLM providers and sync calls are your pattern"
+  ],
+  "skip_it_when": [
+    "Async workloads: the repository's own measurement has it 2.3x slower than the openai library",
+    "You expect client-side speedups on calls dominated by model latency"
+  ],
+  "caveats": [
+    "5 requests per mode in the later analysis; no request count for the Gemini chart",
+    "Live API latency varies run to run",
+    "Gemini numbers dated January 2025 from a chart filename"
+  ],
+  "tradeoffs": [
+    "Extra async layers (Python to Rust to Tokio) add overhead per request"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+      "quote": "- 🚀 **Fastest AI inference client** – Outperforms alternatives with **2-3x higher throughput**"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+      "quote": "![alt text](gemini_averaged_comparison_20250131_154711.png)"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+      "quote": "- LiteLLM: 13.79s\n- Native: 5.55s\n- Bhumi: 4.26s\n- Google GenAI: 6.76s"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+      "quote": "- LiteLLM: 3.48\n- Native: 8.65\n- Bhumi: 11.27\n- Google GenAI: 7.10"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+      "quote": "- LiteLLM: 275.9MB\n- Native: 279.6MB\n- Bhumi: 284.3MB\n- Google GenAI: 284.8MB"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/README.md",
+      "quote": "These benchmarks demonstrate Bhumi's superior performance, particularly in throughput where it outperforms other solutions by up to 3.2x."
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/PERFORMANCE_ANALYSIS.md",
+      "quote": "Sync:  10.582s total, 2.116s avg\n   Async: 2.140s total, 1.324s avg"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/PERFORMANCE_ANALYSIS.md",
+      "quote": "Sync:  6.630s total, 1.326s avg  ✅ 1.60x FASTER\n   Async: 4.957s total, 1.597s avg  ❌ 0.43x slower (2.3x slower)"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/PERFORMANCE_ANALYSIS.md",
+      "quote": "Bhumi's async performance is slower because of **architectural overhead** in the current implementation:"
+    },
+    {
+      "url": "https://github.com/justrach/bhumi/blob/355545d6b8ec2e35b9976ae8e2977c76fa303f1d/benchmark_openai_vs_bhumi.py",
+      "quote": "def benchmark_openai_sync(num_requests: int = 5):"
+    }
+  ],
+  "checked": "2026-12-09"
+}

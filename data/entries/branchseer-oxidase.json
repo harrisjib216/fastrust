@@ -1,0 +1,78 @@
+{
+  "id": "https://github.com/branchseer/oxidase",
+  "name": "Oxidase (TypeScript to JavaScript transpiler)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "swc_fast_ts_strip 9.0.0, the type stripper built into Node.js v22.6.0+",
+  "verdict": "downgrade",
+  "verdict_reason": "The README reports only relative figures: swc_fast_ts_strip takes 4x Oxidase's time and 30x its memory, and Oxidase matches plain oxc_parser parsing time. The absolute timings live in a GitHub Actions run, so the page gives no milliseconds, input sizes or hardware. The criterion bench and pinned toolchain are public, so the claim is checkable, but as published it is a ratio without data. Oxidase also transforms enums, namespaces and parameter properties, which swc's stripper rejects, so the two do not do identical work.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; criterion bench code and rust-toolchain (1.84.1) in the repository, but only ratios on the page and no hardware.",
+  "claimed_speedup": "Time relative to Oxidase: oxc_parser 1x, swc_fast_ts_strip 4x. Memory: oxc_parser 2x ~ 11x, swc_fast_ts_strip 30x",
+  "workload": "Transpile two TypeScript files from the TypeScript compiler's own sources (checker.ts, render.ts) in a criterion loop",
+  "metric": "wall time and peak memory, relative to Oxidase",
+  "hardware": "",
+  "os": "Linux x64 and macOS arm64 mentioned",
+  "toolchain": "rustc 1.84.1 (rust-toolchain.toml), mimalloc as global allocator in the bench",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/README.md",
+  "repo_url": "https://github.com/branchseer/oxidase",
+  "docs_url": "https://www.npmjs.com/package/oxidase",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust, shipped to Node.js as WebAssembly",
+  "platforms": "Node.js (WebAssembly package); Rust crate in the repository only",
+  "install": "npm install -D oxidase (the oxidase crate on crates.io is an unrelated project)",
+  "maintenance_status": "stale (last commit 2025-02-09; npm 0.0.3)",
+  "stars": null,
+  "last_commit": "2025-02-09",
+  "one_liner": "TypeScript transpiler that edits the source in place while streaming parse events; reported at a quarter of swc_fast_ts_strip's time and a thirtieth of its memory.",
+  "how_it_is_fast": "It drives a fork of oxc_parser that emits AST nodes through a SAX-style handler instead of allocating a tree, blanks out type syntax directly in the input buffer so erasable-only files are never re-emitted, and skips ambient declarations by scanning to the matching brace.",
+  "use_it_when": [
+    "You want type stripping that also handles enums, namespaces and parameter properties",
+    "Transpile-on-load in Node where the transform cost shows"
+  ],
+  "skip_it_when": [
+    "You need type checking or downlevelling: it only removes or rewrites TypeScript syntax",
+    "You need a maintained, versioned tool: the last commit was February 2025"
+  ],
+  "caveats": [
+    "Ratios only; absolute numbers are in a CI run, not on the page",
+    "Two input files",
+    "Depends on a personal fork of oxc_parser"
+  ],
+  "tradeoffs": [
+    "Experimental (npm 0.0.3)"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/README.md",
+      "quote": "|   | Oxidase  | oxc_parser | swc_fast_ts_strip |\n| - | - | - | - |\n| Time | 1 | 1x[^1]  | 4x |\n| Memory  | 1 | 2x ~ 11x[^2]  | 30x |"
+    },
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/README.md",
+      "quote": "- [swc_fast_ts_strip](https://github.com/swc-project/swc/tree/main/crates/swc_fast_ts_strip), the built-in TypeScript transpiler in Node.js v22.6.0+"
+    },
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/README.md",
+      "quote": "[^1]: Oxidase is slightly slower that oxc_parser on Linux x64, and slightly faster on macOS arm64."
+    },
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/README.md",
+      "quote": "Check the [action run](https://github.com/branchseer/oxidase/actions/runs/13226071637/) for the detailed results."
+    },
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/README.md",
+      "quote": "Oxidase uses a [modified version of oxc_parser](https://github.com/branchseer/oxc/tree/ast_alloc), which does not allocate AST but exposes a [SAX](https://en.wikipedia.org/wiki/Simple_API_for_XML)-style API that streams AST nodes"
+    },
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/Cargo.toml",
+      "quote": "swc_fast_ts_strip = \"9.0.0\""
+    },
+    {
+      "url": "https://github.com/branchseer/oxidase/blob/045ea46b604cee97c65f1eeac05dcdbc5eb0be25/rust-toolchain.toml",
+      "quote": "channel = \"1.84.1\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

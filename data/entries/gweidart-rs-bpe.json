@@ -1,0 +1,98 @@
+{
+  "id": "https://github.com/gweidart/rs-bpe",
+  "name": "rs-bpe (Python BPE tokenizer)",
+  "domain": "numerics-and-media",
+  "category": "ml-inference",
+  "baseline": "tiktoken and Hugging Face tokenizers from Python, releases current on 2025-03-18 (versions not stated)",
+  "verdict": "downgrade",
+  "verdict_reason": "The headline 15.1x over tiktoken is a 45-character string timed with time.time() as the mean of 5 calls, first call included: tiktoken takes 0.605 ms for that small string but 0.287 ms for the medium one, so the small-text figure measures call and warm-up overhead, not tokenization. On the roughly 200 KB text the gain over tiktoken is 2.2x (3.6 ms vs 1.65 ms, where the 'cached' variant is slower than the basic one), and 3.1x at batch size 1000 with multithreading. The gains over Hugging Face tokenizers (8-14x) are larger and more consistent. No hardware or library versions are given.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party Python benchmark script in the repository; 5 runs per case with a coarse timer, no hardware or versions.",
+  "claimed_speedup": "Encode, rs_bpe_cached vs tiktoken / tokenizers: small 15.1x / 7.6x, medium 3.7x / 8.8x, large 2.2x / 14.0x (large: tiktoken 0.003613s, tokenizers 0.023054s, rs_bpe_basic 0.001438s, rs_bpe_cached 0.001652s; small: tiktoken 0.000605s vs medium 0.000287s). Batch of 1000: 1,970,002 vs 6,008,200 tokens/sec (3.1x)",
+  "workload": "Encode and decode a 45-character sentence, the project README, and the README repeated 50 times (about 200 KB) with OpenAI cl100k-style vocabularies from Python; batch encoding of 1 to 1000 texts",
+  "metric": "seconds per call (mean of 5), tokens per second",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2025-03-18",
+  "benchmark_url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+  "repo_url": "https://github.com/gweidart/rs-bpe",
+  "docs_url": "https://pypi.org/project/rs-bpe/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust with PyO3 Python bindings",
+  "platforms": "Python 3.8+",
+  "install": "pip install rs-bpe",
+  "maintenance_status": "stale (last commit 2025-03-19; 0.1.0)",
+  "stars": null,
+  "last_commit": "2025-03-19",
+  "one_liner": "Python bindings for a backtracking BPE tokenizer; about 2.2x faster than tiktoken on large text, with a 15.1x small-text headline that measures call overhead.",
+  "how_it_is_fast": "A backtracking BPE encoder over an Aho-Corasick token automaton, the design of GitHub's rust-gems bpe crate (the vendored bpe crate has the same module layout), plus a Rust thread pool for batch encoding; it also supports counting tokens over intervals without re-encoding.",
+  "use_it_when": [
+    "Chunking text by token count, where interval counting and split-at-N-tokens avoid re-encoding",
+    "Large batches from Python where tokenizer throughput matters"
+  ],
+  "skip_it_when": [
+    "Small single strings: the measured gap there is mostly per-call overhead",
+    "You need a maintained package: one 0.1.0 release in March 2025"
+  ],
+  "caveats": [
+    "time.time() mean of 5 runs, first run included",
+    "Small-text baseline slower than medium-text baseline, a warm-up artifact",
+    "No hardware or baseline versions"
+  ],
+  "tradeoffs": [
+    "Covers OpenAI-style BPE vocabularies, not the full Hugging Face tokenizer pipeline"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "| Small     | 15.1x faster               | 7.6x faster                   |\n| Medium    | 3.7x faster                | 8.8x faster                   |\n| Large     | 2.2x faster                | 14.0x faster                  |"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "SMALL TEXT:\n  tiktoken: 0.000605s"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "MEDIUM TEXT:\n  tiktoken: 0.000287s"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "LARGE TEXT:\n  tiktoken: 0.003613s\n  tokenizers: 0.023054s\n  rs_bpe_basic: 0.001438s\n  rs_bpe_cached: 0.001652s"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "| 1000       | 3.1x faster      | 1.8x faster      | 2.5x faster       |"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "tiktoken: 0.032521s, 1,970,002 tokens/sec\n  rs_bpe_standard_batch: 0.010663s, 6,008,200 tokens/sec"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "![](assets/20250318_210013_tokenizer_benchmark_results_throughput.svg)"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/README.md",
+      "quote": "All benchmarks were run on standard hardware and results may vary based on your specific environment."
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/benchmark/benchmark.py",
+      "quote": "SMALL_TEXT = \"This is a small test string for tokenization.\""
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/benchmark/benchmark.py",
+      "quote": "LARGE_TEXT = MEDIUM_TEXT * 50  # Approximately 200KB"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/benchmark/benchmark.py",
+      "quote": "def __init__(self, tokenizers: \"list[TokenizerAdapter]\", num_runs: int = 5):"
+    },
+    {
+      "url": "https://github.com/gweidart/rs-bpe/blob/8af937aa28bd7b8e7d64622b163f93871ab57650/benchmark/benchmark.py",
+      "quote": "start_time = time.time()\n        result = func(*args)\n        end_time = time.time()"
+    }
+  ],
+  "checked": "2026-12-09"
+}
