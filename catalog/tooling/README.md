@@ -61,6 +61,7 @@
 | [**cargo-nextest (test runner)**](test-runners-and-caching/nextest-rs-nextest.md) | Test runner that runs every test in its own process from one global pool; 1.4x-3.4x faster than cargo test on nine real projects. | A | ✅ Holds up |
 | [**cargo-chef (Docker layer caching for dependencies)**](test-runners-and-caching/lukemathwalker-cargo-chef.md) | Cargo subcommand that builds only your dependencies from a recipe file so Docker caches them in their own layer; measured 5x faster Docker builds when only your code changes. | B | ✅ Holds up |
 | [**Merged doctests in the Rust 2024 edition (Rust 1.85)**](test-runners-and-caching/rustc-rustdoc-merged-doctests.md) | Since Rust 1.85, rustdoc builds a 2024-edition crate's doctests into one executable instead of one per example, cutting doctest time 3x to 39x in its author's runs. | B | ✅ Holds up |
+| [**Mitts (Rust build system with a shared build cache)**](test-runners-and-caching/alex09x-mitts.md) | Cargo-compatible Rust build system with a machine-wide content-addressed cache; 12 worktrees of the median project build in 3.8 s vs 32 s with cargo, though cold builds are slower. | C | ✅ Holds up |
 | [**sccache (shared compilation cache)**](test-runners-and-caching/mozilla-sccache.md) | Compiler-output cache that wraps rustc; helps clean CI builds of dependencies but cannot cache binaries, proc macros or incremental crates. | D | 🟡 Holds up in part |
 
 ## [Build systems and monorepo task runners](build-systems/README.md)
@@ -88,6 +89,7 @@
 | [**addr2line (gimli-rs symbolication library and CLI)**](developer-tools/gimli-rs-addr2line.md) | Rust DWARF symbolizer (library and addr2line-compatible CLI); its own chart shows it 2.6x to 16x faster than binutils addr2line and ahead of llvm-addr2line on four big binaries. | D | ✅ Holds up |
 | [**aube (Node.js package manager)**](developer-tools/aubepkg-aube.md) | Rust Node.js package manager; its 4x over pnpm uses a global store pnpm leaves off, like-for-like it is 1.5x, and it ties Bun cold. 32x faster than npm warm. | A | 🟡 Holds up in part |
 | [**lcov-util (lcov-merge for LCOV tracefiles)**](developer-tools/gifnksm-lcov.md) | Rust lcov-merge and lcov-filter for LCOV tracefiles; merged large tracefiles 7.9x faster than the lcov 1.16 Perl tool, short of the README's 10-20x. | A | 🟡 Holds up in part |
+| [**prek (Git hook manager compatible with pre-commit)**](developer-tools/j178-prek.md) | Rust reimplementation of pre-commit that reads the same config; 1.3-1.8x faster on generic hooks, up to 24x when its built-in Rust hooks and concurrency apply. | A | 🟡 Holds up in part |
 | [**cargo-llvm-cov (code coverage)**](developer-tools/taiki-e-cargo-llvm-cov.md) | Cargo wrapper around rustc's LLVM source-based coverage; one small third-party test found it about 1.4x-1.5x faster than cargo-tarpaulin on a toy crate. | B | 🟡 Holds up in part |
 | [**Pixi (conda package and environment manager)**](developer-tools/prefix-dev-pixi.md) | Rust conda package manager with lockfiles; prefix.dev says 10x faster than conda, independent runs found 1.4x-2.2x against conda with libmamba and 6.7x against mamba once. | B | 🟡 Holds up in part |
 | [**Volta (JavaScript tool manager)**](developer-tools/volta-cli-volta.md) | Unmaintained Rust Node.js tool manager; the 500x over nvm is from a test that never runs node, and with node run through its shims it is 10x-21x, level with fnm. | B | 🟡 Holds up in part |
@@ -106,6 +108,7 @@
 |---|---|:-:|---|
 | [**crabz (parallel gzip compressor)**](cli-tools/sstadick-crabz.md) | pigz-style parallel gzip, zlib, deflate, BGZF and Snappy compressor built on gzp; 1.6x to 2.6x faster than pigz 2.4 in its README, almost all of it from using zlib-ng instead of zlib. | A | ✅ Holds up |
 | [**frawk (JIT-compiled AWK with CSV/TSV support)**](cli-tools/ezrosent-frawk.md) | AWK dialect JIT-compiled with LLVM or Cranelift, with real CSV/TSV parsing; in its author's benchmarks up to 5.9x faster than gawk and mawk on one core, but tied gawk on group-by. | A | ✅ Holds up |
+| [**paketkoll (installed-package file integrity checker)**](cli-tools/vorpalblade-paketkoll.md) | Parallel replacement for paccheck and debsums that checks installed files against the package database; 3.3x to 17x faster wall time on 4 to 24 threads. | A | ✅ Holds up |
 | [**ripgrep (rg, recursive grep)**](cli-tools/burntsushi-ripgrep.md) | Recursive regex search in Rust; in its own benchsuite about 1.5x to 18x faster than GNU grep 3.8 on single large files and about 10x faster on a source tree when both search the same files. | A | ✅ Holds up |
 | [**Czkawka (duplicate and junk file finder, duplicate search)**](cli-tools/qarmin-czkawka.md) | Multi-tool cleaner (duplicates, empty files, similar images and more) with CLI and GUIs; one independent 2021 run found duplicates about 2.7x faster than fdupes, though 3.7x slower than fclones. | B | ✅ Holds up |
 | [**huniq (hash-based uniq)**](cli-tools/koraa-huniq.md) | Removes or counts duplicate lines with a hash set instead of sorting; about 20x to 32x faster than sort -u in two separate measurements, because it skips the sort. | B | ✅ Holds up |
@@ -117,6 +120,7 @@
 | [**xsv (CSV command-line toolkit)**](cli-tools/burntsushi-xsv.md) | BurntSushi's CSV slicing, statistics and join toolkit, now unmaintained; about 2x faster than awk on column statistics in an independent run, roughly even on plain selects. | B | 🟡 Holds up in part |
 | [**diskus (parallel du -sh)**](cli-tools/sharkdp-diskus.md) | Parallel directory-size tool; 10x faster than du -sh on a cold cache and 2.2x on a warm one in its README's 2019 hyperfine runs. | C | 🟡 Holds up in part |
 | [**gcs-rsync (Google Cloud Storage sync)**](cli-tools/cboudereau-gcs-rsync.md) | An async Rust rsync for Google Cloud Storage that beat gsutil rsync 4.5x on one tiny 2021 sync; its no-change result is overstated and gsutil itself is now legacy. | C | 🟡 Holds up in part |
+| [**petname (random human-readable name generator, CLI and library)**](cli-tools/allenap-rust-petname.md) | Rust rewrite of the petname shell script; about 10x faster per name and far faster in batch mode, though the Go version is said to match it. | C | 🟡 Holds up in part |
 | [**qsv (CSV data-wrangling toolkit, xsv fork)**](cli-tools/dathere-qsv.md) | Large xsv fork for querying, validating and transforming CSV; its only published comparison, with xsv in 2021, was mixed: 1.1x to 1.5x faster on most commands, slower on stats. | C | 🟡 Holds up in part |
 | [**sd (sed-style find and replace)**](cli-tools/chmln-sd.md) | Find and replace with Rust regex syntax; much faster than sed on regex replacements, but in its new line-by-line default no faster than sed on a plain literal. | C | 🟡 Holds up in part |
 | [**uutils coreutils (Rust Coreutils)**](cli-tools/uutils-coreutils.md) | Rust reimplementation of GNU coreutils; a handful of utilities (sort, join, base32/base64, cut on large inputs) measure 1.2x to 3.7x faster than GNU, others are level or slower. | C | 🟡 Holds up in part |
@@ -201,6 +205,7 @@
 | [**YARA-X (Rust rewrite of YARA)**](security-tools/virustotal-yara-x.md) | VirusTotal's Rust rewrite of YARA; scans faster than libyara in nearly every independent case, but compiles and loads rules several times slower. | A | 🟡 Holds up in part |
 | [**ripsecrets (pre-commit secret scanner)**](security-tools/sirwart-ripsecrets.md) | Rust secret scanner for pre-commit hooks built on ripgrep's search libraries; claims 95x over trufflehog from a single 2022 run with unstated versions. | C | 🟡 Holds up in part |
 | [**rwalk (web directory scanner)**](security-tools/cestef-rwalk.md) | Async Rust web path brute-forcer; 3.5x faster than dirsearch, but level with ffuf (2.41 s vs 2.55 s, within error) in its own benchmark. | C | 🟡 Holds up in part |
+| [**zff (forensic container format and zffacquire tooling)**](security-tools/zff-team-zff-rs.md) | Forensic container format with zstd/lz4 chunks; its tool imaged a ~20 GB disk 6.6x faster than ewfacquire in one first-party run, but the published chart is internally inconsistent. | C | 🟡 Holds up in part |
 | [**RustScan (port scanner that hands open ports to Nmap)**](security-tools/rustscan-rustscan.md) | Fast TCP connect port discovery that pipes open ports into Nmap; its '65k ports in 3 seconds' and '17 minutes to 19 seconds' claims are unmeasured or GIF-only. | D | 🟡 Holds up in part |
 
 ## [Disassemblers and instruction decoders](disassemblers/README.md)
@@ -262,6 +267,22 @@
 | [**BoltFFI (bindings generator for Swift, Kotlin, Java, C#, Python and WASM)**](ffi-bindings/boltffi-boltffi.md) | Rust bindings generator; hundreds of times faster than UniFFI on Swift calls and wasm-bindgen on struct arrays, but 1.1x to 6.4x on JVM record calls and level on WASM scalars. | C | 🟡 Holds up in part |
 | [**serde_v8 (Rust to V8 value serialization in Deno)**](ffi-bindings/denoland-deno-serde-v8.md) | Serde bridge that converts Rust values straight to and from V8 values; Deno 1.9 credited it with up to ~65x lower op-call overhead than its old JSON/ArrayBuffer payloads. | D | 🟡 Holds up in part |
 
+## [Dynamic loading](dynamic-loading/README.md)
+
+**The default:** glibc dlopen/dlsym, usually through libloading.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Relink (elf_loader, ELF loader and runtime linker)**](dynamic-loading/weizhiao-relink.md) | ELF loader and runtime linker in Rust for plugins and JITs; loads common shared libraries 6-33% faster than dlopen through libloading and finds symbols in about a third of the time. | A | ✅ Holds up |
+
+## [Error handling and error context](error-handling/README.md)
+
+**The default:** anyhow or eyre with std::backtrace::Backtrace captured under RUST_BACKTRACE=1, or the backtrace crate.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**whereat (error location tracking)**](error-handling/lilith-whereat.md) | Error wrapper that records #[track_caller] locations as errors propagate; about 100x cheaper than capturing a backtrace per error, but it records call sites, not a stack trace. | C | 🟡 Holds up in part |
+
 ## [Language tooling (parsers, compilers, formatters, bundlers)](language-tooling/README.md)
 
 **The default:** swc for JavaScript/TypeScript and the RustPython-derived parser for Python; where a Rust crate replaces a JavaScript tool, that tool (Prettier, cssnano, Rollup, enhanced-resolve).
@@ -288,6 +309,7 @@
 | [**Lightning CSS (CSS parser, transformer and minifier)**](language-tooling/parcel-bundler-lightningcss.md) | CSS parser, transformer and minifier in Rust (formerly @parcel/css); an independent 2022 run minified 12 stylesheets 44x faster than cssnano and 4.4x faster than esbuild. | B | 🟡 Holds up in part |
 | [**Mago (PHP linter, formatter and static analyzer)**](language-tooling/carthage-software-mago.md) | PHP linter, formatter and analyzer in Rust; its own suite has it 25x-80x faster than cold PHPStan and Psalm and 100x-160x faster than PHP-CS-Fixer, but 2x-6x against a warm PHPStan. | B | 🟡 Holds up in part |
 | [**SWC (JavaScript/TypeScript compiler, against Babel)**](language-tooling/swc-project-swc.md) | Rust JavaScript/TypeScript compiler used by Next.js, Rspack, Parcel and Deno; an independent run had it 6x-12x faster than Babel on one thread, not the 20x swc.rs claims. | B | 🟡 Holds up in part |
+| [**efmt (Erlang code formatter)**](language-tooling/sile-efmt.md) | Erlang code formatter written in Rust; formatted the OTP 24 source tree 3x faster than erlfmt in a 2021 run. | C | 🟡 Holds up in part |
 | [**grass (Sass compiler)**](language-tooling/connorskees-grass.md) | Sass compiler in Rust; 1.5x to 2.3x faster than sassc and mostly 1.5x to 3x faster than dart-sass 1.57, but 3.8x slower than dart-sass on a module-heavy library. | C | 🟡 Holds up in part |
 | [**Jarl (R linter)**](language-tooling/etiennebacher-jarl.md) | R linter in Rust built on Air's parser; one first-party run on dplyr has it at 0.131 s against lintr's 18.5 s (9 s cached) and flir's 4.5 s. | C | 🟡 Holds up in part |
 | [**oxc_resolver (Node.js module resolution)**](language-tooling/oxc-project-oxc-resolver.md) | Rust port of webpack's enhanced-resolve; its synchronous call ran 7.6x faster than enhanced-resolve in oxc's current CI run, down from the 30x still quoted, and its async API was slower. | C | 🟡 Holds up in part |

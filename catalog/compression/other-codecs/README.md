@@ -6,11 +6,13 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**bzip2-turbo (BZip2 codec translated from 7-Zip)**](scryer-media-bzip2-turbo.md) | BZip2 codec translated from 7-Zip with the bzip2 crate's API; 1.5-1.8x faster encoding and 1.25-1.3x faster decoding on one thread, and it scales across threads. | A | ✅ Holds up |
 | [**bzip2 0.6 (libbz2-rs-sys Rust backend)**](trifectatechfoundation-bzip2-rs.md) | bzip2 crate 0.6 swapped C libbzip2 for a Rust port: 10-15% fewer cycles to compress, 4-10% fewer to decompress. | C | ✅ Holds up |
 | [**fast_rsync (pure-Rust librsync, MD4 format)**](dropbox-fast-rsync.md) | Pure-Rust librsync (MD4 format) whose SIMD signature calculation was 5.5x faster than the C library; deltas were only about 10% faster. | C | ✅ Holds up |
 | [**pbz2 (parallel bzip2)**](soof-golan-pbz2.md) | A pure-Rust bzip2 compressor and decompressor whose single-core compression is 2.2-2.4x the speed of the reference bzip2 and whose all-core speed beats lbzip2 by 1.3-1.8x. | C | ✅ Holds up |
 | [**snap (pure-Rust Snappy)**](burntsushi-rust-snappy.md) | Pure-Rust Snappy with raw and frame formats; measured within about 10% of C++ Snappy either way on x86_64. | C | ✅ Holds up |
 | [**lz4_flex (pure-Rust LZ4)**](pseitz-lz4-flex.md) | Pure-Rust LZ4 that matches the C library when unsafe features are on; the default safe build is up to 20% slower than C. | A | 🟡 Holds up in part |
+| [**mbrotli (safe-Rust Brotli encoder and decoder)**](m-compressors-mbrotli.md) | Safe-Rust Brotli port; in its own sweep it decodes about 4.5x and encodes about 2.3x faster than the brotli crate at q5, and edges past Google's C library on large inputs. | A | 🟡 Holds up in part |
 | [**lz4rip (safe-Rust LZ4, derived from lz4_flex)**](paddor-lz4rip.md) | Safe-Rust LZ4 forked from lz4_flex; its own table shows compression 1.15x faster than C lz4 for 8% larger output, not the 1.5-1.6x its README headline claims. | C | 🟡 Holds up in part |
 | [**zrip (pure-Rust zstd codec, levels -7 to 4)**](paddor-zrip.md) | Safe pure-Rust zstd for levels -7 to 4; its charts put it level with C zstd, not ahead, and about 4x faster than ruzstd. | D | 🟡 Holds up in part |
 | [**lz-fear (safe pure-Rust LZ4)**](main-rust-lz-fear.md) | Safe pure-Rust LZ4 whose "as fast as C" decompression measured 5.7x to 7.5x slower than C lz4 in lz4_flex's benchmark. | A | ❌ Doesn't hold up |
