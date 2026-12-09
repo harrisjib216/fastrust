@@ -28,6 +28,7 @@
     {"slug": "channels", "title": "Channels", "default": "std::sync::mpsc"},
     {"slug": "concurrent-queues", "title": "Concurrent and work-stealing queues", "default": "Mutex<VecDeque<T>>, or crossbeam-queue (SegQueue/ArrayQueue) and crossbeam-deque"},
     {"slug": "thread-pools", "title": "Thread pools", "default": "The threadpool crate"},
+    {"slug": "ipc-and-middleware", "title": "Inter-process communication and messaging middleware", "default": "Unix domain sockets or pipes; DDS / ROS 2 rclcpp for robotics"},
     {"slug": "embedded", "title": "Embedded and no_std", "default": "FreeRTOS (C) or bare-metal interrupts with a superloop; core::fmt-based logging such as rprintln! or log"},
     {"slug": "virtualization-and-containers", "title": "Virtual machine monitors and container runtimes", "default": "QEMU/KVM for virtual machines, runc (under containerd or Docker) for containers"},
     {"slug": "async-runtimes", "title": "Async runtimes", "default": "Tokio's multi-threaded runtime"},
@@ -104,7 +105,8 @@
     {"slug": "bioinformatics", "title": "Bioinformatics formats and algorithms", "default": "The established C/C++ tools: htslib/samtools, kseq/seqtk, BWA/minimap2, parasail/ksw2, FastANI/Mash, Kraken2"},
     {"slug": "procedural-noise", "title": "Procedural noise", "default": "noise-rs (the noise crate)"},
     {"slug": "graphics-and-fonts", "title": "2D graphics and font rendering", "default": "FreeType/Cairo through bindings, or rusttype"},
-    {"slug": "ui-layout", "title": "UI layout", "default": "Yoga (C++) through bindings, such as the yoga crate"}]},
+    {"slug": "ui-layout", "title": "UI layout", "default": "Yoga (C++) through bindings, such as the yoga crate"},
+    {"slug": "frontend-and-gui", "title": "Web frontend frameworks and GUI toolkits", "default": "React for web frontends; Electron or Qt for desktop apps"}]},
   {"slug": "tooling", "title": "Build and tooling", "categories": [
     {"slug": "linkers", "title": "Linkers", "default": "The platform's default linker (GNU ld or BFD through cc on Linux, ld64 on macOS, link.exe on Windows)"},
     {"slug": "compile-times", "title": "Compile times", "default": "cargo build with the LLVM backend and default profile settings"},

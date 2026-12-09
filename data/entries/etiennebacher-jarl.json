@@ -1,0 +1,71 @@
+{
+  "id": "https://github.com/etiennebacher/jarl",
+  "name": "Jarl (R linter)",
+  "domain": "tooling",
+  "category": "language-tooling",
+  "baseline": "lintr, the standard R linter (with and without its cache), and flir",
+  "verdict": "downgrade",
+  "verdict_reason": "The README says Jarl is orders of magnitude faster than lintr and flir, backed by one footnoted run: with 20 rules on dplyr (~25k lines), Jarl took 0.131s, flir 4.5s and lintr 18.5s (9s with caching), about 141x faster than lintr, 69x than cached lintr and 34x than flir (derived from page data). Two orders of magnitude is plausible, but it is a single first-party run from November 2025 (Jarl 0.0.17) with no versions, hardware or repeat statistics, and Jarl lints files in parallel with rayon while lintr runs in one R process.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party README footnote; no script, machine, versions or number of runs are published.",
+  "claimed_speedup": "20 rules on the dplyr package (~25k lines of R): Jarl 0.131s, flir 4.5s, lintr 18.5s (9s with caching enabled)",
+  "workload": "Linting the dplyr package source with the same 20 rules in each tool",
+  "metric": "wall time (single reported figure)",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Jarl 0.0.17-era (November 2025); lintr and flir versions not stated",
+  "benchmark_date": "2025-11-02",
+  "benchmark_url": "https://github.com/etiennebacher/jarl/blob/01c0a9832a3bfde2293627bc02004846ce24bc1a/README.md",
+  "repo_url": "https://github.com/etiennebacher/jarl",
+  "docs_url": "https://jarl.etiennebacher.com/",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS and Windows binaries; editor extensions for VS Code, Positron and Zed",
+  "install": "uv tool install jarl-linter (or brew install jarl)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "R linter in Rust built on Air's parser; one first-party run on dplyr has it at 0.131 s against lintr's 18.5 s (9 s cached) and flir's 4.5 s.",
+  "how_it_is_fast": "Jarl reuses Air's Rust parser for R, builds a syntax tree per file and runs its rules over it natively, linting files in parallel with rayon. lintr runs inside R, parses through R's parser into an XML representation and evaluates each lint as an XPath query, file by file; its cache reuses results for unchanged code, which roughly halved its time here.",
+  "use_it_when": [
+    "Linting R packages in CI or pre-commit where lintr takes tens of seconds",
+    "The rules you use are among the 85+ Jarl implements"
+  ],
+  "skip_it_when": [
+    "You depend on lintr rules or custom linters that Jarl does not have",
+    "Small scripts linted in an editor, where lintr's cached run is already quick enough"
+  ],
+  "caveats": [
+    "One first-party run with no hardware, versions or repetition stated",
+    "Jarl uses every core while lintr runs in a single R process",
+    "Only 20 rules were enabled, so the comparison says little about lintr's full default set"
+  ],
+  "tradeoffs": [
+    "Fewer rules than lintr, and rule behaviour can differ from lintr's",
+    "A separate binary rather than an R package"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/etiennebacher/jarl/blob/01c0a9832a3bfde2293627bc02004846ce24bc1a/README.md",
+      "quote": "* Orders of magnitude faster than `lintr` and `flir`[^benchmark]"
+    },
+    {
+      "url": "https://github.com/etiennebacher/jarl/blob/01c0a9832a3bfde2293627bc02004846ce24bc1a/README.md",
+      "quote": "[^benchmark]: Using 20 rules on the `dplyr` package (~25k lines of R code), Jarl took 0.131s, `flir` took 4.5s, and `lintr` took 18.5s (9s with caching enabled)."
+    },
+    {
+      "url": "https://github.com/etiennebacher/jarl/blob/01c0a9832a3bfde2293627bc02004846ce24bc1a/README.md",
+      "quote": "Jarl is built on [Air](https://posit-dev.github.io/air/), a fast formatter for R written in Rust."
+    },
+    {
+      "url": "https://github.com/etiennebacher/jarl/blob/01c0a9832a3bfde2293627bc02004846ce24bc1a/README.md",
+      "quote": "* Support for 85+ rules (and growing)"
+    },
+    {
+      "url": "https://github.com/etiennebacher/jarl/blob/01c0a9832a3bfde2293627bc02004846ce24bc1a/crates/jarl-core/src/check.rs",
+      "quote": "use rayon::prelude::*;"
+    }
+  ],
+  "checked": "2026-12-08"
+}

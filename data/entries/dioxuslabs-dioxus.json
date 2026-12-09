@@ -1,0 +1,121 @@
+{
+  "id": "https://github.com/DioxusLabs/dioxus",
+  "name": "Dioxus (React-like Rust UI framework, web renderer)",
+  "domain": "numerics-and-media",
+  "category": "frontend-and-gui",
+  "baseline": "React 19.2 with hooks, and hand-written vanilla JavaScript, in Stefan Krause's js-framework-benchmark (keyed, Chrome 158 run)",
+  "verdict": "downgrade",
+  "verdict_reason": "From March to December 2024 the README said Dioxus's virtual DOM was actually faster than Leptos, citing the Chrome 123 run; the English README dropped that, but the Japanese and other translations still carry it. In the independent Chrome 158 run, Dioxus 0.7.2 and Leptos 0.7.0 are level (weighted geometric mean 1.30 each), and Dioxus is about 1.20x faster than React 19.2 on DOM operations while 1.26x slower than vanilla JS. Its other web claim, a hello world of about 50 kB comparable to React, does not carry over to this small table app: 114.9 kB compressed against React's 51.4 kB, with first paint 2.3x slower.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent benchmark run by a third party with the browser, machine and OS stated and the implementation's source and Cargo release profile public; medians and geometric means are recomputed from the raw per-run timings in the published results file. The rustc and dioxus-cli versions used for the prebuilt bundle are not stated.",
+  "claimed_speedup": "Claims: actually faster than Leptos, and a hello world at about 50kb, comparable to React. Weighted geometric mean of slowdown versus the fastest implementation over nine operations (lower is better): Dioxus 0.7.2 1.297, Leptos 0.7.0 1.303, vanilla JS 1.03, React 19.2 hooks 1.55, so Dioxus is level with Leptos (0.5% ahead), 1.20x faster than React and 1.26x slower than vanilla (all values derived from page data). Medians in ms, Dioxus vs vanilla vs React: create 1,000 rows 23.4 vs 20.2 vs 24.6, partial update 11.6 vs 9.4 vs 14.1, select row 3 vs 2.3 vs 5.5, swap rows 14.3 vs 10.9 vs 87.4, create 10,000 rows 259.3 vs 205.4 vs 341.6, clear 15.2 vs 8.5 vs 16.4 (all values derived from page data). Memory after adding 1,000 rows 2.08 MB vs 1.86 vs 4.39 but after five create/clear cycles 1.98 vs 0.65 vs 1.95; compressed size 114.9 kB vs 2.5 vs 51.4 (Leptos 48.8) and first paint 535.5 ms vs 49.5 vs 228.9 (all values derived from page data)",
+  "workload": "js-framework-benchmark keyed implementations driving a 1,000- or 10,000-row table: create, replace, update every 10th row, select, swap two rows, remove one row, create 10,000, append 1,000 and clear; durations include rendering, measured from Chrome's trace, with 15 runs per operation. Memory, transferred size and first paint are also recorded.",
+  "metric": "median duration in ms per operation (lower is better), weighted geometric mean of slowdown versus the fastest implementation; memory in MB; size in kB; first paint in ms",
+  "hardware": "MacBook Pro 14, Apple M4, 48 GB RAM",
+  "os": "macOS 26.6.2",
+  "toolchain": "Chrome 158.0.8127.37 (arm64); dioxus and dioxus-web 0.7.2 built with trunk, opt-level = 3, lto = true, codegen-units = 1, panic = abort; rustc version not stated",
+  "benchmark_date": "2026-11-22",
+  "benchmark_url": "https://krausest.github.io/js-framework-benchmark/2026/chrome158.html",
+  "repo_url": "https://github.com/DioxusLabs/dioxus",
+  "docs_url": "https://docs.rs/dioxus",
+  "license": "MIT OR Apache-2.0",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Web (WebAssembly), desktop and mobile through a system webview, experimental native renderers; server-side rendering",
+  "install": "cargo add dioxus --features web (and cargo install dioxus-cli for dx serve and dx bundle)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-12-08",
+  "one_liner": "React-like Rust UI framework; on the web it is level with Leptos and about 1.2x faster than React 19 on DOM updates, but in the benchmark app its bundle is 2.2x React's and first paint 2.3x slower.",
+  "how_it_is_fast": "rsx! templates are compiled so the static parts of each element tree are created once and cloned, and the virtual DOM only diffs the dynamic slots; keyed list diffing then avoids React's costly node moves on swaps. Edits are batched into a compact mutation stream applied by a small JavaScript interpreter, which keeps wasm-to-DOM call overhead down.",
+  "use_it_when": [
+    "You want one Rust codebase for web, desktop and mobile with a React-style component model, and DOM update speed at or above React's.",
+    "Your app does frequent list reorders or partial updates, where Dioxus's times are far ahead of React's."
+  ],
+  "skip_it_when": [
+    "Bundle size and first paint matter: in this app Dioxus shipped 114.9 kB compressed and painted first at 535.5 ms, against 48.8 kB and 232.6 ms for Leptos and 51.4 kB and 228.9 ms for React.",
+    "You need the fastest DOM updates: JavaScript frameworks such as Solid, Svelte and Vue Vapor scored 1.11 to 1.18 in the same run against Dioxus's 1.30."
+  ],
+  "caveats": [
+    "The Chrome 123 table the old claim linked is a client-rendered page whose numbers can't be read without running it; the Chrome 158 results recomputed here test newer versions of both frameworks.",
+    "results.ts rows are indexed by position in its frameworks array, counting from 0: f 24 is dioxus-v0.7.2-keyed, 67 leptos-v0.7.0-keyed, 182 vanillajs-keyed and 122 react-hooks-v19.2.0-keyed. The published page computes the same medians and weighted geometric mean in the browser.",
+    "The README's 50 kB figure is for a minimal hello world built with size-focused settings (the tiny-dioxus project), not for an app like this one; the gap here may shrink with wasm-opt and size-oriented profiles.",
+    "The benchmark tests Dioxus 0.7.2; the current release is 0.7.10 and 0.8 is in alpha.",
+    "Dioxus's memory after five create/clear cycles (1.98 MB) is about twice Leptos's (0.99 MB) and Sycamore's (0.81 MB) and level with React's (1.95 MB)."
+  ],
+  "tradeoffs": [
+    "A larger WebAssembly payload than Leptos or Sycamore for the same app.",
+    "Re-rendering whole components and diffing costs more than fine-grained signals in theory, though in this benchmark the difference with Leptos is within noise."
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/DioxusLabs/dioxus/blob/5bfdc039db0c603430f9837d7d1c419e18bcf44c/README.md",
+      "quote": "While in theory signals are more efficient, in practice, Dioxus' VirtualDom performs little-to-no actual diffing (thanks to our [block-dom inspired templates](https://dioxuslabs.com/blog/templates-diffing)) and is [actually faster than Leptos](https://krausest.github.io/js-framework-benchmark/2024/table_chrome_123.0.6312.59.html)."
+    },
+    {
+      "url": "https://github.com/DioxusLabs/dioxus/blob/db54dff31d768eb3af007cdd50a3380f1b25b10a/notes/translations/ja-jp/README.md",
+      "quote": "実際にはLeptosよりも高速です](https://krausest.github.io/js-framework-benchmark/2024/table_chrome_123.0.6312.59.html)"
+    },
+    {
+      "url": "https://github.com/DioxusLabs/dioxus/blob/db54dff31d768eb3af007cdd50a3380f1b25b10a/README.md",
+      "quote": "<li>Simple \"hello world\" at about 50kb, comparable to React</li>"
+    },
+    {
+      "url": "https://github.com/DioxusLabs/dioxus/blob/db54dff31d768eb3af007cdd50a3380f1b25b10a/README.md",
+      "quote": "Build WebApps weighing [less than 50kb](https://github.com/ealmloff/tiny-dioxus/) and desktop/mobile apps less than 5mb."
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/App.tsx",
+      "quote": "  const version = \"Chrome 158.0.8127.37\";"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/App.tsx",
+      "quote": "<dt>Hardware</dt>\n                  <dd>MacBook Pro 14 · M4, 14/20 cores · 48 GB RAM</dd>"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/App.tsx",
+      "quote": "<dt>Operating system</dt>\n                  <dd>OSX 26.6.2</dd>"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"id\":\"01_run1k\",\"label\":\"create rows\",\"description\":\"creating 1,000 rows. (5 warmup runs).\",\"type\":0},{\"id\":\"02_replace1k\",\"label\":\"replace all rows\",\"description\":\"updating all 1,000 rows. (5 warmup runs).\",\"type\":0},{\"id\":\"03_update10th1k_x16\",\"label\":\"partial update\",\"description\":\"updating every 10th row for 1,000 row. (3 warmup runs). 4 x CPU slowdown.\",\"type\":0},{\"id\":\"04_select1k\",\"label\":\"select row\",\"description\":\"highlighting a selected row. (5 warmup runs). 4 x CPU slowdown.\",\"type\":0},{\"id\":\"05_swap1k\",\"label\":\"swap rows\",\"description\":\"swap 2 rows for table with 1,000 rows. (5 warmup runs). 4 x CPU slowdown.\",\"type\":0},{\"id\":\"06_remove-one-1k\",\"label\":\"remove row\",\"description\":\"removing one row. (5 warmup runs). 2 x CPU slowdown.\",\"type\":0},{\"id\":\"07_create10k\",\"label\":\"create many rows\",\"description\":\"creating 10,000 rows. (5 warmup runs).\",\"type\":0},{\"id\":\"08_create1k-after1k_x2\",\"label\":\"append rows to large table\",\"description\":\"appending 1,000 to a table of 1,000 rows. (5 warmup runs).\",\"type\":0},{\"id\":\"09_clear1k_x8\",\"label\":\"clear rows\",\"description\":\"clearing a table with 1,000 rows. (5 warmup runs). 4 x CPU slowdown.\",\"type\":0},{\"id\":\"21_ready-memory\",\"label\":\"ready memory\",\"description\":\"Memory usage after page load.\",\"type\":1},{\"id\":\"22_run-memory\",\"label\":\"run memory\",\"description\":\"Memory usage after adding 1,000 rows.\",\"type\":1},{\"id\":\"25_run-clear-memory\",\"label\":\"creating/clearing 1k rows (5 cycles)\",\"description\":\"Memory usage after creating and clearing 1000 rows 5 times\",\"type\":1},{\"id\":\"41_size-uncompressed\",\"label\":\"uncompressed size\",\"description\":\"uncompressed size of all implementation files (excluding /css and http headers)\",\"type\":5},{\"id\":\"42_size-compressed\",\"label\":\"compressed size\",\"description\":\"brotli compressed size of all implementation files (excluding /css and http headers)\",\"type\":5},{\"id\":\"43_first-paint\",\"label\":\"first paint\",\"description\":\"first paint\",\"type\":5}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/Common.ts",
+      "quote": "benchmarkWeights = [\n        0.64280248137063, 0.5607178150466176, 0.5643800750716564, 0.1925635870170522, 0.13200612879341714,\n        0.5277091212292658, 0.5644449600965534, 0.5508359820582848, 0.4225836631419211,\n      ];"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"name\":\"dioxus-v0.7.2-keyed\",\"dir\":\"keyed/dioxus\",\"keyed\":true,\"issues\":[1139],\"language\":\"Rust\",\"frameworkHomeURL\":\"https://dioxuslabs.com/\"}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"f\":24,\"b\":[{\"b\":0,\"v\":{\"total\":[23.5,23.8,23.4,23.2,23.8,23.6,23.2,23.5,23.3,23.4,23.2,23.1,23.2,23.2,23.4],\"script\":[4.9,4.9,4.9,5,5,5.2,4.9,5,4.9,4.9,4.9,4.9,4.9,4.9,5],\"paint\":[18.2,18.4,18.1,17.9,18.4,17.8,17.9,18.1,18,18.2,17.9,17.9,17.9,18,18.1]}},{\"b\":1,\"v\":{\"total\":[26.7,27.1,26.8,27,26.8,26.9,26.9,26.9,26.7,27.4,27,27,26.9,26.9,26.7],\"script\":[8.4,8.6,8.6,8.5,8.5,8.5,8.4,8.5,8.5,8.6,8.4,8.6,8.5,8.5,8.4],\"paint\":[17.7,17.9,17.6,17.9,17.8,17.8,17.9,17.8,17.6,18.2,18,17.8,17.8,17.7,17.7]}},{\"b\":2,\"v\":{\"total\":[12.2,13.2,12.2,11,11.7,11.9,11.3,11.1,11.6,11.5,11.1,11.9,11.4,11.6,11.4],\"script\":[1.6,2.1,2.2,1.6,1.4,1.7,1.8,1.1,1.6,1.2,1.1,1.2,1.7,1.5,1.6],\"paint\":[9.9,10,8.2,8.1,9.7,9.3,8.8,8.8,8.8,8,9.2,9.6,8,8.6,9.2]}},{\"b\":3,\"v\":{\"total\":[3.6,3.7,2.6,3.1,3.3,2.7,3,2.5,2.6,2.9,2.5,2.6,3.4,2.9,3.1,4.3,3.1,2.5,2.9,3.5,3.3,3,3.5,3.4,2.3],\"script\":[1.1,1.1,0.1,0.2,1.1,0.8,0.2,0.5,0.2,0.1,0.7,0.9,1.1,0.3,0.8,1,0.7,0.6,0.6,1.3,1.1,0.9,0.9,1.2,0.1],\"paint\":[2.4,2.4,2,2.1,1.4,1,2.7,1.8,1.4,2.6,1.7,1.6,2.2,2.4,2.1,2.3,1.8,1.2,1.3,2.1,2.1,1.3,2.4,1.7,1.2]}},{\"b\":4,\"v\":{\"total\":[15.4,14.1,14.9,14.1,13.2,14.1,14.5,14.2,14.3,14.4,14.4,15.7,14.3,13.7,15],\"script\":[1.8,1.8,2.3,2.1,2.2,2.1,2.3,1.5,2.3,2.2,2.1,3,1.5,2,2.5],\"paint\":[12.3,11.6,11.8,9.9,10.4,11.1,10.9,11.3,10.7,11.2,10.7,11.7,11.8,10.8,10.3]}},{\"b\":5,\"v\":{\"total\":[11.3,10.9,10.6,11.1,10.6,10.7,10.8,10.9,10.8,11,11,11.3,11,10.5,11],\"script\":[1.1,1.1,0.8,0.9,0.9,0.8,1.1,1,0.9,1,1.1,0.9,0.9,0.8,1.1],\"paint\":[9.8,9.2,9.4,9.5,9.4,9,9.1,9.3,9.2,9.7,8.8,9.9,9.6,8.8,9.3]}},{\"b\":6,\"v\":{\"total\":[259.6,260,259,260.1,260.5,258.6,259.1,259.4,260,259.1,258.8,259.2,261.9,259,259.3],\"script\":[52.8,51.4,52.3,51.4,51.3,51.3,51.5,51.3,51.3,51.5,51.5,51.9,51.6,51.4,51.6],\"paint\":[199.6,201,199.2,201.3,201.8,200.2,200.3,201,201.2,200.4,200.1,199.8,203.1,200.2,200.6]}},{\"b\":7,\"v\":{\"total\":[27.4,27.8,27.3,27.1,27.8,27.6,27.3,27.1,27.7,27,27.8,27.4,29.3,27.2,28],\"script\":[5.9,5.6,5.7,5.7,5.8,5.9,5.6,5.6,5.7,5.5,5.7,5.8,5.7,5.5,5.8],\"paint\":[20.7,21.3,20.7,20.5,21.1,20.8,20.8,20.5,21.1,20.5,21.3,20.7,22.3,20.8,21.2]}},{\"b\":8,\"v\":{\"total\":[15.2,15.8,16.7,14.9,14.9,15.7,14.7,15.1,15.9,16.1,14.8,15.5,14.6,15.2,14.6],\"script\":[12.6,12.5,14.4,11.4,13,12.7,12.9,13.2,12.5,12.9,12.2,13.1,12.7,12.8,12.4],\"paint\":[1.7,0.9,0.9,1.7,0.6,2.7,0.5,0.9,1.6,0.6,1.4,0.7,1,1.8,0.8]}},{\"b\":9,\"v\":{\"DEFAULT\":[0.77]}},{\"b\":10,\"v\":{\"DEFAULT\":[2.08]}},{\"b\":11,\"v\":{\"DEFAULT\":[1.98]}},{\"b\":12,\"v\":{\"DEFAULT\":[419.6]}},{\"b\":13,\"v\":{\"DEFAULT\":[114.9]}},{\"b\":14,\"v\":{\"DEFAULT\":[535.5]}}]}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"name\":\"leptos-v0.7.0-keyed\",\"dir\":\"keyed/leptos\",\"keyed\":true,\"issues\":[1139],\"language\":\"Rust\",\"frameworkHomeURL\":\"https://github.com/leptos-rs/leptos\"}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"f\":67,\"b\":[{\"b\":0,\"v\":{\"total\":[24.9,25.8,24.8,25,24.7,24.8,24.6,25.1,24.7,24.8,24.7,24.9,24.6,24.9,24.7],\"script\":[6.3,6.8,6.4,6.4,6.3,6.2,6.3,6.5,6.3,6.3,6.4,6.3,6.3,6.3,6.2],\"paint\":[18,18.5,17.9,18,17.9,18.1,17.8,18,17.8,17.9,17.8,18.1,17.8,18.1,18]}},{\"b\":1,\"v\":{\"total\":[28.5,28.3,28.7,28.7,28.6,28.8,28.8,29,28.5,28.7,28.6,28.2,28.4,28.6,28.6],\"script\":[10,10.1,10.2,10.3,10.3,10.3,10.2,10.4,10.2,10.1,10.5,10,10.3,10.2,10.2],\"paint\":[17.9,17.7,18,17.9,17.7,17.9,18,18,17.8,18,17.6,17.6,17.6,17.9,17.8]}},{\"b\":2,\"v\":{\"total\":[11.5,11.4,11.3,11.3,10.4,10.4,11.4,12,11.5,10.6,11,11.5,10.1,11.3,10.3],\"script\":[1.6,1.1,1.6,1.6,1.3,1.6,1.2,1.6,1.6,1.7,1.5,2.1,1.1,1.5,1.4],\"paint\":[8.3,9.4,8.5,8.5,7.7,7.4,9.3,9.3,8.3,7.4,8.4,8.4,7.6,8.8,7.9]}},{\"b\":3,\"v\":{\"total\":[2.7,3,3,3.5,2.8,3.3,3,3.1,3,3.4,3.7,2.8,3.3,3.5,2.6,2.4,3.3,3.2,2.8,2.7,3.6,2.7,2.8,2.5,3.1],\"script\":[0.8,0.6,0.2,0.9,0.5,0.7,0.2,1,0.6,1.1,1.2,0.9,0.8,0.9,0.2,0.7,0.9,0.9,0.7,1.2,0.9,0.2,0.5,0.2,0.9],\"paint\":[1,2.1,1,1.8,1.3,2.5,2.4,2,2.3,2.2,1.8,1.7,1.6,2.4,1.4,1.6,1.6,1.5,1.7,1,1.9,1.6,1.4,2.2,2.1]}},{\"b\":4,\"v\":{\"total\":[12.3,12.6,11.8,11.4,12.2,11.7,12,12,12.1,11.6,12.2,12.3,12.2,12.2,12.2],\"script\":[0.2,0.8,0.9,0.2,1,0.2,0.6,0.2,1,0.8,1.1,0.6,0.6,0.9,0.5],\"paint\":[11.1,10.9,9.9,10,10.3,10,10,10.4,10,9.2,9.7,11.1,10.5,10.1,10.3]}},{\"b\":5,\"v\":{\"total\":[9.8,10.3,9.8,10.3,10.2,10.3,10.4,9.9,10.2,10,10.5,10.2,10.1,10.5,10],\"script\":[0.6,0.6,0.6,0.5,0.4,0.6,0.6,0.6,0.5,0.5,0.5,0.6,0.6,0.4,0.6],\"paint\":[8.7,9.1,8.6,9,9.2,8.9,9.2,8.7,9,8.8,9.4,9,9.1,9.4,8.9]}},{\"b\":6,\"v\":{\"total\":[261.8,262.1,261.9,261.8,265.2,261.3,260.8,262.1,261.4,261,265.8,263,262.7,261.9,263.9],\"script\":[58.9,58,58.5,57.7,59.4,59.4,58.1,58.7,58.1,58.1,59.1,58.7,58.4,58.4,59],\"paint\":[196.4,197.4,197,197.3,198.7,195.5,196.2,196.9,196.1,196.5,199.3,197.9,197.8,196.9,198.4]}},{\"b\":7,\"v\":{\"total\":[28.7,28.3,28.5,28.4,28.6,29.6,28.4,28.3,28.5,28.4,28.5,28.4,28.6,28.7,28.3],\"script\":[6.8,6.7,6.7,6.7,6.7,6.6,6.7,6.6,6.6,6.5,6.6,6.5,6.9,6.7,6.5],\"paint\":[21,20.7,21,20.9,21,21.9,20.8,20.8,21,21,21,20.9,20.8,21.1,20.9]}},{\"b\":8,\"v\":{\"total\":[14.8,14.7,14.6,15,16.6,14.5,14.9,15.1,15.1,15.4,14.7,15.1,14.6,14.4,17.2],\"script\":[12.4,12.6,12.4,12.6,14.4,12.2,12.7,12.8,12,13,12.8,12.8,12.4,12.4,14.8],\"paint\":[2.2,1.1,0.9,1.6,1.1,1.9,2,1,1.8,1.5,0.5,1.4,0.3,1.7,1]}},{\"b\":9,\"v\":{\"DEFAULT\":[0.62]}},{\"b\":10,\"v\":{\"DEFAULT\":[2.63]}},{\"b\":11,\"v\":{\"DEFAULT\":[0.99]}},{\"b\":12,\"v\":{\"DEFAULT\":[189.6]}},{\"b\":13,\"v\":{\"DEFAULT\":[48.8]}},{\"b\":14,\"v\":{\"DEFAULT\":[232.6]}}]}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"name\":\"vanillajs-keyed\",\"dir\":\"keyed/vanillajs\",\"keyed\":true,\"issues\":[772],\"language\":\"JavaScript\",\"frameworkHomeURL\":\"\"}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"f\":182,\"b\":[{\"b\":0,\"v\":{\"total\":[20.3,20.4,20.5,20.2,20,19.9,19.9,20,20.3,19.9,20.2,20.4,20.4,20.1,20.1],\"script\":[1.6,1.7,1.6,1.6,1.6,1.6,1.6,1.6,1.7,1.6,1.6,1.6,1.6,1.6,1.6],\"paint\":[18.3,18.4,18.5,18.2,18,17.9,17.9,18,18.3,18,18.2,18.4,18.4,18.1,18.1]}},{\"b\":1,\"v\":{\"total\":[21.1,21.4,20.9,21.2,21.4,21.1,20.9,20.8,21.3,21,21,21,20.8,20.9,21.6],\"script\":[3.1,3.1,3.1,3.1,3.2,3.1,3,3.1,3.2,3.1,3.1,3.1,3.1,3.2,3.1],\"paint\":[17.6,17.9,17.4,17.7,17.8,17.6,17.5,17.4,17.7,17.5,17.5,17.5,17.3,17.4,18.1]}},{\"b\":2,\"v\":{\"total\":[9.7,10.3,9.5,9.7,9.4,9.3,9.4,9.1,8.9,9.3,9.3,9.7,9.8,9.1,11.2],\"script\":[0.4,0.8,0.1,0.1,0.4,0.1,0.8,0.5,0.5,0.1,0.1,0.8,0.1,0.1,0.5],\"paint\":[7.5,8.4,8.7,8.6,8.1,7.9,7.6,7.5,7.4,8.3,7.6,7.5,8.5,7.8,9.6]}},{\"b\":3,\"v\":{\"total\":[2.1,3.1,2.4,2.2,3,3.3,2.1,2.9,1.8,3.5,2.1,3.1,2.3,2.5,2.1,2.2,2.2,2,2.3,2,1.9,2.3,2.4,2.7,3.8],\"script\":[0.1,0.1,0.1,0.1,0.7,0.1,0.3,0.9,0.2,0.1,0.4,0.4,0.1,0.1,0.1,0.1,0.1,0.1,0.4,0.1,0.3,0.1,0.7,0.5,0.1],\"paint\":[1.7,2.7,2.2,1.6,2.1,1.7,1.3,1.5,1,2.1,1.6,1.8,2.1,2.1,1.9,1.6,1.7,1,1.8,1.1,1.4,1.8,1.6,1.6,2]}},{\"b\":4,\"v\":{\"total\":[11.5,11.7,10.8,10.9,10.9,10.7,10.8,10.9,11.4,11.1,10.9,10.4,10.5,10,11.6],\"script\":[0.8,0.7,0.4,0.1,1,0.1,0.5,0,0.1,0.1,0.1,0.1,0.1,0.1,0.1],\"paint\":[9.2,10.2,9.7,10.2,8.7,9.7,9.5,9.9,10.4,10.1,10.2,9.5,9.8,9.7,10.1]}},{\"b\":5,\"v\":{\"total\":[9.9,10,10.2,10.3,9.8,10,10.2,10.4,9.8,9.6,9.9,9.8,10,9.9,9.7],\"script\":[0.5,0.4,0.8,0.7,0.4,0.6,0.5,0.4,0.4,0.6,0.5,0.5,0.3,0.3,0.5],\"paint\":[8.7,9.1,8.8,9.1,8.7,9,9.1,9.4,9,8.5,8.5,8.6,8.9,9.2,8.6]}},{\"b\":6,\"v\":{\"total\":[206.4,204.9,204.4,205.5,206.1,205.4,206.3,205.3,206.9,206.1,207.3,204.4,204.9,205,205.1],\"script\":[14.7,14.5,14.6,15.1,14.8,14.9,14.8,14.7,14.9,14.8,14.7,14.8,15,14.8,15],\"paint\":[185.3,183.9,183.6,184.3,185,184.3,184.9,184.4,185.7,185,185.5,183.2,183.5,183.9,183.9]}},{\"b\":7,\"v\":{\"total\":[23.7,23,23,23,23,23.1,22.9,23.5,23.2,22.8,23.3,23.2,23.5,23,23],\"script\":[1.7,1.6,1.6,1.6,1.6,1.7,1.7,1.6,1.9,1.6,1.7,1.6,1.7,1.7,1.7],\"paint\":[21.3,20.7,20.8,20.6,20.7,20.7,20.5,21.1,20.6,20.5,21,20.9,21.1,20.6,20.6]}},{\"b\":8,\"v\":{\"total\":[7.6,9.1,8.5,8.5,7.9,8.1,8.9,8.8,9.1,8.8,9.2,8.3,8.1,7.2,7.8],\"script\":[6.2,7.1,6.2,6.5,6.1,6.3,6.5,6.9,7,6.2,6.8,6.1,6,5.4,5.9],\"paint\":[0.3,0.6,0.9,0.4,0.6,1,0.9,0.4,1.8,2,1.4,0.8,0.3,0.3,0.3]}},{\"b\":9,\"v\":{\"DEFAULT\":[0.56]}},{\"b\":10,\"v\":{\"DEFAULT\":[1.86]}},{\"b\":11,\"v\":{\"DEFAULT\":[0.65]}},{\"b\":12,\"v\":{\"DEFAULT\":[11.3]}},{\"b\":13,\"v\":{\"DEFAULT\":[2.5]}},{\"b\":14,\"v\":{\"DEFAULT\":[49.5]}}]}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"name\":\"react-hooks-v19.2.0-keyed\",\"dir\":\"keyed/react-hooks\",\"keyed\":true,\"language\":\"JavaScript\",\"frameworkHomeURL\":\"https://reactjs.org/\"}"
+    },
+    {
+      "url": "https://github.com/krausest/js-framework-benchmark/blob/e18468299ade0fee7724ca2bc807faf7a191084e/webdriver-ts-results/src/results.ts",
+      "quote": "{\"f\":122,\"b\":[{\"b\":0,\"v\":{\"total\":[24.5,22.9,24.9,25,24.9,24.6,22.7,24.7,22.9,24.8,23.2,23,24.9,22.9,24.6],\"script\":[6.3,5.8,6.6,6.3,6.6,6.2,5.6,6.3,5.6,6.5,6.1,6,6.5,5.8,6.4],\"paint\":[17.6,16.6,17.7,18.1,17.8,17.9,16.6,17.8,16.7,17.8,16.6,16.4,17.8,16.5,17.7]}},{\"b\":1,\"v\":{\"total\":[29.7,28.3,29.1,29.3,28.9,27.2,28.4,29.3,28.8,29.5,28.4,28.2,28.1,28.4,28.3],\"script\":[11.2,10.3,11.2,11.4,11.1,10,10.3,11.3,10.7,11.3,10.3,10.2,10.3,10,10.3],\"paint\":[17.9,17.4,17.4,17.3,17.2,16.5,17.5,17.4,17.5,17.6,17.6,17.4,17.2,17.8,17.4]}},{\"b\":2,\"v\":{\"total\":[14.3,13.6,14.1,14.3,13.3,14.2,15.5,14.5,13.7,12.9,13.6,14.4,13.8,13.8,14.4],\"script\":[4.1,4.7,4.2,3.7,3.7,4.1,4.5,4,4.5,3.4,4.1,4,3.7,3.8,3.8],\"paint\":[9.1,7.7,8.6,9.3,8.1,8.1,10.1,8.8,7.6,8.4,8.5,9.4,9.4,9.1,9.8]}},{\"b\":3,\"v\":{\"total\":[5.6,5.7,6.2,5.9,5,5.5,4.8,5.4,5.7,5.3,5.3,6,5,5.2,4.6,5.8,5.8,5.3,5.5,5.4,5.7,5.4,5.7,5.7,5.5],\"script\":[3,3.3,3.8,3,2.5,2.8,2.9,2.5,3.1,2.7,3,3.3,3,3.4,2.4,3.2,3.6,2.7,3.5,2.4,2.7,3,3.2,3,2.5],\"paint\":[1.7,1.7,1.8,2.7,1.6,2.6,1.1,1.1,2,1.3,2.2,2.5,1.9,1.6,2,0.9,2,1.7,1.1,2.8,1.7,2.3,1.8,1.6,2.8]}},{\"b\":4,\"v\":{\"total\":[88.4,86.4,90.3,85,87.5,87.3,87.4,87.6,87.4,84.7,88.3,88.5,88.4,87.4,86.9],\"script\":[19.6,17.3,19.8,17.4,18,17.6,17.7,19.3,17,16.5,18.4,19.6,19.2,17.7,17.8],\"paint\":[67.1,67.4,69.6,65.4,67,67.8,67.3,66.1,67.5,66.7,66.7,66.7,68,67.2,67.5]}},{\"b\":5,\"v\":{\"total\":[11.1,11,11.2,11.2,11,11.2,12.1,11.6,11.2,11.5,10.9,11.5,11.4,11,10.9],\"script\":[1.6,1.5,1.3,1.2,1.1,1.4,1.3,1.2,1,1.2,1.2,1.3,1.3,1.2,1.2],\"paint\":[9.2,9.1,9.2,9.3,9.2,9.1,10,9.2,9.5,9.3,9.1,9.6,9.5,9.2,9]}},{\"b\":6,\"v\":{\"total\":[342.4,346.3,340.4,339.3,344.2,349.3,342.3,341.9,341.2,339.8,339.6,341.4,341.6,343.1,341.1],\"script\":[143.3,142.9,140.7,139.5,143.6,148.2,140.9,140.5,139.4,139.3,140.5,141,140,141.7,139.7],\"paint\":[193,196.3,193.5,193.7,194,194.8,195.3,194.6,195.7,194.2,192.8,193.9,195.5,194.8,194.4]}},{\"b\":7,\"v\":{\"total\":[28.6,28.3,27.8,28.6,27.9,28.2,27.7,27.9,27.9,27.7,27.8,28,28,28.2,28.2],\"script\":[7,7.1,6.6,6.8,6.7,6.8,6.7,6.8,6.9,6.6,6.7,6.7,6.8,6.7,6.7],\"paint\":[20.6,20.3,20.3,21,20.4,20.5,20.2,20.3,20.2,20.3,20.2,20.4,20.3,20.6,20.6]}},{\"b\":8,\"v\":{\"total\":[16.4,16.2,16.7,16.9,15.7,17,17.2,15.8,16.6,16,16.4,16.7,16.4,16.1,17.3],\"script\":[14.3,14,14.5,15,13.8,14.7,14.7,13.4,14.3,13.7,14.1,14.6,13.7,14,15.1],\"paint\":[0.6,0.8,1.1,0.6,0.3,1.5,1.5,1.2,0.4,1,1,0.7,1.2,1.1,0.8]}},{\"b\":9,\"v\":{\"DEFAULT\":[1.18]}},{\"b\":10,\"v\":{\"DEFAULT\":[4.39]}},{\"b\":11,\"v\":{\"DEFAULT\":[1.95]}},{\"b\":12,\"v\":{\"DEFAULT\":[190.3]}},{\"b\":13,\"v\":{\"DEFAULT\":[51.4]}},{\"b\":14,\"v\":{\"DEFAULT\":[228.9]}}]}"
+    }
+  ],
+  "checked": "2026-12-08"
+}

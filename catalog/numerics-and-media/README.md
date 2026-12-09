@@ -219,3 +219,15 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**taffy (Flexbox, Grid and Block layout)**](ui-layout/dioxuslabs-taffy.md) | Pure-Rust CSS Flexbox, Grid and Block layout used by Servo, Bevy, Zed and Slint; 1.2x to 1.6x faster than Yoga on most Flexbox trees and over 10x on deep auto-sized ones. | C | ✅ Holds up |
+
+## [Web frontend frameworks and GUI toolkits](frontend-and-gui/README.md)
+
+**The default:** React for web frontends; Electron or Qt for desktop apps.
+
+| Entry | What it is | Tier | Verdict |
+|---|---|:-:|---|
+| [**Leptos (fine-grained reactive web framework, WebAssembly)**](frontend-and-gui/leptos-rs-leptos.md) | Rust web framework with fine-grained signals compiled to WebAssembly; in the independent js-framework-benchmark it beats React 19 by about 1.2x and Yew by up to 1.4x, but trails vanilla JS by 1.27x. | B | ✅ Holds up |
+| [**Sycamore (fine-grained reactive web framework, WebAssembly)**](frontend-and-gui/sycamore-rs-sycamore.md) | Rust web framework with fine-grained signals compiled to WebAssembly; about 1.2x faster than React 19 in the independent js-framework-benchmark, with less memory, but 1.26x behind vanilla JS. | B | ✅ Holds up |
+| [**Dioxus (React-like Rust UI framework, web renderer)**](frontend-and-gui/dioxuslabs-dioxus.md) | React-like Rust UI framework; on the web it is level with Leptos and about 1.2x faster than React 19 on DOM updates, but in the benchmark app its bundle is 2.2x React's and first paint 2.3x slower. | B | 🟡 Holds up in part |
+| [**Tauri (desktop and mobile apps on the system webview)**](frontend-and-gui/tauri-apps-tauri.md) | Desktop and mobile app shell on the OS webview with a Rust backend; builds are 54x to 125x smaller than Electron's and memory is lower on macOS and Linux, but not on Windows. | B | 🟡 Holds up in part |
+| [**Yew (virtual-DOM Rust web framework, WebAssembly)**](frontend-and-gui/yewstack-yew.md) | The longest-standing Rust web framework, React-like with a virtual DOM; in the independent js-framework-benchmark it is no faster than React 19 and about 1.5x to 1.7x slower than vanilla JS. | B | ❌ Doesn't hold up |
