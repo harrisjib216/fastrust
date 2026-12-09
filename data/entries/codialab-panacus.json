@@ -1,0 +1,88 @@
+{
+  "id": "https://github.com/codialab/panacus",
+  "name": "Panacus (pangenome growth and core curves from GFA graphs)",
+  "domain": "numerics-and-media",
+  "category": "bioinformatics",
+  "baseline": "odgi heaps (C++, from the ODGI toolkit), which samples random path permutations and needs an odgi index built from the GFA first",
+  "verdict": "downgrade",
+  "verdict_reason": "The Bioinformatics paper times Panacus against odgi heaps on the human HPRC-PGGB graph (110 million nodes) and a 50-genome E. coli graph. On the human graph odgi heaps' growth step took about 24 min with one permutation, less than half of Panacus's 55 min. Panacus comes out about five times faster only once odgi's roughly 5 h index build is counted, and much faster against the 100 permutations needed for a stable estimate (47 h). On E. coli the totals were 11:55 min against 13 s. The outputs differ, since Panacus computes the growth curve exactly and odgi estimates it by sampling; the authors say a fair comparison is hard. Memory is the clearer win: 51 GB against 148-182 GB. If you already have an odgi index and one permutation is enough, odgi was faster, so the speed claim needs that context.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party; versions, hardware and thread counts are not given, though the tools and graphs are public.",
+  "claimed_speedup": "HPRC-PGGB: odgi heaps growth step approximately 24 min vs Panacus nearly 55 min, but with odgi's ~5 h indexing odgi is about five times slower, and with 100 permutations nearly 47 h; memory 148-182 GB vs 51 GB. ECOLI-PGGB: odgi (100 permutations, indexing included) 11:55 min vs Panacus 13 s",
+  "workload": "Computing base-pair pangenome growth curves for the HPRC-PGGB human pangenome graph (44 samples plus GRCh38 and CHM13, 8.41 Gbp over 111 million nodes) and the 50-genome E. coli ECOLI-PGGB graph.",
+  "metric": "time (CPU time) and maximum resident set size",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2024",
+  "benchmark_url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+  "repo_url": "https://github.com/codialab/panacus",
+  "docs_url": "https://doi.org/10.1093/bioinformatics/btae720",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux, macOS (Bioconda, or build from source)",
+  "install": "mamba install -c conda-forge -c bioconda panacus",
+  "maintenance_status": "active (0.5.3; last commit 2026-12-07; moved from marschall-lab to codialab)",
+  "stars": null,
+  "last_commit": "2026-12-07",
+  "one_liner": "Rust pangenome-graph counter: exact growth curves in a third of odgi heaps' memory, but slower than odgi's growth step unless odgi's index build or many permutations are counted.",
+  "how_it_is_fast": "It reads the GFA directly, with no separate index, builds a coverage histogram of nodes, edges or base pairs across paths, and computes exact expected growth and core curves from that histogram with a combinatorial formula instead of sampling permutations.",
+  "use_it_when": [
+    "You need exact pangenome growth or core curves straight from a GFA file",
+    "Memory is limited, or you would otherwise build an odgi index just for this"
+  ],
+  "skip_it_when": [
+    "You already have an odgi index and a one-permutation estimate is enough; odgi heaps' growth step was faster"
+  ],
+  "caveats": [
+    "First-party benchmark with no hardware details",
+    "Exact versus sampled outputs, so the two tools do different amounts of work"
+  ],
+  "tradeoffs": [
+    "Exact results without permutation sampling"
+  ],
+  "evidence": [
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "is approximately 24 min, notably less than half the time required by Panacus, which takes nearly 55 min. However, when including the time for"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "s graph indexing (around 5 h), the total computation time for"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "increases significantly, making it about five times slower than Panacus. In addition, when"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "processes 100 permutations, its completion time extends dramatically to nearly 47 h, becoming a major time-consuming step. In terms of memory usage,"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "requires between 148 and 182 GB, whereas Panacus is much more memory-efficient, needing only 51 GB, which is approximately a third of"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "with 100 permutations, indexing included, accumulate to 11:55 min and for Panacus to 13 s."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "This tool’s method is based on sampling permutations and as such produces only an estimate of the growth curve."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "For these reasons, it is difficult to devise a fair comparison between the two methods."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11665632/fullTextXML",
+      "quote": "Panacus is implemented in Rust and is published as Open Source software under the MIT license."
+    },
+    {
+      "url": "https://github.com/codialab/panacus/blob/4308b109c9d2a8f172b8bdff6269de4537972c6a/README.md",
+      "quote": "`panacus` is a tool for calculating statistics for pangenome files."
+    }
+  ],
+  "checked": "2026-12-09"
+}
