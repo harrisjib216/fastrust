@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Test runners and build caching](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
 
 > Compiler-output cache that wraps rustc; helps clean CI builds of dependencies but cannot cache binaries, proc macros or incremental crates.
 
@@ -22,7 +22,7 @@
 
 sccache can skip recompiling crates it has seen before, but it publishes no Rust timing numbers, and its own docs exclude much of a Rust build from caching: crates that invoke the linker (bin, dylib, cdylib, proc-macro) and, unless SCCACHE_ALLOW_INCREMENTAL=cache is set, anything compiled incrementally. Expect gains on clean CI builds of dependencies, not on local incremental rebuilds.
 
-**Why tier D:** The project publishes no benchmark numbers; the only measurement found is an independent single-machine clean-build test (NeoSmart, 2024) that showed slowdowns, not the shared-cache CI case sccache targets.
+**Why tier B:** The project publishes no benchmark numbers, but two independent tests exist: a single-machine clean-build test (NeoSmart, 2024) that found only slowdowns, and a shared-cache CI test on Zed (Depot, 2025) that found 11.5% faster warm and 16.8% slower cold.
 
 ## Use it when
 
@@ -46,14 +46,15 @@ sccache sits between Cargo and rustc as a compiler wrapper. When an invocation m
 
 ## Problems with the evidence
 
-- The project publishes no Rust numbers; the one independent benchmark found measured slowdowns on a single machine
+- The project publishes no Rust numbers; independent tests found slowdowns on a single machine and a modest warm-cache gain in CI
 - Hit rates depend on identical flags, paths and toolchains
 - An independent single-machine benchmark (NeoSmart, July 2024, 16-core Threadripper 1950X, rustc 1.81 nightly) found sccache slowed clean builds by 23% to 153% and never sped one up; it did not test a shared CI cache
+- In the shared-cache CI case, an independent test by Depot (August 2025; a cache vendor whose backend it used, not an sccache author) building and testing Zed on Depot's GitHub Actions runners found a cold sccache run 16.8% slower than the 26m 51s baseline (33m 23s) and a warm one 11.5% faster (25m 18s), with the build step itself only 7.4% faster warm (10m 48s); the warm run also kept the earlier cargo-cache and nightly-flag changes, which alone gave 8.0%.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-09</summary>
+<summary>13 quotes from the sources, checked 2026-12-09</summary>
 
 > It is used as a compiler wrapper and avoids compilation when possible
 >
@@ -78,5 +79,33 @@ sccache sits between Cargo and rustc as a compiler wrapper. When an invocation m
 > Shockingly enough, there was not a single configuration where the usage of sccache ended up speeding up compilation over the baseline without it
 >
 > — [neosmart.net/blog/benchmarking-rust-compilation-speedups-and-slowdo…](https://neosmart.net/blog/benchmarking-rust-compilation-speedups-and-slowdowns-from-sccache-and-zthreads/)
+
+> We'll be building the Zed project, a code editor written in Rust.
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
+
+> Depot’s 26m 51s baseline
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
+
+> The cargo caching workflow with nightly completed in 26m 18s - 8.0% faster than baseline
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
+
+> Cold cache : 33m 23s (16.8% slower than baseline, 26.8% slower than previous optimization)
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
+
+> Build time: 14m 54s (27.7% slower)
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
+
+> Warm cache : 25m 18s (11.5% faster than baseline, 4.0% faster than previous optimization)
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
+
+> Build time: 10m 48s (7.4% faster)
+>
+> — [depot.dev/blog/guide-to-faster-rust-builds-in-ci](https://depot.dev/blog/guide-to-faster-rust-builds-in-ci)
 
 </details>

@@ -1,0 +1,73 @@
+{
+  "id": "https://arxiv.org/abs/2410.19146",
+  "name": "CBET laser-plasma simulator rewritten in Rust (\"Rewrite it in Rust\" case study, against its C++ and MATLAB versions)",
+  "domain": "numerics-and-media",
+  "category": "scientific-simulation",
+  "baseline": "The authors' own C++ implementation of the same Cross Beam Energy Transfer ray-tracing model (compiled with Clang 14 or GCC 11/12 at -O3 -march=native), and the original MATLAB code it was ported from",
+  "verdict": "downgrade",
+  "verdict_reason": "The paper reports the sequential Rust version 1.6x to 5.6x faster than C++, but it compares two different programs: the Rust port stores crossings as per-ray vectors of structs while the C++ uses parallel arrays, and perf shows the C++ executing 4.23x as many branches and 4.13x as many L1 stores. The authors say they cannot explain the gap and attribute it tentatively to layout or compiler optimizations, and the code is not published, so the numbers show this Rust port beat this C++ port, not that Rust beats C++ by that margin.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party academic paper with three named machines, compiler versions and flags, and perf counter tables, but the source code is not released and the per-case sequential runtimes appear only in figures; only the 1.6x and 5.6x bounds are stated in text.",
+  "claimed_speedup": "Sequential Rust vs C++: \"at least 1.6\" times as fast in smaller cases, \"up to 5.6\" times on the large mesh on the EPYC machine. perf on Xeon, 500x500 mesh, billions of events MATLAB / C++ (clang) / Rust: cycles 215.931 / 32.624 / 18.229 (C++/Rust 1.79); branches 65.708 / 15.475 / 3.663 (4.23); L1-dcache-stores 58.954 / 10.103 / 2.444 (4.13). Parallel Rust (Rayon, all threads): 2500x2500 mesh 24.926s Xeon, 17.727s Threadripper, 15.600s EPYC",
+  "workload": "Two-dimensional Cross Beam Energy Transfer (CBET) simulation of two high-intensity laser beams by ray tracing, on 500x500 and 2500x2500 meshes; sequential runs plus a Rayon-parallel Rust version",
+  "metric": "Program runtime (seconds) and perf hardware-event counts",
+  "hardware": "Intel Xeon W-2295 (18 cores); AMD Ryzen Threadripper PRO 5975WX (32 cores); AMD EPYC 9124 (16 cores)",
+  "os": "Linux",
+  "toolchain": "rustc 1.79.0; Clang 14.0.6; GCC 11.4.0 (Xeon, EPYC) and 12.3.0 (Threadripper); -O3, with -march=native for C++",
+  "benchmark_date": "2024-10",
+  "benchmark_url": "https://arxiv.org/html/2410.19146v1",
+  "repo_url": null,
+  "docs_url": "https://arxiv.org/abs/2410.19146",
+  "license": null,
+  "usability": "reference",
+  "language": "Rust (C++ and MATLAB baselines)",
+  "platforms": "Linux x86-64 (as tested)",
+  "install": "Not released; the paper describes the implementation",
+  "maintenance_status": "unknown",
+  "stars": null,
+  "last_commit": "",
+  "one_liner": "Academic port of a laser-plasma ray-tracing simulator from C++ to Rust that ran 1.6-5.6x faster, though the two codes differ in data layout and execute 4x different branch and store counts.",
+  "how_it_is_fast": "The Rust version keeps each ray's crossing data in a vector of structs and uses iterators and closures over them, where the C++ spreads crossing fields over parallel arrays; perf shows far fewer loads, stores and branches in the Rust build. Rayon then parallelizes the ray loop.",
+  "use_it_when": [
+    "As evidence that a careful Rust port of a C++ scientific code need not lose speed, and that Rayon parallelism is easy to add"
+  ],
+  "skip_it_when": [
+    "As a language-level speed estimate: the two implementations differ in structure, and the gap is not explained"
+  ],
+  "caveats": [
+    "Source code for neither version is published",
+    "The C++ baseline was written by the same group and ported from MATLAB written for expediency",
+    "Per-mesh sequential runtimes are only in figures",
+    "Rust's cache-miss ratio was worse; its advantage is fewer total memory operations and branches"
+  ],
+  "tradeoffs": [
+    "Not a reusable library: a research code described in a paper"
+  ],
+  "evidence": [
+    {
+      "url": "https://arxiv.org/html/2410.19146v1",
+      "quote": "They also show that the Rust implementation is at least 1.6 × \\times as fast as the C++ version, in smaller cases, with performance gains of up to 5.6 × \\times , in the case of the large mesh on the EPYC machine."
+    },
+    {
+      "url": "https://arxiv.org/html/2410.19146v1",
+      "quote": "Table 2: Occurrence of selected events, as measured by the perf tool, in billion events. event MATLAB C++ (clang) Rust C++/Rust cycles 215.931 32.624 18.229 1.79 × \\times L1-dcache-loads 98.922 17.235 6.420 2.69 × \\times L1-dcache-load-misses 4.527 0.6796 0.4432 1.53 × \\times L1-dcache-stores 58.954 10.103 2.444 4.13 × \\times branches 65.708 15.475 3.663 4.23 × \\times"
+    },
+    {
+      "url": "https://arxiv.org/html/2410.19146v1",
+      "quote": "Table 1: Rust parallel version runtime machine 500x500 2500x2500 Xeon 1.344s 24.926s Threadripper 1.313s 17.727s EPYC 1.347s 15.600s"
+    },
+    {
+      "url": "https://arxiv.org/html/2410.19146v1",
+      "quote": "The Rust compiler version is 1.79.0 and the Clang compiler version is 14.0.6 on all machines."
+    },
+    {
+      "url": "https://arxiv.org/html/2410.19146v1",
+      "quote": "The C++ and Rust implementations were compiled with -O3 optimizations, and the Rust implementation was run with one thread, to make a fair sequential comparison. The C++ code was also compiled to target the CPUs it was being compiled on, using the -march=native compiler option."
+    },
+    {
+      "url": "https://arxiv.org/html/2410.19146v1",
+      "quote": "Differences may be explained by more aggressive compiler optimizations on the part of Rust. However, understanding how compiler optimizations affect the performance of CBET is outside of the scope of this paper"
+    }
+  ],
+  "checked": "2026-12-09"
+}

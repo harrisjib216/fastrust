@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Language tooling (parsers, compilers, formatters, bundlers)](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Rust bundler with Rollup's API, built on Oxc; its homepage claims about 25x over Rollup, but its own CI no longer measures Rollup and shows it only 1.1x-1.3x faster than esbuild.
 
@@ -25,7 +25,7 @@
 
 rolldown.rs shows Rolldown bundling 19k modules in 1.61s against 40.10s for Rollup + esbuild, about 25x (derived from page data), with no machine or date. The project's own CI no longer runs Rollup, because of its long build times. What CI does measure on the same 19,014-module app (December 2026) is Rolldown 1.4.0 at 1788.42 ms against esbuild's 2308.14 ms and Rspack's 3531.69 ms on Ubuntu, 1.3x and 2.0x faster, but bun 1.4.5 (911.80 ms) and Parcel 3.0.0-alpha.5 (1133.66 ms) were faster than Rolldown on all three operating systems.
 
-**Why tier C:** First-party: the benchmark apps, configs and hyperfine runs are public and CI runs them on GitHub Actions Ubuntu, macOS and Windows runners, but the runners' CPUs are not stated, and the Rollup figure on the homepage has no stated setup.
+**Why tier B:** Beyond the project's own homepage figure and CI, an independent benchmark by the Rspack team (December 2026, GitHub Actions macOS, public configs) times Rolldown against Rollup with native transforms and against esbuild and Parcel on a production build.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ Rolldown parses, transforms and minifies with Oxc's crates in native code and pr
 - First-party benchmark on a synthetic app; the README warns results vary heavily by OS and hardware, and the macOS runs have large deviations (±657.44 ms for Rolldown)
 - The 25x over Rollup comes only from the homepage, with no machine, date or Rollup version; Rollup is skipped in CI
 - The benchmark config uses no JavaScript plugins; real Rollup-style builds call plugin hooks across the Rust-JavaScript boundary, which this does not measure
+- An independent run by the Rspack team (build-tools-performance, GitHub Actions macos-15, 2026-12-03) did include Rollup: on its popular-libs app (50 libraries, production build with minification) Rolldown 1.3.2 took 865 ms against 6716 ms for Rollup 4.68.3 with SWC transforms and minification, about 7.8x (derived from page data), not 25x, and esbuild 0.28.2 (765 ms) and Parcel 3.0.0-alpha.5 (608 ms) were faster than Rolldown; Rolldown's output was 1857.4 kB against Rollup's 1770.7 kB.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>21 quotes from the sources, checked 2026-12-09</summary>
 
 > Rolldown / 1.61s esbuild / 1.70s rspack / 4.07s Rollup + esbuild / 40.10s Benchmark bundling 19k modules.
 >
@@ -100,5 +101,45 @@ Rolldown parses, transforms and minifies with Oxc's crates in native code and pr
 > output: {     minify: true,     sourcemap: true,
 >
 > — [github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc8…](https://github.com/rolldown/benchmarks/blob/5cf90e175bbb47984065fafa861ebc865e5db4fa/apps/10000/rolldown.config.mjs)
+
+> (2026-12-03 UTC+8, benchmark commit `daf190a0`)
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> A browser app that imports a small number of live exports from 50 popular, modern frontend libraries to compare tree-shaking quality across bundlers.
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Rollup 4.68.3        | 6716ms           | 6995ms             | 1770.7kB🥇  | 545.4kB🥇    |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Rolldown 1.3.2       | 865ms🥉          | 698ms              | 1857.4kB    | 561.2kB      |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | esbuild 0.28.2       | 765ms🥈          | 730ms              | 2147.7kB    | 631.6kB      |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Parcel 3.0.0-alpha.5 | 608ms🥇          | 417ms              | 2454.0kB    | 706.2kB      |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> Minification is enabled in production for all tools.
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> Benchmarks run on GitHub Actions with variable hardware, which may cause inconsistent results.
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> import { minify, swc } from 'rollup-plugin-swc3';
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/shared/rollup.config.mjs)
+
+> os: [macos-15]
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/.github/workflows/benchmark.yml)
 
 </details>

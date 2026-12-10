@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Channels](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0/MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0/MIT` · 🟢 active
 
 > MPMC channel with sync and async APIs and no unsafe code; its 'always faster than std mpsc' chart predates std adopting crossbeam's design.
 
@@ -23,9 +23,9 @@
 
 ## Verdict
 
-The README's 'always faster than std::sync::mpsc' was charted against the old std channel. Since Rust 1.67 std::sync::mpsc is crossbeam-channel's algorithm, which the same README says flume beats only 'sometimes', so the 'always' no longer holds as stated. No text numbers exist either way.
+The README's 'always faster than std::sync::mpsc' was charted against the pre-1.67 std channel. Since Rust 1.67 std::sync::mpsc is crossbeam-channel's algorithm, and a January 2026 run by the competing crossfire project found flume 0.11.1 slower than crossbeam-channel in every blocking configuration it tried, from 2.3x with one sender to 64x with sixteen. std itself was not measured and the run comes from a competitor, so this is a strong downgrade rather than a reject: expect flume to trail today's std channel in blocking code.
 
-**Why tier D:** The only numbers are in a chart image from crossbeam's benchmark suite, run by the author on a stated machine.
+**Why tier B:** Beyond the author's pre-1.67 chart, an independent benchmark (crossfire-rs wiki, January 2026, machine, OS, rustc and crate versions stated, numbers in text) measures flume 0.11.1 against crossbeam-channel and tokio::sync::mpsc.
 
 ## Use it when
 
@@ -52,11 +52,12 @@ A single mutex-protected queue with a carefully kept short critical section, plu
 - The chart predates Rust 1.67 (Linux 5.11.2 era), so its std mpsc is the old implementation.
 - A 2025 chart in kanal's README (rustc 1.85.1) includes both flume and std::sync::mpsc and does not show flume ahead of std in the bounded SPSC tests (chart reading, not a quotable number).
 - The README carries a 'casual maintenance' badge.
+- An independent run by crossfire's author (January 2026, Intel i7-8550U 4 cores / 8 threads, Ubuntu 24.04, rust 1.92, flume 0.11.1 against crossbeam 0.8.4, million messages/s) found flume slower than crossbeam-channel, whose algorithm std::sync::mpsc has used since Rust 1.67, in every blocking configuration: 2.3x slower at bounded(100) 1x1 (13.132 vs 30.81), 64x at 16x1 (0.51756 vs 33.278), 9x to 19x at bounded(1) and 2.3x to 9.1x on the MPMC tests; under Tokio it beat tokio::sync::mpsc only with few senders (7.9363 vs 6.4089 bounded(100) at 1x1, 2.0159 vs 2.6008 at 16x1) (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>4 quotes from the sources, checked 2026-10-28</summary>
+<summary>27 quotes from the sources, checked 2026-12-09</summary>
 
 > Always faster than `std::sync::mpsc` and sometimes `crossbeam-channel`
 >
@@ -73,5 +74,97 @@ A single mutex-protected queue with a carefully kept short critical section, plu
 > in this release the implementation is switched out to be based on crossbeam-channel
 >
 > — [blog.rust-lang.org/2023/01/26/Rust-1.67.0/](https://blog.rust-lang.org/2023/01/26/Rust-1.67.0/)
+
+> - Intel(R) Core(TM) i7-8550U 4 cores with 8 hyper-threads, turbo boost on
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> - Ubuntu 24.04 - rust 1.92 - tokio 1.49.0 - crossbeam v0.8.4 - flume 0.11.1 - kanal 0.1.1
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpsc bounded size 100 blocking | 1x1 | 2x1 | 4x1 | 8x1 | 16x1
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> crossbeam | 30.81 | 31.817 | 28.523 | 33.881 | 33.278
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume | 13.132 | 8.0159 | 3.3441 | 1.0544 | 0.51756
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpmc bounded size 100 blocking |   | 2x2 | 4x4 | 8x8 | 16x16
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> crossbeam |   | 33.082 | 26.475 | 19.569 | 13.245
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume |   | 6.8004 | 3.775 | 2.5744 | 2.0051
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpsc bounded size 1 blocking | 1x1 | 2x1 | 4x1 | 8x1 | 16x1
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> crossbeam | 4.8877 | 4.7712 | 5.5047 | 5.5022 | 5.8586
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume | 0.4225 | 0.50063 | 0.55053 | 0.39121 | 0.30535
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpsc unbounded blocking | 1x1 | 2x1 | 4x1 | 8x1 | 16x1
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> crossbeam | 28.095 | 41.119 | 38.08 | 39.705 | 39.771
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume | 12.445 | 10.086 | 9.1263 | 7.3567 | 7.2426
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpmc unbounded blocking |   | 2x2 | 4x4 | 8x8 | 16x16
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> crossbeam |   | 40.445 | 37.37 | 39.01 | 38.949
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume |   | 8.1359 | 4.8267 | 4.1219 | 4.2847
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpsc bounded size 100 tokio | 1x1 | 2x1 | 4x1 | 8x1 | 16x1
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume | 7.9363 | 5.925 | 4.2317 | 2.6682 | 2.0159
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> tokio | 6.4089 | 5.9596 | 4.847 | 3.4356 | 2.6008
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> mpsc unbounded_async | 1x1 | 2x1 | 4x1 | 8x1 | 16x1
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> flume | 12.279 | 11.153 | 9.1671 | 7.5639 | 7.4911
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
+
+> tokio | 5.1505 | 5.8724 | 8.1421 | 8.1421 | 7.9821
+>
+> — [raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-…](https://raw.githubusercontent.com/wiki/frostyplanet/crossfire-rs/benchmark-v3.0.0-2026%E2%80%9001%E2%80%9018.md)
 
 </details>

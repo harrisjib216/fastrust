@@ -49,11 +49,12 @@ A work-stealing executor derived from crossbeam's deque work with a global injec
 - Microbenchmarks only, first-party, no hardware stated.
 - Tokio's Mutex and scheduler have been reworked since 2019.
 - The post itself notes that low-contention applications will not benefit from the Mutex result.
+- An independent evaluation by the Zenoh team (April 2022, two AMD Ryzen 5800X workstations on Ubuntu 20.04 over localhost and 100 GbE, 64-byte ping-pong) found async-std and smol close to blocking std I/O in round-trip time while Tokio added about 8 µs on localhost and 10 µs over the network; that is a latency result for a networking workload, not the spawn and mutex microbenchmarks claimed, and it predates async-std's discontinuation.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-10-28</summary>
+<summary>12 quotes from the sources, checked 2026-12-09</summary>
 
 > chained_spawn 123,921 119,706 x 1.04
 >
@@ -86,5 +87,21 @@ A work-stealing executor derived from crossbeam's deque work with a global injec
 > `async-std` has been discontinued; use `smol` instead
 >
 > — [github.com/async-rs/async-std](https://github.com/async-rs/async-std)
+
+> Our evaluation shows async_std and smol are quite close to the standard library and outperform it on some workloads.
+>
+> — [zenoh.io/blog/2022-04-14-rust-async-eval/](https://zenoh.io/blog/2022-04-14-rust-async-eval/)
+
+> Tokio seems to reach very soon its limit ~18µs with 100 msg/s
+>
+> — [zenoh.io/blog/2022-04-14-rust-async-eval/](https://zenoh.io/blog/2022-04-14-rust-async-eval/)
+
+> As it stands, Tokio introduces 8µs additional latency in localhost and 10µs over the network.
+>
+> — [zenoh.io/blog/2022-04-14-rust-async-eval/](https://zenoh.io/blog/2022-04-14-rust-async-eval/)
+
+> two of our workstations equipped with an AMD Ryzen 5800X @ 4.0GHz, 32 GB of RAM, running Ubuntu 20.04.3 LTS
+>
+> — [zenoh.io/blog/2022-04-14-rust-async-eval/](https://zenoh.io/blog/2022-04-14-rust-async-eval/)
 
 </details>

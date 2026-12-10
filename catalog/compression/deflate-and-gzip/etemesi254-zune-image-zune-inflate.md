@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Compression](../README.md) › [Deflate, zlib and gzip](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0 OR Zlib` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0 OR Zlib` · 🟢 active
 
 > Pure-Rust whole-buffer inflate modelled on libdeflate: about 1.85x faster than flate2/miniz_oxide on zlib data, level on gzip, and 1.5x to 2.5x slower than libdeflate.
 
@@ -24,7 +24,7 @@
 
 Against flate2's default miniz_oxide backend it is about 1.85x faster on zlib streams but only about 3% faster on gzip files, and libdeflate, the design it ports, is 1.53x to 2.51x faster than it on every input. The results also label the flate2 baseline as zlib-ng, which the lockfile does not support.
 
-**Why tier C:** First-party criterion results; the benchmark code is public but the machine is identified only as Darwin, with no CPU or rustc version.
+**Why tier B:** Beyond the first-party Darwin run, an independent benchmark (deflate-turbo's README, December 2026, public criterion code, CPU not named) measures zune-inflate against miniz_oxide 0.9, zlib-rs and libdeflate on the same DEFLATE streams.
 
 ## Use it when
 
@@ -53,11 +53,12 @@ A port of libdeflate's approach: decode the whole buffer at once into a pre-size
 - flate2 reads through a streaming Read into a growing Vec, while zune-inflate gets a 50 MiB size hint and libdeflate a preallocated 50 MiB buffer
 - Single first-party run on an unspecified Darwin machine; no x86_64 numbers are published alongside
 - The benchmark builds zune-inflate from the workspace (version string 0.2.0, with commits through November 2026); the newest release on crates.io is 0.2.54 from April 2023, so `cargo add` gets older code than was measured
+- An independent run in the deflate-turbo README (criterion, one core, four Silesia files, December 2026, the crates.io zune-inflate 0.2 decoding raw DEFLATE from a buffer) measured the backends the first-party run left out: zune-inflate decoded at 395 MiB/s against 281 for miniz_oxide 0.9 (1.41x faster), 364 for zlib-rs through flate2 (1.09x) and 663 for libdeflate (1.68x slower) (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>21 quotes from the sources, checked 2026-12-05</summary>
+<summary>31 quotes from the sources, checked 2026-12-09</summary>
 
 > | Benchmark                                | Library       | Darwin Time | Darwin Throughput | Darwin Comparison |
 >
@@ -142,5 +143,45 @@ A port of libdeflate's approach: decode the whole buffer at once into a pre-size
 > name = "zune-inflate" version = "0.2.0"
 >
 > — [github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7…](https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/crates/zune-inflate/Cargo.toml)
+
+> `cargo bench` ([criterion.rs](https://github.com/bheisler/criterion.rs)), one core, on `dickens`, `ooffice`, `xml` and `x-ray` from the [Silesia corpus](https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia) (30 MB).
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> Every decoder reads libdeflate's level-6 stream.
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | Library | Lang | `unsafe` | Level 1 | Level 6 | Level 9 | Level 12 | Decode |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [zune-inflate](https://crates.io/crates/zune-inflate) | Rust | none | — | — | — | — | 395 |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [miniz_oxide](https://crates.io/crates/miniz_oxide) | Rust | none | 115 (55.0%) | 22 (45.2%) | 17 (45.1%) | — | 281 |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [zlib-rs](https://crates.io/crates/zlib-rs) | Rust | yes | 130 (62.9%) | 48 (46.6%) | 26 (44.9%) | — | 364 |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [libdeflate](https://github.com/ebiggers/libdeflate) | C | — | **138** (**48.7%**) | **61** (**45.1%**) | 35 (**44.8%**) | 6.1 (**43.3%**) | **663** |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> zune-inflate = "0.2"
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/Cargo.toml)
+
+> miniz_oxide = "0.9"
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/Cargo.toml)
+
+> zune_inflate::DeflateDecoder::new_with_options(input, options)
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/benches/compression_bench.rs)
 
 </details>

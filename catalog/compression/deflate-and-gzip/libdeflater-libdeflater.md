@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Compression](../README.md) › [Deflate, zlib and gzip](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `C (Rust bindings)` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `C (Rust bindings)` · `Apache-2.0` · 🟢 active
 
 > Bindings to libdeflate for whole-buffer gzip/zlib; 2019 README shows 2-3x over flate2's old C miniz default.
 
@@ -21,9 +21,9 @@
 
 ## Verdict
 
-The 2x to 3x figures are from 2019 against flate2's old C miniz default; flate2 now defaults to miniz_oxide and offers zlib-rs and zlib-ng backends that close much of the gap. The win also only applies to whole-buffer work, since libdeflate has no streaming API.
+The 2x to 3x figures were measured in 2019 against flate2's old C miniz default, but an independent December 2026 run shows they still hold against flate2's current default, miniz_oxide: 2.8x faster compression at level 6, 2.1x at level 9 and 2.4x faster decompression on Silesia files. The zlib-rs backend narrows the gap to 1.27x-1.35x for compression but not for decompression (1.8x). The win only applies to whole-buffer work, since libdeflate has no streaming API.
 
-**Why tier C:** First-party README numbers with a public cargo bench suite, but no CPU, OS or rustc version stated.
+**Why tier B:** Beyond the 2019 first-party README, an independent benchmark (deflate-turbo's README, December 2026, public criterion code) measures libdeflate through libdeflater against flate2's current miniz_oxide and zlib-rs backends on Silesia files; it does not name the CPU.
 
 ## Use it when
 
@@ -46,14 +46,15 @@ libdeflate drops zlib's streaming state machine and works on whole buffers, whic
 
 ## Problems with the evidence
 
-- Benchmarks date from October 2019 and were never rerun
+- The README benchmarks date from October 2019 and were never rerun by the project
 - Baseline was flate2's C miniz backend of the time, not today's miniz_oxide, zlib-rs or zlib-ng
 - No hardware, OS or compiler version stated
+- An independent rerun in the deflate-turbo README (criterion, one core, four Silesia files totalling 30 MB, December 2026; libdeflate through libdeflater 1.x) found the lead over today's backends still large: against miniz_oxide, flate2's default, libdeflate compressed 2.8x faster at level 6 (61 vs 22 MiB/s) and 2.1x at level 9 (35 vs 17) and decompressed 2.4x faster (663 vs 281 MiB/s); against zlib-rs through flate2 it was 1.27x at level 6 (61 vs 48), 1.35x at level 9 (35 vs 26) and 1.8x on decompression (663 vs 364) (ratios derived from page data). The CPU is not named.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-10-28</summary>
+<summary>18 quotes from the sources, checked 2026-12-09</summary>
 
 > The benchmark suite indicates a 2-3x speedup accross the Calgary and Canterbury corpuses
 >
@@ -90,5 +91,41 @@ libdeflate drops zlib's streaming state machine and works on whole buffers, whic
 > You should use something like [flate2](https://github.com/alexcrichton/flate2-rs) if you want a general-purpose deflate library that supports streaming.
 >
 > — [github.com/libdeflater/libdeflater/blob/260e1e9a333e32e769855c1ad1f…](https://github.com/libdeflater/libdeflater/blob/260e1e9a333e32e769855c1ad1f203289e0a3c8d/README.md)
+
+> `cargo bench` ([criterion.rs](https://github.com/bheisler/criterion.rs)), one core, on `dickens`, `ooffice`, `xml` and `x-ray` from the [Silesia corpus](https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia) (30 MB).
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> Every decoder reads libdeflate's level-6 stream.
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | Library | Lang | `unsafe` | Level 1 | Level 6 | Level 9 | Level 12 | Decode |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [libdeflate](https://github.com/ebiggers/libdeflate) | C | — | **138** (**48.7%**) | **61** (**45.1%**) | 35 (**44.8%**) | 6.1 (**43.3%**) | **663** |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [zlib-rs](https://crates.io/crates/zlib-rs) | Rust | yes | 130 (62.9%) | 48 (46.6%) | 26 (44.9%) | — | 364 |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> | [miniz_oxide](https://crates.io/crates/miniz_oxide) | Rust | none | 115 (55.0%) | 22 (45.2%) | 17 (45.1%) | — | 281 |
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md)
+
+> libdeflater = "1"
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/Cargo.toml)
+
+> flate2 = { version = "1", default-features = false, features = ["zlib-rs"] }
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/Cargo.toml)
+
+> let n = libdeflater::Decompressor::new()
+>
+> — [tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce…](https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/benches/compression_bench.rs)
 
 </details>

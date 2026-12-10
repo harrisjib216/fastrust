@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Crypto and hashing](../README.md) › [Checksums and fast hashes](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > CRC-32/IEEE with runtime-selected PCLMULQDQ or ARMv8 CRC instructions; 7.3 GB/s in its own table, far ahead of table-driven CRC.
 
@@ -20,9 +20,9 @@
 
 ## Verdict
 
-The README's 35x lead (7314 MB/s vs 207 MB/s) is against crc 1.8.1. crc 3.4 reports 0.516 GiB/s for its default bytewise CRC-32 and 3.30 GiB/s with Slice16 on a Ryzen 7 3800X, so against the current crate the gap is roughly 13x for the default and 2x for Slice16, comparing numbers from different machines. The PCLMULQDQ path is still the fastest of the three.
+The README's 35x lead (7314 MB/s vs 207 MB/s) is against the long-superseded crc 1.8.1, but an independent same-machine run in December 2026 shows the lead holding against the current crate: on a Zen 5 core crc32fast 1.5 hashed 1 MiB at 66.3 GiB/s against 5.3 GiB/s for crc 3 even with its fastest slicing-by-16 table, about 12.5x, and level with libdeflate. Against crc's default single-table mode (0.516 GiB/s in crc 3.4's own figures on another machine) the gap is larger still. Small-input speed is not covered by that run.
 
-**Why tier C:** First-party table from crc32fast 1.0.0 with no CPU, OS, rustc or input size stated.
+**Why tier B:** Beyond crc32fast's own 1.0.0 table, an independent benchmark by a competing crate's author (crc-turbo-rs, December 2026, public criterion code, CPU stated) measures crc32fast and the current crc crate on the same machine.
 
 ## Use it when
 
@@ -44,14 +44,15 @@ On x86 it folds the input with carry-less multiplication (PCLMULQDQ, or VPCLMULQ
 
 ## Problems with the evidence
 
-- The table is from crc32fast 1.0.0; the newer AVX2/AVX-512 VPCLMULQDQ paths have no published numbers
+- The first-party table is from crc32fast 1.0.0; the newer AVX2/AVX-512 VPCLMULQDQ paths have no first-party numbers
 - The baseline crc 1.8.1 is long superseded
 - No CPU stated; the crc 3.x numbers come from a different machine
+- An independent same-machine run in the crc-turbo-rs README (criterion, one core of an AWS c8a.large, AMD EPYC 9R45 Zen 5, 1 MiB of random data, December 2026) measured crc32fast 1.5 at 66.3 GiB/s on CRC-32/ISO-HDLC against 5.3 GiB/s for crc 3 with its fastest slicing-by-16 table, about 12.5x (derived from page data), level with libdeflate (66.1 GiB/s); it did not report crc32fast on small inputs.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-10-28</summary>
+<summary>14 quotes from the sources, checked 2026-12-09</summary>
 
 > | [crc](https://crates.io/crates/crc) | 1.8.1   | n/a       | 4,926   | 207  |
 >
@@ -76,5 +77,37 @@ On x86 it folds the input with carry-less multiplication (PCLMULQDQ, or VPCLMULQ
 > is the default implementation, but this can be overridden
 >
 > — [github.com/mrhooray/crc-rs/blob/master/README.md](https://github.com/mrhooray/crc-rs/blob/master/README.md)
+
+> one core of an AWS c8a.large (AMD EPYC 9R45, Zen 5, VPCLMULQDQ and AVX-512), on 1 MiB of random data. GiB/s:
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | Library | Lang | `unsafe` | CRC-16/IBM-3740 | CRC-32/BZIP2 | CRC-32/ISO-HDLC | CRC-32/ISCSI | CRC-64/NVME |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [crc32fast](https://crates.io/crates/crc32fast) | Rust | yes | — | — | **66.3** | — | — |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [crc](https://crates.io/crates/crc) (slicing-by-16) | Rust | none | 6.9 | 5.6 | 5.3 | 5.4 | 3.7 |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [libdeflate](https://github.com/ebiggers/libdeflate) | C | — | — | — | **66.1** | — | — |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> static CRC_HDLC: Slice16<u32> = crc::Crc::<u32, crc::Table<16>>::new(&crc::CRC_32_ISO_HDLC);
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/benches/crc_bench.rs)
+
+> ("crc32fast", "Crc32fast", |d| crc32fast::hash(d).into()),
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/benches/crc_bench.rs)
+
+> crc32fast = "1.5"
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/Cargo.toml)
 
 </details>

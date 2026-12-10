@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Evalica (Rust-core Elo and Bradley-Terry leaderboards, against Chatbot Arena's and Arena-Hard's Python code)**](dustalov-evalica.md) | Rust-core toolkit for Elo and Bradley-Terry leaderboards: about 44x faster than Chatbot Arena's scikit-learn Bradley-Terry fit, but only 1.2-2.4x faster than NumPy for most methods. | A | ✅ Holds up |
 | [**fixreg / fereg (high-dimensional fixed-effects regression for R, Python and Stata on one Rust core)**](leoliu0-fereg.md) | A Rust fixed-effects regression engine with fixest-compatible R syntax that ran 5x faster than fixest on plain OLS and 16-100x faster on Poisson and hard fixed-effect graphs at 10M rows. | A | ✅ Holds up |
 | [**bsts-causalimpact (CausalImpact for Python with a Rust Gibbs sampler)**](yuminosukesato-bsts-causalimpact.md) | A Python CausalImpact whose Rust Gibbs sampler runs the R bsts model 11-31x faster than R's CausalImpact. | C | ✅ Holds up |
 | [**changeforest (random-forest multiple change point detection)**](mlondschien-changeforest.md) | Rust random-forest change point detector for Python and R; 2.6 s where R's ecp takes 5356 s on a 13,611-observation data set, and the most accurate method in its study. | C | ✅ Holds up |

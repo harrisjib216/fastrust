@@ -1,0 +1,63 @@
+{
+  "id": "https://github.com/kkollsga/sonara",
+  "name": "sonara (Rust audio feature extraction for Python, against librosa)",
+  "domain": "numerics-and-media",
+  "category": "audio",
+  "baseline": "librosa (Python, NumPy/SciPy FFTs) called with matching parameters for mel spectrograms, MFCCs, beat tracking and onset detection",
+  "verdict": "downgrade",
+  "verdict_reason": "The README gives only rounded speedups (~3x mel and MFCC, ~4x beat tracking, ~3x onset, ~5x parallel batch) with no timings, input length, librosa version or CPU, and no saved output from the bundled comparison script. A 3-5x gain is plausible for a fused f32 pipeline with Rayon-parallel frames against librosa's single-threaded f64 NumPy path, but it cannot be checked from what is published, and the ~20-30x cold-start figure is mostly librosa's import and first-call JIT cost rather than analysis speed.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The comparison script (examples/benchmark_vs_librosa.py: 3 warm-ups, median of 20 runs, plus an accuracy check against librosa) is in the repository, but its results are not published; the README table has approximate multipliers only and names no hardware for them (the separate pipeline table says Apple Silicon).",
+  "claimed_speedup": "vs Python/librosa: Mel spectrogram ~3x; MFCC ~3x; Beat tracking ~4x; Onset detection ~3x; Cold start (first call) ~20-30x; Batch analysis (parallel) ~5x",
+  "workload": "Audio feature extraction from decoded tracks: mel spectrogram, MFCC, beat tracking, onset detection, first-call latency in a fresh process, and multi-file batch analysis",
+  "metric": "Speedup ratio (librosa time / sonara time); the script takes the median of 20 runs after 3 warm-ups",
+  "hardware": "",
+  "os": "",
+  "toolchain": "Release profile with fat LTO, codegen-units=1, opt-level=3; rustc and librosa versions not stated",
+  "benchmark_date": "",
+  "benchmark_url": "https://github.com/kkollsga/sonara/blob/15fb81d34e4e6ca856508e5520a84b1a4ab42b6e/README.md",
+  "repo_url": "https://github.com/kkollsga/sonara",
+  "docs_url": null,
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust (Python bindings via PyO3)",
+  "platforms": "Python 3.10+ wheels",
+  "install": "pip install sonara",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-08-17",
+  "one_liner": "Rust audio-analysis library with a librosa-like Python API that claims about 3-4x faster mel, MFCC, beat and onset extraction than librosa, in rounded and unsourced figures.",
+  "how_it_is_fast": "One FFT per frame feeds every spectral feature at once (mel, chroma, centroid, contrast and more) without storing a power-spectrum matrix; f32 arithmetic, sparse mel and chroma filterbanks, a cached DCT matrix for MFCCs, Rayon parallelism across frames, and thread-local caches of FFT plans and filterbanks.",
+  "use_it_when": [
+    "You extract many spectral and rhythm features per track for playlist or catalog analysis and librosa's per-feature passes and import time dominate",
+    "Short-lived processes or serverless calls where librosa's cold start (imports and first-call compilation) is the bulk of the cost"
+  ],
+  "skip_it_when": [
+    "You need f64 results that match librosa bit for bit: sonara computes in f32",
+    "A single feature on a few files, where a ~3x saving on milliseconds does not matter"
+  ],
+  "caveats": [
+    "Approximate multipliers only; no timings, track length, librosa version or CPU for the feature table",
+    "The comparison script exists but its output is not published",
+    "Frame-level Rayon parallelism means part of the gain depends on core count, while librosa runs these paths on one thread",
+    "Cold-start speedup mostly measures Python import and JIT warm-up, not analysis"
+  ],
+  "tradeoffs": [
+    "f32 precision throughout, and a fused pipeline that differs in structure from librosa's per-feature functions"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/kkollsga/sonara/blob/15fb81d34e4e6ca856508e5520a84b1a4ab42b6e/README.md",
+      "quote": "### Feature benchmarks (vs Python/librosa)\n\n| Feature | Speedup |\n|---------|---------|\n| Mel spectrogram | ~3x |\n| MFCC | ~3x |\n| Beat tracking | ~4x |\n| Onset detection | ~3x |\n| Cold start (first call) | ~20-30x |\n| **Batch analysis (parallel)** | **~5x** |"
+    },
+    {
+      "url": "https://github.com/kkollsga/sonara/blob/15fb81d34e4e6ca856508e5520a84b1a4ab42b6e/README.md",
+      "quote": "- **Parallel FFT frames** — rayon parallelism across frames (for signals > 32 frames)"
+    },
+    {
+      "url": "https://github.com/kkollsga/sonara/blob/15fb81d34e4e6ca856508e5520a84b1a4ab42b6e/examples/benchmark_vs_librosa.py",
+      "quote": "N_WARMUP = 3\nN_RUNS = 20"
+    }
+  ],
+  "checked": "2026-12-09"
+}
