@@ -42,7 +42,8 @@
     "SpacetimeDB is the only system pipelined in the headline tables; when every connector was pipelined the others stayed in the same range (e.g. Bun + Postgres 10,184 TPS)",
     "Local Postgres ran with serializable isolation, which collapses under the alpha=1.5 contention profile; managed Postgres services ran at READ COMMITTED",
     "Single-node SpacetimeDB Standalone only; replicated deployments were not measured",
-    "One 300-second run per system and contention level"
+    "One 300-second run per system and contention level",
+    "Independent rerun: Tanay, a developer not affiliated with SpacetimeDB, reran the v2 launch benchmark's Node.js + SQLite connector on an i7-13700K with a local NVMe SSD (dev.to, 22 March 2026) and found its Drizzle updates were never executed, so the launch chart's 7,416 TPS for SQLite measured no writes; with the writes fixed, default SQLite managed 360 TPS, and with WAL, a WebSocket server, write batching and more in-flight requests per worker it reached 163,075 TPS, close to the 167,915 TPS shown for SpacetimeDB (Rust). He could not get the SpacetimeDB side of the benchmark running, so SpacetimeDB itself was not remeasured."
   ],
   "tradeoffs": [
     "Business Source License 1.1, not an open-source license until the change date",
@@ -136,7 +137,27 @@
     {
       "url": "https://spacetimedb.com/blog/benchmarking",
       "quote": "163,075 TPS. We did it. We touched SpacetimeDB's benchmark numbers, maintained durable disk writes, and used nothing but Node.js and out of the box SQLite + Drizzle ORM."
+    },
+    {
+      "url": "https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f",
+      "quote": "That 7K TPS number for Node.js + SQLite is so clearly, obviously off that I just had to clone their code and try to reproduce the results myself."
+    },
+    {
+      "url": "https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f",
+      "quote": "The update statements are never RUN."
+    },
+    {
+      "url": "https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f",
+      "quote": "So, I'm only going to focus on the SQLite numbers."
+    },
+    {
+      "url": "https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f",
+      "quote": "I have a 13th Gen Intel Core i7-13700K, 32GB memory, and a local NVMe SSD."
+    },
+    {
+      "url": "https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f",
+      "quote": "We did it. We touched SpacetimeDB's benchmark numbers, maintained durable disk writes, and used nothing but Node.js and out of the box SQLite + Drizzle ORM."
     }
   ],
-  "checked": "2026-12-09"
+  "checked": "2026-12-10"
 }

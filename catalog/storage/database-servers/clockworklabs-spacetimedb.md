@@ -53,11 +53,12 @@ Application logic is uploaded into the database as modules (Rust, C#, TypeScript
 - Local Postgres ran with serializable isolation, which collapses under the alpha=1.5 contention profile; managed Postgres services ran at READ COMMITTED
 - Single-node SpacetimeDB Standalone only; replicated deployments were not measured
 - One 300-second run per system and contention level
+- Independent rerun: Tanay, a developer not affiliated with SpacetimeDB, reran the v2 launch benchmark's Node.js + SQLite connector on an i7-13700K with a local NVMe SSD (dev.to, 22 March 2026) and found its Drizzle updates were never executed, so the launch chart's 7,416 TPS for SQLite measured no writes; with the writes fixed, default SQLite managed 360 TPS, and with WAL, a WebSocket server, write batching and more in-flight requests per worker it reached 163,075 TPS, close to the 167,915 TPS shown for SpacetimeDB (Rust). He could not get the SpacetimeDB side of the benchmark running, so SpacetimeDB itself was not remeasured.
 
 ## Evidence
 
 <details>
-<summary>22 quotes from the sources, checked 2026-12-09</summary>
+<summary>27 quotes from the sources, checked 2026-12-10</summary>
 
 > | SpacetimeDB | 64 | 40 | N/A | 279,024 | 4,763 | 8 | 12 | | Node.js + SQLite | 64 | off | N/A | 3,121 | 80 | 19 | 40 | | Node.js + Supabase | 64 | off | 64 | 7,362 | 1,179 | 6 | 18 | | Bun + Postgres | 64 | off | 64 | 10,729 | 146 | 5 | 11 | | Node.js + Postgres | 64 | off | 64 | 9,904 | 223 | 6 | 11 |
 >
@@ -146,5 +147,25 @@ Application logic is uploaded into the database as modules (Rust, C#, TypeScript
 > 163,075 TPS. We did it. We touched SpacetimeDB's benchmark numbers, maintained durable disk writes, and used nothing but Node.js and out of the box SQLite + Drizzle ORM.
 >
 > — [spacetimedb.com/blog/benchmarking](https://spacetimedb.com/blog/benchmarking)
+
+> That 7K TPS number for Node.js + SQLite is so clearly, obviously off that I just had to clone their code and try to reproduce the results myself.
+>
+> — [dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-re…](https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f)
+
+> The update statements are never RUN.
+>
+> — [dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-re…](https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f)
+
+> So, I'm only going to focus on the SQLite numbers.
+>
+> — [dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-re…](https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f)
+
+> I have a 13th Gen Intel Core i7-13700K, 32GB memory, and a local NVMe SSD.
+>
+> — [dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-re…](https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f)
+
+> We did it. We touched SpacetimeDB's benchmark numbers, maintained durable disk writes, and used nothing but Node.js and out of the box SQLite + Drizzle ORM.
+>
+> — [dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-re…](https://dev.to/tanay/a-closer-look-at-the-spacetimedb-v2-benchmark-is-it-really-23x-faster-than-sqlite-2l9f)
 
 </details>

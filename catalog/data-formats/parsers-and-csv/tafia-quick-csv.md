@@ -4,7 +4,7 @@
 
 **Tier C** (first-party numbers) · ❌ Doesn't hold up · Open source · `Rust` · `MIT` · 🔴 abandoned
 
-> 2015 CSV reader that beat csv 0.14 by about 1.7x; never compared with the csv 1.x rewrite and unmaintained since 2016.
+> 2015 CSV reader that beat csv 0.14 by about 1.7x and stayed ahead of csv 1.0 in a small 2019 third-party test; unmaintained since 2016 and buggy on wide headers.
 
 | | |
 |---|---|
@@ -21,9 +21,9 @@
 
 ## Verdict
 
-In December 2015 it read records 1.7x faster than csv 0.14.3 and decoded them 1.8x faster, and took 9 s against 23 s on a 3.6 GB file. The baseline was replaced: csv 1.0 (2018) rebuilt the reader on csv-core, and quick-csv was never compared with it. quick-csv has had no release since September 2016 and decodes through the deprecated rustc-serialize, so there is no current case for it.
+In December 2015 it read records 1.7x faster than csv 0.14.3 and decoded them 1.8x faster, and took 9 s against 23 s on a 3.6 GB file. A third-party microbenchmark built with rustc 1.31 still had it about 1.7x ahead of csv 1.0.5 on a small in-memory file, but that run also found it failing on a 100-column header row. quick-csv has had no release since September 2016 and decodes through the deprecated rustc-serialize, so there is no current case for it.
 
-**Why tier C:** First-party cargo bench output and a timed run on a public census file, with the benchmark code in the repository; no hardware, OS or rustc version.
+**Why tier C:** First-party cargo bench output and a census-file run, plus an independent 2018-2019 microbenchmark (Crate Race) that measured quick-csv against csv 1.0.5 and found it still about 1.7x faster on a small in-memory file; no hardware or rustc version for the first-party numbers; that run used csv 1.0.5, not the csv 0.14.3 the claim is against.
 
 ## Skip it when
 
@@ -41,14 +41,15 @@ It reads the whole buffer and returns rows as slices into it, splitting on delim
 
 ## Problems with the evidence
 
-- The comparison is with csv 0.14.3; csv 1.0 replaced its parser in 2018 and no newer comparison exists.
+- The author's comparison is with csv 0.14.3; csv 1.0 replaced its parser in 2018, and the only later comparison is a small third-party microbenchmark from 2018-2019.
 - No hardware, OS or compiler version recorded.
 - The 3.6 GB timings are a single run each, as printed in the README.
+- Independent check: Crate Race, Veniamin Ilmer's automated cross-crate benchmark (unaffiliated with any of the crates), bencher on an Intel Core i5-6600 under Windows 7 with rustc 1.31.1, results committed in January 2019, parsed an in-memory CSV with quick-csv 0.1.6 and csv 1.0.5 and read one value: 92.382 us vs 160.045 us to reach the last of the generated rows (about 1.7x, derived from page data) and 0.403 vs 17.078 us for a one-row file, while the 100-column header case was left out for quick-csv because it failed ('Some bug with quick csv handling big headers').
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-09</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > I mainly benchmarked this to [rust-csv](https://github.com/BurntSushi/rust-csv), which is supposed to be already very fast.
 >
@@ -77,5 +78,33 @@ It reads the whole buffer and returns rows as slices into it, splitting on delim
 > rustc -C opt-level=3 -C lto -L ../target/release/ -L ../target/release/deps/ huge.rs -o huge-rust
 >
 > — [github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416a…](https://github.com/tafia/quick-csv/blob/1120c513189b45aafb84fe44d0fecfd416ad670a/bench_large/README.md)
+
+> | **[quick_csv](https://crates.io/crates/quick_csv)** | *0.403* | - | *92.382* |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/csv_parse/README.md)
+
+> | **[csv](https://crates.io/crates/csv)** | 17.078 | *39.463* | 160.045 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/csv_parse/README.md)
+
+> Speed units are in microseconds per iteration. Less is better.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/csv_parse/README.md)
+
+> quick-csv = "0.1.6"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/csv_parse/README.md)
+
+> csv = "1.0.5"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/csv_parse/README.md)
+
+> /*This fails. Some bug with quick csv handling big headers
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/csv_parse/_quick_csv.rs)
+
+> Processor: [Intel Core i5-6600 Processor](https://en.wikichip.org/wiki/intel/core_i5/i5-6600) quad-core 64-bit x86, 3.3 GHz base frequency.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/README.md)
 
 </details>

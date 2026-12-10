@@ -6,8 +6,8 @@
   "baseline": "bson::Document from the bson crate 1.1 (parse the whole document into a map first)",
   "verdict": "reject",
   "verdict_reason": "The published Criterion report backs the claims against bson 1.1's Document: iterating a 1000-key document straight from bytes took 29.0 us against 533.8 us, and reaching a value nested 1000 levels deep 33.5 us against 1.297 ms (about 18x and 39x, derived from page data); as the README warns, fetching 50 keys was 2.6x slower than parsing once. But the design was adopted by the default itself: the bson crate now ships RawDocument and RawDocumentBuf with the same API and the same wording, so rawbson, last released in January 2021, no longer has an edge over bson.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party Criterion HTML reports committed to the repository with the benchmark source; the laptop is named but no OS or rustc version.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party Criterion report with the benchmark code in the repository, plus a third-party January 2021 benchmark in NoProto's README that also found reading from raw bytes about 10x faster than bson's Document for all fields and over 100x for one field (derived from page data); no OS or rustc version for either.",
   "claimed_speedup": "From bytes, rawbson vs bson::Document: iterate a 1000-key document 29.046 us vs 533.76 us; read a value nested 1000 deep 33.542 us vs 1.2971 ms; fetch 1 key 29.142 us vs 471.87 us; fetch 50 keys 1.2401 ms vs 468.17 us. About 18x, 39x and 16x faster, and 2.6x slower for 50 keys (ratios derived from page data)",
   "workload": "Start from BSON bytes and either iterate all elements of a flat 1000-key document, follow a chain of nested documents 10 to 1000 deep, or fetch the last 1 to 50 keys of the 1000-key document",
   "metric": "Mean time per iteration (Criterion)",
@@ -36,7 +36,8 @@
   "caveats": [
     "Measured against bson 1.1; the default crate has since gained the same raw types",
     "No OS or rustc version; one Criterion run on a laptop",
-    "The README calls its performance section a TODO"
+    "The README calls its performance section a TODO",
+    "Third-party numbers: the README of NoProto, a competing serialization format by Scott Lott (benchmark results added in January 2021), ran the flatbuffers benchmark object through bson and rawbson and reported, in operations per millisecond, decoding all fields at 1117 for rawbson vs 116 for bson and decoding one field at 17857 vs 123, with encoding and single-field updates level (130 vs 129 and 89 vs 90); no hardware or crate versions are given."
   ],
   "tradeoffs": [
     "Values are validated lazily, so access returns Result<Option<_>>",
@@ -110,7 +111,27 @@
     {
       "url": "https://github.com/mongodb/bson-rust/blob/c00457d8a8115076aaecddfb2788e737f51ad4ea/src/raw.rs",
       "quote": "//! the bytes contained in the document are not fully validated until trying to access the contained"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md",
+      "quote": "|            [bson](https://crates.io/crates/bson)           |     129 |        116 |      123 |       90 |          414 |         216 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md",
+      "quote": "|         [rawbson](https://crates.io/crates/rawbson)        |     130 |       1117 |    17857 |       89 |          414 |         216 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md",
+      "quote": "**Legend**: Ops / Millisecond, higher is better"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md",
+      "quote": "- **Decode 1**: Deserialize the test object from the `Vec<u8>` into one field."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md",
+      "quote": "The format and data used in the benchmarks were taken from the `flatbuffers` benchmarks github repo."
     }
   ],
-  "checked": "2026-12-09"
+  "checked": "2026-12-10"
 }
