@@ -5,9 +5,9 @@
   "category": "object-pools",
   "baseline": "Plain allocation: Vec::<u8>::with_capacity(size) allocated and dropped each iteration on the global allocator (not stated which), 4 KiB to 3 GiB; also lockfree-object-pool's NoneObjectPool (a new 16 KiB Vec per pull) in that crate's 2024 reuse run",
   "verdict": "downgrade",
-  "verdict_reason": "The May 2020 numbers hold for what they measure: taking the pool's one Vec and putting it back costs about 25 ns on one thread against 43 to 75 ns to allocate and free an empty Vec up to 16 MiB, and the 140x to 267x gaps appear only from 32 MiB up, where the allocator switches to a far slower path. With thousands of 16 KiB buffers in play, lockfree-object-pool's February 2024 run found object-pool 0.5 1.38x slower than allocating new ones, and nothing measures contention between threads.",
-  "evidence_tier": "C",
-  "tier_reason": "Raw criterion output in BENCHMARK.md with the benchmark code at the same commit, first-party; no CPU, OS, allocator or rustc version stated.",
+  "verdict_reason": "The May 2020 numbers hold for what they measure: taking the pool's one Vec and putting it back costs about 25 ns on one thread against 43 to 75 ns to allocate and free an empty Vec up to 16 MiB, and the 140x to 267x gaps appear only from 32 MiB up, where the allocator switches to a far slower path. With thousands of 16 KiB buffers in play, lockfree-object-pool's February 2024 run found object-pool 0.5 1.38x slower than allocating new ones; a competitor's 2026 run with 32 threads found its shared Mutex costing 1,551 ns per lease against 1.4 ns to allocate a fresh 1 KiB buffer, while one thread still beat allocation (16.1 against 26.9 ns).",
+  "evidence_tier": "B",
+  "tier_reason": "First-party raw criterion output in BENCHMARK.md (no CPU, OS, allocator or rustc stated), plus a September 2026 run by the author of the competing par-buffer-pool crate that times the same lease-and-return against fresh allocation with CPU, OS, allocator and rustc stated and the harness published.",
   "claimed_speedup": "BENCHMARK.md (object-pool 0.5.0), try_pull and drop vs Vec::with_capacity and drop, one thread: 4 KiB 25.149 vs 74.536 ns (3.0x), 16 KiB 25.151 vs 69.349 ns (2.8x), 1 MiB 25.299 vs 43.257 ns (1.7x), 16 MiB 44.080 ns to allocate; 32 MiB 26.883 ns vs 3.7670 us (140x), 1 GiB 25.172 ns vs 6.7110 us (267x). lockfree-object-pool's reuse benchmark (object-pool 0.5), 8192 pulls of 16 KiB Vecs from a pool holding 16384: 463.06 us vs 335.32 us for plain allocation, 1.38x slower (ratios derived from page data).",
   "workload": "A Pool<Vec<u8>> holding one Vec with 4 KiB to 3 GiB of capacity: try_pull, then drop to return it, per iteration; against Vec::<u8>::with_capacity(size) created and dropped per iteration. Memory is reserved but never written. Third-party: 8192 pulls in a batch from a pool of 16384 Vecs with 16 KiB capacity, against allocating 8192 new ones.",
   "metric": "time",
@@ -42,7 +42,8 @@
     "The pool holds a single object and the loop runs on one thread, so the lock is never contended.",
     "The Vecs are reserved but never written, so neither side pays page faults; the jump above 16 MiB tracks the allocator's switch to mapping memory from the OS, which depends on the allocator and OS (not stated).",
     "The third-party reuse numbers come from lockfree-object-pool, a competing crate, with no CPU, OS or rustc stated.",
-    "The crate's keywords include lock-free and non-blocking, but the pool is a parking_lot Mutex."
+    "The crate's keywords include lock-free and non-blocking, but the pool is a parking_lot Mutex.",
+    "In September 2026 the author of par-buffer-pool, a competing pool crate, timed object-pool 0.6.0 on an AMD Ryzen 9 9950X3D (Linux, glibc malloc, rustc 1.97.1, best of five, harness published): a lease and drop took 16.1 ns on one thread against 26.9 ns for a fresh 1 KiB vec![0u8; N] and 241.2 ns for 64 KiB, but with 32 rayon workers and near-zero work per task the shared Mutex cost 1,551.4 ns per task against 1.4 ns for a fresh 1 KiB buffer."
   ],
   "tradeoffs": [
     "Fixed capacity: try_pull returns None when the pool is empty, or pull takes a fallback closure",
@@ -149,7 +150,35 @@
     {
       "url": "https://github.com/EVaillant/lockfree-object-pool/blob/3e85eb7bd4f44160bdf666c424a230df67467296/Cargo.toml",
       "quote": "object-pool = \"0.5\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| CPU | AMD Ryzen 9 9950X3D — 16 cores / 32 hardware threads, 1 socket / 1 NUMA node, max boost ≈ 5.7 GHz, `performance` governor |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| Rust | rustc 1.97.1, release profile, `stats` feature off |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| Competitors | object-pool 0.6.0, opool 0.2.0, swimmer 0.3.0, lockfree-object-pool 0.1.6, rayon 1.12.0 (all latest as of the date above) |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| fresh `vec![0u8; N]` | 26.9 | 153 | **241.2** | **1 375** |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| fresh `vec![0u8; N]` | 1.4 | +1.2 | 46.2 | +15.2 | 3 134 | +942 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| object-pool 0.6 | 16.1 | 92 | 16.2 | 92 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md",
+      "quote": "| object-pool 0.6 (mutex pile) | 1 551.4 | +1 551.1 | 1 893.1 | +1 862.2 | 1 836 | −357 |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
