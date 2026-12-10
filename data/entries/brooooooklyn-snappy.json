@@ -39,7 +39,8 @@
   "caveats": [
     "The comparison is from December 2021 with snappy 7.1.1; the package is now 7.4.x and the benchmark was moved to tinybench without republishing",
     "One input file (yarn.lock) and Windows only; Node.js version not recorded",
-    "The baseline is another native binding, not pure JavaScript; snappyjs is not in the table"
+    "The baseline is another native binding, not pure JavaScript; snappyjs is not in the table",
+    "An independent run in the lz4-napi README (as of December 2026, Apple M4 Pro, benny, async API on lz4-napi's own yarn.lock, snappy 7.3.3) found compression at 7,384 ops/s against 444 for node:zlib gzip and 6 for Brotli, and decompression at 14,424 against 2,442 for gzip, about 16.6x and 5.9x over gzip, in line with the first-party ratios; snappy 6, the main baseline, was not in that run (ratios derived from page data)."
   ],
   "tradeoffs": [
     "A native addon per platform; the browser build needs cross-origin isolation for SharedArrayBuffer"
@@ -76,7 +77,27 @@
     {
       "url": "https://github.com/Brooooooklyn/snappy/blob/d957a83e86ac22b432c70451171e8eca4bf70ae1/benchmark/bench.ts",
       "quote": "const FIXTURE = readFileSync(join(__dirname, '..', 'yarn.lock'))"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antoniomuso/lz4-napi/f40ed54fe9f97712c29d4e937d6ced271153ed22/README.md",
+      "quote": "| Processor | M4 Pro        |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antoniomuso/lz4-napi/f40ed54fe9f97712c29d4e937d6ced271153ed22/README.md",
+      "quote": "| `snappy`   | **7,384 ops/s** | ±0.53% | **Fastest**                 |\n| `gzip`     |       444 ops/s | ±0.50% | 93.99% slower               |\n| `deflate`  |       442 ops/s | ±0.62% | 94.01% slower               |\n| `brotli`   |         6 ops/s | ±0.73% | **Slowest · 99.92% slower** |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antoniomuso/lz4-napi/f40ed54fe9f97712c29d4e937d6ced271153ed22/README.md",
+      "quote": "| `snappy`   |     14,424 ops/s | ±0.50% | 24.46% slower               |\n| `gzip`     |      2,442 ops/s | ±0.60% | 87.21% slower               |\n| `deflate`  |      2,467 ops/s | ±0.61% | 87.08% slower               |\n| `brotli`   |      1,659 ops/s | ±0.43% | **Slowest · 91.31% slower** |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antoniomuso/lz4-napi/f40ed54fe9f97712c29d4e937d6ced271153ed22/package.json",
+      "quote": "\"snappy\": \"^7.3.3\","
+    },
+    {
+      "url": "https://raw.githubusercontent.com/antoniomuso/lz4-napi/f40ed54fe9f97712c29d4e937d6ced271153ed22/benchmark/bench.mjs",
+      "quote": "b.add('snappy', () => {\n      return snappy.compress(FIXTURE)\n    }),"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

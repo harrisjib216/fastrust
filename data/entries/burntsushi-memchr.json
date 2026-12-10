@@ -39,7 +39,8 @@
     "Geometric means over 53 benchmarks; individual benchmark ratios vary",
     "The std 'prebuilt' case cannot reuse a searcher, so it approximates by finding all matches in one haystack",
     "CPU model and compiler flags not stated",
-    "An independent run by StringZilla's author (StringWars, measured 2026-11-27, memchr 2.8.3, -C target-cpu=native), which scans a corpus for every occurrence of each of its own lines, found no memmem advantage on that workload: memmem::Finder 15.4 GB/s against std::str::find 15.5 GB/s on an Intel Xeon 6 Granite Rapids, and on AWS Graviton4 std::str::find (19.3 GB/s) was the fastest non-StringZilla row."
+    "An independent run by StringZilla's author (StringWars, measured 2026-11-27, memchr 2.8.3, -C target-cpu=native), which scans a corpus for every occurrence of each of its own lines, found no memmem advantage on that workload: memmem::Finder 15.4 GB/s against std::str::find 15.5 GB/s on an Intel Xeon 6 Granite Rapids, and on AWS Graviton4 std::str::find (19.3 GB/s) was the fastest non-StringZilla row.",
+    "The author of memx, a competing crate, measured one-shot memchr::memmem::find (searcher built on every call) against std's str::find over a set of English and Japanese text lines with memchr 2.5 and rustc 1.69.0 on an Intel Core i5-4570 (README of May 2023) and found memchr slightly slower, 9.127 µs vs 8.445 µs on the glibc English input and 8.645 µs vs 7.395 µs on the Japanese one; that is a single small workload with criterion, not the rebar suite behind the 5.1x construction-included figure."
   ],
   "tradeoffs": [
     "Pervasive unsafe code, covered by exhaustive, property-based and fuzz testing per the README",
@@ -85,7 +86,27 @@
     {
       "url": "https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/find/README.md",
       "quote": "Measured November 27, 2026."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/aki-akaguma/memx/2664a66ff4123c7c217702c8c23ac7a56d5f9fe7/docs/README.memmem.md",
+      "quote": "- compile by rustc 1.69.0 (84c898d65 2023-04-16)\n\n  0. x86_64-unknown-linux- @i5-4570:"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/aki-akaguma/memx/2664a66ff4123c7c217702c8c23ac7a56d5f9fe7/docs/README.memmem.md",
+      "quote": "| std_memmem              |    8.445 µs |    7.395 µs |    8.519 µs |    7.522 µs |\n| libc_memmem             |    2.173 µs |    3.828 µs |    3.948 µs |    7.010 µs |\n| memchr_memmem           |    9.127 µs |    8.645 µs |    9.178 µs |    8.726 µs |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/aki-akaguma/memx/2664a66ff4123c7c217702c8c23ac7a56d5f9fe7/xbench/benches/bench-memmem.rs",
+      "quote": "fn _t_(haystack: &[u8], needle: &[u8]) -> Option<usize> {\n        memchr::memmem::find(haystack, needle)\n    }"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/aki-akaguma/memx/2664a66ff4123c7c217702c8c23ac7a56d5f9fe7/xbench/benches/bench-memmem.rs",
+      "quote": "pub fn std_memmem_impl(haystack: &str, needle: &str) -> Option<usize> {\n    haystack.find(needle)\n}"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/aki-akaguma/memx/2664a66ff4123c7c217702c8c23ac7a56d5f9fe7/xbench/Cargo.toml",
+      "quote": "[dev-dependencies]\nmemx = { path=\"..\" }\ncriterion = \"0.4\"\nmemchr = \"2.5\""
     }
   ],
-  "checked": "2026-12-09"
+  "checked": "2026-12-10"
 }
