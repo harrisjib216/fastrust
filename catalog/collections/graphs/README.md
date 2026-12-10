@@ -7,6 +7,8 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**elk-rs (@openedges/elk-layout)**](openedges-elk-rs.md) | Rust port of the Eclipse Layout Kernel with an elkjs-compatible API: about 140x-185x faster than elkjs and 11x-15x faster than Java ELK on 26 layouts. | A | ✅ Holds up |
+| [**graphrs (parallel betweenness and closeness centrality, against NetworkX, igraph and graph-tool)**](malcolmvr-graphrs.md) | NetworkX-style graph library in Rust whose Rayon-parallel centrality runs hundreds of times faster than NetworkX and about 12x faster than igraph on 16 vCPUs, a little behind graph-tool. | A | ✅ Holds up |
+| [**rust-graph (all_pairs_dijkstra_path_length for Python, against NetworkX)**](deargen-rust-graph.md) | Single-function Rust replacement for NetworkX's all_pairs_dijkstra_path_length with a cutoff: 12-23x faster on three machines, about 7x of it without multithreading. | C | ✅ Holds up |
 | [**Temporal Hypergraph Engine (hypergraph-engine-native, Rust temporal knowledge graph for RAG)**](divyansh151005-temporal-hypergraph-engine.md) | A Rust temporal hypergraph store for RAG that answers multi-hop as-of queries about 8x faster than the same filter in NetworkX, in its own committed benchmark. | C | ✅ Holds up |
 | [**aph_disjoint_set (union-find with parallel unions)**](crates-io-crates-aph-disjoint-set.md) | Union-find whose parallel unions beat union-find and ena, while its serial path roughly ties union-find. | C | 🟡 Holds up in part |
 | [**scene-graph (arena-backed scene graph)**](sanbox-irl-scene-graph.md) | Parent/child scene graph on a thunderdome arena that iterates about 1.4x faster than a petgraph DFS but adds and removes nodes 6x slower. | C | 🟡 Holds up in part |

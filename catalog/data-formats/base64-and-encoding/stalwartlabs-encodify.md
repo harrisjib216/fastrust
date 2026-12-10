@@ -22,7 +22,7 @@
 
 ## Verdict
 
-On a 4-vCPU AMD EPYC Zen 2 VM, encodify encoded base64 11.0x and decoded it 9.6x faster than the base64 crate's default engine at 64 KiB, and ran Base32 4.8x (encode) and 3.9x (decode) faster than data-encoding and 20.0x and 11.0x faster than the base32 crate. At 32 bytes the leads shrink to 1.6x-2.6x. base64 0.23's opt-in SIMD engine was not in the comparison; its PR measured it 3.8x to 7.1x faster than the scalar engine (see this catalog's base64 Simd engine entry), so against it most of the base64 lead at large sizes is probably gone. The Base32, MIME and quoted-printable gains have no such caveat.
+On a 4-vCPU AMD EPYC Zen 2 VM, encodify encoded base64 11.0x and decoded it 9.6x faster than the base64 crate's default engine at 64 KiB, and ran Base32 4.8x (encode) and 3.9x (decode) faster than data-encoding and 20.0x and 11.0x faster than the base32 crate. At 32 bytes the leads shrink to 1.6x-2.6x. base64 0.23's opt-in SIMD engine was not in that comparison; an independent December 2026 run that included it still had encodify 1.7x-2.2x faster encoding and 1.2x-2.0x faster decoding at 64 KiB on Zen 5, Sapphire Rapids and Graviton4, so the base64 lead shrinks against it but does not disappear. The Base32, MIME and quoted-printable gains have no such caveat.
 
 **Why tier C:** First-party criterion benchmarks with public code covering every crate compared; the CPUs are named only as Apple M5 Max and an AMD EPYC Zen 2 VM, with no rustc version and no lockfile.
 
@@ -51,15 +51,16 @@ SIMD kernels for Base64 and Base32 (NEON on aarch64, SSSE3 and AVX2 on x86 chose
 ## Problems with the evidence
 
 - First-party benchmark; the x86 machine is a 4-vCPU cloud VM whose exact CPU model is not given
-- The base64 rows use base64's scalar general_purpose::STANDARD engine; base64 0.23's opt-in Simd engine, which base64's PR measured at 3.8x encode and 7.1x decode over that engine (see the base64 Simd engine entry), is not compared
+- The base64 rows use base64's scalar general_purpose::STANDARD engine; base64 0.23's opt-in Simd engine, which base64's PR measured at 3.8x encode and 7.1x decode over that engine (see the base64 Simd engine entry), is not compared in the README (an independent run that does compare it is noted below)
 - The README tables date from 1.0.0 (2026-09-28); the AVX2 Base32 kernel arrived in 1.0.2, so the Zen 2 Base32 numbers come from the SSSE3 kernel and may understate the current code
 - 1.0.1 fixed --cfg encodify_scalar, which in 1.0.0 did not force the portable fallbacks; the README's fallback tables were published with 1.0.0
 - The base32 crate allocates on every call while the other crates write into buffers, which inflates its gap
+- An independent run in the base64-turbo README (criterion, one core of AWS c8a/c7i/c8g.large, about 2026-12-01, encodify 1.x) did compare encodify with base64 0.23's Simd engine at 64 KiB: encodify encoded 2.2x, 2.0x and 1.7x faster (29.9 vs 13.5, 18.2 vs 9.2 and 9.2 vs 5.5 GiB/s on Zen 5, Sapphire Rapids and Graviton4) and decoded 1.2x, 1.5x and 2.0x faster (33.4 vs 27.6, 21.5 vs 14.1, 10.3 vs 5.2 GiB/s) (ratios derived from page data); base64-turbo itself was faster than both.
 
 ## Evidence
 
 <details>
-<summary>19 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-09</summary>
 
 > Encoders are measured in bytes of input per second and decoders in bytes of output per second, in GB/s (10^9 bytes).
 >
@@ -136,5 +137,25 @@ SIMD kernels for Base64 and Base32 (NEON on aarch64, SSSE3 and AVX2 on x86 chose
 > `--cfg encodify_scalar` now forces the portable fallbacks
 >
 > — [github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e…](https://github.com/stalwartlabs/encodify/blob/41a0f765a7e258bd7c100e045897e5b74aa488d6/CHANGELOG.md)
+
+> the same core. Encode / decode at **64 KiB**, in GiB/s:
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> | [encodify](https://crates.io/crates/encodify) | Rust | Fuzz | 29.9 / 33.4 | 18.2 / 21.5 | 9.2 / 10.3 |
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> | [base64](https://crates.io/crates/base64) | Rust | MIRI + Fuzz | 13.5 / 27.6 | 9.2 / 14.1 | 5.5 / 5.2 |
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> `c8a.large`: AMD EPYC 9R45 (Zen 5). `c7i.large`: Intel Xeon Platinum 8488C (Sapphire Rapids). `c8g.large`: AWS Graviton4 (Neoverse V2), NEON.
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> let std_engine = Simd::standard(GeneralPurposeConfig::new());
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/encoding_bench.rs)
 
 </details>

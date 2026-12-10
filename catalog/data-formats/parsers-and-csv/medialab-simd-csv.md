@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Parsers and CSV](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > CSV reader that pairs a state machine with SIMD byte searching; its author measures up to 4x-6x over the csv crate on long-cell data.
 
@@ -22,9 +22,9 @@
 
 ## Verdict
 
-The author's table, measured including I/O from SSD on AVX2 hardware, reports up to ~6.0x with the low-level Splitter, ~1.1x-~4.7x with ZeroCopyReader and ~0.9x-~4.0x with the copying Reader. The README is upfront that gains depend on cell length and that dense or always-quoted data gets little or nothing; no independent run exists.
+The author's table, measured including I/O from SSD on AVX2 hardware, reports up to ~6.0x with the low-level Splitter, ~1.1x-~4.7x with ZeroCopyReader and ~0.9x-~4.0x with the copying Reader. The README is upfront that gains depend on cell length and that dense or always-quoted data gets little or nothing; an independent November 2026 run found the ZeroCopyReader 2.2x to 3.5x faster than the csv crate on three public files.
 
-**Why tier C:** First-party, approximate ratios; CPU model, toolchain and crate versions are not stated and several datasets are private.
+**Why tier B:** Beyond the author's approximate ratios, an independent benchmark (csimdv-rs README, November 2026, public criterion code, CPUs stated) measures simd-csv 0.10.3's ZeroCopyReader against the csv crate on three public files and three instruction sets.
 
 ## Use it when
 
@@ -50,13 +50,14 @@ Keeps a conventional CSV state machine but finds the next delimiter, quote or ne
 
 - Approximate (~) ratios with no absolute times, CPU model or versions
 - Includes I/O, which dilutes parser differences
-- Author-run on datasets that are mostly not public; no third-party confirmation
+- Author-run on datasets that are mostly not public
 - Small project (21 stars)
+- An independent run in the csimdv-rs README (criterion, November 2026, simd-csv 0.10.3 against csv 1.4, three public files read from disk) measured simd-csv's ZeroCopyReader at 2.8x to 3.2x the csv crate's throughput on an Apple M1 Max (1.88 GiB/s vs 645.82 MiB/s on nfl.csv), 2.7x to 3.3x on a Ryzen 7 9800X3D with AVX-512 and 2.2x to 3.5x with AVX2 (derived from page data); the csv side used Reader::records, which validates UTF-8 into StringRecords, while simd-csv returned raw byte records, so part of the gap is API rather than parser.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-10-28</summary>
+<summary>17 quotes from the sources, checked 2026-12-09</summary>
 
 > | articles.csv       | ~4.8x | ~4.7x     | ~4.0x |
 >
@@ -85,5 +86,45 @@ Keeps a conventional CSV state machine but finds the next delimiter, quote or ne
 > Is is less flexible and user-friendly than the [`csv`](https://docs.rs/csv/) crate,
 >
 > — [github.com/medialab/simd-csv/blob/37d1b3983af7aacf8c2e0314ecc1a7b06…](https://github.com/medialab/simd-csv/blob/37d1b3983af7aacf8c2e0314ecc1a7b06104b5cc/README.md)
+
+> | Library | nfl.csv      | customers-2000000.csv | EDW.TEST_CAL_DT.csv |
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> | csv     | 645.82 MiB/s | 588.49 MiB/s          | 805.70 MiB/s        | | simdcsv | 1.88 GiB/s   | 1.81 GiB/s            | 2.20 GiB/s          |
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> Ran on an Apple M1 Max with 64GB of RAM.
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> | Library | customers-2000000.csv | EDW.TEST_CAL_DT.csv | nfl.csv      |
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> | csv     | 563.29 MiB/s          | 774.34 MiB/s        | 601.27 MiB/s | | simdcsv | 1.67 GiB/s            | 2.06 GiB/s          | 1.95 GiB/s   |
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> | csv     | 584.94 MiB/s          | 951.76 MiB/s        | 604.34 MiB/s | | simdcsv | 1.69 GiB/s            | 2.06 GiB/s          | 2.06 GiB/s   |
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> Ran on an AMD Ryzen 7 9800x3d with 32GB of RAM, with `RUSTFLAGS="-C target-cpu=native -C target-feature=-avx512f"` for AVX2.
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/README.md)
+
+> simd-csv = "0.10.3"
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/Cargo.toml)
+
+> let mut reader = ZeroCopyReader::from_reader(file);
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/benches/common/mod.rs)
+
+> for result in rdr.records() {
+>
+> — [github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab207…](https://github.com/juliusgeo/csimdv-rs/blob/a93db9e9229623ac1f2d21c795ab2074249e0957/benches/common/mod.rs)
 
 </details>

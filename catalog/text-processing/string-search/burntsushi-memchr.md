@@ -50,11 +50,12 @@ It picks per search between Rabin-Karp for tiny haystacks, a 'generic SIMD' pref
 - Geometric means over 53 benchmarks; individual benchmark ratios vary
 - The std 'prebuilt' case cannot reuse a searcher, so it approximates by finding all matches in one haystack
 - CPU model and compiler flags not stated
+- An independent run by StringZilla's author (StringWars, measured 2026-11-27, memchr 2.8.3, -C target-cpu=native), which scans a corpus for every occurrence of each of its own lines, found no memmem advantage on that workload: memmem::Finder 15.4 GB/s against std::str::find 15.5 GB/s on an Intel Xeon 6 Granite Rapids, and on AWS Graviton4 std::str::find (19.3 GB/s) was the fastest non-StringZilla row.
 
 ## Evidence
 
 <details>
-<summary>5 quotes from the sources, checked 2026-10-28</summary>
+<summary>10 quotes from the sources, checked 2026-12-09</summary>
 
 > rust/memchr/memmem/prebuilt  2.5.0                     1.03                            53
 >
@@ -75,5 +76,25 @@ It picks per search between Rabin-Karp for tiny haystacks, a 'generic SIMD' pref
 > The bottom line here is that `core`'s substring search implementation is limited to making use of SSE2, but not AVX.
 >
 > — [github.com/BurntSushi/memchr/blob/master/README.md](https://github.com/BurntSushi/memchr/blob/master/README.md)
+
+> memmem::{Finder,FinderRev}        █████████████████▍   15.4 GB/s
+>
+> — [github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a99…](https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/README.md)
+
+> std::str::{find,rfind}            █████████████████▍   15.5 GB/s
+>
+> — [github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a99…](https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/README.md)
+
+> The folder tables cover several CPUs and GPUs, using Rust with `-C target-cpu=native` optimization flag.
+>
+> — [github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a99…](https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/README.md)
+
+> | `stringzilla::find`, long lines          | 13.4 GB/s |   0.69× | `std::str::find`     | 19.3 GB/s |
+>
+> — [github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a99…](https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/find/README.md)
+
+> Measured November 27, 2026.
+>
+> — [github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a99…](https://github.com/ashvardanian/StringWa.rs/blob/7d933f224d99e936d098d92a992f908a505bd348/find/README.md)
 
 </details>

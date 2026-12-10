@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Language tooling (parsers, compilers, formatters, bundlers)](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust (Turbopack), with a Node.js API and CLI` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust (Turbopack), with a Node.js API and CLI` · `MIT` · 🟢 active
 
 > Ant Group's Turbopack-based bundler with a Webpack compatibility layer; 3-10x faster than Webpack by internal accounts, no reproducible numbers.
 
@@ -21,7 +21,7 @@
 
 The speedups are ranges from Ant Group's internal projects with no project sizes, versions, hardware or method: 3x to 10x faster cold starts than Webpack, HMR 'hundreds of times faster', 5x to 10x faster local builds in one framework. The same post says cold builds are currently slightly slower than Mako, so the gain over Webpack is Turbopack's, which utoopack builds on, not a new speedup over existing Rust bundlers.
 
-**Why tier D:** First-party ranges from internal production projects; nothing published that could be reproduced.
+**Why tier B:** Ant Group's own figures are unreproducible ranges, but an independent public benchmark by the Rspack team (December 2026, GitHub Actions macOS) measures utoopack against webpack on dev-server start, HMR and production builds.
 
 ## Use it when
 
@@ -47,11 +47,12 @@ Built on Turbopack's turbo-tasks engine: function-level caching with automatic i
 
 - No project sizes, versions or hardware for any figure
 - Speed comes largely from Turbopack; compare with Turbopack itself, Rspack or Rolldown before choosing
+- An independent run by the Rspack team (build-tools-performance, GitHub Actions macos-15, 2026-12-03, utoopack 1.6.12 against webpack 5.112.2 configured with SWC) found much smaller gains than Ant's figures: dev-server cold start 1.9x faster on a 60-route dashboard (5908 vs 11257 ms) and 1.3x on a 1,000-component app (4037 vs 5166 ms), 2.7x-2.9x with a warm cache, HMR 6.7x and 4.9x (85 vs 573 ms, 81 vs 393 ms), and the dashboard production build 1.9x without cache and 7.4x with it (ratios derived from page data); Rspack started the dashboard faster still (2748 ms).
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-09</summary>
+<summary>20 quotes from the sources, checked 2026-12-09</summary>
 
 > utoopack is built on top of Turbopack, the Rust bundler behind Next.js.
 >
@@ -80,5 +81,57 @@ Built on Turbopack's turbo-tasks engine: function-level caching with automatic i
 > In cold build performance, utoopack is currently slightly slower than Mako.
 >
 > — [utoo.land/en/docs/blog/utoopack-intro](https://utoo.land/en/docs/blog/utoopack-intro)
+
+> (2026-12-03 UTC+8, benchmark commit `daf190a0`)
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> A synthetic enterprise operations dashboard with 60 lazy routes across 8 business domains
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | webpack 5.112.2      | 11257ms            | 7388ms               | 573ms   |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Utoo 1.6.12          | 5908ms             | 2571ms🥉             | 85ms🥇  |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | webpack 5.112.2      | 70185ms          | 23549ms            | 8662.4kB🥇  | 1120.5kB     |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Utoo 1.6.12          | 37141ms          | 3197ms🥇           | 8697.3kB🥉  | 981.9kB🥇    |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> A React app with 1,000 components and 1,500 modules from node_modules, using dynamic imports to simulate SPA.
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | webpack 5.112.2      | 5166ms             | 4295ms               | 393ms   |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Utoo 1.6.12          | 4037ms             | 1619ms               | 81ms🥈  |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> | Rspack CLI 2.3.5     | 2748ms🥇           | 2028ms🥇             | 115ms🥈 |
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> webpack is configured to use SWC instead of Babel / Terser.
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> Benchmarks run on GitHub Actions with variable hardware, which may cause inconsistent results.
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/README.md)
+
+> "@utoo/pack-cli": "1.6.12",
+>
+> — [github.com/rspack-contrib/build-tools-performance/blob/950164f9274d…](https://github.com/rspack-contrib/build-tools-performance/blob/950164f9274da08ce24c86d20bf9382252f70342/package.json)
 
 </details>

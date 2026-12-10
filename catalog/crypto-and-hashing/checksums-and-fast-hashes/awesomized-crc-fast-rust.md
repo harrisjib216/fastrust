@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Crypto and hashing](../README.md) › [Checksums and fast hashes](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > SIMD CRC for every CRC-16/32/64 variant, reaching ~111 GiB/s on AVX-512 servers; the '>220X' headline compares against crc's slowest default.
 
@@ -23,7 +23,7 @@
 
 The '>220X' headline pairs the best row (about 111 GiB/s for CRC-32/ISCSI on 1 MiB inputs with AVX-512 VPCLMULQDQ on Sapphire Rapids) with the crc crate's default bytewise table measured elsewhere. On 1 KiB inputs the same machine shows about 61 GiB/s, Graviton2 reaches about 17 GiB/s at 1 MiB, and crc's own Slice16 option does 3.30 GiB/s, so against a tuned software CRC the gain is roughly 5x to 34x (derived from page data), not 220x.
 
-**Why tier C:** CPU and SIMD target are stated per row, but the 220x comparison uses a crc figure from another machine, values are rounded, and no rustc version or command is given.
+**Why tier B:** Beyond the project's rounded figures, an independent benchmark by a competing crate's author (crc-turbo-rs, December 2026, public criterion code, CPU stated) measures crc-fast against the crc crate, crc32fast and crc32c on the same machine.
 
 ## Use it when
 
@@ -48,12 +48,13 @@ It generalizes Intel's PCLMULQDQ folding method to any Rocksoft-model polynomial
 
 - Throughput values are rounded approximations (~)
 - x86 rows are all AVX-512 VPCLMULQDQ server CPUs; older x86 without VPCLMULQDQ is not shown
-- No head-to-head with crc32fast or crc32c on the same machine
+- The project publishes no head-to-head with crc32fast or crc32c on the same machine (an independent one is noted below)
+- An independent same-machine run in the crc-turbo-rs README (criterion, one core of an AWS c8a.large, AMD EPYC 9R45 Zen 5, December 2026, crc-fast 1.x) found crc-fast at 66.0-66.1 GiB/s on 1 MiB for all five catalogued CRCs, 9.6x to 17.8x the crc crate's slicing-by-16 table (6.9 to 3.7 GiB/s), level with crc32fast (66.3) and twice crc32c (32.6 on CRC-32/ISCSI); on 64-byte inputs it managed 4.2-4.8 GiB/s (16.6 on CRC-32/ISCSI) against 11.6 for crc-turbo-rs and 14.1 for libdeflate.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-10-28</summary>
+<summary>16 quotes from the sources, checked 2026-12-09</summary>
 
 > is ~0.5GiB/s by default, so this is
 >
@@ -82,5 +83,41 @@ It generalizes Intel's PCLMULQDQ folding method to any Rocksoft-model polynomial
 > with AMD Ryzen 7 3800X
 >
 > — [github.com/mrhooray/crc-rs/blob/master/README.md](https://github.com/mrhooray/crc-rs/blob/master/README.md)
+
+> one core of an AWS c8a.large (AMD EPYC 9R45, Zen 5, VPCLMULQDQ and AVX-512), on 1 MiB of random data. GiB/s:
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | Library | Lang | `unsafe` | CRC-16/IBM-3740 | CRC-32/BZIP2 | CRC-32/ISO-HDLC | CRC-32/ISCSI | CRC-64/NVME |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [crc-fast](https://crates.io/crates/crc-fast) | Rust | yes | **66.1** | **66.0** | **66.1** | **66.1** | **66.0** |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [crc32fast](https://crates.io/crates/crc32fast) | Rust | yes | — | — | **66.3** | — | — |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [crc32c](https://crates.io/crates/crc32c) | Rust | yes | — | — | — | 32.6 | — |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> | [crc](https://crates.io/crates/crc) (slicing-by-16) | Rust | none | 6.9 | 5.6 | 5.3 | 5.4 | 3.7 |
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> On 64-byte inputs, crc-turbo-rs does 11.6 GiB/s on every algorithm, `crc-fast` 4.2–4.8 (16.6 on CRC-32/ISCSI)
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> and libdeflate 14.1.
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/README.md)
+
+> crc-fast = "1"
+>
+> — [tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be94032854…](https://tee-git.com/hacer-bark/crc-turbo/raw/commit/207c80cb7b3f6be9403285494dde0c1c0be6996e/Cargo.toml)
 
 </details>

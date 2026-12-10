@@ -50,14 +50,15 @@ Implements Wojciech Muła's vectorized base64 algorithms: AVX2 uses a multiply-b
 
 ## Problems with the evidence
 
-- First-party numbers on an unnamed machine; no third-party run yet
+- First-party speedup numbers on an unnamed machine
 - Only 3 KiB and 3 MiB inputs were measured; short inputs may gain less
 - Wall-clock and instruction counts are from the PR description, not a published report
+- A third-party run in the base64-turbo README (criterion, one core of AWS c8a/c7i/c8g.large, about 2026-12-01) measured the Simd engine of base64 0.23 at 64 KiB at 13.5 / 27.6 GiB/s encode / decode on Zen 5, 9.2 / 14.1 on Sapphire Rapids and 5.5 / 5.2 on Graviton4, level with or ahead of base64-simd 0.8; it did not time the scalar engine, so the speedup itself is still first-party only.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-10-28</summary>
+<summary>12 quotes from the sources, checked 2026-12-09</summary>
 
 > | encode_slice | 3 KiB | 22,245 -> 4,741        (4.7x)  | 1.73 us -> 468 ns   (3.7x)  |
 >
@@ -86,5 +87,25 @@ Implements Wojciech Muła's vectorized base64 algorithms: AVX2 uses a multiply-b
 > pub use crate::engine::general_purpose::STANDARD as BASE64_STANDARD;
 >
 > — [github.com/marshallpierce/rust-base64/blob/master/src/prelude.rs](https://github.com/marshallpierce/rust-base64/blob/master/src/prelude.rs)
+
+> the same core. Encode / decode at **64 KiB**, in GiB/s:
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> | [base64](https://crates.io/crates/base64) | Rust | MIRI + Fuzz | 13.5 / 27.6 | 9.2 / 14.1 | 5.5 / 5.2 |
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> | [base64-simd](https://crates.io/crates/base64-simd) | Rust | none published | 14.6 / 14.5 | 9.5 / 9.3 | 5.6 / 4.7 |
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> `c8a.large`: AMD EPYC 9R45 (Zen 5). `c7i.large`: Intel Xeon Platinum 8488C (Sapphire Rapids). `c8g.large`: AWS Graviton4 (Neoverse V2), NEON.
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/README.md)
+
+> let std_engine = Simd::standard(GeneralPurposeConfig::new());
+>
+> — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/encoding_bench.rs)
 
 </details>
