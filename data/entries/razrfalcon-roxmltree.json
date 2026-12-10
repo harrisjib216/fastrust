@@ -6,8 +6,8 @@
   "baseline": "xmltree 0.10.3 (a mutable DOM built on xml-rs 0.8)",
   "verdict": "confirm",
   "verdict_reason": "The README has roxmltree building a tree 8x to 14x faster than xmltree on four files, and faster than xml-rs can merely stream the same files. The numbers are from late 2023 against xmltree 0.10 and xml-rs 0.8, and the table mixes two runs, but xml-rs's later releases list only modest speedups (about 15% in 0.8.21), nowhere near enough to close an order of magnitude.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party libtest benchmarks with public code and the machine stated (Apple M1 Pro); no rustc version or flags given.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party libtest benchmarks with public code and the machine stated (Apple M1 Pro), plus an independent tree-parsing benchmark in xml-doc's README that also puts roxmltree far ahead of xmltree, though with older versions (roxmltree 0.14.1, xmltree 0.10.3) and no hardware stated.",
   "claimed_speedup": "Parse to a tree, roxmltree vs xmltree: huge 2,997,887 vs 41,662,316 ns/iter; large 1,494,886 vs 13,980,228; medium 421,137 vs 4,315,974; tiny 2,522 vs 20,215. libxml2 (via rust-libxml): huge 6,850,666, tiny 8,931. xml-rs streaming events only: huge 36,258,312. 8.0x-13.9x faster than xmltree and 2.2x-3.5x faster than libxml2 (ratios derived from page data)",
   "workload": "Parse a whole document into a tree with each library: tiny fonts.conf (429 bytes, with a DTD), medium SVG (155 KB), large plist (321 KB) and huge XML (835 KB), each read from disk once and parsed repeatedly from memory.",
   "metric": "time",
@@ -43,7 +43,8 @@
     "The table mixes runs: the roxmltree rows were updated on 2023-11-18 after it absorbed xmlparser, the other libraries' rows date from 2023-09-30",
     "A later edit overwrote huge_quick_xml in the streaming table with roxmltree's figure (the 2023-09-30 run had quick-xml at 2,396,037 ns), so that table is unreliable",
     "First-party libtest benchmarks on one laptop, no toolchain stated; the README itself says benchmarking libraries with different XML support is 'a bit pointless'",
-    "The libxml2 used was the Apple-provided build, called through the rust-libxml wrapper"
+    "The libxml2 used was the Apple-provided build, called through the rust-libxml wrapper",
+    "An independent tree-parsing benchmark in the README of xml-doc, a read-write XML DOM crate by GitHub user BlueGreenMagick that competes only partly with roxmltree, had roxmltree 0.14.1 at 52.73 µs, 17.23 ms and 353.79 ms on 5 KB, 1.5 MB and 25 MB files against 4305.7 µs, 1355.0 ms and 22769 ms for xmltree 0.10.3 (about 64x to 82x, derived from page data), and ahead of xml-doc and minidom too; it is an old run (roxmltree 0.14.1), with results linked to a GitHub Actions job and no hardware stated."
   ],
   "tradeoffs": [
     "Read-only: no tree modification or writing",
@@ -122,7 +123,23 @@
     {
       "url": "https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/Changelog.md",
       "quote": "* ~15% performance improvement"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "tiny(5KB) medium(1.5MB) large(25MB) medium(UTF-16)"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "roxmltree v0.14.1:  52.73us     17.23ms      353.79ms"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "xmltree v0.10.3:  4305.7 us   1355.0 ms    22769.  ms"
+    },
+    {
+      "url": "https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md",
+      "quote": "Only roxmltree which doesn't support writing, is considerably faster than xml_doc."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

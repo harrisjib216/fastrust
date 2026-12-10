@@ -8,6 +8,7 @@
 |---|---|:-:|---|
 | [**codestats (lines-of-code counter)**](trypsynth-codestats.md) | A lines-of-code counter that counted linux in 169 ms against tokei's 995 ms and scc's 574 ms on equal work, using less memory than either. | A | ✅ Holds up |
 | [**crabz (parallel gzip compressor)**](sstadick-crabz.md) | pigz-style parallel gzip, zlib, deflate, BGZF and Snappy compressor built on gzp; 1.6x to 2.6x faster than pigz 2.4 in its README, almost all of it from using zlib-ng instead of zlib. | A | ✅ Holds up |
+| [**Fastmash (GNU datamash-compatible statistics CLI)**](pederbe-fastmash.md) | Statistics CLI that accepts GNU datamash's command language; about 5x faster than datamash 1.9 on quantiles and 1.2-3.7x on most grouped and numeric jobs in its own benchmarks. | A | ✅ Holds up |
 | [**fmgrep (indexed grep over an FM-index)**](pepeiborra-fmgrep.md) | Indexed grep with rg-compatible output: 12 ms median queries on Chromium against 498 ms for ripgrep, after a 38 s index build. | A | ✅ Holds up |
 | [**frawk (JIT-compiled AWK with CSV/TSV support)**](ezrosent-frawk.md) | AWK dialect JIT-compiled with LLVM or Cranelift, with real CSV/TSV parsing; in its author's benchmarks up to 5.9x faster than gawk and mawk on one core, but tied gawk on group-by. | A | ✅ Holds up |
 | [**HyperDU (parallel disk usage analyzer, CLI, GUI and MCP server)**](automationjp-hyperdiskusage.md) | Parallel du in Rust: up to 3.25x GNU du on wide or deep million-file trees on Linux, 1.19x on a flat directory. | A | ✅ Holds up |

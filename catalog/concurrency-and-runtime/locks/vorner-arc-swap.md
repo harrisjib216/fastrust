@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Locks](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Atomic Arc swap with wait-free reads for read-mostly shared state; its edge over RwLock<Arc<T>> is stated in words, never measured in public.
 
@@ -22,7 +22,7 @@
 
 The docs claim 'several performance advantages' over RwLock but publish no numbers for RwLock or Mutex, only ballpark costs for arc-swap itself (~30ns per load, ~250ns with a heavy concurrent writer) on the author's 'older computer'. By the docs' own account an uncontended load costs about as much as an uncontended Mutex and a write can be slower than an uncontended RwLock, so the advantage is narrower than 'faster than RwLock': stable read cost when many threads read at once, which is plausible but unmeasured in public.
 
-**Why tier D:** First-party docs with absolute timings for arc-swap only; the comparison with Mutex and RwLock is in words. The repository's criterion benchmarks include Mutex, RwLock and parking_lot (benches/background.rs), but no results are published.
+**Why tier B:** Independent numbers from the author of the competing hazarc crate, whose public divan benchmark times ArcSwap::load against RwLock::read on an Apple M3 and a Ryzen 7 5800X; arc-swap's own docs give only ballpark figures, and nobody has timed ArcSwap loads with many concurrent readers.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ A load reads the pointer and records a 'debt' in one of a few per-thread slots i
 - The ballpark figures were added to the docs on 2021-01-02, before std's futex-based Mutex and RwLock in Rust 1.62 and before arc-swap 1.9.0 strengthened atomic orderings with an expected 'performance degradation'
 - No published comparison with any lock: the repository's benchmarks against Mutex, RwLock and parking_lot have no published results
 - Machine, toolchain and thread counts are not stated for the figures
+- An independent run by wyfo, author of the competing hazarc crate (benchmark README updated December 2026, divan, Apple M3 and AMD Ryzen 7 5800X), put a single-threaded ArcSwap::load at a 1.93 ns median on the M3 and 3.779 ns on the Ryzen, against 4.391 ns and 4.228 ns for an uncontended RwLock::read; RwLock::read rose to a 744.8 ns median with 16 reader threads on the Ryzen, but ArcSwap loads were not run with multiple reader threads.
 
 ## Evidence
 
 <details>
-<summary>15 quotes from the sources, checked 2026-12-05</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > There are several performance advantages of [`ArcSwap`] over [`RwLock`].
 >
@@ -115,5 +116,33 @@ A load reads the pointer and records a 'debt' in one of a few per-thread slots i
 > * Fix `load` returning a value stored into a different instance (type confusion)
 >
 > — [github.com/vorner/arc-swap/blob/c88f8bfad9e013fad3fd6e2bba26ac6b975…](https://github.com/vorner/arc-swap/blob/c88f8bfad9e013fad3fd6e2bba26ac6b975edb55/CHANGELOG.md)
+
+> The following benchmark compares `hazarc` with `arc-swap`, but also with standard `RwLock<Arc<T>>`.
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
+
+> ├─ arcswap_load                  1.91 ns       │ 5.531 ns      │ 1.93 ns       │ 1.95 ns
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
+
+> │  ├─ t=1                        4.31 ns       │ 34.09 ns      │ 4.391 ns      │ 4.407 ns
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
+
+> ├─ arcswap_load                  3.699 ns      │ 13.21 ns      │ 3.779 ns      │ 3.795 ns
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
+
+> │  ├─ t=1                        4.169 ns      │ 16.1 ns       │ 4.228 ns      │ 4.233 ns
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
+
+> │  ╰─ t=16                       4.451 ns      │ 1.107 µs      │ 744.8 ns      │ 663.4 ns
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
+
+> Comparing it is thus somewhat biased, nevertheless, it gives a sort of baseline
+>
+> — [github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f51…](https://github.com/wyfo/hazarc/blob/972976c000349024822ec1f0b1b635f9b4c5f510/benches/README.md)
 
 </details>

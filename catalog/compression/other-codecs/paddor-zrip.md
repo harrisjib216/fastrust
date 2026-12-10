@@ -51,11 +51,12 @@ It implements only the fast end of zstd (levels -7 to 4) with fast and double-fa
 - Values in this entry are read from bar heights with about 0.13 s/GB resolution per pixel
 - Benchmarks run in a VM on a 2018 Mac Mini with turbo off
 - First-party; no independent benchmark found
+- An independent decode-only measurement in the draco-rust project's performance log (a Rust Draco and KTX2 port that does not compete with zrip; Windows 11 laptop with a Ryzen AI 7 350, October 2026; four KTX2 Zstd textures, 3.2 MB decompressed, against C zstd 1.5.6 built without its assembly Huffman loops) had zrip 0.8.11's one-shot decoder at 0.76x to 0.82x C's time and its streaming decoder at 2.1x to 2.7x, against about 3x for ruzstd; zrip 0.8.8 had been at 1.49x about two weeks earlier. It does not test compression or the README's negative levels.
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-08</summary>
+<summary>23 quotes from the sources, checked 2026-12-10</summary>
 
 > - **Speed.** Negative levels beat C zstd's speed at the same ratio on most   files.
 >
@@ -108,5 +109,45 @@ It implements only the fast end of zstd (levels -7 to 4) with fast and double-fa
 > a reused context encodes 29% faster at L1 (4.9 us, C zstd   4.7 us) and 23% faster at L3 (6.9 us, C zstd 5.7 us).
 >
 > — [github.com/paddor/zrip/blob/a1e5d84184ab6e67b55c0b7dea66d2c18ab615f…](https://github.com/paddor/zrip/blob/a1e5d84184ab6e67b55c0b7dea66d2c18ab615f2/CHANGELOG.md)
+
+> 2026-09-24, `draco-texture`, Windows. The transcode rounds above exclude Zstd supercompression
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> over the four Zstd fixtures (3.2 MB decompressed)
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> C zstd 1.5.6 is built from `_refs/zstd` without its assembly Huffman loops, as Windows builds are.
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> | `zrip` 0.8.8 one-shot | `1.49x` | ~50 |
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> 2026-10-10, same laptop. A re-run of
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> over the four Zstd fixtures, against C zstd 1.5.6, outputs checked first, best of seven, two runs:
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> | `zrip` 0.8.11 one-shot | `0.76-0.82x` | 37 |
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> | `zrip` 0.8.11 streaming | `2.1-2.7x` | 0-37 |
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> | this crate's `ruzstd` 0.7.3 block loop | `3.02-3.17x` | ~35 |
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
+
+> 2026-10-01, `draco-core` and `draco-io`, Windows 11, Ryzen AI 7 350
+>
+> — [github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8…](https://github.com/Filyus/draco-rust/blob/6677f9271a7073388aefe96f8426177a8b58bfa3/PERFORMANCE-LOG.md)
 
 </details>

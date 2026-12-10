@@ -6,8 +6,8 @@
   "baseline": "url 2.5.9 (the servo/rust-url crate)",
   "verdict": "confirm",
   "verdict_reason": "Both of the Ada team's benchmarks have Ada parsing URLs several times faster than the url crate: 3.70x in the Rust crate's criterion run and about 5.9x in the C++ library's run on URLs from popular websites. Nothing independent contradicts it, but the Rust run uses one small set of URLs and the same README shows Ada slower than the idna crate on IDNA conversion.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party. Benchmark code for both runs is public, but the Rust crate's own run, the one that measures what a Rust user gets, states no CPU or OS. The C++ run states CPU, OS, GCC and Rust versions, but calls url through FFI with an extra allocation per href, so it can't carry the tier.",
+  "evidence_tier": "B",
+  "tier_reason": "The headline runs are first-party (the Rust crate's states no CPU or OS; the C++ one calls url through FFI with an extra allocation per href), but the author of the competing fluent-uri crate independently benchmarked ada-url against url on Ada's top100 URL list with the CPU, OS and Rust version stated and found ada-url about 2.4x faster.",
   "claimed_speedup": "3.70 times faster URL parsing than url in the crate's own benchmark: parse plus href in 2.8386 µs vs 10.491 µs per batch (271.46 vs 73.451 MiB/s). In the C++ library's benchmark: 156 ns/URL for Ada vs 927 ns/URL for servo url (5.9x, derived from page data). IDNA is slower than the idna crate: ToASCII 8.7932 µs vs 8.3420 µs, ToUnicode 10.438 µs vs 7.8360 µs.",
   "workload": "Parse each URL in a fixed list of real-world URLs (Google, Wikipedia, TikTok, Reddit, a postgresql:// URL, IPv4 and IPv6 hosts) and read back the serialized href; the C++ benchmark does the same over URLs collected from the top 100 websites.",
   "metric": "time and throughput",
@@ -37,10 +37,11 @@
     "IDNA-heavy input: the same README has Ada slower than the idna crate, 10.438 µs vs 7.8360 µs for ToUnicode"
   ],
   "caveats": [
-    "All numbers are from the Ada authors; no independent comparison was found",
+    "The headline numbers are from the Ada authors; the one independent comparison found (fluent-uri's) shows a smaller gap",
     "The Rust run repeats one small fixed list of URLs and states no CPU or OS",
     "In the C++ benchmark, url is called through FFI and copies each href into a freshly allocated C string, which adds cost to the url side only",
-    "The README numbers were refreshed for ada 4.1.1, which is in the repository but not yet on crates.io (latest 4.0.0 when checked)"
+    "The README numbers were refreshed for ada 4.1.1, which is in the repository but not yet on crates.io (latest 4.0.0 when checked)",
+    "Independently, the author of the competing fluent-uri crate parsed Ada's top100 URL dataset with ada-url 3.3 and url 2.5 in November 2025 (criterion, Intel Core i5-11300H, Arch Linux on WSL 2, Rust 1.91.0): 16.295 ms for ada-url against 39.678 ms for url, about 2.4x faster (derived from page data), a smaller margin than the Ada team's 3.70x and 5.9x."
   ],
   "tradeoffs": [
     "Builds a C++20 library with the cc crate, which adds a C++ toolchain to the build and to cross-compiling",
@@ -99,7 +100,31 @@
     {
       "url": "https://github.com/ada-url/ada/blob/e18f20a2d661a1bfc82944ce3f88cbc4f3da6b90/benchmarks/competitors/servo-url/lib.rs",
       "quote": "Ok(result) => std::ffi::CString::new(result.as_str()).unwrap().into_raw(),"
+    },
+    {
+      "url": "https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/result.txt",
+      "quote": "Environment: Intel Core i5-11300H, Arch Linux on WSL 2, Rust 1.91.0 stable"
+    },
+    {
+      "url": "https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/result.txt",
+      "quote": "parse-normalize-top100/url\n                        time:   [39.512 ms 39.678 ms 39.891 ms]\nparse-normalize-top100/ada-url\n                        time:   [16.227 ms 16.295 ms 16.370 ms]"
+    },
+    {
+      "url": "https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/benches/bench.rs",
+      "quote": "\"/url-various-datasets/top100/top100.txt\""
+    },
+    {
+      "url": "https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/benches/bench.rs",
+      "quote": "let _ = black_box(url::Url::parse(line));"
+    },
+    {
+      "url": "https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/benches/bench.rs",
+      "quote": "let _ = black_box(ada_url::Url::parse(line, None));"
+    },
+    {
+      "url": "https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/Cargo.toml",
+      "quote": "ada-url = \"3.3\""
     }
   ],
-  "checked": "2026-12-05"
+  "checked": "2026-12-10"
 }

@@ -41,7 +41,8 @@
     "Benchmarks are run and published by taffy's maintainers; Yoga is reached through community Rust bindings, though layout itself is one FFI call per tree.",
     "The rows at 100,000 nodes need the benches crate's `large` feature, and the Yoga super-deep rows its `yoga-super-deep` feature, because Yoga is so slow there.",
     "The README's previous table (Yoga at commit ba27f9d through yoga 0.4.0, taffy 0.3, 2023) had Yoga faster on wide trees at 10,000 and 100,000 nodes (7.1007 ms vs 8.3395 ms and 135.78 ms vs 247.42 ms); taffy has since closed that gap.",
-    "The super-deep benchmark changed shape between the two tables, so its 2023 and 2026 rows are not comparable."
+    "The super-deep benchmark changed shape between the two tables, so its 2023 and 2026 rows are not comparable.",
+    "The only third-party figure found is a one-line claim in the November 2026 README of Rosin, a competing Rust GUI library with its own layout solver: its ~10,000-node stress tree, which it calls comparable to Yoga's 'huge nested 10k', lays out in ~1.8 ms on an M1 MacBook Air, '~2.3x faster than Yoga and Taffy'; it gives no separate taffy or Yoga timings or versions, so it does not separate the two."
   ],
   "tradeoffs": [
     "A different implementation of the CSS spec than Yoga, so edge cases can lay out differently from React Native.",
@@ -87,7 +88,15 @@
     {
       "url": "https://github.com/DioxusLabs/taffy/blob/6d53ad8f1512974d8bdeb9d1a298702388106173/src/tree/cache.rs",
       "quote": "/// The number of cache entries for each node in the tree\nconst CACHE_SIZE: usize = 9;"
+    },
+    {
+      "url": "https://github.com/sailbrush/rosin/blob/8e9ab709c441e1424197f562361462068fcee598/README.md",
+      "quote": "It lays out ~10,000 nodes in ~1.8ms on an M1 MacBook Air, which is ~2.3x faster than [Yoga](https://github.com/facebook/yoga) and [Taffy](https://github.com/DioxusLabs/taffy)."
+    },
+    {
+      "url": "https://github.com/sailbrush/rosin/blob/8e9ab709c441e1424197f562361462068fcee598/rosin/examples/stress.rs",
+      "quote": "// Comparable to the yoga 'huge nested 10k' benchmark."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

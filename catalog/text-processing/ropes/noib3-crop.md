@@ -53,11 +53,12 @@ The rope is a B-tree with up to 16 children per node whose leaves are gap buffer
 - The broader synthetic suite (slicing, iteration, random inserts and deletes) is published only as PNG charts
 - noib3/rope_benches now depends on the git HEAD of crop, Jumprope, Ropey and others, so rerunning it does not reproduce the 2023 table
 - Measured on a 2018 laptop with no OS or rustc version stated
+- An independent August 2023 comparison by Troy Hinckley, who was choosing a gap buffer over ropes for his own editor project, found crop, Jumprope and his gap buffer comparable on five real editing traces with Ropey slower, and crop and Jumprope about twice as fast as Ropey with many cursors; his numbers are in charts only, and crop's memory overhead rose almost 20x after edits.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > The following results were obtained by running the real world, character-by-character editing traces provided by [crdt-benchmarks] on a 2018 MacBook Pro with an Intel Core i7.
 >
@@ -114,5 +115,21 @@ The rope is a B-tree with up to 16 children per node whose leaves are gap buffer
 > crop = { git = "https://github.com/noib3/crop" }
 >
 > — [github.com/noib3/rope_benches/blob/8728d3c1252698cc923acc1f29a07212…](https://github.com/noib3/rope_benches/blob/8728d3c1252698cc923acc1f29a072123c199f70/Cargo.toml)
+
+> To compare editing performance we have a set of 5 real world benchmarks from the author of Jumprope.
+>
+> — [coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/](https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/)
+
+> Aside from Ropey, all the containers have comparable performance.
+>
+> — [coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/](https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/)
+
+> The relationship is almost perfectly linear, with Crop and Jumprope about twice as fast as Ropey but 50% slower than the gap buffer.
+>
+> — [coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/](https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/)
+
+> Even crop, which had the lowest rope overhead in ideal conditions, has jumped almost 20x.
+>
+> — [coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/](https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/)
 
 </details>

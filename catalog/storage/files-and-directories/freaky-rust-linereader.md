@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md) › [Files and directories](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🔴 abandoned
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🔴 abandoned
 
 > Buffered reader that hands out lines as borrowed byte slices; 1.3x BufRead::read_until and 2.1x lines() in a 2019 benchmark.
 
@@ -24,7 +24,7 @@
 
 On the author's 976 MB file, next_line() read 648.35 MB/s against 502.47 MB/s for read_until (1.29x) and 301.77 MB/s for lines() (2.1x), and next_batch() ran near raw read() speed. The margin over read_until is modest and the numbers date from 2019 on FreeBSD.
 
-**Why tier C:** First-party; the CPU, OS and input file are named, but the benchmark program, the rustc version and the build flags are not published.
+**Why tier B:** The headline table is first-party, with CPU, OS and input named but no published benchmark program or rustc version; two third parties that publish competing line readers (ripline on a stated Ryzen 9 3950X, simple_lines with criterion on a stated MacBook Pro) independently measured next_line() ahead of std's read_until, read_line and lines().
 
 ## Use it when
 
@@ -50,11 +50,12 @@ It searches its own 64 KiB buffer with memchr and returns slices into it, so the
 
 - 2019 numbers on FreeBSD with a Westmere Xeon; the benchmark program and rustc version are not given
 - One input file with fairly short lines
+- Two independent runs by authors of competing line readers agree on the direction: ripline's README (2021, Ryzen 9 3950X, ~25 GB CSV, harness adapted from linereader's) has next_line() at 2.65 s against 2.86 s for read_until, 4.16 s for read_line and 5.05 s for lines() (1.08x, 1.57x and 1.91x), and simple_lines' README (January 2021, 2019 MacBook Pro i7, 34.4 MB XML, criterion) has it at 43.48 ms against 127.73 ms for BufReader::lines() (2.94x) (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>5 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > concatinated to itself 480 times.  The resulting file is 976 MB and 10.3 million lines long.
 >
@@ -75,5 +76,45 @@ It searches its own 64 KiB buffer with memchr and returns slices into it, so the
 > There is no incomplete line detection, and as documented, lines that extend beyond the configured buffer can be spread across multiple "lines"
 >
 > — [github.com/freaky/rust-linereader/blob/0f76ccab356e6e616fbfd88de274…](https://github.com/freaky/rust-linereader/blob/0f76ccab356e6e616fbfd88de27413f12d654c97/README.md)
+
+> Initial benchmark script take from [rust-linereader](https://github.com/Freaky/rust-linereader), which is also included in the benchmarks as `LR:*`.
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> | LR::next_line()       | 2.65s | 13196734/s |  9310.37 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> | read_until()          | 2.86s | 12230594/s |  8628.75 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> | read_line()           | 4.16s |  8417415/s |  5938.53 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> | lines()               | 5.05s |  6930901/s |  4889.79 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> Hardware: Ubuntu 20 AMD Ryzen 9 3950X 16-Core Processor w/ 64 GB DDR4 memory and 1TB NVMe Drive
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> which is 34.4 MB big and 845k lines long.
+>
+> — [github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95…](https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md)
+
+> ### Bacbook Pro 2019 2.6 GHz 6-Core Intel Core i7
+>
+> — [github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95…](https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md)
+
+> linereader::LineReader().next_line()  time:   [43.261 ms **43.480 ms** 43.714 ms]
+>
+> — [github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95…](https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md)
+
+> std::BufReader::lines()  time:   [125.78 ms **127.73** ms 129.82 ms]
+>
+> — [github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95…](https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md)
 
 </details>

@@ -52,11 +52,12 @@ It doesn't try to be faster. A null block device does almost no work per request
 - The 2024-2026 results are plots without tabulated numbers, and the project page warns they may be misleading because the samples are not normally distributed
 - The early comparisons covered only the features implemented at the time (memory backing, direct completion, blk-mq)
 - null_blk is a test device, so these numbers measure driver-framework overhead, not storage performance
+- The one independent run, posted to the RFC thread in July 2023 by Yexuan Yang (BUPT; RFL kernel on Ubuntu, 4 KiB psync random reads, one job), measured C null_blk at 124.7k IOPS against 67.7k for rnull, with other I/O types closer; the driver's author reran that configuration with Rust 0.28% and 5.75% ahead (with and without prefilled data) and pointed to setup differences such as prefilling and the random generator, and the thread has no further reply from the tester.
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > The driver performs similarly to the C driver for the implemented features, see table below [5].
 >
@@ -105,5 +106,17 @@ It doesn't try to be faster. A null block device does almost no work per request
 > This series aims to bring the feature set of the Rust null block driver on par with that of the C null_blk driver.
 >
 > — [lore.kernel.org/rust-for-linux/20260609-rnull-v6-19-rc5-send-v2-0-8…](https://lore.kernel.org/rust-for-linux/20260609-rnull-v6-19-rc5-send-v2-0-82c7404542e2@kernel.org/)
+
+> Specifically, for `randread`, the C driver had a bandwidth of 487MiB/s and IOPS of 124.7k, while the Rust driver had a bandwidth of 264MiB/s and IOPS of 67.7k. However, for other I/O types, the performance of the C and Rust drivers was more similar.
+>
+> — [lore.kernel.org/rust-for-linux/2B3CA5F1CCCFEAB2+20230727034517.GB12…](https://lore.kernel.org/rust-for-linux/2B3CA5F1CCCFEAB2+20230727034517.GB126117@1182282462@bupt.edu.cn/)
+
+> For the case where the drive is empty Rust null_block performs 5.75 percent better than C null_block.
+>
+> — [lore.kernel.org/rust-for-linux/87r0oop176.fsf@metaspace.dk/](https://lore.kernel.org/rust-for-linux/87r0oop176.fsf@metaspace.dk/)
+
+> Did you prepare the volumes with data in your experiment?
+>
+> — [lore.kernel.org/rust-for-linux/87r0oop176.fsf@metaspace.dk/](https://lore.kernel.org/rust-for-linux/87r0oop176.fsf@metaspace.dk/)
 
 </details>

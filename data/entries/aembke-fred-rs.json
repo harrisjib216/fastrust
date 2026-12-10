@@ -42,7 +42,8 @@
     "The November 2024 (9.4.0) revision switched the redis-rs side to bb8-redis's non-multiplexed RedisConnectionManager, which halved its throughput to 97,131 req/sec while fred's unpipelined figure rose to 191,732",
     "fred 10.0 (November 2024) removed the redis-rs comparison from the README and added a redis-manager feature to benchmark redis-rs's ConnectionManager, but published no numbers for it",
     "The hardware line sits under the clustered examples earlier in the same README, so it is assumed, not stated, to apply to the centralized comparison",
-    "redis-rs is now 1.x with a 2.0 release candidate; the redis-rs version measured was the one bb8-redis 0.14 pulled in"
+    "redis-rs is now 1.x with a 2.0 release candidate; the redis-rs version measured was the one bb8-redis 0.14 pulled in",
+    "An independent October 2026 benchmark in the README of redust, a competing client, used fred 10.1.0 and redis-rs 1.8.0 each on one sequentially driven connection (Ryzen 9 3900X, Windows 10, Redis 8.10.3 in Docker Desktop): single commands were level (PING 324 µs vs 317 µs), but fred's explicit pipelines were slower, 1.29 ms vs 498 µs for 100 SETs and 8.17 ms vs 1.74 ms for 1,000 (about 2.6x and 4.7x, derived from page data); it does not test fred's cross-task auto-pipelining."
   ],
   "tradeoffs": [
     "Larger API and dependency surface than redis-rs (tracing, mocks, replica routing, client tracking behind feature flags)",
@@ -120,7 +121,31 @@
     {
       "url": "https://github.com/redis-rs/redis-rs/blob/719e9749afeb1b27186b9bed0b2a0e79ded67df7/redis/src/aio/multiplexed_connection.rs",
       "quote": "/// A connection object which can be cloned, allowing requests to be be sent concurrently\n/// on the same underlying connection (tcp/unix socket)."
+    },
+    {
+      "url": "https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md",
+      "quote": "End-to-end comparison with [redis-rs](https://crates.io/crates/redis) 1.8.0 and\n[fred](https://crates.io/crates/fred) 10.1.0, each using a single connection driven sequentially."
+    },
+    {
+      "url": "https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md",
+      "quote": "| Benchmark | redust | redis-rs | fred |"
+    },
+    {
+      "url": "https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md",
+      "quote": "| `PING` | **307 µs** | 317 µs | 324 µs |"
+    },
+    {
+      "url": "https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md",
+      "quote": "| pipeline, 100 × `SET` | **441 µs** | 498 µs | 1.29 ms |"
+    },
+    {
+      "url": "https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md",
+      "quote": "| pipeline, 1000 × `SET` | **1.30 ms** | 1.74 ms | 8.17 ms |"
+    },
+    {
+      "url": "https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md",
+      "quote": "Measured on an AMD Ryzen 9 3900X running Windows 10 and Rust 1.95, against Redis 8.10.3 in Docker\nDesktop on the same machine."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

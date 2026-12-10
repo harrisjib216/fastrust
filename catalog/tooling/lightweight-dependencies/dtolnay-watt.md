@@ -2,9 +2,9 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Lightweight dependencies for faster builds](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
-> Runtime for proc macros shipped as precompiled WebAssembly, so users skip compiling the macro and syn; the speed claim is an unmeasured estimate.
+> Runtime for proc macros shipped as precompiled WebAssembly, so users skip compiling the macro and syn; one independent 2019 test cut a small clean build about 2-3x.
 
 | | |
 |---|---|
@@ -21,7 +21,7 @@
 
 The README's figures are round estimates, not a benchmark: about 3 seconds for the shared Wasm runtime and 0.3 seconds per macro shim against 20+ seconds for complex macros and their dependencies. Expansion runs in an unoptimized interpreter that the author says may be slower than a native macro, and few macro crates ship this way.
 
-**Why tier D:** First-party approximations with no hardware, toolchain, workload or measured comparison.
+**Why tier B:** The README's figures are first-party approximations with no hardware, toolchain or workload, but an independent user (llogiq, porting his momo macro to watt) measured clean-build times with and without watt and published the timings.
 
 ## Use it when
 
@@ -46,14 +46,15 @@ The macro author compiles the macro, syn and its other dependencies to a .wasm f
 
 ## Problems with the evidence
 
-- No measured benchmark: the 3, 0.3 and 20+ second figures are approximations in the README
+- No first-party measured benchmark: the 3, 0.3 and 20+ second figures are approximations in the README
 - serde_derive briefly shipped a precompiled native binary in 2023 (with a proc-macro2 protocol adapted from watt) and dropped it within weeks after objections to shipping binaries in crates; rustc and Cargo still have no built-in support for Wasm proc macros
 - The last release, 0.5.0, is from September 2023
+- Independently, Andre Bogus (llogiq) moved his momo proc macro onto watt in October 2019 and timed a clean build of a small example whose compile time is dominated by syn or watt: 10.714 s debug and 18.081 s release with syn against 5.786 s and 6.510 s with watt, and 1.998 s and 0.597 s once the Wasm blob was stripped and run through wasm-opt -Os (about 1.9x to 2.8x, and 5.4x to 30x, derived from page data); he notes the effect may be smaller in projects with more dependencies, where compilation runs in parallel, or with heavier use of the macro.
 
 ## Evidence
 
 <details>
-<summary>4 quotes from the sources, checked 2026-12-08</summary>
+<summary>9 quotes from the sources, checked 2026-12-10</summary>
 
 > By compiling macros ahead-of-time to Wasm, we   save all downstream users of the macro from having to compile the macro logic   or its dependencies themselves.
 >
@@ -70,5 +71,25 @@ The macro author compiles the macro, syn and its other dependencies to a .wasm f
 > Ideally this would all be more straightforward, including easy tooling for   doing reproducible builds of the Wasm artifact for confirming that it was   indeed compiled from the publicly available sources.
 >
 > — [github.com/dtolnay/watt/blob/8f16788f649efcfb6c1995d5c7357e2504d426…](https://github.com/dtolnay/watt/blob/8f16788f649efcfb6c1995d5c7357e2504d426fb/README.md)
+
+> To measure this, I have my check example which is quite small, so the compile time is dominated by compiling either syn or watt.
+>
+> — [llogiq.github.io/2019/10/28/momo-fast.html](https://llogiq.github.io/2019/10/28/momo-fast.html)
+
+> profile debug+syn release+syn debug+watt release+watt real 10,714s 18,081s 5,786s 6,510s
+>
+> — [llogiq.github.io/2019/10/28/momo-fast.html](https://llogiq.github.io/2019/10/28/momo-fast.html)
+
+> So this roughly halves the compile time, though the effect might be less pronounced if you have more dependencies (because of parallelism wins) or use momo more than I do in the example.
+>
+> — [llogiq.github.io/2019/10/28/momo-fast.html](https://llogiq.github.io/2019/10/28/momo-fast.html)
+
+> Furthermore, through the use of wasm-strip I was able to reduce it to 760K, and using wasm-opt -Os brought it down to 670K. This also massively reduced compile time, even more so with --release
+>
+> — [llogiq.github.io/2019/10/28/momo-fast.html](https://llogiq.github.io/2019/10/28/momo-fast.html)
+
+> profile debug+watt release+watt real 1,998s 0,597s
+>
+> — [llogiq.github.io/2019/10/28/momo-fast.html](https://llogiq.github.io/2019/10/28/momo-fast.html)
 
 </details>

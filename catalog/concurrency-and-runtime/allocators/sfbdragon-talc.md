@@ -55,11 +55,12 @@ A dlmalloc-style free-list allocator with boundary tags and binning, close to TL
 - A synthetic random-actions microbenchmark built with opt-level "z", which favours size over speed for every allocator alike.
 - The author estimates 10-15% higher runtime memory use than the alternatives, from rough measurements, and has not rechecked it for the current default WasmGrowAndExtend handler.
 - wee_alloc and linked_list_allocator are not in the WebAssembly benchmark; the native benchmarks leave linked_list_allocator out as much slower and do not include the system allocator.
+- In an application-level test by the unaffiliated quickertype project (a Rust port of quicktype compiled to WebAssembly and run in a browser page on an Apple M2 Max, in the project's 2026 benchmark notes), switching the global allocator from the default dlmalloc to talc 5.1 changed run times by nothing measurable (2.40 vs 2.50 ms, 24.9 vs 24.8, 239 vs 239 and 148 vs 148 ms on four inputs) and the module size by 0.01 MB, so it was not adopted; this is a whole program rather than an allocator microbenchmark.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-05</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > Talc is also a drop-in replacement for the default Rust WebAssembly allocator, DLmalloc.
 >
@@ -128,5 +129,25 @@ A dlmalloc-style free-list allocator with boundary tags and binning, close to TL
 > | dlmalloc (default) | 5.9 |
 >
 > — [github.com/SFBdragon/talc/blob/89b036fd3c655ea046c25c5a57c4ddf6ef4e…](https://github.com/SFBdragon/talc/blob/89b036fd3c655ea046c25c5a57c4ddf6ef4e9a70/talc/README_WASM.md)
+
+> | baseline (dlmalloc, opt-level 3) | 2.50 | 24.8 | 239 | 148 | 5.11 MB (1.88) |
+>
+> — [github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7d…](https://github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7dd08a50/docs/BENCHMARKS.md)
+
+> | `talc` 5.1 as the global allocator | 2.40 | 24.9 | 239 | 148 | 5.10 MB (1.88) |
+>
+> — [github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7d…](https://github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7dd08a50/docs/BENCHMARKS.md)
+
+> Each was compared with the same engine with `wasm-opt` in one page
+>
+> — [github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7d…](https://github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7dd08a50/docs/BENCHMARKS.md)
+
+> None of them is measurably faster, so none was adopted
+>
+> — [github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7d…](https://github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7dd08a50/docs/BENCHMARKS.md)
+
+> The machine (M2 Max) ran other agents throughout, with a load average
+>
+> — [github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7d…](https://github.com/EloB/quickertype/blob/9bc6282c34e8787a09319a829362ed8d7dd08a50/docs/BENCHMARKS.md)
 
 </details>

@@ -6,8 +6,8 @@
   "baseline": "std's BufRead::read_until, read_line and lines() over a BufReader",
   "verdict": "confirm",
   "verdict_reason": "On the author's 976 MB file, next_line() read 648.35 MB/s against 502.47 MB/s for read_until (1.29x) and 301.77 MB/s for lines() (2.1x), and next_batch() ran near raw read() speed. The margin over read_until is modest and the numbers date from 2019 on FreeBSD.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party; the CPU, OS and input file are named, but the benchmark program, the rustc version and the build flags are not published.",
+  "evidence_tier": "B",
+  "tier_reason": "The headline table is first-party, with CPU, OS and input named but no published benchmark program or rustc version; two third parties that publish competing line readers (ripline on a stated Ryzen 9 3950X, simple_lines with criterion on a stated MacBook Pro) independently measured next_line() ahead of std's read_until, read_line and lines().",
   "claimed_speedup": "976 MB, 10.3 million line file: read() 0.25s (3907.62 MB/s), LR::next_batch() 0.27s (3608.55 MB/s), LR::next_line() 1.51s (648.35 MB/s), read_until() 1.94s (502.47 MB/s), read_line() 2.54s (384.97 MB/s), lines() 3.23s (301.77 MB/s). next_line is 1.29x read_until and 2.1x lines() (derived from page data).",
   "workload": "Reading 'Dickens_Charles_Pickwick_Papers.xml' concatenated 480 times (976 MB, 10.3 million lines) line by line",
   "metric": "throughput",
@@ -39,7 +39,8 @@
   ],
   "caveats": [
     "2019 numbers on FreeBSD with a Westmere Xeon; the benchmark program and rustc version are not given",
-    "One input file with fairly short lines"
+    "One input file with fairly short lines",
+    "Two independent runs by authors of competing line readers agree on the direction: ripline's README (2021, Ryzen 9 3950X, ~25 GB CSV, harness adapted from linereader's) has next_line() at 2.65 s against 2.86 s for read_until, 4.16 s for read_line and 5.05 s for lines() (1.08x, 1.57x and 1.91x), and simple_lines' README (January 2021, 2019 MacBook Pro i7, 34.4 MB XML, criterion) has it at 43.48 ms against 127.73 ms for BufReader::lines() (2.94x) (ratios derived from page data)."
   ],
   "tradeoffs": [
     "Line length is limited to the buffer size; longer lines come back in pieces",
@@ -65,7 +66,47 @@
     {
       "url": "https://github.com/freaky/rust-linereader/blob/0f76ccab356e6e616fbfd88de27413f12d654c97/README.md",
       "quote": "There is no incomplete line detection, and as documented, lines that extend\nbeyond the configured buffer can be spread across multiple \"lines\""
+    },
+    {
+      "url": "https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md",
+      "quote": "Initial benchmark script take from [rust-linereader](https://github.com/Freaky/rust-linereader), which is also included in the benchmarks as `LR:*`."
+    },
+    {
+      "url": "https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md",
+      "quote": "| LR::next_line()       | 2.65s | 13196734/s |  9310.37 MB/s |"
+    },
+    {
+      "url": "https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md",
+      "quote": "| read_until()          | 2.86s | 12230594/s |  8628.75 MB/s |"
+    },
+    {
+      "url": "https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md",
+      "quote": "| read_line()           | 4.16s |  8417415/s |  5938.53 MB/s |"
+    },
+    {
+      "url": "https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md",
+      "quote": "| lines()               | 5.05s |  6930901/s |  4889.79 MB/s |"
+    },
+    {
+      "url": "https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md",
+      "quote": "Hardware: Ubuntu 20 AMD Ryzen 9 3950X 16-Core Processor w/ 64 GB DDR4 memory and 1TB NVMe Drive"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "which is 34.4 MB big and 845k lines long."
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "### Bacbook Pro 2019 2.6 GHz 6-Core Intel Core i7"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "linereader::LineReader().next_line() \ntime:   [43.261 ms **43.480 ms** 43.714 ms]"
+    },
+    {
+      "url": "https://github.com/mineichen/simple_lines/blob/0287284de7585fc3b61554586e95dd17df9e391d/README.md",
+      "quote": "std::BufReader::lines() \ntime:   [125.78 ms **127.73** ms 129.82 ms]"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

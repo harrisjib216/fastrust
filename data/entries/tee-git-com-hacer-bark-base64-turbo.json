@@ -6,8 +6,8 @@
   "baseline": "The base64 crate 0.23.1 with its Simd engine (Simd::standard); base64-simd, base64-ng, encodify and the C Turbo-Base64 as further references",
   "verdict": "confirm",
   "verdict_reason": "Against base64 0.23's own SIMD engine it is 5.9x faster to encode and 3.9x to decode at 64 KiB on Zen 5, about 3x on Sapphire Rapids and 2x on Graviton4 (derived from page data), and it ties the C Turbo-Base64 on Zen 5. The headline '104 GiB/s encode at 64 KiB' doesn't match the README's own table (80.0 GiB/s on the same CPU and size).",
-  "evidence_tier": "C",
-  "tier_reason": "First-party criterion harness and raw results in the repository, on three named AWS instances with the competitor using its fastest engine; rustc version not stated, and the Turbo-Base64 harness is the author's.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party criterion harness and raw results on three named AWS instances, plus an independent run by the author of the competing yolow64 on a named AVX2 CPU with toolchain, pinning and method stated, comparing against the same base64 0.23.1 SIMD engine.",
   "claimed_speedup": "Encode / decode GiB/s at 64 KiB: c8a.large (Zen 5) 80.0 / 107.5 vs base64 13.5 / 27.6 and Turbo-Base64 80.2 / 107.1; c7i.large (Sapphire Rapids) 27.7 / 41.6 vs 9.2 / 14.1; c8g.large (Graviton4) 10.9 / 10.4 vs 5.5 / 5.2. Peak 109.3 GiB/s encode, 126.2 GiB/s decode at 4 KiB. Encoding 32 bytes on c8a: 3.7765 ns vs 13.603 ns for base64. README headline: 104 GiB/s encode and 108 GiB/s decode on Zen 5 at 64 KiB.",
   "workload": "Standard-alphabet Base64 encode and decode of in-memory buffers from 32 B to 10 MB, slice APIs, one core",
   "metric": "throughput (GiB/s) and time per call (criterion median)",
@@ -39,7 +39,8 @@
   "caveats": [
     "The README headline (104 GiB/s encode at 64 KiB on Zen 5) disagrees with its own table and raw results (about 80 GiB/s)",
     "c8a/c7i/c8g .large instances are 2-vCPU machines; one core measured",
-    "Turbo-Base64 comparison uses the author's C harness"
+    "Turbo-Base64 comparison uses the author's C harness",
+    "The author of the competing yolow64 measured base64-turbo 0.6.0 independently in November 2026 on an AVX2-only Intel Core i7-10700 (pinned core, shared machine): at 64 KiB it encoded at 21.1 GB/s against 10.0 GB/s for base64 0.23.1's SIMD engine (2.1x) and decoded at 17.8 vs 12.2 GB/s (1.5x), behind the C Turbo-Base64 (23.5 and 19.5 GB/s) and yolow64 (ratios derived from page data)."
   ],
   "tradeoffs": [
     "Custom alphabets lose the AVX2 kernel",
@@ -81,7 +82,35 @@
     {
       "url": "https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/results/c8a-large-latest.txt",
       "quote": "Benchmarking Base64_Performances/Encode/Std/65536\n  time:   [4.5344 µs 4.5364 µs 4.5384 µs]\n  thrpt:  [13.449 GiB/s 13.455 GiB/s 13.460 GiB/s]"
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "| base64-simd-engine | `base64` 0.23.1 | `Simd` engine, runtime AVX2 |"
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "| base64-turbo | [`base64-turbo`](https://crates.io/crates/base64-turbo) 0.6.0 | `STANDARD` |"
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "- Intel Core i7-10700 (Comet Lake), Linux x86-64, AVX2/BMI2, no AVX-512."
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "remain at the v0.4.0 snapshot (2026-11-27)"
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "| Input | yolow64 | base64-scalar | base64-simd-engine | base64-simd | base64-turbo | encodify | simdutf | Turbo-Base64 (default) |"
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "| 65536 | 23.3 | 2.5 | 10.0 | 10.7 | 21.1 | 21.3 | 19.2 | **23.5** |"
+    },
+    {
+      "url": "https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md",
+      "quote": "| 65536 | **21.5** | 2.1 | 12.2 | 7.9 | 17.8 | 18.0 | 14.3 | 19.5 |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

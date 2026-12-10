@@ -6,8 +6,8 @@
   "baseline": "bs58 0.4.0 (bs58-rs) encoding into a reused String and decoding into a fixed array; bs58 0.5.1 (March 2024) is current and keeps the same byte-at-a-time base conversion",
   "verdict": "confirm",
   "verdict_reason": "five8's own table has it 6.5x to 8.8x faster than bs58 at decoding and 9.6x to 27x faster at encoding 32- and 64-byte keys and signatures, with or without AVX2. Two independent runs agree on the size of bs58's gap: fd_bs58, an earlier port of the same Firedancer algorithm, measured bs58 4x to 13x slower than itself, and base58-turbo's author measured five8 directly on an EPYC 9R45. five8 only handles those two sizes, and base58-turbo now decodes them faster.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party numbers from public criterion benchmarks, on a laptop described only as having AVX2, with no rustc version and no lockfile. The independent runs either test a different port of the algorithm (fd_bs58) or publish only percentages against a third crate (base58-turbo).",
+  "evidence_tier": "B",
+  "tier_reason": "Besides five8's own criterion numbers (a laptop described only as having AVX2, no rustc version or lockfile), the author of the competing base58-turbo crate committed raw criterion output measuring five8 1.0.0 directly against bs58 0.5.1 on a stated AWS EPYC 9R45 with a lockfile, and fd_bs58's author measured the same algorithm family against bs58.",
   "claimed_speedup": "five8 README, AVX2 enabled (target-cpu=native), five8 vs fd_bs58 vs bs58-rs: decode_32 36 vs 88 vs 291 ns, decode_64 124 vs 203 vs 1092 ns, encode_32 55 vs 96 vs 682 ns, encode_64 102 vs 209 vs 2781 ns. Default RUSTFLAGS: decode_32 49 vs 107 vs 320 ns, decode_64 162 vs 246 vs 1176 ns, encode_32 86 vs 98 vs 824 ns, encode_64 179 vs 219 vs 3370 ns. fd_bs58 README, AMD Ryzen 7 3700X, bs58 vs fd_bs58: encode_32 999.66 vs 112.58 ns, encode_64 3842.3 vs 289.57 ns, decode_32 368.21 vs 91.168 ns, decode_64 1345.4 vs 235.62 ns. base58-turbo README, AMD EPYC 9R45: base58-turbo encodes 32 B ~10% slower than five8 and ~95% faster than bs58; decodes 32 B ~25% and 64 B ~55% faster than five8. Ratios: five8 8.1x, 8.8x, 12.4x and 27.3x faster than bs58 with AVX2, 6.5x, 7.3x, 9.6x and 18.8x without (derived from page data)",
   "workload": "Criterion loops over one fixed input each: a 32-byte public key (44 base58 characters) and a 64-byte value with two leading zero bytes (88 characters), encoded and decoded once per iteration. bs58 encodes into a reused String with capacity and decodes into a fixed array, so neither side allocates.",
   "metric": "time",
@@ -41,7 +41,8 @@
     "First-party benchmark on an unnamed laptop with one input per size, published in July 2024; not rerun for 1.0 (July 2025)",
     "The comparison uses bs58 0.4.0; bs58 0.5.x changed the buffer APIs but not the conversion loop, so the gap should carry over, though it was not measured",
     "The 'AVX2 enabled' row needs target-cpu=native or similar, since five8 selects its AVX2 code with cfg(target_feature) at compile time",
-    "base58-turbo's comparison gives only rounded percentages of time per operation, and comes from a competing crate"
+    "base58-turbo's README gives only rounded percentages, but its committed raw criterion output has exact five8 and bs58 timings; it comes from a competing crate",
+    "base58-turbo's committed raw criterion output (AWS c8a.large, AMD EPYC 9R45, five8 1.0.0 and bs58 0.5.1 from its lockfile) measures five8 directly against bs58: encode 32 B 34.738 vs 697.21 ns and 64 B 53.749 ns vs 3.0208 µs, decode 32 B 37.361 vs 300.71 ns and 64 B 70.721 ns vs 1.1685 µs, so five8 is about 20x, 56x, 8.0x and 16.5x faster (derived from page data), a wider gap than five8's own table and on its 1.0 release."
   ],
   "tradeoffs": [
     "Heavy unsafe code (unchecked indexing and AVX2 intrinsics), property-tested against bs58",
@@ -103,7 +104,47 @@
     {
       "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/a83e103aee05b1736ba0e86308dd338d0a577b96/README.md",
       "quote": "| 64 B | 757 MiB/s | ~95% | ~10% | 1,011 MiB/s | ~90% | ~55% |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/README.md",
+      "quote": "Numbers come from `cargo bench` (`benches/encoding_bench.rs`) on AWS `c8a.large` (AMD EPYC 9R45), comparing `base58-turbo` against `bs58`, `base58`, `five8`, and `base58-monero` at payload sizes 16–128 bytes."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/Cargo.lock",
+      "quote": "name = \"five8\"\nversion = \"1.0.0\""
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Encode/five8/32\n  time:   [34.731 ns 34.738 ns 34.748 ns]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Decode/five8/32\n  time:   [37.343 ns 37.361 ns 37.376 ns]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Encode/five8/64\n  time:   [53.699 ns 53.749 ns 53.804 ns]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Decode/five8/64\n  time:   [70.653 ns 70.721 ns 70.772 ns]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Encode/bs58/32\n  time:   [697.09 ns 697.21 ns 697.32 ns]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Decode/bs58/32\n  time:   [300.19 ns 300.71 ns 301.07 ns]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Encode/bs58/64\n  time:   [3.0205 µs 3.0208 µs 3.0210 µs]"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/base58-turbo/raw/commit/fb85c1967f16f7afc15e0d63e5d475eac3570c74/benches/results/c8a-large-latest.txt",
+      "quote": "Benchmarking Base58_Performances/Decode/bs58/64\n  time:   [1.1684 µs 1.1685 µs 1.1686 µs]"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

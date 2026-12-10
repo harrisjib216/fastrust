@@ -49,11 +49,12 @@ glidesort scans for sorted runs like powersort but defers sorting unsorted stret
 
 - First-party benchmark exists only as a chart image, against std sorts that have since been replaced.
 - No commits since February 2023.
+- Scandum, author of the competing stable sort fluxsort, benchmarked glidesort against fluxsort in February 2023 (best of 100 runs on 131,072 32-bit integers, clang -O3 under WSL, rhsort's benchmark): glidesort was slower on all 15 distributions, from about even on pipe organ (0.000228 vs 0.000224) to 1.6x on random order (0.003047 vs 0.001947) and 4.5x on ascending tiles; the README notes fluxsort itself runs slower under clang than gcc (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>4 quotes from the sources, checked 2026-10-28</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > Compiled with `rustc 1.69.0-nightly (11d96b593)` using `--release --features unstable` and `lto = "thin"`.
 >
@@ -70,5 +71,37 @@ glidesort scans for sorted runs like powersort but defers sorting unsorted stret
 > random_p5 sees the only major difference between driftsort and glidesort at this input length.
 >
 > — [github.com/Voultapher/sort-research-rs/blob/main/writeup/driftsort_…](https://github.com/Voultapher/sort-research-rs/blob/main/writeup/driftsort_introduction/text.md)
+
+> The bar graph shows the best run out of 100 on 131,072 32 bit integers. Comparisons for quadsort, fluxsort and glidesort are inlined.
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> Since fluxsort and quadsort are optimized for gcc there is a performance penalty, with some of the routines running 2-3x slower than they do in gcc.
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> |  fluxsort |   131072 |   32 | 0.001947 | 0.002034 |         0 |     100 |     random order |
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> | glidesort |   131072 |   32 | 0.003047 | 0.003126 |         0 |     100 |     random order |
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> |  fluxsort |   131072 |   32 | 0.000569 | 0.000595 |         0 |     100 |  ascending tiles |
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> | glidesort |   131072 |   32 | 0.002570 | 0.002675 |         0 |     100 |  ascending tiles |
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> |  fluxsort |   131072 |   32 | 0.000224 | 0.000244 |         0 |     100 |       pipe organ |
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
+
+> | glidesort |   131072 |   32 | 0.000228 | 0.000238 |         0 |     100 |       pipe organ |
+>
+> — [github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246…](https://github.com/scandum/fluxsort/blob/93aac374c1bec5265efd3b8a593a0c2246473ea3/README.md)
 
 </details>

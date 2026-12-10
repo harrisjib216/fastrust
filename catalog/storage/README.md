@@ -51,6 +51,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Ruvio (RESP key-value server)**](database-servers/salihcantekin-ruvio.md) | Rust key-value server that speaks a RESP2 subset with sharded owners and a WAL; about 1.2x Redis 8.10.2 throughput per core and 0.7-0.9x its memory in its own benchmarks. | A | ✅ Holds up |
 | [**DeltaX / pg_deltax (columnar time-series extension for PostgreSQL)**](database-servers/xataio-deltax.md) | PostgreSQL extension in Rust that compresses old time partitions into columnar segments; 6x faster than TimescaleDB hot and 11x cold on ClickBench. | B | ✅ Holds up |
 | [**KiviDB (Redis-compatible server)**](database-servers/kividbio-kividb.md) | Multi-threaded Redis-protocol server that independently measured about 8.6x the throughput of single-threaded Redis 8.10 on a 64-core machine. | B | ✅ Holds up |
 | [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](database-servers/particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |
@@ -257,7 +258,7 @@
 |---|---|:-:|---|
 | [**rcp (parallel local and remote file copy tool, with rrm/rcmp companions)**](files-and-directories/wykurz-rcp.md) | Parallel cp/scp replacement: 13-23x faster than serial cp or rsync on million-file trees on shared filesystems, about 7x faster than rsync between hosts, no faster than cp's reflink copies locally. | A | ✅ Holds up |
 | [**UltraFastFileSearch (UFFS, NTFS file search engine)**](files-and-directories/skyllc-ai-ultrafastfilesearch.md) | A Rust NTFS search engine that reads the Master File Table into a compact index served by a daemon, answering filename queries about 2.8x faster than Everything at the median. | A | ✅ Holds up |
-| [**linereader (borrowed-slice line reader)**](files-and-directories/freaky-rust-linereader.md) | Buffered reader that hands out lines as borrowed byte slices; 1.3x BufRead::read_until and 2.1x lines() in a 2019 benchmark. | C | ✅ Holds up |
+| [**linereader (borrowed-slice line reader)**](files-and-directories/freaky-rust-linereader.md) | Buffered reader that hands out lines as borrowed byte slices; 1.3x BufRead::read_until and 2.1x lines() in a 2019 benchmark. | B | ✅ Holds up |
 | [**magic-rs (pure-magic crate and wiza CLI; safe Rust libmagic-compatible file type detection)**](files-and-directories/qjerome-magic-rs.md) | Memory-safe libmagic-compatible file type detection, 1.04x-4.40x faster than libmagic per lookup, though the wiza CLI only overtakes file beyond about 250 files. | C | ✅ Holds up |
 | [**std fs::DirEntry::metadata relative to the open directory, fstatat instead of lstat (Rust 1.28)**](files-and-directories/std-fs-direntry-metadata-fstatat.md) | Since Rust 1.28, DirEntry::metadata stats the entry relative to the open directory instead of by full path: about 1.3-1.6x faster on a warm cache in its PR. | C | ✅ Holds up |
 | [**std::io::copy offloaded to copy_file_range, sendfile and splice on Linux (Rust 1.50)**](files-and-directories/std-io-copy-kernel-copy.md) | Since Rust 1.50, io::copy between std file descriptors on Linux uses copy_file_range, sendfile or splice: 1.4-5.8x faster on 128 KiB copies in its PR. | C | ✅ Holds up |

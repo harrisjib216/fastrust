@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Parsers and CSV](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust + C++` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust + C++` · `MIT OR Apache-2.0` · 🟢 active
 
 > Rust bindings to Ada, the WHATWG URL parser in Node.js; its own benchmarks parse URLs 3.7x to 5.9x faster than the url crate.
 
@@ -25,7 +25,7 @@
 
 Both of the Ada team's benchmarks have Ada parsing URLs several times faster than the url crate: 3.70x in the Rust crate's criterion run and about 5.9x in the C++ library's run on URLs from popular websites. Nothing independent contradicts it, but the Rust run uses one small set of URLs and the same README shows Ada slower than the idna crate on IDNA conversion.
 
-**Why tier C:** First-party. Benchmark code for both runs is public, but the Rust crate's own run, the one that measures what a Rust user gets, states no CPU or OS. The C++ run states CPU, OS, GCC and Rust versions, but calls url through FFI with an extra allocation per href, so it can't carry the tier.
+**Why tier B:** The headline runs are first-party (the Rust crate's states no CPU or OS; the C++ one calls url through FFI with an extra allocation per href), but the author of the competing fluent-uri crate independently benchmarked ada-url against url on Ada's top100 URL list with the CPU, OS and Rust version stated and found ada-url about 2.4x faster.
 
 ## Use it when
 
@@ -49,15 +49,16 @@ Ada parses into a single normalized href buffer with component offsets (its url_
 
 ## Problems with the evidence
 
-- All numbers are from the Ada authors; no independent comparison was found
+- The headline numbers are from the Ada authors; the one independent comparison found (fluent-uri's) shows a smaller gap
 - The Rust run repeats one small fixed list of URLs and states no CPU or OS
 - In the C++ benchmark, url is called through FFI and copies each href into a freshly allocated C string, which adds cost to the url side only
 - The README numbers were refreshed for ada 4.1.1, which is in the repository but not yet on crates.io (latest 4.0.0 when checked)
+- Independently, the author of the competing fluent-uri crate parsed Ada's top100 URL dataset with ada-url 3.3 and url 2.5 in November 2025 (criterion, Intel Core i5-11300H, Arch Linux on WSL 2, Rust 1.91.0): 16.295 ms for ada-url against 39.678 ms for url, about 2.4x faster (derived from page data), a smaller margin than the Ada team's 3.70x and 5.9x.
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-05</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > Ada is fast. The benchmark below shows **3.70 times** faster URL parsing compared to `url` (`cargo bench --bench parse`):
 >
@@ -110,5 +111,29 @@ Ada parses into a single normalized href buffer with component offsets (its url_
 > Ok(result) => std::ffi::CString::new(result.as_str()).unwrap().into_raw(),
 >
 > — [github.com/ada-url/ada/blob/e18f20a2d661a1bfc82944ce3f88cbc4f3da6b9…](https://github.com/ada-url/ada/blob/e18f20a2d661a1bfc82944ce3f88cbc4f3da6b90/benchmarks/competitors/servo-url/lib.rs)
+
+> Environment: Intel Core i5-11300H, Arch Linux on WSL 2, Rust 1.91.0 stable
+>
+> — [github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e7…](https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/result.txt)
+
+> parse-normalize-top100/url                         time:   [39.512 ms 39.678 ms 39.891 ms] parse-normalize-top100/ada-url                         time:   [16.227 ms 16.295 ms 16.370 ms]
+>
+> — [github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e7…](https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/result.txt)
+
+> "/url-various-datasets/top100/top100.txt"
+>
+> — [github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e7…](https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/benches/bench.rs)
+
+> let _ = black_box(url::Url::parse(line));
+>
+> — [github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e7…](https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/benches/bench.rs)
+
+> let _ = black_box(ada_url::Url::parse(line, None));
+>
+> — [github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e7…](https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/benches/bench.rs)
+
+> ada-url = "3.3"
+>
+> — [github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e7…](https://github.com/yescallop/fluent-uri-rs/blob/76e10ae842a11539c27b107f5e71269ddb7fcb46/bench/Cargo.toml)
 
 </details>

@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Documents, PDF and office formats](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust (bindings for Python, Go, JavaScript, C# and others)` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust (bindings for Python, Go, JavaScript, C# and others)` · `MIT OR Apache-2.0` · 🟢 active
 
 > Rust PDF text-extraction library with Python bindings; its author measures 0.8 ms per document against 4.6 ms for PyMuPDF on 3,830 test-suite PDFs.
 
@@ -23,7 +23,7 @@
 
 The project's own table does show a 0.8 ms mean per document against 4.6 ms for PyMuPDF (5.75x), 4.1 ms for pypdfium2 and 12.1 ms for pypdf on a 3,830-file corpus, and 1.1 ms against 6.2 ms on the 897 pdf.js test files alone (derived from page data). But the figures are first-party, from version 0.3.8 in February 2026, produced by a harness that is not in the repository, and the methodology text does not match the tables (it describes 18 libraries, 3 Rust and 15 Python, where 14 are shown). Three quarters of the corpus is veraPDF's single-feature conformance fixtures rather than the "real-world PDFs" of the headline, and "pass" means extraction returned without error, not that the text was correct.
 
-**Why tier C:** First-party numbers from the author, with the corpora named but no hardware, OS, Python or library versions, and no published harness for the cross-library timings; not repeated independently.
+**Why tier B:** The README's cross-library numbers are first-party, with the corpora named but no hardware, versions or published harness. One independent comparison exists, by the author of the competing pdfboss, with its script public and the machine stated but no pdf_oxide version, on 40 real-world PDFs rather than the README's corpus.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ A native Rust parser that, per the author's optimization notes, walks the page t
 - The numbers are for 0.3.8 (February 2026); the crate is now at 0.3.78, and the docs page attributes the same figures to 0.3.11
 - The methodology says the harness runs 18 libraries (3 Rust, 15 Python), but the published tables list 9 Python and 5 Rust libraries; the website rounds the PyMuPDF ratio to 5.8x and the README to 5x
 - "100% pass rate" counts 3,823 valid files that did not error; the pdf.js suite row in the README shows 99.2%
+- An independent run by the author of the competing pdfboss (README of November 2026, Apple M3 Pro, best of 3 per file over 40 real-world PDFs, pdf_oxide's Python package from PyPI with to_plain_text_all) measured pdf_oxide's text extraction at 284 pages/s against 435 for PyMuPDF, about 1.5x slower rather than 5x faster (derived from page data); pdf_oxide's version is not recorded.
 
 ## Evidence
 
 <details>
-<summary>20 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > - **Fast** — 0.8ms mean per document, 5× faster than PyMuPDF, 15× faster than pypdf, 29× faster than pdfplumber
 >
@@ -136,5 +137,21 @@ A native Rust parser that, per the author's optimization notes, walks the page t
 > version = "0.3.78"
 >
 > — [github.com/yfedoseev/pdf_oxide/blob/2dd74f4f578ed6c4fcc79bf9e6fea56…](https://github.com/yfedoseev/pdf_oxide/blob/2dd74f4f578ed6c4fcc79bf9e6fea56384f05e8a/Cargo.toml)
+
+> Against other Python PDF libraries over 40 real-world PDFs (pages/sec, higher is faster):
+>
+> — [github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794…](https://github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794b12852/README.md)
+
+> 10,312 pages/s extracting text against PyMuPDF's 435 (about 24×) and pdf_oxide's 284 (about 36×), and 397,000 pages/s opening + parsing against pdf_oxide's 171,000 (about 2.3×).
+>
+> — [github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794…](https://github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794b12852/README.md)
+
+> Best-of-3 per file, aggregated over the files every library handled; measured on an Apple M3 Pro with a wheel built from main just after 1.1.0
+>
+> — [github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794…](https://github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794b12852/README.md)
+
+> return pdf_oxide.PdfDocument(path).to_plain_text_all()
+>
+> — [github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794…](https://github.com/4thel00z/pdfboss/blob/637fe8d27b8ff02be4fa4418c5c3dd0794b12852/benchmarks/bench.py)
 
 </details>

@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Base64, hex and encoding](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `0BSD OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `0BSD OR Apache-2.0` · 🟢 active
 
 > Base64 codec with runtime-dispatched AVX-512 VBMI, AVX2 and NEON kernels; 2-6x faster than the base64 crate's SIMD engine, level with C Turbo-Base64 on Zen 5.
 
@@ -25,7 +25,7 @@
 
 Against base64 0.23's own SIMD engine it is 5.9x faster to encode and 3.9x to decode at 64 KiB on Zen 5, about 3x on Sapphire Rapids and 2x on Graviton4 (derived from page data), and it ties the C Turbo-Base64 on Zen 5. The headline '104 GiB/s encode at 64 KiB' doesn't match the README's own table (80.0 GiB/s on the same CPU and size).
 
-**Why tier C:** First-party criterion harness and raw results in the repository, on three named AWS instances with the competitor using its fastest engine; rustc version not stated, and the Turbo-Base64 harness is the author's.
+**Why tier B:** First-party criterion harness and raw results on three named AWS instances, plus an independent run by the author of the competing yolow64 on a named AVX2 CPU with toolchain, pinning and method stated, comparing against the same base64 0.23.1 SIMD engine.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ On AVX-512 VBMI the 64-symbol alphabet fits one byte-permute lookup, so 48 input
 - The README headline (104 GiB/s encode at 64 KiB on Zen 5) disagrees with its own table and raw results (about 80 GiB/s)
 - c8a/c7i/c8g .large instances are 2-vCPU machines; one core measured
 - Turbo-Base64 comparison uses the author's C harness
+- The author of the competing yolow64 measured base64-turbo 0.6.0 independently in November 2026 on an AVX2-only Intel Core i7-10700 (pinned core, shared machine): at 64 KiB it encoded at 21.1 GB/s against 10.0 GB/s for base64 0.23.1's SIMD engine (2.1x) and decoded at 17.8 vs 12.2 GB/s (1.5x), behind the C Turbo-Base64 (23.5 and 19.5 GB/s) and yolow64 (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > **A Base64 codec that peaks past 100 GiB/s, without a line of `unsafe` of its own.**  * **Fast.** AVX-512 VBMI, AVX2 and NEON kernels, picked at runtime. 104 GiB/s encode and   108 GiB/s decode on AMD Zen 5, the fastest Rust crate measured at 64 KiB.
 >
@@ -92,5 +93,33 @@ On AVX-512 VBMI the 64-symbol alphabet fits one byte-permute lookup, so 48 input
 > Benchmarking Base64_Performances/Encode/Std/65536   time:   [4.5344 µs 4.5364 µs 4.5384 µs]   thrpt:  [13.449 GiB/s 13.455 GiB/s 13.460 GiB/s]
 >
 > — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/results/c8a-large-latest.txt)
+
+> | base64-simd-engine | `base64` 0.23.1 | `Simd` engine, runtime AVX2 |
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | base64-turbo | [`base64-turbo`](https://crates.io/crates/base64-turbo) 0.6.0 | `STANDARD` |
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> - Intel Core i7-10700 (Comet Lake), Linux x86-64, AVX2/BMI2, no AVX-512.
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> remain at the v0.4.0 snapshot (2026-11-27)
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | Input | yolow64 | base64-scalar | base64-simd-engine | base64-simd | base64-turbo | encodify | simdutf | Turbo-Base64 (default) |
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | 65536 | 23.3 | 2.5 | 10.0 | 10.7 | 21.1 | 21.3 | 19.2 | **23.5** |
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | 65536 | **21.5** | 2.1 | 12.2 | 7.9 | 17.8 | 18.0 | 14.3 | 19.5 |
+>
+> — [github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7…](https://github.com/yolow92/yolow64/blob/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
 
 </details>

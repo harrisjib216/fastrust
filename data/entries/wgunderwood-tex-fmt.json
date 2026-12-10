@@ -6,8 +6,8 @@
   "baseline": "latexindent (latexindent.pl), the Perl formatter shipped with TeX Live, with and without its -m line-wrapping mode",
   "verdict": "downgrade",
   "verdict_reason": "The README says tex-fmt is over a thousand times faster than latexindent: formatting its 51 test files (94k lines) took 0.055s against 106s for latexindent and 127s with -m. A gap of that order is plausible for a native binary against a Perl script, but the latexindent figures were measured once (one run, no warm-up) in October 2024 and have not changed since while tex-fmt's were rerun, the tex-fmt binary was built with target-cpu=native, the corpus is tex-fmt's own test suite, and no machine or latexindent version is given.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party. The script that produced the table (hyperfine, commands and build flags) is in the repository, but the hardware, OS and latexindent version are not stated.",
+  "evidence_tier": "B",
+  "tier_reason": "The README table is first-party (hyperfine script in the repository, no hardware or latexindent version). The author of the competing badness formatter published independent hyperfine runs of tex-fmt and latexindent with versions, CPU and OS stated, on documents fetched from a pinned tex-fmt release.",
   "claimed_speedup": "51 files, 94k lines, 3.5M: tex-fmt 0.055s vs latexindent 106s [x1927] and latexindent -m 127s [x2309]; README: over a thousand times faster than latexindent",
   "workload": "Formatting every source and target file of tex-fmt's test suite (51 files, 94k lines, 3.5 MB of LaTeX) in one invocation of each tool, files restored before each run",
   "metric": "wall time (hyperfine mean; latexindent a single run)",
@@ -41,7 +41,8 @@
     "latexindent was timed with a single run and no warm-up, and its 106s and 127s have not been re-measured since October 2024",
     "tex-fmt was built with target-cpu=native",
     "The corpus is tex-fmt's own test suite, which its rules are tuned for",
-    "The two tools produce different output; latexindent does far more configurable work"
+    "The two tools produce different output; latexindent does far more configurable work",
+    "The author of the competing badness formatter timed tex-fmt 0.5.7 against latexindent 3.24.7 with hyperfine on an AMD Ryzen 9 7900 under Linux (September 2026): 9.3448 vs 25787.0356 ms on a 27,482-line PhD thesis (about 2,760x) and 2.5175 vs 1619.6812 ms on a 2,458-line dissertation (about 640x), but only about 33x on a 48-line file, where process startup dominates (ratios derived from page data)."
   ],
   "tradeoffs": [
     "Few configuration options compared with latexindent",
@@ -75,7 +76,39 @@
     {
       "url": "https://github.com/WGUNDERWOOD/tex-fmt/blob/e052c1e87e3a4eb4d5d5a6507ea5fe280de86d41/extra/perf.sh",
       "quote": "\"latexindent $DIR/*/source/* $DIR/*/target/*\""
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "badness : 0.23.0 tex-fmt : 0.5.7 latexindent : 3.24.7 backend : hyperfine (min runs: 3) host : linux/x86_64, AMD Ryzen 9 7900 12-Core Processor generated : 2026-09-21T14:09:42Z"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "phd_dissertation.tex (730369 bytes, 27482 lines)"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "tex-fmt 9.3448 8.5763 12.3872 22.0× faster"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "latexindent 25787.0356 25586.9122 25980.9774 125.1× slower"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "tex-fmt 2.5175 2.1186 5.6226 8.4× faster"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "latexindent 1619.6812 1616.0399 1624.4684 76.2× slower"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "tex-fmt 1.8447 1.4077 5.2116 1.2× faster"
+    },
+    {
+      "url": "https://badness.dev/reference/benchmarks",
+      "quote": "latexindent 60.4411 58.3468 63.3773 27.1× slower"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

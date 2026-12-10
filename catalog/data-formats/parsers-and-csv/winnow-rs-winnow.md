@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Parsers and CSV](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Fork of nom that parsed canada.json 2.5x faster and built 3x faster than nom 8 in its author's comparison suite.
 
@@ -26,7 +26,7 @@
 
 parse-rosetta-rs shows winnow 1.0.1 parsing canada.json in 27ms vs 68ms for nom 8.0.0 and a 1s vs 3s debug build. But that is one number-heavy JSON file timed as whole-process wall clock, the README warns the parsers are not validated and differ in quality, the benchmark is maintained by winnow's author, and serde_json (18ms) beats both.
 
-**Why tier C:** Public harness with kernel and rustc stated, but no CPU model; maintained by winnow's author.
+**Why tier B:** Besides parse-rosetta-rs, which winnow's author maintains (public harness, kernel and rustc stated, no CPU model), the author of the competing chumsky published a criterion JSON benchmark with winnow and nom side by side on a named CPU, with the code in chumsky's repository, though on winnow 0.7.0 and nom 7.1.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ Parsers are Fn(&mut I) -> O rather than nom's pure Fn(I) -> (I, O), so Ok and Er
 - Single workload (canada.json) and whole-process timing, including startup and file reading
 - The README notes the parsers have not been validated and may differ in quality; the nom and winnow apps may use different float parsers
 - Benchmark maintained by winnow's author; no CPU model
+- chumsky's README, by the author of the competing chumsky (published April 2025, one core of a Ryzen 7 3700X, criterion), times an idiomatic JSON parser in each library: winnow 0.7.0 178.91 µs vs nom 7.1 526.52 µs (2.9x) and serde_json 477.41 µs, so winnow beats serde_json there, unlike in parse-rosetta-rs; these are older versions than the 1.0.1 vs 8.0.0 comparison (ratio derived from page data).
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-10-28</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > nom | 88 KiB | 3s | 68ms | ![Download count](https://img.shields.io/crates/dr/nom) | v8.0.0
 >
@@ -80,5 +81,33 @@ Parsers are Fn(&mut I) -> O rather than nom's pure Fn(I) -> (I, O), so Ok and Er
 > json_path = pathlib.Path(__file__).parent / "third_party/nativejson-benchmark/data/canada.json"
 >
 > — [github.com/rosetta-rs/parse-rosetta-rs/blob/main/bench.py](https://github.com/rosetta-rs/parse-rosetta-rs/blob/main/bench.py)
+
+> | 2       | [`winnow`](https://github.com/winnow-rs/winnow)      | 178.91 µs                | 627 MB/s   |
+>
+> — [github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb…](https://github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb56df86/README.md)
+
+> | 5       | [`serde_json`](https://github.com/serde-rs/json)     | 477.41 µs                | 235 MB/s   |
+>
+> — [github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb…](https://github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb56df86/README.md)
+
+> | 6       | [`nom`](https://github.com/rust-bakery/nom)          | 526.52 µs                | 213 MB/s   |
+>
+> — [github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb…](https://github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb56df86/README.md)
+
+> Benchmarks were performed on a single core of an AMD Ryzen 7 3700x.
+>
+> — [github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb…](https://github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb56df86/README.md)
+
+> 'Chumsky is faster than X' or 'chumsky is slower than Y' is too strong a statement: this is just one particular benchmark with one particular set of implementations and one particular workload.
+>
+> — [github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb…](https://github.com/zesterer/chumsky/blob/4879268c589b18927df6ec21331e66d7fb56df86/README.md)
+
+> nom = "7.1"
+>
+> — [github.com/zesterer/chumsky/blob/d478c32d709311b5e54cfacabff44c470e…](https://github.com/zesterer/chumsky/blob/d478c32d709311b5e54cfacabff44c470e519424/Cargo.toml)
+
+> winnow = "0.7.0"
+>
+> — [github.com/zesterer/chumsky/blob/d478c32d709311b5e54cfacabff44c470e…](https://github.com/zesterer/chumsky/blob/d478c32d709311b5e54cfacabff44c470e519424/Cargo.toml)
 
 </details>

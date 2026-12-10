@@ -42,7 +42,8 @@
     "First-party benchmarks by the skani authors; the text states lower bounds and the exact times are in Fig. 2b and supplementary figures",
     "FastANI indexing and query times were estimated from its output, and FastANI was left out of the GTDB and refseq-rc timings",
     "All runs used 50 threads on one 64-core cloud machine; per-core speed is in Supplementary Fig. 8 rather than the text",
-    "Measured with skani v0.1.x in 2023; v0.3.0 traded ~5-10% speed for memory and v0.4.0 claims ~2x faster, neither with a published comparison against FastANI"
+    "Measured with skani v0.1.x in 2023; v0.3.0 traded ~5-10% speed for memory and v0.4.0 claims ~2x faster, neither with a published comparison against FastANI",
+    "An independent 2024 Bioinformatics paper by the authors of HyperGen, a competing sketching tool, timed a single-query search of the GTDB MAGs database on a 16-thread i7-11700K with 64 GB of RAM: skani built its index in 149.6 s against FastANI's 1,638.9 s (about 11x faster), but its search phase took 70.2 s against FastANI's 28.8 s; both tools ran out of 64 GB and were run in batches whose times were summed, which may inflate their search times."
   ],
   "tradeoffs": [
     "Larger index files than sketching methods such as Mash",
@@ -117,7 +118,27 @@
     {
       "url": "https://github.com/bluenote-1577/skani/blob/b1c7b005f3731a7a913e62ea05dca13ef3114638/CHANGELOG.md",
       "quote": "Engineering changes: skani takes ~30-40% less memory than before but is ~5-10% slower."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11281827/fullTextXML",
+      "quote": "The evaluation is conducted on a machine with a 16-core Intel i7-11700K CPU with up to 5.0 GHz frequency, 2TB NVMe PCIe 4.0 storage, and 64GB of DDR4 memory."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11281827/fullTextXML",
+      "quote": "We divided FastANI and Skani executions into smaller batches and measured the accumulative runtime."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11281827/fullTextXML",
+      "quote": "Table 4. Benchmarking peak memory consumption and runtime for single-query search on GTDB MAGs dataset."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11281827/fullTextXML",
+      "quote": "FastANI OOM 1,638.9 s OOM 28.8 s"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11281827/fullTextXML",
+      "quote": "Skani 5.3GB 149.6 s OOM 70.2 s"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

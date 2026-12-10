@@ -50,11 +50,12 @@ Block and inline scanning uses a re2rust-generated state machine and memchr, and
 - The 1.76 ms figure for pulldown-cmark is a subtraction of two separately measured means, so it is approximate; ferromark's independent reports likewise have pulldown-cmark about 2.2x faster than comrak (derived from page data)
 - One input file, one unnamed machine, no toolchain version
 - The cmark and goldmark rows come from separate C and Go programs, not the same harness
+- An independent in-process run by the author of the competing sparkdown (README as of June 2026, Apple Mac Studio, the same 200 KB CommonMark spec fixture) timed rushdown at 1.36 ms against 0.68 ms for pulldown-cmark and 2.00 ms for comrak, so pulldown-cmark was 2.0x faster than rushdown, in line with the corrected reading of rushdown's own benchmark; the rushdown timing code is not in sparkdown's repository (ratio derived from page data).
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > **Performance.**  rushdown is one of the fastest CommonMark parser Rust implementations compared to
 >
@@ -91,5 +92,21 @@ Block and inline scanning uses a re2rust-generated state machine and memchr, and
 > | Native | Comrak | 57/57 | 5.10× | 5.51× |
 >
 > — [github.com/sebastian-software/ferromark/blob/eb4bbf03428f5017ab039d…](https://github.com/sebastian-software/ferromark/blob/eb4bbf03428f5017ab039dc667e6bf37e9acdc16/docs/reports/2026-10-01-blacksmith-linux-x86-64/README.md)
+
+> On the CommonMark spec itself (`tests/fixtures/data.md`, ~200 KB — the same fixture `cmark` and rushdown benchmark on), default build, Apple Mac Studio, measured in process:
+>
+> — [github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c2…](https://github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c28748910fd/README.md)
+
+> | pulldown-cmark               |     0.68 ms |    1.16× |
+>
+> — [github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c2…](https://github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c28748910fd/README.md)
+
+> | rushdown (cached)            |     1.36 ms |    2.31× |
+>
+> — [github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c2…](https://github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c28748910fd/README.md)
+
+> | comrak                       |     2.00 ms |    3.45× |
+>
+> — [github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c2…](https://github.com/momiji-rs/sparkdown/blob/6c0726d118b400b8ba4739cdca486c28748910fd/README.md)
 
 </details>

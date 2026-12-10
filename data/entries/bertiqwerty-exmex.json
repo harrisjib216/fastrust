@@ -40,7 +40,8 @@
     "First-party; reports the minimum of several runs on one machine",
     "evalexpr evaluation includes setting three variables in a HashMapContext with String keys per call",
     "The parsing table's evalexpr link points to version 6.3.0 docs while the evaluation table names 12.0.2",
-    "fasteval and meval are only compared in older README versions"
+    "fasteval and meval are only compared in older README versions",
+    "An independent October 2026 run in the README of the competing nanoexpr crate (Apple M2 Pro, rustc 1.99.0, best of six runs) did not include evalexpr in its compiled-evaluation table: there exmex 0.21.0 took 10, 10 and 37 ns on three expressions against 4, 4 and 49 ns for fasteval 0.2.4, so it was not the fastest on two of three; when each call parses again, exmex took 3440 to 6900 ns, slower than evalexpr 13.1.0's 2030 to 3050 ns, consistent with its slow parsing."
   ],
   "tradeoffs": [
     "Slower parsing than evalexpr",
@@ -54,7 +55,43 @@
     {
       "url": "https://github.com/bertiqwerty/exmex-benchmarks/blob/b34b4e73697f37f6ba487adc9ede3658b573c4f7/README.md",
       "quote": "The following table shows mean runtimes of 5-evaluation-runs with increasing `x`-values on a Macbook Pro M1 Max in micro-seconds, i.e., smaller means better. [Criterion](https://docs.rs/criterion/latest/criterion/index.html)-based benchmarks can be executed via\n```\ncargo bench --all-features --bench benchmark -- --noplot --sample-size 10 --nresamples 10\n```\nto compute the results. Reported is the best result over multiple invocations. More about taking the minimum run-time for benchmarking can be found below.\n\n## Results for Exmex 0.20.5\n\n|                                                               | sin      | power    | nested   | compile  | comment                                        |\n| ------------------------------------------------------------- | -------- | -------- | -------- | -------- | ---------------------------------------------- |\n| [Evalexpr 12.0.2](https://docs.rs/evalexpr/12.0.2/evalexpr/) | 3.26     | 2.73     | 6.6      | 9.43     | more than mathematical expressions             |\n| *[Exmex](https://docs.rs/exmex)* `f64`                        | **0.16** | **0.19** | **0.56** | **0.31** | can compute partial derivatives                |\n| *[Exmex uncompiled](https://docs.rs/exmex)* `f64`             | **0.16** | **0.19** | **0.56** | 0.64     | can compute partial derivatives                |\n| *[Exmex](https://docs.rs/exmex)* `Val`                        | 0.61     | 0.56     | 1.27     | 1.02     | multiple data types in one expression possible |\n\n\n|                                                      | all expressions |\n| ---------------------------------------------------- | --------------- |\n| [Evalexpr](https://docs.rs/evalexpr/6.3.0/evalexpr/) | 21.92           |\n| *[Exmex](https://docs.rs/exmex)* `f64`               | 36.69           |\n| *[Exmex uncompiled](https://docs.rs/exmex)* `f64`    | 27.40           |\n| *[Exmex](https://docs.rs/exmex)* `Val`               | 46.16           |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "Median time per evaluation:"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "| Crate | Arithmetic | Functions | Variables |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "| evalexpr 13.1.0 | 2220 ns | 3050 ns | 2030 ns |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "| fasteval 0.2.4 | 420 ns | 650 ns | 340 ns |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "| exmex 0.21.0 | 3440 ns | 3420 ns | 6900 ns |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "Compiled once, then evaluated with new values of `x` and `y` at each call, by `nanoexpr::compile`, `fasteval`'s\n`Parser` and `compile`, and `exmex::parse`:"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "| fasteval 0.2.4 | 4 ns | 4 ns | 49 ns |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "| exmex 0.21.0 | 10 ns | 10 ns | 37 ns |"
+    },
+    {
+      "url": "https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md",
+      "quote": "Measured on an Apple M2 Pro with rustc 1.99.0, in October 2026, as the best of six runs of the benchmark, while\nother work kept the machine busy."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
