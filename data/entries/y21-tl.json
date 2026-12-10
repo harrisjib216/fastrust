@@ -6,8 +6,8 @@
   "baseline": "html5ever 0.25.1's tokenizer alone (no tree builder), as the benchmark ran it; scraper and html5ever's DOM add tree construction on top",
   "verdict": "downgrade",
   "verdict_reason": "In its author's 2022 run tl built a tree from a 320 KB Wikipedia page 9.9x faster than html5ever could only tokenize it. But tl gets there by not following the HTML specification and dropping tags it considers invalid, lol_html's spec-compliant tokenizer was only 1.25x behind it in the same run, the numbers are against html5ever 0.25 (now 0.40), and the author removed the benchmark section from the README in 2024 and has not released since.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party criterion benchmark with public code and pinned versions; no CPU, OS or rustc version stated for this run (tl's simd feature needs nightly).",
+  "evidence_tier": "B",
+  "tier_reason": "Independent rerun. tl's own numbers are a 2022 criterion run with public code and pinned versions but no CPU, OS or rustc version. In 2026 the author of the competing domq parser timed tl 0.7 against html5ever 0.40 (into its RcDom) and scraper 0.29 with a public benchmark, finding tl 5x to 9x faster, in line with the original 7.5x to 9.9x.",
   "claimed_speedup": "~320KB wikipedia.html: tl 629.78 us (496.65 MiB/s) vs html5ever tokenizer 6.2233 ms (50.276 MiB/s); lol_html 788.91 us. medium-fragment.html: tl 7.9999 us vs html5ever 60.182 us. lipsum.html (plain text, no tags): tl 531.60 ns vs html5ever 23.532 us. 9.9x, 7.5x and 44x faster than html5ever; 1.25x faster than lol_html on the Wikipedia page (ratios derived from page data)",
   "workload": "Parse three files repeatedly from memory: a ~320 KB Wikipedia article, a 4.5 KB article fragment and 12.7 KB of lorem ipsum. tl builds its DOM with default options (simd feature on); html5ever runs only its tokenizer, fed in 1024-character chunks, with a sink that discards tokens; lol_html runs a rewriter with no handlers.",
   "metric": "time",
@@ -39,10 +39,11 @@
   ],
   "caveats": [
     "The baseline is html5ever's tokenizer only; html5ever's tree builder, which scraper and markup5ever_rcdom use, does more work, so the gap to the usual default is wider than shown, but tl also does less than either",
-    "Measured in March 2022 with tl 0.7.4, html5ever 0.25.1 and lol_html 0.3.1; html5ever is now 0.40.1 and lol_html 3.0.3, with no newer comparison",
+    "Measured in March 2022 with tl 0.7.4, html5ever 0.25.1 and lol_html 0.3.1; html5ever is now 0.40.1 and lol_html 3.0.3, and the only newer comparison is by a competing parser",
     "The 0.7.8 release (January 2024) removed the benchmark section from tl's README; the numbers survive only in git history and the benchmark repository",
     "lipsum.html contains no tags at all, so its 44x figure measures a text scan, not HTML parsing",
-    "First-party benchmark with no hardware or toolchain given; an earlier December 2021 table said only 'codespaces hardware'"
+    "First-party benchmark with no hardware or toolchain given; an earlier December 2021 table said only 'codespaces hardware'",
+    "The author of the competing domq parser reran tl 0.7 in November 2026 (cargo bench, Apple M4 Pro): on generated markup tl parsed 326 to 462 MB/s against 51 to 54 MB/s for html5ever 0.40 building its RcDom tree, 6.4x to 8.7x, and 5.3x on text-heavy input (derived from page data); on five real pages on a GitHub Actions EPYC runner tl was 7.8x to 8.7x faster than scraper 0.29."
   ],
   "tradeoffs": [
     "Not spec-compliant: invalid or unexpected markup is dropped rather than recovered the way browsers do",
@@ -126,7 +127,55 @@
     {
       "url": "https://github.com/y21/tl/blob/0524e1624ff65f5ad2a2c2fb2c4acd2b86519ae6/README.md",
       "quote": "Benchmarked using criterion on codespaces hardware."
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "**Generated inputs** (Apple M4 Pro, `cargo bench`):"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| input | domq | [tl] | [scraper] | [html5ever]¹ |"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| small (0.5 KiB) | **400 MB/s** | 395 MB/s | 53 MB/s | 48 MB/s |"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| medium (21 KiB) | **491 MB/s** | 462 MB/s | 60 MB/s | 53 MB/s |"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| large (420 KiB) | **512 MB/s** | 358 MB/s | 61 MB/s | 54 MB/s |"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| text-heavy (547 KiB) | 7.7 GB/s | **8.5 GB/s** | 1.9 GB/s | 1.6 GB/s |"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "<sub>¹ into its reference `RcDom`.</sub>"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| PEP index (419 KB) | 1,526 | **984** | 1,189 | 9,570 |"
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/benchmarks/Cargo.toml",
+      "quote": "tl = \"0.7\""
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/benchmarks/Cargo.toml",
+      "quote": "html5ever = \"0.40\""
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/benchmarks/Cargo.toml",
+      "quote": "scraper = \"0.29\""
+    },
+    {
+      "url": "https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md",
+      "quote": "| table-heavy (712 KiB) | **422 MB/s** | 326 MB/s | 58 MB/s | 51 MB/s |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
