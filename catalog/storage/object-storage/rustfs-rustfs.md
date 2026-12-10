@@ -21,7 +21,7 @@
 
 ## Verdict
 
-The only before/after numbers found are a user's migration write-up: RustFS roughly doubled PUT throughput (2.88 vs 6.1 MiB/s at 4 KiB, 1,017 vs 1,926 MiB/s at 4 MiB) and cut 4 KiB P99 write latency from 330 to 77 ms, but small-object GETs were 2.7-3.2x slower than MinIO and mixed 70/30 read/write GETs were slower at every size (977 vs 262 MiB/s at 1 MiB). RustFS's own README shows only a video. Faster for write-heavy workloads, not across the board.
+Two independent measurements point in opposite directions. A user's 4-node migration write-up found RustFS roughly doubled PUT throughput (2.88 vs 6.1 MiB/s at 4 KiB, 1,017 vs 1,926 MiB/s at 4 MiB) and cut 4 KiB P99 write latency from 330 to 77 ms, but small-object GETs were 2.7-3.2x slower than MinIO and mixed 70/30 read/write GETs were slower at every size (977 vs 262 MiB/s at 1 MiB); RepoFlow's single-node Docker test found RustFS uploads 18-29% slower and single-file downloads 1.9-3.4x faster than MinIO from 1 MB up. RustFS's own README shows only a video. Faster for some workloads, not across the board.
 
 **Why tier C:** A third-party write-up, part of a RustFS-focused article series, that mixes the author's infrastructure numbers with 'public benchmarks' and names neither the load tool, the run protocol nor the versions; hardware is stated.
 
@@ -49,11 +49,12 @@ Native async I/O with no garbage collector, which the report credits for the sho
 - The source does not name the benchmark tool or versions and partly cites 'public benchmarks'
 - The author's series is RustFS-focused
 - Results from one 4-node cluster
+- RepoFlow (a package-registry vendor, not an object-storage competitor) benchmarked seven S3 servers in August 2025, each as its default Docker container on one node with no volume mounts, uploading and downloading single files of 50 KB to 1 GB 20 times; RustFS uploaded 18-29% slower than MinIO from 1 MB up (36.2 vs 51.1 MB/s at 1 GB) but downloaded 1.9-3.4x faster (240.9 vs 79.2 MB/s at 1 GB), the reverse of the migration report's pattern; versions are not stated and the per-size numbers are only in the page's chart data.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > Below is what we measured before, during, and after, with actual numbers from our infrastructure and public benchmarks so you can decide whether your situation looks like ours.
 >
@@ -86,5 +87,29 @@ Native async I/O with no garbage collector, which the report credits for the sho
 > ## RustFS vs MinIO Performance
 >
 > — [github.com/rustfs/rustfs/blob/a8bad238d639bc2ba9babf9c077289be4a0b1…](https://github.com/rustfs/rustfs/blob/a8bad238d639bc2ba9babf9c077289be4a0b185c/README.md)
+
+> Each of the following was deployed using Docker on the same server with no volume mounting and no special tuning:
+>
+> — [repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-p…](https://www.repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-practical-performance-comparison)
+
+> Repeated each upload and download 20 times to get stable averages
+>
+> — [repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-p…](https://www.repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-practical-performance-comparison)
+
+> "label": "minio", "data": [ 8.33, 21.1, 36.96, 47.72, 47.37, 49.53, 51.11 ]
+>
+> — [repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-p…](https://www.repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-practical-performance-comparison)
+
+> "label": "rustfs", "data": [ 8.46, 20.29, 30.15, 34.88, 36.15, 37.16, 36.19 ]
+>
+> — [repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-p…](https://www.repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-practical-performance-comparison)
+
+> "label": "minio", "data": [ 17.22, 41.58, 67.31, 79.33, 72.39, 79.62, 79.16 ]
+>
+> — [repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-p…](https://www.repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-practical-performance-comparison)
+
+> "label": "rustfs", "data": [ 19.07, 56.58, 125.92, 215.32, 247.09, 244.81, 240.93 ]
+>
+> — [repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-p…](https://www.repoflow.io/blog/benchmarking-self-hosted-s3-compatible-storage-a-practical-performance-comparison)
 
 </details>

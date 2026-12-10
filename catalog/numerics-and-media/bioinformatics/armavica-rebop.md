@@ -50,11 +50,12 @@ The define_system! macro turns a reaction network into specialized Rust code at 
 - No hardware or OS is stated
 - Timings include compilation and start-up, which dominate DiffEqJump.jl's 29.9 s single run
 - The authors note the other tools have more features and some write more or less output
+- The jumpax project, a competing JAX jump-process library, re-ran rebop's Vilar benchmark in July 2026 (no hardware or versions stated): 101 simulations took 4.19 s through rebop's Python API against 13.53 s for Julia's JumpProcesses including start-up and compilation, but 0.199 s once Julia was warmed up, about 21x faster than rebop's Python bindings (derived from page data); rebop's faster macro DSL was not measured.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > #N,rebop macro,GillesPy2,BioNetGen,DiffEqJump.jl,rebopy 1,0.5423,3.828,0.451,29.853,0.0904
 >
@@ -83,5 +84,29 @@ The define_system! macro turns a reaction network into specialized Rust code at 
 > `hyperfine 'touch vilar.rs && cargo run --release --bin vilar'`
 >
 > — [github.com/Armavica/rebop/blob/987c861ac3d3ea7a686d7316e4be42693cc1…](https://github.com/Armavica/rebop/blob/987c861ac3d3ea7a686d7316e4be42693cc1ef2a/benchmarks/benches/vilar/README.md)
+
+> Benchmark code taken from [https://github.com/Armavica/rebop/tree/main/benches/vilar](https://github.com/Armavica/rebop/tree/main/benches/vilar).
+>
+> — [github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029…](https://github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029b2f/README.md)
+
+> ds = vilar.run({"Da": 1, "Dr": 1}, tmax=200, nb_steps=200)
+>
+> — [github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029…](https://github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029b2f/benchmarking/rebop_benchmark.py)
+
+> 101,4.190399885177612
+>
+> — [github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029…](https://github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029b2f/benchmarking/results/rebop_vilar.csv)
+
+> sol = solve(prob_jump_warm, SSAStepper(), saveat=1.)
+>
+> — [github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029…](https://github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029b2f/benchmarking/julia_benchmark.jl)
+
+> 101,0.1987171173095703
+>
+> — [github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029…](https://github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029b2f/benchmarking/results/julia_vilar_no_compile.csv)
+
+> 101,13.528779029846191
+>
+> — [github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029…](https://github.com/lockwo/jumpax/blob/9c776eae8dff5ce07a0baa2f3f949e4c2d029b2f/benchmarking/results/julia_vilar_with_compile.csv)
 
 </details>

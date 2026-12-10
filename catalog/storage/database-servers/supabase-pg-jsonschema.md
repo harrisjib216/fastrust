@@ -52,11 +52,12 @@ Validation runs in compiled Rust through the jsonschema crate instead of interpr
 - The ratio fell from ~15x to ~10x to ~3.3x across three re-measurements on different machines, mostly because the PL/pgSQL baseline went from 5.54 s to 2.0 s to 245 ms; the pg_jsonschema time also fell from 351 ms to 75 ms
 - The latest tagged release (v0.3.4) is the M1 Max README; the compiled type and the in-place validation behind the current numbers are only on master
 - EDB's comparison predates the compiled type and in-place validation, used ::json schemas for pg_jsonschema, and notes its own C extension implements only a subset of the spec
+- David E. Wheeler, author of the competing boon-based jsonschema extension, measured pg_jsonschema in his README (2024-2025, PostgreSQL 16, M3 Max, his eg/bench.sql, 200,000 CHECK-constrained inserts, one run each) and found it faster than his own extension (1,835 vs 2,643 ms for jsonb, against 741 ms with no validation); this does not test postgres-json-schema, and it predates pg_jsonschema's compiled schema type.
 
 ## Evidence
 
 <details>
-<summary>20 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > - AMD Ryzen 9 9950X (64GB) - Arch Linux, kernel 7.0.9 - PostgreSQL 17.2
 >
@@ -137,5 +138,21 @@ Validation runs in compiled Rust through the jsonschema crate instead of interpr
 > Our extension implements a subset of the spec in C, which gives it less overhead but also fewer features.
 >
 > — [enterprisedb.com/blog/validating-shape-your-json-data](https://enterprisedb.com/blog/validating-shape-your-json-data)
+
+> A quick benchmark in `eg/bench.sql` compares the performance for a simple validation a check constraint between the jsonschema and [pg_jsonschema]. Example testing `jsonschema` with PostgreSQL 16 on an M3 Max MacBook Pro with 32G of RAM:
+>
+> — [github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3…](https://github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3dca2e854d881056/README.md)
+
+> # Test jsonschema JSONB validation for 200_000 iterations ###################################################################### Time: 2643.178 ms (00:02.643)
+>
+> — [github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3…](https://github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3dca2e854d881056/README.md)
+
+> # Test pg_jsonschema JSONB validation for 200_000 iterations ###################################################################### Time: 1834.598 ms (00:01.835)
+>
+> — [github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3…](https://github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3dca2e854d881056/README.md)
+
+> # Test without JSONB validation for 200_000 iterations ###################################################################### Time: 741.202 ms
+>
+> — [github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3…](https://github.com/theory/pg-jsonschema-boon/blob/400ddfea0ff08eb9e046cf9d3dca2e854d881056/README.md)
 
 </details>

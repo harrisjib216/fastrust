@@ -53,12 +53,12 @@ Claxon is written in high-level Rust shaped so that LLVM can generate tight code
 - The five test files are whatever was in the author's testsamples/extra directory and are not identified; the decode example used for timing only accepts 16-bit stereo files, so 24-bit and mono decoding were not measured
 - Compiled with target-cpu=native; a portable build may differ
 - Both sides write WAV files to disk, but through different code (the flac tool, and Claxon's example using hound), so the timing includes I/O and WAV writing
-- No independent measurement found
+- No independent comparison with libFLAC was found; the competing nanoaudio library's October 2026 benchmark (Apple M2 Pro, rustc 1.99, median of 11 runs, a level-5 44.1 kHz stereo 16-bit file decoded in memory to i16) timed Claxon 0.4 at 9.04 ns/sample, faster than nanoaudio-flac (12.6) but 1.38x slower than Symphonia 0.6 (6.55), so Claxon is no longer the fastest pure-Rust FLAC decoder.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > Claxon is a FLAC decoder written in pure Rust. It has been fuzzed and verified against the reference decoder for correctness. Its performance is similar to the reference decoder.
 >
@@ -103,5 +103,21 @@ Claxon is written in high-level Rust shaped so that LLVM can generate tight code
 > Samples are now always `i32`. This is both simpler and faster.
 >
 > — [github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036…](https://github.com/ruuda/claxon/blob/5fcd0c1cf66fd182cd21360d8a630312f27036dd/changelog.md)
+
+> - Host: Apple M2 Pro, macOS-27.0.1 (`aarch64-apple-darwin`), rustc 1.99.0 (b940084d7 2026-09-28).
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
+
+> | FLAC, 44.1 kHz stereo 16-bit, level 5 | nanoaudio-flac | 12.6 | 1.00× | 36.7 KiB state | bit-exact |
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
+
+> |  | claxon 0.4 | 9.04 | 0.72× | 34.0 KiB heap | bit-exact |
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
+
+> |  | symphonia 0.6 | 6.55 | 0.52× | 131.8 KiB heap | bit-exact |
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
 
 </details>

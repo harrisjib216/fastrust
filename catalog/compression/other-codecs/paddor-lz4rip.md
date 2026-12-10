@@ -56,11 +56,12 @@ After a failed match the compressor skips ahead faster than C lz4 or lz4_flex (s
 - All numbers are the author's, on one Intel and one Apple machine, with the M5 run inside a Debian VM
 - The x86_64 charts are built with the JCC-erratum flag; applications that build without it on Skylake-family CPUs will see less
 - The README says each codec decodes its own output, so decode speeds compare different compressed streams
+- Cmdr, an application that switched from lz4_flex to lz4rip 0.12.10 (a user, not a competitor), measured it in November 2026 on an M3 Max in lz4rip's ratio profile rather than Fast or Standard: output 4-10% smaller than lz4_flex, compression 1-26% slower (478 vs 649 MB/s on a source tarball, best of three), decompression 2.5 vs 2.0 GB/s, and no measurable end-to-end gain for ADB file transfers to a phone.
 
 ## Evidence
 
 <details>
-<summary>20 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > Fast LZ4 compression for Rust with no `unsafe`. Originally derived from [lz4_flex](https://github.com/PSeitz/lz4_flex).
 >
@@ -141,5 +142,21 @@ After a failed match the compressor skips ahead faster than C lz4 or lz4_flex (s
 > byte every `1 << SKIP` misses. C lz4 uses 6, lz4_flex 5. The `Fast` profile uses 3, so incompressible input passes through several times faster, for a few points of ratio.
 >
 > — [github.com/paddor/lz4rip/blob/cf0147600b05fe6cb8fd5c8a0247ca76b5f92…](https://github.com/paddor/lz4rip/blob/cf0147600b05fe6cb8fd5c8a0247ca76b5f92a91/DESIGN.md)
+
+> Cmdr's codec is now `lz4rip` (0.12.10), with pushes in its ratio profile, 2026-11-28.
+>
+> — [github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa…](https://github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa2d/docs/notes/adb-sendrecv-compression-2026-10-30.md)
+
+> across larger compressible inputs on an M3 Max it was 4–10% smaller than `lz4_flex` and compressed 1–14% slower.
+>
+> — [github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa…](https://github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa2d/docs/notes/adb-sendrecv-compression-2026-10-30.md)
+
+> **Codec alone on this Mac** (same files, best of three, in memory): `lz4rip` encodes the tarball at 478 MB/s against `lz4_flex`'s 649 (26% slower, more than the 1–14% above) and decodes it at 2.5 GB/s against 2.0.
+>
+> — [github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa…](https://github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa2d/docs/notes/adb-sendrecv-compression-2026-10-30.md)
+
+> Verdict: no measurable speedup on the phone.
+>
+> — [github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa…](https://github.com/getcmdr/cmdr/blob/a73111af6ea9d824a382f738438c84c51f87aa2d/docs/notes/adb-sendrecv-compression-2026-10-30.md)
 
 </details>

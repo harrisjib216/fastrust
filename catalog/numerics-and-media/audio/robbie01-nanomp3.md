@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [Audio](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Safe, bit-exact Rust port of minimp3; 6% to 21% faster than minimp3's SIMD build on three streams on one Windows x86-64 machine.
 
@@ -23,9 +23,9 @@
 
 ## Verdict
 
-The README's own table supports 'faster than minimp3', but narrowly: 76.0 vs 71.9 MiB/s on real 320 kbps stereo music (about 1.06x), 52.6 vs 47.5 on short blocks (about 1.11x) and 72.7 vs 60.3 on 22 kHz MPEG-2 (about 1.21x). It is one unnamed Windows x86-64 machine with no rustc version, two of the three inputs are conformance vectors, and ARM64 was not timed although CI runs there.
+The README's own table supports 'faster than minimp3', but narrowly: 76.0 vs 71.9 MiB/s on real 320 kbps stereo music (about 1.06x), 52.6 vs 47.5 on short blocks (about 1.11x) and 72.7 vs 60.3 on 22 kHz MPEG-2 (about 1.21x). It is one unnamed Windows x86-64 machine with no rustc version, two of the three inputs are conformance vectors, and the README did not time ARM64; an independent October 2026 comparison on an Apple M2 Pro found minimp3 about twice as fast as nanomp3 0.2 (4.30 vs 8.54 ns/sample).
 
-**Why tier C:** First-party. The Criterion harness that builds minimp3 from source and times it beside nanomp3 is in the repository (cargo bench -p nanomp3-parity), but the README names neither the CPU nor the rustc version, and gives one run with no spread.
+**Why tier B:** The README's numbers are first-party with the Criterion harness in the repository but no CPU or rustc version; an independent downstream user (nanoaudio) timed nanomp3 0.2 against minimp3 on ARM64 with stated hardware, compiler and method, and got the opposite result to the README's x86-64 run.
 
 ## Use it when
 
@@ -52,12 +52,12 @@ nanomp3 is a line-for-line port of minimp3 that keeps its output bit-identical, 
 - Two of the three inputs are minimp3 conformance vectors rather than typical music files
 - The C reference is built with -ftrivial-auto-var-init=zero, which minimp3 is not normally built with; nanomp3 zeroes the same per-frame scratch memory, so both sides pay for it
 - The README notes that its prose was written with an LLM and is due for a rewrite
-- No independent measurement found
+- nanoaudio, an audio library whose MP3 decoder is built on nanomp3 (not a competitor), compared decoders in October 2026 on an Apple M2 Pro with rustc 1.99, median of 11 runs decoding a 128 kbit/s stereo file in memory to i16: nanomp3 0.2 took 8.54 ns/sample against 4.30 for minimp3's C code through the minimp3 0.6 crate, so on ARM64 minimp3 was about 2x faster; the C build flags of that crate differ from nanomp3's own harness.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > **Faster than minimp3.** SIMD kernels (via [`wide`](https://crates.io/crates/wide)) are written so each lane does exactly the scalar arithmetic, so the speedup doesn't cost bit-exactness. Upstream's own SIMD build doesn't manage that.
 >
@@ -114,5 +114,21 @@ nanomp3 is a line-for-line port of minimp3 that keeps its output bit-identical, 
 > *(I’m aware that Claude-prose is grating to read, and I empathize with such concerns. A README rewrite is on the horizon. Please enjoy the library in the meantime.)*
 >
 > — [github.com/robbie01/nanomp3/blob/75f63e3c1192b85dc46fbd3ac43f413ba5…](https://github.com/robbie01/nanomp3/blob/75f63e3c1192b85dc46fbd3ac43f413ba5c73fad/README.md)
+
+> - Host: Apple M2 Pro, macOS-27.0.1 (`aarch64-apple-darwin`), rustc 1.99.0 (b940084d7 2026-09-28).
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
+
+> Every decoder starts from the encoded file in memory, parses its container, and writes interleaved `i16`.
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
+
+> |  | nanomp3 0.2 (frame decoder) | 8.54 | 1.00× | 22.3 KiB state | bit-exact |
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
+
+> |  | minimp3 (C, through minimp3 0.6) | 4.30 | 0.50× | 6.5 KiB state | off by up to 1 LSB, SNR 109 dB |
+>
+> — [github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e…](https://github.com/AlixANNERAUD/nanoaudio/blob/9fcda1cff56e4d10134c4753e69e25008300a3f2/docs/benchmarks.md)
 
 </details>

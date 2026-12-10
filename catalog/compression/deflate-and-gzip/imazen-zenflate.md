@@ -52,11 +52,12 @@ It ports libdeflate's design: whole-buffer compression and decompression instead
 - The headline decoder ranking uses two synthetic 1 MB inputs; the Silesia table, from the same report, puts zlib-rs/flate2 ahead on most files
 - Level numbers are not equivalent across libraries; the report says to compare at matched ratio
 - The shared WSL2 host's Silesia aggregate section was cut for time, and the report says to re-measure before quoting externally
+- An independent user, the scrunch image optimizer, measured zenflate 0.5.0 in December 2026 as oxipng's deflate back end against C libdeflate (rustc 1.100.0, AMD Ryzen 5 7600 on Linux and an Apple M3 Pro); it is not a competitor. At level 11 zenflate wrote byte-identical zlib streams on all 13 PNG fixtures but deflated 6% to 32% slower (median 17%), and whole oxipng runs took up to 7% longer; it did not test miniz_oxide or zlib-rs.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > - Hosts: lilith (AMD Ryzen 9 7950X, Zen 4, Linux/WSL2, shared), zen-train-1
 >
@@ -125,5 +126,25 @@ It ports libdeflate's design: whole-buffer compression and decompression instead
 > If you need to compress a multi-gigabyte stream through a `Write` pipe in constant memory without buffering chunks, [`flate2`](https://crates.io/crates/flate2) (`zlib-rs` or `miniz_oxide` backend) is a great fit.
 >
 > — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/README.md)
+
+> zenflate 0.5.0 as oxipng's deflate back end (#183), against C libdeflate, on the rig and on an M3 Pro.
+>
+> — [github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e7…](https://github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e730d13f3606/docs/benchmarks/2026-12-05-zenflate.md)
+
+> Machines: the rig, AMD Ryzen 5 7600 (6 cores, 12 threads), Linux x86-64; and an Apple M3 Pro (12 cores), macOS, quiet (no other test run).
+>
+> — [github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e7…](https://github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e730d13f3606/docs/benchmarks/2026-12-05-zenflate.md)
+
+> | `screenshot.png` | 2007 ms | 2177 ms | 1.08 |
+>
+> — [github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e7…](https://github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e730d13f3606/docs/benchmarks/2026-12-05-zenflate.md)
+
+> The deflate alone is 6% to 32% slower (median 17%), as in the survey.
+>
+> — [github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e7…](https://github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e730d13f3606/docs/benchmarks/2026-12-05-zenflate.md)
+
+> zenflate wrote the same zlib stream on all 13 fixtures.
+>
+> — [github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e7…](https://github.com/pedrosousa13/scrunch/blob/4d8fa74c50bc6a55f6cb303a0435e730d13f3606/docs/benchmarks/2026-12-05-zenflate.md)
 
 </details>

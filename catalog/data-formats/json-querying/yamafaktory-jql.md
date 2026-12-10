@@ -53,11 +53,12 @@ jql deserialises input with serde_json and applies its small selector language (
 - jql is installed from crates.io (cargo install jql --locked), so the measured version is the latest release rather than the checked-out commit
 - Shared CI runners vary between runs; the hyperfine deviations (±24.1 ms for jq on the large file) are small relative to the gap
 - Only one query shape is measured on large input; other jq workloads (computation, updates) aren't compared and jql can't express many of them
+- The competing jsongrep project's Criterion suite (reports published December 2026, jql-runner 8.1.2 and jaq-core 3.1 as libraries, machine not stated) measured parse + compile + search of one field on a 190 MB GeoJSON file at 1.374 s for jql against 771 ms for jaq (a jq clone) and 427 ms for jsongrep, so jql's edge over jq does not extend to other Rust JSON query engines; it does not run jq itself.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > | Command | Mean Wall Time [ms] | Change | Factor |
 >
@@ -98,5 +99,25 @@ jql deserialises input with serde_json and applies its small selector language (
 > performance:     runs-on: ubuntu-latest
 >
 > — [github.com/yamafaktory/jql/blob/fe5dc8063a385e0e90d187c600b66fe0e60…](https://github.com/yamafaktory/jql/blob/fe5dc8063a385e0e90d187c600b66fe0e60accfa/.github/workflows/release.yml)
+
+> Test data ranges from a small sample JSON to a 190 MB GeoJSON file
+>
+> — [github.com/micahkepe/jsongrep/blob/cf158a5180ed0dd8a9d3ac7793bf09fd…](https://github.com/micahkepe/jsongrep/blob/cf158a5180ed0dd8a9d3ac7793bf09fd0bf20dbc/README.md)
+
+> jql-runner = "8.1.2"
+>
+> — [github.com/micahkepe/jsongrep/blob/cf158a5180ed0dd8a9d3ac7793bf09fd…](https://github.com/micahkepe/jsongrep/blob/cf158a5180ed0dd8a9d3ac7793bf09fd0bf20dbc/Cargo.toml)
+
+> end_to_end/xlarge/jql/simple_field Additional Statistics: Lower bound Estimate Upper bound R² 0.0205225 0.0254367 0.0174800 Mean 1.3263 s 1.3742 s 1.4402 s
+>
+> — [micahkepe.com/jsongrep/end_to_end_xlarge/jql/simple_field/report/in…](https://micahkepe.com/jsongrep/end_to_end_xlarge/jql/simple_field/report/index.html)
+
+> end_to_end/xlarge/jaq/simple_field Additional Statistics: Lower bound Estimate Upper bound R² 0.0322701 0.0451791 0.0340685 Mean 767.66 ms 771.03 ms 774.07 ms
+>
+> — [micahkepe.com/jsongrep/end_to_end_xlarge/jaq/simple_field/report/in…](https://micahkepe.com/jsongrep/end_to_end_xlarge/jaq/simple_field/report/index.html)
+
+> Mean 424.30 ms 426.98 ms 429.59 ms
+>
+> — [micahkepe.com/jsongrep/end_to_end_xlarge/jsongrep/simple_field/repo…](https://micahkepe.com/jsongrep/end_to_end_xlarge/jsongrep/simple_field/report/index.html)
 
 </details>

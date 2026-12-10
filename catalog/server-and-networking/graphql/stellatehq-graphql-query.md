@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md) › [GraphQL servers, parsers and federation routers](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > A GraphQL query-language parser for gateways and proxies that parses about 8.7x faster than graphql-parser on the kitchen-sink query, from first-party M1 numbers.
 
@@ -23,7 +23,7 @@
 
 On the bench's kitchen-sink query graphql_query parsed in 2,886 ns against 25,122 ns for graphql-parser and 36,242 ns for apollo-parser, roughly 8.7x and 12.6x. Printing is on par with graphql-parser. The numbers are old, from an M1 with no compiler version, and apollo-parser builds a lossless syntax tree that keeps whitespace and comments, so it does more work than the other two.
 
-**Why tier C:** First-party; the bencher harness and fixture are in the repository and the bench profile uses LTO, but the README gives only 'an M1 Macbook Pro', with no rustc version or date.
+**Why tier B:** The README's numbers are first-party (an M1 with no rustc version or date), but an independent Criterion comparison on GitHub CI with pinned crate versions and eleven query files measured the same parse-time claim against graphql-parser and confirmed the direction with a smaller margin.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ The AST lives in a bumpalo arena owned by an ASTContext, so a parse makes bump a
 - The benchmark depends on apollo-parser ^0.7 and graphql-parser ^0.4; apollo-parser has moved on to 0.8 and 0.9 previews, and nothing was rerun against them
 - The bench file also times async-graphql-parser, but the README leaves that result out
 - apollo-parser builds a lossless concrete syntax tree, and its 'print' is CST.source_string(), so those rows compare different work
+- Yassin Eldeeb's independent Criterion comparison (October 2024, GitHub CI runner, graphql-query 1.0.0, graphql-parser 0.4.0 and async-graphql-parser 7.0.11, eleven query files, times in microseconds) also found graphql_query fastest on every file, but by 1.3x to 5.5x over graphql-parser (for example 9.95 vs 39.07 on directive.graphql and 585 vs 1,018 on huge.graphql, derived from page data) rather than the README's 8.7x, and 1.3x to 12.9x over async-graphql-parser.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > > Benchmarks performed on an M1 Macbook Pro
 >
@@ -96,5 +97,37 @@ The AST lives in a bumpalo arena owned by an ASTContext, so a parse makes bump a
 > [profile.bench] lto = true
 >
 > — [github.com/StellateHQ/graphql-query/blob/842f47a82935487a75186a2ad8…](https://github.com/StellateHQ/graphql-query/blob/842f47a82935487a75186a2ad8272b4e082a7c1f/Cargo.toml)
+
+> > Note: benchmarks are ran within GitHub CI which might introduce a bit of noise.
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> | Case | asyync-graphql-parser | graphql_query (Stellate) | graphql-parser |
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> | directive.graphql | 37.179 | 9.9479 | 39.072 |
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> | huge.graphql | 7531.799999999999 | 584.98 | 1017.8000000000001 |
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> | input.graphql | 59.565 | 11.213 | 46.371 |
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> | simple-hello.graphql | 10.68 | 8.013 | 10.264 |
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> | introspection.graphql | 107.64 | 14.451 | 54.08 |
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/README.md)
+
+> graphql-query = "1.0.0"
+>
+> — [github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6…](https://github.com/YassinEldeeb/rust-graphql-parsers/blob/134593f403caabab6c9a99fb6477d127d288d930/Cargo.toml)
 
 </details>
