@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md) › [Dataframes and query engines](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust and Scala` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust and Scala` · `Apache-2.0` · 🟢 active
 
 > Spark plugin that runs Spark SQL operators natively on DataFusion; 2x faster than Spark 4.2 on 1 TB TPC-DS, but no faster on ClickBench in an older release.
 
@@ -22,9 +22,9 @@
 
 ## Verdict
 
-The claim is narrow and its own data supports it: on TPC-DS at 1 TB, Comet 1.2.0 ran all 103 queries in 488 s against 994 s for Spark 4.2.0 (2.0x). A separate run by the Ballista team found Comet 1.1.0 1.97x faster than Spark 4.1.3 on TPC-H at 1 TB (derived from page data). The only independent result, ClickBench on one machine with the year-older Comet 0.9.0, found no gain: 1.07x faster by summed hot time and 1.05x slower by geometric mean. So the 2x is for large joins and aggregations on a cluster, not every Spark workload.
+The claim is narrow and its own data supports it: on TPC-DS at 1 TB, Comet 1.2.0 ran all 103 queries in 488 s against 994 s for Spark 4.2.0 (2.0x). A separate run by the Ballista team found Comet 1.1.0 1.97x faster than Spark 4.1.3 on TPC-H at 1 TB (derived from page data). Independently, AWS's Data on EKS team measured Comet 1.0.0 1.57x faster than Spark 3.5.8 on TPC-DS at 3 TB over Parquet and 1.75x over Iceberg on a four-node cluster; ClickBench, on one machine with the year-older Comet 0.9.0, found no gain: 1.07x faster by summed hot time and 1.05x slower by geometric mean. So the 2x is for large joins and aggregations on a cluster, not every Spark workload.
 
-**Why tier C:** First-party: versions, data, run count and every non-default Spark setting are stated and the benchmark scripts are public, but the cluster is described only as r6i instances and the per-query results are charts. The TPC-H corroboration comes from Ballista, a sibling Apache DataFusion project; ClickBench is independent but tested an old release.
+**Why tier B:** Besides the first-party TPC-DS run (versions, data, run count and Spark settings stated, scripts public), AWS's Data on EKS team independently ran TPC-DS at 3 TB on a stated EKS cluster with stated configurations and found Comet 1.0.0 1.57-1.75x faster than Spark 3.5.8, slightly below the project's ~2x; ClickBench is also independent but tested an old release.
 
 ## Use it when
 
@@ -53,11 +53,12 @@ Comet replaces Spark's physical operators and expressions with native implementa
 - ClickBench's Comet result is Comet 0.9.0 from July 2025 on Spark 3.5.6, with off-heap memory taking half of the memory given to Spark and several queries falling back to Spark; it does not reflect Comet 1.2.0
 - ClickBench's 'hot' runs start a new JVM for each query, which hides most of the difference between engines on short queries
 - The Ballista team's TPC-H run is from a sibling Apache DataFusion project and used proprietary scripts for the Spark and Comet columns
+- Independently, AWS's Data on EKS team (which ships blueprints for both Comet and Gluten and builds neither) ran TPC-DS at 3 TB on four r8gd.12xlarge (Graviton4) nodes in 2026, median of 5 iterations: Comet 1.0.0 took 2,318.74 s against 3,650.56 s for Spark 3.5.8 on Parquet (1.57x) and 2,668.29 s against 4,665.47 s on Iceberg (1.75x), with the largest per-query regression 36% on Parquet; in a separate 12-node run, Gluten + Velox 1.6.0 finished 9% faster than Comet 0.16.0.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > **Comet provides a ~2x speedup over Spark 4.2 for TPC-DS @ SF 1000 (1TB), resulting in ~50% cost savings.**
 >
@@ -102,5 +103,33 @@ Comet replaces Spark's physical operators and expressions with native implementa
 > pip install -q pyspark==3.5.5 psutil
 >
 > — [github.com/ClickHouse/ClickBench/blob/89f46f61f8868d5e4ba0adb902c70…](https://github.com/ClickHouse/ClickBench/blob/89f46f61f8868d5e4ba0adb902c70c975e73c3c9/spark/install)
+
+> Our previous TPC-DS 3TB benchmark, comparing Apache DataFusion Comet v1.0.0 with native Spark 3.5.8, delivered: 36% less runtime on Parquet, with a 1.57× speedup. The best query was 69% faster. The largest regression was 36%. 43% less runtime on Iceberg, with a 1.75× speedup.
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-come…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-comet-benchmark)
+
+> Native Spark 3,650.56 Baseline Comet v1.0.0 2,318.74 1.57× (36% less runtime)
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-come…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-comet-benchmark)
+
+> Native Spark 3.5.8 4,665.47 Baseline Comet v1.0.0 (Spark 3.5.8) 2,668.29 1.75× (43% less runtime)
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-come…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-comet-benchmark)
+
+> Benchmarks ran sequentially on the same cluster to ensure identical hardware and eliminate resource contention. Native Spark executed first, followed by Comet.
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-come…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-comet-benchmark)
+
+> r8gd.12xlarge (48 vCPUs, 384GB RAM, 3 × 950GB NVMe SSD)
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-come…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-comet-benchmark)
+
+> 5 (median per query)
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-come…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-datafusion-comet-benchmark)
+
+> Gluten finishes 9% faster (2,239.93s vs 2,467.49s)
+>
+> — [awslabs.github.io/data-on-eks/docs/benchmarks/spark-gluten-velox-co…](https://awslabs.github.io/data-on-eks/docs/benchmarks/spark-gluten-velox-comet-benchmark)
 
 </details>

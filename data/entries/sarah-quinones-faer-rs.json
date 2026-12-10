@@ -40,7 +40,8 @@
   "caveats": [
     "The text tables come from the README as of April 2024 (faer 0.18 era); faer is now 0.24, and the current benchmark pages (2025-09-22, Ryzen 7 8745HS and Xeon Gold 6146) show results only as log-scale charts, so the current gap cannot be quoted.",
     "ndarray was measured through OpenBLAS, which is multi-threaded by default, while plain faer columns are single-threaded; compare faer(par) with ndarray.",
-    "Benchmarks are first-party and give no Rust compiler version or RUSTFLAGS."
+    "Benchmarks are first-party and give no Rust compiler version or RUSTFLAGS.",
+    "An independent criterion run by the author of the competing numeris crate (numeris 0.5.6 docs, Apple Silicon, faer 0.24 against nalgebra 0.34) agrees on the shape: faer was 1.9x faster than nalgebra on a 200x200 dynamic matmul (193 µs vs 361 µs) but 3.6x to 12x slower on 4x4 and 6x6 matmul, LU and Cholesky (58 ns vs 4.9 ns for a 4x4 matmul) (derived from page data); it tested no large decompositions."
   ],
   "tradeoffs": [
     "Larger dependency tree and longer compile times than nalgebra (gemm, pulp, generic code over many scalar types).",
@@ -90,7 +91,27 @@
     {
       "url": "https://faer.veganb.tw/benchmarks/minipc/",
       "quote": "logarithmic in both axes"
+    },
+    {
+      "url": "https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md",
+      "quote": "Compared against nalgebra 0.34 and faer 0.24. All benchmarks run with `cargo bench`."
+    },
+    {
+      "url": "https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md",
+      "quote": "| matmul 200×200 (dyn) | 369 µs | 361 µs | **193 µs** | faer |"
+    },
+    {
+      "url": "https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md",
+      "quote": "| Cholesky 4×4 | 25.2 ns | **11.8 ns** | 139 ns | nalgebra |"
+    },
+    {
+      "url": "https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md",
+      "quote": "faer has high overhead at small sizes due to dynamic dispatch / runtime machinery"
+    },
+    {
+      "url": "https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md",
+      "quote": "| matmul 4×4 | **4.9 ns** | 4.9 ns | 58 ns | ~tie |"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-10"
 }

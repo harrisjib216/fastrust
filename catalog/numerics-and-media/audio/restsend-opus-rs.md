@@ -52,12 +52,13 @@ opus-rs is a line-by-line port of libopus's float build that tracks libopus main
 - One machine (an unnamed AMD Zen 5), one run published on November 18, 2026; the 95% intervals cover measurement noise only, not variation across cases
 - The README's reproduction command names an opus_vs_c_bench target, but Cargo.toml defines only opus_bench, a Criterion suite of internal kernels; the 57-case harness that produced the table is not in the repository
 - The previous README revision reported encoding at 0.70-0.99 and decoding at 0.81-0.98 'in all but three cases', so individual cases vary more than the geometric means suggest
-- No independent measurement found
+- Apart from the rusty-opus fork's emulation of an older release, no independent measurement found
+- The competing rusty-opus fork measured encoding on an i7-14650HX under Windows with its own SIMD kernels switched off to stand in for upstream opus-rs 0.1.23: 105x, 88x and 250x realtime for SILK, Hybrid and CELT, against 390x, 309x and 143x for libopus timed through FFmpeg 8.1.2. Taken together, those rows put that older opus-rs 3.7x and 3.5x slower than libopus on speech and 1.75x faster on CELT music (derived from page data). They describe release 0.1.23, older than the code behind the 0.805 figure, and mix two different harnesses.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > opus-rs is faster than libopus with its SIMD kernels in almost every case measured.
 >
@@ -114,5 +115,45 @@ opus-rs is a line-by-line port of libopus's float build that tracks libopus main
 > | Decoding, all but three cases | 0.81–0.98 |
 >
 > — [github.com/restsend/opus-rs/blob/3e1a9870325c1a7999f5e8740d2b6e6b16…](https://github.com/restsend/opus-rs/blob/3e1a9870325c1a7999f5e8740d2b6e6b161015bf/README.md)
+
+> Two comparison profiles, both on an i7-14650HX (24 threads), Windows.
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> Upstream `restsend/opus-rs` v0.1.23 had x86 AVX2 for pitch/PVQ/comb but **scalar** for the three SILK kernels we vectorized, and **no parallelism**.
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> our AVX2 bricks toggled off (`RUSTY_OPUS_NO_AVX2=1`) = the upstream x86 behavior.
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> | SILK — 16k mono speech @24k | 105× | **135× (+29%)** | **878× (~8.4×)** |
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> | Hybrid — 48k speech @32k | 88× | **114× (+30%)** | ~similar |
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> | CELT — 48k stereo music @128k | 250× | 262× (+5%) | ~similar |
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> | SILK — speech @24k | 135× | 390× | 2.9× slower | **878×** |
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> | Hybrid — speech @32k | 114× | 309× | 2.7× slower | — |
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> | CELT — music @128k | 262× | 143× | **1.8× faster** ⚠ | — |
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
+
+> libopus is FFmpeg 8.1.2 `-c:a libopus -benchmark`
+>
+> — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/docs/benchmarks.md)
 
 </details>

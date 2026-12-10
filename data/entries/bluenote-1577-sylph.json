@@ -41,7 +41,8 @@
     "First-party benchmarks; the text states lower bounds and exact times are in Fig. 2d and Fig. 4e",
     "Kraken2 spent most of its time loading a 134 GB database for each run, which multi-sample runs of Kraken2 could amortize",
     "MetaPhlAn4 and mOTUs3 used their default marker databases while other tools used GTDB-R89, so database size differs between methods",
-    "A speedup from a different algorithm with different outputs (sequence abundance from k-mer containment) rather than a faster implementation of the same method"
+    "A speedup from a different algorithm with different outputs (sequence abundance from k-mer containment) rather than a faster implementation of the same method",
+    "An independent evaluation by the authors of the competing Kun-peng classifier (Briefings in Bioinformatics, 2026), running sylph 0.6.1 with default settings against an 81 GB index built from a 4.3 TB pan-domain genome collection, reports Kun-peng up to 46x faster than sylph with 21x less memory, and says sylph's sensitivity drops on complex environmental samples; that is a much larger database than in sylph's own benchmarks."
   ],
   "tradeoffs": [
     "Species-level profiles only; no per-read taxonomic labels",
@@ -115,7 +116,23 @@
     {
       "url": "https://www.nature.com/articles/s41587-024-02412-y",
       "quote": "sampling approximately one of c k -mers ( c = 200 by default)"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML",
+      "quote": "Compared with Sylph, Kun-peng achieved up to a 46-fold speedup while requiring 21-fold less memory."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML",
+      "quote": "The resulting 4.3 TB sequence collection produced a 1.85 TB hash-index database for Kun-peng and an 81 GB index for Sylph."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML",
+      "quote": "Sylph (v0.6.1)"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML",
+      "quote": "it shows dramatically reduced sensitivity when profiling complex environmental samples"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

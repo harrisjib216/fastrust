@@ -52,11 +52,12 @@ The Rust router keeps a radix trie of past prompts' KV-cache blocks, so a follow
 - vLLM's version is given only in the chart image (v0.6.4post1); vLLM has had many releases since, including its V1 engine.
 - Only the router and prefix cache are Rust; the model execution runs in a Python server with CUDA kernels, so most of the gain is not attributable to Rust.
 - First-party benchmark with no independent reproduction found.
+- The only independent comparison found, a single-author paper (Kolluru, arXiv 2511.17593, November 2025, 4x A100 80GB, Llama 2 7B to 70B), tested TGI v2.3.0, the release before v3, against vLLM v0.6.1 and found vLLM ahead on throughput: it peaked at 3.67x TGI's tokens per second on 7B and 2.1x on 70B, while TGI had the lower time to first token at 25 concurrent users.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > Performance leap: TGI processes 3x more tokens, 13x faster than vLLM on long prompts. Zero config !
 >
@@ -113,5 +114,25 @@ The Rust router keeps a radix trie of past prompts' KV-cache blocks, so a follow
 > This approach is now adopted by downstream inference engines, which we contribute to and recommend using going forward: [vllm](https://github.com/vllm-project/vllm), [SGLang](https://github.com/sgl-project/sglang)
 >
 > — [github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e7…](https://github.com/huggingface/text-generation-inference/blob/b4adbf2f6e2e721280bd0ea5f91d70f7d033f5ed/README.md)
+
+> Llama-2-7B: vLLM achieves peak throughput of 15,243 tokens/sec at 100 concurrent requests, compared to TGI's 4,156 tokens/sec—a 3.67x advantage.
+>
+> — [arxiv.org/html/2511.17593v1](https://arxiv.org/html/2511.17593v1)
+
+> Llama-2-70B: With tensor parallelism across 4 GPUs, vLLM maintains 2.1x higher throughput (3,245 vs 1,544 tokens/sec).
+>
+> — [arxiv.org/html/2511.17593v1](https://arxiv.org/html/2511.17593v1)
+
+> TGI exhibits lower TTFT at low percentiles, making it more responsive for initial user feedback
+>
+> — [arxiv.org/html/2511.17593v1](https://arxiv.org/html/2511.17593v1)
+
+> HuggingFace TGI v2.3.0
+>
+> — [arxiv.org/html/2511.17593v1](https://arxiv.org/html/2511.17593v1)
+
+> GPU: 4x NVIDIA A100 80GB (SXM4)
+>
+> — [arxiv.org/html/2511.17593v1](https://arxiv.org/html/2511.17593v1)
 
 </details>

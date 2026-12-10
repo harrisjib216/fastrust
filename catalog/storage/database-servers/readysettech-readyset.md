@@ -25,7 +25,7 @@
 
 The homepage's "outruns MySQL by 3x and Postgres by 2x" matches Readyset's own September 2026 run, 4.38M against 2.18M and 1.57M queries per second, but only for primary-key lookups that are all cache hits, pushed to saturation from 35 load generators. Its GitLab field test on Azure is the more useful picture: the heaviest cached queries were 5.7x to 26.3x faster at the median, while across all 92 cache-eligible queries the median speedup was about 1x because Postgres already answers primary-key lookups in under a millisecond. The "100x faster queries" line on its blog has no measurement behind it.
 
-**Why tier C:** First-party. Both posts state hardware, versions and method (the GitLab test's scripts are in a public demo repository and the throughput run has a methodology PDF), but nobody independent has published a comparison.
+**Why tier C:** First-party. Both posts state hardware, versions and method (the GitLab test's scripts are in a public demo repository and the throughput run has a methodology PDF). The one independent comparison found, Percona's 2025 sysbench test on small cloud instances, measures a mixed OLTP workload rather than the all-hit lookups behind the 2x claim.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ A cached query is a materialized result kept in a lock-free reader map (left-rig
 - Postgres and MySQL peaked at 1,120 connections in that run; at that concurrency Readyset served 3,189,412 q/s, about 1.5x Postgres's peak (derived from page data)
 - The GitLab test used shallow (TTL-based, 10 s by default) caches on six hand-picked queries; deep caches fed by the replication stream were not tested there
 - Both posts are first-party; the "100x faster" claim on Readyset's blog cites no benchmark
+- Independently, Fernando Laudares Camargos of Percona (a database consultancy that does not sell a query cache) tested Readyset in front of PostgreSQL in July 2025 on 4-vCPU, 4 GB cloud instances with sysbench, caching only the primary-key SELECTs: Readyset averaged 1,425.70 QPS read-only and 1,358.73 read-write against 971.68 and 1,074.33 on the primary alone (about 1.47x and 1.26x, derived from page data), but ProxySQL routing the same queries to a standby replica did better (1,565.14 and 1,913.08) and HAProxy load balancing reached 2,139.74.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > Readyset now outruns MySQL by 3x and Postgres by 2x on the same hardware, with p95 latency under 2.3 ms.
 >
@@ -131,5 +132,29 @@ A cached query is a materialized result kept in a lock-free reader map (left-rig
 > Change License:       Apache License, Version 2.0
 >
 > — [github.com/readysettech/readyset/blob/75aee99fba429e03ded9d26aecdf6…](https://github.com/readysettech/readyset/blob/75aee99fba429e03ded9d26aecdf66141fef1777/LICENSE)
+
+> The test environment is composed of small cloud instances, as indicated in the table below:
+>
+> — [percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-…](https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/)
+
+> Primary 10.128.0.84 4 4 PostgreSQL
+>
+> — [percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-…](https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/)
+
+> ReadySet 10.128.0.113 4 4 ReadySet
+>
+> — [percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-…](https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/)
+
+> I have limited the target SELECTs to the simplest ones from the Sysbench OLTP workload, which happen to also be the most frequently executed queries
+>
+> — [percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-…](https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/)
+
+> haproxy-ro 2139.74 proxysql-rw 1913.08 proxysql-ro 1565.14 readyset-ro 1425.70 readyset-rw 1358.73 primary-rw 1074.33 primary-ro 971.68
+>
+> — [percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-…](https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/)
+
+> ProxySQL is performing better than Readyset, but more so for the read-write traffic than for the read-only traffic, where the differences are much smaller.
+>
+> — [percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-…](https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/)
 
 </details>

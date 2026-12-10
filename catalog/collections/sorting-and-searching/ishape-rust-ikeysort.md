@@ -45,11 +45,12 @@ Instead of comparing elements or making one counting pass per digit like a class
 
 - No hardware, OS, rustc version or units in the README; the harness divides elapsed seconds by the repetition count
 - Benchmarks by the crate's author on one workload (geometric segments)
+- An independent single-threaded comparison by the author of the competing blazing-radix (Apple M4 Pro, Rust 1.98.1, October 2026, i_key_sort 0.12.0) sorted 1,048,576 random keys and had i_key_sort slowest of six radix sorts on u32, u64 and f32 (7.21, 7.62 and 11.1 ms, against 2.68 to 4.03, 3.90 to 6.23 and 3.74 to 5.13 ms for radsort, rdst, voracious_radix_sort and turbosort); std's sort was not in that table.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > It combines binning and counting sort ideas: instead of multiple digit passes, it maps elements directly into power-of-two buckets in a single step, with optional parallel execution.
 >
@@ -106,5 +107,25 @@ Instead of comparing elements or making one counting pass per digit like a class
 > data.sort_by_two_keys(false, |s| s.start().x, |s| s.start().y);
 >
 > — [github.com/ishape-rust/ikeysort/blob/688424e09b7758d04e62e350160d16…](https://github.com/ishape-rust/ikeysort/blob/688424e09b7758d04e62e350160d164c7384f54b/performance/rust_app/src/solver/sort.rs)
+
+> Libraries: radsort 0.1.1, rdst 0.20.14, voracious_radix_sort 1.2.0, turbosort 0.2.1 and i_key_sort 0.12.0.
+>
+> — [github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a314…](https://github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a3145a6bac2fd2f18a8b/README.md)
+
+> Apple M4 Pro, Rust 1.98.1, measured 2026-10-17.
+>
+> — [github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a314…](https://github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a3145a6bac2fd2f18a8b/README.md)
+
+> | u32 | **2.03** | 3.02 | 2.89 | 4.03 | 2.68 | 7.21 |
+>
+> — [github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a314…](https://github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a3145a6bac2fd2f18a8b/README.md)
+
+> | u64 | **2.69** | 6.23 | 5.19 | 3.90 | 4.61 | 7.62 |
+>
+> — [github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a314…](https://github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a3145a6bac2fd2f18a8b/README.md)
+
+> | f32 | **2.34** | 3.99 | 3.94 | 5.13 | 3.74 | 11.1 |
+>
+> — [github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a314…](https://github.com/metacircu1ar/blazing-radix/blob/016dd0c0dd02dcc7e762a3145a6bac2fd2f18a8b/README.md)
 
 </details>

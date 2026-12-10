@@ -48,11 +48,12 @@ Patterns compile to a flat list of literal characters and wildcard steps, matche
 - The regex comparison is not representative: Cargo.toml sets default-features = false on regex, and criterion enables only std, so regex runs without its perf features
 - regex_lite is constructed from the wildcard patterns (FULL_TEXT_PATTERN, COMPLEX_PATTERN), not the regex translations, so its column does not measure the same match
 - A single input string, and no hardware stated
+- An independent run of a benchmark modelled on wildmatch's, by the author of the competing wildflower crate (undated, machine and crate versions not stated), had wildmatch 2.0x and 4.5x faster than glob at matching (416 vs 832 ns, 494 vs 2,222 ns) but level with regex on the text case (416 vs 415 ns) and slower on the complex one (494 vs 409 ns), while wildflower itself matched in 7 and 104 ns (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-08</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > | compiling/text    |    **462 ns** |  39,714 ns |   1,470 ns     | 13,210 ns
 >
@@ -81,5 +82,25 @@ Patterns compile to a flat list of literal characters and wildcard steps, matche
 > const COMPLEX_PATTERN: &str = "Lorem?ipsum*dolore*ea* ?????ata*."; const COMPLEX_REGEX: &str = "^Lorem.ipsum.*dolore.*ea.* .....ata.*\\.$";
 >
 > — [github.com/becheran/wildmatch/blob/df84b98eaa35ed94f15301666d19d1e1…](https://github.com/becheran/wildmatch/blob/df84b98eaa35ed94f15301666d19d1e1f101cc09/benches/patterns.rs)
+
+> Using a benchmark similar to the one found in wildmatch ([source](https://github.com/becheran/wildmatch/blob/master/benches/patterns.rs)), I obtained the following results on my machine:
+>
+> — [github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e27…](https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md)
+
+> | Benchmark         | wildflower | wildmatch |      regex |     glob |
+>
+> — [github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e27…](https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md)
+
+> | compiling/text    |     362 ns |    390 ns | 131,770 ns | 2,041 ns |
+>
+> — [github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e27…](https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md)
+
+> | matching/text     |       7 ns |    416 ns |     415 ns |   832 ns |
+>
+> — [github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e27…](https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md)
+
+> | matching/complex  |     104 ns |    494 ns |     409 ns | 2,222 ns |
+>
+> — [github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e27…](https://github.com/cassaundra/wildflower/blob/f7428c1b8aecccda1cf3f9f9b2e2721e04bb538c/README.md)
 
 </details>

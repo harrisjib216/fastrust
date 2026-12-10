@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Command-line tools](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `BSD-3-Clause` · 🔴 abandoned
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `BSD-3-Clause` · 🔴 abandoned
 
 > A du replacement whose parallel mode beat du -hacd2 by up to about 1.7x on large directories in its own table, while its default mode was slower on all four.
 
@@ -21,7 +21,7 @@
 
 In its own table only the parallel `sn p` mode beats du, on three of four directories, by 1.06x to 1.69x (derived from page data); the default `sn d` is slower than du on all four, and on a 7 MB directory `sn p` takes 19.48 ms against du's 10.13 ms. It also measures file sizes rather than disk usage, so it does less work than du, and it has been unmaintained since 2021.
 
-**Why tier C:** First-party table timed with Gabriel Gonzalez's bench tool; directory contents, hardware, filesystem and cache state are not described.
+**Why tier B:** First-party table with no hardware, filesystem or cache state; independently, the diskus README (a competitor) timed `sn p` against du with hyperfine on a described 15 GB folder, cold and warm, and found it slightly slower than du in both.
 
 ## Use it when
 
@@ -49,11 +49,12 @@ In its own table only the parallel `sn p` mode beats du, on three of four direct
 - `sn` reports file sizes, du reports disk usage, so the two do different work
 - Only `sn p`, which may use more threads than du, wins; `sn d` loses on every row
 - Unmaintained since February 2021
+- Independently, sharkdp's diskus README (a competing disk-usage tool) timed tin-summer with hyperfine on a 15 GB folder of 400k files in September 2019, with sn's thread count tuned by a parameter scan: `sn p -d0 -j8` took 18.094 s against 17.776 s for `du -sh` with a cold cache and 1122.2 ms against 1098.3 ms warm, so it was slightly slower than du in both, while diskus was about 10x and 2.2x faster than du.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > `sn` is also a replacement for `du`. It has nicer output, saner commands and defaults, and it even runs faster on big directories thanks to multithreading.
 >
@@ -78,5 +79,29 @@ In its own table only the parallel `sn p` mode beats du, on three of four direct
 > * Reads file sizes, not disk usage
 >
 > — [github.com/vmchale/tin-summer/blob/4ad8a7e197af9baddb87f69c5cc1b894…](https://github.com/vmchale/tin-summer/blob/4ad8a7e197af9baddb87f69c5cc1b894039f4ecb/README.md)
+
+> a moderately large folder (15GB, 100k directories, 400k files)
+>
+> — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
+
+> The optimal number of threads for `sn` (`-j` option) was determined via `hyperfine --parameter-scan`.
+>
+> — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
+
+> | `du -sh` | 17.776 ± 0.549 | 17.139 | 18.413 | 10.18 |
+>
+> — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
+
+> | `sn p -d0 -j8` | 18.094 ± 0.566 | 17.482 | 18.579 | 10.36 |
+>
+> — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
+
+> | `du -sh` | 1098.3 ± 10.0 | 1087.8 | 1122.4 | 2.20 |
+>
+> — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
+
+> | `sn p -d0 -j8` | 1122.2 ± 18.2 | 1107.3 | 1170.1 | 2.24 |
+>
+> — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
 
 </details>

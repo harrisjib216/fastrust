@@ -22,7 +22,7 @@
 
 ## Verdict
 
-Lingua's selling point is accuracy on short text, and its README says that comes 'at the cost of being noticeably slower than other language detectors'. Its own tables show how much: single-threaded it is 21x (low accuracy, 16 languages) to 131x (high accuracy, 75 languages) slower than CLD2, and even multi-threaded it takes 11.81 sec where CLD2 takes 1.70. The Python README's 'one of the fastest' holds only against pure-Python detectors, which it beats 13x to 54x.
+Lingua's selling point is accuracy on short text, and its README says that comes 'at the cost of being noticeably slower than other language detectors'. Its own tables show how much: single-threaded it is 21x (low accuracy, 16 languages) to 131x (high accuracy, 75 languages) slower than CLD2, and even multi-threaded it takes 11.81 sec where CLD2 takes 1.70. The Python README's 'one of the fastest' holds only against the pure-Python detectors in its own table, which it beats 13x to 54x; in an independent 2026 run py3langid was 16x to 22x faster than Lingua, and Langdetect was faster on paragraphs.
 
 **Why tier C:** First-party tables with public criterion and accuracy-report code and a stated machine, but no rustc version; the Python and Rust READMEs show different CLD2 times for the same Lingua times, and the run behind each row isn't documented.
 
@@ -50,11 +50,12 @@ It isn't fast against CLD2, by design: Lingua scores n-grams of length 1 to 5 ag
 - The same Lingua times (11.81 and 21.13 sec) appear in the Python README of November 2023 next to a CLD 2 time of 8.65 sec, and in the Rust README of March 2026 next to 1.70 sec; before March 2026 the Rust README gave Lingua 4.33 and 9.84 sec and CLD 2 1.67 sec
 - The March 2026 update slowed every Lingua row of the criterion table (low accuracy, common languages from 170.82 ms to 492.50 ms) while the CLD 2 row also changed (9.31 ms to 23.92 ms), so the run-to-run conditions are unclear
 - No rustc version or OS details; first-party numbers
+- An independent April 2026 run by the author of the competing papagan detector (Apple Silicon, 8 cores, median of 7) timed the Python lingua-language-detector with all languages at 3,700 ms on 35k tokens of Tatoeba sentences and 2,676 ms on 87k tokens of news paragraphs, against 224 and 121 ms for py3langid and 6,959 and 1,349 ms for langdetect: 16x and 22x slower than py3langid, 1.9x faster than langdetect on sentences and 2.0x slower on paragraphs (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>16 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > The results  below have been produced on an iMac 3.6 Ghz 8-Core Intel Core i9 with 40 GB RAM. Whichlang has the shortest processing time, Lingua the longest.
 >
@@ -119,5 +120,37 @@ It isn't fast against CLD2, by design: Lingua scores n-grams of length 1 to 5 ag
 > cld2 = { version = "1.0.2", optional = true }
 >
 > — [github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3…](https://github.com/pemistahl/lingua-rs/blob/3fd2c23ef4704cf18bfe58ed55f62c3a77592826/Cargo.toml)
+
+> Measured on Darwin arm64, 2026-04-22, all-langs release build, 8 cores. Median of 7 full-sweep iterations per cell.
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> | Python | py3langid | 35k | 222 KB | 223.59 | 6 442 | — | — | — |
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> | Python | py3langid | 87k | 620 KB | 120.81 | 1 395 | — | — | — |
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> | Python | langdetect | 35k | 222 KB | 6 959.25 | 200 526 | — | — | — |
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> | Python | langdetect | 87k | 620 KB | 1 348.72 | 15 570 | — | — | — |
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> | Python | lingua (all langs) | 35k | 222 KB | 3 700.01 | 106 613 | — | — | — |
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> | Python | lingua (all langs) | 87k | 620 KB | 2 675.98 | 30 893 | — | — | — |
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
+
+> papagan-py/.venv/bin/pip install py3langid langdetect lingua-language-detector
+>
+> — [github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e…](https://github.com/suleymanozkeskin/papagan/blob/c5c5b59162b8d7dd4ba6fe225e699c43e4d8ab0c/README.md)
 
 </details>

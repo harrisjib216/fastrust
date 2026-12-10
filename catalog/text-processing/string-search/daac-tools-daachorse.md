@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md) › [String and byte search](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Double-array Aho-Corasick that searched 1.1x to 4.3x faster than the aho-corasick crate in its authors' benchmarks, with far less memory than aho-corasick's DFA.
 
@@ -24,7 +24,7 @@
 
 In the authors' August 2026 run daachorse 5.0.0 is faster than the better of aho-corasick 1.1.4's NFA and DFA in every cell of the overlapping and leftmost-first tables, from 1.09x on 100K English words to 4.3x on the o200k_base token set, and it uses a fraction of the DFA's memory. The gap is smallest on large English word lists.
 
-**Why tier C:** First-party results on the project wiki with the machine stated and the benchmark code public (daac-tools/stringmatch-bench), but no rustc version, and the published benchmark code pins daachorse 3.0.3 rather than the 5.0.0 that was reported.
+**Why tier B:** Besides the authors' own results (machine stated, benchmark code public but pinned to an older daachorse), VirusTotal's YARA-X team, which does not develop either crate, measured the same aho-corasick-to-daachorse swap on a real scanning workload.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ The automaton is a compact double array: each state takes 12 bytes and a transit
 - Baseline is aho-corasick 1.1.4; 1.1.5 was released on 2026-08-03, days before the run
 - An April 2026 version of the same chart had aho-corasick's DFA ahead of daachorse bytewise on Word15K (2.44 vs 3.97 ms); the current lead depends on the 4.0 and 5.0 changes (root table, q-gram prefilter)
 - Search time only: build time is benchmarked in stringmatch-bench but not reported, and few-pattern workloads where aho-corasick can use its SIMD packed searcher were not measured
+- Independently, VirusTotal's YARA-X team measured the swap from aho-corasick to daachorse in a real scanner (blog post of May 2026, YARA Forge rule set over 500 VirusTotal files totalling about 24 GB): whole-scan time fell from 57.584 s to 26.152 s, 2.20x; this is end-to-end scan time, not search time alone, and the team had contributed API changes to daachorse to make the switch but does not develop it.
 
 ## Evidence
 
 <details>
-<summary>22 quotes from the sources, checked 2026-12-05</summary>
+<summary>27 quotes from the sources, checked 2026-12-10</summary>
 
 > | Library                  | Word100 | Word5K  | Word15K | Word100K | cl100k_base | o200k_base | UniDic   |
 >
@@ -147,5 +148,25 @@ The automaton is a compact double array: each state takes 12 bytes and a transit
 > a match-candidate prefilter based on 2-grams is enabled by default.
 >
 > — [github.com/daac-tools/daachorse/blob/7e94aa16917fd97c19f77f5791117b…](https://github.com/daac-tools/daachorse/blob/7e94aa16917fd97c19f77f5791117bd1ba4018f4/README.md)
+
+> Using the full rule set from [YARA Forge](https://yarahq.github.io/) across a corpus of 500 random VirusTotal files (totaling ~24GB)
+>
+> — [github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423…](https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md)
+
+> | YARA-X (daachorse) | 26.152s | — |
+>
+> — [github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423…](https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md)
+
+> | YARA-X (aho_corasick) | 57.584s | YARA-X with daachorse is 2.20x faster |
+>
+> — [github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423…](https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md)
+
+> upstream contributions were made to `daachorse` to align its API closer to the familiar `aho_corasick` crate.
+>
+> — [github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423…](https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md)
+
+> date: 2026-05-13T13:20:00+02:00
+>
+> — [github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423…](https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md)
 
 </details>

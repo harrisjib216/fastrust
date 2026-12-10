@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Rust-powered Python packages](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust core (ammonia and html5ever, through PyO3) with a Python API` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust core (ammonia and html5ever, through PyO3) with a Python API` · `MIT` · 🟢 active
 
 > Python bindings to the Rust ammonia HTML sanitizer; about 20x faster than bleach on one page in its README.
 
@@ -25,7 +25,7 @@
 
 nh3's README says it is about 20 times faster than bleach and shows the measurement: cleaning the google.com home page took 2.85 ms with bleach and 138 µs with nh3, a 20.7x gap (derived from page data). The comparison is a single IPython session on one page from 2023, but the size of the gap is what you would expect from replacing an html5lib-based sanitizer with a compiled one.
 
-**Why tier C:** First-party, with the machine (MacBook Air M2) and Python version stated and the code shown, but the input is whatever google.com served that day, the library versions are not given, and there is no independent measurement.
+**Why tier B:** Besides nh3's own README timing, a 2026 pyperf benchmark published by turbohtml (a competitor of both libraries), with Python version and machine stated, measured nh3 about 22-28x faster than bleach on realistic user content; library versions are not given on the page.
 
 ## Use it when
 
@@ -49,13 +49,14 @@ Sanitizing is done by ammonia, which parses with html5ever (a spec-compliant HTM
 ## Problems with the evidence
 
 - A single %timeit run from January 2023 on one page whose HTML is not pinned; the nh3 and bleach versions are not given
-- No independent benchmark found
+- The README figure itself is first-party
 - bleach was deprecated in January 2023, so the comparison is against a library many projects are leaving anyway
+- Independently, the turbohtml project (a C-based Python HTML library by tox-dev that competes with both nh3 and bleach) measured sanitizing with pyperf on CPython 3.14.6 on an Apple M4 in 2026: nh3 took 5.22 µs vs bleach's 147 µs on a short comment and 135 µs vs 2.97 ms on a 4 KiB post, about 28x and 22x (derived from page data), in line with nh3's 20x; turbohtml itself was faster than nh3 on both, and its documentation page is unversioned.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>10 quotes from the sources, checked 2026-12-10</summary>
 
 > A quick benchmark showing that nh3 is about 20 times faster than the deprecated [bleach](https://pypi.org/project/bleach/) package. Measured on a MacBook Air (M2, 2022).
 >
@@ -80,5 +81,21 @@ Sanitizing is done by ammonia, which parses with html5ever (a spec-compliant HTM
 > ammonia = "4.1.4"
 >
 > — [github.com/messense/nh3/blob/6b5063d3e715f7c5d547affa86c9ff63f1932e…](https://github.com/messense/nh3/blob/6b5063d3e715f7c5d547affa86c9ff63f1932e6f/Cargo.toml)
+
+> Every number here comes from pyperf on CPython 3.14.6 (a release build) on an Apple M4 running macOS 26.
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> nh3 (the Rust ammonia binding), bleach (its end-of-life predecessor, on html5lib)
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> comment 3.35 µs 5.22 µs (1.6x ±7%) 32.9 µs (9.9x ±20%) 59.3 µs (17.8x ±8%) 147 µs (43.8x ±15%)
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> post 4 KiB 44.4 µs 135 µs (3.1x ±6%) 532 µs (12.0x ±5%) 3.8 ms (85.7x ±7%) 2.97 ms (66.9x ±5%)
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
 
 </details>

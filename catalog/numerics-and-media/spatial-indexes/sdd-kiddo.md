@@ -56,11 +56,12 @@ The immutable tree stores its points in leaf buckets (32 by default) and its ste
 - nabo's k-NN query returns a Vec even for one neighbour, while Kiddo's nearest_one doesn't allocate.
 - The kdtree-crate comparison is from Kiddo v1 in 2021, shown only as charts; neither kdtree nor rstar appears in the current suite.
 - The comparison suite and webapp are by Kiddo's author, and the webapp's data file differs slightly from the suite's (it carries other Kiddo v5 variants and no v5 construction times).
+- An independent paper on RustKNN (arXiv 2610.16940, October 2026), whose authors wrote their own kd-tree and cover trees, ran kiddo 5.3.2's ImmutableKdTree on all-nearest-neighbour search and found it 9x faster than their kd-tree on 16-dimensional pendigits (7.8 vs 72 ms) but 2.9x slower on covtype and 2.0x slower on 784-dimensional MNIST (8.31M vs 4.09M ms), so kiddo's lead depends on the data, as the paper notes.
 
 ## Evidence
 
 <details>
-<summary>21 quotes from the sources, checked 2026-12-08</summary>
+<summary>25 quotes from the sources, checked 2026-12-10</summary>
 
 > The results of all the below benchmarks are viewable in an interactive webapp over at [https://sdd.github.io/kd-tree-comparison-webapp/](https://sdd.github.io/kd-tree-comparison-webapp/).
 >
@@ -145,5 +146,21 @@ The immutable tree stores its points in leaf buckets (32 by default) and its ste
 > Kiddo's optimised `nearest_one()` method gives a huge performance advantage for single item queries, with up to 9x faster performance.
 >
 > — [github.com/sdd/kiddo_v1/blob/e2cf5b0d4f3d06971d97671c95fb54e993cd05…](https://github.com/sdd/kiddo_v1/blob/e2cf5b0d4f3d06971d97671c95fb54e993cd058f/README.md)
+
+> For the cross-codebase column we used kiddo 5.3.2, an actively maintained independent Rust kd-tree crate
+>
+> — [arxiv.org/html/2610.16940v1](https://arxiv.org/html/2610.16940v1)
+
+> faster on pendigits (7.8 vs. 72 ms) while being 2.9
+>
+> — [arxiv.org/html/2610.16940v1](https://arxiv.org/html/2610.16940v1)
+
+> slower on mnist (8.31M vs. 4.09M ms): each wins on different data.
+>
+> — [arxiv.org/html/2610.16940v1](https://arxiv.org/html/2610.16940v1)
+
+> Our kd-tree and kiddo implement the same algorithm, yet kiddo is 9
+>
+> — [arxiv.org/html/2610.16940v1](https://arxiv.org/html/2610.16940v1)
 
 </details>

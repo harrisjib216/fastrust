@@ -6,8 +6,8 @@
   "baseline": "fdupes (2.1.1 on SSD, 1.6.1 on HDD) and jdupes (1.18.2 on SSD, 1.9 on HDD), with rmlint, rdfind, czkawka, yadf, dupe-krill and dupeGuru alongside",
   "verdict": "confirm",
   "verdict_reason": "In the README's cold-cache runs fclones found the duplicates among 1.46 million files on an NVMe SSD in 34.59 s against 5:46.19 for fdupes and 5:01.91 for jdupes (about 10x and 9x), and on a 7200 RPM disk in 19.45 s against 1:33.71 and 1:18.47 (about 4.8x and 4x). The runs are first-party and from 2021, with fclones 0.12 and 0.9; on the HDD rdfind was within 1.7x.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party; both machines, kernels, tool versions and file-set sizes are stated and the HDD commands are given, but the file sets are private and the SSD command lines are not shown.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party runs with both machines, kernels, tool versions and file-set sizes stated; independently, yadf's author (a competitor) measured fclones 4.4x faster than jdupes with a cold cache and 2.3x warm on a stated NVMe machine, confirming the direction with a smaller gap. The file sets in both are private.",
   "claimed_speedup": "SSD, 1,460,720 paths and 316 GB, page cache dropped before each run: fclones 0.12.1 0:34.59 vs fdupes 2.1.1 5:46.19, jdupes 1.18.2 5:01.91, rdfind 5:53.07, rmlint 2:28.43 and czkawka 3.1.0 2:09.00; about 10x fdupes, 8.7x jdupes and 4.3x rmlint (derived from page data). Peak memory 266 MB vs 342 MB (fdupes) and 942 MB (rmlint). HDD, 51370 paths and 2 GB: fclones 0.9.1 0:19.45 vs fdupes 1.6.1 1:33.71, jdupes 1.9 1:18.47 and rdfind 0:33.70; about 4.8x fdupes, 4x jdupes and 1.7x rdfind (derived from page data).",
   "workload": "Find groups of identical files in a large directory tree, cold page cache: 1.46 million files (316 GB) on a laptop NVMe SSD, and 51,370 files (2 GB, 6,811 duplicates) on a 7200 RPM SATA disk",
   "metric": "time",
@@ -41,7 +41,8 @@
     "First-party runs from 2021 with fclones 0.12.1 and 0.9.1; the current release is 0.35.0 and every competitor has also moved on (czkawka is now 12.x)",
     "The two tables use different machines, file sets and versions, so the SSD and HDD numbers are not comparable with each other",
     "The file sets are the author's own and the SSD command lines are not shown",
-    "fdupes and jdupes run single-threaded, so on the SSD much of the gap is parallelism; on the HDD every tool, fclones included, ran on one thread"
+    "fdupes and jdupes run single-threaded, so on the SSD much of the gap is parallelism; on the HDD every tool, fclones included, ran on one thread",
+    "Independently, the author of yadf (a competing Rust duplicate finder) benchmarked fclones 0.29.3 against jdupes 1.14.0 with hyperfine on a home directory of over 700k paths and 39 GB on an NVMe SSD (Intel i9-8950HK, Ubuntu 20.04), in the README shipped with yadf 1.3.0 in July 2024 (the run used yadf 1.1.0): 68.950 s vs 303.907 s with a cold cache (4.4x) and 7.435 s vs 16.787 s warm (2.3x, both derived from page data), a smaller cold-cache gap than fclones' own 8.7x; yadf itself was faster than fclones in both runs."
   ],
   "tradeoffs": [
     "No byte-by-byte comparison: a 128-bit hash collision, however unlikely, would be reported as a duplicate",
@@ -87,7 +88,35 @@
     {
       "url": "https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md",
       "quote": "Note that there is no byte-by-byte comparison of files anywhere. All available hash functions are at least \n128-bit wide"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "My home directory contains upwards of 700k paths and 39 GB of data"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "| [`fclones`][0]                  |  0.29.3 | 68.950 ± 3.694 | 63.165 | 73.534 |"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "| [`jdupes`][1]                   |  1.14.0 | 303.907 ± 11.578 | 277.618 | 314.226 |"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "| [`fclones`][0]                  |  0.29.3 | 7.435 ± 1.609 | 4.622 | 9.317 |"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "| [`jdupes`][1]                   |  1.14.0 | 16.787 ± 0.208 | 16.484 | 17.178 |"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "CPU: Intel i9-8950HK (12) @ 4.800GHz"
+    },
+    {
+      "url": "https://docs.rs/crate/yadf/1.3.0/source/README.md",
+      "quote": "I recommend `fclones` as it has more hardware heuristics."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

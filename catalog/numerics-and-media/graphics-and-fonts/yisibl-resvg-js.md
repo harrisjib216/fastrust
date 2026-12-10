@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [2D graphics and font rendering](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MPL-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MPL-2.0` · 🟢 active
 
 > Node.js and Wasm binding of the resvg SVG renderer; its single 2021 benchmark has it 1.33x faster than sharp and 2x faster than svg2img on one SVG.
 
@@ -21,9 +21,9 @@
 
 ## Verdict
 
-The only published comparison, from October 2021, has resvg-js at 12 ops/s against sharp's 9 and svg2img's 6 when rendering one SVG at 1200 px wide. That is 1.33x and 2x, measured in whole operations per second on unstated hardware, and the sharp task re-read the SVG from disk on every iteration while resvg-js got the bytes preloaded.
+The project's own comparison, from October 2021, has resvg-js at 12 ops/s against sharp's 9 and svg2img's 6 when rendering one SVG at 1200 px wide. That is 1.33x and 2x, measured in whole operations per second on unstated hardware, and the sharp task re-read the SVG from disk on every iteration while resvg-js got the bytes preloaded. An independent 2023 run found the lead depends on the image: 8.1x over sharp on a small icon, 1.6x on a mid-size drawing, and none on a large illustration.
 
-**Why tier C:** First-party benny run with the script in the repository, but no hardware, OS or Node.js version, a single SVG, and integer ops/s from 2021.
+**Why tier B:** Besides the first-party 2021 run (no hardware or versions), an independent 2023 benchmark by a competing renderer's author, with machine, Node.js and sharp versions stated, measured resvg-js against sharp and svg2img on four SVGs.
 
 ## Use it when
 
@@ -46,15 +46,16 @@ resvg parses the SVG into a simplified render tree (usvg) and rasterises it with
 
 ## Problems with the evidence
 
-- The benchmark is from October 2021 (resvg-js 1.0.4) and has not been re-run
+- The project's benchmark is from October 2021 (resvg-js 1.0.4) and has not been re-run by the project
 - No hardware, OS or Node.js version is stated, and ops/s are whole numbers, so small differences are not resolvable
 - The sharp task passes a file path, so it reads and parses the file from disk on every iteration; resvg-js and svg2img are given the bytes in memory
 - The README notes that calling the Wasm build from Node.js is slower than the native addon
+- An independent benchmark by the author of the competing svg2png-wasm (May 2023, 2-core Xeon Platinum 8370C, Node.js 18, sharp 0.32.1) rendered four SVGs: resvg-js was 8.1x faster than sharp on a small icon (6059 vs 748 ops/s), 1.64x on the tiger (46 vs 28), 1.05x on a text sample (13.8 vs 13.2) and level on a large illustration (0.21 vs 0.209), and 1.31x faster than svg2img on the tiger (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > Running "resize width" suite...   resvg-js(Rust):     12 ops/s    sharp:     9 ops/s    skr-canvas(Rust):     7 ops/s    svg2img(canvg and node-canvas):     6 ops/s
 >
@@ -87,5 +88,53 @@ resvg parses the SVG into a simplified render tree (usvg) and rasterises it with
 > "version": "1.0.4",
 >
 > — [github.com/yisibl/resvg-js/blob/9701711d6e9b6d026f2f61c85cda5d4ba6a…](https://github.com/yisibl/resvg-js/blob/9701711d6e9b6d026f2f61c85cda5d4ba6a872a9/package.json)
+
+> CPU: (2) x64 Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> sharp: ^0.32.1 => 0.32.1
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> _Sat May 20 2023 04:28:18 GMT+0000 (Coordinated Universal Time)_
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |resvg-js|**6059 ops/s, ±0.47%**|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |sharp|748 ops/s, ±1.74%|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |resvg-js|**46 ops/s, ±0.33%**|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |sharp|28 ops/s, ±0.26%|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |resvg-js|**13.8 ops/s, ±0.12%**|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |sharp|13.2 ops/s, ±0.99%|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |resvg-js|0.21 ops/s, ±0.08%|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |sharp|0.209 ops/s, ±21.22%|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
+
+> |svg2img|35 ops/s, ±0.28%|
+>
+> — [github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef44…](https://github.com/ssssota/svg2png-wasm/blob/acb16084e7fbe3d93f9e196044ef4450cbb10fe8/benchmark/README.md)
 
 </details>

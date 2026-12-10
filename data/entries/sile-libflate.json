@@ -6,8 +6,8 @@
   "baseline": "flate2 at Compression::default() (in 2017 backed by the C miniz library; today by miniz_oxide), and the inflate crate",
   "verdict": "reject",
   "verdict_reason": "Its own informal benchmark does not show it beating the default. Encoding was 17% faster than flate2 but produced 11% larger output (83.3 MB vs 74.7 MB), so it was not doing the same work; decoding was 1.41x slower than flate2 and only beat the inflate crate. Those numbers are from 2017, and flate2's default backend has since moved to miniz_oxide, so nothing newer supports choosing libflate for speed.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party, an \"informal benchmark\" from 2017 on a public Wikipedia dump with the flate_bench program in the repository; no hardware or toolchain stated.",
+  "evidence_tier": "B",
+  "tier_reason": "The project's own figures are a 2017 informal run with no hardware or toolchain; an independent 2026 benchmark by a competing crate's maintainers, with versions, machine and build settings stated, re-measured libflate against flate2's backends on the same compress and decompress tasks.",
   "claimed_speedup": "enwiki-latest-all-titles-in-ns0 (265M): encode libflate elapsed=8.137013s, size=83259010 vs flate2 elapsed=9.814607s, size=74692153; decode libflate elapsed=1.354556s vs flate2 elapsed=0.960907s vs inflate elapsed=1.926142s. libflate encodes 1.21x faster with 11% larger output and decodes 1.41x slower than flate2 (derived from page data).",
   "workload": "Compressing and decompressing the 265 MB English Wikipedia all-titles dump as raw DEFLATE, single pass, wall-clock time.",
   "metric": "time; compressed size",
@@ -36,7 +36,8 @@
   ],
   "caveats": [
     "The benchmark is from December 2017; flate2's default backend then was the C miniz library, not today's miniz_oxide, and neither side has been re-measured in the README",
-    "Encoder comparison is at different compression ratios, so the encode times are not like-for-like"
+    "Encoder comparison is at different compression ratios, so the encode times are not like-for-like",
+    "An independent July 2026 benchmark by the makers of the competing zenflate (Ryzen 9 7950X, no target-cpu=native) measured libflate 2.3.0 against current crates: compressing 1 MB of mixed data took 28.81 ms at its only setting against 14.63 ms for miniz_oxide 0.9.1 at level 6, and decompressing took 4.06 ms against 1.81 ms, with libflate the slowest decoder on every Silesia file but one (34.85 ms on dickens against 18.48 ms for miniz_oxide); libflate is used through its io::Read/io::Write adapters, as the benchmark notes."
   ],
   "tradeoffs": [
     "Larger compressed output than flate2 at default settings"
@@ -61,7 +62,43 @@
     {
       "url": "https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/flate_bench/src/main.rs",
       "quote": "flate2::write::DeflateEncoder::new(BenchWriter::new(), flate2::Compression::default()),"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| [libflate](https://crates.io/crates/libflate) | 2.3.0 | Rust, compress + decompress (no level knob) |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| [miniz_oxide](https://crates.io/crates/miniz_oxide) | 0.9.1 | Rust, compress + decompress |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "- Date: 2026-07-13"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| miniz_oxide | 2.81 ms | 14.63 ms | 15.97 ms | 15.33 ms (L9) |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| libflate | — | 28.81 ms (single default setting) | — | — |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| miniz_oxide | 89.0 µs | 69.2 µs | 1.81 ms | 2.10 ms |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| libflate | 110.6 µs | 179.8 µs | 4.06 ms | 5.09 ms |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "| dickens | 13.11 | 8.67 | 11.30 | 11.07 | 13.33 | 11.84 | 18.48 | 20.98 | 34.85 |"
+    },
+    {
+      "url": "https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md",
+      "quote": "Local WSL2 run (7950X)"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

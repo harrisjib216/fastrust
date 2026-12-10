@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md) › [Maps and sets](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > Minimal perfect hash function built for query throughput: at least 2.1x faster to query than PTHash and other MPHFs on 300 M keys, and near one memory access per lookup.
 
@@ -23,7 +23,7 @@
 
 In a peer-reviewed SEA 2025 evaluation on 300 million string keys, PtrHash is at least 2.1x faster to query than every other MPHF and 3.3x faster with streaming queries, while being as fast or faster to build; on 10^9 integer keys queries reach 12 ns per key in a loop and 8 ns streamed, near the cost of one random memory access.
 
-**Why tier C:** First-party academic paper with public evaluation code (the evals branch and a fork of MPHF-Experiments) and a fully described machine, but no rustc version or build flags are stated.
+**Why tier B:** An independent survey by other MPHF researchers re-measured PtrHash's queries and construction against the same field on a stated machine, though several of them author competing methods; the first-party SEA 2025 paper gives the headline numbers.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Keys map to buckets that each store a fixed-width 8-bit pilot, found during cons
 - The arXiv abstract gives 2.0 bits/key for the default parameters, the paper body 2.4 and the crate README 3.00 for DefaultPtrHash; the paper evals ran on the v1.0 evals branch, while the crate is now at 2.1.5
 - The comparison is with C++ MPHF libraries in MPHF-Experiments, not with Rust's phf or boomphf crates
 - Authored by the crate's author; no rustc version or flags given
+- An independent survey (Lehmann, Mueller, Pagh, Pibiri, Sanders, Vigna and Walzer, arXiv 2506.06536 v3, February 2026; i7-11700 pinned at 2.5 GHz) found PtrHash's queries far faster than most MPHFs but behind the later PHast, which it calls almost three times faster than most competitors with only PtrHash close; several of its authors build competing MPHFs, PHast and PTHash among them.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > On 300 million string keys, PtrHash is as fast or faster to build than other MPHFs, and at least $2.1\times$ faster to query.
 >
@@ -95,5 +96,17 @@ Keys map to buckets that each store a fixed-width 8-bit pilot, found during cons
 > For `n=10^9` integer keys with `FxHash`, we get the following on my `i7-10750H`
 >
 > — [github.com/RagnarGrootKoerkamp/ptrhash/blob/cc5d92317cad545053e9e8b…](https://github.com/RagnarGrootKoerkamp/ptrhash/blob/cc5d92317cad545053e9e8bf426611db451fa1fe/readme.md)
+
+> PHast (Beling and Sanders, 2025) is the clear winner in terms of query performance. It is almost three times faster than most other competitors, and only PtrHash (Groot Koerkamp, 2025) gets close.
+>
+> — [arxiv.org/html/2506.06536v3](https://arxiv.org/html/2506.06536v3)
+
+> PtrHash (Groot Koerkamp, 2025), an extension of PTHash and PHOBIC, achieves significantly faster construction, allthough at a larger space consumption.
+>
+> — [arxiv.org/html/2506.06536v3](https://arxiv.org/html/2506.06536v3)
+
+> We run most of our experiments on an Intel i7 11700 processor with 8 cores (16 hardware threads), pinned to its base clock speed of 2.5 GHz
+>
+> — [arxiv.org/html/2506.06536v3](https://arxiv.org/html/2506.06536v3)
 
 </details>

@@ -7,7 +7,7 @@
   "verdict": "downgrade",
   "verdict_reason": "The homepage's \"outruns MySQL by 3x and Postgres by 2x\" matches Readyset's own September 2026 run, 4.38M against 2.18M and 1.57M queries per second, but only for primary-key lookups that are all cache hits, pushed to saturation from 35 load generators. Its GitLab field test on Azure is the more useful picture: the heaviest cached queries were 5.7x to 26.3x faster at the median, while across all 92 cache-eligible queries the median speedup was about 1x because Postgres already answers primary-key lookups in under a millisecond. The \"100x faster queries\" line on its blog has no measurement behind it.",
   "evidence_tier": "C",
-  "tier_reason": "First-party. Both posts state hardware, versions and method (the GitLab test's scripts are in a public demo repository and the throughput run has a methodology PDF), but nobody independent has published a comparison.",
+  "tier_reason": "First-party. Both posts state hardware, versions and method (the GitLab test's scripts are in a public demo repository and the throughput run has a methodology PDF). The one independent comparison found, Percona's 2025 sysbench test on small cloud instances, measures a mixed OLTP workload rather than the all-hit lookups behind the 2x claim.",
   "claimed_speedup": "Homepage: \"outruns MySQL by 3x and Postgres by 2x on the same hardware, with p95 latency under 2.3 ms\". Throughput run (stable-260827, AMD EPYC 9454, 100% cache hits): Readyset 4,379,212 q/s at 6,720 connections vs PostgreSQL 16 2,181,981 q/s, PostgreSQL + pgbouncer 1,797,759 q/s and Percona MySQL 8.4 1,573,565 q/s; CPU per query 21.7 µs vs 42.9 and 60.1 µs. Readyset is 2.0x Postgres and 2.8x MySQL at their peaks (derived from page data). GitLab on Azure Postgres 18.3, shallow (TTL) caches: orderby_issues 85.16 ms to 3.24 ms (26.3x), issue_count_open 2.41 ms to 0.42 ms (5.7x), but \"the median speedup is roughly 1x\" over all 92 cache-eligible queries. Blog: \"100x faster queries\" (no measurement given).",
   "workload": "Throughput: sysbench 1.0.20 primary-key lookups through server-side prepared statements over the MySQL binary protocol, every query a cache hit, ten concurrency levels from 140 to 8,960 connections for two minutes each, the same sysbench run pointed at Readyset or at the database. GitLab: GitLab CE 18.11.2 against Azure Postgres with six hand-picked staleness-tolerant queries cached, each query run 100 times after warm-up through Postgres directly and through a Readyset cache.",
   "metric": "queries per second and p95 latency (throughput run); median per-query latency (GitLab test)",
@@ -41,7 +41,8 @@
     "The 2x/3x figures are a ceiling for one path, all cache hits on in-memory primary-key lookups, as the post itself says; misses, writes and replication were not measured",
     "Postgres and MySQL peaked at 1,120 connections in that run; at that concurrency Readyset served 3,189,412 q/s, about 1.5x Postgres's peak (derived from page data)",
     "The GitLab test used shallow (TTL-based, 10 s by default) caches on six hand-picked queries; deep caches fed by the replication stream were not tested there",
-    "Both posts are first-party; the \"100x faster\" claim on Readyset's blog cites no benchmark"
+    "Both posts are first-party; the \"100x faster\" claim on Readyset's blog cites no benchmark",
+    "Independently, Fernando Laudares Camargos of Percona (a database consultancy that does not sell a query cache) tested Readyset in front of PostgreSQL in July 2025 on 4-vCPU, 4 GB cloud instances with sysbench, caching only the primary-key SELECTs: Readyset averaged 1,425.70 QPS read-only and 1,358.73 read-write against 971.68 and 1,074.33 on the primary alone (about 1.47x and 1.26x, derived from page data), but ProxySQL routing the same queries to a standby replica did better (1,565.14 and 1,913.08) and HAProxy load balancing reached 2,139.74."
   ],
   "tradeoffs": [
     "Cached reads are eventually consistent; read-your-own-writes needs per-query configuration",
@@ -120,7 +121,31 @@
     {
       "url": "https://github.com/readysettech/readyset/blob/75aee99fba429e03ded9d26aecdf66141fef1777/LICENSE",
       "quote": "Change License:       Apache License, Version 2.0"
+    },
+    {
+      "url": "https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/",
+      "quote": "The test environment is composed of small cloud instances, as indicated in the table below:"
+    },
+    {
+      "url": "https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/",
+      "quote": "Primary 10.128.0.84 4 4 PostgreSQL"
+    },
+    {
+      "url": "https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/",
+      "quote": "ReadySet 10.128.0.113 4 4 ReadySet"
+    },
+    {
+      "url": "https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/",
+      "quote": "I have limited the target SELECTs to the simplest ones from the Sysbench OLTP workload, which happen to also be the most frequently executed queries"
+    },
+    {
+      "url": "https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/",
+      "quote": "haproxy-ro 2139.74 proxysql-rw 1913.08 proxysql-ro 1565.14 readyset-ro 1425.70 readyset-rw 1358.73 primary-rw 1074.33 primary-ro 971.68"
+    },
+    {
+      "url": "https://www.percona.com/blog/testing-readyset-as-a-query-cacher-for-postgresql-plus-proxysql-and-haproxy-part-2-test-results/",
+      "quote": "ProxySQL is performing better than Readyset, but more so for the read-write traffic than for the read-only traffic, where the differences are much smaller."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

@@ -26,8 +26,8 @@
 | [**wasm-fast-compress (@addmaple/gzip, lz4 and brotli in Rust/WebAssembly, against pako, lz4js and brotli)**](deflate-and-gzip/addmaple-wasm-fast-compress.md) | Rust/WebAssembly gzip, LZ4 and Brotli for the browser: gzip 3.1-5.0x faster than pako and LZ4 2.9x faster than lz4js on 1.28 MB of JSON; its 90x Brotli claim doesn't add up. | C | 🟡 Holds up in part |
 | [**zenflate (pure-Rust libdeflate port)**](deflate-and-gzip/imazen-zenflate.md) | Safe pure-Rust libdeflate port: 2x faster than miniz_oxide at level 6 and faster on decode, but flate2 on zlib-rs still decodes Silesia files faster. | C | 🟡 Holds up in part |
 | [**zopfli-rs (bindings to Google's C zopfli)**](deflate-and-gzip/dfrankland-zopfli-rs.md) | 2018 bindings to Google's C zopfli; 1.04x to 2.06x faster than the then-current pure-Rust zopfli 0.3.7 on random bytes, a gap that shrinks with input size and has not been remeasured. | C | 🟡 Holds up in part |
+| [**libflate (pure-Rust DEFLATE, zlib and gzip)**](deflate-and-gzip/sile-libflate.md) | A pure-Rust DEFLATE/zlib/gzip implementation whose own benchmark has it decoding 1.41x slower than flate2 and encoding faster only by compressing less; not a speed upgrade. | B | ❌ Doesn't hold up |
 | [**gzippy (parallel gzip, against pigz and GNU gzip)**](deflate-and-gzip/jackdanger-gzippy.md) | Rust gzip/pigz drop-in billed as 'the fastest parallel gzip' whose only published pigz comparison has it 5.5% slower at -9 on 4 threads. | C | ❌ Doesn't hold up |
-| [**libflate (pure-Rust DEFLATE, zlib and gzip)**](deflate-and-gzip/sile-libflate.md) | A pure-Rust DEFLATE/zlib/gzip implementation whose own benchmark has it decoding 1.41x slower than flate2 and encoding faster only by compressing less; not a speed upgrade. | C | ❌ Doesn't hold up |
 
 ## [Zstandard, LZ4, Snappy and Brotli](other-codecs/README.md)
 

@@ -52,11 +52,12 @@ Databases and samples are reduced once to FracMinHash sketches (about one in 200
 - Kraken2 spent most of its time loading a 134 GB database for each run, which multi-sample runs of Kraken2 could amortize
 - MetaPhlAn4 and mOTUs3 used their default marker databases while other tools used GTDB-R89, so database size differs between methods
 - A speedup from a different algorithm with different outputs (sequence abundance from k-mer containment) rather than a faster implementation of the same method
+- An independent evaluation by the authors of the competing Kun-peng classifier (Briefings in Bioinformatics, 2026), running sylph 0.6.1 with default settings against an 81 GB index built from a 4.3 TB pan-domain genome collection, reports Kun-peng up to 46x faster than sylph with 21x less memory, and says sylph's sensitivity drops on complex environmental samples; that is a much larger database than in sylph's own benchmarks.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-08</summary>
+<summary>21 quotes from the sources, checked 2026-12-10</summary>
 
 > Sylph was >50 times faster than the next fastest method, ganon, for wall time while taking <4 GB of memory for >25,000 genomes.
 >
@@ -125,5 +126,21 @@ Databases and samples are reduced once to FracMinHash sketches (about one in 200
 > sampling approximately one of c k -mers ( c = 200 by default)
 >
 > — [nature.com/articles/s41587-024-02412-y](https://www.nature.com/articles/s41587-024-02412-y)
+
+> Compared with Sylph, Kun-peng achieved up to a 46-fold speedup while requiring 21-fold less memory.
+>
+> — [ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML)
+
+> The resulting 4.3 TB sequence collection produced a 1.85 TB hash-index database for Kun-peng and an 81 GB index for Sylph.
+>
+> — [ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML)
+
+> Sylph (v0.6.1)
+>
+> — [ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML)
+
+> it shows dramatically reduced sensitivity when profiling complex environmental samples
+>
+> — [ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML](https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12991049/fullTextXML)
 
 </details>

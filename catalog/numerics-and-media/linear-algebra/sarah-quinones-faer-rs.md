@@ -52,11 +52,12 @@ faer uses blocked, cache-aware decompositions that spend most of their time in m
 - The text tables come from the README as of April 2024 (faer 0.18 era); faer is now 0.24, and the current benchmark pages (2025-09-22, Ryzen 7 8745HS and Xeon Gold 6146) show results only as log-scale charts, so the current gap cannot be quoted.
 - ndarray was measured through OpenBLAS, which is multi-threaded by default, while plain faer columns are single-threaded; compare faer(par) with ndarray.
 - Benchmarks are first-party and give no Rust compiler version or RUSTFLAGS.
+- An independent criterion run by the author of the competing numeris crate (numeris 0.5.6 docs, Apple Silicon, faer 0.24 against nalgebra 0.34) agrees on the shape: faer was 1.9x faster than nalgebra on a 200x200 dynamic matmul (193 µs vs 361 µs) but 3.6x to 12x slower on 4x4 and 6x6 matmul, LU and Cholesky (58 ns vs 4.9 ns for a 4x4 matmul) (derived from page data); it tested no large decompositions.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-10-28</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > The benchmarks were run on an `11th Gen Intel(R) Core(TM) i5-11400 @ 2.60GHz` with 12 threads.
 >
@@ -101,5 +102,25 @@ faer uses blocked, cache-aware decompositions that spend most of their time in m
 > logarithmic in both axes
 >
 > — [faer.veganb.tw/benchmarks/minipc/](https://faer.veganb.tw/benchmarks/minipc/)
+
+> Compared against nalgebra 0.34 and faer 0.24. All benchmarks run with `cargo bench`.
+>
+> — [docs.rs/crate/numeris/0.5.6/source/docs/performance.md](https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md)
+
+> | matmul 200×200 (dyn) | 369 µs | 361 µs | **193 µs** | faer |
+>
+> — [docs.rs/crate/numeris/0.5.6/source/docs/performance.md](https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md)
+
+> | Cholesky 4×4 | 25.2 ns | **11.8 ns** | 139 ns | nalgebra |
+>
+> — [docs.rs/crate/numeris/0.5.6/source/docs/performance.md](https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md)
+
+> faer has high overhead at small sizes due to dynamic dispatch / runtime machinery
+>
+> — [docs.rs/crate/numeris/0.5.6/source/docs/performance.md](https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md)
+
+> | matmul 4×4 | **4.9 ns** | 4.9 ns | 58 ns | ~tie |
+>
+> — [docs.rs/crate/numeris/0.5.6/source/docs/performance.md](https://docs.rs/crate/numeris/0.5.6/source/docs/performance.md)
 
 </details>

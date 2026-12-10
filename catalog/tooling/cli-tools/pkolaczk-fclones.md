@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Command-line tools](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟡 stale
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟡 stale
 
 > Parallel duplicate file finder that rules out files by size and by hashes of their first and last blocks before hashing them whole; 9x to 10x faster than fdupes and jdupes on an SSD in its README.
 
@@ -25,7 +25,7 @@
 
 In the README's cold-cache runs fclones found the duplicates among 1.46 million files on an NVMe SSD in 34.59 s against 5:46.19 for fdupes and 5:01.91 for jdupes (about 10x and 9x), and on a 7200 RPM disk in 19.45 s against 1:33.71 and 1:18.47 (about 4.8x and 4x). The runs are first-party and from 2021, with fclones 0.12 and 0.9; on the HDD rdfind was within 1.7x.
 
-**Why tier C:** First-party; both machines, kernels, tool versions and file-set sizes are stated and the HDD commands are given, but the file sets are private and the SSD command lines are not shown.
+**Why tier B:** First-party runs with both machines, kernels, tool versions and file-set sizes stated; independently, yadf's author (a competitor) measured fclones 4.4x faster than jdupes with a cold cache and 2.3x warm on a stated NVMe machine, confirming the direction with a smaller gap. The file sets in both are private.
 
 ## Use it when
 
@@ -53,11 +53,12 @@ Directory walking and hashing run on several threads, and it detects whether a d
 - The two tables use different machines, file sets and versions, so the SSD and HDD numbers are not comparable with each other
 - The file sets are the author's own and the SSD command lines are not shown
 - fdupes and jdupes run single-threaded, so on the SSD much of the gap is parallelism; on the HDD every tool, fclones included, ran on one thread
+- Independently, the author of yadf (a competing Rust duplicate finder) benchmarked fclones 0.29.3 against jdupes 1.14.0 with hyperfine on a home directory of over 700k paths and 39 GB on an NVMe SSD (Intel i9-8950HK, Ubuntu 20.04), in the README shipped with yadf 1.3.0 in July 2024 (the run used yadf 1.1.0): 68.950 s vs 303.907 s with a cold cache (4.4x) and 7.435 s vs 16.787 s warm (2.3x, both derived from page data), a smaller cold-cache gap than fclones' own 8.7x; yadf itself was faster than fclones in both runs.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>17 quotes from the sources, checked 2026-12-10</summary>
 
 > Before each run, the system page cache was evicted with `echo 3 > /proc/sys/vm/drop_caches`.
 >
@@ -98,5 +99,33 @@ Directory walking and hashing run on several threads, and it detects whether a d
 > Note that there is no byte-by-byte comparison of files anywhere. All available hash functions are at least  128-bit wide
 >
 > — [github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef…](https://github.com/pkolaczk/fclones/blob/a74f90d293e05856d19a4c0ac2b29b46ef16cf23/fclones/README.md)
+
+> My home directory contains upwards of 700k paths and 39 GB of data
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
+
+> | [`fclones`][0]                  |  0.29.3 | 68.950 ± 3.694 | 63.165 | 73.534 |
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
+
+> | [`jdupes`][1]                   |  1.14.0 | 303.907 ± 11.578 | 277.618 | 314.226 |
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
+
+> | [`fclones`][0]                  |  0.29.3 | 7.435 ± 1.609 | 4.622 | 9.317 |
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
+
+> | [`jdupes`][1]                   |  1.14.0 | 16.787 ± 0.208 | 16.484 | 17.178 |
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
+
+> CPU: Intel i9-8950HK (12) @ 4.800GHz
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
+
+> I recommend `fclones` as it has more hardware heuristics.
+>
+> — [docs.rs/crate/yadf/1.3.0/source/README.md](https://docs.rs/crate/yadf/1.3.0/source/README.md)
 
 </details>

@@ -23,7 +23,7 @@
 
 ## Verdict
 
-The README's 'up to 1.6×' libopus's single-thread encode speed holds for CELT. Both of the project's measurements have its CELT encoder 1.5x-1.8x faster. For speech the two disagree: the README has SILK 1.07× faster, but the project's benchmarks doc, timing libopus through FFmpeg 8.1.2 on the same CPU, has SILK 2.9× and Hybrid 2.7× slower single-threaded. There, libopus encoded SILK at 390× realtime, against 145× in the README. Its CELT lead also comes with VBR that is effectively CBR, and no decode timings against libopus are published.
+The README's 'up to 1.6×' libopus's single-thread encode speed holds for CELT. Both of the project's measurements have its CELT encoder 1.5x-1.8x faster. For speech the two disagree: the README has SILK 1.07× faster, but the project's benchmarks doc, timing libopus through FFmpeg 8.1.2 on the same CPU, has SILK 2.9× and Hybrid 2.7× slower single-threaded. There, libopus encoded SILK at 390× realtime, against 145× in the README. Its CELT lead also comes with VBR that is effectively CBR, and the project publishes no decode timings against libopus; a third-party Node.js binding measured decoding at 0.89x to 0.93x of libopus's speed.
 
 **Why tier C:** First-party. CPU, OS, toolchain pin and method are stated and the scripts are in the repository, but its two libopus measurements contradict each other on speech, the README's libopus column is from an earlier release and was not re-run, and its libopus version is not stated.
 
@@ -53,12 +53,13 @@ rusty-opus forked opus-rs 0.1.23 and added pure-Rust AVX2 kernels for three SILK
 - The README's libopus column was measured alongside rusty-opus 1.0.0 (October 2026) and not re-run, while the SILK row for rusty-opus is from 1.1.0
 - The README's libopus version and build are not stated
 - The single-thread CELT lead comes with less VBR and tonality analysis, so it is not a like-for-like encode
-- No independent measurement found; upstream opus-rs now reports its own encoder at 0.805 of libopus's time on an AMD Zen 5
+- Apart from one third-party binding's run, no independent measurement found; upstream opus-rs now reports its own encoder at 0.805 of libopus's time on an AMD Zen 5
+- A third-party Bun and Node.js binding (bun-rusty-opus 0.2.5, built on a patched vendored copy of rusty-opus) timed 10 s of 48 kHz stereo sine at a matched 64 kb/s on a shared 1.5-CPU VM against @discordjs/opus 0.11.0 (libopus): encoding was 1.49x to 1.52x faster, matching the README's CELT figure, but decoding was slower (0.89x to 0.93x), for 1.31x to 1.35x overall; binding overhead is included on both sides.
 
 ## Evidence
 
 <details>
-<summary>19 quotes from the sources, checked 2026-12-08</summary>
+<summary>25 quotes from the sources, checked 2026-12-10</summary>
 
 > at `libopus` quality and up to 1.6× its single-thread encode speed.
 >
@@ -135,5 +136,29 @@ rusty-opus forked opus-rs 0.1.23 and added pure-Rust AVX2 kernels for three SILK
 > `unsafe` is confined to documented SIMD kernels
 >
 > — [github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f89905…](https://github.com/Remade-With-Rust/rusty-opus/blob/74209ce21a0032499f899055d6562a89312453ba/README.md)
+
+> Measured with `bench/bench.mjs` (10 s of 48 kHz stereo sine, 20 ms frames, 500 frames, best of 3 rounds).
+>
+> — [github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef2…](https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md)
+
+> Host: the assistant's Linux VM, shared 1.5 CPU, x86_64, portable (non-native) release build.
+>
+> — [github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef2…](https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md)
+
+> | @ndqp/bun-rusty-opus (v0.2.5) | ~60 ms | ~25 ms | ~84 ms |
+>
+> — [github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef2…](https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md)
+
+> | @discordjs/opus 0.11.0 (libopus) | ~89 ms | ~22 ms | ~111 ms |
+>
+> — [github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef2…](https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md)
+
+> Across runs: **encode 1.49–1.52x faster, decode 0.89–0.93x (slower), overall 1.31–1.35x**.
+>
+> — [github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef2…](https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md)
+
+> v0.2.0's vendored-fork patches (below) to ~28 ms
+>
+> — [github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef2…](https://github.com/nemesisqp/bun-rusty-opus/blob/01086b4d40feb3920812b8eef28791c1d5879e6e/docs/PERFORMANCE.md)
 
 </details>

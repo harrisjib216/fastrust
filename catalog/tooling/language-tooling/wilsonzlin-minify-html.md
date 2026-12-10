@@ -48,12 +48,13 @@ A single Rust pass tokenizes HTML with context-aware whitespace and attribute ru
 - Chart only: relative bars without times, machine, date or versions on the page
 - Compared against html-minifier 4.0.0 (2019), not the maintained html-minifier-terser
 - The inputs are mostly minified already, per the bench README
-- First-party; no independent benchmark found
+- The README chart is first-party
+- Independently, the turbohtml project (a competing C-based Python HTML library by tox-dev) timed minify-html's Python binding with pyperf on CPython 3.14.6 on an Apple M4 in 2026, with its CSS and JS minification off: on four real pages from 10 kB to 235 kB it took 80.8 µs to 1.92 ms, about 11-14x faster than the pure-Python htmlmin (1.12 ms to 21.5 ms, derived from page data) with 3-10% smaller output, but 1.2-2.6x slower than turbohtml itself; html-minifier-terser was only timed through its CLI, so that comparison is dominated by process startup.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > - Advanced minification strategy beats other minifiers in effectiveness while still being much faster.
 >
@@ -86,5 +87,25 @@ A single Rust pass tokenizes HTML with context-aware whitespace and attribute ru
 > - Uses [oxc](https://github.com/oxc-project/oxc) and [lightningcss](https://github.com/parcel-bundler/lightningcss) for super fast JS and CSS minification.
 >
 > — [github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1a…](https://github.com/wilsonzlin/minify-html/blob/697c04ac49673ec6f981e7c47e1ad878f8e4f38d/README.md)
+
+> Every number here comes from pyperf on CPython 3.14.6 (a release build) on an Apple M4 running macOS 26.
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> against minify-html's Rust minifier on the same folds (its CSS and JS minification left off for a like-for-like comparison), the pure-Python htmlmin
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> daring fireball (10 kB) 8.52 kB 31.1 µs 6.42 kB (0.75x) 1.18 ms (37.8x ±12%) 7.94 kB (0.93x) 80.8 µs (2.6x ±24%) 7.39 kB (0.87x) 661 µs (21.3x ±17%) 8.55 kB (1.003x) 1.12 ms (36.0x ±17%) 8.32 kB (0.98x) 110 ms (3534x ±17%)
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> whatwg spec (235 kB) 208 kB 1.64 ms 199 kB (0.96x) 2.81 ms (1.8x ±12%) 203 kB (0.97x) 1.92 ms (1.2x ±14%) 227 kB (1.09x) 32.6 ms (19.9x ±13%) 210 kB (1.01x) 21.5 ms (13.2x ±16%) 210 kB (1.01x) 145 ms (88.1x ±14%)
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
+
+> minify-html folds more aggressively for roughly three to ten percent smaller
+>
+> — [turbohtml.readthedocs.io/en/stable/development/performance.html](https://turbohtml.readthedocs.io/en/stable/development/performance.html)
 
 </details>

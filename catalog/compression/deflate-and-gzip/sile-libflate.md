@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Compression](../README.md) › [Deflate, zlib and gzip](README.md)</sub>
 
-**Tier C** (first-party numbers) · ❌ Doesn't hold up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ❌ Doesn't hold up · Open source · `Rust` · `MIT` · 🟢 active
 
 > A pure-Rust DEFLATE/zlib/gzip implementation whose own benchmark has it decoding 1.41x slower than flate2 and encoding faster only by compressing less; not a speed upgrade.
 
@@ -23,7 +23,7 @@
 
 Its own informal benchmark does not show it beating the default. Encoding was 17% faster than flate2 but produced 11% larger output (83.3 MB vs 74.7 MB), so it was not doing the same work; decoding was 1.41x slower than flate2 and only beat the inflate crate. Those numbers are from 2017, and flate2's default backend has since moved to miniz_oxide, so nothing newer supports choosing libflate for speed.
 
-**Why tier C:** First-party, an "informal benchmark" from 2017 on a public Wikipedia dump with the flate_bench program in the repository; no hardware or toolchain stated.
+**Why tier B:** The project's own figures are a 2017 informal run with no hardware or toolchain; an independent 2026 benchmark by a competing crate's maintainers, with versions, machine and build settings stated, re-measured libflate against flate2's backends on the same compress and decompress tasks.
 
 ## Use it when
 
@@ -45,11 +45,12 @@ It is not positioned as faster: it is an independent pure-Rust encoder and decod
 
 - The benchmark is from December 2017; flate2's default backend then was the C miniz library, not today's miniz_oxide, and neither side has been re-measured in the README
 - Encoder comparison is at different compression ratios, so the encode times are not like-for-like
+- An independent July 2026 benchmark by the makers of the competing zenflate (Ryzen 9 7950X, no target-cpu=native) measured libflate 2.3.0 against current crates: compressing 1 MB of mixed data took 28.81 ms at its only setting against 14.63 ms for miniz_oxide 0.9.1 at level 6, and decompressing took 4.06 ms against 1.81 ms, with libflate the slowest decoder on every Silesia file but one (34.85 ms on dickens against 18.48 ms for miniz_oxide); libflate is used through its io::Read/io::Write adapters, as the benchmark notes.
 
 ## Evidence
 
 <details>
-<summary>5 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > An Informal Benchmark
 >
@@ -70,5 +71,41 @@ It is not positioned as faster: it is an independent pure-Rust encoder and decod
 > flate2::write::DeflateEncoder::new(BenchWriter::new(), flate2::Compression::default()),
 >
 > — [github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a8…](https://github.com/sile/libflate/blob/fd6cfb6b21328ee81ff95178aed45d64a94a86a3/flate_bench/src/main.rs)
+
+> | [libflate](https://crates.io/crates/libflate) | 2.3.0 | Rust, compress + decompress (no level knob) |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> | [miniz_oxide](https://crates.io/crates/miniz_oxide) | 0.9.1 | Rust, compress + decompress |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> - Date: 2026-07-13
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> | miniz_oxide | 2.81 ms | 14.63 ms | 15.97 ms | 15.33 ms (L9) |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> | libflate | — | 28.81 ms (single default setting) | — | — |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> | miniz_oxide | 89.0 µs | 69.2 µs | 1.81 ms | 2.10 ms |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> | libflate | 110.6 µs | 179.8 µs | 4.06 ms | 5.09 ms |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> | dickens | 13.11 | 8.67 | 11.30 | 11.07 | 13.33 | 11.84 | 18.48 | 20.98 | 34.85 |
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
+
+> Local WSL2 run (7950X)
+>
+> — [github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f…](https://github.com/imazen/zenflate/blob/39d71bffcdb3e8f395b6faf9e8f7b9e8b4f0797c/benchmarks/deflate_rust_ecosystem_2026-07-13.md)
 
 </details>
