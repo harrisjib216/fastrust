@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Command-line tools](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `Unlicense OR MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `Unlicense OR MIT` · 🟢 active
 
 > cut replacement with regex delimiters and column reordering; 4.6x to 6.3x faster than GNU cut 8.30 on a 7-million-line CSV, level with tsv-select.
 
@@ -25,7 +25,7 @@
 
 In the README's hyperfine runs, selecting three fields from the 7-million-line all_train CSV took hck 1.198 s with a literal delimiter (-L) and 1.649 s with its default regex delimiter, against 7.541 s for GNU cut and 4.993 s for awk, so 4.6x to 6.3x faster than cut (derived from page data). tsv-select was level with the default mode (1.702 s), and hck's regex splits on whitespace runs (8.6 s to 10.0 s) were slower than awk and than tr piped to cut.
 
-**Why tier C:** First-party. Every command line is in the README, the input is a public UCI dataset, the machine and the version of each competing tool are given, and hyperfine reports mean, spread, min and max, but how hck was built (rustc version, flags) and which hck version ran are not stated; git history dates the table to hck 0.6.6, September 2021.
+**Why tier B:** hck's own table is first-party (commands, public data, machine and competitor versions stated, hck build not); the competing tuc project's README independently times hck against GNU cut, uutils cut, choose and awk with hyperfine on the same public dataset, though without stating the machine or versions.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ hck memory-maps the input by default. With -L and a one-byte delimiter it scans 
 - One file and one field selection; the author says the table is not meant to be authoritative
 - The cut row has a wide spread (6.8 s to 9.8 s), so the 6.3x figure rests on a noisy mean
 - Output goes to /dev/null, so write cost is not measured
+- An independent hyperfine run in the README of tuc, a competing cut replacement (same public all_train.csv data via its benchmark.sh; machine, row count and tool versions not stated), selected fields 1, 8 and 19 with hck -Ld in 1.276 s and hck's default regex mode in 2.006 s against 5.726 s for GNU cut (4.5x and 2.9x, derived from page data) and 1.764 s for uutils cut, with tuc itself fastest at 1.080 s; on the three-space delimiter hck -Ld took 1.640 s against tuc's 1.464 s.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>17 quotes from the sources, checked 2026-12-10</summary>
 
 > This set of benchmarks is simply meant to show that `hck` is in the same ballpark as other tools. These are meant to capture real world usage of the tools, so in the multi-space delimiter benchmark for `gcut`, for example, we use `tr` to convert the space runs to a single space and then pipe to `gcut`.
 >
@@ -95,5 +96,37 @@ hck memory-maps the input by default. With -L and a one-byte delimiter it scans 
 > *Note* this is not meant to be an authoritative set of benchmarks
 >
 > — [github.com/sstadick/hck/blob/e343425ecd8bada3a423139c305563a8d408c3…](https://github.com/sstadick/hck/blob/e343425ecd8bada3a423139c305563a8d408c303/README.md)
+
+> Benchmarks results will vary depending on the machine. You can run them yourself using `./benchmark.sh`.
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `hck -Ld, -f1,8,19 tmp/data.csv > /dev/null`                             |  1.276 ± 0.004 |   1.272 |   1.282 |  1.18 ± 0.01 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `hck -d, -f1,8,19  tmp/data.csv > /dev/null`                             |  2.006 ± 0.006 |   1.998 |   2.014 |  1.86 ± 0.02 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `uutils/coreutils cut -d , -f 1,8,19 tmp/data.csv > /dev/null`           |  1.764 ± 0.008 |   1.756 |   1.774 |  1.63 ± 0.02 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `cut -d, -f1,8,19 tmp/data.csv > /dev/null`                              |  5.726 ± 0.012 |   5.712 |   5.742 |  5.30 ± 0.06 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `./target/release/tuc -d , -f 1,8,19 tmp/data.csv > /dev/null`           |  1.080 ± 0.012 |   1.071 |   1.101 |         1.00 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `hck -Ld'   ' -f1,8,19 ./tmp/data-multichar.txt > /dev/null`                            |  1.640 ± 0.010 |   1.627 |   1.654 |  1.12 ± 0.01 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> wget -q -S -O - https://archive.ics.uci.edu/ml/machine-learning-databases/00347/all_train.csv.gz
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/benchmark.sh)
 
 </details>

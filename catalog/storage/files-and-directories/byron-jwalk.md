@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md) › [Files and directories](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Parallel, sorted, streaming directory walker on rayon; about 3.6x walkdir on deep trees with 8 threads, no faster on one thread.
 
@@ -23,7 +23,7 @@
 
 The README's "about 4x walkdir" works out to about 3.6x in the published table, and only with 8 threads against walkdir's one: run single-threaded, jwalk is slightly slower than walkdir. The only numbers are from 2019, on a 2015 iMac, for jwalk 0.4.
 
-**Why tier C:** First-party. The criterion benchmark is in the repository and the machine is named, but no OS, rustc version or flags are stated, and the results have not been rerun since 2019.
+**Why tier B:** First-party 2019 criterion numbers (machine named, no OS, rustc or flags), plus an independent 2026 criterion comparison of jwalk 0.8.1 with walkdir in the README of the competing dirstride crate on three platforms, which finds far less than the claimed 4x (1.1x to 1.5x faster on macOS and Linux, slower on Windows).
 
 ## Use it when
 
@@ -51,11 +51,12 @@ Each directory is read as a separate rayon task, so many read_dir and metadata c
 - One machine (a 2015 iMac with an unstated disk) and one tree; results depend heavily on the file system, the page cache and the storage device
 - The headline compares 8 jwalk threads with single-threaded walkdir
 - No OS, rustc version or build flags stated
+- Independent check: the README of the competing dirstride crate (Codeberg, March 2026) ran criterion on synthetic depth-3 trees with jwalk 0.8.1 and walkdir 2.5.0 both reading each entry's metadata with default settings (unsorted); at 100k files jwalk took 210.59 ms against walkdir's 310.47 ms on an Apple M1 (1.47x) and 93.5 ms against 104.0 ms under WSL2 on a Ryzen 7 9800X3D (1.11x), and was about 5.9x slower on native Windows 11 on the same CPU (1,262 ms against 215 ms) (ratios derived from page data); the measurer competes with jwalk, so the verdict is unchanged.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-05</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > In my tests it's about 4x `walkdir` speed for sorted results with metadata.
 >
@@ -96,5 +97,41 @@ Each directory is read as a separate rayon task, so many read_dir and metadata c
 > walkdir = "2.2.8" ignore = "0.4.7"
 >
 > — [github.com/Byron/jwalk/blob/fd9af20e6e523449f07f3810fd8eb2987812ec1…](https://github.com/Byron/jwalk/blob/fd9af20e6e523449f07f3810fd8eb2987812ec13/Cargo.toml)
+
+> Synthetic fixtures with randomized file/directory names. All times are mean wall-clock. Parallel variants use all available cores.
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> **Platform:** Windows 11, AMD Ryzen 7 9800X3D (8 cores)
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> | walkdir | 2.15 ms | 20.3 ms | 215 ms | | jwalk | 11.9 ms | 122 ms | 1,262 ms |
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> **Platform:** macOS Sonoma 14.5 (Apple M1)
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> | walkdir | 2.51 ms | 31.41 ms | 310.47 ms | | jwalk | 1.81 ms | 21.25 ms | 210.59 ms |
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> **Platform:** WSL2 (Linux 6.6.87), AMD Ryzen 7 9800X3D (8 cores)
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> | walkdir | 0.94 ms | 9.0 ms | 104.0 ms | | jwalk | 1.2 ms | 7.2 ms | 93.5 ms |
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/README.md)
+
+> for entry in jwalk::WalkDir::new(path) {                 if let Ok(e) = entry {                     if let Ok(m) = e.metadata() {
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/dirstride-bench/benches/walk.rs)
+
+> name = "jwalk" version = "0.8.1"
+>
+> — [codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5…](https://codeberg.org/madk/dirstride/raw/commit/ccccd121ed4dd015716cdea59fb5da2b865e687d/Cargo.lock)
 
 </details>

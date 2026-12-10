@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**S-two (stwo-cairo, the Cairo prover on stwo)**](starkware-libs-stwo-cairo.md) | StarkWare's Circle STARK prover for Cairo programs, 4-8x faster than the C++ Stone prover it replaces in an open harness, and able to prove sizes where Stone runs out of memory. | A | ✅ Holds up |
 | [**ark-ff-optimized (Goldilocks prime field for arkworks)**](andrewmilson-optimized-fields.md) | Drop-in arkworks field for the Goldilocks prime 2^64 - 2^32 + 1, about 1.5x faster multiplication and 2x faster inversion than arkworks' generic Montgomery field. | C | ✅ Holds up |
 | [**asmcrypto (8-lane AVX-512 secp256k1 ecrecover and Keccak-256)**](atomicincrement-asmcrypto.md) | AVX-512 IFMA batch ecrecover for Ethereum nodes: about 1.4x libsecp256k1's per-signature throughput on one Zen 5 core when eight signatures are processed together. | C | ✅ Holds up |
 | [**bitcoin_slices (zero-allocation Bitcoin block and transaction parsing)**](rcasatta-bitcoin-slices.md) | Read-only Bitcoin block and transaction parser over borrowed byte slices that parses a mainnet block about 11x faster than rust-bitcoin deserialization. | C | ✅ Holds up |

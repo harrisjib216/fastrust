@@ -52,11 +52,12 @@ The speed gain is attributed to cross-language link-time optimization: Rust and 
 - The 10% startup improvement for Claude Code is a single sentence with no measurement
 - The memory numbers measure a fixed leak, not a property of Rust versus Zig
 - About 4% of the Rust code is inside unsafe blocks, per the same post
+- Independent check: Appwrite (a hosting platform that offers Bun as a runtime, not a competitor) deployed a 640-package Next.js app five times per runtime on 4 vCPU / 4 GB build machines in August 2026 and got a median of 152 s on Bun 1.4 against 195 s on Bun 1.3 (22% faster), but each build ran bun install from scratch with no lockfile plus next build, so the gain mixes 1.4's new installer and linker work with the Rust port and does not isolate the 2-5% the release post attributes to it; the tier stays C for that reason.
 
 ## Evidence
 
 <details>
-<summary>15 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > We benchmarked Bun v1.3.14 against Bun v1.4.0 on Linux x64 (EC2, Xeon Platinum 8488C).
 >
@@ -117,5 +118,33 @@ The speed gain is attributed to cross-language link-time optimization: Rust and 
 > Bun itself is MIT-licensed.
 >
 > — [github.com/oven-sh/bun/blob/b05d24ecfe2b2e7e80b80746d173f9dbf7e1156…](https://github.com/oven-sh/bun/blob/b05d24ecfe2b2e7e80b80746d173f9dbf7e11564/LICENSE.md)
+
+> We deployed the same app five times per runtime on Appwrite Cloud and compared Bun 1.4 against Bun 1.3 and Node 26.
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
+
+> Build resources set to 4 vCPU and 4 GB RAM, in the Frankfurt region
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
+
+> No lockfile committed, so every build resolves and installs from scratch
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
+
+> Build duration as reported by the Appwrite deployment, which covers install and next build together
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
+
+> 141, 142, 152, 165, 181
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
+
+> 142, 187, 195, 200, 211
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
+
+> median build is 22% faster than Bun 1.3 on the identical app
+>
+> — [appwrite.io/blog/post/announcing-bun-1-4-runtime](https://appwrite.io/blog/post/announcing-bun-1-4-runtime)
 
 </details>

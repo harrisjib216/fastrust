@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Command-line tools](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Parallel, gitignore-aware find replacement; one README run found the same 546 files 13x faster than find -iname and 23x faster than find -iregex.
 
@@ -22,7 +22,7 @@
 
 In the README's hyperfine run fd -u took 854.8 ms against 19.922 s for find -iregex and 11.226 s for find -iname, finding the same 546 files: the stated 23x and 13x match the table. It is one warm-cache run on the author's unpublished home directory and unstated machine, and it compares fd's parallel walk with single-threaded find.
 
-**Why tier C:** First-party. The hyperfine scripts are in the separate fd-benchmarks repository, but the search tree is the author's home directory, and the machine, OS, disk and the fd and find versions are not stated.
+**Why tier B:** Beyond fd's own README run (author's home directory, machine and versions unstated), an independent hyperfine comparison of fd and GNU find on a ~7.6 million-file home directory was published by the author of the competing bfs in July 2023; it states no machine or fd version, and it measures traversal with a never-matching pattern rather than the README's name search.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ fd walks the tree on several threads with the ignore crate (the walker behind ri
 - The tree is the author's home directory, which is not reproducible
 - fd uses all cores and find one, so part of the lead is parallelism rather than per-file work
 - Warm cache only in the README; it says cold-cache runs show the same trends but publishes no numbers
+- An independent hyperfine run by Tavian Barnes, author of the competing bfs, published 2023-07-18 (his ~7.6 million-file home directory, machine and fd version not stated), found fd slower than GNU find on a full traversal: fd -u with a never-matching regex took 8.209 s against 7.021 s for find -false; when stopping at the first match of a file at depth 3, fd -1 took 2.783 s (±1.761 s) against 4.786 s for find -quit. That pure-traversal result does not reproduce the README's 13x lead over find -iname, but it comes from a competitor and measures traversal with no real matching, so the verdict is kept.
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-08</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > Let's search my home folder for files that end in `[0-9].jpg`. It contains ~750,000 subdirectories and about a 4 million files.
 >
@@ -107,5 +108,33 @@ fd walks the tree on several threads with the ignore crate (the walker behind ri
 > COMMAND_FIND="find '$SEARCH_ROOT' -iregex '.*[0-9]\\.jpg$'" COMMAND_FIND2="find '$SEARCH_ROOT' -iname '*[0-9].jpg'"
 >
 > — [github.com/sharkdp/fd-benchmarks/blob/57389548465bbc580fbc5322690b1…](https://github.com/sharkdp/fd-benchmarks/blob/57389548465bbc580fbc5322690b1e5d81462ac4/warm-cache-simple-pattern.sh)
+
+> bfs 3.0: the fastest find yet! 2023-07-18 Tavian Barnes
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
+
+> For exploring my entire home directory (~7.6 million files), the new bfs is 2.2× faster than the previous release series, and almost 3× faster than GNU find. Surprisingly, fd was the slowest in this benchmark.
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
+
+> Benchmark 1: fd -u '^$' ~ Time ( mean ± σ ): 8.209 s ± 0.023 s
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
+
+> Benchmark 2: find ~ -false Time ( mean ± σ ): 7.021 s ± 0.045 s
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
+
+> Similarly, for fd I used the regex ^$ which never matches a filename.
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
+
+> Benchmark 1: fd -usg1 kd-forest.mkv ~ Time ( mean ± σ ): 2.783 s ± 1.761 s
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
+
+> Benchmark 2: find ~ -name kd-forest.mkv -quit Time ( mean ± σ ): 4.786 s ± 0.023 s
+>
+> — [tavianator.com/2023/bfs_3.0.html](https://tavianator.com/2023/bfs_3.0.html)
 
 </details>

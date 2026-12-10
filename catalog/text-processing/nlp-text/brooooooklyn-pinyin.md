@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md) › [Language detection, tokenization, spelling and hyphenation](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Rust Chinese-to-pinyin converter for Node.js that wins by 2x on long text and 100x with segmentation, but lost to the pure-JavaScript pinyin package on a short phrase without segmentation.
 
@@ -25,7 +25,7 @@
 
 The README calls it ultra-high-performance, and with segmentation it was 2.2x faster than pinyin on a short phrase and 106x on a long text. Without segmentation the pure-JavaScript pinyin package was faster on a four-character input (5.8M vs 4.0M ops/s), and the Rust binding led pinyin-pro by 1.9x-5.2x and pinyin by 2.3x only on long input.
 
-**Why tier C:** First-party tinybench run with the script and long-text fixture in the repository and the machine stated (Apple M5 Max, macOS 26.6.2); the Node.js version is not recorded.
+**Why tier B:** First-party tinybench run with the script and fixture in the repository and the machine stated (Apple M5 Max, macOS 26.6.2), plus an independent long-text-with-segmentation timing in the README of competitor pinyin-pro that also finds it far ahead of pinyin and ahead of pinyin-pro up to 1M characters (single runs, machine not stated).
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Lookups go through a static dictionary compiled into the binary, with phrase-lev
 - pinyin-pro is excluded from the segmentation suites because it does not support segmentation
 - Segmenters differ between packages, so the 'with segment' outputs are not guaranteed identical
 - Node.js version not recorded; one machine
+- Independent check: the README of competitor pinyin-pro (zh-lx, read at its 3.29.5 release commit, October 2026, @napi-rs/pinyin 1.7.7 in its lockfile) times one console.time run per size of a Les Miserables translation with segmentation on in all three packages, on an unstated machine; @napi-rs/pinyin took 4.298 ms, 29.32 ms and 297.41 ms for 10k, 100k and 1M characters against pinyin-pro's 7.216, 45.471 and 328.338 ms and pinyin's 74.442 and 6287.332 ms (pinyin ran out of memory at 1M), but pinyin-pro was faster at 10M characters (3375.192 vs 3907.278 ms) and @napi-rs/pinyin's first-use dictionary initialisation took 160.769 ms against 8.412 ms and 14.261 ms; the measurer competes with the project, so the verdict is unchanged.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > - 超高性能
 >
@@ -95,5 +96,37 @@ Lookups go through a static dictionary compiled into the binary, with phrase-lev
 > const short = '你好拼音'
 >
 > — [github.com/Brooooooklyn/pinyin/blob/2b0731aa141dc4f8901ecb2375ff6e2…](https://github.com/Brooooooklyn/pinyin/blob/2b0731aa141dc4f8901ecb2375ff6e2ac6da33c1/benchmark/bench.ts)
+
+> 以下是 `pinyin-pro`、`pinyin` 及 `@napi-rs/pinyin` 包对于汉字转换的速度及准确率对比
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/README.md)
+
+> <td>首次使用字典初始化时长</td>         <td>🚀 14.261ms</td>         <td>🐢 160.769ms</td>         <td>🚀 8.412ms</td>
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/README.md)
+
+> <td>10k字转换耗时</td>         <td>🚲 74.442ms</td>         <td>🚀 4.298ms</td>         <td>🚀 7.216ms</td>
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/README.md)
+
+> <td>100k字转换耗时</td>         <td>🐢 6287.332ms</td>         <td>🚀 29.32ms</td>         <td>🚀 45.471ms</td>
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/README.md)
+
+> <td>1m字转换耗时</td>         <td>⛔ 内存溢出转换失败</td>         <td>🚀 297.41ms</td>         <td>🚀 328.338ms</td>
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/README.md)
+
+> <td>10m字转换耗时</td>         <td>⛔ 内存溢出转换失败</td>         <td>🚀 3907.278ms</td>         <td>🚀 3375.192ms</td>
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/README.md)
+
+> name: "@napi-rs/pinyin",     fn: (text: string) => nApiPinyin(text, { segment: true }),
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/scripts/benchmark/speed.ts)
+
+> console.time(label);
+>
+> — [github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df…](https://github.com/zh-lx/pinyin-pro/blob/0785234b4dc0fa3ea9f244e3d77703b2df6a9db4/packages/pinyin-pro/scripts/benchmark/speed.ts)
 
 </details>
