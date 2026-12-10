@@ -49,11 +49,12 @@ Like cgranges it stores intervals in one contiguous array, but orders the nodes 
 - The README warns the comparison is not apples to apples: each program parses and writes BED differently and some take shortcuts
 - bedtools rows were unchanged in the 2023 rerun and date from 2021
 - AVX variants need RUSTFLAGS="-Ctarget-cpu=native" to be selected
+- In an independent September 2025 benchmark by the polars-bio team, which uses COITrees as its default overlap backend, the newer SuperIntervals was the fastest or tied for fastest on all three dataset pairs, 1.25x to 1.44x faster than COITrees; that run compared Rust interval structures inside polars-bio and did not include cgranges or bedtools.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>10 quotes from the sources, checked 2026-12-10</summary>
 
 > `A` is 2,755,864 intervals from Ensembl's human genome annotations, `B` is 62,159,484 intervals from some RNA-Seq alignments, and `B'` is the first 2 million lines of `B`.
 >
@@ -86,5 +87,13 @@ Like cgranges it stores intervals in one contiguous array, but orders the nodes 
 > Borrowing from [cgranges](https://github.com/lh3/cgranges), this data structure stores intervals in contiguous memory, but improves query performance by storing the nodes in in-order [van Emde Boas layout](http://erikdemaine.org/papers/FOCS2000b/paper.pdf).
 >
 > — [github.com/dcjones/coitrees/blob/05a282d6be9923d01120fb6eda45c03051…](https://github.com/dcjones/coitrees/blob/05a282d6be9923d01120fb6eda45c03051d3bd93/README.md)
+
+> SuperIntervals seems to be the best default. Across all three test cases, it is consistently the fastest or tied for fastest, delivering 1.25–1.44x speedups over the polars-bio default (COITrees)
+>
+> — [biodatageeks.org/polars-bio/blog/2025/09/05/interval-operations-ben…](https://biodatageeks.org/polars-bio/blog/2025/09/05/interval-operations-benchmark--update-september-2025/)
+
+> as of version 0.12.0 it supports:
+>
+> — [biodatageeks.org/polars-bio/blog/2025/09/05/interval-operations-ben…](https://biodatageeks.org/polars-bio/blog/2025/09/05/interval-operations-benchmark--update-september-2025/)
 
 </details>

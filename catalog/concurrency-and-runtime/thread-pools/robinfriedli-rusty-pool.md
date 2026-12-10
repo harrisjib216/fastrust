@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Thread pools](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
 
 > Self-sizing thread pool on crossbeam channels that took jobs about twice as fast as the threadpool crate in 2021 tests, before std::sync::mpsc adopted crossbeam's design.
 
@@ -24,7 +24,7 @@
 
 In the author's early-2021 tests, submitting 10 million jobs took about half as long as with threadpool 1.8.1 when nothing contended, and 1.3x to 1.6x less with the main thread and 10 others submitting; with empty jobs it was 2x to 3.2x slower on Windows and Linux. The README credits crossbeam's channels for the win, but std::sync::mpsc has used crossbeam's implementation since Rust 1.67 (2023), and the comparison has not been rerun since.
 
-**Why tier C:** First-party README results with the test programs inline and the CPUs named; no rustc version, flags or repetition count, and the author says the Windows runs were disturbed by background load.
+**Why tier B:** Besides the author's early-2021 tables, an independent criterion benchmark by a competing pool's author, with the CPU and crate versions stated, timed rusty_pool against threadpool on spawning many small jobs.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Jobs go through a crossbeam-channel MPMC channel that all workers receive from d
 - Numbers are from rusty_pool 0.5.1 and threadpool 1.8.1 in early 2021. Since Rust 1.67, std::sync::mpsc is a port of crossbeam-channel, which removes the reason the README gives for the advantage; threadpool still wraps its receiver in a Mutex, so some difference may remain, but nobody has rerun it.
 - Only the submitting side is timed; jobs that sleep for a second mean almost none run during the measurement.
 - The author notes the Windows results for 0.5.1 were affected by external load, and threadpool's Windows numbers were not fully remeasured.
+- An independent criterion run by the author of the competing lagoon pool (Ryzen 7 3700X, rusty_pool 0.6 and threadpool 1.8 as dev-dependencies, undated) spawned 100,000 trivial tasks in 44.8 ms with rusty_pool against 59.5 ms with threadpool, 1.33x faster, while lagoon took 16.4 ms and uvth 12.6 ms (ratio derived from page data).
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > rusty_pool should offer better performance than any pool using std::sync::mpsc (such as rust-threadpool) in most scenarios thanks to the great work of the crossbeam team.
 >
@@ -107,5 +108,29 @@ Jobs go through a crossbeam-channel MPMC channel that all workers receive from d
 > job_receiver: Mutex<Receiver<Thunk<'static>>>,
 >
 > — [github.com/rust-threadpool/rust-threadpool/blob/a9dd15c278a8ab07d69…](https://github.com/rust-threadpool/rust-threadpool/blob/a9dd15c278a8ab07d694efb169348138823bb89d/src/lib.rs)
+
+> Spawning 100000 trivial tasks/threadpool time:   [59.108 ms 59.549 ms 59.989 ms]
+>
+> — [github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d4…](https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md)
+
+> Spawning 100000 trivial tasks/rusty_pool time:   [40.203 ms 44.778 ms 49.612 ms]
+>
+> — [github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d4…](https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md)
+
+> Spawning 100000 trivial tasks/lagoon     time:   [15.124 ms 16.437 ms 17.871 ms]
+>
+> — [github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d4…](https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md)
+
+> Benchmarks were run on an AMD Ryzen 7 3700x with 16 threads.
+>
+> — [github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d4…](https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/README.md)
+
+> rusty_pool = "0.6.0"
+>
+> — [github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d4…](https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/Cargo.toml)
+
+> threadpool = "1.8"
+>
+> — [github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d4…](https://github.com/zesterer/lagoon/blob/85e47af0f84addc50a23a86e20bc3bf46d42b92f/Cargo.toml)
 
 </details>

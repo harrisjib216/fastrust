@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Documents, PDF and office formats](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > Pure-Rust reader for xlsx, xlsb, xls and ods files; read a 41-million-cell sheet 9.4x faster than openpyxl and 1.75x faster than Go's excelize.
 
@@ -25,7 +25,7 @@
 
 In a hyperfine run published in calamine's README, reading every row of a 1,000,001-row by 41-column xlsx file took 25.278 s with calamine 0.22.1 against 238.554 s with openpyxl in read-only mode (9.43x), 178.343 s with ClosedXML (7.05x) and 44.254 s with excelize (1.75x). The workload, programs and machine are stated, but the run is from October 2023 and calamine is now at 0.40.0.
 
-**Why tier C:** Published in the calamine README by a calamine contributor, with all four programs, the dataset, hyperfine settings, CPU and OS stated; the rustc version and build flags beyond release mode are not given, and no one else has repeated it.
+**Why tier B:** Besides the calamine README's hyperfine run, an independent January 2024 benchmark by Haki Benita, with published code and library versions, found calamine (through python-calamine) the fastest Excel reader tested, about 6.9x faster than read-only openpyxl on a 500K-row file; hardware for that run is not stated.
 
 ## Use it when
 
@@ -50,14 +50,15 @@ calamine is read-only: it streams the worksheet XML out of the zip with quick-xm
 ## Problems with the evidence
 
 - One run on one machine with one file, from calamine 0.22.1 in October 2023; calamine is now at 0.40.0 and the other libraries have also changed
-- Written by a calamine contributor; no independent repetition found
+- The README run is by a calamine contributor
 - The programs do different amounts of work: excelize spilled the unzipped XML to a temporary file (1.5 GB read from disk) to save memory, and ClosedXML builds a full workbook model, so the comparison is of each library's natural read path rather than of identical work
 - The memory, disk and CPU comparisons are published only as charts
+- Independently, Haki Benita (a Python developer with no stake in any of the libraries) timed reading a 25 MB, 500K-row xlsx into Python dicts in January 2024: python-calamine 0.1.7 (calamine 0.22.1) took 3.58 s against 24.79 s for openpyxl 3.1.2 in read-only mode and 32.98 s for pandas 2.1.3, about 6.9x faster than read-only openpyxl (derived from page data), with the Python binding loading the whole sheet into memory.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > The benchmarking was done using [`hyperfine`](https://github.com/sharkdp/hyperfine) with `--warmup 3` on an `AMD RYZEN 9 5900X @ 4.0GHz` running `Windows 11`. Both `calamine` and `ClosedXML` were built in release mode.
 >
@@ -102,5 +103,25 @@ calamine is read-only: it streams the worksheet XML out of the zip with quick-xm
 > version = "0.40.0"
 >
 > — [github.com/tafia/calamine/blob/89850f232f0128fb886dc82201f9bb2c7c53…](https://github.com/tafia/calamine/blob/89850f232f0128fb886dc82201f9bb2c7c53dfbf/Cargo.toml)
+
+> We start by creating a 25MB Excel file containing 500K rows with various column types
+>
+> — [hakibenita.com/fast-excel-python](https://hakibenita.com/fast-excel-python)
+
+> Openpyxl (readonly) 24.79 Yes 3.1.2
+>
+> — [hakibenita.com/fast-excel-python](https://hakibenita.com/fast-excel-python)
+
+> Calamine (python-calamine) 3.58 Yes 0.22.1 (0.1.7)
+>
+> — [hakibenita.com/fast-excel-python](https://hakibenita.com/fast-excel-python)
+
+> Using python-calamine we processed the entire file in just 3.5s - the fastest so far!
+>
+> — [hakibenita.com/fast-excel-python](https://hakibenita.com/fast-excel-python)
+
+> The function CalamineWorkbook.from_filelike will load the entire dataset into memory
+>
+> — [hakibenita.com/fast-excel-python](https://hakibenita.com/fast-excel-python)
 
 </details>

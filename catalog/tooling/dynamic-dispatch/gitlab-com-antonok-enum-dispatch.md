@@ -49,11 +49,12 @@ The macro generates an enum with one variant per implementor and implements the 
 - The benchmarked methods return a constant, the case where inlining helps most
 - 2018 numbers from nightly #[bench] with no hardware or rustc version
 - The README's text says up to 10x while its table shows 12.3x; neither is a typical figure
+- Independently, Raphael Taylor-Davies (an arrow-rs maintainer, unaffiliated with enum_dispatch) benchmarked hand-written enum dispatch against dyn trait dispatch with Criterion in January 2024 on per-value columnar encoding and summing loops and found little difference: 1.2804 ms vs 1.3526 ms for mixed encoding (about 5%), and the enum version was slower on one test; that is the same technique enum_dispatch generates, not the crate itself, and no hardware is stated.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>10 quotes from the sources, checked 2026-12-10</summary>
 
 > `enum_dispatch` transforms your trait objects into concrete compound types, increasing their method call speed up to 10x.
 >
@@ -78,5 +79,21 @@ The macro generates an enum with one variant per implementor and implements the 
 > fn return_value(&self) -> usize {         0     }
 >
 > — [gitlab.com/antonok/enum_dispatch/-/raw/c20b482de9bcfd320ff5d0ad6a69…](https://gitlab.com/antonok/enum_dispatch/-/raw/c20b482de9bcfd320ff5d0ad6a69e8c379094d9f/benches/common_structs/zero.rs)
+
+> In particular a common problem that arises is converting between columnar and row-oriented data representations
+>
+> — [github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805…](https://github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805147da22c9/README.md)
+
+> The results would indicate even for extremely dispatch heavy workloads, there is relatively little performance difference between the two approaches
+>
+> — [github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805…](https://github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805147da22c9/README.md)
+
+> encode_mixed_dyn        time:   [1.3516 ms 1.3526 ms 1.3538 ms]
+>
+> — [github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805…](https://github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805147da22c9/README.md)
+
+> encode_mixed_enum       time:   [1.2799 ms 1.2804 ms 1.2809 ms]
+>
+> — [github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805…](https://github.com/tustvold/enum-trait/blob/978fe5b0ff40092ac19778858bb4805147da22c9/README.md)
 
 </details>

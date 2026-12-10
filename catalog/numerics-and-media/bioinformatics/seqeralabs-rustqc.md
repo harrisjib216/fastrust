@@ -51,11 +51,12 @@ One pass over the BAM feeds every QC module instead of each tool re-reading the 
 - One sample, one run, on an unstated AWS instance
 - RustQC is multi-threaded (174% average CPU) while several legacy tools are single-threaded
 - Peak memory is slightly higher than any single legacy step (11.4 GB vs 10.2 GB)
+- An independent benchmark by Fulcrum Genomics, makers of the competing riker (RustQC 0.2.1 from bioconda, two ENCODE RNA-seq BAMs on an AWS instance, RustQC limited to the modules riker also has), timed RustQC at 6:52 and 13:04 against 11:33 and 23:47 for single-threaded Picard CollectRnaSeqMetrics, about 1.7x and 1.8x faster, while riker took 0:22 and 0:37, 18.5x and 21.1x faster than RustQC on one thread and about 9-10x at four; RustQC peaked at 15 GB of memory (Picard ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > | **Sequential total**         |         **~15h 34m** | **14m 54s** |
 >
@@ -96,5 +97,29 @@ One pass over the BAM feeds every QC module instead of each tool re-reading the 
 > ## Large dataset: GM12878 REP1 (~186M reads)
 >
 > — [github.com/seqeralabs/RustQC/blob/52c01d1881d84c169ded11b31748113ce…](https://github.com/seqeralabs/RustQC/blob/52c01d1881d84c169ded11b31748113ce45c93fe/docs/src/content/docs/rna/benchmark-details.mdx)
+
+> | ENCFF028IUE | single-end | 2.7 GB | 31.4 M | 0:22 | 11:33 | 6:52 | **31×** | **18.5×** |
+>
+> — [github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d1…](https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md)
+
+> | ENCFF482AEE | paired-end | 4.2 GB | 54.7 M | 0:37 | 23:47 | 13:04 | **38×** | **21.1×** |
+>
+> — [github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d1…](https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md)
+
+> Picard 3.4.0 on OpenJDK 25.0.2, mosdepth 0.3.14, RustQC 0.2.1,
+>
+> — [github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d1…](https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md)
+
+> even at four threads RustQC trails riker by ~9–10×.
+>
+> — [github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d1…](https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md)
+
+> disables the ones riker has no analog for (dupRadar, preseq, read-duplication, junction saturation, the samtools passthroughs) so the two do comparable work.
+>
+> — [github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d1…](https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md)
+
+> Picard `CollectRnaSeqMetrics` peaks at 9.6 GB and RustQC at 15 GB
+>
+> — [github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d1…](https://github.com/fulcrumgenomics/riker/blob/629bd9cec6d1a5a1b7a54043eb1d162696295a82/benchmark-pipeline/README.md)
 
 </details>

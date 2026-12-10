@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Language tooling (parsers, compilers, formatters, bundlers)](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟡 stale
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟡 stale
 
 > Sass compiler in Rust; 1.5x to 2.3x faster than sassc and mostly 1.5x to 3x faster than dart-sass 1.57, but 3.8x slower than dart-sass on a module-heavy library.
 
@@ -23,7 +23,7 @@
 
 grass was 1.5x to 2.3x faster than sassc on all eleven files it could compile, and 1.5x to 3.2x faster than dart-sass on the files where dart-sass's timings were stable. On duomo, which leans on the module system, many imports and maps, dart-sass was 3.79x faster, and the README's "~2x" summary leaves that out.
 
-**Why tier C:** First-party, with public install and hyperfine scripts that pin dart-sass 1.57.1; no CPU, OS or rustc version is stated.
+**Why tier B:** First-party hyperfine runs with public scripts but no hardware; independently, a competing compiler's README (sasso, 2026, arm64 macOS) measured grass well ahead of the current dart-sass binary on whole-process compiles, though it names neither the files nor the exact dart-sass version used for timing.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Native code with no VM start-up, string interning for identifiers and units, and
 - Each timing is a whole process, so start-up cost counts; that favours native binaries on small files
 - Measured in March 2023 against dart-sass 1.57.1; dart-sass has had many releases since and grass has had few commits since 2024
 - No hardware or OS stated
+- Independently, the README of sasso 0.22.1 (a competing Rust Sass compiler, November 2026) measured grass on arm64 macOS against the dart-sass binary: a cold compile of one large file took 26.5 ms against 354 ms (about 13x) and a 40-file batch in one process 136 ms against 916 ms (about 6.7x, both derived from page data), a wider margin than grass's own ~2x largely because dart-sass's 139 ms startup counts; the files are not named, and sasso itself was 2.3-2.9x faster than grass.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > `grass` is benchmarked against `dart-sass` and `sassc` (`libsass`) [here](https://github.com/connorskees/sass-perf). In general, `grass` appears to be ~2x faster than `dart-sass` and ~1.7x faster than `sassc`.
 >
@@ -95,5 +96,25 @@ Native code with no VM start-up, string interning for identifiers and units, and
 > hyperfine "./dart-sass/sass $1 $2" "grass $1 $2" "./sassc/bin/sassc $1 $2" --warmup 10
 >
 > — [github.com/connorskees/sass-perf/blob/7a9312a2062d3083239be386a7a7c…](https://github.com/connorskees/sass-perf/blob/7a9312a2062d3083239be386a7a7cb7a5e083016/bench.sh)
+
+> On arm64 macOS it is the **fastest** of the three engines measured, beating dart-sass by 19–30× end-to-end and leading `grass` (the incumbent Rust compiler) by ~2.3–2.9×:
+>
+> — [docs.rs/crate/sasso/0.22.1/source/README.md](https://docs.rs/crate/sasso/0.22.1/source/README.md)
+
+> | Startup² | **1.8 ms** | 1.8 ms | 139 ms | 495 ms |
+>
+> — [docs.rs/crate/sasso/0.22.1/source/README.md](https://docs.rs/crate/sasso/0.22.1/source/README.md)
+
+> | Cold single large file | **11.7 ms** | 26.5 ms | 354 ms | 710 ms |
+>
+> — [docs.rs/crate/sasso/0.22.1/source/README.md](https://docs.rs/crate/sasso/0.22.1/source/README.md)
+
+> | Batch (40 files, 1 process) | **49.0 ms** | 136 ms | 916 ms | — |
+>
+> — [docs.rs/crate/sasso/0.22.1/source/README.md](https://docs.rs/crate/sasso/0.22.1/source/README.md)
+
+> | Pure compile (startup removed) | **7.4 ms** | 21.3 ms | ~216 ms¹ | — |
+>
+> — [docs.rs/crate/sasso/0.22.1/source/README.md](https://docs.rs/crate/sasso/0.22.1/source/README.md)
 
 </details>

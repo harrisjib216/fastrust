@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md) › [Web frameworks](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT AND BSD-3-Clause` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT AND BSD-3-Clause` · 🟢 active
 
 > Zero-copy radix-tree URL router (the one inside axum) that matched 130 routes in 2.4 µs, about 186x faster than actix-router and 20x faster than route-recognizer in its own benchmark.
 
@@ -23,7 +23,7 @@
 
 Matching all 130 GitHub-API-style paths took 2.45 µs with matchit against 454 µs for actix-router, 49.2 µs for route-recognizer and 422 µs for a RegexSet, and it was still 1.7x to 2.0x faster than the other radix-tree routers. matchit is already the router inside axum, so for axum users this is the default rather than an alternative.
 
-**Why tier C:** First-party criterion benchmark with public code and the release profile (LTO, codegen-units = 1) in Cargo.toml, but no CPU, OS or rustc version on the page.
+**Why tier B:** First-party Criterion benchmark with public code and release profile but no hardware; independently, the competing wayfind project's CodSpeed runs of the same 130-route benchmark rank matchit well ahead of path-tree, route-recognizer and actix-router, though behind wayfind itself.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Routes are stored in a compressed prefix tree in the style of Go's httprouter: l
 - First-party numbers with no hardware or rustc version, from January 2025; the competitor versions are pinned in Cargo.toml (actix-router 0.5, path-tree 0.8, wayfind 0.8)
 - The regex row only tests which patterns match (RegexSet::matches) and extracts no parameters
 - One synthetic route table (GitHub's API) with every path hit; misses and very large route tables were not measured
+- Independently, the competing router wayfind publishes a CodSpeed run of a matchit-inspired benchmark (130 templates, 130 paths, December 2026): matchit took 121.3 µs on x86_64 against 188.0 µs for path-tree, 1.0 ms for route-recognizer and 35.1 ms for actix-router (1.5x, 8x and 289x, derived from page data), confirming its lead over the older routers by smaller margins than its own README for route-recognizer, but wayfind itself was faster at 89.8 µs; CodSpeed's simulated timings are not comparable in absolute terms with matchit's Criterion medians.
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > Below are the benchmark results matching against 130 registered routes.
 >
@@ -103,5 +104,33 @@ Routes are stored in a compressed prefix tree in the style of Go's httprouter: l
 > let result = black_box(regex_set.matches(path));
 >
 > — [github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e9…](https://github.com/ibraheemdev/matchit/blob/4b5a2c356022f544187d6e67325d8e98dd7f11ca/benches/bench.rs)
+
+> In a router of 130 templates, benchmark matching 130 paths.
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
+
+> | wayfind          |  89.8 µs |  127.3 µs |      0 |      0 B |
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
+
+> | matchit          | 121.3 µs |  162.7 µs |      1 |    128 B |
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
+
+> | path-tree        | 188.0 µs |  250.2 µs |      0 |      0 B |
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
+
+> | route-recognizer |   1.0 ms |    1.2 ms |   3596 | 195.6 KB |
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
+
+> | actix-router     |  35.1 ms |   44.0 ms |   6934 | 447.4 KB |
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
+
+> See the live results at: https://app.codspeed.io/SwornSystems/wayfind/benchmarks
+>
+> — [github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a0…](https://github.com/SwornSystems/wayfind/blob/cfa603e35dd8ca7fb809e85c2e67a05a1a12a9ee/README.md)
 
 </details>

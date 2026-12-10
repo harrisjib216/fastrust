@@ -52,11 +52,12 @@ A single native binary that reads the page from a local cache and highlights it,
 - The Python client is started through a bash script that sources the venv's activate script, so bash startup is inside its timing
 - No hardware, rustc, Node.js or Python versions recorded; each client was built from its default branch at the time
 - Every client is measured by printing one short page, so the timings are process startup plus one small file read, not throughput
+- Two competing clients have since measured tealdeer independently with hyperfine, neither against the Node.js client: tldrx's October 2022 run on a 2-core GitHub Actions machine put tealdeer at 32.9 ms against 76.8 ms for the official C client (about 2.3x faster, derived from page data) but behind outfieldr's 23.0 ms, and a 2026 run by the author of a tiny C client (slotThe/tldr on Codeberg, hardware not stated) timed tealdeer at 1.1 ms, 5.15x slower than that client's 206.3 µs static build, so tealdeer is fast next to interpreted clients but not the fastest native one.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > We put together a (more or less) reproducible benchmark that compiles a handful of clients from source and measures the execution times on a cold disk cache.
 >
@@ -97,5 +98,37 @@ A single native binary that reads the page from a local cache and highlights it,
 > A very fast implementation of [tldr](https://github.com/tldr-pages/tldr) in Rust: Simplified, example based and community-driven man pages.
 >
 > — [github.com/tealdeer-rs/tealdeer/blob/05ffe102208d05d93361bebd17177f…](https://github.com/tealdeer-rs/tealdeer/blob/05ffe102208d05d93361bebd17177f5d5500f368/README.md)
+
+> Benchmarked in a Docker container(Dockerfile) on a GitHub Acions machine([2C-7GB-SSD])
+>
+> — [docs.rs/crate/tldrx/0.2.0/source/README.md](https://docs.rs/crate/tldrx/0.2.0/source/README.md)
+
+> | Client [2022-10-05]
+>
+> — [docs.rs/crate/tldrx/0.2.0/source/README.md](https://docs.rs/crate/tldrx/0.2.0/source/README.md)
+
+> | [outfieldr](https://gitlab.com/ve-nt/outfieldr)              | `-Drelease-safe` | 23.0 ± 2.6 |     18.5 |     36.6 |        1.00 |
+>
+> — [docs.rs/crate/tldrx/0.2.0/source/README.md](https://docs.rs/crate/tldrx/0.2.0/source/README.md)
+
+> | [tealdeer](https://github.com/dbrgn/tealdeer)                | `--release`      | 32.9 ± 3.5 |     27.3 |     45.4 | 1.43 ± 0.22 |
+>
+> — [docs.rs/crate/tldrx/0.2.0/source/README.md](https://docs.rs/crate/tldrx/0.2.0/source/README.md)
+
+> | [tldr c client](https://github.com/tldr-pages/tldr-c-client) | `-O3`            | 76.8 ± 5.8 |     63.8 |    106.4 | 3.34 ± 0.45 |
+>
+> — [docs.rs/crate/tldrx/0.2.0/source/README.md](https://docs.rs/crate/tldrx/0.2.0/source/README.md)
+
+> Benchmark 1: ./result/bin/tldr tar   Time (mean ± σ):     206.3 µs ±  78.1 µs
+>
+> — [codeberg.org/slotThe/tldr/raw/commit/623deb1c876c2528daa5053aee47ee…](https://codeberg.org/slotThe/tldr/raw/commit/623deb1c876c2528daa5053aee47eebd86f33c76/README.md)
+
+> Benchmark 4: ./tealdeer/target/release/tldr tar   Time (mean ± σ):       1.1 ms ±   0.2 ms
+>
+> — [codeberg.org/slotThe/tldr/raw/commit/623deb1c876c2528daa5053aee47ee…](https://codeberg.org/slotThe/tldr/raw/commit/623deb1c876c2528daa5053aee47eebd86f33c76/README.md)
+
+> 5.15 ± 2.26 times faster than ./tealdeer/target/release/tldr tar
+>
+> — [codeberg.org/slotThe/tldr/raw/commit/623deb1c876c2528daa5053aee47ee…](https://codeberg.org/slotThe/tldr/raw/commit/623deb1c876c2528daa5053aee47eebd86f33c76/README.md)
 
 </details>
