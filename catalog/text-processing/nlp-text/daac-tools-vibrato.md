@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md) › [Language detection, tokenization, spelling and hyphenation](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > A Rust reimplementation of the MeCab Japanese tokenizer that runs about 2x faster than MeCab on the same IPADIC or UniDic dictionary in its authors' benchmark.
 
@@ -24,7 +24,7 @@
 
 On the authors' benchmark Vibrato 0.5.0 tokenizes the same novel in 42 ms against MeCab's 87 ms with IPADIC and 75 ms against 179 ms with UniDic, about 2.1x and 2.4x (derived from page data), with output that can be made identical to MeCab's. The win depends on the dictionary build: the compact raw-connector UniDic model is about 7.6x slower than MeCab (1364 vs 179 ms, derived from page data) and the default UniDic model is 717 MB.
 
-**Why tier C:** First-party; the benchmark code is in a separate public repository and the CPU, RAM and OS are stated, but the run is from the 0.5.0 era with no rustc version or build flags, and the numbers live on the project wiki.
+**Why tier B:** The headline numbers are first-party (CPU, RAM and OS stated, benchmark code public, but no rustc version or build flags), and an independent 2023 paper by the author of the competing Jagger analyzer reproduced Vibrato 0.5.0 running about twice as fast as MeCab with the same dictionaries on a stated M2 MacBook Air.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ Same Viterbi lattice algorithm as MeCab, with a simplified implementation and ca
 - Published on the project wiki rather than in the repository; the README shows the same comparison only as an image
 - One corpus (a single novel) and mean of 100 runs; the rustc version and build flags are not given
 - The date is inferred from the versions compared, not stated
+- Independently, Naoki Yoshinaga (University of Tokyo) timed Vibrato 0.5.0 against MeCab with the same jumandic dictionaries in his 2023 paper on Jagger, a competing analyzer (M2 MacBook Air, median of three runs over 1,000 copies of the Kyoto and KWDLC test sets): Vibrato took 12.47 s vs 26.83 s and 11.51 s vs 23.83 s with jumandic-5.1, and 16.01 s vs 29.99 s and 15.01 s vs 26.90 s with the larger jumandic-7.0, about 1.8x to 2.2x faster, while using about 1.75x to 2.15x MeCab's peak memory (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > We tokenize all sentences in *[I Am a Cat (by Soseki Natsume)](https://www.aozora.gr.jp/cards/000148/card789.html)*, which is available at Aozora Bunko, and report the elapsed time averaged on 100 runs.   - Number of sentences: 2,346  - Number of characters per sentence: 158.8
 >
@@ -84,5 +85,37 @@ Same Viterbi lattice algorithm as MeCab, with a simplified implementation and ca
 > version = "0.5.3"
 >
 > — [github.com/daac-tools/vibrato/blob/88ab4ec74ce2ab416fbc18de3a94f8e9…](https://github.com/daac-tools/vibrato/blob/88ab4ec74ce2ab416fbc18de3a94f8e9f1fcfc0e/vibrato/Cargo.toml)
+
+> I also compared Jagger with Vibrato (ver. 0.5.0)
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> MeCab 26.83 66,455 55.81 Vibrato 12.47 142,983 97.75
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> MeCab 29.99 59,453 77.98 Vibrato 16.01 111,367 164.20
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> MeCab 23.83 92,110 53.88 Vibrato 11.51 190,703 97.92
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> MeCab 26.90 81,598 76.38 Vibrato 15.01 146,235 163.99
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> Although Vibrato is twice as fast as MeCab and shows comparable speed to Vaporetto for morphological analysis, Jagger is even faster and is more space-efficient than Vibrato.
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> All experiments were done on an M2 MacBook Air with a 3.5-GHz CPU and 24-GB main memory.
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
+
+> I processed 1000 copies of the test data and measured the time, speed, and maximum memory consumption three times with the /usr/bin/time -l command.
+>
+> — [arxiv.org/html/2305.19045v1](https://arxiv.org/html/2305.19045v1)
 
 </details>

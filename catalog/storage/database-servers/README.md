@@ -6,6 +6,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Ruvio (RESP key-value server)**](salihcantekin-ruvio.md) | Rust key-value server that speaks a RESP2 subset with sharded owners and a WAL; about 1.2x Redis 8.10.2 throughput per core and 0.7-0.9x its memory in its own benchmarks. | A | ✅ Holds up |
 | [**DeltaX / pg_deltax (columnar time-series extension for PostgreSQL)**](xataio-deltax.md) | PostgreSQL extension in Rust that compresses old time partitions into columnar segments; 6x faster than TimescaleDB hot and 11x cold on ClickBench. | B | ✅ Holds up |
 | [**KiviDB (Redis-compatible server)**](kividbio-kividb.md) | Multi-threaded Redis-protocol server that independently measured about 8.6x the throughput of single-threaded Redis 8.10 on a 64-core machine. | B | ✅ Holds up |
 | [**ParticleDB (database for AI agents, pdb_segment columnar tables)**](particledb-ai.md) | Closed-source relational, key-value and vector database for AI agents; on ClickBench its columnar tables beat DuckDB 2.4x hot and match ClickHouse on big machines. | B | ✅ Holds up |

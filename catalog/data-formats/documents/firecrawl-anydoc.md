@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Documents, PDF and office formats](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Rust converter from fourteen office formats to Markdown; a 4.4 ms median per document against 102-135 ms for pandoc and markitdown, measured over different document subsets.
 
@@ -25,7 +25,7 @@
 
 anydoc's 4.4 ms median per document is far below markitdown's 134.8 ms and pandoc's 102.1 ms, but each median is taken over a different subset of the corpus (each tool only converts the formats it supports), each document was converted once, and pandoc and LibreOffice are timed with process spawn while anydoc is not. The direction is credible; the size of the gap is not a like-for-like measurement.
 
-**Why tier C:** First-party. The harness is in the repository and the machine is stated, but the 100-document corpus is not redistributable, competitor versions and the Rust toolchain are not given, and timings are single warm runs.
+**Why tier B:** The README numbers are first-party, with the harness in the repository but a private corpus, unpinned competitor versions and single warm runs; the competing BulkParse project independently timed anydoc 0.2.4 against MarkItDown and pandoc on its own 200-document corpus in one pass, with the same different-subset limitation, and found a smaller but still large gap.
 
 ## Use it when
 
@@ -53,11 +53,12 @@ Parses OOXML, OLE, ODF, RTF and EPUB natively in one Rust process and writes Mar
 - Published numbers use one warm conversion per document (--iters 1), and competitor versions are not pinned
 - Quality scores come from an LLM judge, and the prose gives mammoth's score as 69 while the table shows 70
 - The corpus is private, so the numbers cannot be reproduced exactly
+- In a November 2026 run by the competing BulkParse project (one pass over 200 real-world documents in 19 formats on an Apple M3 Max, OCR off), anydoc 0.2.4 had a 5.27 ms median per successful document against 73.69 ms for MarkItDown and 101.74 ms for pandoc, roughly 14x and 19x rather than the README's 31x and 23x, again with each engine's median over a different successful subset and with pandoc's process launch included.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > anydoc is measured against six other converters on 100 real-world documents spanning fourteen formats. Scores run from 0 to 100, higher is better; speed is the median time to convert one document.
 >
@@ -86,5 +87,37 @@ Parses OOXML, OLE, ODF, RTF and EPUB natively in one Rust process and writes Mar
 > the published numbers use `--iters 1`,   one warm conversion per document.
 >
 > — [github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf…](https://github.com/firecrawl/anydoc/blob/6feb6c2aedd69b97fa8af112ffeb187dcf79986e/bench/README.md)
+
+> One diagnostic pass on an Apple M3 Max with 36 GiB RAM, November 13, 2026. OCR was disabled.
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> | Engine | Nonempty outputs | Formats with output | Median ms¹ | Attempt time s¹ | CPU s² | Peak RSS MiB³ |
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> | AnyDoc | 185/200 | 15/19 | 5.27 | 13.72 | 13.67 | 2,615.8 |
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> | MarkItDown | 128/200 | 13/19 | 73.69 | 140.33 | 147.93 | 3,075.5 |
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> | Pandoc | 102/200 | 8/19 | 101.74 | 59.75 | 58.02 | 2,130.9 |
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> Each engine has a different successful subset: these totals and medians are **not an equal-workload ranking**.
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> Worker startup is excluded, first-use work remains included, and required CLI launches are included.
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/README.md)
+
+> 0.2.4 (vendored source snapshot)
+>
+> — [github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d116…](https://github.com/bulkgrid/bulkparse/blob/5db630177558926631ad650354e9d1163cdcff60/reports/mixed-200-2026-11-13/versions.json)
 
 </details>

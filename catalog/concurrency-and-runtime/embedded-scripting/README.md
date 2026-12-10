@@ -7,9 +7,9 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**nanoexpr (no_std math expression evaluator)**](alixanneraud-nanoexpr.md) | A zero-allocation no_std expression evaluator that parses and evaluates formulas 7.7x to 12.7x faster than evalexpr in its own benchmark. | A | ✅ Holds up |
+| [**fasteval (algebraic expression evaluator)**](likebike-fasteval.md) | Expression evaluator 3x to 13x faster than meval and caldyn to parse and evaluate in 2019 tests; unmaintained since 2020, and evalexpr was never compared. | B | ✅ Holds up |
+| [**Luau through mlua (luau and luau-jit features)**](luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | B | ✅ Holds up |
 | [**exmex (math expression parser and evaluator)**](bertiqwerty-exmex.md) | Math expression parser and evaluator that evaluates parsed expressions 12x to 30x faster than evalexpr, at the cost of slower parsing. | C | ✅ Holds up |
-| [**fasteval (algebraic expression evaluator)**](likebike-fasteval.md) | Expression evaluator 3x to 13x faster than meval and caldyn to parse and evaluate in 2019 tests; unmaintained since 2020, and evalexpr was never compared. | C | ✅ Holds up |
-| [**Luau through mlua (luau and luau-jit features)**](luau-lang-luau.md) | Roblox's Lua 5.1 derivative, embedded through mlua; sorted Rust objects 1.3x faster than Lua 5.5 and 1.6x to 2x faster than Lua 5.4 in mlua author's benchmark. | D | ✅ Holds up |
 | [**crunch_eval (compiled arithmetic expression evaluator)**](redempt-crunch-eval.md) | Expression compiler for numeric formulas with variables, about 7x faster than evalexpr 8.1 at evaluating a small formula with a function call. | C | 🟡 Holds up in part |
 | [**luars (pure-Rust Lua 5.5 runtime)**](cppcxy-lua-rs.md) | AI-assisted pure-Rust Lua 5.5 runtime and embedding toolkit; faster than C Lua 5.5 on Apple M4, but slower on 9 of 14 scripts on Windows and 20-40% slower on Linux by the authors' account. | C | 🟡 Holds up in part |
 | [**Tsuki (Lua 5.4 ported to Rust, with a Cranelift JIT)**](ultimaweapon-tsuki.md) | Pure-Rust port of Lua 5.4: the interpreter is 22-40% slower than C Lua on Linux and macOS; a beta JIT is 38-63% faster on one small benchmark. | C | 🟡 Holds up in part |

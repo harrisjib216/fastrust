@@ -8,6 +8,7 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**la-stack (fixed-dimension stack-allocated linear algebra)**](linear-algebra/acgetchell-la-stack.md) | Small fixed-dimension f64 linear algebra on stack arrays, with LU, LDLT and certified determinants; 1.3x to 3.2x faster than nalgebra's SMatrix for LU solves up to D=8. | A | ✅ Holds up |
 | [**nalgebra with SIMD AoSoA types (f32x4/f32x8/f32x16)**](linear-algebra/dimforge-nalgebra.md) | nalgebra's generic SIMD AoSoA types (Vector3<f32x4> and friends) ran 2x to 4x faster than plain f32 nalgebra on batched math in a 2020 benchmark, on par with ultraviolet. | A | ✅ Holds up |
 | [**CFAVML (SIMD vector math, against ndarray with OpenBLAS and SimSIMD)**](linear-algebra/chillfish8-cfavml.md) | no_std SIMD vector math: ties OpenBLAS on dot, 2.4-3.7x ndarray on distances and sums, but SimSIMD wins on cosine. | C | ✅ Holds up |
 | [**glam (SIMD 3D math types)**](linear-algebra/bitshifter-glam-rs.md) | 3D math library with SIMD-backed Vec4/Mat4/Quat; 2-12x faster than nalgebra on matrix and transform ops, slower on some vector ops. | A | 🟡 Holds up in part |

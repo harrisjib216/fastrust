@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md) › [WebSockets](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟡 stale
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟡 stale
 
 > Small WebSocket framing crate; one in-memory run of 100,000 tiny messages put it 3x ahead of tokio-tungstenite, unmaintained since 2024.
 
@@ -24,7 +24,7 @@
 
 The "fastest" link goes to the author's own benchmark, which shows one run contributed on an i9-13900K: 100,000 14-byte text messages sent, echoed and received through an in-memory buffer took 11.99 ms with web-socket, 16.73 ms with fastwebsockets and 35.43 ms with tokio-tungstenite (3.0x). That supports "faster on tiny frames with no network", but it is a single Instant-timed run, competitor versions are unpinned ("*") or old (fastwebsockets 0.4), nothing is measured over sockets or with larger payloads, and both crate and benchmark are untouched since 2023 to 2024.
 
-**Why tier C:** First-party harness in a public repository with the CPU named, but a single run with no toolchain, flags or repetition, and dependency versions not pinned in the manifest.
+**Why tier B:** The harness is the author's, but besides the one contributed i9-13900K run, the authors of the competing sockudo-ws reran it independently with CPU, OS and rustc stated; both are single runs on an in-memory stream with competitor versions unpinned.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ It only does framing over any AsyncRead/AsyncWrite: no handshake, TLS or message
 - tokio-tungstenite and soketto are "*" in the benchmark manifest, so the measured versions are unknown
 - In-memory stream only: no syscalls, sockets, TLS or fragmentation
 - Passes the Autobahn test suite per its README
+- The authors of the competing sockudo-ws reran the same harness in December 2025 (AMD Ryzen 9 7950X, Linux, target-cpu=native): web-socket took 12.2 ms in total against 12.0 ms for fastwebsockets and 34.8 ms for tokio-tungstenite, so it was 2.9x faster than tokio-tungstenite but no longer ahead of fastwebsockets (ratio derived from page data).
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > This library provides [fastest](https://github.com/nurmohammed840/web-socket-benchmark) and intuitive WebSocket implementation for both client and server-side applications.
 >
@@ -100,5 +101,25 @@ It only does framing over any AsyncRead/AsyncWrite: no handshake, TLS or message
 > fastwebsockets    = "0.4" soketto           = "*" tokio-tungstenite = "*"
 >
 > — [github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe56599831…](https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/Cargo.toml)
+
+> Benchmarked using [web-socket-benchmark](https://github.com/nurmohammed840/web-socket-benchmark) (100,000 iterations of "Hello, World!" message):
+>
+> — [github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f…](https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md)
+
+> | fastwebsockets | 3.3ms | 5.7ms | 3.0ms | 12.0ms |
+>
+> — [github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f…](https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md)
+
+> | web-socket | 2.1ms | 6.8ms | 3.3ms | 12.2ms |
+>
+> — [github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f…](https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md)
+
+> | tokio-tungstenite | 6.4ms | 18.2ms | 10.2ms | 34.8ms |
+>
+> — [github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f…](https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md)
+
+> Environment: AMD Ryzen 9 7950X, 32GB RAM, Linux 6.18, Rust 1.82
+>
+> — [github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f…](https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md)
 
 </details>

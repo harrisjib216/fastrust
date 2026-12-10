@@ -54,11 +54,12 @@ Commands from every task that shares a fred client go through one router per con
 - fred 10.0 (November 2024) removed the redis-rs comparison from the README and added a redis-manager feature to benchmark redis-rs's ConnectionManager, but published no numbers for it
 - The hardware line sits under the clustered examples earlier in the same README, so it is assumed, not stated, to apply to the centralized comparison
 - redis-rs is now 1.x with a 2.0 release candidate; the redis-rs version measured was the one bb8-redis 0.14 pulled in
+- An independent October 2026 benchmark in the README of redust, a competing client, used fred 10.1.0 and redis-rs 1.8.0 each on one sequentially driven connection (Ryzen 9 3900X, Windows 10, Redis 8.10.3 in Docker Desktop): single commands were level (PING 324 µs vs 317 µs), but fred's explicit pipelines were slower, 1.29 ms vs 498 µs for 100 SETs and 8.17 ms vs 1.74 ms for 1,000 (about 2.6x and 4.7x, derived from page data); it does not test fred's cross-task auto-pipelining.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > The general strategy involves using an atomic global counter and spawning `-c` Tokio tasks that fight over `-P` clients in order to send `-n` total `INCR` commands to the server as quickly as possible.
 >
@@ -131,5 +132,29 @@ Commands from every task that shares a fred client go through one router per con
 > /// A connection object which can be cloned, allowing requests to be be sent concurrently /// on the same underlying connection (tcp/unix socket).
 >
 > — [github.com/redis-rs/redis-rs/blob/719e9749afeb1b27186b9bed0b2a0e79d…](https://github.com/redis-rs/redis-rs/blob/719e9749afeb1b27186b9bed0b2a0e79ded67df7/redis/src/aio/multiplexed_connection.rs)
+
+> End-to-end comparison with [redis-rs](https://crates.io/crates/redis) 1.8.0 and [fred](https://crates.io/crates/fred) 10.1.0, each using a single connection driven sequentially.
+>
+> — [github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea6437…](https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md)
+
+> | Benchmark | redust | redis-rs | fred |
+>
+> — [github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea6437…](https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md)
+
+> | `PING` | **307 µs** | 317 µs | 324 µs |
+>
+> — [github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea6437…](https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md)
+
+> | pipeline, 100 × `SET` | **441 µs** | 498 µs | 1.29 ms |
+>
+> — [github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea6437…](https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md)
+
+> | pipeline, 1000 × `SET` | **1.30 ms** | 1.74 ms | 8.17 ms |
+>
+> — [github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea6437…](https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md)
+
+> Measured on an AMD Ryzen 9 3900X running Windows 10 and Rust 1.95, against Redis 8.10.3 in Docker Desktop on the same machine.
+>
+> — [github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea6437…](https://github.com/appellation/redust/blob/4fb866c3219523e44310313da9ea64373f54f9b7/README.md)
 
 </details>

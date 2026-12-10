@@ -47,14 +47,15 @@ Random and name-based UUIDs are produced by the Rust uuid crate in one native ca
 
 ## Problems with the evidence
 
-- Benchmarked on CPython 3.7.2 (end of life since 2023); the stdlib uuid module has been optimized since, so current gains are unknown
+- Benchmarked on CPython 3.7.2 (end of life since 2023); the stdlib uuid module has been optimized since, and the only current figures found are third-party uuid7 timings
 - Speedups are computed from the table's means; the README states none
 - The last commit is more than a year old
+- Independently, the authors of the competing uuid7-rs package timed 500,000 uuid7() calls on CPython 3.14.10 in December 2026 on cloud-hosted runners: fastuuid 0.14.0 took 0.0667 s against 0.7204 s for the stdlib on Linux (AMD EPYC 9V74) and 0.0792 s against 0.8928 s on Windows (EPYC 7763), about 10.8x and 11.3x, but 0.5203 s against 1.1859 s on a virtual Apple M1, only 2.3x (ratios derived from page data); this covers uuid7 generation, which the project's own table does not.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-08</summary>
+<summary>29 quotes from the sources, checked 2026-12-10</summary>
 
 > It is much faster than Python's pure-python implementation and it is stricter when parsing hexadecimal representation of UUIDs.
 >
@@ -123,5 +124,53 @@ Random and name-based UUIDs are produced by the Rust uuid crate in one native ca
 > def test_uuidv4(benchmark):
 >
 > — [github.com/fastuuid/fastuuid/blob/d33252258c7e9d2ece27fa18f5beca5ad…](https://github.com/fastuuid/fastuuid/blob/d33252258c7e9d2ece27fa18f5beca5ad71d9d55/tests/test_benchmarks.py)
+
+> N = 500_000
+>
+> — [github.com/lava-sh/uuid7-rs/blob/cdc02ea9f72d7e80eb89d957734830279c…](https://github.com/lava-sh/uuid7-rs/blob/cdc02ea9f72d7e80eb89d957734830279cc51b09/benchmark/run.py)
+
+> "fastuuid": (fastuuid.uuid7, "fastuuid"),
+>
+> — [github.com/lava-sh/uuid7-rs/blob/cdc02ea9f72d7e80eb89d957734830279c…](https://github.com/lava-sh/uuid7-rs/blob/cdc02ea9f72d7e80eb89d957734830279cc51b09/benchmark/run.py)
+
+> "uuid": (uuid.uuid7, "uuid"),
+>
+> — [github.com/lava-sh/uuid7-rs/blob/cdc02ea9f72d7e80eb89d957734830279c…](https://github.com/lava-sh/uuid7-rs/blob/cdc02ea9f72d7e80eb89d957734830279cc51b09/benchmark/run.py)
+
+> Python: 3.14.10 (Linux 7.0.0-1020-azure) | CPU: AMD EPYC 9V74 80-Core Processor
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/ubuntu-uuid7.svg)
+
+> Implementation: fastuuid 0.14.0; Execution Time (seconds, lower=better): 0.066680592; implementation: fastuuid; label: 0.0667s (x2.45)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/ubuntu-uuid7.svg)
+
+> Implementation: uuid stdlib; Execution Time (seconds, lower=better): 0.720358222; implementation: uuid; label: 0.7204s (x26.46)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/ubuntu-uuid7.svg)
+
+> Python: 3.14.10 (Windows 2025Server) | CPU: AMD EPYC 7763 64-Core Processor
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/windows-uuid7.svg)
+
+> Implementation: fastuuid 0.14.0; Execution Time (seconds, lower=better): 0.0792117999999; implementation: fastuuid; label: 0.0792s (x3.92)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/windows-uuid7.svg)
+
+> Implementation: uuid stdlib; Execution Time (seconds, lower=better): 0.8928428; implementation: uuid; label: 0.8928s (x44.18)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/windows-uuid7.svg)
+
+> Python: 3.14.10 (Darwin 25.6.0) | CPU: Apple M1 (Virtual)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/macos-uuid7.svg)
+
+> Implementation: fastuuid 0.14.0; Execution Time (seconds, lower=better): 0.52029575; implementation: fastuuid; label: 0.5203s (x14.68)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/macos-uuid7.svg)
+
+> Implementation: uuid stdlib; Execution Time (seconds, lower=better): 1.185890041; implementation: uuid; label: 1.1859s (x33.47)
+>
+> — [github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee…](https://github.com/lava-sh/benchmarks/blob/9c3a237951e937a6de23bd87e2090aee556ac72d/uuid7-rs/macos-uuid7.svg)
 
 </details>

@@ -52,11 +52,12 @@ Each node keeps a small cache of nine layout results keyed by the known dimensio
 - The rows at 100,000 nodes need the benches crate's `large` feature, and the Yoga super-deep rows its `yoga-super-deep` feature, because Yoga is so slow there.
 - The README's previous table (Yoga at commit ba27f9d through yoga 0.4.0, taffy 0.3, 2023) had Yoga faster on wide trees at 10,000 and 100,000 nodes (7.1007 ms vs 8.3395 ms and 135.78 ms vs 247.42 ms); taffy has since closed that gap.
 - The super-deep benchmark changed shape between the two tables, so its 2023 and 2026 rows are not comparable.
+- The only third-party figure found is a one-line claim in the November 2026 README of Rosin, a competing Rust GUI library with its own layout solver: its ~10,000-node stress tree, which it calls comparable to Yoga's 'huge nested 10k', lays out in ~1.8 ms on an M1 MacBook Air, '~2.3x faster than Yoga and Taffy'; it gives no separate taffy or Yoga timings or versions, so it does not separate the two.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > - Run on a 2021 MacBook Pro with M1 Pro processor using [criterion](https://github.com/bheisler/criterion.rs) - The benchmarks measure layout computation only. They do not measure tree creation. - Yoga benchmarks were run via the [yoga](https://github.com/bschwind/yoga-rs) crate (Rust bindings), version 0.5.0
 >
@@ -97,5 +98,13 @@ Each node keeps a small cache of nine layout results keyed by the known dimensio
 > /// The number of cache entries for each node in the tree const CACHE_SIZE: usize = 9;
 >
 > — [github.com/DioxusLabs/taffy/blob/6d53ad8f1512974d8bdeb9d1a298702388…](https://github.com/DioxusLabs/taffy/blob/6d53ad8f1512974d8bdeb9d1a298702388106173/src/tree/cache.rs)
+
+> It lays out ~10,000 nodes in ~1.8ms on an M1 MacBook Air, which is ~2.3x faster than [Yoga](https://github.com/facebook/yoga) and [Taffy](https://github.com/DioxusLabs/taffy).
+>
+> — [github.com/sailbrush/rosin/blob/8e9ab709c441e1424197f562361462068fc…](https://github.com/sailbrush/rosin/blob/8e9ab709c441e1424197f562361462068fcee598/README.md)
+
+> // Comparable to the yoga 'huge nested 10k' benchmark.
+>
+> — [github.com/sailbrush/rosin/blob/8e9ab709c441e1424197f562361462068fc…](https://github.com/sailbrush/rosin/blob/8e9ab709c441e1424197f562361462068fcee598/rosin/examples/stress.rs)
 
 </details>

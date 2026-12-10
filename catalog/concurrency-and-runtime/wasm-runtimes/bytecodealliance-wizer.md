@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [WebAssembly runtimes](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0 WITH LLVM-exception` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0 WITH LLVM-exception` · 🟢 active
 
 > Snapshots a Wasm module after its initialization function runs, so startup skips that work; 1.35x to 6x faster instantiation in its two 2020 benchmarks.
 
@@ -23,7 +23,7 @@
 
 In the author's two Criterion benchmarks from December 2020, snapshotting the initialized state cut instantiate-plus-first-call time from 98.297 ms to 16.385 ms (6.00x) for a user-agent parser that builds a RegexSet from a YAML file, and from 248.85 us to 183.99 us (1.35x) for a single small regex. The gain is the initialization work removed, so it scales with how much work a module does before it is ready; the numbers are on Wasmtime 0.21 with no machine stated, and the benchmarks were removed when development moved into Wasmtime.
 
-**Why tier C:** First-party; the Criterion harness and both module pairs were in the repository at the time, but no hardware or rustc version is given and the benchmark sources no longer exist at the README's links.
+**Why tier B:** The README numbers are first-party, with the Criterion harness then in the repository but no hardware or rustc version, and those benchmark sources are gone; an independent 2023 KTH master's thesis measured the same startup claim over several sample programs and reported a two- to six-fold reduction with ahead-of-time compilation and a slowdown without it.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Wizer instantiates the module, calls its wizer.initialize export, and writes the
 - Both benchmarks are from December 2020 on Wasmtime 0.21; instantiation in Wasmtime has changed a great deal since (copy-on-write memory images, pooling allocation)
 - Only two author-chosen workloads, with no hardware stated
 - The README still links benches/ directories that were deleted when the source of truth moved to Wasmtime
+- An independent 2023 KTH master's thesis by William Stackenäs measured startup (critical path to interactive, in CPU cycles, via an extension of Bytecode Alliance's Sightglass harness) for several sample programs with and without Wizer: when the module is compiled ahead of time, Wizer cut startup by a factor of two to six depending on how the program initializes, but when it cannot be precompiled to native code, pre-initialization made startup slower; only the abstract was reachable, not the per-program figures.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > initial benchmarking shows between 1.35 to 6.00 times faster instantiation and initialization with Wizer, depending on the workload:
 >
@@ -99,5 +100,17 @@ Wizer instantiates the module, calls its wizer.initialize export, and writes the
 > wasmtime = "0.21.0"
 >
 > — [github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ff…](https://github.com/bytecodealliance/wizer/blob/26040342eea3f283557913cb26ffcceaaa626bf5/Cargo.toml)
+
+> Detta är en Master-uppsats från KTH/Skolan för elektroteknik och datavetenskap (EECS)
+>
+> — [uppsatser.se/uppsats/9dd7b7d915/](https://www.uppsatser.se/uppsats/9dd7b7d915/)
+
+> Results are obtained by compiling a number of sample software down to Wasm, measuring their CPTI in terms of elapsed CPU cycles both without and with pre-initialization using Wizer, and comparing them.
+>
+> — [uppsatser.se/uppsats/9dd7b7d915/](https://www.uppsatser.se/uppsats/9dd7b7d915/)
+
+> The results show that pre-initialization using Wizer increases the CPTI if the Wasm module cannot be compiled to native CPU instructions in advance. However, if compilation can be done in advance, Wizer is able to reduce the CPTI of a Wasm module by a factor of between two to six times, depending on how it is initialized.
+>
+> — [uppsatser.se/uppsats/9dd7b7d915/](https://www.uppsatser.se/uppsats/9dd7b7d915/)
 
 </details>

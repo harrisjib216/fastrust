@@ -51,11 +51,12 @@ Version 2 replaced the Python/BeautifulSoup implementation with a Rust core. Sin
 - Throughput in later changelogs (19 to 116 MB/s on different fixtures) is well below the 144 to 208 MB/s claimed for 2.0; fixtures differ, so the two tables are not directly comparable
 - The independent numbers are from a competitor's harness, through Node bindings, on version 2.20.0 rather than the current 4.x
 - No comparison with the Rust htmd or html2md crates is published by the project
+- In a benchmark by the competing pagesift project (release run of 2026-10-23, Intel Core i7-10700, 8,854 random real web pages), html-to-markdown-rs 3.18.6 had a median of 8.05 ms per page and a p95 of 48.90 ms, against 4.73 ms for the Rust converter htmd 0.5.6, 1.51 ms for pagesift itself and 149.44 ms for Python's MarkItDown 0.1.8 (about 19x slower than html-to-markdown-rs, derived from page data); the same table notes 126 pages with empty output from html-to-markdown-rs, and it does not compare against the project's own Python v1.
 
 ## Evidence
 
 <details>
-<summary>15 quotes from the sources, checked 2026-12-08</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > ## [2.0.0] - 2025-10-03
 >
@@ -116,5 +117,25 @@ Version 2 replaced the Python/BeautifulSoup implementation with a Rust core. Sin
 > 64 of the 116 snapshots changed in total.
 >
 > — [github.com/xberg-io/html-to-markdown/blob/969e68dc148fe1610c4dbbb25…](https://github.com/xberg-io/html-to-markdown/blob/969e68dc148fe1610c4dbbb25366a63c1c343590/changelog-archive-2.md)
+
+> **Release run (0.30.0, 2026-10-23):** expanded benchmark suite covering 8,854 random real pages
+>
+> — [github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff391…](https://github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff3919aa293/docs/benchmarks.md)
+
+> **Machine:** Intel Core i7-10700 (8 cores / 16 threads), 15 GB RAM, NVMe SSD, Ubuntu (Linux 7.0).
+>
+> — [github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff391…](https://github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff3919aa293/docs/benchmarks.md)
+
+> | `html-to-markdown-rs 3.18.6` (Kreuzberg，新测) | Rust (纯HTML转MD) | 8.05 ms | 48.90 ms | 慢 **5.3×**（126 页空） |
+>
+> — [github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff391…](https://github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff3919aa293/benchmarks/common/fresh/results-0.30.0.md)
+
+> | `htmd 0.5.6`（新测） | Rust (纯HTML转MD) | 4.73 ms | 22.77 ms | 慢 **3.1×** |
+>
+> — [github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff391…](https://github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff3919aa293/benchmarks/common/fresh/results-0.30.0.md)
+
+> | `MarkItDown 0.1.8` | Python (纯HTML转MD) | 149.44 ms | 609.89 ms | 慢 **99×** |
+>
+> — [github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff391…](https://github.com/YOLOW92/pagesift/blob/c15a7ab45425c1cf2b002787dd9b4ff3919aa293/benchmarks/common/fresh/results-0.30.0.md)
 
 </details>

@@ -50,11 +50,12 @@ bstr works on &[u8], so lines need no UTF-8 validation. Its Finder (memchr::memm
 - Measured before Rust 1.67's str::contains SSE2 path for short needles; 'Sushi' is a 5-byte needle that path covers
 - No hardware or rustc version stated
 - One workload with a rare match; dense matches would shift time to output
+- Independently, the author of the competing ripline crate counted lines in a ~25 GB CSV on a Ryzen 9 3950X in 2021 (bstr 0.2, no search): for_byte_line_with_terminator took 2.47 s against 4.16 s for BufRead::read_line into a String and 2.86 s for read_until into a Vec (1.68x and 1.16x, derived from page data), consistent with the line-iteration part of the claim but not testing the Finder.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-10-28</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > Time (mean ± σ):     707.7 ms ±   3.0 ms
 >
@@ -95,5 +96,29 @@ bstr works on &[u8], so lines need no UTF-8 validation. Its Finder (memchr::memm
 > a significant portion of the runtime of our program (~25% from a quick glance at a profile) is the construction of the substring searcher
 >
 > — [blog.burntsushi.net/bstr/](https://blog.burntsushi.net/bstr/)
+
+> | bstr_for_line()       | 2.47s | 14174502/s | 10000.19 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> | read_until()          | 2.86s | 12230594/s |  8628.75 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> | read_line()           | 4.16s |  8417415/s |  5938.53 MB/s |
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> Hardware: Ubuntu 20 AMD Ryzen 9 3950X 16-Core Processor w/ 64 GB DDR4 memory and 1TB NVMe Drive
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/README.md)
+
+> .for_byte_line_with_terminator(|line| {
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/examples/ripline_benchmark.rs)
+
+> while infile.read_line(&mut line).unwrap_or(0) > 0 {
+>
+> — [github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca581…](https://github.com/sstadick/ripline/blob/bfd4deb1ce76c35990aa46f69d065ca5816198a3/examples/ripline_benchmark.rs)
 
 </details>

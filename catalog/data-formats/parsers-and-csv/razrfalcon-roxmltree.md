@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Parsers and CSV](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Read-only XML DOM that its author measured 8x-14x faster than xmltree and 2x-3.5x faster than libxml2 at building a tree.
 
@@ -23,7 +23,7 @@
 
 The README has roxmltree building a tree 8x to 14x faster than xmltree on four files, and faster than xml-rs can merely stream the same files. The numbers are from late 2023 against xmltree 0.10 and xml-rs 0.8, and the table mixes two runs, but xml-rs's later releases list only modest speedups (about 15% in 0.8.21), nowhere near enough to close an order of magnitude.
 
-**Why tier C:** First-party libtest benchmarks with public code and the machine stated (Apple M1 Pro); no rustc version or flags given.
+**Why tier B:** First-party libtest benchmarks with public code and the machine stated (Apple M1 Pro), plus an independent tree-parsing benchmark in xml-doc's README that also puts roxmltree far ahead of xmltree, though with older versions (roxmltree 0.14.1, xmltree 0.10.3) and no hardware stated.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ The document is two flat vectors, one of nodes and one of attributes, linked by 
 - A later edit overwrote huge_quick_xml in the streaming table with roxmltree's figure (the 2023-09-30 run had quick-xml at 2,396,037 ns), so that table is unreliable
 - First-party libtest benchmarks on one laptop, no toolchain stated; the README itself says benchmarking libraries with different XML support is 'a bit pointless'
 - The libxml2 used was the Apple-provided build, called through the rust-libxml wrapper
+- An independent tree-parsing benchmark in the README of xml-doc, a read-write XML DOM crate by GitHub user BlueGreenMagick that competes only partly with roxmltree, had roxmltree 0.14.1 at 52.73 µs, 17.23 ms and 353.79 ms on 5 KB, 1.5 MB and 25 MB files against 4305.7 µs, 1355.0 ms and 22769 ms for xmltree 0.10.3 (about 64x to 82x, derived from page data), and ahead of xml-doc and minidom too; it is an old run (roxmltree 0.14.1), with results linked to a GitHub Actions job and no hardware stated.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > test huge_roxmltree      ... bench:   2,997,887 ns/iter (+/- 48,976)
 >
@@ -131,5 +132,21 @@ The document is two flat vectors, one of nodes and one of attributes, linked by 
 > * ~15% performance improvement
 >
 > — [github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce…](https://github.com/kornelski/xml-rs/blob/45504757c87d47b094d798d1374bd7c8ce7f524c/Changelog.md)
+
+> tiny(5KB) medium(1.5MB) large(25MB) medium(UTF-16)
+>
+> — [github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947…](https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md)
+
+> roxmltree v0.14.1:  52.73us     17.23ms      353.79ms
+>
+> — [github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947…](https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md)
+
+> xmltree v0.10.3:  4305.7 us   1355.0 ms    22769.  ms
+>
+> — [github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947…](https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md)
+
+> Only roxmltree which doesn't support writing, is considerably faster than xml_doc.
+>
+> — [github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947…](https://github.com/bluegreenmagick/xml-doc/blob/a239dd78357f0df354de71a0947d5b04ee112dc1/README.md)
 
 </details>

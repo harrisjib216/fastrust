@@ -52,11 +52,12 @@ Expressions are parsed into a flat array of nodes and operators with precedence 
 - evalexpr evaluation includes setting three variables in a HashMapContext with String keys per call
 - The parsing table's evalexpr link points to version 6.3.0 docs while the evaluation table names 12.0.2
 - fasteval and meval are only compared in older README versions
+- An independent October 2026 run in the README of the competing nanoexpr crate (Apple M2 Pro, rustc 1.99.0, best of six runs) did not include evalexpr in its compiled-evaluation table: there exmex 0.21.0 took 10, 10 and 37 ns on three expressions against 4, 4 and 49 ns for fasteval 0.2.4, so it was not the fastest on two of three; when each call parses again, exmex took 3440 to 6900 ns, slower than evalexpr 13.1.0's 2030 to 3050 ns, consistent with its slow parsing.
 
 ## Evidence
 
 <details>
-<summary>2 quotes from the sources, checked 2026-12-08</summary>
+<summary>11 quotes from the sources, checked 2026-12-10</summary>
 
 > Exmex is the fastest library for evaluating mathematical expressions I am aware of. The parsing speed on the other hand is slower than the one of many other libraries. Benchmarks can be found in [Exmex Benchmarks](https://github.com/bertiqwerty/exmex-benchmarks).
 >
@@ -65,5 +66,41 @@ Expressions are parsed into a flat array of nodes and operators with precedence 
 > The following table shows mean runtimes of 5-evaluation-runs with increasing `x`-values on a Macbook Pro M1 Max in micro-seconds, i.e., smaller means better. [Criterion](https://docs.rs/criterion/latest/criterion/index.html)-based benchmarks can be executed via ``` cargo bench --all-features --bench benchmark -- --noplot --sample-size 10 --nresamples 10 ``` to compute the results. Reported is the …
 >
 > — [github.com/bertiqwerty/exmex-benchmarks/blob/b34b4e73697f37f6ba487a…](https://github.com/bertiqwerty/exmex-benchmarks/blob/b34b4e73697f37f6ba487adc9ede3658b573c4f7/README.md)
+
+> Median time per evaluation:
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> | Crate | Arithmetic | Functions | Variables |
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> | evalexpr 13.1.0 | 2220 ns | 3050 ns | 2030 ns |
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> | fasteval 0.2.4 | 420 ns | 650 ns | 340 ns |
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> | exmex 0.21.0 | 3440 ns | 3420 ns | 6900 ns |
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> Compiled once, then evaluated with new values of `x` and `y` at each call, by `nanoexpr::compile`, `fasteval`'s `Parser` and `compile`, and `exmex::parse`:
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> | fasteval 0.2.4 | 4 ns | 4 ns | 49 ns |
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> | exmex 0.21.0 | 10 ns | 10 ns | 37 ns |
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
+
+> Measured on an Apple M2 Pro with rustc 1.99.0, in October 2026, as the best of six runs of the benchmark, while other work kept the machine busy.
+>
+> — [github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0…](https://github.com/alixanneraud/nanoexpr/blob/d7bacbebd49a0ef290592d33723f0e6e35538e80/README.md)
 
 </details>
