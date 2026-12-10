@@ -6,8 +6,8 @@
   "baseline": "torch.load of a pickled PyTorch checkpoint (pytorch_model.bin), PyTorch version not stated (late 2022)",
   "verdict": "downgrade",
   "verdict_reason": "Loading GPT-2 weights, safetensors took 4 ms against 307 ms for torch.load on CPU (76.6x) and 165 ms against 354 ms onto a T4 GPU (2.1x). The CPU figure measures a memory-mapped load whose pages are read later, the docs concede the same is possible in pure PyTorch, and torch.load's mmap=True option in current PyTorch can narrow it; the numbers date from November 2022.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party; the timing code is in the docs (and a Colab notebook) and the OS, CPU and GPU are stated, but PyTorch and safetensors versions are not and each load is timed once.",
+  "evidence_tier": "B",
+  "tier_reason": "The 76.6x is first-party (timing code and hardware stated, versions not, one load each); the competing ztensor project independently measures safetensors against pickle read and write throughput with cold caches and five runs, stating the OS and storage but not the CPU or library versions.",
   "claimed_speedup": "Loading gpt2 weights: CPU, safetensors 0:00:00.004015 vs pytorch 0:00:00.307460, 'faster than pytorch by: 76.6 X'; GPU (Tesla T4), 0:00:00.165206 vs 0:00:00.353889, 2.1 X. README: BLOOM on 8 GPUs from 10mn with PyTorch weights to 45s",
   "workload": "Loading the GPT-2 checkpoint once from the Hugging Face Hub cache into a dict of tensors, on CPU and onto cuda:0, timed with datetime around load_file vs torch.load",
   "metric": "time (single load)",
@@ -39,7 +39,8 @@
   "caveats": [
     "November 2022 numbers on Colab with unstated PyTorch and safetensors versions; one load each",
     "The CPU time covers mapping, not reading the roughly 500 MB of weights; the docs note the same speedup is possible in pure PyTorch",
-    "The BLOOM figure (10 minutes to 45 s) has no published setup"
+    "The BLOOM figure (10 minutes to 45 s) has no published setup",
+    "An independent benchmark in the docs of ztensor 1.2.3, a competing tensor format (published February 2026; Linux, NVMe SSD, cold reads, median of 5, 512 MB of tensors, each format through its reference library, CPU and versions not stated), measured safetensors reading 1.23 to 1.35 GB/s against 1.25 to 1.40 GB/s for pickle across three tensor-size mixes, so no read advantage once the data is actually copied, and safetensors writing at about 1.7 GB/s against 3.6 GB/s for pickle on large tensors."
   ],
   "tradeoffs": [
     "Only plain tensors and string metadata, no arbitrary Python objects in the file",
@@ -73,7 +74,39 @@
     {
       "url": "https://github.com/huggingface/safetensors/blob/5161af8342259dc61efc8d2f1d7c2161267b958a/README.md",
       "quote": "to load the model on 8 GPUs from 10mn with regular PyTorch weights down to 45s."
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "*Linux, NVMe SSD, median of 5 runs after 2 warmup, cold reads via `posix_fadvise(POSIX_FADV_DONTNEED)`. Both zero-copy and copy modes are shown where applicable.*"
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "**Read throughput.** Three workloads at 512 MB: **Large** (few big matrices), **Mixed** (realistic model shapes), **Small** (many ~10 KB parameters)."
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "| safetensors | 1.23 GB/s | 1.32 GB/s | 1.35 GB/s |"
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "| pickle | 1.25 GB/s | 1.36 GB/s | 1.40 GB/s |"
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "With copy enabled, all mmap-based formats converge to similar throughput since the bottleneck is the memory copy itself."
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "SafeTensors is notably slower (~1.7 GB/s)."
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "| safetensors | 1.72 GB/s | 1.77 GB/s | 1.48 GB/s |"
+    },
+    {
+      "url": "https://docs.rs/crate/ztensor/1.2.3/source/website/docs/benchmarks.md",
+      "quote": "| pickle | 3.62 GB/s | 3.68 GB/s | **2.00 GB/s** |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
