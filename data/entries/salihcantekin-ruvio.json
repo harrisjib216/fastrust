@@ -1,0 +1,153 @@
+{
+  "id": "https://github.com/salihcantekin/ruvio",
+  "name": "Ruvio (RESP key-value server)",
+  "domain": "storage",
+  "category": "database-servers",
+  "baseline": "Redis 8.10.2 built from source (jemalloc 5.3.0), one process per core or an eight-node Redis Cluster",
+  "verdict": "confirm",
+  "verdict_reason": "In the project's pinned single-core run on a 4-core Azure EPYC VM, Ruvio beat Redis 8.10.2 by a geometric mean of 1.22x over 60 commands with redis-benchmark at pipeline 16, lowest row 0.96x, and used 0.71-0.86x of Redis's total RSS on 12 data shapes. On a 16-core VM, eight Ruvio shards in one process beat an eight-node Redis Cluster by a geometric mean of 1.13x. The margins are modest and only cover the RESP2 subset Ruvio implements; Valkey, Dragonfly and Garnet were not measured.",
+  "evidence_tier": "A",
+  "tier_reason": "First-party, but the comparison scripts, raw per-sample JSON records, the Redis build, CPU pinning, VM types and kernel are all published, with the Ruvio commit and toolchain pinned (rust-toolchain.toml 1.97.0, release-fast profile). Server and load generator share one VM.",
+  "claimed_speedup": "One shard vs one Redis 8.10.2, redis-benchmark 50 clients, pipeline 16, 64-byte values: geometric mean 1.22× over 60 commands, 59 at or above 0.97×, lowest 0.96×; GET 1.20M/s vs 1.12M/s (1.08×), SET 1.21M/s vs 917k/s (1.32×), MSET 1.74×, DUMP 2.15×; HGETALL and LRANGE 0 9 0.97×. Total RSS 0.71–0.86× of Redis on 12 data shapes. Eight shards vs an eight-node Redis Cluster: geometric mean 1.13× over 59 commands; 1.23× at pipeline 64 (GET 1.75×, SET 2.21×).",
+  "workload": "60 Redis commands (strings, lists, hashes, sets, sorted sets, bitmaps, HyperLogLog, geo, key management) driven by redis-benchmark 8.10.2 over loopback, five alternating rounds, median requests/s; memory after loading 12 data structures. A second run puts eight Ruvio shards against an eight-master Redis Cluster on the same eight cores, three rounds.",
+  "metric": "requests per second (median of rounds) and total RSS",
+  "hardware": "Azure VM, AMD EPYC 7763 (virtualized), 8 vCPU = 4 cores x 2 threads, 31 GiB; eight-shard run on Azure F16as_v6, AMD EPYC 9V74, 16 vCPU, 64 GiB",
+  "os": "Ubuntu 24.04, kernel 6.17.0-azure",
+  "toolchain": "cargo build --profile release-fast (lto off, codegen-units 16); rust-toolchain.toml pins Rust 1.97.0",
+  "benchmark_date": "2026-10-11",
+  "benchmark_url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+  "repo_url": "https://github.com/salihcantekin/ruvio",
+  "docs_url": "https://ruviodb.com/",
+  "license": "AGPL-3.0-only (server); clients MIT",
+  "usability": "platform",
+  "language": "Rust",
+  "platforms": "Linux and macOS; Docker image, release binaries and an AUR package",
+  "install": "docker run -p 6379:6379 salihcantekin/ruvio, a release binary, or build from the repository (the server is not published as a crate)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-11-29",
+  "one_liner": "Rust key-value server that speaks a RESP2 subset with sharded owners and a WAL; about 1.2x Redis 8.10.2 throughput per core and 0.7-0.9x its memory in its own benchmarks.",
+  "how_it_is_fast": "Each shard is owned by one thread and applies commands without taking a lock; the GET, SET and INCR command paths avoid a second allocation, and in per-shard mode a plain single-slot command takes a lean dispatch path instead of the generic gate. Against an eight-node Redis Cluster, the eight shards run in one process.",
+  "use_it_when": [
+    "You want a Redis-protocol cache or lock service and the commands you use are on Ruvio's listed RESP2 subset",
+    "You want built-in conditional writes, change feeds or delayed work without Lua scripts"
+  ],
+  "skip_it_when": [
+    "You need modules, RESP3, the full Redis surface or Sentinel",
+    "You need a multi-node cluster bus with automatic rebalancing and failover across nodes",
+    "Your workload is PUBLISH-heavy across shards: per-shard mode forwards every PUBLISH to the other shards and waits, and it was the one large regression in the first eight-shard run (it later measured 1.36x in the final run)"
+  ],
+  "caveats": [
+    "First-party benchmarks; no independent rerun found",
+    "Ruvio and the load generator share one VM, so absolute numbers describe that host",
+    "Single-core comparison against Redis; Valkey, Dragonfly and Garnet were not measured",
+    "Margins are small: most commands are within 1.0x to 1.3x of Redis"
+  ],
+  "tradeoffs": [
+    "AGPL-3.0 server license",
+    "Implements a RESP2 subset rather than the full Redis command set"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "Geometric mean of the 60 rows: 1.22×; 59 rows at or above 0.97×; lowest 0.96×."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "| GET (baseline, for scale) | 1.20M/s | 1.12M/s | 1.08× | not a new command |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "| SET (baseline, for scale) | 1.21M/s | 917k/s | 1.32× | not a new command |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "| MSET (3 keys) | 1.06M/s | 610k/s | 1.74× |  |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "| DUMP (64 B string) | 898k/s | 418k/s | 2.15× | formats differ: Ruvio's is not RDB |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "| HGETALL (10-field hash) | 524k/s | 540k/s | 0.97× |  |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "| LRANGE 0 9 (20-item list) | 721k/s | 743k/s | 0.97× |  |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "Ruvio is lower in all 12 rows (0.71–0.86×)."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "Host: Azure VM, AMD EPYC 7763 (virtualized), 8 vCPU = 4 cores x 2 threads, 31 GiB, Ubuntu 24.04, kernel 6.17.0-azure"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "Ruvio commit `5520164`; Redis 8.10.2 built from source (jemalloc 5.3.0); redis-benchmark is the 8.10.2 binary from the same build."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "`redis-benchmark` 8.10.2, 50 clients, pipeline 16, 64-byte values, five rounds with alternating order, median requests/s. Ruvio and Redis each run alone on cpu 0 (core 0, its hyper-thread idle), the load generator on cpus 2 and 4 (two other cores), one shard, `memory` durability."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "Server and load generator share the VM, so absolute numbers describe this host; compare the two servers with each other only."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-11-azure-command-comparison.md",
+      "quote": "cargo build --profile release-fast --bin ruvio"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-16-azure-8-shards.md",
+      "quote": "Against the eight-node Redis Cluster the geometric mean over the 59 rows without `PUBLISH` is 1.13× (median 1.05×, 55 rows at or above 0.97×, none below 0.90×)"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-16-azure-8-shards.md",
+      "quote": "Host: Azure F16as_v6, AMD EPYC 9V74 (virtualized), 16 vCPU = 16 cores without SMT, 64 GiB, Ubuntu 24.04, kernel 6.17.0-azure."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-16-azure-8-shards.md",
+      "quote": "`PUBLISH` is the one regression: 0.29M/s total against 2.21M/s for the cluster and 1.15M/s for one Redis."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/README.md",
+      "quote": "1.23× at pipeline 64 (`GET` 1.75×, `SET` 2.21×, 29M and 30M req/s)"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/README.md",
+      "quote": "| Hot path | Shared engine, I/O threads | Single-node throughput | Separate string and object stores | One owner per shard, no lock on apply |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/README.md",
+      "quote": "| Wire | RESP2/3, full surface | Redis and Memcached | Redis-compatible | RESP2 subset, listed in CI |"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/README.md",
+      "quote": "There is no Garnet measurement."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/rust-toolchain.toml",
+      "quote": "channel = \"1.97.0\""
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/Cargo.toml",
+      "quote": "[profile.release-fast] inherits = \"release\" lto = false codegen-units = 16"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/PERFORMANCE.md",
+      "quote": "The command path for `SET`, `GET`, and `INCR` does not allocate a second"
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-16-azure-8-shards.md",
+      "quote": "`PUBLISH` 2.98M/s against 2.19M/s (1.36×)."
+    },
+    {
+      "url": "https://github.com/salihcantekin/ruvio/blob/31730c9ab399c3911eadbedc381c2ce69b2b1309/docs/evidence/2026-10-16-azure-8-shards.md",
+      "quote": "Letting a plain command on one slot take the lean path in per-shard mode gave +11% geometric mean over the 59 rows"
+    }
+  ],
+  "checked": "2026-12-09"
+}
