@@ -38,7 +38,8 @@
   "caveats": [
     "The 1.5x-2x figure has no published workload, hardware or version, and the original r/rust post is quoted here through a mirror.",
     "The README says zune-jpeg should replace libjpeg-turbo \"without any noticeable speed loss\", but the author's 2026 Darwin run has it 1.10x to 1.34x slower than mozjpeg (libjpeg-turbo based) on baseline and subsampled images, and slightly faster on progressive ones.",
-    "The current benchmarks no longer include jpeg-decoder, so there is no recent head-to-head."
+    "The current benchmarks no longer include jpeg-decoder, so there is no recent head-to-head.",
+    "An independent run by the competing libjpeg-turbo-rs project (README of 0.10.1, aarch64, July 2026) had its pure-Rust decoder faster than zune-jpeg in 31 of 34 cases, taking 0.65x of zune-jpeg's time on 4K progressive and 0.74x on 4K 4:2:0 images, and 1.31x faster through the image crate at 1080p, so zune-jpeg is no longer the fastest Rust JPEG decoder by that measure."
   ],
   "tradeoffs": [
     "Not bit-identical to libjpeg output, by design.",
@@ -72,7 +73,15 @@
     {
       "url": "https://github.com/etemesi254/zune-image",
       "quote": "`zune-jpeg` should easily replace `libjpeg-turbo` without any noticeable speed loss."
+    },
+    {
+      "url": "https://docs.rs/crate/libjpeg-turbo-rs/0.10.1/source/README.md",
+      "quote": "**31 wins / 3 losses** of 34 scored cases (±2% threshold) across subsampling × progressive × 16×16→8K, quiet aarch64, 2026-07-28; e.g. 4K progressive **0.65×**, 4K 4:2:0 **0.74×** of zune's time."
+    },
+    {
+      "url": "https://docs.rs/crate/libjpeg-turbo-rs/0.10.1/source/README.md",
+      "quote": "Through the `image`-crate bridge: **1.31× faster** at 1080p."
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-10"
 }
