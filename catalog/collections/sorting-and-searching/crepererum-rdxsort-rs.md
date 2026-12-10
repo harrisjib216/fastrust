@@ -50,11 +50,12 @@ A least-significant-digit radix sort: each round distributes the elements into b
 - Each benchmark iteration clones the input Vec, and that time is included for every algorithm.
 - Unmaintained since 2016.
 - Independent: the voracious_radix_sort 0.1.0 docs (November 2019, a competing radix sort; one run per test on an Intel i5-7500 with target-cpu=native) sorted 100 million u64 with rdxsort 0.3.0 in 2.84 s against 3.37 s for sort_unstable and 10.12 s for the stable sort on uniform data, but rdxsort was 1.6x slower than sort_unstable on normally distributed data and 16.9x slower on Zipf data (5.59 s vs 0.33 s) (derived from page data).
+- Independent: Crate Race (Veniamin Ilmer, unaffiliated; bencher, Intel Core i5-6600, Windows 7, rustc 1.31.1, results committed January 2019) sorted 10,000 u32 with rdxsort 0.3.0 against std's sort_unstable: 164.252 vs 215.558 us on shuffled input, the fastest crate in that column, but 201.081 vs 6.265 us on already sorted and 201.035 vs 8.871 us on reversed input, and 1.466 vs 0.037 us for a single element.
 
 ## Evidence
 
 <details>
-<summary>21 quotes from the sources, checked 2026-12-10</summary>
+<summary>28 quotes from the sources, checked 2026-12-10</summary>
 
 > //! ### Large (100'000 elements)
 >
@@ -139,5 +140,33 @@ A least-significant-digit radix sort: each round distributes the elements into b
 > Normal (SD 10^6) 1_863_536 3_008_335 9_675_911 2_454_208 3_874_521 4_482_161
 >
 > — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> | **std** | 0.037 | *6.265* | *8.871* | 215.558 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> | **[rdxsort](https://crates.io/crates/rdxsort)** | 1.466 | 201.081 | 201.035 | *164.252* |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> Speed units are in microseconds per iteration. Less is better.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> rdxsort = "0.3.0"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> rustc 1.31.1 (b6c32da9b 2018-12-18)
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> test_vec.sort_unstable();
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_std.rs)
+
+> test_vec.rdxsort();
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_rdxsort.rs)
 
 </details>

@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [JSON](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `BSD-2-Clause` · 🔴 abandoned
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `BSD-2-Clause` · 🔴 abandoned
 
 > A JSON encoder that puts an object's shape in its type; about 1.24x faster than serde_json for derived structs in 2019, far faster only against serde_json's json! macro.
 
@@ -24,7 +24,7 @@
 
 The 'order of magnitude' figure is against serde_json's json! macro, which first builds a heap-allocated Value map: 189 vs 2,593 ns for 8 nested objects. For the like-for-like case, a derived struct, the criterion report shows 605 vs 752 ns, about 1.24x (derived from page data); plain strings encode about 1.4x faster, but strings full of escapes are about 1.6x slower (244 vs 150 µs). The crate has not changed since 2019.
 
-**Why tier C:** First-party criterion reports with the benchmark source in the repository and the CPU named; the rustc and serde_json versions are not stated.
+**Why tier B:** First-party criterion reports with the benchmark source in the repository and the CPU named, plus Crate Race, an unaffiliated automated benchmark (rustc 1.31.1, January 2019), which repeated the macro comparison: json_in_type's json_object! against serde_json 1.0.34's json! and the json crate.
 
 ## Use it when
 
@@ -52,11 +52,12 @@ json_object! builds a nested type whose fields are the keys, so serialization wr
 - Measured in 2019 against the serde_json of the time; serde_json has had escaping and float-formatting work since
 - rustc and exact dependency versions are not stated
 - No commits since 2019
+- Independent: Crate Race (Veniamin Ilmer, unaffiliated; bencher, Intel Core i5-6600, Windows 7, rustc 1.31.1, results committed January 2019) built and serialised JSON with json_in_type 1.0.0's json_object! against serde_json 1.0.34's json! macro and json 0.11.13: 0.083 vs 0.673 vs 0.126 us for one entry and 1.405 vs 31.322 vs 8.262 us for 100 nested objects, about 22x faster than serde_json (derived from page data); like the author's headline, this is the macro path, not serialisation from a derived struct.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > This library is generally faster than SERDE. Here are detailed comparison results on different json serialization tasks realized on an  AMD Ryzen 5 1600X.
 >
@@ -113,5 +114,45 @@ json_object! builds a nested type whose fields are the keys, so serialization wr
 > ryu-ecmascript = "0.1"
 >
 > — [github.com/lovasoa/json_in_type/blob/4cf620734817ff391b6564a86394e4…](https://github.com/lovasoa/json_in_type/blob/4cf620734817ff391b6564a86394e4def8a4cd7d/Cargo.toml)
+
+> | **[json_in_type](https://crates.io/crates/json_in_type)** | *0.083* | *1.578* | *1.405* |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> | **[json](https://crates.io/crates/json)** | 0.126 | 6.537 | 8.262 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> | **[serde_json](https://crates.io/crates/serde_json)** | 0.673 | - | 31.322 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> Speed units are in microseconds per iteration. Less is better.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> **Nested**: 100 nested entries, each inside of the other.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> json_in_type = "1.0.0"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> serde_json = "1.0.34"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> rustc 1.31.1 (b6c32da9b 2018-12-18)
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md)
+
+> let json_build = json!({
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/_serde_json.rs)
+
+> let json_build = json_object!{
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/_json_in_type.rs)
 
 </details>

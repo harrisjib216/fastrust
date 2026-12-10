@@ -22,7 +22,7 @@ It is the Rust edition of [fastplusplus](https://github.com/harrisjib216/fastplu
 [fastswift](https://github.com/harrisjib216/fastswift) (Swift).
 
 <!-- fastrust:stats -->
-**3024 entries** across **207 categories** in **10 domains** · 722 tier A · 349 tier B · 1637 tier C · 316 tier D · 1153 hold up · 1601 hold up in part · 270 rejected
+**3024 entries** across **207 categories** in **10 domains** · 722 tier A · 350 tier B · 1636 tier C · 316 tier D · 1153 hold up · 1601 hold up in part · 270 rejected
 <!-- /fastrust:stats -->
 
 ## Find something faster
