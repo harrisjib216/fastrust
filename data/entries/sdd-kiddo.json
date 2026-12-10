@@ -44,7 +44,8 @@
     "Kiddo v1 and the Python libraries run their 1,000 queries on one thread while Kiddo v2+, nabo and FNNTW use rayon on 24 hardware threads, so the large gaps against them are mostly threading.",
     "nabo's k-NN query returns a Vec even for one neighbour, while Kiddo's nearest_one doesn't allocate.",
     "The kdtree-crate comparison is from Kiddo v1 in 2021, shown only as charts; neither kdtree nor rstar appears in the current suite.",
-    "The comparison suite and webapp are by Kiddo's author, and the webapp's data file differs slightly from the suite's (it carries other Kiddo v5 variants and no v5 construction times)."
+    "The comparison suite and webapp are by Kiddo's author, and the webapp's data file differs slightly from the suite's (it carries other Kiddo v5 variants and no v5 construction times).",
+    "An independent paper on RustKNN (arXiv 2610.16940, October 2026), whose authors wrote their own kd-tree and cover trees, ran kiddo 5.3.2's ImmutableKdTree on all-nearest-neighbour search and found it 9x faster than their kd-tree on 16-dimensional pendigits (7.8 vs 72 ms) but 2.9x slower on covtype and 2.0x slower on 784-dimensional MNIST (8.31M vs 4.09M ms), so kiddo's lead depends on the data, as the paper notes."
   ],
   "tradeoffs": [
     "Immutable trees are fastest but can't change after construction; the mutable tree has fixed 32-point buckets and fails with UnsplittableBucket if more than 32 points share a split value",
@@ -135,7 +136,23 @@
     {
       "url": "https://github.com/sdd/kiddo_v1/blob/e2cf5b0d4f3d06971d97671c95fb54e993cd058f/README.md",
       "quote": "Kiddo's optimised `nearest_one()` method gives a huge performance advantage for single item queries, with up to 9x faster performance."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.16940v1",
+      "quote": "For the cross-codebase column we used kiddo 5.3.2, an actively maintained independent Rust kd-tree crate"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.16940v1",
+      "quote": "faster on pendigits (7.8 vs. 72 ms) while being 2.9"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.16940v1",
+      "quote": "slower on mnist (8.31M vs. 4.09M ms): each wins on different data."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.16940v1",
+      "quote": "Our kd-tree and kiddo implement the same algorithm, yet kiddo is 9"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

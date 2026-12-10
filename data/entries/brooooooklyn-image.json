@@ -6,8 +6,8 @@
   "baseline": "sharp 0.30 (libvips through a C++ addon), the default image-processing library for Node.js",
   "verdict": "downgrade",
   "verdict_reason": "In the project's April 2022 run on an Apple M1 Max, the Rust pipeline beat sharp by 1.20x for WebP and 1.08x for AVIF at the default libuv thread pool; the 1.8x figure needs UV_THREADPOOL_SIZE=10 and only applies to WebP. The README itself labels these as historical numbers, not a benchmark of the current release.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party run with the script in the repository and the machine and OS stated, but Node.js and package versions were not recorded with the results, one image is used, and the numbers are from 2022.",
+  "evidence_tier": "B",
+  "tier_reason": "An independent re-run by Vercel (a competitor through its own image optimizer) with pinned sharp and @napi-rs/image versions, a stated machine and the same pipeline, plus a larger input, reproduces the first-party 2022 comparison.",
   "claimed_speedup": "Apple M1 Max, macOS 12.3.1, EXIF JPEG rotated, resized to 225 px wide and encoded, work submitted up to the CPU count: default thread pool WebP 202 ops/s against sharp 169 ops/s, AVIF 26 against 24; UV_THREADPOOL_SIZE=10 WebP 431 against 238, AVIF 36 against 32. That is 1.20x, 1.08x, 1.81x and 1.13x (derived from page data)",
   "workload": "Decode one EXIF-rotated JPEG (with-exif.jpg), apply orientation, resize to width 225, encode WebP quality 75 or AVIF quality 70 4:2:0, with up to one job per CPU in flight",
   "metric": "operations per second",
@@ -39,7 +39,8 @@
   "caveats": [
     "The README calls these 'historical results', recorded in 2022 and not re-run for 1.15+",
     "Node.js and package versions were not recorded; sharp was 0.30, three major versions ago",
-    "One input image, and equal numeric quality settings do not mean equal visual quality between encoders, as the README notes"
+    "One input image, and equal numeric quality settings do not mean equal visual quality between encoders, as the README notes",
+    "An independent re-run by Vercel, whose @next/safe-image-optimization competes with both libraries, used @napi-rs/image's own pipeline on a 4 vCPU Xeon under Node.js 22 with @napi-rs/image 1.16.0 and sharp 0.35.5: on the 600x450 benchmark image @napi-rs/image completed 263 WebP, 337 JPEG and 25.3 AVIF images per second against sharp's 179, 251 and 14.9 (1.47x, 1.34x, 1.70x), but on a 3000x2000 photo resized to 640 px sharp was 2.1x faster for WebP and 2.9x for JPEG, because libvips decodes at a reduced DCT scale, while @napi-rs/image stayed ahead on AVIF (8.2 vs 4.6) (derived from page data)."
   ],
   "tradeoffs": [
     "A different API from sharp (Transformer objects, no toBuffer), so migration needs code changes",
@@ -69,7 +70,35 @@
     {
       "url": "https://github.com/Brooooooklyn/Image/blob/e1e84d286bcbedde89619f1fa99043a9e5348c28/package.json",
       "quote": "\"sharp\": \"^0.30.3\","
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "One run per runtime, each on a 4 vCPU Intel Xeon @ 2.90GHz (Amazon Linux 2023, x64), with the default 4 images in flight, `UV_THREADPOOL_SIZE` unset, sharp 0.35.5 (libvips 8.18.7), and `@napi-rs/image` 1.16.0."
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "Inputs are a 600x450 JPEG with EXIF orientation 5 resized to 225px (the size and pipeline `@napi-rs/image`'s benchmark uses), and a 3000x2000 JPEG resized to 640px"
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "| sharp                                                    |      179 |      251 |     14.9 |"
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "| `@napi-rs/image`                                         |      263 |      337 |     25.3 |"
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "| sharp                                                    |     54.2 |     83.6 |      4.6 |"
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "| `@napi-rs/image`                                         |     25.7 |     28.4 |      8.2 |"
+    },
+    {
+      "url": "https://github.com/vercel-labs/next-safe-image-optimization/blob/00b6fcb3a7d769cc8560eae0b66527f7a14b06aa/packages/bench/README.md",
+      "quote": "**On the large JPEG input, sharp is 2.1-3.1x faster than both Rust libraries**"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

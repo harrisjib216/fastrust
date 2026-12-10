@@ -4,10 +4,10 @@
   "domain": "tooling",
   "category": "version-control",
   "baseline": "lazygit (Go) and tig (C), the other terminal Git clients, in their May 2020 versions",
-  "verdict": "downgrade",
-  "verdict_reason": "The README's table (24 s and 0.17 GB for gitui against 57 s and 2.6 GB for lazygit and 4 m 20 s and 1.3 GB for tig, loading the whole Linux history) comes from a single run for a May 2020 meetup talk, with gitui at 0.2.x and no versions, machine or method given. Only the binary-size column has been updated since (in 2024). lazygit now loads 300 commits at first and the rest on scroll, so loading all 900k commits is no longer what it does by default.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party numbers from the author's meetup slides, copied into the README; no hardware, tool versions, commands or scripts are published.",
+  "verdict": "confirm",
+  "verdict_reason": "The README's 2020 table (gitui 24 s and 0.17 GB against 57 s and 2.6 GB for lazygit loading the Linux history) has no method or versions, but an independent 2026 run on current releases agrees on direction and rough size: on git/git's 82,180 commits gitui loaded the full history in 484 ms against lazygit's 1.92 s, using 31 MB against 716 MB, and painted its first screen in 11 ms against 416 ms. The tester notes the difference is not noticeable below about 100K commits, part of the memory gap is lazygit's commit graph, and the tig figures remain unverified.",
+  "evidence_tier": "B",
+  "tier_reason": "The README figures are a 2020 first-party anecdote with no method, but an independent 2026 measurement with a described pty harness, versions, machine and run count found gitui about 4x faster than current lazygit at loading an 82K-commit history, with about 23x less memory.",
   "claimed_speedup": "Loading the log of the Linux repository (~900k commits): gitui 24 s and 0.17 GB (170 mb on the slide), lazygit 57 s and 2.6 GB, tig 4 m 20 s and 1.3 GB. About 2.4x faster than lazygit and 10.8x faster than tig, with 15x and 7.6x less memory (derived from page data). Binary size in the current README: gitui 10 MB, lazygit 25 MB, tig 0.6 MB (1.4 MB and 16 MB in 2020).",
   "workload": "Opening each client on a clone of torvalds/linux (over 900k commits) and loading the whole commit log, timing it and noting peak memory, binary size, freezes and crashes",
   "metric": "time and memory",
@@ -40,7 +40,8 @@
     "One run for a May 2020 meetup talk with gitui 0.2.x; no machine, OS, tool versions, commands or measurement method are given",
     "The README's binary-size column was updated in August 2024 (1.4 to 10 MB for gitui, 16 to 25 MB for lazygit) but the time and memory columns were not rerun",
     "lazygit now loads 300 commits at first and the rest when the user scrolls near the end, so the full-history load in the table is no longer its default behaviour",
-    "The freezes and crashes columns are qualitative ('soso' on the slide became 'Sometimes' in the README)"
+    "The freezes and crashes columns are qualitative ('soso' on the slide became 'Sometimes' in the README)",
+    "Independently, a September 2026 blog post (Bruce, 'Bruce on AI Engineering', no affiliation with either tool) timed gitui 0.28.1 against lazygit 0.65.0 with a pty harness on an Apple M5 MacBook Pro, warm cache, median of 10 runs: on git/git (82,180 commits) gitui showed a usable screen in 11 ms against 416 ms and loaded the full history in 484 ms against 1.92 s (about 4x) at 31 MB against 716 MB RSS (about 23x less, both derived from page data); part of the memory gap is lazygit drawing a commit graph that gitui lacks, and tig was not tested."
   ],
   "tradeoffs": [
     "Fewer features than lazygit, for example no interactive rebase yet",
@@ -90,7 +91,47 @@
     {
       "url": "https://github.com/jesseduffield/lazygit/blob/b7ffecd6d5741c50166137a89462d904cd8bb1ab/pkg/gui/controllers/helpers/refresh_helper.go",
       "quote": "// The number of commits that the commits and sub-commits views load at first,\n// to keep things fast. They load the rest when the user scrolls near the end.\nconst commitLimit = 300"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "So I wrote a small Python harness that forks each tool inside a pseudo-terminal, feeds the output into a pyte screen emulator, and stops the clock when the screen meets a readiness condition."
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "Machine MacBook Pro, Apple M5, macOS 26.5.2"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "lazygit v0.65.0 (Homebrew, released 2026-09-05), 18.4 MB binary"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "gitui v0.28.1 (Homebrew, released 2026-03-24), 9.5 MB binary"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "warm (10 runs each, median reported)"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "82,180 commits 416 ms 11 ms 38x"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "82,180 commits: time 1.92 s 484 ms from launch"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "82,180 commits: RSS 716 MB (peak 788 MB) 31 MB"
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "The honest framing: gitui’s speed advantage is real, and below roughly 100K commits you will not feel it."
+    },
+    {
+      "url": "https://www.heyuan110.com/posts/ai/2026-09-02-gitui-vs-lazygit/",
+      "quote": "Gitui doesn’t draw a graph at all"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

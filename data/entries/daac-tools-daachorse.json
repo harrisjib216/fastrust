@@ -6,8 +6,8 @@
   "baseline": "aho-corasick 1.1.4, both the default NFA and AhoCorasickKind::DFA",
   "verdict": "confirm",
   "verdict_reason": "In the authors' August 2026 run daachorse 5.0.0 is faster than the better of aho-corasick 1.1.4's NFA and DFA in every cell of the overlapping and leftmost-first tables, from 1.09x on 100K English words to 4.3x on the o200k_base token set, and it uses a fraction of the DFA's memory. The gap is smallest on large English word lists.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party results on the project wiki with the machine stated and the benchmark code public (daac-tools/stringmatch-bench), but no rustc version, and the published benchmark code pins daachorse 3.0.3 rather than the 5.0.0 that was reported.",
+  "evidence_tier": "B",
+  "tier_reason": "Besides the authors' own results (machine stated, benchmark code public but pinned to an older daachorse), VirusTotal's YARA-X team, which does not develop either crate, measured the same aho-corasick-to-daachorse swap on a real scanning workload.",
   "claimed_speedup": "Overlapping search, faster aho-corasick 1.1.4 mode vs daachorse 5.0.0 bytewise: Word100 2.01 vs 1.12 ms (1.8x), Word100K 9.05 vs 8.00 ms (1.13x; charwise 5.28 ms, 1.7x), o200k_base 23.13 vs 12.46 ms (1.9x), UniDic 40.72 vs 22.49 ms (1.8x; charwise 12.44 ms, 3.3x); leftmost-first: Word100 1.53 vs 0.69 ms (2.2x), Word100K 8.11 vs 7.44 ms (1.09x), o200k_base 34.80 vs 8.03 ms (4.3x), UniDic 17.11 vs 5.31 ms (3.2x) (ratios derived from page data)",
   "workload": "Searching The Adventures of Sherlock Holmes for 100 to 100K English words, and Natsume's I Am a Cat for tiktoken o200k_base tokens or 675K UniDic Japanese words; overlapping, shortest, leftmost-longest and leftmost-first matching, timed with criterion.",
   "metric": "time",
@@ -42,7 +42,8 @@
     "The public stringmatch-bench Cargo.toml pins daachorse =3.0.3, while the wiki reports v5.0.0, so the published code does not reproduce the reported configuration as-is",
     "Baseline is aho-corasick 1.1.4; 1.1.5 was released on 2026-08-03, days before the run",
     "An April 2026 version of the same chart had aho-corasick's DFA ahead of daachorse bytewise on Word15K (2.44 vs 3.97 ms); the current lead depends on the 4.0 and 5.0 changes (root table, q-gram prefilter)",
-    "Search time only: build time is benchmarked in stringmatch-bench but not reported, and few-pattern workloads where aho-corasick can use its SIMD packed searcher were not measured"
+    "Search time only: build time is benchmarked in stringmatch-bench but not reported, and few-pattern workloads where aho-corasick can use its SIMD packed searcher were not measured",
+    "Independently, VirusTotal's YARA-X team measured the swap from aho-corasick to daachorse in a real scanner (blog post of May 2026, YARA Forge rule set over 500 VirusTotal files totalling about 24 GB): whole-scan time fell from 57.584 s to 26.152 s, 2.20x; this is end-to-end scan time, not search time alone, and the team had contributed API changes to daachorse to make the switch but does not develop it."
   ],
   "tradeoffs": [
     "Extensive unsafe code in the automaton and its iterators",
@@ -137,7 +138,27 @@
     {
       "url": "https://github.com/daac-tools/daachorse/blob/7e94aa16917fd97c19f77f5791117bd1ba4018f4/README.md",
       "quote": "a match-candidate prefilter based on 2-grams is enabled by default."
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "Using the full rule set from [YARA Forge](https://yarahq.github.io/) across a corpus of 500 random VirusTotal files (totaling ~24GB)"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "| YARA-X (daachorse) | 26.152s | — |"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "| YARA-X (aho_corasick) | 57.584s | YARA-X with daachorse is 2.20x faster |"
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "upstream contributions were made to `daachorse` to align its API closer to the familiar `aho_corasick` crate."
+    },
+    {
+      "url": "https://github.com/VirusTotal/yara-x/blob/4d3ad304649a894473091039400c1d423d41310b/site/content/blog/yara-x-just-got-faster/index.md",
+      "quote": "date: 2026-05-13T13:20:00+02:00"
     }
   ],
-  "checked": "2026-12-05"
+  "checked": "2026-12-10"
 }
