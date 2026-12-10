@@ -48,11 +48,12 @@ Parsing happens in Rust (the exon/noodles stack) and results cross into Python a
 - Only record counting was benchmarked, which favours a columnar reader
 - BioPython's faster SimpleFastaParser was not compared
 - README numbers and the committed results.json differ (4.605 s vs 1.866 s for biobear)
+- An independent but competing benchmark by the polars-bio developers (blog post dated 2026-07-05 and still marked draft, Apple M3 Max, median of 2 runs, biobear 0.23.7 against pysam 0.24, both single-threaded and eager) read 10.8M FASTQ reads in 11.07 s against 11.41 s, 19.3M BAM records in 20.05 s against 165.6 s and 86.8M VCF rows without INFO in 42.10 s against 108.3 s, so roughly 1.0x, 8.3x and 2.6x (derived from page data), while using 32 GB of RAM on the BAM file and failing on the VCF with INFO fields.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-09</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > here's quick benchmarks for reading one FASTA file with 1 million records and reading 5 FASTA files each with 1 million records for the local file system on an M1 MacBook Pro:
 >
@@ -81,5 +82,33 @@ Parsing happens in Rust (the exon/noodles stack) and results cross into Python a
 > "command": "biobear",       "mean": 1.86601730074,
 >
 > — [github.com/wheretrue/biobear/blob/ba756fe55baadd9eb8137e1bb516b64bd…](https://github.com/wheretrue/biobear/blob/ba756fe55baadd9eb8137e1bb516b64bd4e36955/benchmarks/results.json)
+
+> Methodology: median of 2 runs of the timed read section; peak RSS (process + children) via `psutil`; each benchmark in its own subprocess; hardware Apple M3 Max.
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
+
+> | biobear 0.23.7 | eager | 11.07 s | 3.3 GB | | pysam 0.24 | eager | 11.41 s | 8.3 GB |
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
+
+> | biobear 0.23.7 | eager | 20.05 s | 32.2 GB |
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
+
+> | pysam 0.24 | eager | 165.6 s | 36.2 GB |
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
+
+> | biobear 0.23.7 | eager | 42.10 s | 19.2 GB |
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
+
+> | pysam 0.24 | eager | 108.3 s | 19.8 GB |
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
+
+> | biobear 0.23.7 | — | ✗ fails on this dataset | — |
+>
+> — [raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333…](https://raw.githubusercontent.com/biodatageeks/polars-bio/a870b2eb43a488333babb7a96c3c01447142c1b2/docs/blog/posts/genomic-formats-benchmark-2026-07.md)
 
 </details>
