@@ -6,9 +6,9 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**Symbolica (computer algebra system)**](symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | B | ✅ Holds up |
 | [**algpath (certified homotopy path tracking)**](gitlab-inria-fr-numag-algpath.md) | Rust certified homotopy path tracker; minutes-to-hours faster than Macaulay2's certified tracker and within a few times the step count of uncertified HomotopyContinuation.jl. | C | ✅ Holds up |
 | [**latred (parallel LLL lattice basis reduction)**](etairi-latred.md) | Multithreaded LLL reduction in Rust: seconds where fplll takes hours, and 3x to 40x faster than BLASter. | C | ✅ Holds up |
-| [**Symbolica (computer algebra system)**](symbolica-dev-symbolica.md) | Rust computer algebra system; a 7-variable polynomial GCD took 2 s vs 89 s in Mathematica and over an hour in SymPy; beat FLINT in 179 of 291 cases but trails it on exact division. | C | ✅ Holds up |
 | [**cyclotomic (exact cyclotomic field arithmetic)**](cyclotomicfields-cyclotomic.md) | Rust cyclotomic field arithmetic; 4.2-6.4x faster than GAP on character-table tensor decompositions when its table preparation is left out of the timing. | C | 🟡 Holds up in part |
 | [**kostka (Ehrhart polynomials of Gelfand-Tsetlin polytopes)**](peralexandersson-kostka.md) | Rust tool computing Gelfand-Tsetlin Ehrhart polynomials in milliseconds where OSCAR/polymake took minutes, thanks to a reciprocity-based algorithm. | C | 🟡 Holds up in part |
 | [**lrcalc-rs (Littlewood-Richardson calculator)**](peralexandersson-lrcalc-rs.md) | Drop-in Rust lrcalc replacement that runs at parity with Buch's C library on ordinary LR coefficients and wins only on new Kostka and stretched-coefficient algorithms. | C | 🟡 Holds up in part |

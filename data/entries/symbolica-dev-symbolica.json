@@ -6,8 +6,8 @@
   "baseline": "Mathematica and SymPy for general computer algebra (Wolfram Engine 13.2.0 and SymPy 1.14.0 in the evaluation runs); FLINT 3.6.0 for polynomial arithmetic; FORM 5.0.1 for generating numerical code",
   "verdict": "confirm",
   "verdict_reason": "On the published 7-variable polynomial GCD, Symbolica took 2 seconds against Mathematica's 89 seconds and SymPy's more than an hour, and its generated evaluation code beat FORM and Mathematica's compiled code. Against the specialist FLINT the picture is mixed: Symbolica won 179 of 291 cases, with GCD and factorization medians near 1.8x, but lost almost every exact division (median 0.34x) and some rational multiplications by over 100x; the page itself says the selection is not an overall ranking.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party. The FLINT and evaluation comparisons state the CPU, OS, Rust 1.99.0, library versions, pinning and sampling and publish raw timings and code; the headline GCD comparison with Mathematica and SymPy shows code but no hardware or versions.",
+  "evidence_tier": "B",
+  "tier_reason": "An independent 2023 paper by the FIRE developers timed Symbolica against Mathematica 13.1, FORM and eight other systems on rational-function simplification, with the hardware and the Symbolica commit stated, and found it fastest or tied for fastest on every test set. The vendor's own FLINT and evaluation comparisons state the CPU, OS, Rust 1.99.0, library versions, pinning and sampling; its headline GCD comparison with Mathematica and SymPy shows code but no hardware or versions.",
   "claimed_speedup": "7-variable polynomial GCD: Symbolica 2 seconds, Mathematica 89 seconds, SymPy over an hour. Against FLINT 3.6.0 (single thread, Ryzen 9 5900X), Symbolica is faster in 179 of 291 paired cases; median FLINT/Symbolica ratio 1.05× for multiplication, 0.34× for exact division (2 of 33 wins), 1.87× for GCD, 1.78× for factorization, 1.22× for resultants; worst case FLINT 145.92× faster on a dense rational multiplication. Generated evaluation code: F13 polynomial 5.64 µs vs FORM O4 7.87 µs; nested analytic expression 3.63 µs vs FORM O4 61.66 µs and Mathematica 33.92 µs.",
   "workload": "GCD of two products of seventh powers of 7-variable linear forms sharing a known factor; 291 paired FLINT cases (multiplication, exact division, GCD, factorization, resultants, discriminants on generated inputs and polybench fixtures); evaluation of compiled code for the F13 polynomial and a nested analytic expression",
   "metric": "time (s, ms per operation, µs per evaluation point)",
@@ -40,7 +40,8 @@
     "The Mathematica and SymPy GCD figures are a single benchmark with no hardware or versions given next to it",
     "The evaluation comparison reused Wolfram Engine 13.2.0, FORM and SymPy timings from earlier runs, and the page notes the Wolfram Engine is an older version",
     "In fixture factorization and GCD cases Symbolica works on rational polynomials and FLINT on integer polynomials",
-    "Three measured samples per FLINT case"
+    "Three measured samples per FLINT case",
+    "An independent 2023 paper by the developers of the FIRE integration-by-parts reducer (Mokrov, Smirnov and Zeng, arXiv 2304.13418, who do not compete with Symbolica) timed an early Symbolica commit against Mathematica 13.1, FORM and eight other simplifiers on rational-function simplification on a Ryzen 7 3750H laptop: Symbolica in library mode took 1.9, 4.2 and 1.8 s on the three test sets against 349.4, 882.0 and 44.2 s for Mathematica and 62.0, 107.2 and 1967.8 s for FORM, and led a harder standalone test at 5.2 s against 168.8 s for Mathematica; Symbolica's author helped integrate it, and the times include parsing and pipe overhead."
   ],
   "tradeoffs": [
     "Source-available licence instead of open source; commercial use is governed by Ruijl Research's terms",
@@ -114,7 +115,39 @@
     {
       "url": "https://symbolica.io/benchmarks/",
       "quote": "Symbolica uses scalar real SymJIT at optimization level three."
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "The main machine used for testing has the AMD Ryzen 7 3750H CPU with base frequency 2.3 GHz, boost frequency 4.0 GHz, and 24 GB of RAM."
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "FORM 62.0 107.2 1967.8"
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "Symbolica 10.3 16.5 1.8 Symbolica (lib) 1.9 4.2 1.8 Wolfram Mathematica 349.4 882.0 44.2 Table 2: Simplifier running times (in seconds)"
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "Symbolica is the fastest simplifier (or in a tie with the fastest simplifiers) for all the test sets, while Fermat, Nemo and GiNaC are also consistently among the fastest simplifiers."
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "Simplifier Time (seconds) Symbolica ∗ (lib) 5.2 Nemo 6.9 Maple 7.9 Fermat 98.3 Maxima 112.8 Wolfram Mathematica 168.8"
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "In this paper, we use the version a8f72f (the commit hash) from the GitHub repository"
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "Wolfram Research, Inc. Mathematica, Version 13.1."
+    },
+    {
+      "url": "https://arxiv.org/html/2304.13418",
+      "quote": "We especially thank the author of Symbolica, Ben Ruijl, for tirelessly answering our questions and customizing the software to integrate with our library."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

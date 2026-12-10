@@ -49,11 +49,12 @@ Upstream pg_query asks libpg_query to serialize the parse tree to Protobuf and d
 - The benchmark is a #[test] that times one query with Instant; cargo test builds without optimizations unless --release is passed, and the post does not say which was used
 - No hardware, OS or rustc version is given
 - The converter code was largely generated with an LLM and checked by comparing parse_raw against parse output in tests
+- An independent 2026 benchmark by the competing pgtk-sql parser (AMD EPYC 7763, rustc 1.99.0, pg_query 18.1.0, all 43,122 statements of PostgreSQL's regression corpus) does not run the fork's parse_raw, but it shows the overhead the fork removes: upstream pg_query::parse took 415.06 ms against 73.04 ms for libpg_query's raw parser alone with no tree returned, so Protobuf encoding and decoding was about 82% of parse time and a protobuf-free parse_raw could be at most about 5.7x faster, consistent with PgDog's 5.45x (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > This resulted in a 5x improvement in parsing queries, and a 10x improvement in deparsing (Postgres AST to SQL string conversion).
 >
@@ -78,5 +79,33 @@ Upstream pg_query asks libpg_query to serialize the parse tree to Protobuf and d
 > let target_duration = Duration::from_secs(2);
 >
 > — [github.com/pgdogdev/pg_query.rs/blob/97019d0c13ad0b888fe91ee5bed544…](https://github.com/pgdogdev/pg_query.rs/blob/97019d0c13ad0b888fe91ee5bed5448b5f409cdd/tests/raw_parse_tests.rs)
+
+> - **Machine:** AMD EPYC 7763 64-Core Processor, 4 cores, Ubuntu 26.04.1 LTS
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
+
+> - **Rust:** `rustc 1.99.0 (b940084d7 2026-09-28)`
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
+
+> | pg_query.rs | 100% | 415.06 ms | 413.99–416.26 ms (±0.3%) | 412.72–430.85 ms | 8.6 MiB/s | 2.35× |
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
+
+> | pg_query.rs (raw parse) | 100% | 73.04 ms | 72.88–73.14 ms (±0.2%) | 72.66–73.85 ms | 48.8 MiB/s | 0.41× |
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
+
+> - **pg_query.rs**: `pg_query::parse`: the raw parser, the protobuf encoding in C and the decoding into Rust structs
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
+
+> - **pg_query.rs (raw parse)**: `pg_query::split_with_parser`: the raw parser alone, no tree comes back
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
+
+> most of its time is the protobuf encoding and decoding, which the raw-parse row leaves out.
+>
+> — [github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c8…](https://github.com/freshtonic/pgtk/blob/3b87f7ea92455d293090dc9e987c663a2c80ed5e/benchmarks/pgtk-sql-v0.4.0/report.md)
 
 </details>

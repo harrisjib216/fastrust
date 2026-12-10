@@ -6,8 +6,8 @@
   "baseline": "bit-vec 0.6.3 (u32 blocks) and bitvec 1.0.0, on a bitwise AND",
   "verdict": "downgrade",
   "verdict_reason": "The README's one benchmark does show bitvec_simd ANDing two 100,000-bit vectors in 468 ns against 1.91 µs for bit-vec 0.6 (4.1x) and 599 µs for bitvec 1.0 (1280x), but that is a single operation on all-ones and all-zeros inputs measured in March 2022. The 1280x is bitvec 1.0.0 spending about 6 ns per bit, a slow path in that release (bitvec 1.0.1 restored #[inline] across the crate after reported regressions), not a measure of SIMD. Including construction the lead over bit-vec shrinks to 1.5x, the crate has not changed since 2022, and fixedbitset, the most-used bitset, added explicit SIMD set operations in its 0.5 series.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party; the criterion benchmark is in the repository and the CPU is stated, but there is no rustc version, OS or build flags, and only one operation is reported.",
+  "evidence_tier": "B",
+  "tier_reason": "The README benchmark is first-party with the CPU stated but no rustc version, OS or flags; bitsvec's author independently re-ran the same criterion AND benchmark on another CPU and reproduced the 4.1x lead over bit-vec, though the gap to bitvec 1.0 came out at 87x rather than 1280x.",
   "claimed_speedup": "AND of an all-ones bit vector with an all-zeros one of the same length into a new vector, AMD Ryzen 7 3700X: bitvec_simd 468.04 ns, bit-vec 0.6 1.9129 us, bitvec 1.0 599.30 us. Including creating both inputs: 1.6455 us, 2.4696 us and 220.81 us. That is 4.1x and 1280x faster without creation, 1.5x and 134x with it (derived from page data).",
   "workload": "One criterion benchmark per crate: AND of a 100,000-bit vector of ones with a 100,000-bit vector of zeros, returning a new vector (bit-vec clones the left operand, bitvec clones both); a second variant also builds both inputs inside the timed loop.",
   "metric": "time per operation (criterion)",
@@ -43,7 +43,8 @@
     "Measured against bit-vec 0.6.3; bit-vec is now 0.10 and bit-set 0.11, and its block loop has been rewritten since.",
     "The comparisons allocate differently: bitvec_simd's and_cloned builds one new vector, bit-vec clones one operand and bitvec clones both.",
     "No rustc version, OS or target-cpu stated; wide's SIMD width depends on compile-time target features.",
-    "No independent benchmark found."
+    "The only independent run found (bitsvec, below) reuses the same single benchmark.",
+    "Independent: the README of bitsvec 0.1.1 (February 2022, a portable-SIMD fork of bitvec_simd by another author) ran the same 100,000-bit AND on an AMD Ryzen 9 5900HS: bitvec_simd 0.15.0 372.23 ns vs bit-vec 0.6 1.52 µs (4.1x) and bitvec 1.0 32.25 µs (87x, not 1280x), and with creation 970.82 ns vs 1.6527 µs (1.7x) (derived from page data)."
   ],
   "tradeoffs": [
     "Unmaintained since 2022",
@@ -118,7 +119,35 @@
     {
       "url": "https://github.com/contain-rs/bit-vec/blob/975189772f60f87ee84b77b8cd648beac6b86703/src/lib.rs",
       "quote": "changed_bits = changed_bits | (*a ^ w);"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/README.md",
+      "quote": "Compared on AMD Ryzen 9 5900hs, aginst:"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/README.md",
+      "quote": "bitvec_simd 0.15.0      time:   [371.96 ns 372.23 ns 372.53 ns]"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/README.md",
+      "quote": "bit-vec 0.6             time:   [1.5177 us 1.5200 us 1.5224 us]"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/README.md",
+      "quote": "bitvec 1.0              time:   [32.119 us 32.254 us 32.390 us]"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/README.md",
+      "quote": "bitvec_simd 0.15.0 with creation\n                        time:   [970.09 ns 970.82 ns 971.67 ns]"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/README.md",
+      "quote": "bit-vec 0.6 with creation time: [1.6515 us 1.6527 us 1.6539 us]"
+    },
+    {
+      "url": "https://docs.rs/crate/bitsvec/0.1.1/source/benches/comparison.rs",
+      "quote": "c.bench_function(\"bitvec_simd 0.15.0\", |b| {"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

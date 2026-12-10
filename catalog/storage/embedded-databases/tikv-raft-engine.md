@@ -48,11 +48,12 @@ All Raft groups append to one shared, periodically rotated log file and keep an 
 - Figures come from release notes with no published methodology, hardware or workload
 - Measured inside TiKV against its RocksDB raftdb configuration of 2021-2022, not against a tuned RocksDB
 - "Up to" and "under certain loads" mark best cases; the throughput gain is about 5%
+- An independent October 2026 benchmark by the d-engine Raft library (a user, not a competitor; 3-node AWS c5.2xlarge cluster on gp3 EBS, every commit fsynced) swapped its default RocksDB-WAL Raft log for Raft Engine: single-client writes rose from 337 to 836 ops/s embedded and 312 to 712 standalone (+147.6% and +128.2%), writes at 100 to 200 in flight rose 9.1% and 9.4%, and reads were 0.7% to 7.2% lower; it attributes the gain to Raft Engine overwriting preallocated files (0.9 ms per sync against 2.7 ms for RocksDB's appending WAL), ran the two stores on different instance sets, and needed a forked Raft Engine because the published crate's Engine::sync() does nothing.
 
 ## Evidence
 
 <details>
-<summary>5 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > Support using Raft Engine as the log storage engine in TiKV. Compared with RocksDB, Raft Engine can reduce TiKV I/O write traffic by up to 40% and CPU usage by 10%, while improving foreground throughput by about 5% and reducing tail latency by 20% under certain loads.
 >
@@ -73,5 +74,41 @@ All Raft groups append to one shared, periodically rotated log file and keep an 
 > Raft Engine is a persistent embedded storage engine with a log-structured design similar to [bitcask](https://github.com/basho/bitcask). It is built for [TiKV](https://github.com/tikv/tikv) to store [Multi-Raft](https://raft.github.io/) logs.
 >
 > — [github.com/tikv/raft-engine/blob/32b68d36cab7e4fab7746f44ee92d0fd70…](https://github.com/tikv/raft-engine/blob/32b68d36cab7e4fab7746f44ee92d0fd70941358/README.md)
+
+> **Date**: October 18, 2026 | **Platform**: AWS us-east-1, 3 x c5.2xlarge nodes + 1 x c5.4xlarge client, 50 GB gp3 root volume (3,000 IOPS, 125 MB/s) | 3-round means | 8 B keys, 256 B values
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> | Scenario               | RocksDB WAL, default | raft-engine          | Throughput |
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> | Single client write    | 337 (2.962 ms)       | 836 (1.196 ms)       | +147.6%    |
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> | High concurrency write | 18,198 (5.494 ms)    | 19,860 (5.036 ms)    | +9.1%      |
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> | Single client write    | 312 (3.204 ms)       | 712 (1.404 ms)     | +128.2%    |
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> | High concurrency write | 32,068 (6.228 ms)    | 35,080 (5.696 ms)  | +9.4%      |
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> | Eventual read          | 1,350,684 (0.001 ms) | 1,253,650 (0.001 ms) | -7.2%      |
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> and from a forked build of raft-engine (the published crate's `Engine::sync()` does nothing).
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
+
+> Measured since: the RocksDB WAL sync averages 2.7 ms per commit on this volume (the append figure), against 0.9 ms for a log that overwrites preallocated files (Sections 1b and 1c).
+>
+> — [github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c…](https://github.com/deventlab/d-engine/blob/8a4b9eee4a0ba3435337aa541d2e808c978098fb/benches/reports/v0.3.0/bench_report_v0.3.0.md)
 
 </details>

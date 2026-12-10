@@ -51,11 +51,12 @@ For a sliding window Arroyo keeps one counter per slide-sized bin for each key a
 - No Flink version, state backend, parallelism or hardware is given, and the post doesn't say whether Flink ran the DataStream API, the legacy GROUP BY HOP syntax or the Window TVF HOP aggregation
 - Flink's Window TVF aggregation (since 1.13) assigns hop windows to slices that are shared and merged when a window is emitted; Flink's docs now deprecate the legacy group window syntax in its favour
 - Benchmarked on Arroyo's pre-2024 engine, before it was rebuilt on Arrow and DataFusion in 0.10
+- The only outside run found is by mq-bridge, a competing Rust data-movement tool, in its October 2026 ETL benchmark README (Apple M1, both tools in Docker): a stateless Kafka-to-JSONL projection of 1M rows ran at 566,991 rows/s on Arroyo 0.15.0 vs 599,031 for mq-bridge-app 0.4.19 with about twice the peak memory (362 vs 186 MiB); it uses no windows and no Flink, so it does not test the sliding-window claim
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > 10x faster sliding windows: how our Rust streaming engine beats Flink
 >
@@ -100,5 +101,21 @@ For a sliding window Arroyo keeps one counter per slide-sized bin for each key a
 > encouraged to use Window TVF Aggregation which is more powerful and effective.
 >
 > — [nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/s…](https://nightlies.apache.org/flink/flink-docs-release-1.20/docs/dev/table/sql/queries/window-agg/)
+
+> | Machine | Apple M1, 8 cores, 8 GB RAM, in ordinary desktop use |
+>
+> — [github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e…](https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md)
+
+> | mq-bridge-app projection (+ `transform`) | 1.669 s | 599,031 rows/s | 0.123 s | 186 MiB |
+>
+> — [github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e…](https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md)
+
+> | Arroyo projection | 1.764 s | 566,991 rows/s | 0.548 s | 362 MiB |
+>
+> — [github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e…](https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md)
+
+> Arroyo's stateful features are intentionally not exercised.
+>
+> — [github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e…](https://github.com/marcomq/mq-bridge/blob/8c110ddca047ebccfd66756789bf2118e9227c52/apps/mq-bridge-app/benches/etl/README.md)
 
 </details>

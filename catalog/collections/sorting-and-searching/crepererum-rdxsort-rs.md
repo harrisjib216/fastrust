@@ -23,7 +23,7 @@
 
 Its own 2016 tables show it beating std's stable sort of the time by about 22x on bool and 7x on u16 at 100k elements, but losing on 64-bit integers at 1k. In the pdqsort crate's 2017 table rdxsort took 602 ms for 10 million u64 against 370 ms for pdqsort, the algorithm std adopted as sort_unstable in Rust 1.20. Nothing has been published against the current std sorts, and the crate has been unmaintained since 2016.
 
-**Why tier C:** First-party tables in the crate docs, from #[bench] code in the repository, with no hardware, toolchain or date; the one outside data point is a line in the pdqsort crate's README.
+**Why tier C:** First-party tables in the crate docs, from #[bench] code in the repository, with no hardware, toolchain or date; the outside data points are a line in the pdqsort crate's README and the voracious_radix_sort docs' one-run 2019 tables.
 
 ## Use it when
 
@@ -49,11 +49,12 @@ A least-significant-digit radix sort: each round distributes the elements into b
 - All numbers are from 2016-2017, against std's stable merge sort and the pdqsort crate, with no hardware or toolchain stated; std's sort_unstable is now ipnsort (Rust 1.81).
 - Each benchmark iteration clones the input Vec, and that time is included for every algorithm.
 - Unmaintained since 2016.
+- Independent: the voracious_radix_sort 0.1.0 docs (November 2019, a competing radix sort; one run per test on an Intel i5-7500 with target-cpu=native) sorted 100 million u64 with rdxsort 0.3.0 in 2.84 s against 3.37 s for sort_unstable and 10.12 s for the stable sort on uniform data, but rdxsort was 1.6x slower than sort_unstable on normally distributed data and 16.9x slower on Zipf data (5.59 s vs 0.33 s) (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-08</summary>
+<summary>21 quotes from the sources, checked 2026-12-10</summary>
 
 > //! ### Large (100'000 elements)
 >
@@ -106,5 +107,37 @@ A least-significant-digit radix sort: each round distributes the elements into b
 > We've added a new trio of sorting functions to the standard library:
 >
 > — [blog.rust-lang.org/2017/08/31/Rust-1.20/](https://blog.rust-lang.org/2017/08/31/Rust-1.20/)
+
+> All tests have been done on a i5 7500 3.4GHz 6MB cache L3 with 40GB DDR4 RAM (november 2019) with RUSTFLAGS="-C target-cpu=native".
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Only one run has been done by test.
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> RdxSort version 0.3.0
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> For u64 100_000_000 integers
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Distribution Voracious DLSD Rust Std Rust Unstable RdxSort* AFSort*
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Uniform 1_969_984 1_393_206 10_124_103 3_372_091 2_842_670 4_060_710
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Zipf 352_684 1_315_713 5_584_313 331_330 5_587_266 2_155_202
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Normal (SD 10^6) 1_863_536 3_008_335 9_675_911 2_454_208 3_874_521 4_482_161
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
 
 </details>

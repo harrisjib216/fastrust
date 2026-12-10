@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Documents, PDF and office formats](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Rust port of Python's XlsxWriter that writes a 200,000-cell xlsx file in 135 ms, against 878 ms for XlsxWriter and 214 ms for the C port libxlsxwriter.
 
@@ -23,7 +23,7 @@
 
 The author's hyperfine run of the same 4,000 x 50 cell program in each language bears out the README: 135.2 ms for rust_xlsxwriter against 878.2 ms for Python XlsxWriter (6.49x) and 213.8 ms for C libxlsxwriter (1.58x). The lead over C is recent: until October 2026 the default build was slower than C (240.8 ms against 210.9 ms) and only a zlib-linked build beat it; the gain came from faster deflate in the zip crate.
 
-**Why tier C:** First-party: the author publishes the hyperfine output and all three test programs in the crate docs, but not the CPU, OS, rustc version or library versions used.
+**Why tier B:** The README figures are the author's own hyperfine run with no CPU, OS or versions stated, but rapidxlsx's author independently timed rust_xlsxwriter against libxlsxwriter (via writexl) and Python XlsxWriter on a 100x larger workload, finding the same ordering (1.9x and 3.8x); that is a single run with unstated versions.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ It writes the worksheet XML directly with its own small XML writer instead of bu
 - One small workload (200,000 cells, about 135 ms) timed as whole processes, so interpreter and process start-up are included; no hardware, OS or versions stated
 - The 1.6x lead over C is new: before October 2026 the docs showed the default build 1.14x slower than libxlsxwriter, and 3.81x rather than 6.5x faster than Python
 - The ExcelBench comparison measures a binding written by another project, not the Rust API, and predates the October 2026 zip changes
+- Independent: the rapidxlsx README (November 2026, a competing parallel XLSX writer) timed 1,000,000 rows x 20 columns on a 32-core Xeon Gold 6526Y: rust_xlsxwriter's Workbook API took 17.06 s against 32.44 s for libxlsxwriter through R's writexl (1.9x) and 64.55 s for Python XlsxWriter in constant_memory mode (3.8x), one run each with no library versions stated (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > - `rust_xlsxwriter` is 1.6x faster than C/libxlsxwriter. - `rust_xlsxwriter` is 6.5x faster than Python/XlsxWriter.
 >
@@ -128,5 +129,21 @@ It writes the worksheet XML directly with its own small XML writer instead of bu
 > *Generated: 2026-02-16T02:49:28.197836+00:00* *Profile: xlsx* *Platform: Darwin-arm64* *Python: 3.12.3*
 >
 > — [github.com/SynthGL/ExcelBench/blob/ac492f5564675e1e47269178b770e4ab…](https://github.com/SynthGL/ExcelBench/blob/ac492f5564675e1e47269178b770e4ab7675c796/results/perf/bulk_write_100k/perf/README.md)
+
+> Measured on Intel Xeon Gold 6526Y (32 cores, 1,000,000 rows x 20 columns, 20,000,000 cells):
+>
+> — [github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d5…](https://github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d58c9afe4a92cc2/README.md)
+
+> | `rust_xlsxwriter` | Rust (`Workbook::new`) | 17.06 s | ~58,600 rows/s | 116 MB |
+>
+> — [github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d5…](https://github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d58c9afe4a92cc2/README.md)
+
+> | `writexl` (R) | libxlsxwriter C | 32.44 s | ~30,800 rows/s | 138 MB |
+>
+> — [github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d5…](https://github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d58c9afe4a92cc2/README.md)
+
+> | `xlsxwriter` (Python) | Python (`constant_memory`) | 64.55 s | ~15,500 rows/s | 111 MB |
+>
+> — [github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d5…](https://github.com/aminfathullah/rapidxlsx/blob/78266edf6327c4d59a69eb5a7d58c9afe4a92cc2/README.md)
 
 </details>

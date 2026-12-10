@@ -52,11 +52,12 @@ Uses the SSE2 algorithm from Milo Yip's itoa-benchmark, which converts eight dig
 - Measured in 2023 on a laptop CPU with a nightly compiler, against the itoa of that time
 - The README itself warns that itoa's speed depends heavily on the CPU and libc
 - std's format_into (stable since 1.98) was not measured
+- Independent: the README of itoaaa 0.1.1 (March 2026, a competing integer formatter) charted u64 printing with itoa, itoap and itoaaa on an AMD EPYC 9754 with rustc 1.93.0 and found the three similar overall, with itoap showing spikes at 9 and 17 digits rather than a consistent lead over itoa; again chart-only, with no numbers in text and std not measured.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > both the [itoa](https://github.com/dtolnay/itoa) crate and the `itoap` crate shows nearly identical performance for certain types, although `itoap` is generally faster.
 >
@@ -89,5 +90,25 @@ Uses the SSE2 algorithm from Milo Yip's itoa-benchmark, which converts eight dig
 > #[stable(feature = "int_format_into", since = "1.98.0")]
 >
 > — [github.com/rust-lang/rust/blob/1.99.0/library/core/src/fmt/num.rs](https://github.com/rust-lang/rust/blob/1.99.0/library/core/src/fmt/num.rs)
+
+> This presents the benchmark results for printing u64 values using three crates: `itoa`, `itoap`, and `itoaaa`.
+>
+> — [docs.rs/crate/itoaaa/0.1.1/source/README.md](https://docs.rs/crate/itoaaa/0.1.1/source/README.md)
+
+> Overall, the three crates have similar performance.
+>
+> — [docs.rs/crate/itoaaa/0.1.1/source/README.md](https://docs.rs/crate/itoaaa/0.1.1/source/README.md)
+
+> In contrast, `itoap` exhibits performance spikes at 9 and 17 digits due to its underlying implementation algorithm.
+>
+> — [docs.rs/crate/itoaaa/0.1.1/source/README.md](https://docs.rs/crate/itoaaa/0.1.1/source/README.md)
+
+> - CPU: AMD EPYC 9754 128-Core Processor
+>
+> — [docs.rs/crate/itoaaa/0.1.1/source/README.md](https://docs.rs/crate/itoaaa/0.1.1/source/README.md)
+
+> - rustc: 1.93.0 (254b59607 2026-01-19)
+>
+> — [docs.rs/crate/itoaaa/0.1.1/source/README.md](https://docs.rs/crate/itoaaa/0.1.1/source/README.md)
 
 </details>

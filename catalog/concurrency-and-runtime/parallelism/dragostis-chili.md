@@ -52,11 +52,12 @@ A join pushes the first closure onto a thread-local queue and runs the second; i
 - The README tables were added in September 2024, before the global thread pool landed, against rayon 1.10.0; no rustc version or OS is given.
 - The divan benchmark in the repository covers 1023 and 16777215 nodes only; the 67M and 134M node rows cannot be rerun from it as is.
 - No release since 0.2.1 (March 2025) and no commit since May 2025.
+- Independent: a July 2026 comparison by an unaffiliated user (newDINO/rust-thread-pool-compare, Apple M4 MacBook Air, chili 0.2.1) timed one two-task join at 0.0053 µs for chili against 11.5 µs for rayon in release builds, and a large u8 add-assign at 27 ms for chili against 65 ms for rayon, but single-threaded code took 26 ms; a forum reply pointed out that the inputs were not passed through black_box, so the optimizer may have removed work.
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-05</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > ### AMD Ryzen 7 4800HS (8 cores)
 >
@@ -101,5 +102,37 @@ A join pushes the first closure onto a thread-local queue and runs the second; i
 > rayon = "1.10.0"
 >
 > — [github.com/dragostis/chili/blob/6c49338d25f1656ba1cdd0b9b21479cd420…](https://github.com/dragostis/chili/blob/6c49338d25f1656ba1cdd0b9b21479cd4207652f/Cargo.toml)
+
+> Machine: MacBookAir, M4 chip with 10 cores.
+>
+> — [github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa…](https://github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa2225bdc76c3a8babdadffe/README.md)
+
+> | item | tokio | rayon | micropool | chili | chili via par-core | single thread (inline(never) + black_box) |
+>
+> — [github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa…](https://github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa2225bdc76c3a8babdadffe/README.md)
+
+> | time (release) | 0.44us | 11.5us | 1.05us | 0.0053us | 0.11us | 0.00045us |
+>
+> — [github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa…](https://github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa2225bdc76c3a8babdadffe/README.md)
+
+> | item | rayon | micropool | chili | chili (via par-iter & par-core) | single-thread |
+>
+> — [github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa…](https://github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa2225bdc76c3a8babdadffe/README.md)
+
+> | time (release) | 65ms | 110ms | 27ms | 27ms | 26ms |
+>
+> — [github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa…](https://github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa2225bdc76c3a8babdadffe/README.md)
+
+> chili = "0.2.1"
+>
+> — [github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa…](https://github.com/newDINO/rust-thread-pool-compare/blob/d339127205dbc9c6aa2225bdc76c3a8babdadffe/Cargo.toml)
+
+> It turns out chili, used with par-core and par-iter may be the best solution for parallel computation.
+>
+> — [users.rust-lang.org/t/did-some-test-on-common-rust-thread-pool-libr…](https://users.rust-lang.org/t/did-some-test-on-common-rust-thread-pool-libraries/141331)
+
+> you should use blackbox otherwise the optimizer will use the fact that the input is constant to avoid doing the work
+>
+> — [users.rust-lang.org/t/did-some-test-on-common-rust-thread-pool-libr…](https://users.rust-lang.org/t/did-some-test-on-common-rust-thread-pool-libraries/141331)
 
 </details>

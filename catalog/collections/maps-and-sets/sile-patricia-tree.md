@@ -45,14 +45,15 @@ Keys that share a prefix share one path of nodes, so a highly redundant key set 
 
 ## Problems with the evidence
 
-- The benchmark output dates from 2017 (insert_lines 0.1.0) and has not been rerun on current releases
+- The project's benchmark output dates from 2017 (insert_lines 0.1.0) and the project has not rerun it on current releases
 - Elapsed times include cargo's startup inside /usr/bin/time and are single runs
-- No lookup benchmark is published, only bulk insertion
+- The project publishes no lookup benchmark, only bulk insertion
+- A competing radix trie's criterion smoke run (iradix 0.3.0 benches, 2026, sample size 10, hardware not stated, patricia_tree 0.10) measured no memory but found PatriciaMap slower than BTreeMap at 10,000 keys: building took 17.1 ms against 1.53 ms on random 16-byte keys and 2.36 ms against 1.35 ms on path-like keys, and hits took 10.5 ms against 1.08 ms and 1.66 ms against 829 µs
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > Memory-efficient data structures based on patricia tree (a.k.a, radix tree).
 >
@@ -93,5 +94,37 @@ Keys that share a prefix share one path of nodes, so a highly redundant key set 
 > --kind patricia < googlebooks-eng-all-5gram-20120701-0 # LINES: 9814743 # ELAPSED: 0:25.62 # MEMORY: 223616   // 218 MB
 >
 > — [github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd…](https://github.com/sile/patricia_tree/blob/f959e447722792af0bd891a16376e1cd591f4bb9/README.md)
+
+> Median times from a **reduced-sample smoke run** (`--sample-size 10 --measurement-time 1`), so treat them as **indicative**
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> ### `insert` — build the map
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> | patricia_tree | 1.13 ms | 17.1 ms | 193 µs | 2.36 ms |
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> | BTreeMap | **103 µs** | **1.53 ms** | **114 µs** | **1.35 ms** |
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> | patricia_tree | 792 µs | 10.5 ms | 129 µs | 1.66 ms |
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> | BTreeMap | 67 µs | 1.08 ms | 76 µs | 829 µs |
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> **`patricia_tree`** degrades ~10–50× on low-shared-prefix random keys
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/benches/README.md)
+
+> patricia_tree = "0.10"
+>
+> — [github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c…](https://github.com/al8n/iradix/blob/9e79cbbd69b0318424027fac23f3832b1be1c1c9/Cargo.toml)
 
 </details>

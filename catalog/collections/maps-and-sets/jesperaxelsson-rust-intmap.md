@@ -55,11 +55,12 @@ IntMap hashes a key with one multiplication by a large prime and masks off the l
 - Only random u64 keys are measured; sequential, clustered and adversarial keys, where the low-bits index matters, are not.
 - The std baseline uses SipHash-1-3, so most of the 3.5x is the hasher; FxHashMap benchmarks were added to the suite in April 2025 but are not in the README table.
 - Insert timings spread widely within a run (IntMap pre-sized insert 64.91 µs fastest, 208.8 µs slowest), so the medians are the only stable figures.
+- Independent: the README of inttable 0.1.0 (July 2024, a competing hash-free u64 map by another author) ran libtest benchmarks on an Intel i7-10610U with 10,000 random keys against intmap 2.x and std's HashMap with its default hasher: intmap was about 1.8x faster on lookups (75.2 vs 137.4 µs) and 1.9x faster on pre-sized inserts (90.0 vs 171.8 µs), but 2.2x slower when growing from empty (867.5 vs 400.8 µs), the same pattern as the first-party table (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>25 quotes from the sources, checked 2026-12-08</summary>
+<summary>33 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmarks were performed on an AMD Ryzen 9 3900X running Manjaro with kernel version 6.6.40.
 >
@@ -160,5 +161,37 @@ IntMap hashes a key with one multiplication by a large prime and masks off the l
 > let mut vec: Vec<Vec<(K, V)>> = (0..new_lim).map(|_| Vec::new()).collect();
 >
 > — [github.com/JesperAxelsson/rust-intmap/blob/0b5c211f9b356c060c5b8ca6…](https://github.com/JesperAxelsson/rust-intmap/blob/0b5c211f9b356c060c5b8ca6ad05d7eb51348348/src/lib.rs)
+
+> On an Intel(R) Core(TM) i7-10610U(c) CPU(SM) benchmarks give:
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> test tests::u64_get_built_in                     ... bench:     137,371.43 ns/iter (+/- 9,054.12)
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> test tests::u64_get_intmap                       ... bench:      75,162.35 ns/iter (+/- 6,712.48)
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> test tests::u64_insert_built_in                  ... bench:     171,752.70 ns/iter (+/- 1,718.64)
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> test tests::u64_insert_intmap                    ... bench:      89,994.67 ns/iter (+/- 7,028.86)
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> test tests::u64_insert_without_capacity_built_in ... bench:     400,817.85 ns/iter (+/- 3,907.70)
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> test tests::u64_insert_without_capacity_intmap   ... bench:     867,470.10 ns/iter (+/- 40,745.32)
+>
+> — [docs.rs/crate/inttable/0.1.0/source/README.md](https://docs.rs/crate/inttable/0.1.0/source/README.md)
+
+> intmap = "2"
+>
+> — [docs.rs/crate/inttable/0.1.0/source/Cargo.toml.orig](https://docs.rs/crate/inttable/0.1.0/source/Cargo.toml.orig)
 
 </details>
