@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [QR code generation](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > QR code generator that built codes 6.51x to 7.85x faster than the qrcode crate in its own 2022 criterion run.
 
@@ -25,7 +25,7 @@
 
 In the README's criterion run, building a QR code for a 20-byte URL at error-correction level H took 82.189 µs, 269.28 µs and 2.4362 ms for versions 3, 10 and 40 against 535.02 µs, 2.1145 ms and 18.037 ms for qrcode, 6.51x to 7.85x faster. The other runs in benches/README.md (Windows, WSL, a second Linux box and an arm64 Mac) all show fast_qr ahead, by 5.73x to 14.47x.
 
-**Why tier C:** First-party. The criterion benchmark is in the repository, but the README table names no CPU, OS version or rustc, and git history dates it to August 2022 (fast_qr 0.3.1 against qrcode 0.12.0).
+**Why tier B:** The README tables are first-party (August 2022, no CPU or rustc stated), but fuqr's author independently re-ran the same V03H/V10H/V40H criterion comparison in 2024 against qrcode 0.14.1 and got a similar 7.8x to 8.8x gap; that run states no hardware either.
 
 ## Use it when
 
@@ -45,14 +45,15 @@ The matrix is a fixed 177x177 array on the stack rather than a Vec, the per-vers
 
 ## Problems with the evidence
 
-- The tables are from 2022 and compare qrcode 0.12.0; the current dev-dependency is qrcode 0.14.1 and nobody has republished the comparison
+- The README tables are from 2022 and compare qrcode 0.12.0; the current dev-dependency is qrcode 0.14.1, which only the independent fuqr run below covers
 - Only one input string at error-correction level H, with the version fixed by hand; automatic version selection and other levels are not measured
 - No CPU or rustc version for the headline table, and the bench profile uses opt-level 's' (size) for both crates
+- Independent: the fuqr README (October 2024, fuqr 1.0.0, a competing generator whose author found it slower than fast_qr) ran criterion at V03H, V10H and V40H against qrcode 0.14.1 and fast_qr 0.12.5 and had qrcode about 7.8x, 8.7x and 8.8x slower than fast_qr, with run-to-run variation of about 30% and no CPU stated.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > | V03H/qrcode  | 524.30 us | 535.02 us | 547.13 us |                         | | V03H/fast_qr | 82.079 us | 82.189 us | 82.318 us | fast_qr is 6.51x faster | | V10H/qrcode  | 2.1105 ms | 2.1145 ms | 2.1186 ms |                         | | V10H/fast_qr | 268.70 us | 269.28 us | 269.85 us | fast_qr is 7.85x faster | | V40H/qrcode  | 18.000 ms | 18.037 ms | 18.074 ms |                         | | V40…
 >
@@ -125,5 +126,29 @@ The matrix is a fixed 177x177 array on the stack rather than a Vec, the per-vers
 > [dev-dependencies] criterion = "0.3" qrcode = "0.12.0"
 >
 > — [github.com/erwanvivien/fast_qr/blob/137895956cb45900f052a208a1678eb…](https://github.com/erwanvivien/fast_qr/blob/137895956cb45900f052a208a1678eb97f183adb/Cargo.toml)
+
+> My benchmarks seem to vary ~30% from run to run.
+>
+> — [docs.rs/crate/fuqr/1.0.0/source/README.md](https://docs.rs/crate/fuqr/1.0.0/source/README.md)
+
+> |          | qrcode         | 541.65 - 569.61 µs | ~7.8x slower          |
+>
+> — [docs.rs/crate/fuqr/1.0.0/source/README.md](https://docs.rs/crate/fuqr/1.0.0/source/README.md)
+
+> |          | fast_qr        | 262.86 - 270.61 µs | 1.0 (Fastest)         |
+>
+> — [docs.rs/crate/fuqr/1.0.0/source/README.md](https://docs.rs/crate/fuqr/1.0.0/source/README.md)
+
+> |          | qrcode         | 2.2897 - 2.3480 ms | ~8.7x slower          |
+>
+> — [docs.rs/crate/fuqr/1.0.0/source/README.md](https://docs.rs/crate/fuqr/1.0.0/source/README.md)
+
+> |          | qrcode         | 21.502 - 21.952 ms | ~8.8x slower          |
+>
+> — [docs.rs/crate/fuqr/1.0.0/source/README.md](https://docs.rs/crate/fuqr/1.0.0/source/README.md)
+
+> qrcode = "0.14.1" fast_qr = "0.12.5"
+>
+> — [docs.rs/crate/fuqr/1.0.0/source/Cargo.toml.orig](https://docs.rs/crate/fuqr/1.0.0/source/Cargo.toml.orig)
 
 </details>

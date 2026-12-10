@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md) › [Bitsets and bit vectors](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🔴 abandoned
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🔴 abandoned
 
 > Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path.
 
@@ -24,7 +24,7 @@
 
 The README's one benchmark does show bitvec_simd ANDing two 100,000-bit vectors in 468 ns against 1.91 µs for bit-vec 0.6 (4.1x) and 599 µs for bitvec 1.0 (1280x), but that is a single operation on all-ones and all-zeros inputs measured in March 2022. The 1280x is bitvec 1.0.0 spending about 6 ns per bit, a slow path in that release (bitvec 1.0.1 restored #[inline] across the crate after reported regressions), not a measure of SIMD. Including construction the lead over bit-vec shrinks to 1.5x, the crate has not changed since 2022, and fixedbitset, the most-used bitset, added explicit SIMD set operations in its 0.5 series.
 
-**Why tier C:** First-party; the criterion benchmark is in the repository and the CPU is stated, but there is no rustc version, OS or build flags, and only one operation is reported.
+**Why tier B:** The README benchmark is first-party with the CPU stated but no rustc version, OS or flags; bitsvec's author independently re-ran the same criterion AND benchmark on another CPU and reproduced the 4.1x lead over bit-vec, though the gap to bitvec 1.0 came out at 87x rather than 1280x.
 
 ## Use it when
 
@@ -54,12 +54,13 @@ The default BitVec stores bits in u64x4 lanes from the wide crate inside a Small
 - Measured against bit-vec 0.6.3; bit-vec is now 0.10 and bit-set 0.11, and its block loop has been rewritten since.
 - The comparisons allocate differently: bitvec_simd's and_cloned builds one new vector, bit-vec clones one operand and bitvec clones both.
 - No rustc version, OS or target-cpu stated; wide's SIMD width depends on compile-time target features.
-- No independent benchmark found.
+- The only independent run found (bitsvec, below) reuses the same single benchmark.
+- Independent: the README of bitsvec 0.1.1 (February 2022, a portable-SIMD fork of bitvec_simd by another author) ran the same 100,000-bit AND on an AMD Ryzen 9 5900HS: bitvec_simd 0.15.0 372.23 ns vs bit-vec 0.6 1.52 µs (4.1x) and bitvec 1.0 32.25 µs (87x, not 1280x), and with creation 970.82 ns vs 1.6527 µs (1.7x) (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-08</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > Compared on AMD Ryzen 7 3700X, aginst:
 >
@@ -128,5 +129,33 @@ The default BitVec stores bits in u64x4 lanes from the wide crate inside a Small
 > changed_bits = changed_bits | (*a ^ w);
 >
 > — [github.com/contain-rs/bit-vec/blob/975189772f60f87ee84b77b8cd648bea…](https://github.com/contain-rs/bit-vec/blob/975189772f60f87ee84b77b8cd648beac6b86703/src/lib.rs)
+
+> Compared on AMD Ryzen 9 5900hs, aginst:
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/README.md](https://docs.rs/crate/bitsvec/0.1.1/source/README.md)
+
+> bitvec_simd 0.15.0      time:   [371.96 ns 372.23 ns 372.53 ns]
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/README.md](https://docs.rs/crate/bitsvec/0.1.1/source/README.md)
+
+> bit-vec 0.6             time:   [1.5177 us 1.5200 us 1.5224 us]
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/README.md](https://docs.rs/crate/bitsvec/0.1.1/source/README.md)
+
+> bitvec 1.0              time:   [32.119 us 32.254 us 32.390 us]
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/README.md](https://docs.rs/crate/bitsvec/0.1.1/source/README.md)
+
+> bitvec_simd 0.15.0 with creation                         time:   [970.09 ns 970.82 ns 971.67 ns]
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/README.md](https://docs.rs/crate/bitsvec/0.1.1/source/README.md)
+
+> bit-vec 0.6 with creation time: [1.6515 us 1.6527 us 1.6539 us]
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/README.md](https://docs.rs/crate/bitsvec/0.1.1/source/README.md)
+
+> c.bench_function("bitvec_simd 0.15.0", |b| {
+>
+> — [docs.rs/crate/bitsvec/0.1.1/source/benches/comparison.rs](https://docs.rs/crate/bitsvec/0.1.1/source/benches/comparison.rs)
 
 </details>

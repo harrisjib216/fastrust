@@ -54,11 +54,12 @@ Hot rows live in an in-memory MVCC arena and are sealed on checkpoint into immut
 - 10,000 rows in memory only; no persistence, no larger tables, no concurrency, and microsecond timings averaged over a few hundred executions
 - Stoolap numbers are from 2026-11-17 (best of 25), SQLite and DuckDB from 2026-09-03 (best of 10); the compare crate now pins rusqlite 0.41 and duckdb 1.20000, not the versions in the table
 - Machine given only as 'Apple Silicon'; first-party with no variance reported
+- An independent hands-on test in a Better Stack guide (Stanley Ulili, updated March 2026; not a competitor; Stoolap's Node.js binding against better-sqlite3, in-memory tables, a single timed run each, hardware not stated) found Stoolap faster but far below the project's figures: about 4.12x on a grouped COUNT DISTINCT over 100,000 unindexed rows (6.47x at one million) against an advertised 138x, and about 1.5x on DISTINCT with ORDER BY against an advertised 14x.
 
 ## Evidence
 
 <details>
-<summary>23 quotes from the sources, checked 2026-12-08</summary>
+<summary>29 quotes from the sources, checked 2026-12-10</summary>
 
 > | Rows | 10,000 |
 >
@@ -151,5 +152,29 @@ Hot rows live in an in-memory MVCC arena and are sealed on checkpoint into immut
 > [profile.release] lto = "thin" codegen-units = 1 panic = "abort" opt-level = 3
 >
 > — [github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c275533…](https://github.com/stoolap/stoolap/blob/3644b27065d12388e8483e9941b9c27553379d60/Cargo.toml)
+
+> Stanley Ulili Updated on March 2, 2026
+>
+> — [betterstack.com/community/guides/ai/stoolap-vs-sqlite/](https://betterstack.com/community/guides/ai/stoolap-vs-sqlite/)
+
+> npm install @stoolap/node better-sqlite3
+>
+> — [betterstack.com/community/guides/ai/stoolap-vs-sqlite/](https://betterstack.com/community/guides/ai/stoolap-vs-sqlite/)
+
+> This script sets up in-memory databases, seeds them with 100,000 rows of sales data, and then times a complex analytical query:
+>
+> — [betterstack.com/community/guides/ai/stoolap-vs-sqlite/](https://betterstack.com/community/guides/ai/stoolap-vs-sqlite/)
+
+> In the test with 100,000 rows, Stoolap was about 4.12x faster than SQLite. This is a solid improvement but a far cry from the advertised 138x.
+>
+> — [betterstack.com/community/guides/ai/stoolap-vs-sqlite/](https://betterstack.com/community/guides/ai/stoolap-vs-sqlite/)
+
+> With a larger dataset, Stoolap's advantage grew to about 6.47x faster.
+>
+> — [betterstack.com/community/guides/ai/stoolap-vs-sqlite/](https://betterstack.com/community/guides/ai/stoolap-vs-sqlite/)
+
+> In this test, Stoolap was still faster, but by a much smaller margin of about 1.5x. This is again less than the advertised 14x
+>
+> — [betterstack.com/community/guides/ai/stoolap-vs-sqlite/](https://betterstack.com/community/guides/ai/stoolap-vs-sqlite/)
 
 </details>

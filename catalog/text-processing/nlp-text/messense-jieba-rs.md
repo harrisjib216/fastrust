@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md) › [Language detection, tokenization, spelling and hyphenation](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > Rust port of the jieba Chinese segmenter: about 10x Python jieba through its Python binding in 2020, ahead of cppjieba in 2019, and 2.4x faster again since.
 
@@ -24,7 +24,7 @@
 
 The published numbers are old but point one way: in September 2020, segmenting the novel Weicheng through the Python binding took 106 ms against 1.1 s for Python jieba (about 10x) and 225 ms for the cppjieba-based cjieba; in 2019 the master branch beat cppjieba's own load test, 4,330 ms against 6,219 ms. The maintainer's April 2026 write-up reports a further 2.16x to 2.35x speedup of the core segmentation since v0.7.2, so current releases should be ahead by more.
 
-**Why tier C:** First-party (the maintainer and a core contributor), with hardware stated but no toolchain for the comparisons; the Python run is an IPython %timeit transcript in a README, and the cppjieba run is a single timing of each program.
+**Why tier B:** The 2019 and 2020 numbers are first-party (the maintainer and a core contributor), with hardware stated but no toolchain; a 2026 third-party R binding re-measured jieba-rs 0.11 against cppjieba (through jiebaR) on the same Weicheng novel, with machine, R and package versions stated.
 
 ## Use it when
 
@@ -47,15 +47,16 @@ The dictionary lives in a trie rather than Python dicts; the DAG of candidate wo
 
 ## Problems with the evidence
 
-- The cross-implementation numbers are from 2019 and 2020, with jieba-rs 0.6.1 and unspecified versions of Python jieba and cppjieba; none has been rerun against current releases
+- The project's cross-implementation numbers are from 2019 and 2020, with jieba-rs 0.6.1 and unspecified versions of Python jieba and cppjieba; the project has not rerun them against current releases
 - The 33% headline came from an unmerged double-array-trie branch (4138ms); master at the time was 4330ms
 - The Python comparison includes building Python lists of strings on both sides, so it measures the binding, not pure Rust
 - The 2026 numbers compare jieba-rs only with itself, on one sentence
+- An independent R package built on jieba-rs 0.11 (jiebaRS 0.4.0, by a third party who offers it as a replacement for the cppjieba-based jiebaR; Apple M5, R 4.6.2, late 2026) segmented the whole Weicheng novel in 3.8 ms against jiebaR 0.11's 43.0 ms (11.3x), but jiebaRS splits long text and segments it in parallel; called once per sentence, the margin was 2.9x (54.2 ms against 154.3 ms), and per-sentence part-of-speech tagging was slower (220.2 ms against 155.6 ms)
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-08</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > Running on MacBook Pro (15-inch, 2018) 2.2 GHz 6-Core Intel Core i7
 >
@@ -108,5 +109,33 @@ The dictionary lives in a trie rather than Python dicts; the DAG of candidate wo
 > it'd be "stop using HashMap for sequential integer keys" and "stop using regex for character class checks."
 >
 > — [messense.me/making-jieba-rs-2-4x-faster](https://messense.me/making-jieba-rs-2-4x-faster)
+
+> jiebaRS 与 jiebaR 都基于 jieba 的分词算法，但在 Rust 后端（jieba-rs）和 C++ 后端（cppjieba）的实现上不可避免地存在细微差异。
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md)
+
+> | 《围城》 | 分词 | 整本（1 条） | 43.0 | 3.8 | 3.9 | 11.3x | 11.1x |
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md)
+
+> | 《围城》 | 分词 | 按句子（8,849 条） | 154.3 | 54.2 | 6.1 | 2.9x | 25.1x |
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md)
+
+> | 《围城》 | 词性标注 | 按句子（8,849 条） | 155.6 | 220.2 | 29.3 | 0.7x | 5.3x |
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md)
+
+> 整本单文本时，jiebaRS 会自动把长文本在不影响结果的位置拆分并行处理
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md)
+
+> 测试环境：Apple M5，macOS Golden Gate 27.2.1，R version 4.6.2 (2026-10-29)，jiebaRS 0.4.0，jiebaR 0.11。
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md)
+
+> jieba-rs = { version = "0.11", features = ["textrank", "tfidf"] }
+>
+> — [github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b…](https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/src/rust/Cargo.toml)
 
 </details>

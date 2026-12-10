@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Crypto and hashing](../README.md) › [Password hashing and tokens](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > Node.js binding of the Rust jsonwebtoken crate; its HS256 benchmark signs and verifies 4.7x-5.1x faster than auth0's jsonwebtoken when both are called synchronously.
 
@@ -25,7 +25,7 @@
 
 In the project's own HS256 run on an Apple M3 Max, the synchronous Rust calls signed 4.7x and verified 5.1x as many tokens per second as jsonwebtoken's synchronous calls, and the thread-pool async calls were 1.5x and 1.8x faster than jsonwebtoken's callback API. First-party and from October 2024, but the margins are wide.
 
-**Why tier C:** First-party tinybench run with the script in the repository and the machine stated (Apple M3 Max, macOS 15.0.1); no Node.js version, and only HS256 with one small claims object.
+**Why tier B:** First-party tinybench run (Apple M3 Max, HS256 only) plus an independent run by a competing JWT library (fast-jwt, mitata, Apple M1 Pro, Node 24.14.1) that tests the same sign and verify calls against jsonwebtoken; the independent run shows far smaller margins than the first-party one.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ Claims are serialized, base64url-encoded and HMAC'd in one native call through t
 - Only HS256 with a single small payload is measured; RSA and ECDSA verification, where node:crypto's OpenSSL does the heavy lifting on both sides, are not
 - Numbers are from October 2024 (package 0.5.7) with no Node.js version recorded
 - jsonwebtoken's 'async' path is its callback API, which does the same synchronous work; the Rust async path really runs on the thread pool and is slower than its own sync path
+- A competing library's mitata run (fast-jwt benchmarks, December 2026, Apple M1 Pro, Node 24.14.1, @node-rs/jsonwebtoken ^0.5.9) found much smaller HS256 margins: synchronous signing 2.99 µs against jsonwebtoken's 3.46 µs (about 1.16x) and verifying 3.22 µs against 4.13 µs (about 1.28x), its async signing at 11.44 µs was slower than jsonwebtoken, and RS512 verification was about 1.3x slower (77.02 µs against 59.27 µs) (ratios derived from page data)
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > 🚀 Fastest jsonwebtoken in Node.js
 >
@@ -80,5 +81,45 @@ Claims are serialized, base64url-encoded and HMAC'd in one native call through t
 > const secretKey = 'qwertyuiopasdfghjklzxcvbnm123456'
 >
 > — [github.com/napi-rs/node-rs/blob/ef96dda6e43208e8b54bce166f0c27eea94…](https://github.com/napi-rs/node-rs/blob/ef96dda6e43208e8b54bce166f0c27eea94ae7b2/packages/jsonwebtoken/benchmark/jsonwebtoken.ts)
+
+> cpu: Apple M1 Pro
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> runtime: node 24.14.1 (arm64-darwin)
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> HS256 - jsonwebtoken (sync)             3.46 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> HS256 - @node-rs/jsonwebtoken (sync)    2.99 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> HS256 - @node-rs/jsonwebtoken (async)  11.44 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> HS256 - jsonwebtoken (sync)             4.13 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> HS256 - @node-rs/jsonwebtoken (sync)    3.22 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> RS512 - jsonwebtoken (sync)            59.27 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> RS512 - @node-rs/jsonwebtoken (sync)   77.02 µs/iter
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/benchmarks/README.md)
+
+> "@node-rs/jsonwebtoken": "^0.5.9",
+>
+> — [github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a…](https://github.com/nearform/fast-jwt/blob/99c6882111abc14fa138c43b27244a48a00d2e00/package.json)
 
 </details>

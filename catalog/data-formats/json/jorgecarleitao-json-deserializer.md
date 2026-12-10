@@ -50,11 +50,12 @@ Strings without escape sequences are returned as borrowed slices of the input (C
 - Benchmarks from May 2022 with serde_json 1.x and simd-json 0.4; both have had many releases since
 - The headline 2x is the best of four microbenchmarks
 - Compared against serde_json's owned Value only
+- Independent: the justjson README (January 2023, a competing JSON parser by another author) timed json-deserializer 0.4.4 on one small payload with criterion: 779.85 ns compact and 861.37 ns pretty-printed against 876.26 and 920.17 ns for serde_json 1.0.91 from bytes, about 1.12x and 1.07x faster, with simd-json faster than both (691.48 ns compact); no CPU is stated (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > When parsing e.g. a list of strings, this crate is ~2x faster than `serde-json` (see below).
 >
@@ -83,5 +84,33 @@ Strings without escape sequences are returned as borrowed slices of the input (C
 > `serde-json` is both a JSON parser and data model based on serde's model (`Value`). `Value` is an owning data structure.
 >
 > — [github.com/jorgecarleitao/json-deserializer/blob/906b7fc7345221f00e…](https://github.com/jorgecarleitao/json-deserializer/blob/906b7fc7345221f00efcbb2598a1b177d8eee79b/README.md)
+
+> There currently is only a single benchmark, testing a small JSON payload in both pretty and compact representations.
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/README.md)
+
+> small/serde-json/bytes  time:   [874.84 ns 876.26 ns 877.90 ns]
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/README.md)
+
+> small/json-deserializer/bytes                         time:   [778.87 ns 779.85 ns 780.85 ns]
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/README.md)
+
+> small/simd-json/bytes   time:   [690.41 ns 691.48 ns 692.79 ns]
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/README.md)
+
+> small-pretty/serde-json/bytes                         time:   [917.49 ns 920.17 ns 923.26 ns]
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/README.md)
+
+> small-pretty/json-deserializer/bytes                         time:   [858.81 ns 861.37 ns 864.88 ns]
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/README.md)
+
+> json-deserializer = "0.4.4"
+>
+> — [github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8…](https://github.com/khonsulabs/justjson/blob/56a65678e3980698f49d12bbefae3d8c9a5dd721/benchmarks/Cargo.toml)
 
 </details>

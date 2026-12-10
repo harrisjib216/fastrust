@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [ML inference and tokenizers](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
 
 > Hugging Face's rewritten tokenizers 1.0 (release candidate) encodes 3x-30x faster than 0.23 on one thread with identical ids, partly by skipping offsets.
 
@@ -25,7 +25,7 @@
 
 Hugging Face's harness verifies identical ids and measures the rewrite at 3x (t5-base, Unigram) to 30x (gpt2) the single-thread encode throughput of 0.23, 15.9x in aggregate on an M4 Max and 10.7x on the M3 Max table, with 8-thread throughput 833 vs 44 MB/s. But it is still a release candidate, the timed path is the new encode_into API that returns ids only while 0.23's encode also builds offsets and masks, and much of the BPE gain comes from a pre-token cache that pays off on repetitive text (4.3x from cache on gpt2 at high repetition, 1.31x repetition for real Chinese).
 
-**Why tier C:** First-party: Hugging Face benchmarks its own rewrite. The harness (tokbench) is public with pinned crate revisions, the release profile and the CPU stated, and ids are checked against 0.23.1, but no rustc version is given for the throughput runs.
+**Why tier B:** Hugging Face benchmarks its own rewrite with a public harness (tokbench), pinned crate revisions, the release profile and the CPU stated, and ids checked against 0.23.1, but no rustc version. A competing library, tokie, independently timed the same single-thread GPT-2 encode of 1.0.0rc4 against 0.23.3 through the Python API and got about 41x, larger than Hugging Face's 29.83x.
 
 ## Use it when
 
@@ -52,12 +52,13 @@ For the common byte-level BPE pre-tokenizer patterns (GPT-2, cl100k, o200k, Tekk
 - The 0.23 baseline is flagged by the harness as also computing byte offsets, word ids and an attention mask; the v1 side returns ids only, so part of the gap is work skipped rather than done faster.
 - The word cache dominates BPE results: on gpt2 the cached v1 path goes from 128 to 544 MB/s as text repetition rises, while the no-cache build stays at 88 to 121 MB/s; real English sits at 8.3x repetition and real Chinese at 1.31x.
 - The v1 page is regenerated from tokbench as results change; the tokbench README table (M3 Max) dates from 2026-09-21 and shows a smaller 10.7x median.
-- First-party measurements; no independent benchmark of the release candidate yet.
+- Hugging Face's own numbers are first-party; the one outside run found (tokie's, below) covers only GPT-2 encode.
+- Independent but from a competitor: tokie's late-2026 benchmark report (Python 3.12, one Linux host whose detailed runs name an AMD Ryzen AI 9 HX 370, 179 OpenWebText documents, warm cache, five rotated rounds) measured single-thread GPT-2 encode at 169.73 MiB/s for 1.0.0rc4 vs 4.10 MiB/s for 0.23.3, about 41x, timing 0.23.3's encode(...).ids against rc4's compiled encode; the author calls it one prerelease observation and it covers no other model family.
 
 ## Evidence
 
 <details>
-<summary>21 quotes from the sources, checked 2026-12-08</summary>
+<summary>27 quotes from the sources, checked 2026-12-10</summary>
 
 > Across the ten model families v1's encode path covers, it encodes text 3 to 30 times faster than v0.23 with one thread on an Apple M4 Max. The low end is t5-base, the high end gpt2. It scales at 76% of linear across eight workers.
 >
@@ -142,5 +143,29 @@ For the common byte-level BPE pre-tokenizer patterns (GPT-2, cl100k, o200k, Tekk
 > [profile.release] opt-level = 3 lto = "fat" codegen-units = 1
 >
 > — [github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9…](https://github.com/huggingface/tokbench/blob/76d9f254678d52fb7bd8765b7a3af9eb4b91699e/Cargo.toml)
+
+> This six-library GPT-2 run is the primary chart: single-text encode to token ids, one thread, one host
+>
+> — [github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85a…](https://github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85ac61/docs/BENCHMARK_UINT32_DECODE.md)
+
+> | HF tokenizers | 0.23.3 | 4.10 [4.04–4.18] |
+>
+> — [github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85a…](https://github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85ac61/docs/BENCHMARK_UINT32_DECODE.md)
+
+> | HF tokenizers | 1.0.0rc4 (prerelease; module `1.0.0-rc.4`) | 169.73 [138.37–171.96] |
+>
+> — [github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85a…](https://github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85ac61/docs/BENCHMARK_UINT32_DECODE.md)
+
+> APIs: HF 0.23.3 uses `encode(...).ids`; HF 1.0.0rc4 compiles once outside the clock with `Tokenizer.from_file(path).compile()`, then uses `compiled.encode(text, add_special_tokens=False).ids`
+>
+> — [github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85a…](https://github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85ac61/docs/BENCHMARK_UINT32_DECODE.md)
+
+> HF 1.0.0rc4 is about 41× HF 0.23.3 in this run; that is one prerelease observation, not a general claim that 1.0 improves every model.
+>
+> — [github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85a…](https://github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85ac61/docs/BENCHMARK_UINT32_DECODE.md)
+
+> Host: AMD Ryzen AI 9 HX 370, 24 logical CPUs, powersave.
+>
+> — [github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85a…](https://github.com/feyninc/tokie/blob/f2de9b80dba5e43aa449d51ad5bd006cac85ac61/docs/BENCHMARK_UINT32_DECODE.md)
 
 </details>

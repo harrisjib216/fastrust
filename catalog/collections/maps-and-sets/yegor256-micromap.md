@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md) › [Maps and sets](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Stack-allocated map that scans an array instead of hashing; 5-32x faster than std HashMap up to 16 slots, slower than it at 128.
 
@@ -25,7 +25,7 @@
 
 In the author's table micromap is 5x to 32x faster than std's HashMap for maps of up to 16 slots, but the lead shrinks to 2.5x at 32 and HashMap is about 2x faster at 128. The gain comes from skipping hashing and allocation, so other linear maps (heapless::LinearMap, linear_map) match or beat it at several sizes, contradicting the 'faster than all others' headline, and single-shot runs on a shared CI runner swing enough to flip the 64-slot result between runs.
 
-**Why tier C:** First-party; the benchmark code and script are public, but each figure is one wall-clock timing on a GitHub-hosted runner with no CPU model, rustc version or repeated runs reported.
+**Why tier B:** The author's table is first-party, with public code but single wall-clock timings on a GitHub-hosted runner and no CPU model or rustc version. An independent Criterion run by the competing small-map crate, on a named CPU against std's HashMap at seven sizes, reproduces the same pattern: micromap far ahead up to 16 keys, still ahead at 32, and behind from 64.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ Map<K, V, N> is a length plus an inline array of N slots. A lookup compares the 
 - Results move between runs: std HashMap at 64 slots was 0.79 (HashMap faster) in the August 2026 run and 1.36 in November, and heapless::LinearMap swings above and below 1.0 at neighbouring sizes.
 - The 2-slot column times a map holding a single key, so its 31.64x mostly measures SipHash and HashMap overhead on one insert.
 - Only u32 keys are measured; with larger keys or expensive PartialEq a linear scan costs more.
+- An independent Criterion run in the README of the competing small-map crate (ihciah, AMD Ryzen 9 7950X, target-cpu=native, u8 keys, insert n keys then get each; its bench now depends on micromap 0.3) has the same shape as the author's table: micromap at 8.73, 24.99, 95.65 and 354.12 ns for 4, 8, 16 and 32 keys against 89.84, 176.52, 328.57 and 644.75 ns for std's HashMap (about 10x, 7.1x, 3.4x and 1.8x faster), but 1545.18 vs 1274.57 ns at 64 and 5269.52 vs 2551.81 ns at 128, where HashMap is 1.2x and 2.1x faster (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>15 quotes from the sources, checked 2026-12-05</summary>
+<summary>21 quotes from the sources, checked 2026-12-10</summary>
 
 > | | 2 | 4 | 8 | 16 | 32 | 64 | 128 |
 >
@@ -119,5 +120,29 @@ Map<K, V, N> is a length plus an inline array of N slots. A lookup compares the 
 > cargo build --release
 >
 > — [github.com/yegor256/micromap/blob/db58347855d4f1046b303ef2769e1ade1…](https://github.com/yegor256/micromap/blob/db58347855d4f1046b303ef2769e1ade1148ed17/rebuild_benchmark.sh)
+
+> %22labels%22%3A%5B4%2C8%2C16%2C32%2C64%2C96%2C128%5D
+>
+> — [github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe9…](https://github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe99c55cd/README.md)
+
+> %22label%22%3A%22micromap%22%2C%22data%22%3A%5B8.73%2C24.99%2C95.65%2C354.12%2C1545.18%2C3439.17%2C5269.52%5D
+>
+> — [github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe9…](https://github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe99c55cd/README.md)
+
+> %22label%22%3A%22std%20HashMap%22%2C%22data%22%3A%5B89.84%2C176.52%2C328.57%2C644.75%2C1274.57%2C1965.68%2C2551.81%5D
+>
+> — [github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe9…](https://github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe99c55cd/README.md)
+
+> > The lower the time(ns), the better the performance. You can find the benchmark source code in the `benches` folder. > > Benchmark with u8 key/value on AMD Ryzen 9 7950X.
+>
+> — [github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe9…](https://github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe99c55cd/README.md)
+
+> RUSTFLAGS="-C target-cpu=native" cargo bench --bench simple
+>
+> — [github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe9…](https://github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe99c55cd/benches/README.md)
+
+> micromap = "0.3"
+>
+> — [github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe9…](https://github.com/ihciah/small-map/blob/a3111209fa82b7a7c070b4d706d8e8cfe99c55cd/Cargo.toml)
 
 </details>

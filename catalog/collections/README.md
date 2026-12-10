@@ -45,6 +45,8 @@
 | [**hashbrown crate (SwissTable with foldhash as default hasher)**](maps-and-sets/rust-lang-hashbrown.md) | The SwissTable crate behind std's HashMap; on today's toolchains its speed edge over std is only its foldhash default hasher. | A | 🟡 Holds up in part |
 | [**indexset (two-level order-statistic B-tree)**](maps-and-sets/brurucy-indexset.md) | Ordered set and map built from fixed-capacity Vec leaves; faster scans and rank lookups than std's BTreeMap, slower point lookups and removals. | A | 🟡 Holds up in part |
 | [**zipora**](maps-and-sets/infinilabs-zipora.md) | Search-engine data-structure toolkit (hash maps, tries, succinct structures, codecs) with a 1.4x faster u64 HashMap than std; faster or tied in 61% of its comparisons. | A | 🟡 Holds up in part |
+| [**micromap (fixed-capacity linear-scan map)**](maps-and-sets/yegor256-micromap.md) | Stack-allocated map that scans an array instead of hashing; 5-32x faster than std HashMap up to 16 slots, slower than it at 128. | B | 🟡 Holds up in part |
+| [**qp-trie (QP-trie map for byte-string keys)**](maps-and-sets/sdleffler-qp-trie-rs.md) | Byte-keyed radix trie with prefix queries; its 2017 benchmark beat BTreeMap 2.2x to 2.7x but lost to FNV-hashed HashMap by 2.4x to 4.3x. | B | 🟡 Holds up in part |
 | [**artmap (concurrent adaptive radix tree)**](maps-and-sets/surrealdb-artmap.md) | Concurrent ordered map on an adaptive radix tree from SurrealDB; 2.5x BTreeMap's point reads and 33x a locked BTreeMap under 8 writers, but 3x slower range scans. | C | 🟡 Holds up in part |
 | [**compact-dict**](maps-and-sets/gustawdaniel-compact-dict.md) | An append-only, linear-probing string-key dictionary that beats hashbrown 1.5x-1.8x at 500k-1M keys but loses at other sizes and on random gets and misses. | C | 🟡 Holds up in part |
 | [**frozen-collections (read-only maps and sets tuned to their keys)**](maps-and-sets/geeknoid-frozen-collections.md) | Build-once sets and maps that pick a lookup strategy from their keys; 1.9x to 10x faster than std's SipHash HashSet, but much of that is the hasher, and runtime string sets lose to a foldhash HashSet. | C | 🟡 Holds up in part |
@@ -53,10 +55,8 @@
 | [**intmap (IntMap, hash map for integer keys)**](maps-and-sets/jesperaxelsson-rust-intmap.md) | Integer-key hash map with a multiply-by-prime hash; 3.5x faster than std HashMap's SipHash on u64 lookups, level with hashbrown, and 1.5x slower when grown from empty. | C | 🟡 Holds up in part |
 | [**iprange (IP network sets in a radix trie)**](maps-and-sets/sticnarf-iprange-rs.md) | Set of IPv4/IPv6 networks stored in a radix trie, measured in 2017 at 2.4x faster than the fastest Go equivalent for IPv4 lookups. | C | 🟡 Holds up in part |
 | [**iptrie (IP prefix Patricia trie and LC-trie)**](maps-and-sets/orange-opensource-iptrie.md) | IPv4/IPv6 prefix tries whose read-only LC-trie beats the tree-bitmap IpLookupTable on real BGP tables, but not on random prefixes or memory. | C | 🟡 Holds up in part |
-| [**micromap (fixed-capacity linear-scan map)**](maps-and-sets/yegor256-micromap.md) | Stack-allocated map that scans an array instead of hashing; 5-32x faster than std HashMap up to 16 slots, slower than it at 128. | C | 🟡 Holds up in part |
 | [**nexus-collections (RbTree and BTree)**](maps-and-sets/abso1ut3zer0-nexus.md) | Slab-backed intrusive lists, heaps and sorted maps for low-latency code; RbTree lookups about 2x faster than BTreeMap, inserts slower at the median. | C | 🟡 Holds up in part |
 | [**patricia_tree (PatriciaSet/PatriciaMap)**](maps-and-sets/sile-patricia-tree.md) | Radix-tree set and map that stored 13.4M Wikipedia titles in 424 MB vs 978 MB for HashSet, but took about 7x longer to build. | C | 🟡 Holds up in part |
-| [**qp-trie (QP-trie map for byte-string keys)**](maps-and-sets/sdleffler-qp-trie-rs.md) | Byte-keyed radix trie with prefix queries; its 2017 benchmark beat BTreeMap 2.2x to 2.7x but lost to FNV-hashed HashMap by 2.4x to 4.3x. | C | 🟡 Holds up in part |
 | [**qptrie (QP-trie map)**](maps-and-sets/jedisct1-rust-qptrie.md) | Compact qp-trie map with prefix iteration; its 2016 run matched the pre-SwissTable HashMap on lookups and beat BTreeMap about 2x. | C | 🟡 Holds up in part |
 | [**rart**](maps-and-sets/rdaum-rart-rs.md) | Adaptive radix tree map whose point lookups and prefix queries beat std HashMap and BTreeMap, at the cost of much slower full iteration. | C | 🟡 Holds up in part |
 | [**ritelinked (LinkedHashMap fork of hashlink)**](maps-and-sets/ritelabs-ritelinked.md) | hashlink fork for ordered/LRU maps: one microbenchmark puts it 5% ahead of hashlink 0.7 and 2.2x ahead of linked-hash-map. | C | 🟡 Holds up in part |
@@ -154,9 +154,9 @@
 | [**imstr (ImString)**](small-vectors-and-strings/xfbs-imstr.md) | Arc<String> plus a range: clones charted 1.7-2.2x faster than String but no faster than std's Arc<str>, and creation about 2.3x slower. | D | 🟡 Holds up in part |
 | [**kstring (KString, inline key string)**](small-vectors-and-strings/cobalt-org-kstring.md) | Deprecated map-key string: 1- to 15-byte keys are created 2.5 to 5x faster than String and clone in 1.3 ns vs 18 ns; longer keys gain little. | D | 🟡 Holds up in part |
 | [**ustr (global string interner)**](small-vectors-and-strings/anderslanglands-ustr.md) | Global, never-freed string cache whose handles copy, compare and hash at pointer cost; slower than String::from to create, and its only published comparison is a chart. | D | 🟡 Holds up in part |
+| [**smartstring (SmartString inline string)**](small-vectors-and-strings/bodil-smartstring.md) | Archived inline-string String replacement; it saves allocations, but an independent benchmark drops it from access tests for being slow. | B | ❌ Doesn't hold up |
 | [**persist-o-vec (Vec with stable indices and memory locations)**](small-vectors-and-strings/gitlab-com-flukejones-persist-o-vec.md) | Slot-stable Vec alternative whose only benchmark win over Vec compares slot removal with Vec::remove's element shifting; Vec iterates 4.3x faster. | C | ❌ Doesn't hold up |
 | [**stackvec**](small-vectors-and-strings/danielhenrymantilla-stackvec-rs.md) | Stack-allocated vector pitched for performance whose own benchmark shows Vec about 5.6x faster in most cases. | C | ❌ Doesn't hold up |
-| [**smartstring (SmartString inline string)**](small-vectors-and-strings/bodil-smartstring.md) | Archived inline-string String replacement; it saves allocations, but an independent benchmark drops it from access tests for being slow. | D | ❌ Doesn't hold up |
 
 ## [Sorting and searching](sorting-and-searching/README.md)
 
@@ -261,8 +261,8 @@
 
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
+| [**bitvec_simd (SIMD bit vector)**](bitsets/gccfeli-bitvec-simd.md) | Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path. | B | 🟡 Holds up in part |
 | [**bittyset**](bitsets/arucil-bittyset.md) | BitSet that inserted and removed about 3x faster than the bit-set crate in a 2020 benchmark. | C | 🟡 Holds up in part |
-| [**bitvec_simd (SIMD bit vector)**](bitsets/gccfeli-bitvec-simd.md) | Bit vector stored as 256-bit SIMD lanes; 4.1x faster than bit-vec on one AND benchmark from 2022, and 1280x faster than a slow bitvec 1.0.0 path. | C | 🟡 Holds up in part |
 | [**bitvector (bitset with set operators)**](bitsets/zhaihj-bitvector.md) | Small Vec<u64> bitset with set operators; its README beats std's HashSet and BTreeSet about 5x on tiny sets but never compares other bitset crates. | C | 🟡 Holds up in part |
 | [**smol_bitmap (inline-storage bitmap, against bitvec)**](bitsets/can1357-smol-bitmap.md) | 16-byte bitmap that keeps up to 127 bits inline: 2-6x faster than bitvec for small sets and on iteration, slightly slower at random access on larger ones. | C | 🟡 Holds up in part |
 

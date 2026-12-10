@@ -46,14 +46,15 @@ American flag sort is an in-place MSD radix sort: it counts the byte at the curr
 
 ## Problems with the evidence
 
-- Measured in 2017 against the pdqsort-based sort_unstable, which ipnsort replaced in Rust 1.81; no hardware or rustc version given, and no later or independent numbers.
+- Measured in 2017 against the pdqsort-based sort_unstable, which ipnsort replaced in Rust 1.81; no hardware or rustc version given, and the only independent numbers (voracious_radix_sort's, below) cover integers, not strings.
 - Every timed iteration also clones the input vector, so allocation time is in both columns and the ratios understate the difference between the sorts themselves.
 - The benchmarks use #[bench] and need nightly.
+- Independent but integers only: the voracious_radix_sort 0.1.0 docs (November 2019, a competing radix sort; one run per test on an Intel i5-7500) sorted 100 million u64 with afsort 0.3.1 1.2x slower than sort_unstable on uniform data (4.06 s vs 3.37 s), 1.8x slower on normal and 6.5x slower on Zipf data, matching the README's finding that afsort loses on u64; strings, its intended use, were not measured (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>25 quotes from the sources, checked 2026-12-10</summary>
 
 > When sorting English words, this implementation seems to be about 40% faster than `sort_unstable` from the Rust standard library.
 >
@@ -126,5 +127,33 @@ American flag sort is an in-place MSD radix sort: it counts the byte at the curr
 > Both the stable and unstable sort implementations in the standard library have been updated to new algorithms, improving their runtime performance and compilation time.
 >
 > — [blog.rust-lang.org/2024/09/05/Rust-1.81.0/](https://blog.rust-lang.org/2024/09/05/Rust-1.81.0/)
+
+> All tests have been done on a i5 7500 3.4GHz 6MB cache L3 with 40GB DDR4 RAM (november 2019) with RUSTFLAGS="-C target-cpu=native".
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> AfSort version 0.3.1
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> For u64 100_000_000 integers
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Distribution Voracious DLSD Rust Std Rust Unstable RdxSort* AFSort*
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Uniform 1_969_984 1_393_206 10_124_103 3_372_091 2_842_670 4_060_710
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Zipf 352_684 1_315_713 5_584_313 331_330 5_587_266 2_155_202
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
+
+> Normal (SD 10^6) 1_863_536 3_008_335 9_675_911 2_454_208 3_874_521 4_482_161
+>
+> — [docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html](https://docs.rs/voracious_radix_sort/0.1.0/voracious_radix_sort/index.html)
 
 </details>
