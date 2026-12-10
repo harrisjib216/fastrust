@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Beats** | libpng built with gcc (2018 measurements); the png crate, the Rust default, was never compared |
+| **Beats** | libpng built with gcc (2018 measurements); the png crate, the Rust default, was compared only in a November 2026 run by the authors of a competing encoder |
 | **Claimed result** | Dual-4K screenshot, default options. 2015 MacBook Pro i7, Linux: libpng gcc 850 ms, mtpng 555 ms (1 thread), 302 ms (2), 248 ms (4). Xeon E5520: libpng 1695 ms, mtpng 1124 ms (1 thread), 155 ms (16). Raspberry Pi 3B+ armhf: libpng 5368 ms vs mtpng 6068 ms (1 thread), 1875 ms (4); aarch64: 4692 vs 4311 ms. Single-threaded that is 1.5x faster than libpng on both x86 machines and 0.88x on 32-bit ARM (derived from page data) |
 | **Workload** | Re-encoding a dual-4K screenshot PNG (samples/dual4k.png) at default options, fastest of several runs |
 | **Metric** | time (ms) |
@@ -52,11 +52,12 @@ The image is split into chunks (256 KiB by default) whose filtering and deflate 
 - The libpng comparison dates from 2018 (Rust 1.29.0) and docs/perf.md carries the note "@fixme how did I measure those libpng times? need to recreate that"
 - The 2026 data on current machines times mtpng alone, with no baseline
 - One test image; compression ratio is a little worse than libpng's because each chunk's deflate stream starts fresh
+- A third-party bake-off on 2026-11-29 by the authors of cu-image, a competing screenshot encoder, on a heavily loaded 15-core Apple M5 Pro (rustc 1.98.1, fat LTO) did compare mtpng 0.4 with the png crate 0.18: on a synthetic 2560x1600 desktop, mtpng's threaded default took 50.71 ms best against 113.39 ms for png's single-threaded default at about the same size (1,481 against 1,450 KiB), and 219.69 against 506.49 ms at 5120x2880, while png's fdeflate Fast mode was 13.23 ms (larger output) against 10.98 ms for mtpng Fast.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > - libpng gcc         --  850 ms (target to beat) - libpng clang       --  900 ms - mtpng @  1 thread  --  555 ms -- 1.0x (victory!) - mtpng @  2 threads --  302 ms -- 1.8x - mtpng @  4 threads --  248 ms -- 2.2x (HT)
 >
@@ -97,5 +98,41 @@ The image is split into chunks (256 KiB by default) whose filtering and deflate 
 > Raspberry Pi 3B+ Cortex A53 1.4 GHz
 >
 > — [github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94b…](https://github.com/bvibber/mtpng/blob/a979495a45fb1154c3abe0d4d6e936cc0a94ba8d/docs/perf.md)
+
+> Measured on 2026-11-29 from the code at the commit that last touched this file.
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> Apple M5 Pro (15 cores), 24 GB, macOS 26.6, rustc 1.98.1, release profile (fat LTO, `codegen-units = 1`).
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> About twenty other agents were compiling and testing Rust on it at the same time.
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> | png 0.18 Balanced | 124.41 | 113.39 | 1450 | 12.1% |
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> | mtpng 0.4 Default (C zlib, threads) | 57.44 | 50.71 | 1481 | 12.3% |
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> | png 0.18 Balanced | 598.96 | 506.49 | 5189 | 12.0% |
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> | mtpng 0.4 Default (C zlib, threads) | 246.15 | 219.69 | 5357 | 12.4% |
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> | png 0.18 Fast (fdeflate, default filter) | 14.97 | 13.23 | 2231 | 18.6% |
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
+
+> | mtpng 0.4 Fast (C zlib, threads) | 13.33 | 10.98 | 1750 | 14.6% |
+>
+> — [raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51b…](https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md)
 
 </details>

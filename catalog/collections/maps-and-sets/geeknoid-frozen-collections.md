@@ -49,11 +49,12 @@ When the collection is built (at compile time with the macros, or at runtime) it
 - No hardware stated; tables were last regenerated in February 2026
 - The miss keys are easy cases for some strategies: negated integers fall outside a dense range, and appended "Hello" changes string lengths
 - Every benchmark assumes a 50% hit rate, as the page notes
+- In May 2026 the murr project, which was choosing a string-to-u64 index and also wrote its own arena-backed map, benchmarked FzStringMap from frozen-collections 0.9 with criterion (Rust 1.94.0, Linux, CPU not stated) on stringified-integer keys: at 10 million keys, 1,000 random hits took 92.7 µs against 93.6 µs for a HashMap with FxHash, and 1,000 misses 42.9 µs against 29.5 µs, while building 1 million keys took 142 ms against 222 ms; it measured only the runtime string map, not the integer or macro-built sets.
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > The benchmarks assume a 50% hit rate when probing for lookup, meaning that half the queries are for non-existing data.
 >
@@ -102,5 +103,45 @@ When the collection is built (at compile time with the macros, or at runtime) it
 > channel = "1.93.0"
 >
 > — [github.com/geeknoid/frozen-collections/blob/0afbdcd4fd2c96612c17a2f…](https://github.com/geeknoid/frozen-collections/blob/0afbdcd4fd2c96612c17a2f5c9c8db6730aa8457/rust-toolchain.toml)
+
+> **Workload**: build-once-read-many. Keys are stringified integers (1..N), sorted lexicographically. Average key length ~6 bytes. Values are random u64. Lookups: 1000 random keys per iteration.
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> **Hardware**: Linux 6.19.8, Rust 1.94.0, criterion 0.8.
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> | Frozen | 101.7 | 92.7 | 93 |
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> | HashMap+Fx | 102.6 | 93.6 | 94 |
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> | Frozen | 51.9 | 42.9 | 43 |
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> | HashMap+Fx | 38.5 | 29.5 | 30 |
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> | Frozen | 142 ms | 1.6x faster |
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> | HashMap+Fx | 222 ms | baseline |
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> Miss detection (43ns) is slower than Swiss table variants.
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/report2.md)
+
+> frozen-collections = "0.9"
+>
+> — [raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b…](https://raw.githubusercontent.com/murrdb/index_benchmark/28861ed60d05ba292b47e5c544ac5f655956b46a/Cargo.toml)
 
 </details>

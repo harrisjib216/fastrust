@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Crypto and hashing](../README.md) › [Cryptographic hashes and ciphers](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust + assembly (s2n-bignum, carried as Rust inline assembly) + intrinsics` · `Apache-2.0 OR ISC OR MIT-0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust + assembly (s2n-bignum, carried as Rust inline assembly) + intrinsics` · `Apache-2.0 OR ISC OR MIT-0` · 🟢 active
 
 > Crypto library built by rustc alone, on formally verified s2n-bignum assembly: 3.1x RustCrypto's AES-GCM and 9.9x its P-256 signing on a Ryzen 9 7940HS.
 
@@ -21,9 +21,9 @@
 
 ## Verdict
 
-On its author's benchmark page graviola beats RustCrypto on every headline row on both machines: on a Ryzen 9 7940HS it encrypts AES-256-GCM at 9.23 GiB/s against 2.98 GiB/s, signs ECDSA P-256 about 10x faster and RSA-2048 about 5x faster, and does P-256 key agreement about 12x faster. The smallest lead is AES-GCM on the M2 (5.33 vs 3.53 GiB/s, 1.5x). The numbers are first-party, but they sit on the same page the ring and aws-lc-rs entries cite, and graviola does not top every row: it trails aws-lc-rs on RSA signing, P-384 and AES-GCM.
+On its author's benchmark page graviola beats RustCrypto on every headline row on both machines: on a Ryzen 9 7940HS it encrypts AES-256-GCM at 9.23 GiB/s against 2.98 GiB/s, signs ECDSA P-256 about 10x faster and RSA-2048 about 5x faster, and does P-256 key agreement about 12x faster. The smallest lead is AES-GCM on the M2 (5.33 vs 3.53 GiB/s, 1.5x). The author's numbers are first-party, but an independent December 2026 run of the same suite on two Intel desktops without AVX-512 found smaller leads of the same kind (1.8x on AES-256-GCM, 5.2x on P-256 signing), and graviola does not top every row: the author's page has it trailing aws-lc-rs on RSA signing, P-384 and AES-GCM, and the independent run has it behind RustCrypto on HMAC-SHA256.
 
-**Why tier C:** First-party numbers from graviola's author, with the CPUs, crate versions and Cargo.lock published and the criterion suite in the repository; the page states no rustc version, build flags or run date, and the runs are manual laptop runs.
+**Why tier B:** First-party numbers from graviola's author, with the CPUs, crate versions and Cargo.lock published and the criterion suite in the repository; the page states no rustc version, build flags or run date, and the runs are manual laptop runs. An independent December 2026 run of the same suite on two Intel desktops by a third party, with CPUs, commit and every competing crate version stated, reproduces graviola's leads over RustCrypto at smaller margins.
 
 ## Use it when
 
@@ -56,11 +56,12 @@ The bignum and elliptic-curve field arithmetic (P-256, P-384, X25519, RSA, the M
 - The page marks graviola's x86_64 AES-GCM and ML-KEM-768 results as using AVX-512; on CPUs without it those two gaps will be smaller
 - X25519 is compared with x25519-dalek; RustCrypto has no separate X25519 row on the page
 - The README calls the project very new and says to exercise due caution
+- An independent run of graviola 0.4.6's own criterion suite by Philip Hayes (phlip9), who is not graviola's author, on 2026-12-04 on an Intel Xeon E-2176G and a Core i7-8700K (no AVX-512; compiler and flags unrecorded) found graviola ahead of RustCrypto by 1.8x on AES-256-GCM at 8 KB (2,985.63 against 1,653.19 MiB/s on the Xeon), 5.2x on P-256 signing (48.25 against 9.20 Kelem/s) and 3.9x on RSA-2048 signing (2.12 against 0.55), but behind it on HMAC-SHA256 at 2 KB (95.98 against 114.59 Kelem/s) and on the Xeon for ChaCha20-Poly1305 at 16 KB (987.05 against 1,223.28 MiB/s) (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>45 quotes from the sources, checked 2026-12-05</summary>
+<summary>60 quotes from the sources, checked 2026-12-10</summary>
 
 > AES256-GCM encryption (8KB wide)
 >
@@ -241,5 +242,65 @@ The bignum and elliptic-curve field arithmetic (P-256, P-384, X25519, RSA, the M
 > [profile.bench] lto = "thin"
 >
 > — [github.com/ctz/graviola/blob/8e9010ad7c46e36ef7c3226edefd2db7920ca9…](https://github.com/ctz/graviola/blob/8e9010ad7c46e36ef7c3226edefd2db7920ca94b/Cargo.toml)
+
+> - Date: 2026-12-04
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | sauna     | Intel Xeon E-2176G  |                      4700 |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | phlipdesk | Intel Core i7-8700K |                      4800 |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | RustCrypto public key | ml-kem 0.3.3, p256 0.14.0, p384 0.14.0, rsa 0.10.0-rc.19 |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | aes256-gcm 8 KB  | rustcrypto         |     1653.19 |         1816.18 |   4.7257 |       4.3016 |  +9.9% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | aes256-gcm 8 KB  | graviola           |     2985.63 |         3267.70 |   2.6167 |       2.3908 |  +9.4% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | p256-ecdsa-sign   | rustcrypto        |          9.20 |             10.13 | 108.7100 |      98.7618 | +10.1% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | p256-ecdsa-sign   | graviola          |         48.25 |             52.76 |  20.7240 |      18.9551 |  +9.3% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | rsa2048-pkcs1-sha256-sign   | rustcrypto        |          0.55 |              0.60 | 1820.2000 |    1671.9073 |  +8.9% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | rsa2048-pkcs1-sha256-sign   | graviola **(*S)** |          2.12 |              2.33 |  470.7500 |     428.8555 |  +9.8% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | hmac-sha256 2 KB | rustcrypto   |        114.59 |            127.33 |   8.7270 |       7.8535 | +11.1% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | hmac-sha256 2 KB | graviola     |         95.98 |            105.51 |  10.4190 |       9.4780 |  +9.9% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | chacha20poly1305 16 KB  | rustcrypto       |     1223.28 |         1349.72 |  12.7730 |      11.5765 | +10.3% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> | chacha20poly1305 16 KB  | graviola         |      987.05 |         1378.95 |  15.8300 |      11.3311 | +39.7% |
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
+
+> Compiler version, build flags, CPU tuning, and host load during these runs are unrecorded.
+>
+> — [raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9…](https://raw.githubusercontent.com/phlip9/dotfiles/46c70598492af0bad49ad00e9043c77eb9b04ef0/doc/benches/graviola.md)
 
 </details>

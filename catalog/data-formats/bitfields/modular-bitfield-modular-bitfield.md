@@ -49,11 +49,12 @@ The macro expands to the same byte-array storage and shift/mask arithmetic a per
 - The README figures are from October 2020 and an older version; the comparison benchmark in the repository now uses its own harness rather than Criterion
 - One struct layout; no CPU or compiler named
 - The README also claims parity or better against the bitfield crate, but the linked results gist holds only the crate's own benchmarks, not that comparison
+- Independent run (2026, by the author of the competing bitcram crate; Criterion, modular-bitfield 0.13, one unnamed machine, a 32-bit struct of 4-, 4-, 8- and 16-bit fields): modular-bitfield packed in 967 ps, unpacked in 1.54 ns and round-tripped in 1.99 ns, level with bitfield-struct (970 ps, 1.55 ns, 2.00 ns) and bitcram (934 ps, 1.61 ns, 2.00 ns); it has no hand-written baseline, so it supports parity with peer crates rather than with hand-written code.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > - **Speed:** Generated code is as fast as handwritten code. (See benchmarks below.)
 >
@@ -94,5 +95,25 @@ The macro expands to the same byte-array storage and shift/mask arithmetic a per
 > assert!(new_val < (0x01 << 9));
 >
 > — [github.com/modular-bitfield/modular-bitfield/blob/3eb7cfce96abc4f0e…](https://github.com/modular-bitfield/modular-bitfield/blob/3eb7cfce96abc4f0ec2ce05e534d54365e271703/benches/utils/handwritten.rs)
+
+> Compared against similar crates packing 4 fields (4-bit + 4-bit + 8-bit + 16-bit = 32 bits total):
+>
+> — [raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e…](https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md)
+
+> | modular-bitfield | 967 ps | 1.54 ns | 1.99 ns | 4 bytes |
+>
+> — [raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e…](https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md)
+
+> | bitfield-struct | 970 ps | 1.55 ns | 2.00 ns | 4 bytes |
+>
+> — [raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e…](https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md)
+
+> The three bit-packers are essentially equivalent.
+>
+> — [raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e…](https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md)
+
+> modular-bitfield = "0.13"
+>
+> — [github.com/malt03/bitcram/blob/cbd44686161fd91cf460c8f26e1547d0cfce…](https://github.com/malt03/bitcram/blob/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/bitcram_bench/Cargo.toml)
 
 </details>

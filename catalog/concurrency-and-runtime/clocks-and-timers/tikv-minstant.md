@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Clocks and timers](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟡 stale
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟡 stale
 
 > Drop-in std::time::Instant that reads the TSC directly on Linux x86; 2.6x faster than std's Instant::now in a 2022 run, and no faster on other platforms.
 
@@ -23,9 +23,9 @@
 
 ## Verdict
 
-On Linux x86 with the kernel's TSC clocksource, the only setup where minstant reads the TSC at all, its README measures Instant::now at 10.514 ns against 26.924 ns for std, 2.6x, on a Xeon E5-2630 v4 under CentOS 7, and even now plus conversion to Unix nanoseconds (15.318 ns) beats std. Both read the same counter and minstant skips the vDSO's bookkeeping, so a gain of this size is plausible, though it rests on one January 2022 run on a 2016 CPU. Elsewhere minstant falls back to the system clock and is no faster, as the README says.
+On Linux x86 with the kernel's TSC clocksource, the only setup where minstant reads the TSC at all, its README measures Instant::now at 10.514 ns against 26.924 ns for std, 2.6x, on a Xeon E5-2630 v4 under CentOS 7, and even now plus conversion to Unix nanoseconds (15.318 ns) beats std. Both read the same counter and minstant skips the vDSO's bookkeeping, so a gain is plausible; an independent 2026 run on an AWS c7i.large found a smaller but real 1.8x (13.96 ns against 24.61 ns). Elsewhere minstant falls back to the system clock and is no faster, as the README says.
 
-**Why tier C:** First-party criterion results from the repository's public benches/criterion.rs with CPU and OS stated, but no rustc version or flags; one run, not repeated since January 2022.
+**Why tier B:** The author's January 2022 Criterion run (CPU and OS stated, no rustc version) is backed by an independent July 2026 Criterion run on an AWS c7i.large by the tach crate's author, which measured the same Instant::now comparison against std.
 
 ## Use it when
 
@@ -50,15 +50,16 @@ Instant::now is a bare RDTSC minus a per-process offset; the count is converted 
 
 ## Problems with the evidence
 
-- One first-party run from January 2022 on a 2016 Broadwell Xeon under CentOS 7, whose kernel is far older than current vDSO code; no newer numbers on current CPUs or kernels
+- The README's run is from January 2022 on a 2016 Broadwell Xeon under CentOS 7, whose kernel is far older than current vDSO code
 - rustc version and flags are not stated
 - quanta was measured at 0.9; quanta 0.11 (March 2023) removed a shared atomic from its Instant::now, so the quanta comparison is out of date
 - Single-call microbenchmarks; converting to a time value costs extra (15.318 ns for now plus as_unix_nanos), still below std's figure
+- Independent run (July 2026, by the author of the competing tach crate; AWS c7i.large Intel Linux, Criterion, minstant 0.1.7): minstant's Instant::now took 13.96 ns per call against 24.61 ns for std::time::Instant and 16.28 ns for quanta 0.12.6, so 1.8x faster than std (derived from page data), a smaller gap than the README's 2.6x on a 2016 Xeon.
 
 ## Evidence
 
 <details>
-<summary>16 quotes from the sources, checked 2026-12-08</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmark platform is `Intel(R) Xeon(R) CPU E5-2630 v4 @ 2.20GHz` on CentOS 7.
 >
@@ -123,5 +124,21 @@ Instant::now is a bare RDTSC minus a per-process offset; the count is converted 
 > web_time::SystemTime::now()
 >
 > — [github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db…](https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/src/lib.rs)
+
+> The audited references are `quanta 0.12.6`, `fastant 0.1.11`, `minstant 0.1.7`, and `std::time::Instant`; eligibility is platform- and contract-specific.
+>
+> — [raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50…](https://raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50957f496b7cf/BENCHMARKS.md)
+
+> | AWS Intel Linux | **13.94 / 28.78** | minstant 13.96, fastant 13.98 | 24.61 | material tie; beats quanta 16.28 |
+>
+> — [raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50…](https://raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50957f496b7cf/BENCHMARKS.md)
+
+> Every value below is nanoseconds per call; lower is better.
+>
+> — [raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50…](https://raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50957f496b7cf/BENCHMARKS.md)
+
+> | AWS Intel Linux | `c7i.large` | `x86_64-unknown-linux-gnu` | Criterion |
+>
+> — [raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50…](https://raw.githubusercontent.com/spence/tach/ff24381cd9936b0fc388188902b50957f496b7cf/BENCHMARKS.md)
 
 </details>

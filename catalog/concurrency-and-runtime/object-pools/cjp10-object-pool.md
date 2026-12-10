@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Object pools and concurrent slabs](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT/Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT/Apache-2.0` · 🟢 active
 
 > Object pool on a parking_lot Mutex<Vec<T>>; a 25 ns pull-and-return beats allocating a buffer by 1.7-3x below 16 MiB, but was 1.38x slower with many buffers out in a third-party run.
 
@@ -21,9 +21,9 @@
 
 ## Verdict
 
-The May 2020 numbers hold for what they measure: taking the pool's one Vec and putting it back costs about 25 ns on one thread against 43 to 75 ns to allocate and free an empty Vec up to 16 MiB, and the 140x to 267x gaps appear only from 32 MiB up, where the allocator switches to a far slower path. With thousands of 16 KiB buffers in play, lockfree-object-pool's February 2024 run found object-pool 0.5 1.38x slower than allocating new ones, and nothing measures contention between threads.
+The May 2020 numbers hold for what they measure: taking the pool's one Vec and putting it back costs about 25 ns on one thread against 43 to 75 ns to allocate and free an empty Vec up to 16 MiB, and the 140x to 267x gaps appear only from 32 MiB up, where the allocator switches to a far slower path. With thousands of 16 KiB buffers in play, lockfree-object-pool's February 2024 run found object-pool 0.5 1.38x slower than allocating new ones; a competitor's 2026 run with 32 threads found its shared Mutex costing 1,551 ns per lease against 1.4 ns to allocate a fresh 1 KiB buffer, while one thread still beat allocation (16.1 against 26.9 ns).
 
-**Why tier C:** Raw criterion output in BENCHMARK.md with the benchmark code at the same commit, first-party; no CPU, OS, allocator or rustc version stated.
+**Why tier B:** First-party raw criterion output in BENCHMARK.md (no CPU, OS, allocator or rustc stated), plus a September 2026 run by the author of the competing par-buffer-pool crate that times the same lease-and-return against fresh allocation with CPU, OS, allocator and rustc stated and the harness published.
 
 ## Use it when
 
@@ -53,11 +53,12 @@ The pool is a stack of objects behind a parking_lot Mutex. try_pull locks, pops 
 - The Vecs are reserved but never written, so neither side pays page faults; the jump above 16 MiB tracks the allocator's switch to mapping memory from the OS, which depends on the allocator and OS (not stated).
 - The third-party reuse numbers come from lockfree-object-pool, a competing crate, with no CPU, OS or rustc stated.
 - The crate's keywords include lock-free and non-blocking, but the pool is a parking_lot Mutex.
+- In September 2026 the author of par-buffer-pool, a competing pool crate, timed object-pool 0.6.0 on an AMD Ryzen 9 9950X3D (Linux, glibc malloc, rustc 1.97.1, best of five, harness published): a lease and drop took 16.1 ns on one thread against 26.9 ns for a fresh 1 KiB vec![0u8; N] and 241.2 ns for 64 KiB, but with 32 rayon workers and near-zero work per task the shared Mutex cost 1,551.4 ns per task against 1.4 ns for a fresh 1 KiB buffer.
 
 ## Evidence
 
 <details>
-<summary>25 quotes from the sources, checked 2026-12-08</summary>
+<summary>32 quotes from the sources, checked 2026-12-10</summary>
 
 > The goal of an object pool is to reuse expensive to allocate objects or frequently allocated objects
 >
@@ -158,5 +159,33 @@ The pool is a stack of objects behind a parking_lot Mutex. try_pull locks, pops 
 > object-pool = "0.5"
 >
 > — [github.com/EVaillant/lockfree-object-pool/blob/3e85eb7bd4f44160bdf6…](https://github.com/EVaillant/lockfree-object-pool/blob/3e85eb7bd4f44160bdf666c424a230df67467296/Cargo.toml)
+
+> | CPU | AMD Ryzen 9 9950X3D — 16 cores / 32 hardware threads, 1 socket / 1 NUMA node, max boost ≈ 5.7 GHz, `performance` governor |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | Rust | rustc 1.97.1, release profile, `stats` feature off |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | Competitors | object-pool 0.6.0, opool 0.2.0, swimmer 0.3.0, lockfree-object-pool 0.1.6, rayon 1.12.0 (all latest as of the date above) |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | fresh `vec![0u8; N]` | 26.9 | 153 | **241.2** | **1 375** |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | fresh `vec![0u8; N]` | 1.4 | +1.2 | 46.2 | +15.2 | 3 134 | +942 |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | object-pool 0.6 | 16.1 | 92 | 16.2 | 92 |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | object-pool 0.6 (mutex pile) | 1 551.4 | +1 551.1 | 1 893.1 | +1 862.2 | 1 836 | −357 |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
 
 </details>

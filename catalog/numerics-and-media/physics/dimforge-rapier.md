@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [Physics engines](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
 
 > Dimforge's pure-Rust 2D/3D physics engine; 5-8x faster than nphysics in 2020, but trails Box2D v3 on most 2D scenes and Box3D on some 3D ones.
 
@@ -23,9 +23,9 @@
 
 ## Verdict
 
-The 2020 launch claim that Rapier is 5 to 8 times faster than nphysics, close to PhysX's CPU version and slightly faster than Box2D held in single-threaded runs, but the data was published only as charts, and nphysics has not had a release since 2021. Against current engines, the only side-by-side numbers come from the Godot Rapier maintainer's suite: Rapier2D was slower than Box2D v3.1 on four of five 2D scenes, by 1.02x to 1.38x on the three where Box2D stayed stable, and Rapier3D was fastest on queries (4.46x ahead of Jolt) and on the joint grid, where the others failed, but behind Box3D on the pyramid, pile and smash scenes, by 1.99x on smash. Those times run through Godot addons, and the Balaur engine, which drives Rapier directly, ran the same 2D scenes in a fifth to two-thirds of the time, so they say little about the engines alone.
+The 2020 launch claim that Rapier is 5 to 8 times faster than nphysics, close to PhysX's CPU version and slightly faster than Box2D held in single-threaded runs, but the data was published only as charts, and nphysics has not had a release since 2021. Against current engines, most side-by-side numbers come from the Godot Rapier maintainer's suite: Rapier2D was slower than Box2D v3.1 on four of five 2D scenes, by 1.02x to 1.38x on the three where Box2D stayed stable, and Rapier3D was fastest on queries (4.46x ahead of Jolt) and on the joint grid, where the others failed, but behind Box3D on the pyramid, pile and smash scenes, by 1.99x on smash. Those times run through Godot addons, and the Balaur engine, which drives Rapier directly, ran the same 2D scenes in a fifth to two-thirds of the time, so they say little about the engines alone. An unaffiliated 2026 test of Rapier 0.21's WASM build under Node put it level with Jolt and ahead of PhysX on a 122-body scene once the world was scaled to decimetres (4.26 against 4.14 and 5.29 ms per step), but at 78.8 ms per step in metres.
 
-**Why tier C:** The 2020 benchmark states rustc, flags, CPUs and solver settings and its code shipped in the repository, but the results are chart images and the multi-engine harness and results server are gone. The 2026 suite is public and runnable with committed addon builds and an Apple M1 stated, but it is single runs by the Godot Rapier maintainer, measured through Godot, and its four published versions disagree (Rapier3D smash at 12 ms in one, 19.1 ms in another).
+**Why tier B:** The 2020 benchmark states rustc, flags, CPUs and solver settings and its code shipped in the repository, but the results are chart images and the multi-engine harness and results server are gone. The 2026 suite is public and runnable with committed addon builds and an Apple M1 stated, but it is single runs by the Godot Rapier maintainer, measured through Godot, and its four published versions disagree (Rapier3D smash at 12 ms in one, 19.1 ms in another). An independent October 2026 spike by Composo (DishwasherBench), which builds none of the engines, times Rapier against Jolt, PhysX and MuJoCo with machine, Node and package versions stated and its scripts published, though only as WASM builds of an older Rapier.
 
 ## Use it when
 
@@ -55,11 +55,12 @@ Rapier stores bodies, colliders and contacts in flat, non-generic arenas and sol
 - The suite was published four times (repository report, blog, forum post, docs page) with different numbers for the same scenes: Rapier2D's pyramid ranges from 15.6 ms to 20.0 ms, and Rapier beat Box2D on the 2D smash in one version and lost in another.
 - Box2D's pyramid and joint-grid times and Box3D's joint-grid time come from runs that went unstable, so they are not comparable.
 - Dimforge's Q3 2026 report says Rapier was up to 2x faster single-threaded and 4x multi-threaded after its parallelism rework, and that its pull request compares Rapier with Box2D, Box3D, Jolt and Avian, but only before-and-after charts are published.
+- In October 2026 Composo's DishwasherBench spike, unaffiliated with any engine, ran Rapier 0.21's WASM build (rapier3d-compat) single-threaded under Node 20 on an Apple M3 Pro against Jolt 1.1.0, PhysX 5.11 and MuJoCo 3.15 WASM builds: with all 122 bodies of a dish-rack load awake at 1/240 s, the best mean step was 4.26 ms for Rapier scaled to decimetres against 4.14 ms for Jolt, 5.29 ms for PhysX and 6.72 ms for MuJoCo, and 0.606 against 0.351, 0.540 and 0.516 ms with twelve plates, but Rapier in metres took 78.8 ms (one run); another job shared the machine and Rapier 0.21 is many releases old.
 
 ## Evidence
 
 <details>
-<summary>42 quotes from the sources, checked 2026-12-08</summary>
+<summary>48 quotes from the sources, checked 2026-12-10</summary>
 
 > Announcing the Rapier physics engine August 25, 2020
 >
@@ -228,5 +229,29 @@ Rapier stores bodies, colliders and contacts in flat, non-generic arenas and sol
 > SIMD-batched constraint solving and contact processing are always on: the solver processes 4 contact manifolds per instruction
 >
 > — [github.com/dimforge/rapier/blob/475caa3ff4646fd9a796b67d14116256f49…](https://github.com/dimforge/rapier/blob/475caa3ff4646fd9a796b67d14116256f4962bc7/README.md)
+
+> Date: 2026-10-08. Machine: MacBook Pro, Apple M3 Pro, macOS 14.7.6, Node 20, on mains power.
+>
+> — [raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b…](https://raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b61e4dd73242fb64d464121e51c/spikes/rigid-body/RESULTS.md)
+
+> Package versions pinned in package.json: rapier3d-compat / deterministic-compat / simd-compat 0.21.0, jolt-physics 1.1.0, @mujoco/mujoco 3.15.0, physx-js-webidl 2.8.0 (PhysX 5.11.0).
+>
+> — [raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b…](https://raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b61e4dd73242fb64d464121e51c/spikes/rigid-body/RESULTS.md)
+
+> Jolt 4.14 / 4.25 ms; Rapier scaled 4.26 / 4.65 ms; PhysX 5.29 / 5.89 ms; MuJoCo 6.72 / 6.74 ms; Jolt with CCD 4.77 / 4.80 ms; Rapier default 78.8 ms
+>
+> — [raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b…](https://raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b61e4dd73242fb64d464121e51c/spikes/rigid-body/RESULTS.md)
+
+> Jolt 0.351 / 0.355 ms; MuJoCo 0.516 / 0.531 ms; PhysX 0.540 / 0.541 ms; Rapier scaled 0.606 / 0.608 ms; Rapier default 17.6 / 17.9 ms
+>
+> — [raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b…](https://raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b61e4dd73242fb64d464121e51c/spikes/rigid-body/RESULTS.md)
+
+> at metre scale every one of about 30 configurations failed at least one test by millimetres and ran 20-50 times slower, while scaled by 10 it passes everything and matches Jolt's speed.
+>
+> — [raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b…](https://raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b61e4dd73242fb64d464121e51c/spikes/rigid-body/RESULTS.md)
+
+> Another spike ran concurrently.
+>
+> — [raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b…](https://raw.githubusercontent.com/composo-ai/DishwasherBench/99b974aa78a43b61e4dd73242fb64d464121e51c/spikes/rigid-body/RESULTS.md)
 
 </details>

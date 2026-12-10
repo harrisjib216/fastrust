@@ -51,11 +51,12 @@ Keys implement ThinSentinel, so an empty slot is marked by a reserved key value 
 - Results are charts only; the raw results file is UTF-16 and unreadable as text
 - Measured on Windows 10 with the default SipHash hasher on the std side, so part of the gap is the hasher; with the same trivial hasher the README says the lead is smaller
 - No commits since April 2023
+- Independent run (July 2026, by the author of the competing pouch crate; Apple M4 Max, macOS 26.3.1, rustc 1.96.0, divan, thincollections 0.5): building 10,000 small sets of u64 (99% with 1 to 4 elements) took 1.44 ms with ThinSet against 1.74 ms with std's hashbrown HashSet in random order and 1.43 against 1.79 ms pre-sorted, about 1.2x faster (derived from page data), but peaked at 3.02 MB against 1.93 MB; lookups were not compared because ThinSet is not Sync.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > `ThinMap` can be 2x to 5x faster than `std::collections::HashMap`.
 >
@@ -96,5 +97,41 @@ Keys implement ThinSentinel, so an empty slot is marked by a reserved key value 
 > /// Keys must implement `ThinSentinel`, which is already implemented for all primitives.
 >
 > — [github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb0898…](https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/src/thin_map.rs)
+
+> - **Machine:** Apple M4 Max, macOS 26.3.1
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> - **Toolchain:** rustc 1.96.0, `--release`, [divan](https://docs.rs/divan)
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> Heavy-tailed sizes: ~99% hold 1–4 elements, ~1% are hubs of 64–1024.
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> | `HashSet` | 1.74 ms | 10001 | 1.925 MB |
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> | thincollections | 1.44 ms | 10001 | 3.021 MB |
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> | `HashSet` | 1.79 ms | 10001 | 1.925 MB |
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> | thincollections | 1.43 ms | 10001 | 3.021 MB |
+>
+> — [raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63…](https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md)
+
+> thincollections = "0.5"
+>
+> — [github.com/qkniep/pouch/blob/1b7c915544baf3f4499aeaca4c63d9a5dff966…](https://github.com/qkniep/pouch/blob/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/Cargo.toml)
+
+> struct Thin(ThinSet<u64>);
+>
+> — [github.com/qkniep/pouch/blob/1b7c915544baf3f4499aeaca4c63d9a5dff966…](https://github.com/qkniep/pouch/blob/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/benches/population.rs)
 
 </details>
