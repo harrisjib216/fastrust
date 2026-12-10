@@ -40,7 +40,8 @@
   "caveats": [
     "Measured on SMHasher3's builds, not this Rust crate (the author says a straightforward C implementation performs essentially identically)",
     "Blake3 was SSE4-only in SMHasher3; the official build can reach up to 7 GB/sec",
-    "No date given for the measurements"
+    "No date given for the measurements",
+    "A third party (zaquestion's questionabletenthash, undated, hardware not stated) benchmarked the tenthash 0.4.0 crate with Criterion code copied from the crate's own benches and got about 7.5 GiB/s on 10 KB to 1 MB messages and 556 MiB/s on 10-byte messages, the same order as the README's 9.0 GB/s, but measured no SHA2, Blake2b or Blake3 baseline."
   ],
   "tradeoffs": [
     "Not cryptographically secure",
@@ -70,7 +71,23 @@
     {
       "url": "https://github.com/cessen/tenthash/blob/bdfa45bd86fb3a68d7032c44e121989e860f704b/supplemental/benchmarks/README.md",
       "quote": "TentHash is also benchmarked here with its main Rust implementation, but in TentHash's case that doesn't make much difference because a straightforward C implementation has essentially identical performance."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zaquestion/questionabletenthash/2ccfab01084fb6b5631df59092d5e67796728ffe/README.md",
+      "quote": "The benchmark code is ripped off from [TentHashs benchmark logic](https://github.com/cessen/tenthash/tree/main/tenthash-rust/benches)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zaquestion/questionabletenthash/2ccfab01084fb6b5631df59092d5e67796728ffe/README.md",
+      "quote": "tent_hash_nathan/1mb_message\n                        time:   [123.52 µs 124.09 µs 124.68 µs]\n                        thrpt:  [7.4699 GiB/s 7.5051 GiB/s 7.5396 GiB/s]"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zaquestion/questionabletenthash/2ccfab01084fb6b5631df59092d5e67796728ffe/README.md",
+      "quote": "tent_hash_nathan/10b_message\n                        time:   [17.078 ns 17.141 ns 17.222 ns]\n                        thrpt:  [553.76 MiB/s 556.37 MiB/s 558.44 MiB/s]"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/zaquestion/questionabletenthash/2ccfab01084fb6b5631df59092d5e67796728ffe/Cargo.toml",
+      "quote": "tenthash = \"0.4.0\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

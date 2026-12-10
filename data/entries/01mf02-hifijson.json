@@ -7,7 +7,7 @@
   "verdict": "downgrade",
   "verdict_reason": "The README itself calls the results mixed: hifijson parsed number arrays 1.8x faster, plain strings 1.3x and arrays of empty arrays 1.2x faster than serde_json, but was 1.3x slower on null, 1.4x slower on strings with escapes and 1.1x slower on a deep binary tree. The serde_json side was handicapped with arbitrary_precision, which the author notes makes its number parsing much slower.",
   "evidence_tier": "C",
-  "tier_reason": "First-party; the benchmark is a public example (cargo run --release --example bench) timed with a single Instant measurement per case, and no CPU, OS or rustc version is given.",
+  "tier_reason": "The headline table is first-party (one timed run, no hardware or rustc stated), but an independent multi-language benchmark (nostrJsonBench, public harness, rustc 1.97.0 and CPU stated) also parses JSON into hifijson's and serde_json's Value types on real data, but with serde_json at default features, not the arbitrary_precision build the claim is against.",
   "claimed_speedup": "Parse to Value, serde_json vs hifijson: null (47 MiB) 241 ms vs 317 ms; pi (66 MiB) 1138 ms vs 648 ms; hello (76 MiB) 702 ms vs 543 ms; hello-world (143 MiB) 816 ms vs 1133 ms; arr (28 MiB) 473 ms vs 387 ms; tree (39 MiB) 1413 ms vs 1601 ms. That is 1.76x, 1.29x and 1.22x faster on pi, hello and arr, and 1.32x, 1.39x and 1.13x slower on null, hello-world and tree (derived from page data).",
   "workload": "Synthetic inputs built in memory: JSON arrays of 10,000,000 copies of null, 3.1415, \"hello\", \"hello\\nworld\" or [], and a binary tree of nested arrays of depth 23, each parsed once into the library's Value type",
   "metric": "time (ms, one run)",
@@ -40,7 +40,8 @@
     "The serde_json baseline has arbitrary_precision on, which the README says makes its number parsing much slower than the default",
     "Apples-to-oranges by the author's own account: the two Value types own different data, which favours hifijson on pi and hello and disfavours it on hello-world",
     "The README prose says hifijson is faster on deeply nested arrays, but the September 2025 table shows it slower on the tree input (1601 ms vs 1413 ms) and faster only on flat arrays of empty arrays",
-    "One timed run per case on synthetic, single-value-type arrays; no hardware or toolchain stated"
+    "One timed run per case on synthetic, single-value-type arrays; no hardware or toolchain stated",
+    "An independent run in Vitor Pamplona's nostrJsonBench (report of 2026-10-23; he maintains a JVM Nostr library, not a Rust JSON parser) parsed 31,161 real Nostr events single-threaded on a 4-core Xeon with rustc 1.97.0, lto=fat and target-cpu=native: hifijson 0.5.0 into its Value took 1,385 ns/event against 1,059 for serde_json 1.0.154 into Value (default features, no arbitrary_precision), and through serde into typed structs 1,401 against 722, so hifijson was 1.3x and 1.9x slower (derived from page data)."
   ],
   "tradeoffs": [
     "Borrowed values tie the parsed tree to the input buffer's lifetime",
@@ -70,7 +71,35 @@
     {
       "url": "https://github.com/01mf02/hifijson/blob/6710cb5336489ce7504f203448ccd5960501662c/examples/bench.rs",
       "quote": "binary(23, &mut tree);"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/results/reference/2026-10-23/report.md",
+      "quote": "| 18 | Rust | `serde_json-value` | string | 818 | 1,059 | 0.53× | 2,461 | 23.4 | 22.0 | 1.4 | – | 1,978 | MIT OR Apache-2.0 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/results/reference/2026-10-23/report.md",
+      "quote": "| 21 | Rust | `hifijson-value` | string | 626 | 1,385 | 0.40× | 1,731 | 7.1 | 5.0 | 2.2 | – | 1,259 | MIT |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/results/reference/2026-10-23/report.md",
+      "quote": "| 34 | Rust | `hifijson-serde-typed` | string | 618 | 1,401 | 0.40× | 1,655 | 15.5 | 14.0 | 1.5 | – | 1,281 | MIT |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/results/reference/2026-10-23/report.md",
+      "quote": "| 6 | Rust | `serde_json-typed` | string | 1,201 | 722 | 0.78× | 1,644 | 15.4 | 14.0 | 1.4 | – | 1,281 | MIT OR Apache-2.0 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/results/reference/2026-10-23/report.md",
+      "quote": "| rust | rustc 1.97.0 (2d8144b78 2026-07-07), -C target-cpu=native, release (lto=fat, codegen-units=1) | Intel(R) Xeon(R) Processor ×4 | warmup 1000 ms, ≥2000 ms, ≥5 rounds |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/rust/Cargo.toml",
+      "quote": "hifijson = { version = \"0.5.0\", features = [\"serde\"] }"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/vitorpamplona/nostrJsonBench/a4ee4474fdd458324bf276dea1c933ee7e430ab6/rust/Cargo.toml",
+      "quote": "serde_json = \"1.0.154\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

@@ -48,11 +48,12 @@ The coordinate arrays are converted in place in parallel chunks (Rayon) and retu
 - The table dates from 2016 and compares with PROJ.4 through pyproj's old Proj(init=...)/transform() interface; current pyproj and PROJ were not measured.
 - Rust runs multithreaded and pyproj single-threaded, so the comparison is threads against one core.
 - The benchmark scripts in the repository now reference the OSTN15 NTv2 grid; the table may predate that change.
+- An independent run by the author of the competing Julia port ConvertBNG.jl (Julia 1.4.0, about 2020, the same 50 x 1M-point workload) timed convertbng's Rust library at 2.0 s through Cython and 3.3 s through ctypes on an 8-core i7-9700K and 5.5 s and 8.5 s on a 4-core i5-7500, against 1.6 s and 4.4 s for multithreaded Julia; pyproj was not included, so it says nothing about the catalogued baseline.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-09</summary>
+<summary>10 quotes from the sources, checked 2026-12-10</summary>
 
 > A CProfile benchmark was run, comparing 50 runs of converting 1m random lon, lat pairs in NumPy arrays.
 >
@@ -77,5 +78,21 @@ The coordinate arrays are converted in place in parallel chunks (Rayon) and retu
 > osgb36 = Proj('+init=EPSG:27700 +nadgrids=OSTN15_NTv2_OSGBtoETRS.gsb')
 >
 > — [github.com/urschrei/lonlat_bng/blob/2c1f50fcb8e2543a8353d7efe16faf2…](https://github.com/urschrei/lonlat_bng/blob/2c1f50fcb8e2543a8353d7efe16faf20c9ec3104/benches/cprofile_pyproj.py)
+
+> The benchmark code is derived from that used in the [lonlat_bng](https://github.com/urschrei/lonlat_bng) Rust library and involves getting the total time for converting 50 lots of 1 million random lon,lat pairs to BNG and vice versa.
+>
+> — [raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2f…](https://raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2fb05e138aa5b039675f5fc1a4/README.md)
+
+> | convert_bng | 8 | 1.6 | 3.3 | 2.0 |
+>
+> — [raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2f…](https://raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2fb05e138aa5b039675f5fc1a4/README.md)
+
+> | convert_bng | 4 | 4.4 | 8.5 | 5.5 |
+>
+> — [raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2f…](https://raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2fb05e138aa5b039675f5fc1a4/README.md)
+
+> Results for **8-Core** i7-9700K CPU @ 3.60GHz
+>
+> — [raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2f…](https://raw.githubusercontent.com/joshuanunn/ConvertBNG.jl/fb99fb980e715c2fb05e138aa5b039675f5fc1a4/README.md)
 
 </details>

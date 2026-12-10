@@ -55,11 +55,12 @@ An axum server takes the public port and admits requests it can serve completely
 - In August, agentgateway's maintainers measured LiteLLM 1.98.0 with rust: true (the earlier hybrid mode, Python server with Rust transforms, 2 workers) at 984 QPS and 46.60 ms p99 at 900 QPS, so the gains belong to the newer Rust-first server, not to every Rust mode.
 - The December figures are modelled from single-request quantiles on 2 cores against a mock, and the post's own traffic-mix example leaves the p99 close to Python's (21.61 ms vs 22.81 ms) when 30% of requests fall back.
 - All runs use mock upstreams; against a real model the gateway's share of latency is small, which LiteLLM's hosted test against Anthropic showed (both LiteLLM arms within noise of direct).
+- Open Gateway Bench, run by the competing einfachllm gateway project (December 2026, LiteLLM v1.112.0 image pinned by digest), independently confirmed that the Rust path admits only /v1/messages for Claude deployments on Anthropic, with the master key declared in the config file and spend logging on, and measured it at p50 6.2 ms and p99 14.3 ms including its fake upstream's time at 32 concurrent clients, without a Python-path run under the same conditions to compare.
 
 ## Evidence
 
 <details>
-<summary>30 quotes from the sources, checked 2026-12-08</summary>
+<summary>32 quotes from the sources, checked 2026-12-10</summary>
 
 > The Rust gateway serves about 15x the throughput (453 to 6,782 requests per second) on about 11x less memory (359MB to 32MB), and cuts per-request overhead from about 7.5ms on the Python path to about 0.05ms, well under the 1ms we commit to.
 >
@@ -180,5 +181,13 @@ An axum server takes the public port and admits requests it can serve completely
 > The two trade places: Bifrost is lower at concurrency 1 and 64, LiteLLM Rust at 4 and 16.
 >
 > — [dev.to/therealmrmumba/is-litellm-rust-really-7x-faster-a-closer-loo…](https://dev.to/therealmrmumba/is-litellm-rust-really-7x-faster-a-closer-look-at-the-numbers-497m)
+
+> - only `POST /v1/messages`, for a **Claude deployment on Anthropic** (Bedrock,   Vertex AI and Azure AI follow in 1.113);
+>
+> — [raw.githubusercontent.com/einfachllm/opengatewaybench/146170c1fc856…](https://raw.githubusercontent.com/einfachllm/opengatewaybench/146170c1fc856a001344e71b1d2ee339620a8f4740ec213e83d8cde71ca2a434/targets/litellm/NOTES.md)
+
+> Measured on the fake, pinned digest, `/v1/messages`, 32 concurrent clients, 600 requests: **p50 6.2 ms / p99 14.3 ms** including the fake's own time.
+>
+> — [raw.githubusercontent.com/einfachllm/opengatewaybench/146170c1fc856…](https://raw.githubusercontent.com/einfachllm/opengatewaybench/146170c1fc856a001344e71b1d2ee339620a8f4740ec213e83d8cde71ca2a434/targets/litellm/NOTES.md)
 
 </details>
