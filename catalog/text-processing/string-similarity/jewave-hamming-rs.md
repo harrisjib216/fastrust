@@ -48,11 +48,12 @@ For aligned inputs of at least 1 KB on CPUs with AVX2 it uses the Muła/Kurz/Lem
 - Both benchmark inputs are the same buffer
 - Per-size numbers are only in images
 - Built with +avx2,+fma for the benchmark
+- An independent criterion comparison by the author of the competing hamming-bitwise-fast crate (README at commit 1ac2bc1, hamming_rs 0.2.25 and hamming 0.1.3, lto = true) covers only 64-256-byte single calls, below hamming_rs's 1 KB AVX2 threshold: hamming_rs took 4.3/8.4/18.4 ns against the hamming crate's 48/96/28 ns on an AMD EPYC 9845 and 5.7/11.1/24.8 ns against 63/123/46 ns on an EPYC 7713, so it led at every size, by about 1.5x-1.9x at 256 bytes where hamming hits its aligned fast path; that README also notes hamming_rs 0.2.25+ falls back to hamming-bitwise-fast's own algorithm.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-09</summary>
+<summary>11 quotes from the sources, checked 2026-12-10</summary>
 
 > We ran benchmarks with `cargo bench` on a laptop with a AMD Ryzen 5 PRO 5675U @4.4Ghz with 32Gb of RAM. Before that, we set `export RUSTFLAGS="-C target-feature=+avx2,+fma"`.
 >
@@ -77,5 +78,25 @@ For aligned inputs of at least 1 KB on CPUs with AVX2 it uses the Muła/Kurz/Lem
 > the number of bits where x and y differ
 >
 > — [docs.rs/hamming/0.1.3/hamming/fn.distance_fast.html](https://docs.rs/hamming/0.1.3/hamming/fn.distance_fast.html)
+
+> [`hamming_rs`](https://crates.io/crates/hamming_rs) (Linux/Windows only; AVX2 on x86 for ≥1024 bytes, v0.2.25+ uses this crate's v1.0 algorithm as fallback)
+>
+> — [raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123…](https://raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md)
+
+> #### x86 (AMD EPYC 9845 Zen 5, AVX-512 VPOPCNTDQ, with `lto = true`)
+>
+> — [raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123…](https://raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md)
+
+> | hamming_rs          | 4.3ns      | 8.4ns      | 18.4ns     | | hamming             | 48ns       | 96ns       | 28ns¹      |
+>
+> — [raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123…](https://raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md)
+
+> | hamming_rs          | 5.7ns      | 11.1ns     | 24.8ns     |
+>
+> — [raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123…](https://raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md)
+
+> | hamming             | 63ns       | 123ns      | 46ns¹      |
+>
+> — [raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123…](https://raw.githubusercontent.com/emschwartz/hamming-bitwise-fast/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md)
 
 </details>

@@ -38,7 +38,8 @@
   "caveats": [
     "The 7-fold figure comes with no published benchmark details",
     "Benchmark predates many later chopper releases",
-    "chopper uses 4 threads by default while NanoFilt is single-threaded, so the 7-fold may not be per core"
+    "chopper uses 4 threads by default while NanoFilt is single-threaded, so the 7-fold may not be per core",
+    "The only third-party timing found is in the November 2026 preprint of whittle, a competing Rust read trimmer by unrelated authors: at eight threads on untagged gzip FASTQ, whittle cropped and filtered 1.2-1.4x as fast as chopper and 5.1-5.8x as fast as the C++ fastplong, which puts chopper several times ahead of fastplong; it does not time NanoFilt or NanoLyse, so the 7-fold claim remains unchecked."
   ],
   "tradeoffs": [],
   "evidence": [
@@ -57,7 +58,15 @@
     {
       "url": "https://github.com/wdecoster/chopper/blob/89fee2bbb9d9bf41e6a6e1fb0ab406aeaf2bc43e/README.md",
       "quote": "-t, --threads <THREADS>\n          Use N parallel threads\n          \n          [default: 4]"
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1380495%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "At eight threads, whittle cropped and filtered untagged gzip FASTQ 1.2 to 1.4 times as fast as chopper and 5.1 to 5.8 times as fast as fastplong."
+    },
+    {
+      "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:PPR1380495%20AND%20SRC:PPR&format=json&resultType=core",
+      "quote": "the benchmark data and scripts at  https://doi.org/10.5281/zenodo.24051464"
     }
   ],
-  "checked": "2026-12-09"
+  "checked": "2026-12-10"
 }

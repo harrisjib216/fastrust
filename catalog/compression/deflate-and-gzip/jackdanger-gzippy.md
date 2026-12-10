@@ -40,11 +40,12 @@ Compression splits input into blocks deflated in parallel with a port of libdefl
 - '1.055x wall' reads like a speedup in the README's 'How fast' section but is a ratio of gzippy's time to pigz's
 - The single-threaded gzip figure is one run on one laptop
 - Size: 12 of 1,006 cells, all single-threaded, came out larger than the rival, by at most 1.07%
+- Outside decompression run (July 2026, by COMBINE-lab's competing rapidgzip-rust project; two-socket Xeon E5-2699 v4 pinned to 44 physical cores, a public 97 MB single-member FASTQ.gz, median of nine runs, output checksums matched): gzippy 0.8.0 decoded 798 MiB/s with one worker and 2,035 MiB/s with 16, against 718 and 1,591 MiB/s for C++ rapidgzip 0.16.0 with ISA-L, but fell back to 1,343 MiB/s at 44 workers; it bears on the README's decode speeds, not on the compression claim against pigz.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-09</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > description = "The fastest parallel gzip. Drop-in replacement for gzip and pigz, and a Rust library."
 >
@@ -69,5 +70,33 @@ Compression splits input into blocks deflated in parallel with a port of libdefl
 > census cell 1.076 → 1.055 on the frozen box
 >
 > — [github.com/JackDanger/gzippy/blob/ddba7c31a2c0a6e293b0c904e46a01b3e…](https://github.com/JackDanger/gzippy/blob/ddba7c31a2c0a6e293b0c904e46a01b3e51f6fa2/docs/board/sprint-2026-09-25.md)
+
+> ## 2026-07-31 public FASTQ snapshot
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
+
+> The host was a two-socket Intel Xeon E5-2699 v4 system with 22 physical cores per socket and SMT enabled.
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
+
+> gzippy was 0.8.0 at commit `fa2862a44af0c3123758c2d8990e934da9b55971` in its pure-Rust configuration.
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
+
+> | rapidgzip-rust, zlib-rs | 658.7 | 804.7 | 1,663.0 | 1,613.3 |
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
+
+> | C++ rapidgzip, ISA-L enabled | 718.3 | 600.9 | 1,591.0 | 1,603.1 |
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
+
+> | C++ rapidgzip, zlib-ng only | 288.3 | 549.3 | 1,429.9 | 1,617.5 |
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
+
+> | gzippy | 798.1 | 735.8 | 2,034.5 | 1,342.7 |
+>
+> — [raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76…](https://raw.githubusercontent.com/COMBINE-lab/rapidgzip-rust/716e8f86075e76e2523f0d9ea76ce21120bff37e/BENCHMARKING.md)
 
 </details>

@@ -6,8 +6,8 @@
   "baseline": "kseq.h (the C FASTQ reader behind seqtk); rust-bio's FASTQ reader, SeqAn 2.2.0 and wc -l in the same table",
   "verdict": "downgrade",
   "verdict_reason": "The README's 2016 table has fastq counting records at 1.9GB/s, about twice kseq.h and 2.6x rust-bio from a ramdisk, and holding that speed on lz4 input. But it is one laptop, best of three runs, on a test file the README never describes, against 2016 versions of the other parsers, and the crate has had no release since 0.6.0 in 2018.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party; the example programs are in the repository and the CPU and gcc flags are stated, but not the Rust toolchain, the test file or the run data.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party; the example programs are in the repository and the CPU and gcc flags are stated, but not the Rust toolchain, the test file or the run data. A February 2025 run by the author of the competing paraseq crate repeats the record-counting comparison with rust-bio on synthetic files, with the CPU, crate versions, hyperfine CSVs and harness published, but not against kseq.h.",
   "claimed_speedup": "Counting records in a 2GB FASTQ file on an i7-4510U: from a ramdisk fastq 1.9GB/s vs kseq.h 980MB/s, rust-bio 730MB/s and seqan 150MB/s (wc -l 2.3GB/s); lz4-compressed on disk 1.9GB/s vs kseq.h 680MB/s and wc -l 1.2GB/s; lz4 with records sent to a second thread 1.6GB/s vs rust-bio 250MB/s; gzip 650MB/s vs wc -l 300MB/s. That is about 1.9x kseq.h and 2.6x rust-bio from a ramdisk, and 2.8x kseq.h on lz4 input (derived from page data).",
   "workload": "Count the records of a 2GB FASTQ file read from a ramdisk, from lz4- or gzip-compressed files on disk with an empty page cache, and with records handed to another thread; parsers without native decompression read from zcat or lz4 -d through a pipe",
   "metric": "throughput (GB/s, MB/s), best of three runs",
@@ -38,7 +38,8 @@
   "caveats": [
     "Numbers are from 2016 against rust-bio, SeqAn 2.2.0 and kseq.h as they were then",
     "The README never describes the test file ('TODO describe!')",
-    "Best of three runs on one laptop; the Rust toolchain is not stated"
+    "Best of three runs on one laptop; the Rust toolchain is not stated",
+    "Independent run (February 2025, by the author of the competing paraseq crate; AMD Ryzen 7 7700X with an NVMe SSD, hyperfine mean of runs after 10 warmups, 10 million synthetic records of 30 to 300 bp, fastq 0.6.0 against bio 2.0.3 and seq_io 0.3.3): counting records took 0.52 s with fastq against 1.87 s with rust-bio at 300 bp and 0.20 against 0.87 s at 30 bp, 3.6x to 4.4x faster (derived from page data), level with seq_io's 0.50 s, while fastq's batched parallel reader took 0.74 s; kseq.h was not tested. seq_io's README, by another competing author, also reports fastq-rs performing similar to seq_io."
   ],
   "tradeoffs": [
     "FASTQ only",
@@ -84,7 +85,55 @@
     {
       "url": "https://github.com/aseyboldt/fastq-rs/blob/4b510b22304cb804476e26deef9dfb818cee39a2/README.md",
       "quote": "`wc -l` and `fastq` spend most of the time in `memchr()`"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/README.md",
+      "quote": "This benchmark was taken on my local computer using a AMD Ryzen 7 7700X and an NVMe SSD."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/justfile",
+      "quote": "nucgen -fq -n {{NUM_RECORDS}} -l $size data/records_${size}.fastq"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/justfile",
+      "quote": "NUM_RECORDS := \"10000000\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/Cargo.toml",
+      "quote": "fastq = \"0.6.0\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/Cargo.toml",
+      "quote": "bio = \"2.0.3\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/results/benchmark_300.csv",
+      "quote": "psb -i data/records_300.fastq -l fastq-rs,0.5245696799000001"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/results/benchmark_300.csv",
+      "quote": "psb -i data/records_300.fastq -l bio,1.8695807885"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/results/benchmark_300.csv",
+      "quote": "psb -i data/records_300.fastq -l seq_io,0.5026753694"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/results/benchmark_300.csv",
+      "quote": "psb -i data/records_300.fastq -l fastq-rs_batch,0.7395369167"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/results/benchmark_30.csv",
+      "quote": "psb -i data/records_30.fastq -l fastq-rs,0.1987033681133334"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/paraseq_benchmark/b3ddf246e950681db156e18a9c2bdf9614aaf9a4/results/benchmark_30.csv",
+      "quote": "psb -i data/records_30.fastq -l bio,0.8692805735800002"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/markschl/seq_io/81758bcba7c99e20cfc72e9f19d449a3a1179603/README.md",
+      "quote": "The FASTQ reader from this crate performs similar to the [fastq-rs](https://github.com/aseyboldt/fastq-rs) reader."
     }
   ],
-  "checked": "2026-12-09"
+  "checked": "2026-12-10"
 }
