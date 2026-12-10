@@ -41,7 +41,8 @@
     "Numbers from December 2015 on an unknown machine and nightly compiler; std String and allocators have changed since",
     "The 1 ns/iter result for building a small string suggests the benchmark body was partly optimized away",
     "Error bars (for example 31 ns +/- 10) overlap the differences on the large-string cases",
-    "The README itself calls them very micro benchmarks"
+    "The README itself calls them very micro benchmarks",
+    "The author of the competing arraystring crate benchmarked inlinable_string 0.1 against String in January 2019 on an undisclosed machine that was also streaming video: building a small string took 29.3 ns against 32.5 ns for String, so nowhere near the README's 1 ns vs 26 ns, while clone (16.8 vs 33.3 ns) and push_str (2.9 vs 28.1 ns) were faster; the rows are labelled 30 bytes for inlinable-string and 19 bytes for String, so the inputs may not be identical."
   ],
   "tradeoffs": [
     "Every access checks inline-vs-heap; the type is larger than a 24-byte String",
@@ -83,7 +84,23 @@
     {
       "url": "https://github.com/fitzgen/inlinable_string/blob/f7c0a330e1ebc5223925e8c956f5e7075c13b182/src/inline_string.rs",
       "quote": "pub const INLINE_STRING_CAPACITY: usize = 30;"
+    },
+    {
+      "url": "https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/README.md",
+      "quote": "*These benchmarks ran while I streamed video and used my computer (with* **non-disclosed specs**) *as usual, so don't take the actual times too seriously, just focus on the comparison*"
+    },
+    {
+      "url": "https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/README.md",
+      "quote": "string (19 bytes)             clone                 33.295 ns\nstring (19 bytes)             from                  32.512 ns\nstring (19 bytes)             push str              28.128 ns"
+    },
+    {
+      "url": "https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/README.md",
+      "quote": "inlinable-string (30 bytes)   clone                 16.751 ns\ninlinable-string (30 bytes)   from_str              29.310 ns\ninlinable-string (30 bytes)   push_str               2.865 ns"
+    },
+    {
+      "url": "https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/Cargo.toml",
+      "quote": "inlinable_string = \"0.1\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

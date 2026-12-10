@@ -6,8 +6,8 @@
   "baseline": "Cairo 1.18 (image surface) through bindings, single-threaded; tiny-skia as the pure-Rust alternative",
   "verdict": "confirm",
   "verdict_reason": "In the November 2026 run of the Blend2D benchmark, single-threaded Vello CPU beats Cairo 1.18 in 129 to 141 of 145 tests, with a geometric mean of 2.9x to 3.9x on an i9-14900K and 3.8x to 5.3x on an M1 Pro, and beats tiny-skia by 2.9x to 8.3x. With 8 threads the lead over single-threaded Cairo grows to 7x to 14x. It is still slower than Cairo on axis-aligned stroked rectangles and pixel-aligned pattern fills, and Blend2D is 1.5x to 1.8x faster than it.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party: the run is by Vello CPU's author, using the public Blend2D benchmark harness with his C++ backends, and the CPUs and OSes are stated, but the Vello CPU and tiny-skia versions, rustc version and build flags are not recorded with the results.",
+  "evidence_tier": "B",
+  "tier_reason": "Partly independent. The Cairo numbers are first-party, from Vello CPU's author running the public Blend2D harness with his own backends, with CPUs and OSes stated but versions and build flags not recorded. The tiny-skia comparison has been rerun by the competing 2D-Engine project, single-threaded on an i7-8700K, with vello_cpu 0.4 2.8x to 3.6x faster on three shape scenes, inside the 2.9x to 4.8x range of the first-party x86 run.",
   "claimed_speedup": "README: 'Performance benchmarks can be found [here](https://laurenzv.github.io/vello_chart/), As can be seen, Vello CPU achieves compelling performance on both, aarch64 and x86 platforms.' Blend2D harness, 2026-11-24, render calls per ms at 256x256, single-threaded: i9-14900K, FillWorld Vello CPU 9.23 vs Cairo 1.49 vs tiny-skia 2.15 (6.2x and 4.3x faster), FillRectA 60.4 vs 43.3 (1.39x faster), StrokeRectA 61.6 vs 369 (6.0x slower), Vello CPU with 8 threads FillWorld 36.8 (24.7x Cairo) (ratios derived from page data). Apple M1 Pro, FillWorld Vello CPU 14.9 vs Cairo 2.18 vs Skia 3.48 (6.8x and 4.3x faster), FillRectA 126 vs 52.5 (2.4x faster) (ratios derived from page data). Geometric mean over the 145 tests Cairo also runs, Vello CPU single-threaded vs Cairo across sizes 8x8 to 256x256, 2.85x to 3.91x on x86 and 3.80x to 5.31x on the M1 Pro, vs tiny-skia 2.91x to 4.83x and 3.26x to 8.34x, vs Skia on the M1 Pro 1.62x to 3.75x over 174 tests, Vello CPU with 8 threads vs Cairo 7.28x to 13.87x on x86, Blend2D single-threaded vs Vello CPU 1.49x to 1.78x (derived from page data)",
   "workload": "Blend2D's bl_bench: 29 fill and stroke shapes (aligned, unaligned and rotated rectangles, rounded rectangles, triangles, 10-, 20- and 40-vertex polygons, and the Butterfly, Fish, Dragon and World paths) in solid, linear, radial and nearest or bilinear pattern styles at 8x8 to 256x256 pixels, SrcOver on a 512x600 PRGB32 surface; render calls per millisecond.",
   "metric": "render calls per millisecond (higher is better)",
@@ -41,7 +41,8 @@
     "The benchmark was run and published by Vello CPU's author, and the Vello CPU and tiny-skia versions and Rust build flags are not recorded in the data.",
     "Cairo ran on Windows for the x86 numbers; Cairo's SIMD paths may differ from a Linux build.",
     "Skia was only measured on the M1 Pro, and the backends for Vello CPU and tiny-skia live in a fork of blend2d-apps, not upstream.",
-    "Synthetic shape-throughput tests; text rendering and full-scene workloads are not measured."
+    "Synthetic shape-throughput tests; text rendering and full-scene workloads are not measured.",
+    "The authors of the competing 2D-Engine renderer timed vello_cpu 0.4 against tiny-skia 0.11 in 2026 (one thread, i7-8700K, 1920x1080 scenes): level on one full-surface rectangle and 2.8x to 3.6x faster on 960 rounded rectangles, 256 circles and 192 stroked rings (derived from page data); Cairo was not in that comparison."
   ],
   "tradeoffs": [
     "Pre-1.0 (0.5.0) with an API the README calls still suboptimal; glyph caching and some features are experimental.",
@@ -136,7 +137,31 @@
     {
       "url": "https://github.com/LaurenzV/blend2d-apps/blob/d9117a3d0ef64be6a2f7664ee0b63383e045d6a3/CMakeLists.txt",
       "quote": "message(\"-- [blend2d-apps] adding support for vello-cpu\")"
+    },
+    {
+      "url": "https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md",
+      "quote": "Median ms per frame at 1920×1080, one thread, i7-8700K:"
+    },
+    {
+      "url": "https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md",
+      "quote": "| Scene | **2D-Engine** | tiny-skia 0.11 | vello_cpu 0.4 |"
+    },
+    {
+      "url": "https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md",
+      "quote": "| One full-surface rect | 2.3 | 0.53 | 0.53 |"
+    },
+    {
+      "url": "https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md",
+      "quote": "| 960 rounded rects | 42.4 | 8.6 | 3.1 |"
+    },
+    {
+      "url": "https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md",
+      "quote": "| 256 circles | 64.5 | 13.2 | 3.7 |"
+    },
+    {
+      "url": "https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md",
+      "quote": "| 192 stroked rings | 42.5 | 12.3 | 3.6 |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

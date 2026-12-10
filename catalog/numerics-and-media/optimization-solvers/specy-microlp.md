@@ -53,11 +53,12 @@ A dual/primal simplex on sparse LU factorizations with presolve, inside a branch
 - Rivals were forced single-threaded with an exact gap, matching microlp's defaults rather than how HiGHS or SCIP are usually run
 - LP wins are on instances solved in milliseconds, where process-independent setup costs dominate
 - Benchmark run and written up by microlp's maintainers
+- solver-arena, by the author of the competing feasible solver, ran microlp 0.7.0 and HiGHS 1.16.0 single-threaded on an Apple M5 Pro (data generated 2026-12-03); in its per-problem data (numbers from page data) microlp was faster only on the tiny afiro LP and 4x to 74x slower on the eight larger Netlib and Kennington LPs, and it timed out at 30 s on 6 of 14 MIPLIB 2017 instances where HiGHS timed out on 2, though it was faster on flugpl, gr4x6, dcmulti and misc07.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-08</summary>
+<summary>23 quotes from the sources, checked 2026-12-10</summary>
 
 > This report measures the revision recorded below. It predates 0.7.0 and does not describe its performance.
 >
@@ -126,5 +127,29 @@ A dual/primal simplex on sparse LU factorizations with presolve, inside a branch
 > highs = { version = "2.4.0", optional = true }
 >
 > — [github.com/Specy/microlp/blob/404dbe523a3cdc1018f6ca997304d91b6b176…](https://github.com/Specy/microlp/blob/404dbe523a3cdc1018f6ca997304d91b6b1765e4/benchmark/Cargo.toml)
+
+> > **Disclosure:** Created and maintained by the author of [feasible](https://github.com/cgaray/feasible).
+>
+> — [github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c…](https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md)
+
+> | [HiGHS](https://highs.dev) | 1.16.0 | **WASM + Native** | C++ | MIT | LP, QP, MIP |
+>
+> — [github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c…](https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md)
+
+> | [microlp](https://github.com/Specy/microlp) | 0.7.0 | **WASM + Native** | Rust | MIT | LP, MIP |
+>
+> — [github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c…](https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md)
+
+> Every native solver (`libhighs`, `libglpk`, `libCbc`, `russcip`, `feasible`, `clarabel`, `microlp`, `lpsolve`) is called in-process with model construction excluded from timing (`threads=1`, `mip_rel_gap=1e-4`, `timeout=30s`, median of 3 for solves <= 250 ms).
+>
+> — [github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c…](https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md)
+
+> Apple M5 Pro (18 cores, 48 GB RAM, macOS 27.2.1)
+>
+> — [github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c…](https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/site/data/benchmarks.json)
+
+> 2026-12-03
+>
+> — [github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c…](https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/site/data/benchmarks.json)
 
 </details>

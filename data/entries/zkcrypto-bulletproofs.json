@@ -38,7 +38,8 @@
     "Numbers from 2018 with curve25519-dalek 1.x-era backends; not re-measured since",
     "Monero's Bulletproofs implementation in the table has been replaced by Bulletproofs+ (2022)",
     "Different groups (ristretto255 vs secp256k1 vs ed25519) are compared",
-    "Crate published from the zkcrypto fork of the original dalek-cryptography repository"
+    "Crate published from the zkcrypto fork of the original dalek-cryptography repository",
+    "The HashWires authors at Novi Financial, who propose a competing range-proof scheme, ran bulletproofs 4.0.0 around June 2021 on a MacBook Pro with a 2.4 GHz 8-core Core i9: a 64-bit range proof took 12,099 µs to prove and 1,555 µs to verify, or 6,516 and 938 µs with AVX2, in line with the README's own figures, but they did not time libsecp256k1 or Monero, so the speedup over those is not retested."
   ],
   "tradeoffs": [
     "Proofs are over Ristretto255, so they do not interoperate with secp256k1 proofs",
@@ -52,7 +53,23 @@
     {
       "url": "https://github.com/zkcrypto/bulletproofs/blob/04bce4e66013ff857ed462fd4206210544101461/README.md",
       "quote": "The following table gives comparative timings for proving and verification of a\n64-bit rangeproof on an Intel Skylake-X i7-7800X (@3.5GHz, Turbo Boost\ndisabled).  Times are in microseconds (lower is better), with the relative\nspeed compared to the fastest implementation.\n\n| Implementation | Group            | Proving (μs) |       rel | Verification (μs) |       rel |\n|----------------|------------------|-------------:|----------:|------------------:|----------:|\n| ours (avx2)    | ristretto255     |         7300 | **1.00x** |              1040 | **1.00x** |\n| ours (u64)     | ristretto255     |        11300 | **1.54x** |              1490 | **1.43x** |\n| libsecp+endo   | secp256k1        |        14300 | **1.96x** |              1900 | **1.83x** |\n| libsecp-endo   | secp256k1        |        16800 | **2.30x** |              2080 | **2.00x** |\n| Monero         | ed25519 (unsafe) |        53300 | **7.30x** |              4810 | **4.63x** |\n\nUse of the `curve25519-dalek` IFMA backend gives another 1.5x speedup on a\nCannonlake i3-8121U, increasing the verification speedup **3x** over libsecp\nand **7x** over Monero, but these processors are not yet generally available."
+    },
+    {
+      "url": "https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/README.md",
+      "quote": "The benchmarks were run on a MacBook Pro2.4 GHz 8-Core Intel Core i9 CPU with 32GB or RAM."
+    },
+    {
+      "url": "https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/README.md",
+      "quote": "| Bulletproofs            | 71          | 12099      | 1555         |\n| Bulletproofs AVX2       | 36          | 6516       | 938          |"
+    },
+    {
+      "url": "https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/README.md",
+      "quote": "Efficiency comparison (in microseconds) between Bulletproofs with and without AVX2 support, and HashWires for 64-bit \nintegers, different bases and hash functions."
+    },
+    {
+      "url": "https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/Cargo.toml",
+      "quote": "bulletproofs = \"4.0.0\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

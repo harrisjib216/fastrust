@@ -49,11 +49,12 @@ A small fixed-point neural network (19 KiB of weights) runs on each 16 ms frame 
 - Only ratios are given for Silero, TEN and WebRTC; how they were run (threads, ONNX Runtime version, frame size) is not stated
 - The repository's criterion bench times only earshot's single-frame predict
 - Numbers were published with version 2.0.0 in 2026-11; no rustc version or flags stated
+- WaveKat's multi-backend VAD crate, which wraps these detectors rather than competing with them, timed earshot 1.2.1 (the release before 2.0's new network) on GitHub Actions ubuntu-latest over the 30-file TEN-VAD test set in 2026: RTF 0.0003 against 0.0020 for Silero and 0.0019 for TEN-VAD through ort 2.0.0-rc.12 and 0.0001 for WebRTC's VAD, with F1 0.928 against Silero's 0.938; 2.0 has not been rerun there.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > On Ryzen 7 5800X with [SIMD](#simd) on a single thread, Earshot achieves an RTF of 0.00005 (**20,000x real time**): **106x faster** than Silero VAD & 125x faster than TEN VAD. It's even ~15% faster than WebRTC's VAD.
 >
@@ -78,5 +79,37 @@ A small fixed-point neural network (19 KiB of weights) runs on each 16 ms frame 
 > c.bench_function("Single frame - f32", |b| {
 >
 > — [github.com/pykeio/earshot/blob/159a700cf71d46a10affa383fe4ccd6466cf…](https://github.com/pykeio/earshot/blob/159a700cf71d46a10affa383fe4ccd6466cf0aca/benches/vad.rs)
+
+> Performance measured against the [TEN-VAD testset](https://github.com/TEN-framework/ten-vad/tree/main/testset) — 30 audio files from LibriSpeech, GigaSpeech, and DNS Challenge with manual speech/non-speech annotations. Threshold: 0.5.
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/README.md)
+
+> | WebRTC | 0.821 | 0.983 | 0.895 | 480 (30 ms) | 2.0 µs | 0.0001 |
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/README.md)
+
+> | Silero | 0.938 | 0.938 | 0.938 | 512 (32 ms) | 63.1 µs | 0.0020 |
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/README.md)
+
+> | TEN-VAD | 0.942 | 0.915 | 0.928 | 256 (16 ms) | 30.2 µs | 0.0019 |
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/README.md)
+
+> | Earshot | 0.909 | 0.949 | 0.928 | 256 (16 ms) | 5.2 µs | 0.0003 |
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/README.md)
+
+> Measured with `--release` on GitHub Actions `ubuntu-latest` runners.
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/README.md)
+
+> earshot = { version = "1.2.1", optional = true }
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/crates/wavekat-vad/Cargo.toml)
+
+> ort = { version = "2.0.0-rc.12", optional = true, features = ["ndarray"] }
+>
+> — [github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c75…](https://github.com/wavekat/wavekat-vad/blob/1fc03394f039c6432e5e6345f351c754aaac3300/crates/wavekat-vad/Cargo.toml)
 
 </details>

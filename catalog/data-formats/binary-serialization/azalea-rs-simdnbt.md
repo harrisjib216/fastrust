@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Binary serialization](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > A tape-based NBT decoder borrowed from simdjson's design that reads Minecraft NBT 5x (owned) to 27x (borrowed, lazily validated) faster than fastnbt.
 
@@ -23,7 +23,7 @@
 
 Decoding complex_player.dat, the borrowed decoder reaches 4.3 GiB/s and the owned one 828 MiB/s against 161 MiB/s for fastnbt, about 27x and 5x, and simdnbt also writes fastest. The authors flag that the borrowed path skips MUTF-8 and array decoding that other crates do, so the owned figure is the fairer comparison. One file, no hardware, nightly only.
 
-**Why tier C:** First-party criterion comparison (benches/compare.rs) in the repository, with no CPU, OS or nightly version stated.
+**Why tier B:** First-party criterion comparison with no CPU or toolchain, backed by an independent criterion rerun on simdnbt's own files by the author of the competing na_nbt crate, with the CPU, OS and crate versions stated.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ Parsing builds a simdjson-style tape that borrows from the input; strings stay a
 - The authors call the comparison somewhat unfair: the borrowed decoder skips MUTF-8 and integer-array decoding that other crates perform
 - One input file; no hardware or toolchain version
 - The predecessor azalea-nbt claimed to be about twice as fast as Graphite NBT, but this table shows them level (328.62 vs 333.47 MiB/s)
+- The author of the competing na_nbt crate reran simdnbt's own benchmark files (README as of November 2026; Intel Core i9-14900KF, Linux, criterion with LTO on one pinned core, simdnbt 0.9.0, fastnbt 2.6.0): reading complex_player.dat, simdnbt's borrowed decoder reached 4.72 GB/s and its owned decoder 1.03 GB/s against 0.25 GB/s for fastnbt, about 19x and 4x (derived from page data), with simdnbt ahead of every crate except na_nbt and, for the owned tree, ussr's borrowed reader.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > | [simdnbt::borrow](https://docs.rs/simdnbt/latest/simdnbt/borrow/index.html)    | 4.3000 GiB/s | | [ussr_nbt::borrow](https://docs.rs/ussr-nbt/latest/ussr_nbt/borrow/index.html) | 1.2167 GiB/s | | [simdnbt::owned](https://docs.rs/simdnbt/latest/simdnbt/owned/index.html)      | 828.09 MiB/s |
 >
@@ -91,5 +92,29 @@ Parsing builds a simdjson-style tape that borrows from the input; strings stay a
 > At the time of writing, Azalea NBT is the fastest NBT decoder (approximately twice as fast as Graphite NBT, the second fastest)
 >
 > — [docs.rs/azalea-nbt/0.8.0/azalea_nbt/](https://docs.rs/azalea-nbt/0.8.0/azalea_nbt/)
+
+> - Intel Core i9-14900KF, Linux; [criterion](https://github.com/bheisler/criterion.rs) with LTO, pinned to a single P-core.
+>
+> — [github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b4…](https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md)
+
+> | simdnbt (borrow)     | 18.01 GB/s (#5) | 4.72 GB/s (#5)     | 9.27 GB/s (#5)  | 157.57 GB/s (#5) | 5.26 GB/s (#5)  | 321.75 GB/s (#5) | 4.94 GB/s (#5)    |
+>
+> — [github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b4…](https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md)
+
+> | simdnbt (owned)      | 4.59 GB/s (#9)  | 1.03 GB/s (#9)     | 2.10 GB/s (#9)  | 18.41 GB/s (#9)  | 1.09 GB/s (#9)  | 16.84 GB/s (#11) | 1.38 GB/s (#9)    |
+>
+> — [github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b4…](https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md)
+
+> | fastnbt              | 1.15 GB/s (#15) | 0.25 GB/s (#16)    | 0.54 GB/s (#16) | 0.28 GB/s (#16)  | 0.25 GB/s (#16) | 11.48 GB/s (#16) | 0.24 GB/s (#16)   |
+>
+> — [github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b4…](https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md)
+
+> simdnbt = "0.9.0"
+>
+> — [github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b4…](https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/bench/Cargo.toml)
+
+> fastnbt = "2.6.0"
+>
+> — [github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b4…](https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/bench/Cargo.toml)
 
 </details>

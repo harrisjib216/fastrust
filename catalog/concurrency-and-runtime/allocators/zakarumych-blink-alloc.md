@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Memory allocators](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce.
 
@@ -23,7 +23,7 @@
 
 blink-alloc's March 2023 tables show allocation 3.83x faster than bumpalo, but in bumpalo's April 2025 suite, which its author says was built after failing to reproduce those results, blink-alloc was 1.21x slower on allocate(u8) and between 1.27x faster and 2.00x slower on the other allocate, grow and shrink cases. In bump-scope's 2026 instruction counts, blink-alloc 0.4.0 executes 14 instructions per u8 allocation to bumpalo's 10. The one lead that holds is growing the last allocation in place: reserve_exact(1) was 135.21x faster in 2023 and still 37.44x faster in bumpalo's own run.
 
-**Why tier C:** Criterion code is in the repository, but BENCHMARKS.md states no CPU, OS, rustc version or bumpalo version, and the tables have not been regenerated since March 2023 (blink-alloc 0.2.x); first-party.
+**Why tier B:** blink-alloc's own BENCHMARKS.md states no CPU, OS, rustc or bumpalo version and dates from March 2023. Three competing arenas have rerun allocation against bumpalo since: bumpalo's author (April 2025, no machine stated), bump-scope (instruction counts) and stumpalo (2026, Ryzen 3900X, Arch Linux, no rustc version).
 
 ## Use it when
 
@@ -55,11 +55,12 @@ Allocations come from a cursor moved through a chunk taken from an underlying al
 - The rerun that contradicts them is in bumpalo's repository, by bumpalo's author, with bumpalo 3.17.0 and blink-alloc 0.3.1 in April 2025, also without CPU, OS or rustc stated.
 - bump-scope's November 2026 Callgrind counts include blink-alloc 0.4.0 but measure instructions, not time, and are also run by a competitor.
 - Microbenchmarks of a single allocation pattern per case; no application-level comparison and no comparison with the system allocator.
+- stumpalo's author, a competitor to both crates, measured blink-alloc 0.4 (Blink::put) against bumpalo 3 in 2026 on an AMD Ryzen 3900X under Arch Linux, rustc not stated, with a fresh arena for each 100,000-allocation sample: blink-alloc took 275.0 µs to bumpalo's 197.8 µs for u8 values (1.39x slower) and was level on u32 (251.0 vs 250.0 µs) and on clear (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>22 quotes from the sources, checked 2026-12-08</summary>
+<summary>28 quotes from the sources, checked 2026-12-10</summary>
 
 > Blink-alloc is extremely fast allocator based on the common idea of
 >
@@ -148,5 +149,29 @@ Allocations come from a cursor moved through a chunk taken from an underlying al
 > - **blink-alloc** <!-- blink-alloc-version start -->0.4.0<!-- blink-alloc-version end -->
 >
 > — [github.com/bluurryy/bump-scope/blob/45b4d32adb37147fba02b23796a266a…](https://github.com/bluurryy/bump-scope/blob/45b4d32adb37147fba02b23796a266addcdc2dee/benches/README.md)
+
+> Benchmark machine: AMD Ryzen 3900x, Arch Linux, kernel 7.0.3-arch1-2
+>
+> — [codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc…](https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md)
+
+> operation                        stumpalo              blink-alloc           bumpalo alloc_u8                         ✅  1.00x   128.8 µs  🔴  2.14x   275.0 µs  🟠  1.54x   197.8 µs
+>
+> — [codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc…](https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md)
+
+> alloc_u32                        ✅  1.00x    74.8 µs  🟥  3.36x   251.0 µs  🟥  3.34x   250.0 µs
+>
+> — [codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc…](https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md)
+
+> clear                            ✅  1.00x   241.6 µs  ✅  1.04x   251.9 µs  ✅  1.04x   251.0 µs
+>
+> — [codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc…](https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md)
+
+> blink-alloc = "0.4"
+>
+> — [codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc…](https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/Cargo.toml)
+
+> let b = blink_alloc::Blink::new();         for _ in 0..NUM_ALLOCS {             black_box(b.put(v));
+>
+> — [codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc…](https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/benches/comparison.rs)
 
 </details>

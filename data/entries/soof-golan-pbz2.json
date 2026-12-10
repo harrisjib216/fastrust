@@ -6,8 +6,8 @@
   "baseline": "The reference bzip2 command (libbzip2) at level 9, plus lbzip2 and pbzip2 (the established parallel tools) and 7-Zip",
   "verdict": "confirm",
   "verdict_reason": "On an Apple M4 and an i7-13700K, pbz2 on one core compresses 2.2-2.4x faster than bzip2 and decompresses 2.6-2.8x faster; on all cores it is 15-29x bzip2 and 1.3-1.8x lbzip2, the fastest established parallel tool. The numbers are first-party, with unnamed inputs and no versions for the other tools, and output size is not reported.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party hyperfine runs with both CPUs and the OS for one of them stated, and the measuring commands documented, but no rustc or tool versions and no description of the 300 MB tarball.",
+  "evidence_tier": "B",
+  "tier_reason": "pbz2's own hyperfine runs state both CPUs but no rustc or tool versions and do not identify the 300 MB tarball; the mibz2 authors independently timed pbz2 0.2.0's decompression against lbzip2 2.5 with interleaved rounds, a stated machine and a published harness, but not its compression.",
   "claimed_speedup": "Level 9, fastest of five interleaved runs. Apple M4 (10 cores), 300 MB tarball: compress bzip2 10.9 s, pbz2 one core 4.6 s, pbz2 all cores 0.73 s, lbzip2 1.11 s, pbzip2 1.70 s, 7-Zip 21.2 s; decompress 3.9, 1.5, 0.30, 0.54, 3.8 and 1.7 s. Intel i7-13700K (24 threads, Linux): compress 10.3, 4.5, 0.36, 0.47 and 0.75 s; decompress 4.0, 1.5, 0.19, 0.27 and 4.0 s; 126 MB Silesia compress 5.4, 2.4, 0.20, 0.28 and 0.39 s. One-core pbz2 is 2.2-2.4x bzip2 for compression, and all-core pbz2 is 1.3-1.8x lbzip2 (derived from page data).",
   "workload": "Compressing and decompressing a 300 MB tarball and the 126 MB Silesia corpus at level 9, one core and all cores",
   "metric": "time",
@@ -39,7 +39,8 @@
   "caveats": [
     "Compressed sizes are not reported, so speed is not shown at equal ratio",
     "Versions of bzip2, lbzip2, pbzip2 and 7-Zip are not given, and the 300 MB tarball is not identified",
-    "A very young project (first release September 2026)"
+    "A very young project (first release September 2026)",
+    "The mibz2 authors, who build a competing bzip2 decoder, timed pbz2 0.2.0's decompression in October 2026 on a 4-core Intel Xeon VM against lbzip2 2.5 and others on a 79.2 MB Wikidata JSON slice, every output checked against libbzip2: at 4 threads pbz2 took 6.69 s to lbzip2 -n4's 13.58 s (2.03x), with a paired wall-time ratio of 0.54; compression was not tested."
   ],
   "tradeoffs": [
     "Output is valid bzip2 but not byte-for-byte what bzip2 produces",
@@ -73,7 +74,31 @@
     {
       "url": "https://github.com/soof-golan/pbz2/blob/16f835f40f76bb803af6f7e90dec2efccccae41d/docs/how-it-works.md",
       "quote": "hyperfine -N --output=null 'target/release/pbz2 -c -n1 file' 'target/release/pbz2 -dc -n1 file.bz2'"
+    },
+    {
+      "url": "https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md",
+      "quote": "pbz2 0.2.0 ties mibz2** on both wall and total CPU, at 1 thread and\nat 4. Both are about 1.85× lbzip2"
+    },
+    {
+      "url": "https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md",
+      "quote": "| pbz2 | 6.69 / 8.46 | 162 | 2.03× | 22.3 / 27.8 | 33 MB | 0.06 s | yes |"
+    },
+    {
+      "url": "https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md",
+      "quote": "| lbzip2 `-n4` | 13.58 / 14.62 | 80 | 1 | 52.3 / 56.1 | 43 MB | 0.04 s | yes |"
+    },
+    {
+      "url": "https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md",
+      "quote": "| 4 | pbz2 / lbzip2 `-n4` | 0.54 (0.45–0.64) | 0.47 (0.38–0.58) |"
+    },
+    {
+      "url": "https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md",
+      "quote": "- **The machine:** 4 cores (Intel Xeon, AVX2 and AVX-512, no SHA-NI), 1 thread a core,\n  L2 1 MiB a core and L3 33 MiB shared (lscpu), 15 GB RAM."
+    },
+    {
+      "url": "https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md",
+      "quote": "| lbzip2 | 2.5 (C, the distribution's) | `lbzip2 -dc -n N` |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

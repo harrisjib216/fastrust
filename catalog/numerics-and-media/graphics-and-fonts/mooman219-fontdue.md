@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [2D graphics and font rendering](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0 OR Zlib` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0 OR Zlib` · 🟢 active
 
 > no_std pure-Rust glyph rasterizer and simple layout; 2020 charts show it ahead of rusttype, ab_glyph and FreeType, with no numbers in text.
 
@@ -20,9 +20,9 @@
 
 ## Verdict
 
-The README's charts show fontdue rasterizing a pangram faster than rusttype, ab_glyph and FreeType at every size and laying out text well ahead of glyph_brush_layout, but the charts date from September 2020, give no numbers in text and name no hardware. ab_glyph and rusttype have both gained a SIMD rasterizer since then, and no one has re-run the comparison.
+The README's charts show fontdue rasterizing a pangram faster than rusttype, ab_glyph and FreeType at every size and laying out text well ahead of glyph_brush_layout, but the charts date from September 2020, give no numbers in text and name no hardware. ab_glyph and rusttype have both gained a SIMD rasterizer since then. The one rerun, by the author of the competing TiTanF rasterizer in 2026, still has fontdue 0.9.3 1.7x to 4.5x faster than rusttype 0.9.3 and ab_glyph 0.2.32 from 10 to 320 px, though fontdue reuses 40 px curve geometry at large sizes.
 
-**Why tier D:** Numbers exist only in three chart images regenerated in September 2020, with no hardware, OS or rustc version; the criterion benchmarks that produced them are public in the repository's dev crate.
+**Why tier B:** fontdue's own numbers exist only in September 2020 chart images with no hardware, OS or rustc version; the author of the competing TiTanF rasterizer has since published text criterion medians for fontdue 0.9.3 against current rusttype and ab_glyph, with crate versions pinned but no hardware stated.
 
 ## Use it when
 
@@ -49,11 +49,12 @@ Fonts are fully parsed when loaded, and glyph outlines are converted up front in
 - All numbers are chart images last regenerated in September 2020; the benchmarks compare against ab_glyph 0.2.3 and rusttype 0.9.2, both since updated, with ab_glyph's rasterizer gaining runtime-selected AVX2 and SSE4.2 line drawing in 2022.
 - No hardware, OS, rustc version or FreeType build options are given, and the FreeType comparison is behind an optional feature in the dev crate.
 - Benchmarks are by fontdue's author.
+- TiTanF's author, who builds a competing rasterizer, timed fontdue 0.9.3, rusttype 0.9.3 and ab_glyph 0.2.32 in 2026 (criterion medians, hardware and rustc not stated) on an 84-character CJK and Latin string in NotoSansSC-Medium: fontdue took 54.3 µs at 10 px against 245.6 µs and 222.6 µs, and 4.02 ms at 320 px against 7.27 ms and 6.77 ms, with fontdue's tessellation tuned per size and reusing 40 px geometry above that.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > It strives to make interacting with fonts as fast as possible, and currently has the lowest end to end latency for a font rasterizer.
 >
@@ -86,5 +87,33 @@ Fonts are fully parsed when loaded, and glyph outlines are converted up front in
 > Add runtime detected AVX2 or SSE4.2 line drawing. Improves performance on compatible x86_64 CPUs.
 >
 > — [github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d4…](https://github.com/alexheretic/ab-glyph/blob/e38369ddd5cd95af6c21d0a88e05d49456ed540f/rasterizer/CHANGELOG.md)
+
+> A benchmark rasterizing an 84-character string of mixed complex CJK and Latin characters per iteration (NotoSansSC-Medium), criterion medians (`cargo bench` to reproduce). Fontdue is configured with its tessellation quality optimized for each size; TiTanF renders exact curves at every size.
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/README.md)
+
+> | Font Size | TiTanF | Fontdue | RustType | ab_glyph |
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/README.md)
+
+> | **10px** | 71.0 µs | **54.3 µs** | 245.6 µs | 222.6 µs |
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/README.md)
+
+> | **40px** | 237.3 µs | **178.2 µs** | 356.2 µs | 485.0 µs |
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/README.md)
+
+> | **320px** | **3.13 ms** | 4.02 ms | 7.27 ms | 6.77 ms |
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/README.md)
+
+> while Fontdue reuses geometry tessellated for 40px — at large sizes its curve error grows to several pixels.
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/README.md)
+
+> fontdue = "0.9.3" ab_glyph = "0.2.32" rusttype = "0.9.3"
+>
+> — [github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec…](https://github.com/Hoteira/titan-f/blob/5381f0e18832279a0102ac571f1df0063ec940ae/Cargo.toml)
 
 </details>

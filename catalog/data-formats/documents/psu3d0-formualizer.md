@@ -54,11 +54,12 @@ A formula filled down a column is stored as one template and one dependency node
 - Load plus first calculation counts xlsx import on both sides; calculation alone, measured only in the 0.10 run, narrows the gap to 0.44x overall
 - LibreOffice's listener startup is excluded while Formualizer is a fresh process per sample, which favours LibreOffice
 - The repository has IronCalc and HyperFormula benchmark adapters but publishes no results against them, so 'fastest open-source spreadsheet engine' is unmeasured
+- The only outside run, by the author of the competing xlstream evaluator on 2026-05-13 (Intel i9-10910, 128 GB RAM), had formualizer 0.5.6 take 2 h 8 min and 11,322 MB to evaluate a 100,000-row sheet with 30 formula columns, against 31.9 s and 2,081 MB for LibreOffice 26.2; that release is eight minor versions older than the 0.13.0 in the README, so it does not test the current numbers.
 
 ## Evidence
 
 <details>
-<summary>16 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > **Across all 52 workbooks and workloads, Formualizer takes about a fifth of the time and is faster in 50.** The overall time ratio is 0.184× (geometric mean). Native release measurements are from October 25, 2026; the saved LibreOffice baseline is from September 29.
 >
@@ -123,5 +124,17 @@ A formula filled down a column is stored as one template and one dependency node
 > version = "0.17.0"
 >
 > — [github.com/psu3d0/formualizer/blob/a8bd12daa24f9dc6b4d7e265ed25d77e…](https://github.com/psu3d0/formualizer/blob/a8bd12daa24f9dc6b4d7e265ed25d77e09c2c6a5/crates/formualizer/Cargo.toml)
+
+> Measured 2026-05-13 on 100k rows × 50 cols (20 data + 30 formula). Intel i9-10910, 128 GB RAM.
+>
+> — [github.com/cilladev/xlstream/blob/6348ada7a02c680d8f0fafa4498996904…](https://github.com/cilladev/xlstream/blob/6348ada7a02c680d8f0fafa44989969043cf84f4/docs/brief.md)
+
+> | LibreOffice | 26.2 | 31.9s | 2,081 MB | Graph |
+>
+> — [github.com/cilladev/xlstream/blob/6348ada7a02c680d8f0fafa4498996904…](https://github.com/cilladev/xlstream/blob/6348ada7a02c680d8f0fafa44989969043cf84f4/docs/brief.md)
+
+> | formualizer | 0.5.6 | 2h 8m | 11,322 MB | Full dependency graph |
+>
+> — [github.com/cilladev/xlstream/blob/6348ada7a02c680d8f0fafa4498996904…](https://github.com/cilladev/xlstream/blob/6348ada7a02c680d8f0fafa44989969043cf84f4/docs/brief.md)
 
 </details>

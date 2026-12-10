@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Clocks and timers](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > TSC-based clock with mockable time and a cached 'recent' time under 2 ns; its 100x lead over Instant::now was measured where the OS clock was unusually slow.
 
@@ -22,9 +22,9 @@
 
 ## Verdict
 
-quanta's benchmark notes put Instant::now at 9.7 ns against 1110.8 ns for std on a Ryzen 7 4800HS, over 100x, but a 1.1 µs std call means that machine's OS clock was not reading the TSC through the vDSO; the README itself claims only that Clock::now is on par with Instant::now, if not better. The one independent run, by the authors of the competing minstant on Linux with a TSC clocksource, had quanta 0.9 slower than std (31.6 vs 26.9 ns); 0.11 later removed a shared atomic update from Instant::now, and nobody has published a like-for-like run since. The clear wins are hosts with a slow OS clock and the cached Clock::recent at under 2 ns.
+quanta's benchmark notes put Instant::now at 9.7 ns against 1110.8 ns for std on a Ryzen 7 4800HS, over 100x, but a 1.1 µs std call means that machine's OS clock was not reading the TSC through the vDSO; the README itself claims only that Clock::now is on par with Instant::now, if not better. The one independent microbenchmark, by the authors of the competing minstant on Linux with a TSC clocksource, had quanta 0.9 slower than std (31.6 vs 26.9 ns); 0.11 later removed a shared atomic update from Instant::now, and nobody has published a like-for-like run since. The clear wins are hosts with a slow OS clock and the cached Clock::recent at under 2 ns.
 
-**Why tier C:** First-party criterion results from the public benches/ directory with the CPU named but no OS or rustc version. The only independent comparison, in minstant's README (a competing crate), measured quanta 0.9, before 0.11 changed Instant::now.
+**Why tier B:** quanta's own criterion results name the CPU but no OS or rustc version, and minstant's competing microbenchmark predates quanta 0.11. The porin rate limiter's author, who is not a competitor, has since timed quanta 0.12's Clock::now against std's Instant inside a limiter hit on a stated CPU.
 
 ## Use it when
 
@@ -54,13 +54,14 @@ Clock::now executes RDTSC (CNTVCT_EL0 on AArch64) and scales the count to nanose
 - First-party numbers from March 2023 (quanta 0.11), with no OS or rustc version stated; the CPU link in the notes points at a different processor's page
 - 1110.8 ns for std's Instant::now is about 40 times the 26.924 ns minstant's authors measured on Linux with the vDSO, which suggests the benchmark machine was not using the TSC clocksource; the 100x figure measures that machine's OS clock, not a typical Linux host
 - The README's own claim is only parity with Instant::now
-- The only independent comparison is by minstant's authors (a competing crate) in January 2022, on quanta 0.9, before 0.11 removed a shared atomic max from Instant::now; it has not been rerun
+- The only independent microbenchmark is by minstant's authors (a competing crate) in January 2022, on quanta 0.9, before 0.11 removed a shared atomic max from Instant::now; it has not been rerun
 - Single-call microbenchmarks
+- The porin rate limiter's author, who ships both clocks and does not compete with quanta, measured one in-memory limiter hit in late 2026 on one core of an i7-13700H (OS and rustc not stated): 59 ns with quanta 0.12's Clock::now against 70 ns with std's Instant::elapsed at 1,000 keys, and 75 against 86 ns at 100,000 keys, about 11 ns saved per call rather than a 100x gap (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>28 quotes from the sources, checked 2026-12-08</summary>
+<summary>33 quotes from the sources, checked 2026-12-10</summary>
 
 > `quanta` sits neck-and-neck with native OS time facilities: the cost of `Clock::now` is on par `Instant::now` from the stdlib, if not better.
 >
@@ -173,5 +174,25 @@ Clock::now executes RDTSC (CNTVCT_EL0 on AArch64) and scales the count to nanose
 > quanta = "0.9"
 >
 > — [github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db…](https://github.com/tikv/minstant/blob/0c5b096db5832c57974e530d00fdde705b6db11d/Cargo.toml)
+
+> One `hit` on the memory store, on one core of an i7-13700H, from `cargo bench --bench compare --features memory,quanta`:
+>
+> — [github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a654…](https://github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a6545d7/README.md)
+
+> | `QuantaClock` | 59 ns | 75 ns | | system clock | 70 ns | 86 ns |
+>
+> — [github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a654…](https://github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a6545d7/README.md)
+
+> impl Clock for MonotonicClock {     fn now(&self) -> Timestamp {         Timestamp(saturating_nanos(self.origin.elapsed()))
+>
+> — [github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a654…](https://github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a6545d7/src/clock.rs)
+
+> self.clock.now().saturating_duration_since(self.origin),
+>
+> — [github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a654…](https://github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a6545d7/src/clock.rs)
+
+> quanta = { version = "0.12.6", optional = true }
+>
+> — [github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a654…](https://github.com/YabetsZ/porin/blob/6a33e8e38de671165bbe47646cc50c4b1a6545d7/Cargo.toml)
 
 </details>

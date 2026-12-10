@@ -41,7 +41,8 @@
     "The twox_hash rows build a streaming hasher per call, which likely explains their 126 to 137 ns rather than the xxh3 algorithm",
     "No hardware, OS or rustc version; numbers from December 2021",
     "The README itself lists more inputs, more seeds and linkage fairness as unfinished work before claiming it is the fastest",
-    "No independent benchmark found"
+    "The only independent figures come from a competitor and cover 8-byte keys only (see below)",
+    "The author of the competing jamhash crate timed fastmurmur3 0.2.0 against xxhash-rust 0.8.15 xxh3_64 with criterion in August 2026 (AMD Ryzen 9 7945HX, rustc 1.97.1, LTO), hashing 14 fixed 8-byte keys passed through black_box: fastmurmur3 took 10.575 ns against 5.811 ns for XXH3, so with the constant-folding risk removed xxh3 was about 1.8x faster (derived from page data), reversing the README's ranking for that input size; the murmur3 crate was not in that run."
   ],
   "tradeoffs": [
     "No streaming (Hasher) interface in the benchmark; the API hashes a whole slice to a u128",
@@ -83,7 +84,23 @@
     {
       "url": "https://github.com/kurtbuilds/fastmurmur3/blob/cd5591142a33a754cc684385bf69d9e349b562fe/bench/bench.rs",
       "quote": "murmur3::murmur3_x64_128(&mut Cursor::new(SOURCE),0).unwrap()"
+    },
+    {
+      "url": "https://github.com/St4NNi/jamhash/blob/c8f98c5cb2d169b765299bcfbb34d644691673c9/README.md",
+      "quote": "on an AMD Ryzen 9 7945HX used rustc 1.97.1 (LLVM 22.1.6),\n`x86_64-unknown-linux-gnu`, `opt-level=3`, LTO, and one codegen unit:"
+    },
+    {
+      "url": "https://github.com/St4NNi/jamhash/blob/c8f98c5cb2d169b765299bcfbb34d644691673c9/README.md",
+      "quote": "| XXH3 `xxh3_64`, pre-encoded big-endian `u64` | 5.811 ns | 5.807–5.824 ns | 172.07 million/s |\n| fastmurmur3 `murmur3_x64_128`, low 64 bits, pre-encoded, seed 42 | 10.575 ns | 10.523–10.609 ns | 94.56 million/s |"
+    },
+    {
+      "url": "https://github.com/St4NNi/jamhash/blob/c8f98c5cb2d169b765299bcfbb34d644691673c9/README.md",
+      "quote": "Input selection and byte\nencoding were outside the measured operation, and inputs and outputs passed\nthrough `black_box`."
+    },
+    {
+      "url": "https://github.com/St4NNi/jamhash/blob/c8f98c5cb2d169b765299bcfbb34d644691673c9/Cargo.toml",
+      "quote": "fastmurmur3 = \"0.2.0\"\nxxhash-rust = { version = \"0.8.15\", features = [\"xxh3\"] }"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

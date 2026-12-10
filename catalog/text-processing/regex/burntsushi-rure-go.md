@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md) › [Regular expressions](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Go and C (cgo) over Rust's regex-capi` · `Unlicense OR MIT` · 🟡 stale
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Go and C (cgo) over Rust's regex-capi` · `Unlicense OR MIT` · 🟡 stale
 
 > cgo bindings that let Go programs use Rust's regex engine; 1.4x to 411x faster than Go's regexp on large haystacks in 2016, but slower on tiny inputs because of cgo call overhead.
 
@@ -21,9 +21,9 @@
 
 ## Verdict
 
-On Rust's own regex benchmarks over a 0.5 MB haystack, calling Rust's regex from Go is 1.4x to 411x faster than Go's regexp on all but one pattern, largely because Rust has a lazy DFA and Go's regexp does not. But cgo call overhead of about 220 ns makes it slower on small inputs (Go's MatchEasy1_32 is 86 ns vs 229 ns), RepeatedClassNegation is 4x slower, the author warns that Go's own suite is distorted by Rust's literal optimizations, and every number dates from 2016.
+On Rust's own regex benchmarks over a 0.5 MB haystack, calling Rust's regex from Go is 1.4x to 411x faster than Go's regexp on all but one pattern, largely because Rust has a lazy DFA and Go's regexp does not. But cgo call overhead of about 220 ns makes it slower on small inputs (Go's MatchEasy1_32 is 86 ns vs 229 ns), RepeatedClassNegation is 4x slower, the author warns that Go's own suite is distorted by Rust's literal optimizations, and the project's own numbers date from 2016. An independent 2023 run found it the fastest of six Go regex options when patterns ran one at a time, but put the gain on 100 MB at about 9x, not hundreds of times.
 
-**Why tier C:** First-party; the benchmark packages are in the repository and the README shows benchcmp output, but no machine, Go or Rust versions are given.
+**Why tier B:** The project's 2016 numbers (ported Rust regex suite and Go's own suite, no machine or versions) are backed by an independent 2023 benchmark by a Go developer with stated library versions and published code, run in Docker on Windows 11.
 
 ## Use it when
 
@@ -47,14 +47,15 @@ Rust's regex (like RE2) runs a lazy DFA, expands alternations and classes into l
 
 ## Problems with the evidence
 
-- All numbers are from April 2016; Go's regexp and Rust's regex have both changed since and none of it has been rerun
+- The project's own numbers are from April 2016; Go's regexp and Rust's regex have both changed since, and the project has not rerun them
 - The author says Go's own suite is dramatically distorted: Hard1 never runs the regex engine and the anchored Easy/Medium/Hard cases run in constant time in reverse
 - No machine or version information
+- Rustem Kamalov, a Go developer with no stake in either library, benchmarked rure-go (Rust regex 1.9.3) against Go's regexp and four other engines in August 2023, in Docker on Windows 11: on his fork of a cross-language regex benchmark (email, URI and IP patterns) rure-go took 8.05 ms in total against 1050.71 ms for Go's regexp, and on 100 MB of generated text with five patterns run one after another 2.49 s against 22.36 s (about 9x), but only 10.13 s against 26.49 s with the patterns combined into one alternation, and it failed to compile a group of 250 URI patterns that Go's regexp handled.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>23 quotes from the sources, checked 2026-12-10</summary>
 
 > Rust's regex engine hits a performance ceiling because of cgo function call    overhead. As a result, Go is faster on some benchmarks.
 >
@@ -111,5 +112,41 @@ Rust's regex (like RE2) runs a lazy DFA, expands alternations and classes into l
 > $ go test github.com/BurntSushi/rure-go/bench/rust -cpu 1 -run / -bench .
 >
 > — [github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e6598…](https://github.com/BurntSushi/rure-go/blob/8a0f52724b9120f12ee9529a398e65988bf56527/README.md)
+
+> Posted on Aug 26, 2023
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> rure-go (regex 1.9.3) - uses the Rust regex engine with CGo bindings.
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Go Rure 2.61 2.11 3.33 8.05
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Go 270.19 275.73 504.79 1050.71
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Pss. In this case, virtualization might have affected the results (the tests were performed in a Docker environment on Windows 11).
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Rure 0.173s 0.083s 0.069s 0.062s 2.11s 2.49s 10.13s
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Go regexp 11.22s 1.52s 3.62s 2.66s 3.32s 22.36s 26.49s
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Now it is hard to say that some solutions are 180 times faster than the standard library, the maximum gain is x8-9
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
+
+> Rure 0.38MB ❌ ❌ ❌ ❌ ❌
+>
+> — [dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg](https://dev.to/karust/best-regexp-alternative-for-go-benchmarks-plots-57jg)
 
 </details>

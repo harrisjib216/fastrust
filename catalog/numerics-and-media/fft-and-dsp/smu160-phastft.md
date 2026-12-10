@@ -56,11 +56,12 @@ An in-place radix-2^2 decimation-in-time Cooley-Tukey FFT on split real/imaginar
 - The FFTW series uses the fftw crate's default source build, which configures FFTW without SIMD, so FFTW's showing (1.26x to 3.88x slower than RustFFT on the large-size charts) understates a SIMD FFTW.
 - All published runs are on Apple Silicon (M2, and M1 in the independent run); no x86 results.
 - The independent astral4 run used PhastFT 0.2.1, which needed nightly portable SIMD, in July 2024, and timed plan creation along with each transform for both libraries.
+- The author of the competing fastfft crate timed PhastFT 0.4.1 single-threaded through its interleaved complex-number API, deinterleaving and allocating on every call, on an AMD Ryzen 7 7840HS in October 2026: across 20 power-of-two lengths it ran at 0.31x to 0.32x RustFFT 6.4.1's speed (geometric mean), and at 1,048,576 f32 points took 5.27 ms against 2.91 ms; PhastFT's split-array API, which its own charts use, was not measured.
 
 ## Evidence
 
 <details>
-<summary>28 quotes from the sources, checked 2026-12-08</summary>
+<summary>34 quotes from the sources, checked 2026-12-10</summary>
 
 > Performance competitive with other Rust implementations in a single thread, and much faster when multi-threaded
 >
@@ -173,5 +174,29 @@ An in-place radix-2^2 decimation-in-time Cooley-Tukey FFT on split real/imaginar
 > .arg("--with-pic") .arg("--enable-static") .arg("--disable-doc") .arg(format!("--prefix={}", out_dir.display())) .args(flags)
 >
 > — [github.com/rust-math/fftw/blob/496d3e0d8a13ad4f3d68c4c43d7db73cdcaa…](https://github.com/rust-math/fftw/blob/496d3e0d8a13ad4f3d68c4c43d7db73cdcaa9fb4/fftw-src/build.rs)
+
+> | f32 forward | 20 | 1.260× | 1.000× | 0.782× | 0.310× |
+>
+> — [github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573…](https://github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573e5a63b/docs/benchmarks/2026-10-16-mini-ryzen-four-library-comparison/summary.md)
+
+> | f64 forward | 20 | 1.332× | 1.000× | 0.987× | 0.320× |
+>
+> — [github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573…](https://github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573e5a63b/docs/benchmarks/2026-10-16-mini-ryzen-four-library-comparison/summary.md)
+
+> - RustFFT 6.4.1: automatic SIMD planner; preallocated scratch; `process_with_scratch`.
+>
+> — [github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573…](https://github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573e5a63b/docs/benchmarks/2026-10-16-mini-ryzen-four-library-comparison/summary.md)
+
+> - PhastFT 0.4.1: `complex-nums` interleaved API with reused `PlannerDit32/64`; `parallel` disabled. Each timed call deinterleaves into two temporary vectors, transforms, allocates a complex vector to recombine, and copies the result back. Allocation, conversion, copy and deallocation are included.
+>
+> — [github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573…](https://github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573e5a63b/docs/benchmarks/2026-10-16-mini-ryzen-four-library-comparison/summary.md)
+
+> - CPU: AMD Ryzen 7 7840HS w/ Radeon 780M Graphics; host `mini-ryzen`; CPU 2, siblings `2,10`.
+>
+> — [github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573…](https://github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573e5a63b/docs/benchmarks/2026-10-16-mini-ryzen-four-library-comparison/summary.md)
+
+> | 1,048,576 | 1,896,047.000 | 2,907,500.000 | 4,937,470.000 | 5,273,265.000 |
+>
+> — [github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573…](https://github.com/inhesrom/fastfft/blob/9936530f9e835889eaa1243b99bdc8b573e5a63b/docs/benchmarks/2026-10-16-mini-ryzen-four-library-comparison/summary.md)
 
 </details>

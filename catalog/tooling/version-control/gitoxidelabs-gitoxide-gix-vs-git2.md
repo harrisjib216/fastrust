@@ -52,11 +52,12 @@ gix leaves out work git2 does by default, such as verifying every object it read
 - GitButler configured git2 to stop verifying objects so the comparison would be fair, which says part of git2's gap is a default that can be switched off
 - The reports date from April 2022 to July 2025; both libraries have changed since
 - The 16s git2 and 11s Git checkout figures come from a September 2025 report that only projected a gix time, so they show git2 slower than Git, not a measured gix speedup
+- The authors of weavatrix-git, a competing read-only Git library, timed gix 0.86.0 against git2 0.21.0 (vendored libgit2) on Windows with Rust 1.88 in July 2026, after checking both returned identical results: on a 2,000-commit fixture gix walked 1,000 commits in 0.884 ms against 1.552 ms (p50) and 3.940 against 10.483 ms when reopening the repository, read a 10,000-path index in 1.100 against 1.489 ms, and served 1,000 cached object reads in 0.068 against 5.640 ms, so 1.35x to 2.7x on most operations (derived from page data), in line with the modest like-for-like gains described here; these are synthetic fixtures, not the ported projects.
 
 ## Evidence
 
 <details>
-<summary>16 quotes from the sources, checked 2026-12-08</summary>
+<summary>23 quotes from the sources, checked 2026-12-10</summary>
 
 > `onefetch` is now ~2.2x faster in the repositories I tested and is more correct as well.
 >
@@ -121,5 +122,33 @@ gix leaves out work git2 does by default, such as verifying every object it read
 > * [ ] push
 >
 > — [github.com/GitoxideLabs/gitoxide/blob/94a3ea52f21adffe8cf7d04dd8c40…](https://github.com/GitoxideLabs/gitoxide/blob/94a3ea52f21adffe8cf7d04dd8c409fc7f7396c7/README.md)
+
+> The separate, non-published `tools/competitor-bench` crate pins [`gix` 0.86.0](https://docs.rs/gix/0.86.0) and [`git2` 0.21.0](https://docs.rs/git2/0.21.0).
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
+
+> Windows, Rust 1.88 MSVC, release builds, 2026-07-27:
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
+
+> | history warm, 1,000 | 0.355/0.635 ms | 0.884/1.444 ms | 1.552/2.184 ms |
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
+
+> | history reopen, 1,000 | 2.521/3.443 ms | 3.940/5.212 ms | 10.483/12.165 ms |
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
+
+> | cached object, 1,000 reads | 0.082/0.121 ms | 0.068/0.101 ms | 5.640/9.184 ms |
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
+
+> | warm canonical paths | 1.160/1.778 ms | 1.100/1.702 ms | 1.489/2.150 ms |
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
+
+> | reopen + canonical paths | 5.225/8.738 ms | 7.745/11.755 ms | 11.251/16.942 ms |
+>
+> — [docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md](https://docs.rs/crate/weavatrix-git/0.3.1/source/BENCHMARKS.md)
 
 </details>

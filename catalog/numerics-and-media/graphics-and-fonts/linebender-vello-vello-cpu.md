@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [2D graphics and font rendering](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `Apache-2.0 OR MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `Apache-2.0 OR MIT` · 🟢 active
 
 > Linebender's CPU 2D renderer; about 3-5x faster than Cairo and 3-8x faster than tiny-skia single-threaded in the Blend2D benchmark, more with threads.
 
@@ -25,7 +25,7 @@
 
 In the November 2026 run of the Blend2D benchmark, single-threaded Vello CPU beats Cairo 1.18 in 129 to 141 of 145 tests, with a geometric mean of 2.9x to 3.9x on an i9-14900K and 3.8x to 5.3x on an M1 Pro, and beats tiny-skia by 2.9x to 8.3x. With 8 threads the lead over single-threaded Cairo grows to 7x to 14x. It is still slower than Cairo on axis-aligned stroked rectangles and pixel-aligned pattern fills, and Blend2D is 1.5x to 1.8x faster than it.
 
-**Why tier C:** First-party: the run is by Vello CPU's author, using the public Blend2D benchmark harness with his C++ backends, and the CPUs and OSes are stated, but the Vello CPU and tiny-skia versions, rustc version and build flags are not recorded with the results.
+**Why tier B:** Partly independent. The Cairo numbers are first-party, from Vello CPU's author running the public Blend2D harness with his own backends, with CPUs and OSes stated but versions and build flags not recorded. The tiny-skia comparison has been rerun by the competing 2D-Engine project, single-threaded on an i7-8700K, with vello_cpu 0.4 2.8x to 3.6x faster on three shape scenes, inside the 2.9x to 4.8x range of the first-party x86 run.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ Paths are flattened and rasterized into sparse strips: runs of anti-aliased cove
 - Cairo ran on Windows for the x86 numbers; Cairo's SIMD paths may differ from a Linux build.
 - Skia was only measured on the M1 Pro, and the backends for Vello CPU and tiny-skia live in a fork of blend2d-apps, not upstream.
 - Synthetic shape-throughput tests; text rendering and full-scene workloads are not measured.
+- The authors of the competing 2D-Engine renderer timed vello_cpu 0.4 against tiny-skia 0.11 in 2026 (one thread, i7-8700K, 1920x1080 scenes): level on one full-surface rectangle and 2.8x to 3.6x faster on 960 rounded rectangles, 256 circles and 192 stroked rings (derived from page data); Cairo was not in that comparison.
 
 ## Evidence
 
 <details>
-<summary>22 quotes from the sources, checked 2026-12-08</summary>
+<summary>28 quotes from the sources, checked 2026-12-10</summary>
 
 > Performance benchmarks can be found [here](https://laurenzv.github.io/vello_chart/), As can be seen, Vello CPU achieves compelling performance on both, aarch64 and x86 platforms.
 >
@@ -147,5 +148,29 @@ Paths are flattened and rasterized into sparse strips: runs of anti-aliased cove
 > message("-- [blend2d-apps] adding support for vello-cpu")
 >
 > — [github.com/LaurenzV/blend2d-apps/blob/d9117a3d0ef64be6a2f7664ee0b63…](https://github.com/LaurenzV/blend2d-apps/blob/d9117a3d0ef64be6a2f7664ee0b63383e045d6a3/CMakeLists.txt)
+
+> Median ms per frame at 1920×1080, one thread, i7-8700K:
+>
+> — [github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0…](https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md)
+
+> | Scene | **2D-Engine** | tiny-skia 0.11 | vello_cpu 0.4 |
+>
+> — [github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0…](https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md)
+
+> | One full-surface rect | 2.3 | 0.53 | 0.53 |
+>
+> — [github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0…](https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md)
+
+> | 960 rounded rects | 42.4 | 8.6 | 3.1 |
+>
+> — [github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0…](https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md)
+
+> | 256 circles | 64.5 | 13.2 | 3.7 |
+>
+> — [github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0…](https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md)
+
+> | 192 stroked rings | 42.5 | 12.3 | 3.6 |
+>
+> — [github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0…](https://github.com/Open-Tech-Foundation/2D-Engine/blob/fec7219610e2931c65c0a3913da8061a31121a74/README.md)
 
 </details>

@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Compression](../README.md) › [Zstandard, LZ4, Snappy and Brotli](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT` · 🟢 active
 
 > A pure-Rust bzip2 compressor and decompressor whose single-core compression is 2.2-2.4x the speed of the reference bzip2 and whose all-core speed beats lbzip2 by 1.3-1.8x.
 
@@ -25,7 +25,7 @@
 
 On an Apple M4 and an i7-13700K, pbz2 on one core compresses 2.2-2.4x faster than bzip2 and decompresses 2.6-2.8x faster; on all cores it is 15-29x bzip2 and 1.3-1.8x lbzip2, the fastest established parallel tool. The numbers are first-party, with unnamed inputs and no versions for the other tools, and output size is not reported.
 
-**Why tier C:** First-party hyperfine runs with both CPUs and the OS for one of them stated, and the measuring commands documented, but no rustc or tool versions and no description of the 300 MB tarball.
+**Why tier B:** pbz2's own hyperfine runs state both CPUs but no rustc or tool versions and do not identify the 300 MB tarball; the mibz2 authors independently timed pbz2 0.2.0's decompression against lbzip2 2.5 with interleaved rounds, a stated machine and a published harness, but not its compression.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ bzip2 blocks are independent, so each block is compressed or decompressed on its
 - Compressed sizes are not reported, so speed is not shown at equal ratio
 - Versions of bzip2, lbzip2, pbzip2 and 7-Zip are not given, and the 300 MB tarball is not identified
 - A very young project (first release September 2026)
+- The mibz2 authors, who build a competing bzip2 decoder, timed pbz2 0.2.0's decompression in October 2026 on a 4-core Intel Xeon VM against lbzip2 2.5 and others on a 79.2 MB Wikidata JSON slice, every output checked against libbzip2: at 4 threads pbz2 took 6.69 s to lbzip2 -n4's 13.58 s (2.03x), with a paired wall-time ratio of 0.54; compression was not tested.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > Level 9, fastest of five interleaved runs. "All cores" is pbz2's default; the other parallel tools get the same thread count.
 >
@@ -84,5 +85,29 @@ bzip2 blocks are independent, so each block is compressed or decompressed on its
 > hyperfine -N --output=null 'target/release/pbz2 -c -n1 file' 'target/release/pbz2 -dc -n1 file.bz2'
 >
 > — [github.com/soof-golan/pbz2/blob/16f835f40f76bb803af6f7e90dec2efcccc…](https://github.com/soof-golan/pbz2/blob/16f835f40f76bb803af6f7e90dec2efccccae41d/docs/how-it-works.md)
+
+> pbz2 0.2.0 ties mibz2** on both wall and total CPU, at 1 thread and at 4. Both are about 1.85× lbzip2
+>
+> — [github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0…](https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md)
+
+> | pbz2 | 6.69 / 8.46 | 162 | 2.03× | 22.3 / 27.8 | 33 MB | 0.06 s | yes |
+>
+> — [github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0…](https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md)
+
+> | lbzip2 `-n4` | 13.58 / 14.62 | 80 | 1 | 52.3 / 56.1 | 43 MB | 0.04 s | yes |
+>
+> — [github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0…](https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md)
+
+> | 4 | pbz2 / lbzip2 `-n4` | 0.54 (0.45–0.64) | 0.47 (0.38–0.58) |
+>
+> — [github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0…](https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md)
+
+> - **The machine:** 4 cores (Intel Xeon, AVX2 and AVX-512, no SHA-NI), 1 thread a core,   L2 1 MiB a core and L3 33 MiB shared (lscpu), 15 GB RAM.
+>
+> — [github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0…](https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md)
+
+> | lbzip2 | 2.5 (C, the distribution's) | `lbzip2 -dc -n N` |
+>
+> — [github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0…](https://github.com/lmmx/mibz2/blob/b1681693c357c8f7d7fb74cfbb2b0722284f5be0/docs/journal/2026-10-27-bz2-bakeoff.md)
 
 </details>

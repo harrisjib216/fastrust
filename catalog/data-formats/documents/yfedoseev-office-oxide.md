@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Documents, PDF and office formats](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Text extraction for DOCX, XLSX, PPTX, DOC, XLS and PPT; 5x to 10x faster than the Python libraries, but not the fastest: calamine reads XLSX quicker.
 
@@ -25,7 +25,7 @@
 
 The README's narrower claim holds in its own run: mean time per file was 5.2x to 9.8x lower than python-docx, openpyxl, python-pptx and xlrd (derived from page data). The crates.io tagline, "the fastest Office document processing library", does not: the calamine crate read XLSX faster (4.2 vs 6.2 ms, though doing less work), Apache POI and Tika were left out by choice, and the 10,386-file collection is not published.
 
-**Why tier C:** First-party. The harness (scripts/bench.sh, bench_rust, bench_python.py) is in the repository and the CPU, rustc 1.98 with LTO, Python 3.12 and every competitor version are stated, but the file collection behind the current tables is not published, so the run cannot be repeated.
+**Why tier B:** Independent reruns by competitors. pptxboss's author timed office-oxide against python-pptx on 631 public .pptx files and found it about 6.5x faster, in line with the README's 5.2x, and extend-hq's DOCX benchmark found it faster than docx-rs on 1,000 files; the README's own 10,386-file collection is still unpublished.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ Each format has a native Rust reader: OOXML parts are parsed with quick-xml stra
 - Python and command-line figures are single runs, and the command-line tools pay process start-up on every file
 - "Pass" only means no error was returned, not that the extracted text was checked
 - Apache POI and Apache Tika are excluded, so "fastest" covers only native and Python libraries
+- Two competing parser projects reran it in 2026: pptxboss's author, calling each engine from Python on an Apple M3 Pro over 631 public test-suite decks, measured office-oxide 0.1.10 at 3,163 files/s against 488 for python-pptx 1.0.2, about 6.5x, but 2.5x behind pptxboss on one thread (both derived from page data); extend-hq's duke-pages benchmark on 1,000 DOCX files (shared machine) put office_oxide 0.1.15 at a 0.750 ms median parse against 1.193 ms for docx-rs 0.4.22 and 0.673 ms for duke-pages.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>26 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmarked on **10,386 files** (the project's local test collection: 3,519 .docx, 3,367 .xlsx, 1,123 .pptx, 780 .doc, 1,180 .xls, 417 .ppt), run on 2026-10-29. Single-thread, release build with LTO, 30 s timeout per file for the Python and command-line tools, warm disk cache.
 >
@@ -131,5 +132,37 @@ Each format has a native Rust reader: OOXML parts are parsed with quick-xml stra
 > The fastest Office document processing library
 >
 > — [crates.io/api/v1/crates/office_oxide](https://crates.io/api/v1/crates/office_oxide)
+
+> Text extraction from Python over the 737 `.pptx` files of the LibreOffice, Apache POI, python-pptx, pandoc and Open XML SDK test suites, best of 3 per file after a warm-up pass, aggregated over the 631 files every engine handled, Apple M3 Pro.
+>
+> — [github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c…](https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md)
+
+> | office-oxide | 3,163 | 6,867 |
+>
+> — [github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c…](https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md)
+
+> | python-pptx | 488 | 1,060 |
+>
+> — [github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c…](https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md)
+
+> | pptxboss, one thread (`threads=1`) | 7,942 | 17,243 |
+>
+> — [github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c…](https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/README.md)
+
+> 0.1.10
+>
+> — [github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c…](https://github.com/4thel00z/pptxboss/blob/c22230cbcb8ca57cd7b1b1534199d239c939d4d0/benchmarks/results.json)
+
+> Comparison versions: docx-rs **0.4.22**, office_oxide **0.1.15**, undoc **0.27.1**.
+>
+> — [github.com/extend-hq/rust-office/blob/197241b4a3305e5f122c47853a765…](https://github.com/extend-hq/rust-office/blob/197241b4a3305e5f122c47853a76515b57d4fdcc/docs/docx-benchmarks.md)
+
+> | docx-rs | 999/1,000 | 1.193 ms | 9.499 ms | 99.740% | 99.747% |
+>
+> — [github.com/extend-hq/rust-office/blob/197241b4a3305e5f122c47853a765…](https://github.com/extend-hq/rust-office/blob/197241b4a3305e5f122c47853a76515b57d4fdcc/docs/docx-benchmarks.md)
+
+> | office_oxide | 1,000/1,000 | 0.750 ms | 5.380 ms | 99.917% | 99.926% |
+>
+> — [github.com/extend-hq/rust-office/blob/197241b4a3305e5f122c47853a765…](https://github.com/extend-hq/rust-office/blob/197241b4a3305e5f122c47853a76515b57d4fdcc/docs/docx-benchmarks.md)
 
 </details>

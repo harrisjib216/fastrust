@@ -48,11 +48,12 @@ Each distinct byte in the key set gets one bit, and every node stores its allowe
 - The HashMap-vs-trie-hard read results by miss rate are only in PNG charts
 - One workload from one company; no hardware or rustc version given
 - Production confirmation is based on 9 and 4 sampled stack traces
+- BlueCat's competing fast_radix_trie crate benchmarked trie-hard 0.1 with criterion (README as of November 2026, hardware not stated) on the top one million domains reversed: looking up every entry took 355.59 ms with trie-hard against 669.68 ms for radix_trie and 451.81 ms for fast_radix_trie, while building the trie took 1.0870 s against 862.44 ms for radix_trie, which agrees with the README's fast-reads, slow-loading trade-off; HashMap was not in that lookup comparison.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > our original clear_internal_headers function runs in an average of 3.65µs
 >
@@ -93,5 +94,21 @@ Each distinct byte in the key set gets one bit, and every node stores its allowe
 > Here is a chart showing the time taken to read 10k entries from a map that consists of 119 entries
 >
 > — [github.com/cloudflare/trie-hard/blob/a1687fe51410b2df9fc020e1fb0b61…](https://github.com/cloudflare/trie-hard/blob/a1687fe51410b2df9fc020e1fb0b61c8320a9ed2/README.md)
+
+> domains trie insert comparison/TrieHard insert                         time:   [1.0824 s 1.0870 s 1.0919 s] domains trie insert comparison/radix_trie::Trie insert                         time:   [856.71 ms 862.44 ms 868.34 ms]
+>
+> — [github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae4256444…](https://github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae42564443682e78aa63df76e6241da12/README.md)
+
+> get (times are for getting all 1 million entries)
+>
+> — [github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae4256444…](https://github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae42564443682e78aa63df76e6241da12/README.md)
+
+> domains trie get comparison/TrieHard get*                         time:   [352.87 ms 355.59 ms 358.43 ms] domains trie get comparison/radix_trie::Trie get                         time:   [665.16 ms 669.68 ms 674.39 ms]
+>
+> — [github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae4256444…](https://github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae42564443682e78aa63df76e6241da12/README.md)
+
+> trie-hard = "0.1.0"
+>
+> — [github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae4256444…](https://github.com/bluecatengineering/fast_radix_trie/blob/ede8572ae42564443682e78aa63df76e6241da12/Cargo.toml)
 
 </details>

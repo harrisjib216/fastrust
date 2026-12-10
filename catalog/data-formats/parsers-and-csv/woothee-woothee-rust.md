@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Parsers and CSV](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0` · 🟢 active
 
 > Rust port of Project Woothee's rule-based user-agent parser; its bench is about 185x faster than uaparser per parse, but woothee extracts far less.
 
@@ -23,7 +23,7 @@
 
 The README's nightly bench parses three user agents in 1,490.25 ns with woothee against 276,041.65 ns with uaparser, about 185x faster (derived from page data), and needs no 193 ms regexes.yaml load. But the two don't do the same job. woothee's small set of hand-written rules returns browser, OS, category and vendor, while uap-core's large regex list also identifies devices and covers far more agents. And three strings are too few to show throughput on real traffic.
 
-**Why tier C:** First-party. The bench file is in the repository, but the hardware and nightly version aren't stated and only three user-agent strings are timed.
+**Why tier B:** Independent rerun. The author of the competing user-agent-classifier crate timed woothee 0.13 against user-agent-parser 0.5, a different Rust parser built on the same uap-core regex list, over 150 User-Agent strings and found woothee about 118x faster, close to the README's 185x. Hardware is not stated there either, and uaparser 0.6.4 itself was not rerun.
 
 ## Use it when
 
@@ -52,11 +52,12 @@ Instead of a list of hundreds of regexes tried in order, woothee runs a fixed se
 - create_parser_woothee measures nothing: woothee's regexes are lazy statics compiled on the first parse, so their setup cost is hidden in the parse benchmark's warm-up rather than shown as zero
 - uaparser 0.6.4 is the regex-list implementation; the ua-parser project's newer uap-rust crate prefilters regexes and is much faster than a linear scan, and it isn't compared
 - The numbers were re-run in November 2026 on unreleased code: the latest crates.io release, 0.13.0, dates from October 2021
+- In a 2026 divan run by the author of the competing user-agent-classifier crate (hardware not stated), woothee 0.13 parsed that project's 150 test User-Agent strings in 98 µs against 11.54 ms for user-agent-parser 0.5, another uap-core regexes.yaml parser, about 118x faster (derived from page data); the same project's comparison notes that woothee misses recent bots and email clients.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > test bench_stabilizer       ... bench:           0.25 ns/iter (+/- 0.01) test create_parser_uaparser ... bench: 193,413,350.00 ns/iter (+/- 2,899,137.53) test create_parser_woothee  ... bench:           0.25 ns/iter (+/- 0.02) test parse_uaparser         ... bench:     276,041.65 ns/iter (+/- 6,581.72) test parse_woothee          ... bench:       1,490.25 ns/iter (+/- 32.03)
 >
@@ -81,5 +82,29 @@ Instead of a list of hundreds of regexes tried in order, woothee runs a fixed se
 > uaparser = "0.6.4"
 >
 > — [github.com/woothee/woothee-rust/blob/9ebc35bbadadfbdc18f1eba911d0d2…](https://github.com/woothee/woothee-rust/blob/9ebc35bbadadfbdc18f1eba911d0d28d382dd176/Cargo.toml)
+
+> `crates/benchmarks` compares `user-agent-classifier` against `woothee` and `user-agent-parser` over the `User-Agent` strings in `parsed_user_agent_test_cases.json`
+>
+> — [github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bf…](https://github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bfd2b395f50a6a37750d4c/crates/user-agent-classifier/README.md)
+
+> | `woothee`               | 98 µs          | 979.5 Kitem/s | 443 allocs (13.55 KB) |
+>
+> — [github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bf…](https://github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bfd2b395f50a6a37750d4c/crates/user-agent-classifier/README.md)
+
+> | `user-agent-parser`     | 11.54 ms       | 8.318 Kitem/s | 254 allocs (14.92 KB) |
+>
+> — [github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bf…](https://github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bfd2b395f50a6a37750d4c/crates/user-agent-classifier/README.md)
+
+> | [`user-agent-parser`](https://github.com/magiclen/user-agent-parser)         | Rust             | MIT (`uap-core`: Apache-2.0) | `product`, `os`, `device` (requires `regexes.yaml` at runtime)                |
+>
+> — [github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bf…](https://github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bfd2b395f50a6a37750d4c/robot-comparison.md)
+
+> user-agent-parser = "0.5"
+>
+> — [github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bf…](https://github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bfd2b395f50a6a37750d4c/crates/benchmarks/Cargo.toml)
+
+> woothee = "0.13"
+>
+> — [github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bf…](https://github.com/ccouzens/user-agent-classifier/blob/45cc25b29cc5b12759bfd2b395f50a6a37750d4c/crates/benchmarks/Cargo.toml)
 
 </details>

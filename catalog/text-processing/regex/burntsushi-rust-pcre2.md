@@ -49,11 +49,12 @@ PCRE2's JIT compiles each pattern to native machine code for its backtracking ma
 
 - Geometric means over different benchmark subsets (34 for pcre2/jit, 38 for rust/regex)
 - No CPU, OS or flags stated
+- The authors of regexr, a competing regex engine, published a seven-pattern comparison in December 2025 (no hardware, date or regex version stated; dropped from their README in October 2026): pcre2 0.2 with JIT ran 3.6x to 3.7x the regex crate's speed on log parsing, about 2.1x on URL extraction and 1.7x on Unicode letters, but 0.72x to 0.85x on HTML tags and word boundaries and 0.12x to 0.15x on alternation, a mixed picture in line with rebar's.
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-10-28</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > | pcre2/jit | 10.47 2025-10-21 | 6.00 | 34 |
 >
@@ -102,5 +103,17 @@ PCRE2's JIT compiles each pattern to native machine code for its backtracking ma
 > There are no specific plans in place to build out the wrapper further
 >
 > — [github.com/BurntSushi/rust-pcre2/blob/master/README.md](https://github.com/BurntSushi/rust-pcre2/blob/master/README.md)
+
+> **Highlights** (speedup vs `regex` crate):
+>
+> — [github.com/ml-rust/regexr/blob/69dd8aee687eaaa632057bb0b13763e55e23…](https://github.com/ml-rust/regexr/blob/69dd8aee687eaaa632057bb0b13763e55e239744/README.md)
+
+> | log_parsing      | 0.80-0.84x     | **3.91-4.09x** | 3.57-3.71x  | | url_extraction   | 0.81-0.83x     | **1.95-1.99x** | 2.10-2.13x  | | unicode_letters  | **1.24x**      | **1.43-1.44x** | 1.65-1.72x  | | html_tags        | 0.82-0.87x     | **1.33-1.43x** | 0.80-0.85x  | | word_boundary    | **1.19-1.24x** | **1.15-1.19x** | 0.72-0.74x  | | email_validation | 0.99-1.00x     | 1.00-1.11x     | …
+>
+> — [github.com/ml-rust/regexr/blob/69dd8aee687eaaa632057bb0b13763e55e23…](https://github.com/ml-rust/regexr/blob/69dd8aee687eaaa632057bb0b13763e55e239744/README.md)
+
+> pcre2 = "0.2"
+>
+> — [github.com/ml-rust/regexr/blob/69dd8aee687eaaa632057bb0b13763e55e23…](https://github.com/ml-rust/regexr/blob/69dd8aee687eaaa632057bb0b13763e55e239744/Cargo.toml)
 
 </details>

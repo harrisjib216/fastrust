@@ -41,7 +41,8 @@
     "Measured from a commit plus uncommitted changes on one Windows laptop, no compiler version",
     "Rivals were forced single-threaded with an exact gap, matching microlp's defaults rather than how HiGHS or SCIP are usually run",
     "LP wins are on instances solved in milliseconds, where process-independent setup costs dominate",
-    "Benchmark run and written up by microlp's maintainers"
+    "Benchmark run and written up by microlp's maintainers",
+    "solver-arena, by the author of the competing feasible solver, ran microlp 0.7.0 and HiGHS 1.16.0 single-threaded on an Apple M5 Pro (data generated 2026-12-03); in its per-problem data (numbers from page data) microlp was faster only on the tiny afiro LP and 4x to 74x slower on the eight larger Netlib and Kennington LPs, and it timed out at 30 s on 6 of 14 MIPLIB 2017 instances where HiGHS timed out on 2, though it was faster on flugpl, gr4x6, dcmulti and misc07."
   ],
   "tradeoffs": [
     "The README disclaims any guarantee that solutions are optimal or that the solver is bug-free",
@@ -115,7 +116,31 @@
     {
       "url": "https://github.com/Specy/microlp/blob/404dbe523a3cdc1018f6ca997304d91b6b1765e4/benchmark/Cargo.toml",
       "quote": "highs = { version = \"2.4.0\", optional = true }"
+    },
+    {
+      "url": "https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md",
+      "quote": "> **Disclosure:** Created and maintained by the author of [feasible](https://github.com/cgaray/feasible)."
+    },
+    {
+      "url": "https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md",
+      "quote": "| [HiGHS](https://highs.dev) | 1.16.0 | **WASM + Native** | C++ | MIT | LP, QP, MIP |"
+    },
+    {
+      "url": "https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md",
+      "quote": "| [microlp](https://github.com/Specy/microlp) | 0.7.0 | **WASM + Native** | Rust | MIT | LP, MIP |"
+    },
+    {
+      "url": "https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/README.md",
+      "quote": "Every native solver (`libhighs`, `libglpk`, `libCbc`, `russcip`, `feasible`, `clarabel`, `microlp`, `lpsolve`) is called in-process with model construction excluded from timing (`threads=1`, `mip_rel_gap=1e-4`, `timeout=30s`, median of 3 for solves <= 250 ms)."
+    },
+    {
+      "url": "https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/site/data/benchmarks.json",
+      "quote": "Apple M5 Pro (18 cores, 48 GB RAM, macOS 27.2.1)"
+    },
+    {
+      "url": "https://github.com/cgaray/solver-arena/blob/f12ccf1b0e1a85c27028a4d0e54506c52a641ff4/site/data/benchmarks.json",
+      "quote": "2026-12-03"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
