@@ -41,7 +41,8 @@
     "The inputs are short English words (at most four edits), so the bit-parallel algorithm always fits in one machine word",
     "No hardware or compiler is stated",
     "The README's '1 million times faster' than Norvig's algorithm and '1,870 times faster' than BK-trees come from earlier benchmarks of the C# implementation against C# baselines, not from this crate",
-    "The 2.8× lookup speedup compares the crate with its own previous release, not with another library"
+    "The 2.8× lookup speedup compares the crate with its own previous release, not with another library",
+    "The competing SymSpellCppPy project benchmarked symspell_rs 7.0.1 in its docs (one pinned Ryzen 9 9900X core, rustc 1.100 with LTO, medians of seven rounds, edit distance 2): 1,000 noisy lookups took 2.07 ms against 5.27 ms for SymSpellCppPy called from Python and 39.30 ms for pure-Python symspellpy 6.10.2, and one spelling correction 0.502 µs against 1.93 µs; this tests whole lookups, not the OSA distance against strsim, and the C++ side includes Python binding overhead."
   ],
   "tradeoffs": [
     "The symmetric-delete index trades memory and build time for lookup speed",
@@ -95,7 +96,23 @@
     {
       "url": "https://seekstorm.com/blog/symspell-vs-bk-tree/",
       "quote": "I compared three C# implementations of the BK-Tree"
+    },
+    {
+      "url": "https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst",
+      "quote": "All runs used the same English unigram and bigram files in this repository, the same 1,000 noisy queries, a dictionary edit distance of 2, and a prefix length of 7. Values are medians of seven rounds on one pinned AMD Ryzen 9 9900X core on Linux x86-64. The Python runs used CPython 3.13.15. Rust used rustc 1.100.0 in release mode with link-time optimization."
+    },
+    {
+      "url": "https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst",
+      "quote": "* - Spelling correction\n     - 1.93 µs\n     - 0.502 µs\n     - 0.496 µs"
+    },
+    {
+      "url": "https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst",
+      "quote": "* - 1,000 noisy queries\n     - 5.27 ms\n     - 2.07 ms\n     - 2.01 ms"
+    },
+    {
+      "url": "https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst",
+      "quote": "* - 1,000 noisy queries\n     - 5.27 ms\n     - 39.30 ms\n     - 19.28 ms"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

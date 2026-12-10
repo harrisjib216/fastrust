@@ -40,7 +40,8 @@
   "caveats": [
     "First-party benchmark with no hardware or toolchain stated; the author calls it an initial version",
     "Results date from January 2025 with redb 2.4 and rusqlite 0.32; the crate now depends on redb 3.0",
-    "SQLite ran with default pragmas (rollback journal, synchronous FULL), as Native DB ran with redb's durable defaults"
+    "SQLite ran with default pragmas (rollback journal, synchronous FULL), as Native DB ran with redb's durable defaults",
+    "The competing Factomic database's README (Ryzen 7 9800X3D, Windows 11, Samsung 990 PRO, native_db 0.8.2 on redb with Immediate durability against rusqlite 0.43 in WAL with synchronous=FULL) found the same pattern with current versions: native_db read one key 3.1x faster than SQLite (824 ns vs 2.565 µs) but committed 100 writes slightly slower (3.058 vs 2.849 ms) and read 100-key ranges 1.8x slower (15.41 vs 8.70 µs), and plain redb beat native_db on every row."
   ],
   "tradeoffs": [
     "Single-file redb backend: one writer at a time",
@@ -98,7 +99,35 @@
     {
       "url": "https://github.com/vincent-herlemont/native_db/blob/0074e6825f31646ecf329a69cea29b27f0b54abc/Cargo.toml",
       "quote": "rusqlite = { version = \"0.32.1\", features = [\"bundled\"] }"
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "Specs: AMD Ryzen 7 9800X3D, 94 GiB RAM, Windows 11 Home 26200, Samsung SSD 990 PRO 1TB."
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "- native_db 0.8.2"
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "| Benchmark | Factomic | fjall | redb | rusqlite | heed | native_db |"
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "| `commit_100` | 1.577 ms | 1.769 ms | 2.872 ms | 2.849 ms | 273.2 µs | 3.058 ms |"
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "| `point_read` | 785 ns | 314 ns | 755 ns | 2.565 µs | 149 ns | 824 ns |"
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "| `range_read_100` | 18.13 µs | 14.51 µs | 8.78 µs | 8.70 µs | 5.03 µs | 15.41 µs |"
+    },
+    {
+      "url": "https://github.com/Monitor221hz/factomic/blob/726347eaad62eb4693d34ae9a7cd0ff5fc8887af/README.md",
+      "quote": "Comparisons use fjall `SyncAll`, redb/native_db `Immediate`, SQLite WAL with `synchronous=FULL`, and normal durable LMDB commits."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
