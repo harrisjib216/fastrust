@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Base64, hex and encoding](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `Apache-2.0 OR MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `Apache-2.0 OR MIT` · 🟢 active
 
 > Mail-stack codec library (Base64, Base32, quoted-printable, RFC 2047, UTF-7, PEM) measured 9.6-11x faster than base64's default engine and 3.9-4.8x faster than data-encoding at Base32.
 
@@ -24,7 +24,7 @@
 
 On a 4-vCPU AMD EPYC Zen 2 VM, encodify encoded base64 11.0x and decoded it 9.6x faster than the base64 crate's default engine at 64 KiB, and ran Base32 4.8x (encode) and 3.9x (decode) faster than data-encoding and 20.0x and 11.0x faster than the base32 crate. At 32 bytes the leads shrink to 1.6x-2.6x. base64 0.23's opt-in SIMD engine was not in that comparison; an independent December 2026 run that included it still had encodify 1.7x-2.2x faster encoding and 1.2x-2.0x faster decoding at 64 KiB on Zen 5, Sapphire Rapids and Graviton4, so the base64 lead shrinks against it but does not disappear. The Base32, MIME and quoted-printable gains have no such caveat.
 
-**Why tier C:** First-party criterion benchmarks with public code covering every crate compared; the CPUs are named only as Apple M5 Max and an AMD EPYC Zen 2 VM, with no rustc version and no lockfile.
+**Why tier B:** The README's criterion benchmarks are first-party (public code, CPUs named only as Apple M5 Max and an AMD EPYC Zen 2 VM); an independent benchmark in a competing crate's repository (yolow64, November 2026, CPU, rustc version and method stated) measured encodify against base64's scalar engine and found a similar 7.6x-8.6x lead at 64 KiB and 1 MiB.
 
 ## Use it when
 
@@ -56,11 +56,12 @@ SIMD kernels for Base64 and Base32 (NEON on aarch64, SSSE3 and AVX2 on x86 chose
 - 1.0.1 fixed --cfg encodify_scalar, which in 1.0.0 did not force the portable fallbacks; the README's fallback tables were published with 1.0.0
 - The base32 crate allocates on every call while the other crates write into buffers, which inflates its gap
 - An independent run in the base64-turbo README (criterion, one core of AWS c8a/c7i/c8g.large, about 2026-12-01, encodify 1.x) did compare encodify with base64 0.23's Simd engine at 64 KiB: encodify encoded 2.2x, 2.0x and 1.7x faster (29.9 vs 13.5, 18.2 vs 9.2 and 9.2 vs 5.5 GiB/s on Zen 5, Sapphire Rapids and Graviton4) and decoded 1.2x, 1.5x and 2.0x faster (33.4 vs 27.6, 21.5 vs 14.1, 10.3 vs 5.2 GiB/s) (ratios derived from page data); base64-turbo itself was faster than both.
+- An independent run in the benchmarks README of yolow64, a competing base64 crate (snapshot of 2026-11-27, Intel Core i7-10700 with AVX2, Rust 1.99, one pinned core, medians of three processes), timed encodify 1.0.2 against base64 0.23.1's scalar GeneralPurpose engine: at 64 KiB encodify encoded 21.3 vs 2.5 GB/s (8.5x) and decoded 18.0 vs 2.1 GB/s (8.6x), and at 1 MiB 18.9 vs 2.5 (7.6x) and 16.2 vs 2.1 (7.7x), a little below the README's 11.0x and 9.6x on Zen 2 (ratios derived from page data); base64 0.23.1's Simd engine reached 10.0 and 12.2 GB/s at 64 KiB in the same run.
 
 ## Evidence
 
 <details>
-<summary>24 quotes from the sources, checked 2026-12-09</summary>
+<summary>30 quotes from the sources, checked 2026-12-10</summary>
 
 > Encoders are measured in bytes of input per second and decoders in bytes of output per second, in GB/s (10^9 bytes).
 >
@@ -157,5 +158,29 @@ SIMD kernels for Base64 and Base32 (NEON on aarch64, SSSE3 and AVX2 on x86 chose
 > let std_engine = Simd::standard(GeneralPurposeConfig::new());
 >
 > — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/encoding_bench.rs)
+
+> | base64-scalar | [`base64`](https://crates.io/crates/base64) 0.23.1 | `GeneralPurpose` (default features disabled for this engine) |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | encodify | [`encodify`](https://crates.io/crates/encodify) 1.0.2 | `base64::STANDARD`; `base64::MIME` for CRLF |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> - Intel Core i7-10700 (Comet Lake), Linux x86-64, AVX2/BMI2, no AVX-512. - Rust 1.99.0, release profile, fat LTO, one codegen unit.
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> the full 8-library tables below remain at the v0.4.0 snapshot (2026-11-27)
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> ### Large input throughput, GB/s (higher is better)  Encode:  | Input | yolow64 | base64-scalar | base64-simd-engine | base64-simd | base64-turbo | encodify | simdutf | Turbo-Base64 (default) | |---:|---:|---:|---:|---:|---:|---:|---:|---:| | 8192 | 23.0 | 2.5 | 10.1 | 10.8 | 21.0 | 21.4 | 19.4 | **23.8** | | 65536 | 23.3 | 2.5 | 10.0 | 10.7 | 21.1 | 21.3 | 19.2 | **23.5** | | 1048576 | **22.6** |…
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> Decode:  | Input | yolow64 | base64-scalar | base64-simd-engine | base64-simd | base64-turbo | encodify | simdutf | Turbo-Base64 (full) | |---:|---:|---:|---:|---:|---:|---:|---:|---:| | 8192 | **21.7** | 2.1 | 12.4 | 8.1 | 18.9 | 19.7 | 16.1 | 19.4 | | 65536 | **21.5** | 2.1 | 12.2 | 7.9 | 17.8 | 18.0 | 14.3 | 19.5 | | 1048576 | **21.5** | 2.1 | 10.7 | 7.7 | 15.9 | 16.2 | 12.8 | 16.2 |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
 
 </details>

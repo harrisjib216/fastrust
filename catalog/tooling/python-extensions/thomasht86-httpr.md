@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Rust-powered Python packages](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust core (PyO3, reqwest) with a Python API` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust core (PyO3, reqwest) with a Python API` · `MIT` · 🟢 active
 
 > requests/httpx-style HTTP client on Rust's reqwest; 1.6-2.4x faster than requests sync and 15x faster than httpx async in its weekly benchmark, about level with pycurl.
 
@@ -24,7 +24,7 @@
 
 In the project's weekly comparison (400 requests to a local server), httpr is the fastest sync client: 0.63 s vs 1.00 s for requests and 0.92 s for httpx on 200 KB responses, 2.4x faster than requests on 5 KB responses, and 4.1x faster than requests from 32 threads. Async, it is 15x faster than httpx and 2.2x faster than aiohttp on 200 KB bodies, though aiohttp beat it on small uncompressed JSON (0.30 vs 0.44 s). pycurl is within 5%.
 
-**Why tier C:** First-party; the benchmark script and raw CSVs are public and library versions are listed, but it runs on an unspecified GitHub runner with no Python version on the page.
+**Why tier B:** Beyond the project's own weekly comparison (public script and raw CSVs, library versions listed, unspecified GitHub runner), an independent local-server benchmark in a competing project's README (httpxr, March 2026, versions pinned in its lockfile, hardware not stated) also measures httpr against httpx and finds it faster sync and async.
 
 ## Use it when
 
@@ -49,11 +49,12 @@ Connection handling, TLS, HTTP parsing and gzip decoding run in reqwest on a Rus
 
 - First-party benchmark against a local server, where client overhead dominates
 - aiohttp was faster on small uncompressed JSON responses
+- An independent comparison in the README of httpxr, a competing Rust-backed httpx port (commit of March 2026, httpr 0.4.0 and httpx 0.28.1 per its uv.lock, local uvicorn server, medians of 100 rounds, hardware not stated, benchmark script not in the repository at that commit), also found httpr ahead of httpx: 0.15 vs 0.34 ms for a single GET, 6.73 vs 19.13 ms for 50 sequential GETs and 7.40 vs 70.51 ms for 50 concurrent GETs, though pyreqwest edged it on sequential and concurrent runs and aiohttp on concurrent ones.
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-09</summary>
+<summary>21 quotes from the sources, checked 2026-12-10</summary>
 
 > **Blazing fast http-client** for Python in Rust 🦀 that can be used as drop-in replacement for `httpx` and `requests` in most cases.
 >
@@ -110,5 +111,33 @@ Connection handling, TLS, HTTP parsing and gzip decoding run in reqwest on a Rus
 > | requests 2.34.2 | 0.98 | 0.51 | 0.34 | 1.61 | 0.69 | 0.38 |
 >
 > — [github.com/thomasht86/httpr/blob/399554922096fa7952a90d83b92432619c…](https://github.com/thomasht86/httpr/blob/399554922096fa7952a90d83b92432619ca5bd87/dev/bench/compare/comparison.md)
+
+> All benchmarks run against **10 HTTP libraries** on a local ASGI server (uvicorn), 100 rounds each.
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/README.md)
+
+> | Scenario | httpxr | httpr | pyreqwest | ry | aiohttp | curl_cffi | urllib3 | rnet | httpx | niquests |
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/README.md)
+
+> | Single GET | **0.23** | 0.15 | 0.17 | 0.19 | 0.22 | 0.23 | 0.31 | 0.33 | 0.34 | 0.43 |
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/README.md)
+
+> | 50 Sequential GETs | **7.05** | 6.73 | 6.10 | 9.34 | 9.50 | 12.35 | 13.34 | 15.80 | 19.13 | 19.28 |
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/README.md)
+
+> | 50 Concurrent GETs | **4.83** | 7.40 | 6.53 | 7.39 | 6.63 | 11.39 | 14.19 | 9.50 | 70.51 | 20.62 |
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/README.md)
+
+> name = "httpr" version = "0.4.0"
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/uv.lock)
+
+> name = "httpx" version = "0.28.1"
+>
+> — [raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133…](https://raw.githubusercontent.com/bmsuisse/httpxr/d53a6fa4458fc6df557cc8133eb6e3e94d01fa11/uv.lock)
 
 </details>

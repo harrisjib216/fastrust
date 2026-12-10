@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Base64, hex and encoding](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > The base64 crate's own SIMD engine (0.23+): 3.7x faster encode and up to 7.1x faster decode than its scalar engine, if you opt in.
 
@@ -24,7 +24,7 @@
 
 The default base64 crate gained SIMD engines in 0.23.0 (2026-07-23). Its PR measured 3.7x-3.8x faster encoding and 6.5x-7.1x faster decoding than the scalar engine on AVX2, with instruction counts down 4.7x-7.1x. The speedup is opt-in: STANDARD and the prelude constants are still scalar, so callers must construct engine::Simd.
 
-**Why tier C:** First-party PR numbers from public criterion and Callgrind benchmarks; the machine is only described as AVX2, x86-64-v3.
+**Why tier B:** The PR's numbers are first-party from public criterion and Callgrind benchmarks on an unnamed AVX2 machine; an independent benchmark in a competing crate's repository (yolow64, November 2026, CPU, rustc version and method stated) measured the same Simd-versus-scalar comparison and found 3.7x-4.0x encode and 5.1x-5.8x decode gains on large inputs.
 
 ## Use it when
 
@@ -53,12 +53,13 @@ Implements Wojciech Muła's vectorized base64 algorithms: AVX2 uses a multiply-b
 - First-party speedup numbers on an unnamed machine
 - Only 3 KiB and 3 MiB inputs were measured; short inputs may gain less
 - Wall-clock and instruction counts are from the PR description, not a published report
-- A third-party run in the base64-turbo README (criterion, one core of AWS c8a/c7i/c8g.large, about 2026-12-01) measured the Simd engine of base64 0.23 at 64 KiB at 13.5 / 27.6 GiB/s encode / decode on Zen 5, 9.2 / 14.1 on Sapphire Rapids and 5.5 / 5.2 on Graviton4, level with or ahead of base64-simd 0.8; it did not time the scalar engine, so the speedup itself is still first-party only.
+- A third-party run in the base64-turbo README (criterion, one core of AWS c8a/c7i/c8g.large, about 2026-12-01) measured the Simd engine of base64 0.23 at 64 KiB at 13.5 / 27.6 GiB/s encode / decode on Zen 5, 9.2 / 14.1 on Sapphire Rapids and 5.5 / 5.2 on Graviton4, level with or ahead of base64-simd 0.8; it did not time the scalar engine.
+- An independent run in the benchmarks README of yolow64, a competing base64 crate (snapshot of 2026-11-27, Intel Core i7-10700, Rust 1.99, one pinned core, base64 0.23.1, medians of three processes), did time both engines: the Simd engine encoded 4.0x faster than the scalar GeneralPurpose engine at 4 KiB and 64 KiB and 3.7x at 1 MiB (9.9, 10.0 and 9.2 vs 2.5 GB/s), close to the PR's 3.7x-3.8x, and decoded 5.3x, 5.8x and 5.1x faster (11.2, 12.2 and 10.7 vs 2.1 GB/s), short of the PR's 6.5x-7.1x; encoding 8 to 96 bytes it was slightly slower than the scalar engine, e.g. 35.44 vs 33.63 ns for 64 bytes (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-09</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > | encode_slice | 3 KiB | 22,245 -> 4,741        (4.7x)  | 1.73 us -> 468 ns   (3.7x)  |
 >
@@ -107,5 +108,37 @@ Implements Wojciech Muła's vectorized base64 algorithms: AVX2 uses a multiply-b
 > let std_engine = Simd::standard(GeneralPurposeConfig::new());
 >
 > — [tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9…](https://tee-git.com/hacer-bark/base64-turbo/raw/commit/d16f89a16ff26d34aaa9cae69151b223b4761ab3/benches/encoding_bench.rs)
+
+> | base64-scalar | [`base64`](https://crates.io/crates/base64) 0.23.1 | `GeneralPurpose` (default features disabled for this engine) | | base64-simd-engine | `base64` 0.23.1 | `Simd` engine, runtime AVX2 |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> - Intel Core i7-10700 (Comet Lake), Linux x86-64, AVX2/BMI2, no AVX-512. - Rust 1.99.0, release profile, fat LTO, one codegen unit.
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> the full 8-library tables below remain at the v0.4.0 snapshot (2026-11-27)
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> ### Large input throughput, GB/s (higher is better)  Encode:  | Input | yolow64 | base64-scalar | base64-simd-engine | base64-simd | base64-turbo | encodify | simdutf | Turbo-Base64 (default) | |---:|---:|---:|---:|---:|---:|---:|---:|---:| | 8192 | 23.0 | 2.5 | 10.1 | 10.8 | 21.0 | 21.4 | 19.4 | **23.8** | | 65536 | 23.3 | 2.5 | 10.0 | 10.7 | 21.1 | 21.3 | 19.2 | **23.5** | | 1048576 | **22.6** |…
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> Decode:  | Input | yolow64 | base64-scalar | base64-simd-engine | base64-simd | base64-turbo | encodify | simdutf | Turbo-Base64 (full) | |---:|---:|---:|---:|---:|---:|---:|---:|---:| | 8192 | **21.7** | 2.1 | 12.4 | 8.1 | 18.9 | 19.7 | 16.1 | 19.4 | | 65536 | **21.5** | 2.1 | 12.2 | 7.9 | 17.8 | 18.0 | 14.3 | 19.5 | | 1048576 | **21.5** | 2.1 | 10.7 | 7.7 | 15.9 | 16.2 | 12.8 | 16.2 |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | 4096 | **23.4** | 2.5 | 9.9 | 10.7 | 20.3 | 21.2 | 18.7 | 23.2 |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | 4096 | 19.3 | 2.1 | 11.2 | 7.6 | 17.0 | 17.6 | 14.3 | **26.1** |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
+
+> | 64 | **8.66** | 33.63 | 35.44 | 15.12 | 19.30 | 13.46 | 19.37 | 12.27 |
+>
+> — [raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12…](https://raw.githubusercontent.com/yolow92/yolow64/59e2ece089f86b1e4af9a7b12b6ccfa54f7b8689/benchmarks/README.md)
 
 </details>

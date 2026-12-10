@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Rust-powered npm packages (napi-rs and WebAssembly)](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust (SWC-based) with napi-rs bindings` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust (SWC-based) with napi-rs bindings` · `Apache-2.0` · 🟢 active
 
 > Alpha Vue single-file-component compiler in Rust; about 6.8x faster than @vue/compiler-sfc single-threaded in its own 2023 benchmark, with the 63x headline coming from 23 threads.
 
@@ -24,7 +24,7 @@
 
 Single-threaded, the napi binding compiled the test component at 6,464 ops/s against 954 for @vue/compiler-sfc, about 6.8x. The headline 60,329 ops/s comes from 23 libuv threads, and the benchmark's own cycle function multiplies each threaded case's ops/s by its thread count before comparing it with the single-threaded JavaScript compiler. The numbers are from November 2023 against Vue 3.3.8, on one component, and the project is still alpha: the README lists patch flags and some context-variable cases as not yet matching the official output.
 
-**Why tier C:** First-party benny benchmark in the repository with the CPU and OS stated, but no Node.js or Rust versions and no saved raw output beyond the README excerpt.
+**Why tier B:** First-party benny benchmark in the repository with the CPU and OS stated, but no Node.js or Rust versions and no saved raw output beyond the README excerpt. An October 2026 outside CI run by a Vue core team member, with runner, Node.js and package versions published, times the same single-threaded compile against @vue/compiler-sfc on 200 files and checks the output.
 
 ## Use it when
 
@@ -48,14 +48,15 @@ Parsing uses swc_html_parser and script/TypeScript transforms run on SWC's AST i
 ## Problems with the evidence
 
 - The 60,329 ops/s figure multiplies each threaded case by its thread count (bench.mts) and compares 23 threads with single-threaded JavaScript
-- Measured in November 2023 against @vue/compiler-sfc 3.3.8; neither compiler has been re-measured since
+- The README's numbers are from November 2023 against @vue/compiler-sfc 3.3.8
 - One fixture component; no Node.js or Rust versions recorded
 - The README still describes the compiler as alpha with output differences in patch flags and context variables
+- Outside run (October 2026, CI benchmark suite by Vue core team member Carlos Rodrigues, who also writes the competing Verter compiler; 4-CPU Intel Xeon Platinum 8573C Linux runner, Node 22, 200 generated SFC files with script, template and style changed between passes, 5 runs after 1 warmup): @fervid/napi 0.4.1 compileSync took 46.9 ms against 276.6 ms warm and 505.2 ms in a fresh process for @vue/compiler-sfc 3.5.44, about 5.9x and 10.8x faster (derived from page data), but the suite left fervid unranked because 22 of the 200 files compiled to JavaScript that does not parse.
 
 ## Evidence
 
 <details>
-<summary>7 quotes from the sources, checked 2026-12-09</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > @vue/compiler-sfc:     954 ops/s, ±1.15%     | slowest, 98.42% slower
 >
@@ -84,5 +85,37 @@ Parsing uses swc_html_parser and script/TypeScript transforms run on SWC's AST i
 > result.ops *= +match[1]
 >
 > — [github.com/phoenix-ru/fervid/blob/1a7d2dc4aebd474081bcf357366815c28…](https://github.com/phoenix-ru/fervid/blob/1a7d2dc4aebd474081bcf357366815c2873cc2cc/crates/fervid_napi/benchmark/bench.mts)
+
+> - **Generated:** 2026-10-19T21:23:23.900Z
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> - **Fixture:** `fixtures/200` (200 files)
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> - **Runner:** Linux · linux/x64 · 4 CPUs · INTEL(R) XEON(R) PLATINUM 8573C · 15.6 GB · Node v22.23.3
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> | Vue compiler-sfc 3.5 reference (render + CSS, 1T) | 505.2 ms | 501.1 ms | 3.6 ms | 0.7% | 1.00x | **276.6 ms** |
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> | fervid compileSync (1T) ⚠ | (46.9 ms) | (45.4 ms) | (0.9 ms) | (1.9%) | not ranked | (46.9 ms) |
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> FAILED CODEGEN VALIDITY GATE — 22/200 files compiled to output that is not parseable JavaScript/TypeScript
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> | @fervid/napi | 0.4.1 |
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
+
+> | @vue/compiler-sfc | 3.5.44 |
+>
+> — [raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1…](https://raw.githubusercontent.com/pikax/vue-benchmarks/e0e40322dcaf282dd3a1dc55f2896b830d24527f/docs/compiler.md)
 
 </details>

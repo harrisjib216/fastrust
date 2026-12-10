@@ -48,11 +48,12 @@ Files are tokenized and hashed in parallel in native code rather than in one Nod
 - Hardware and core count not stated; jscpd-rs is multithreaded and jscpd is not
 - Benchmarks on shallow clones at one commit each, three repositories
 - Single author; no release since June 2026
+- Upstream has since been rewritten: jscpd's own author, now a direct competitor, timed jscpd-rs (npm v0.1.12) at 111 ms against 84 ms for the Rust-based jscpd v5 on upstream's 547-file, 21,645-line fixtures directory (one wall-clock run, Apple Silicon); that benchmark does not include the Node.js jscpd v4 this project compares against, so it neither confirms nor refutes the 53-58x figure.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-09</summary>
+<summary>10 quotes from the sources, checked 2026-12-10</summary>
 
 > Recorded public benchmark baselines show 50x+ speedups over upstream on the covered repositories. The compatibility gate is coverage-first: on the same inputs and options, `jscpd-rs` must not miss duplicated source lines reported by upstream `jscpd`.
 >
@@ -77,5 +78,21 @@ Files are tokenized and hashed in parallel in native code rather than in one Nod
 > Extra Rust duplicates are allowed while compatibility converges
 >
 > — [github.com/vv-bogdanov/jscpd-rs/blob/42ecfa75610520db11a5b29ac53cb8…](https://github.com/vv-bogdanov/jscpd-rs/blob/42ecfa75610520db11a5b29ac53cb80d145d8054/README.md)
+
+> Six copy/paste detection tools were benchmarked against the `fixtures/` directory (547 files, 21,645 lines across 150+ language formats).
+>
+> — [raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf32…](https://raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md)
+
+> **Hardware:** Apple Silicon (Darwin arm64)
+>
+> — [raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf32…](https://raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md)
+
+> | jscpd@5 | 84ms | 347 | 212 | 9,133 | | jscpd-rs | 111ms | 360 | 222 | 10,317 |
+>
+> — [raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf32…](https://raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md)
+
+> - **jscpd-rs** (npm v0.1.12) reports 222 clones and 10,317 duplicate lines
+>
+> — [raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf32…](https://raw.githubusercontent.com/kucherenko/jscpd/a3fb4a40ee9e4142da1bbf321fc9d50d0687c6a3/benchmark/BENCHMARK.md)
 
 </details>
