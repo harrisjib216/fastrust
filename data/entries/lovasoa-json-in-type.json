@@ -6,8 +6,8 @@
   "baseline": "serde_json 1.x serialization (the json! macro and #[derive(Serialize)]), circa 2019",
   "verdict": "downgrade",
   "verdict_reason": "The 'order of magnitude' figure is against serde_json's json! macro, which first builds a heap-allocated Value map: 189 vs 2,593 ns for 8 nested objects. For the like-for-like case, a derived struct, the criterion report shows 605 vs 752 ns, about 1.24x (derived from page data); plain strings encode about 1.4x faster, but strings full of escapes are about 1.6x slower (244 vs 150 µs). The crate has not changed since 2019.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party criterion reports with the benchmark source in the repository and the CPU named; the rustc and serde_json versions are not stated.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party criterion reports with the benchmark source in the repository and the CPU named, plus Crate Race, an unaffiliated automated benchmark (rustc 1.31.1, January 2019), which repeated the macro comparison: json_in_type's json_object! against serde_json 1.0.34's json! and the json crate.",
   "claimed_speedup": "Criterion slope estimates, json_in_type vs serde_json: 8 nested objects via macro 189.12 ns vs 2.5929 us; simple object via macro 476.67 ns vs 1.3623 us; simple object via derive 604.92 ns vs 751.52 ns; 1600-byte string 1.1969 GiB/s vs 832.62 MiB/s; string with many special characters 243.71 us vs 149.65 us (json_in_type slower). Derive case about 1.24x faster, special-character strings about 1.6x slower (derived from page data)",
   "workload": "Encoding to a String: a JSON object nested 8 deep built with each library's macro, a small object {void, list, hello} built by macro and by derive, plain strings of 100, 1,600 and 25,600 bytes, and a string with many characters that need escaping.",
   "metric": "time per encode and throughput",
@@ -41,7 +41,8 @@
     "The headline comparison is against serde_json's json! macro, which allocates a Value tree, not against serialize-from-struct",
     "Measured in 2019 against the serde_json of the time; serde_json has had escaping and float-formatting work since",
     "rustc and exact dependency versions are not stated",
-    "No commits since 2019"
+    "No commits since 2019",
+    "Independent: Crate Race (Veniamin Ilmer, unaffiliated; bencher, Intel Core i5-6600, Windows 7, rustc 1.31.1, results committed January 2019) built and serialised JSON with json_in_type 1.0.0's json_object! against serde_json 1.0.34's json! macro and json 0.11.13: 0.083 vs 0.673 vs 0.126 us for one entry and 1.405 vs 31.322 vs 8.262 us for 100 nested objects, about 22x faster than serde_json (derived from page data); like the author's headline, this is the macro path, not serialisation from a derived struct."
   ],
   "tradeoffs": [
     "Serialization only",
@@ -103,7 +104,47 @@
     {
       "url": "https://github.com/lovasoa/json_in_type/blob/4cf620734817ff391b6564a86394e4def8a4cd7d/Cargo.toml",
       "quote": "ryu-ecmascript = \"0.1\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "| **[json_in_type](https://crates.io/crates/json_in_type)** | *0.083* | *1.578* | *1.405* |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "| **[json](https://crates.io/crates/json)** | 0.126 | 6.537 | 8.262 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "| **[serde_json](https://crates.io/crates/serde_json)** | 0.673 | - | 31.322 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "Speed units are in microseconds per iteration. Less is better."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "**Nested**: 100 nested entries, each inside of the other."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "json_in_type = \"1.0.0\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "serde_json = \"1.0.34\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/README.md",
+      "quote": "rustc 1.31.1 (b6c32da9b 2018-12-18)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/_serde_json.rs",
+      "quote": "let json_build = json!({"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/json_build/_json_in_type.rs",
+      "quote": "let json_build = json_object!{"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

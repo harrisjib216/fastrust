@@ -51,11 +51,12 @@ One pass finds an approximate longest nondecreasing subsequence, Dropsort-style:
 - The numbers in text are rounded readings of chart images; the harness at HEAD compares only against sort and sort_unstable, not the crates in the charts.
 - sort-research-rs found it loses changes a comparison made through interior mutability when that comparison panics (its second kind of 'observation safety'), reported as issue 23.
 - The only outside numbers are from the author of count_sort, a u8 counting-sort crate, in February 2020 (criterion, no hardware or rustc stated): on uniformly random Vec<u8>, dmsort was about 10% to 14% slower than sort_unstable from 1024 elements up (85.214 against 77.200 us at 4096, 3.4867 against 3.1294 ms at 262144) but several times faster than the then-current merge-sort Vec::sort (derived from page data), consistent with the README's warning about heavily disordered input; mostly sorted data was not tested.
+- Independent: Crate Race, Veniamin Ilmer's automated cross-crate benchmark (unaffiliated with any of the crates; bencher, Intel Core i5-6600, Windows 7, rustc 1.31.1, results committed January 2019), sorted 10,000 u32 with dmsort 1.0.0 and std's sort_unstable (then pdqsort): 239.727 vs 215.558 us on shuffled input, 50.285 vs 6.265 us already sorted and 22.778 vs 8.871 us reversed, so dmsort was slower in every case; partly sorted input, the case dmsort targets, was not tested.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-10</summary>
+<summary>24 quotes from the sources, checked 2026-12-10</summary>
 
 > Drop-Merge sort is 2-5 times faster than quicksort when sorting long lists (10k elements or more) in cases where >80% of the data is already in order, while being considerably simpler to implement than other adaptive sorting algorithms.
 >
@@ -124,5 +125,33 @@ One pass finds an approximate longest nondecreasing subsequence, Dropsort-style:
 > dmsort = "1.0"
 >
 > — [github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc3928…](https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/Cargo.toml)
+
+> | **std** | 0.037 | *6.265* | *8.871* | 215.558 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> | **[dmsort](https://crates.io/crates/dmsort)** | 0.036 | 50.285 | 22.778 | 239.727 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> Speed units are in microseconds per iteration. Less is better.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> dmsort = "1.0.0"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> rustc 1.31.1 (b6c32da9b 2018-12-18)
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> test_vec.sort_unstable();
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_std.rs)
+
+> dmsort::sort(&mut test_vec);
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_dmsort.rs)
 
 </details>
