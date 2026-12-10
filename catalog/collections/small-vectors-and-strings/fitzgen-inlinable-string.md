@@ -51,11 +51,12 @@ Strings of up to INLINE_STRING_CAPACITY bytes (30 on 64-bit targets) live in a f
 - The 1 ns/iter result for building a small string suggests the benchmark body was partly optimized away
 - Error bars (for example 31 ns +/- 10) overlap the differences on the large-string cases
 - The README itself calls them very micro benchmarks
+- The author of the competing arraystring crate benchmarked inlinable_string 0.1 against String in January 2019 on an undisclosed machine that was also streaming video: building a small string took 29.3 ns against 32.5 ns for String, so nowhere near the README's 1 ns vs 26 ns, while clone (16.8 vs 33.3 ns) and push_str (2.9 vs 28.1 ns) were faster; the rows are labelled 30 bytes for inlinable-string and 19 bytes for String, so the inputs may not be identical.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > ## But is it actually faster than using `std::string::String`?
 >
@@ -92,5 +93,21 @@ Strings of up to INLINE_STRING_CAPACITY bytes (30 on 64-bit targets) live in a f
 > pub const INLINE_STRING_CAPACITY: usize = 30;
 >
 > — [github.com/fitzgen/inlinable_string/blob/f7c0a330e1ebc5223925e8c956…](https://github.com/fitzgen/inlinable_string/blob/f7c0a330e1ebc5223925e8c956f5e7075c13b182/src/inline_string.rs)
+
+> *These benchmarks ran while I streamed video and used my computer (with* **non-disclosed specs**) *as usual, so don't take the actual times too seriously, just focus on the comparison*
+>
+> — [github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d…](https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/README.md)
+
+> string (19 bytes)             clone                 33.295 ns string (19 bytes)             from                  32.512 ns string (19 bytes)             push str              28.128 ns
+>
+> — [github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d…](https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/README.md)
+
+> inlinable-string (30 bytes)   clone                 16.751 ns inlinable-string (30 bytes)   from_str              29.310 ns inlinable-string (30 bytes)   push_str               2.865 ns
+>
+> — [github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d…](https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/README.md)
+
+> inlinable_string = "0.1"
+>
+> — [github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d…](https://github.com/paulocsanz/arraystring/blob/e5bf79fae2e9f7e26a75df24c06d46d541ecf8b8/Cargo.toml)
 
 </details>

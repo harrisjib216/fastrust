@@ -48,11 +48,12 @@ It uses curve25519-dalek's Ristretto group with the parallel Edwards formulas in
 - Monero's Bulletproofs implementation in the table has been replaced by Bulletproofs+ (2022)
 - Different groups (ristretto255 vs secp256k1 vs ed25519) are compared
 - Crate published from the zkcrypto fork of the original dalek-cryptography repository
+- The HashWires authors at Novi Financial, who propose a competing range-proof scheme, ran bulletproofs 4.0.0 around June 2021 on a MacBook Pro with a 2.4 GHz 8-core Core i9: a 64-bit range proof took 12,099 µs to prove and 1,555 µs to verify, or 6,516 and 938 µs with AVX2, in line with the README's own figures, but they did not time libsecp256k1 or Monero, so the speedup over those is not retested.
 
 ## Evidence
 
 <details>
-<summary>2 quotes from the sources, checked 2026-12-08</summary>
+<summary>6 quotes from the sources, checked 2026-12-10</summary>
 
 > This library implements Bulletproofs using [Ristretto][ristretto], using the `ristretto255` implementation in [`curve25519-dalek`][curve25519_dalek].  When using the [parallel formulas][parallel_edwards] in the `curve25519-dalek` AVX2 backend, it can verify 64-bit rangeproofs **approximately twice as fast** as the original `libsecp256k1`-based Bulletproofs implementation.
 >
@@ -61,5 +62,21 @@ It uses curve25519-dalek's Ristretto group with the parallel Edwards formulas in
 > The following table gives comparative timings for proving and verification of a 64-bit rangeproof on an Intel Skylake-X i7-7800X (@3.5GHz, Turbo Boost disabled).  Times are in microseconds (lower is better), with the relative speed compared to the fastest implementation.  | Implementation | Group            | Proving (μs) |       rel | Verification (μs) |       rel | |----------------|------------…
 >
 > — [github.com/zkcrypto/bulletproofs/blob/04bce4e66013ff857ed462fd42062…](https://github.com/zkcrypto/bulletproofs/blob/04bce4e66013ff857ed462fd4206210544101461/README.md)
+
+> The benchmarks were run on a MacBook Pro2.4 GHz 8-Core Intel Core i9 CPU with 32GB or RAM.
+>
+> — [github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0…](https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/README.md)
+
+> | Bulletproofs            | 71          | 12099      | 1555         | | Bulletproofs AVX2       | 36          | 6516       | 938          |
+>
+> — [github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0…](https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/README.md)
+
+> Efficiency comparison (in microseconds) between Bulletproofs with and without AVX2 support, and HashWires for 64-bit  integers, different bases and hash functions.
+>
+> — [github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0…](https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/README.md)
+
+> bulletproofs = "4.0.0"
+>
+> — [github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0…](https://github.com/novifinancial/hashwires/blob/473f726f243c8ac1329d9eccda0947f0a111311e/Cargo.toml)
 
 </details>

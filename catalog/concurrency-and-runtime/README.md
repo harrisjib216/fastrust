@@ -395,7 +395,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**minstant (TSC-based Instant)**](clocks-and-timers/tikv-minstant.md) | Drop-in std::time::Instant that reads the TSC directly on Linux x86; 2.6x faster than std's Instant::now in a 2022 run, and no faster on other platforms. | C | ✅ Holds up |
-| [**quanta (TSC-based clock)**](clocks-and-timers/metrics-rs-quanta.md) | TSC-based clock with mockable time and a cached 'recent' time under 2 ns; its 100x lead over Instant::now was measured where the OS clock was unusually slow. | C | 🟡 Holds up in part |
+| [**quanta (TSC-based clock)**](clocks-and-timers/metrics-rs-quanta.md) | TSC-based clock with mockable time and a cached 'recent' time under 2 ns; its 100x lead over Instant::now was measured where the OS clock was unusually slow. | B | 🟡 Holds up in part |
 
 ## [Memory allocators](allocators/README.md)
 
@@ -413,8 +413,8 @@
 | [**bump-scope (bump arena with scopes)**](allocators/bluurryy-bump-scope.md) | Bump arena with scopes and checkpoints; matches bumpalo or saves a few instructions per allocation, up to 3.4x fewer when the layout isn't known at compile time. | A | 🟡 Holds up in part |
 | [**rpmalloc (rpmalloc-rs global allocator)**](allocators/embarkstudios-rpmalloc-rs.md) | Rust wrapper for rpmalloc, a thread-caching allocator; upstream beats glibc on most 2026 benchmarks, but the crate bundles a 2022-era snapshot. | A | 🟡 Holds up in part |
 | [**rusty_alloc (pure-Rust mimalloc remake)**](allocators/remade-with-rust-rusty-alloc.md) | Pure-Rust remake of mimalloc v2.4.5; 0.81x glibc malloc's instructions on lua and perl, and 1.4x to 3.9x faster than esp-alloc on an ESP32-S3. | A | 🟡 Holds up in part |
+| [**blink-alloc (bump arena allocator)**](allocators/zakarumych-blink-alloc.md) | Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce. | B | 🟡 Holds up in part |
 | [**tikv-jemallocator (jemalloc global allocator)**](allocators/tikv-jemallocator.md) | Maintained jemalloc bindings that rustc itself uses; 13-14% faster rustc builds on macOS, mixed results against modern glibc. | B | 🟡 Holds up in part |
-| [**blink-alloc (bump arena allocator)**](allocators/zakarumych-blink-alloc.md) | Bump arena allocator with drop support and a shared multi-threaded variant; claims 3.8x faster allocation than bumpalo, which bumpalo's rerun didn't reproduce. | C | 🟡 Holds up in part |
 | [**bumpalo (bump arena allocator)**](allocators/fitzgen-bumpalo.md) | Bump arena for phase-oriented allocation; 2.5x faster than the system allocator for Vec push in its own suite, with a 28-55x headline inflated by the baseline's bookkeeping. | C | 🟡 Holds up in part |
 | [**ring-alloc (ring-buffer allocator for short-lived allocations)**](allocators/zakarumych-ring-alloc.md) | Ring-of-chunks allocator for short-lived objects: 4.65x faster than Global on small allocations, but up to 31x slower when a Vec grows by reserve_exact(1). | C | 🟡 Holds up in part |
 | [**RingAl (ring buffer allocator, against Vec<u8> on the system allocator)**](allocators/bmuddha-ringal.md) | Ring-buffer allocator for short-lived byte buffers; 1.3-2.8x faster than Vec<u8> in unpublished, pre-0.3 benchmarks on macOS. | C | 🟡 Holds up in part |

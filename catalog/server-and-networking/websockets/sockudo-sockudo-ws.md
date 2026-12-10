@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md) › [WebSockets](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > WebSocket library from the Sockudo server; its README's 3.4x lead over tokio-tungstenite comes from an unpublished in-memory run against tokio-tungstenite 0.18.
 
@@ -25,7 +25,7 @@
 
 The README's table puts sockudo-ws at 10.2 ms against 34.8 ms for tokio-tungstenite, 3.4x faster, and 17% ahead of fastwebsockets. That run used a private copy of a 2023 in-memory benchmark with sockudo-ws added, against a tokio-tungstenite that the benchmark's lockfile pins at 0.18.0, older than the batching and zero-copy reads tungstenite added since. It measures framing code without sockets, and its stated toolchain (Rust 1.82) cannot build the crate (edition 2024 needs 1.85).
 
-**Why tier C:** First-party numbers with CPU, kernel and a Rust version stated, but the modified benchmark that adds sockudo-ws is not published, so the run cannot be reproduced as described.
+**Why tier B:** sockudo-ws's own numbers come from an unpublished modified copy of an in-memory benchmark; a competing crate's authors have since timed sockudo-ws 2.x against tokio-tungstenite 0.29 over loopback sockets with published benches and stated core counts but no CPU model or rustc version, one run per benchmark.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ Frames are masked with architecture-specific SIMD (AVX2, AVX-512, SSE2, NEON and
 - Built with target-cpu=native, which enables SIMD paths that a portable release build may not use
 - The stated Rust 1.82 cannot compile an edition 2024 crate, so the toolchain description is wrong in at least one respect
 - The vs-uWebSockets table compares against a C++ library, not a Rust default
+- nago-wss's authors, who build a competing WebSocket crate, measured sockudo-ws 2.x against tokio-tungstenite 0.29 on 2026-09-18 over real loopback sockets on a 16-core laptop, one run each: sockudo-ws was 1.17x faster on a 43-byte echo round trip (15.94 vs 18.59 µs), level on 4096-byte streaming echo, level or behind on 256-byte concurrent echo at 1 and 8 connections, and about 1.3x slower at 32 (137k-138k vs 177k-183k msg/s) (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>11 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmarked using [web-socket-benchmark](https://github.com/nurmohammed840/web-socket-benchmark) (100,000 iterations of "Hello, World!" message):
 >
@@ -103,5 +104,37 @@ Frames are masked with architecture-specific SIMD (AVX2, AVX-512, SSE2, NEON and
 > - Eliminate data copies when reading complete messages & optimise read buffer. Improves performance.
 >
 > — [github.com/snapview/tungstenite-rs/blob/0110ba3bcd13f68624f15190a23…](https://github.com/snapview/tungstenite-rs/blob/0110ba3bcd13f68624f15190a238045ff73fb8cf/CHANGELOG.md)
+
+> Measured 2026-09-18 on an idle laptop: 12 performance cores and 4 efficiency cores, 16 logical. Three arms throughout: this crate, tokio-tungstenite (what the fleet runs today) and sockudo-ws, each through its own public entry point.
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/README.md)
+
+> | echo | round trip 43 B | 19.37 us/op, 51,635 msg/s | 18.59 us/op, 53,795 msg/s | **15.94 us/op, 62,717 msg/s** | sockudo 1.21x faster; tokio within sample overlap |
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/README.md)
+
+> | 1 | 16.0k-16.7k | 42.0k-46.2k | 41.9k-49.2k | **behind, roughly 2.6x** |
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/README.md)
+
+> | 8 | 133k-143k | 181k-201k | 142k-166k | **behind, roughly 1.4x** |
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/README.md)
+
+> | 32 | 174k | 177k-183k | 137k-138k | level with tokio, ahead of sockudo |
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/README.md)
+
+> | echo | streaming 4096 B | 0.65 us/op, 1,528,517 msg/s, 6065 MiB/s | 1.79 us/op, 558,490 msg/s, 2192 MiB/s | 1.82 us/op, 548,647 msg/s, 2269 MiB/s | same caveat |
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/README.md)
+
+> tokio-tungstenite = { version = "0.29.0", default-features = false, features = ["connect", "handshake"] }
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/Cargo.toml)
+
+> sockudo-ws = "2.0.1"
+>
+> — [github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313…](https://github.com/pathscale/nago-wss/blob/bbfc9e5064f19654c8455a8e03bec313eaa59ec1/Cargo.toml)
 
 </details>

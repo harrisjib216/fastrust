@@ -2,9 +2,9 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Text processing](../README.md) › [String and byte search](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `Apache-2.0/MIT` · 🟡 stale
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust` · `Apache-2.0/MIT` · 🟡 stale
 
-> Counts a byte or UTF-8 chars in a slice; 5x to 8x faster than a naive count on 2016 rustc, but memchr's count beat it on x86_64 in 2026.
+> Counts a byte or UTF-8 chars in a slice; with SIMD dispatch an independent 2026 run found it 12.5x faster than a naive count in cache, but no faster once data comes from RAM.
 
 | | |
 |---|---|
@@ -22,9 +22,9 @@
 
 ## Verdict
 
-The only numbers against the naive loop are from 2016: the hyperscreaming algorithm bytecount adopted was 5x to 8x faster on 10,000-byte and larger inputs, on a rustc of that year. In BurntSushi's independent 2026 x86_64 record, bytecount with default features was slower than memchr's memchr_iter().count(); it won only on aarch64. No published comparison against std's chars().count(), rewritten in Rust 1.60, exists for num_chars.
+The 2016 numbers had bytecount's algorithm 5x to 8x faster than the naive loop on 10,000-byte and larger inputs. An independent 2026 criterion run by hotpath, with the runtime-dispatch-simd feature on an x86_64 AVX2 machine, found 12.5x over today's auto-vectorized iter().filter().count() on 8 MiB inputs and about 1.4x over memchr_iter().count(). Two limits: once the input comes from RAM (256 MiB) bytecount, memchr and a read-only loop all run at the same speed, and with default features (SWAR only) BurntSushi's 2026 x86_64 record has memchr ahead. No published comparison against std's chars().count(), rewritten in Rust 1.60, exists for num_chars.
 
-**Why tier C:** First-party libtest results with the CPU stated but no rustc version or flags. The newer independent record compares bytecount only with memchr, not with the naive default.
+**Why tier B:** Independent rerun. hotpath, which is not a competing crate, timed bytecount 0.6 with SIMD dispatch against the naive filter().count() loop under criterion in 2026, with its bench code and workspace in the repository; the machine is named only as x86_64 with AVX2 and 8 logical threads, and no rustc version is given. BurntSushi's rebar record separately compares it with memchr.
 
 ## Use it when
 
@@ -49,14 +49,15 @@ The hyperscreaming algorithm compares a usize at a time against a splatted needl
 ## Problems with the evidence
 
 - The numbers against the naive loop are from 2016, on an unstated nightly rustc, and measure the SWAR precursor in newlinebench, not the current crate with SIMD kernels
-- No current comparison against filter().count() was found; LLVM's auto-vectorization has changed a lot since 2016
+- The only current comparison against filter().count() is hotpath's single x86_64 AVX2 machine, with the runtime-dispatch-simd feature on; LLVM auto-vectorizes that loop today
 - The rebar x86_64 numbers use default features, so bytecount ran its SWAR path, not SSE2 or AVX2
 - The aarch64 record is from 2023 with memchr 2.7.1; the x86_64 record is from 2026 with memchr 2.8.3
+- hotpath, a 2026 collection of measured rewrites that does not publish a counting crate, ran bytecount 0.6 with runtime-dispatch-simd under criterion on an unnamed x86_64 AVX2 machine with 8 logical threads: on 8 MiB inputs it was 12.5x faster than iter().filter().count() and about 1.4x faster than memchr_iter().count(), but at 256 MiB bytecount and memchr ran within a few percent of a loop that only reads memory.
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-05</summary>
+<summary>23 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmark results on my machine (Core i5-4200M):
 >
@@ -109,5 +110,45 @@ The hyperscreaming algorithm compares a usize at a time against a splatted needl
 > To count the number of characters, we can just count the number of bytes in //! the string which are not continuation bytes, which can be done many bytes at //! a time fairly easily.
 >
 > — [github.com/rust-lang/rust/blob/30119d71a057502ea1764176bd2c104679e8…](https://github.com/rust-lang/rust/blob/30119d71a057502ea1764176bd2c104679e80f2f/library/core/src/str/count.rs)
+
+> | `bytecount` | 239.4 µs ± 4.8 µs | 32.64 GiB/s | 12.55× |
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> | `memchr` | 339.0 µs ± 7.5 µs | 23.05 GiB/s | 8.86× |
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> | `naive` | 3.00 ms ± 32.8 µs | 2.60 GiB/s | 1.00× |
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> | `bytecount` | 229.9 µs ± 1.7 µs | 33.98 GiB/s | 12.49× |
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> | `bytecount` | 30.23 ms ± 101.1 µs | 8.27 GiB/s | 1.03× |
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> Exact figures live in the generated table above, they move a few percent between runs, and they are one machine (x86_64, AVX2, 8 logical cores).
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> At 256 MiB — past L3, so this is RAM and not cache — every single-threaded implementation collapses onto the same number. `memchr`, `bytecount` and the hand-written AVX2 all land within a few percent of `zz-ceiling-1core`, which is a benchmark that reads every byte and *counts nothing at all*.
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/README.md)
+
+> haystack.iter().filter(|&&b| b == b'\n').count()
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/crates/wc/src/lib.rs)
+
+> bytecount = { version = "0.6", features = ["runtime-dispatch-simd"] }
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/Cargo.toml)
+
+> const SMALL: usize = 8 << 20;
+>
+> — [github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62…](https://github.com/hellosverre/hotpath/blob/4f907ee1b41f24ff1f14536db52bd62d26d780c7/crates/wc/benches/count.rs)
 
 </details>

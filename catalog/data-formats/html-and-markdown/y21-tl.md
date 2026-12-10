@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [HTML and Markdown](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟡 stale
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟡 stale
 
 > Zero-copy HTML DOM parser that built a tree about 10x faster than html5ever tokenized the same page in its author's 2022 run, by not following the HTML spec.
 
@@ -23,7 +23,7 @@
 
 In its author's 2022 run tl built a tree from a 320 KB Wikipedia page 9.9x faster than html5ever could only tokenize it. But tl gets there by not following the HTML specification and dropping tags it considers invalid, lol_html's spec-compliant tokenizer was only 1.25x behind it in the same run, the numbers are against html5ever 0.25 (now 0.40), and the author removed the benchmark section from the README in 2024 and has not released since.
 
-**Why tier C:** First-party criterion benchmark with public code and pinned versions; no CPU, OS or rustc version stated for this run (tl's simd feature needs nightly).
+**Why tier B:** Independent rerun. tl's own numbers are a 2022 criterion run with public code and pinned versions but no CPU, OS or rustc version. In 2026 the author of the competing domq parser timed tl 0.7 against html5ever 0.40 (into its RcDom) and scraper 0.29 with a public benchmark, finding tl 5x to 9x faster, in line with the original 7.5x to 9.9x.
 
 ## Use it when
 
@@ -50,15 +50,16 @@ It does not implement the HTML5 tokenizer and tree-construction state machines: 
 ## Problems with the evidence
 
 - The baseline is html5ever's tokenizer only; html5ever's tree builder, which scraper and markup5ever_rcdom use, does more work, so the gap to the usual default is wider than shown, but tl also does less than either
-- Measured in March 2022 with tl 0.7.4, html5ever 0.25.1 and lol_html 0.3.1; html5ever is now 0.40.1 and lol_html 3.0.3, with no newer comparison
+- Measured in March 2022 with tl 0.7.4, html5ever 0.25.1 and lol_html 0.3.1; html5ever is now 0.40.1 and lol_html 3.0.3, and the only newer comparison is by a competing parser
 - The 0.7.8 release (January 2024) removed the benchmark section from tl's README; the numbers survive only in git history and the benchmark repository
 - lipsum.html contains no tags at all, so its 44x figure measures a text scan, not HTML parsing
 - First-party benchmark with no hardware or toolchain given; an earlier December 2021 table said only 'codespaces hardware'
+- The author of the competing domq parser reran tl 0.7 in November 2026 (cargo bench, Apple M4 Pro): on generated markup tl parsed 326 to 462 MB/s against 51 to 54 MB/s for html5ever 0.40 building its RcDom tree, 6.4x to 8.7x, and 5.3x on text-heavy input (derived from page data); on five real pages on a GitHub Actions EPYC runner tl was 7.8x to 8.7x faster than scraper 0.29.
 
 ## Evidence
 
 <details>
-<summary>19 quotes from the sources, checked 2026-12-08</summary>
+<summary>31 quotes from the sources, checked 2026-12-10</summary>
 
 > Results for parsing a ~320KB [HTML document]
 >
@@ -135,5 +136,53 @@ It does not implement the HTML5 tokenizer and tree-construction state machines: 
 > Benchmarked using criterion on codespaces hardware.
 >
 > — [github.com/y21/tl/blob/0524e1624ff65f5ad2a2c2fb2c4acd2b86519ae6/REA…](https://github.com/y21/tl/blob/0524e1624ff65f5ad2a2c2fb2c4acd2b86519ae6/README.md)
+
+> **Generated inputs** (Apple M4 Pro, `cargo bench`):
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> | input | domq | [tl] | [scraper] | [html5ever]¹ |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> | small (0.5 KiB) | **400 MB/s** | 395 MB/s | 53 MB/s | 48 MB/s |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> | medium (21 KiB) | **491 MB/s** | 462 MB/s | 60 MB/s | 53 MB/s |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> | large (420 KiB) | **512 MB/s** | 358 MB/s | 61 MB/s | 54 MB/s |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> | text-heavy (547 KiB) | 7.7 GB/s | **8.5 GB/s** | 1.9 GB/s | 1.6 GB/s |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> <sub>¹ into its reference `RcDom`.</sub>
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> | PEP index (419 KB) | 1,526 | **984** | 1,189 | 9,570 |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
+
+> tl = "0.7"
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/benchmarks/Cargo.toml)
+
+> html5ever = "0.40"
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/benchmarks/Cargo.toml)
+
+> scraper = "0.29"
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/benchmarks/Cargo.toml)
+
+> | table-heavy (712 KiB) | **422 MB/s** | 326 MB/s | 58 MB/s | 51 MB/s |
+>
+> — [github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b…](https://github.com/iamsaquib8/domq/blob/8ff6fc8899e871f95becda56ccd36c4f71b5a00c/README.md)
 
 </details>

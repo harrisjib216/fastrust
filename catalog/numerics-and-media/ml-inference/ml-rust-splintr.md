@@ -2,9 +2,9 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Numerics and media](../README.md) › [ML inference and tokenizers](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust with Python bindings` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust with Python bindings` · `MIT` · 🟢 active
 
-> Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on heavily repeated text that its chunk cache absorbs; no independent check.
+> Multi-backend tokenizer claiming 35x HF tokenizers on single texts, measured on repeated text its chunk cache absorbs; a rival's run on fresh text found 2-6x tiktoken.
 
 | | |
 |---|---|
@@ -22,9 +22,9 @@
 
 ## Verdict
 
-splintr publishes 19.8x to 35.2x over Hugging Face tokenizers 0.23.1 on single texts and 5.0x on batches, with ids checked, pinned versions and a stated CPU. But every input is a short passage repeated 20 to 50 times, or the same 200-byte text 1,000 times in a batch, timed over repeated calls, and splintr keeps an LRU cache of encoded chunks. That measures cache hits more than encoding. No independent measurement exists; in Hugging Face's harness, which never re-encodes timed text, other cached encoders measured 2.5x (tokie) to 15.6x (gigatoken) tokenizers 0.23 on one thread.
+splintr publishes 19.8x to 35.2x over Hugging Face tokenizers 0.23.1 on single texts and 5.0x on batches, with ids checked, pinned versions and a stated CPU. But every input is a short passage repeated 20 to 50 times, or the same 200-byte text 1,000 times in a batch, timed over repeated calls, and splintr keeps an LRU cache of encoded chunks. That measures cache hits more than encoding. In Hugging Face's harness, which never re-encodes timed text, other cached encoders measured 2.5x (tokie) to 15.6x (gigatoken) tokenizers 0.23 on one thread, and the one outside run, by the competing pulsetok project on documents that do not repeat, had splintr 0.22.2 1.8x to 5.8x faster than tiktoken, not 10.8x.
 
-**Why tier C:** First-party numbers from public scripts with the CPU, library versions and Python version stated and ids verified before timing; no rustc version, and no independent run.
+**Why tier B:** First-party numbers from public scripts with the CPU, library versions and Python version stated and ids verified before timing, but no rustc version. One independent run exists, by the competing pulsetok project, with pinned versions of splintr, tiktoken and tokenizers, ids checked first, and a non-repeating document set.
 
 ## Use it when
 
@@ -51,11 +51,12 @@ splintr pre-tokenizes with its own JIT-compiled, SIMD-accelerated regex engine (
 - Hugging Face's harness reports that warming on text the timed passes re-encode overstated a cached tokenizer by 256x, which is why its figures use disjoint slices.
 - The figures are for splintr 0.19.1; the crate is now at 0.22.2, and the project points to a CI perf workflow for current numbers, which is on a GitHub page not reachable here.
 - Measured through Python, where the Hugging Face side also pays for building Encoding objects; the Rust-to-Rust gap is not published.
+- The authors of the competing pulsetok tokenizer measured splintr-rs 0.22.2 on one thread through Python on an Apple M5 Max on 2026-12-09: on non-repeating CPython documents with cl100k_base it encoded 146.4 and 154.1 MiB/s against 27.3 and 26.7 for tiktoken 0.14.0 (5.4x and 5.8x) and 41.1 against 23.4 on a Japanese novel (1.8x); on their repeated 1 MiB English prose input, caches cleared before each call, it reached 250.2 MiB/s against 32.6 for tiktoken and 6.6 for tokenizers 0.23.3 (derived ratios from page data).
 
 ## Evidence
 
 <details>
-<summary>14 quotes from the sources, checked 2026-12-08</summary>
+<summary>23 quotes from the sources, checked 2026-12-10</summary>
 
 > on an AMD Ryzen 9 5900X (12 cores / 24 threads, Linux), against **splintr 0.19.1, tiktoken 0.13.0 and Hugging Face tokenizers 0.23.1** on CPython 3.12.7.
 >
@@ -112,5 +113,41 @@ splintr pre-tokenizes with its own JIT-compiled, SIMD-accelerated regex engine (
 > {"name":"tokenizers v1","v":139.6,"x":15.9,
 >
 > — [huggingface-tokenizers-v1.static.hf.space/index.html](https://huggingface-tokenizers-v1.static.hf.space/index.html)
+
+> Sections 1 to 6 come from one `make bench` run of `pulsetok` 0.3.0 on an Apple M5 Max (macOS, arm64) on 2026-12-09.
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | OpenAI `tiktoken` | 0.14.0 | Rust `CoreBPE` + `fancy-regex` | 1–3, 6, 7 |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | Hugging Face `tokenizers` | 0.23.3 | Rust | 1, 3–7 |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | `splintr-rs` | 0.22.2 | Rust | 1, 3, 6, 7 |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> Sections 3 to 5 use inputs of about 1 MiB made by repeating a short passage, and 64 KiB adversarial inputs of letters without spaces. A repeated input lets an engine with a cache reuse results within one call, which favors `pulsetok`. Section 6 uses documents that do not repeat and is the better guide to ordinary workloads.
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | `cl100k_base` | English prose | 6.6* | 32.6 | 24.6 | 76.2 | 250.2 | 274.2 | **577.7** | **813.9** |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | `cl100k_base` | Japanese novel, whole document | `tiktoken` 23.4 | Quicktok 93.2, splintr-rs 41.1 | 29.2 |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | `cl100k_base` | English documentation, whole document | `tiktoken` 27.3 | Quicktok 190.4, splintr-rs 146.4 | **509.9** |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
+
+> | `cl100k_base` | Source code, whole document | `tiktoken` 26.7 | Quicktok 187.4, splintr-rs 154.1 | **696.3** |
+>
+> — [github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b…](https://github.com/t-k/pulsetok/blob/0e08e64346ea3ac7c14f4351b9cef07ebc839b8d/BENCHMARKS.md)
 
 </details>

@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md) › [Vector similarity search](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `C++ (Rust bindings over its C ABI)` · `Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `C++ (Rust bindings over its C ABI)` · `Apache-2.0` · 🟢 active
 
 > Embeddable HNSW-style vector index with Rust bindings; its crate README claims 10x faster than FAISS, but the authors' 2026 reruns show 1.9-4.4x faster builds and level to 3.7x faster search.
 
@@ -24,7 +24,7 @@
 
 The README of the published 2.26.6 crate still says "10x faster" than FAISS, from a 2023 run where FAISS 1.7.4 built 9.6x-10.8x slower and searched 189x-557x slower, gaps the post itself calls "challenging to account for". The authors' own 2026 reruns with current FAISS, at matched ~99% recall on 100M-vector SIFT and SpaceV sets, show USearch building 1.9x to 4.4x faster and searching between level and 3.7x faster, depending on the CPU and dataset. On Graviton5, FAISS answered 3% more queries per second. USearch is still faster to build, but not 10x, and its search lead depends on the machine.
 
-**Why tier C:** First-party throughout. The 2026 numbers come from RetriEval, a public Rust harness by USearch's author that drives both engines through their Rust crates, with hardware, engine versions, dataset, recall target and build settings stated per run, and a pinned Rust toolchain. C++ compiler and flags for the USearch build aren't stated. The 2023 post names the CPU and the FAISS build but its numbers are mostly in charts.
+**Why tier B:** Mostly first-party: the 2026 numbers come from RetriEval, a public Rust harness by USearch's author with hardware, engine versions, dataset, recall target and build settings stated per run, and the 2023 post names the CPU and the FAISS build but has its numbers mostly in charts. Two competing vector stores have compared search through Python with unpinned versions and disagree: Proxicord, at matched recall on SIFT-1M and DEEP-1M with 16 workers, found USearch 19x to 25x slower than FAISS HNSW (derived from page data), while MoteDB's single-query run found it about 1.5x faster at higher recall.
 
 ## Use it when
 
@@ -52,15 +52,17 @@ USearch builds a proximity graph (HNSW in 2.x, a single-layer graph in 3.0) with
 
 - The published crate's README (2.26.6, October 2026) still carries the 2023 "10x faster" claim, while the repository's 3.0 README replaced it with the RetriEval numbers.
 - The 2023 run used FAISS 1.7.4 from conda with MKL, called from Python; its search rate falling to ~600 queries per second at 100M on 224 vCPUs, which the authors couldn't explain, points to a FAISS threading or configuration problem rather than the algorithm.
-- Every benchmark is by USearch's author; RetriEval's README says its numbers "mostly guide the design of USearch".
+- Apart from Proxicord's and MoteDB's runs, every benchmark is by USearch's author; RetriEval's README says its numbers "mostly guide the design of USearch".
 - On Graviton5 USearch kept 32 links per vector against FAISS's 64 at layer 0, and dispatched NEON kernels while FAISS used SVE. A cheaper FAISS build (128 / 192 expansions) built at 166,868 vectors per second, faster than USearch, but searched at 139,310.
 - FAISS 1.12 was killed after 9 hours on SIFT 100M on the Xeon 6 host in April, so there is no Xeon 100M comparison.
 - The 2026 numbers are for USearch 3.0, still a release candidate (3.0.0-rc.1) that isn't on crates.io; the published 2.26.6 is a different engine (multi-layer HNSW).
+- An outside run by the makers of the competing Proxicord vector index in 2026 (Intel Core Ultra 7 255H, 16 query workers, Python 3.12 on Windows, usearch 2.20 or later and faiss-cpu 1.9 or later from pip, both in-process) found USearch far slower at search: on SIFT-1M at about 0.999 recall@10 it answered 273 queries per second against 6,922 for FAISS HNSW, and on DEEP-1M 304 against 5,703; a gap that size, the opposite way to every first-party run and to MoteDB's, may come from how the Python harness drives USearch, and build times were not compared.
+- The makers of the competing MoteDB, in an October 2026 single-query Python run on macOS over 220,000 clustered 384-dimensional vectors (engine versions not stated), found the opposite of Proxicord: USearch answered at a 0.252 ms median with 0.994 recall@10 against 0.38 ms and 0.9605 recall for FAISS HNSW at ef 256.
 
 ## Evidence
 
 <details>
-<summary>27 quotes from the sources, checked 2026-12-08</summary>
+<summary>39 quotes from the sources, checked 2026-12-10</summary>
 
 > ✅ __[10x faster][faster-than-faiss]__ [HNSW][hnsw-algorithm] implementation than [FAISS][faiss].
 >
@@ -169,5 +171,53 @@ USearch builds a proximity graph (HNSW in 2.x, a single-layer graph in 3.0) with
 > Graph traversal is bound by memory latency, and on a dual-socket Sapphire Rapids huge pages alone were worth 29% of build throughput and 20% of search throughput at connectivity 32.
 >
 > — [github.com/unum-cloud/USearch/blob/8122c932bb012caff9fdbad0c2d289dd…](https://github.com/unum-cloud/USearch/blob/8122c932bb012caff9fdbad0c2d289ddeffc8f12/bench/README.md)
+
+> All results come from a unified harness running **real wall-clock concurrent execution** — every engine is measured on the same machine, the same dataset, the same queries, and the same ground truth. Test machine: **Intel Core Ultra 7 255H · AVX2 · 16 cores** (laptop-class consumer silicon, no datacenter hardware).
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/README.md)
+
+> | FAISS HNSW | `M=32 efC=256 efSearch=400` | `0.9994` | `0.9986` | `6,922` | `12.44` | `2,019` |
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/README.md)
+
+> | usearch | `HNSW conn=32 expansion_search=400` | `0.9990` | `0.9985` | `273` | `147.92` | `2,621` |
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/README.md)
+
+> | FAISS HNSW | `M=32 efC=256 efSearch=400` | `0.9989` | `0.9967` | `5,703` | `15.47` | `4,089` |
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/README.md)
+
+> | usearch | `HNSW conn=32 expansion_search=400` | `0.9947` | `0.9932` | `304` | `105.81` | `4,635` |
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/README.md)
+
+> Library engines (`proxicord`, `faiss_hnsw`, `faiss_ivfpq`, `faiss_ivfpq_refine`, `usearch`) run in-process.
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/docs/BENCHMARKS.md)
+
+> benchmark host (Python 3.12, Windows).
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/scripts/requirements-bench.txt)
+
+> usearch>=2.20
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/scripts/requirements-bench.txt)
+
+> faiss-cpu>=1.9
+>
+> — [github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00…](https://github.com/biforax/proxicord/blob/4a0c9b2b69f7643291ca2714ea2e49b00c3362aa/scripts/requirements-bench.txt)
+
+> | faiss_hnsw16_ef256 | 0.9605 | 0.38 | 0.616 | 0.672 | 4.495 | — | — | 2463.6 |
+>
+> — [github.com/motedb/motedb/blob/240a91de07c50c04f3385303eefabf55a83f2…](https://github.com/motedb/motedb/blob/240a91de07c50c04f3385303eefabf55a83f2109/docs/benchmark_report_2026-10-21.md)
+
+> | usearch_l2_n220000_d384 | 0.994 | 0.252 | 0.476 | 0.513 | 0.0 | 6.9 | — | 3834.0 |
+>
+> — [github.com/motedb/motedb/blob/240a91de07c50c04f3385303eefabf55a83f2…](https://github.com/motedb/motedb/blob/240a91de07c50c04f3385303eefabf55a83f2109/docs/benchmark_report_2026-10-21.md)
+
+> env: /Library/Frameworks/Python.framework/Versions/3.13/bin/python3, 2026-10-21
+>
+> — [github.com/motedb/motedb/blob/240a91de07c50c04f3385303eefabf55a83f2…](https://github.com/motedb/motedb/blob/240a91de07c50c04f3385303eefabf55a83f2109/docs/benchmark_report_2026-10-21.md)
 
 </details>

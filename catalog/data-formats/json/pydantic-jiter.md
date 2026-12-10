@@ -54,12 +54,14 @@ JsonValue borrows unescaped strings from the input (Cow<str>) and stores objects
 - No CPU, OS or rustc version is given; the table carries no date, and git history shows it was last regenerated in the 0.17.0 release of 2026-09-12, when Cargo.lock pinned serde_json 1.0.151
 - big.json is regenerated randomly on every run unless JITER_BENCH_SEED is set, and the json-cases corpus is a separate checkout whose revision changes the workload
 - The standard json-benchmark files (twitter, canada, citm_catalog) were added to the bench suite in October 2026 but have no published numbers
-- No independent benchmark: jiter is not in rust_serialization_benchmark
+- jiter is not in rust_serialization_benchmark
+- The author of the competing blazingly-json crate measured jiter's input-borrowing tree on a 76.5 KB document at 1.64x the speed of serde_json 1.0.157's owned Value with default features (December 2026, Intel Core Ultra 7 255U, Windows, Rust 1.97.1), well under the README's 4.1x; the jiter version and the harness for that row are not published.
+- For typed decoding, which the README does not cover, the serde-json-contenders benchmark (2026, x86-64 Linux, Rust 1.97.1, hardware cycle counts on a quieted host; it publishes no parser of its own) found jiter 0.17.0's serde::from_slice level with serde_json 1.0.154 on a small body (0.99x the cycles) and at 0.64x the cycles on another, while refusing integers above i64::MAX.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-05</summary>
+<summary>26 quotes from the sources, checked 2026-12-10</summary>
 
 > In particular, serde-json benchmarks use `serde_json::Value` which is significantly slower than deserializing
 >
@@ -132,5 +134,37 @@ JsonValue borrows unescaped strings from the input (Cow<str>) and stores objects
 > [profile.bench] debug = true lto = true opt-level = 3 codegen-units = 1
 >
 > — [github.com/pydantic/jiter/blob/ffaf768d349a16b9323d69db038ca4df802c…](https://github.com/pydantic/jiter/blob/ffaf768d349a16b9323d69db038ca4df802c8285/Cargo.toml)
+
+> Local Windows measurements on 8 December 2026, Intel Core Ultra 7 255U pinned to a performance core (logical processor 0) at high priority, Rust 1.97.1,
+>
+> — [github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557…](https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md)
+
+> Ratios are speed against `serde_json` 1.0.157 (default features) in the same build; above 1 is faster.
+>
+> — [github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557…](https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md)
+
+> | 76.5 KB document into a read-only `Document` | 6.19x | - | - | - |
+>
+> — [github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557…](https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md)
+
+> Compare it with the input-borrowing trees (simd-json borrowed value 1.79x, jiter 1.64x, serde_json_borrow 1.83x) rather than with an owned `Value`.
+>
+> — [github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557…](https://github.com/sergii-ziborov/blazingly-json/blob/ae100324b19293275a557484d9d526df112e6660/README.md)
+
+> | jiter | 0.17.0 | decode-only candidate | SSE2 | `serde::from_slice` |
+>
+> — [github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b3…](https://github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b33e8f16e1540ee9eb252/README.md)
+
+> | serde_json | 1.0.154 | baseline | none (SWAR + `memchr`) | `from_slice`, `to_vec`, `to_writer`; also built with `float_roundtrip` |
+>
+> — [github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b3…](https://github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b33e8f16e1540ee9eb252/README.md)
+
+> jiter is level with serde_json on json-small at 0.99× | `jiter`"), but decodes echo-post at 0.64× | `jiter`").
+>
+> — [github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b3…](https://github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b33e8f16e1540ee9eb252/README.md)
+
+> It refuses integers above `i64::MAX`, so it cannot decode the ints workloads.
+>
+> — [github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b3…](https://github.com/getkono/serde-json-contenders/blob/7c4e50f557e7ec44db2b33e8f16e1540ee9eb252/README.md)
 
 </details>

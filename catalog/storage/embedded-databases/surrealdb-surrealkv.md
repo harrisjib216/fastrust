@@ -51,11 +51,12 @@ Commits go through a concurrent pipeline built on lock-free ring buffers with op
 - The synchronous-durability figures were revised a day after publication (commit 0a8b186: creates went from 150,251 to 229,376 OPS and the RocksDB lead from 17.5x to 26.8x)
 - SurrealKV's own creates fall only 1.4x when sync is turned on while RocksDB's fall 70x, which suggests the two engines batch fsyncs across concurrent commits very differently; the benchmark does not separate that from engine speed
 - Fjall, redb, LMDB and libmdbx were not run with sync, so the durable comparison is only against RocksDB and SlateDB
+- An outside run by the makers of the competing Silex engine (silexdb README, October 28, 2026, Apple M4 Pro, SurrealKV 1.0.0 vs RocksDB 11.4.0, medians of three runs) found no synced-write lead: SurrealKV's transactional API did 212 ops/s on 1 thread and 673 on 8, against 212 and 900 for plain RocksDB, but only 50 synced writes were timed, far fewer clients than crud-bench's 128.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmarked on bare metal (**AMD Ryzen Threadripper 9970X 32-Core / 64-Thread Processor @ 5.48 GHz, 128 GB DDR5 RAM, 4TB PCIe 4.0 NVMe SSD**, 500,000 keys across 48 concurrent worker threads with 128 clients, and 5,000,000 iterations of each range scan
 >
@@ -124,5 +125,25 @@ Commits go through a concurrent pipeline built on lock-free ring buffers with op
 > rocksdb = { version = "0.24.0-surreal.5", package = "surrealdb-rocksdb", features = ["lz4", "snappy"], optional = true }
 >
 > — [github.com/surrealdb/crud-bench/blob/e8adfa578ef3aff7511af214b58d0c…](https://github.com/surrealdb/crud-bench/blob/e8adfa578ef3aff7511af214b58d0c365dfc2838/Cargo.toml)
+
+> Measured October 28, 2026 on an Apple M4 Pro (10 performance and 4 efficiency cores, 48 GiB RAM,
+>
+> — [github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812c…](https://github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812cf9b5622466/README.md)
+
+> SurrealKV is version 1.0.0 (`6a758fd`); RocksDB is version 11.4.0 (`26a501b`).
+>
+> — [github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812c…](https://github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812cf9b5622466/README.md)
+
+> Writes partition 50,000 operations across clients; synchronized writes partition 50 operations.
+>
+> — [github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812c…](https://github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812cf9b5622466/README.md)
+
+> | Synchronized writes | WAL sync | ops/s | 211 | 212 | 1,285 | 900 |
+>
+> — [github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812c…](https://github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812cf9b5622466/README.md)
+
+> | Synchronized writes | WAL sync | ops/s | 211 | 212 | 687 | 673 |
+>
+> — [github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812c…](https://github.com/sebastienros/silexdb/blob/92344334862687447dbd105430812cf9b5622466/README.md)
 
 </details>

@@ -50,11 +50,12 @@ Wu's quantizer builds a 3D colour histogram and splits it by variance in one pas
 - color_quant and exoquant ran single-threaded against 4-thread quantette and imagequant; the doc says to scale by 4 as you see fit
 - imagequant ran at quality 100 with default options; other settings may change its speed
 - Written by quantette's author; the doc says each library has options that can make it perform better or worse
+- Imazen, maker of the competing zenquant quantizer, compared quantette 0.5 k-means with imagequant 4 and others on 50 images at 256 colours with dithering in a March 2026 run (hardware not stated): quantette had the best SSIMULACRA2 and DSSIM and took about 265 ms per image against about 315 ms for imagequant at speed 4 and 546 ms at speed 1, but those times come from a multi-threaded run that zenquant's own methodology calls approximate and unfit for timing claims.
 
 ## Evidence
 
 <details>
-<summary>16 quotes from the sources, checked 2026-12-08</summary>
+<summary>21 quotes from the sources, checked 2026-12-10</summary>
 
 > see Benchmarks and Accuracy for comparisons with other libraries.
 >
@@ -119,5 +120,25 @@ Wu's quantizer builds a 3D colour histogram and splits it by variance in one pas
 > | Futuristic           | 6000x4000  | 156        | 318     | 360        | 5874     |
 >
 > — [github.com/IanManske/quantette/blob/0140c6abcc2262766bd2833fadedde1…](https://github.com/IanManske/quantette/blob/0140c6abcc2262766bd2833fadedde1ac3358473/quantette/docs/Benchmarks%20and%20Accuracy.md)
+
+> Averaged over 50 images from three corpora ([CID22](https://zenodo.org/records/11186568), [CLIC 2025](https://storage.googleapis.com/clic2025), screenshots). All quantizers configured for 256 colors with default dithering.
+>
+> — [github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f…](https://github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f7c098/README.md)
+
+> | quantette (k-means) | 3.86 | **83.9** | **0.00050** | 616 KB | 799 KB | 265 | | imagequant s1 d100 | 4.10 | 82.2 | 0.00056 | 637 KB | 848 KB | 546 | | imagequant s4 d100 | 4.39 | 81.9 | 0.00057 | 640 KB | 854 KB | 315 |
+>
+> — [github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f…](https://github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f7c098/README.md)
+
+> quantette's k-means mode leads on per-pixel metrics (highest SSIMULACRA2, lowest DSSIM).
+>
+> — [github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f…](https://github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f7c098/README.md)
+
+> The default run is multi-threaded across images and reports **approximate** times (printed as `~ms`) — fine for the quality columns, not for timing claims.
+>
+> — [github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f…](https://github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f7c098/benchmarks/README.md)
+
+> | [`quantette`](https://crates.io/crates/quantette) | 0.5 (`kmeans`, `std`) | competitor quantizer |
+>
+> — [github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f…](https://github.com/imazen/zenquant/blob/17da63ce5fb21fb2f7ba9dc489aa8f4540f7c098/benchmarks/README.md)
 
 </details>

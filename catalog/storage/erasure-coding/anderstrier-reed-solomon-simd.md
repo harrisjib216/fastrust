@@ -51,11 +51,12 @@ It implements the Leopard-RS construction: shards are encoded and decoded with a
 - One-time table initialisation of under 10 ms can dominate tiny workloads, as the README notes
 - Table measured in February 2024 on a 2019 CPU; no rustc version
 - Shard sizes must be even; codes are not compatible with reed-solomon-erasure output
+- The only outside figures come from a competitor: the README of reed-solomon-engine (a matrix-based Reed-Solomon crate, July 2026, Apple M1 Pro, 1200-byte shards, reed-solomon-simd 3.1.0) measured reed-solomon-simd encoding faster than its own matrix engine from 16+8 shards up (58.2 against 372 microseconds at 128+128) but paying a roughly 152 microsecond decode floor that made it far slower on small codes (152.4 against 0.158 microseconds at 4+2), which matches the README's exception for decoding with few recovery shards; reed-solomon-erasure itself was not in that run.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > This crate is the fastest in all cases on my AMD Ryzen 5 3600, except in the case of decoding with about 42 or fewer recovery shards.
 >
@@ -92,5 +93,25 @@ It implements the Leopard-RS construction: shards are encoded and decoded with a
 > Reed-Solomon erasure coding based on [Leopard-RS], featuring:  - `O(n log n)` complexity.
 >
 > — [github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e…](https://github.com/AndersTrier/reed-solomon-simd/blob/df1b4fee7f28e2ea9b02e05169b7b93150fdf932/README.md)
+
+> Measured on an Apple M1 Pro (aarch64, NEON kernel), 1200-byte shards, release profile, codec objects reused, median of batched samples. Microseconds per operation, lower is better.
+>
+> — [github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881…](https://github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881386527ac1844e25c6dc1af/README.md)
+
+> | 4+2, 1 lost | **0.158** | 152.4 |
+>
+> — [github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881…](https://github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881386527ac1844e25c6dc1af/README.md)
+
+> | 16+8 | 2.78 | **2.39** | | 32+16 | 10.9 | **6.23** | | 64+16 | 21.6 | **11.8** | | 64+64 | 86.9 | **23.1** | | 128+128 | 372 | **58.2** |
+>
+> — [github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881…](https://github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881386527ac1844e25c6dc1af/README.md)
+
+> `reed-solomon-simd` pays a ~152 microsecond floor that does not scale down with shard count or erasure count.
+>
+> — [github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881…](https://github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881386527ac1844e25c6dc1af/README.md)
+
+> name = "reed-solomon-simd" version = "3.1.0"
+>
+> — [github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881…](https://github.com/stephenberry/reed-solomon-engine/blob/656761fdaf64a49881386527ac1844e25c6dc1af/Cargo.lock)
 
 </details>

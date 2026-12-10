@@ -51,11 +51,12 @@ The state is a single u64 that is advanced by adding a constant (a Weyl sequence
 - ThreadRng is a reseeding ChaCha12 CSPRNG, so the headline ratios compare different classes of generator
 - Relative numbers only, from the 2023-08 commit, with rand 0.8 and fastrand 2.0; rand 0.9 changed SmallRng and ThreadRng
 - Rand::new seeds by transmuting std::time::Instant into two u64s, which relies on Instant's private layout
+- Martin Othamar, author of the simd_rand crate (which ships its own vectorized port of frand's generator), benchmarked frand 0.10 with criterion on an AMD Ryzen 9 9950X3D (README as of March 2026): filling eight u64 values per iteration took 3.18 ns with frand against 33.10 ns with rand_xoshiro's scalar Xoshiro256Plus, about 10x (derived from page data), a gap he attributes to frand's simple round letting the compiler autovectorize the loop; SmallRng, fastrand and ThreadRng were not in that run.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>15 quotes from the sources, checked 2026-12-10</summary>
 
 > | rand::ThreadRng | rand::SmallRng | fastrand::Rng | frand::Rand |
 >
@@ -92,5 +93,29 @@ The state is a single u64 that is advanced by adding a constant (a Weyl sequence
 > rand = { version = "0.8", features = ["small_rng"] }
 >
 > — [github.com/engusmaze/frand/blob/7afaef596090aa899bc4831641322554dc9…](https://github.com/engusmaze/frand/blob/7afaef596090aa899bc4831641322554dc9ab567/Cargo.toml)
+
+> Benchmark results below is from desktop with an AMD Ryzen 9 9950X3D 16-Core CPU.
+>
+> — [github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc86496…](https://github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc864968fe4e4f61c9d2/README.md)
+
+> Top/rand/Xoshiro256+                         time:   [33.102 ns 33.103 ns 33.105 ns]
+>
+> — [github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc86496…](https://github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc864968fe4e4f61c9d2/README.md)
+
+> Top/frand                         time:   [3.1798 ns 3.1800 ns 3.1802 ns]
+>
+> — [github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc86496…](https://github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc864968fe4e4f61c9d2/README.md)
+
+> This simplicity allows the compiler to autovectorize, which it wont do for Xoshiro256+.
+>
+> — [github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc86496…](https://github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc864968fe4e4f61c9d2/README.md)
+
+> $m!(bench_scalar_rngcore, "rand/Xoshiro256+", |seed| {             rand_xoshiro::Xoshiro256Plus::seed_from_u64(seed)         });         $m!(bench_scalar_frand, "frand", frand::Rand::with_seed);
+>
+> — [github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc86496…](https://github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc864968fe4e4f61c9d2/benches/top/mod.rs)
+
+> frand = "0.10"
+>
+> — [github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc86496…](https://github.com/martinothamar/simd-rand/blob/0cd2419a98af22cacfa7fc864968fe4e4f61c9d2/Cargo.toml)
 
 </details>

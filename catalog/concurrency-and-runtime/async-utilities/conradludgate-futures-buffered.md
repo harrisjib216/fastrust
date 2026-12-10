@@ -48,15 +48,16 @@ futures' FuturesUnordered allocates a reference-counted task node for every push
 
 ## Problems with the evidence
 
-- First-party results without CPU, OS or rustc version; no independent run was found.
+- First-party results without CPU, OS or rustc version; the only outside run is by a competing crate (see below).
 - The timer test sleeps 100 µs per future, but Tokio's sleep has millisecond granularity, so most of each run is waiting on timers and the queue's own overhead is a small part of the total.
 - The README's speed numbers (July 2024) and the crate docs' numbers (from late 2022 and early 2023, still shown on docs.rs) disagree: 1.07x vs 1.15x, and the docs still call the gain significant while the README calls it small.
 - The 512,000 Ready<i32> allocation test is not in the repository's benchmark file, which only uses timers.
+- The author of the competing slotpoller crate timed futures-buffered 0.2.12 against futures' FuturesUnordered in a February 2026 release (criterion, Intel i7-10710U, Debian 11, single-threaded smol runtime, pools of futures sleeping for random durations): FuturesUnorderedBounded finished 1.01x faster with 32 futures (193.12 against 195.08 µs) and 1.07x faster with 256 (519.95 against 558.76 µs) (derived from page data), in line with the README's small speed gain; slotpoller was faster than both.
 
 ## Evidence
 
 <details>
-<summary>18 quotes from the sources, checked 2026-12-08</summary>
+<summary>25 quotes from the sources, checked 2026-12-10</summary>
 
 > Running 65536 100us timers with 256 concurrent jobs in a single threaded tokio runtime:
 >
@@ -129,5 +130,33 @@ futures' FuturesUnordered allocates a reference-counted task node for every push
 > Sleep operates at millisecond granularity and should not be used for tasks that require high-resolution timers.
 >
 > — [docs.rs/tokio/latest/tokio/time/fn.sleep.html](https://docs.rs/tokio/latest/tokio/time/fn.sleep.html)
+
+> I ran these tests on a Debian 11-based OS after a fresh boot on Intel i7-10710U (12) @ 4.700GHz, with 16GB of DDR4 RAM, using wall power.
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/performance.md](https://docs.rs/crate/slotpoller/0.2.1/source/performance.md)
+
+> Each future sleeps for a short sequence of randomly generated durations.
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/performance.md](https://docs.rs/crate/slotpoller/0.2.1/source/performance.md)
+
+> with smol; latency of 1-thread 32-sized pool/futures                         time:   [195.05 µs 195.08 µs 195.11 µs]
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/performance.md](https://docs.rs/crate/slotpoller/0.2.1/source/performance.md)
+
+> with smol; latency of 1-thread 32-sized pool/futures-buffered                         time:   [193.10 µs 193.12 µs 193.14 µs]
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/performance.md](https://docs.rs/crate/slotpoller/0.2.1/source/performance.md)
+
+> with smol; latency of 1-thread 256-sized pool/futures                         time:   [558.55 µs 558.76 µs 558.97 µs]
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/performance.md](https://docs.rs/crate/slotpoller/0.2.1/source/performance.md)
+
+> with smol; latency of 1-thread 256-sized pool/futures-buffered                         time:   [519.58 µs 519.95 µs 520.38 µs]
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/performance.md](https://docs.rs/crate/slotpoller/0.2.1/source/performance.md)
+
+> futures-buffered = "0.2.12"
+>
+> — [docs.rs/crate/slotpoller/0.2.1/source/Cargo.toml.orig](https://docs.rs/crate/slotpoller/0.2.1/source/Cargo.toml.orig)
 
 </details>

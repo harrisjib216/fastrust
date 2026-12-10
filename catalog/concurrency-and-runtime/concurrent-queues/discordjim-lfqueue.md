@@ -50,11 +50,12 @@ A bounded queue is two SCQ index rings, one of free slots and one of filled slot
 - Each timed iteration spawns and joins up to 100 threads, which dominates the 100-operation rows.
 - Bounded queues ignore failed enqueues, so at o=10000 with capacity 32 most items are dropped; only the unbounded queue, SegQueue and Mutex<VecDeque> rows move all the items. The README labels AllocBoundedQueue as capacity 32, but the benchmark code creates it with 1024.
 - A young crate (first release June 2025) built on a recent algorithm; it is tested with loom, fuzzing and Miri, and the README says the loom tests are not exhaustive.
+- The author of the competing nure-queue crate benchmarked lfqueue's AllocBoundedQueue (a vendored 0.8 copy with a one-line compile fix) against crossbeam-queue ArrayQueue and Mutex<VecDeque> in September 2026 with criterion on Linux (CPU not stated), passing 100k u64 values through a 1024-slot queue: lfqueue was the fastest of the four with 4 producers and 4 consumers (10.666 ms against 13.631 ms for ArrayQueue and 17.821 ms for the mutex), but with one producer and one consumer it was 6x slower than ArrayQueue (7.930 ms against 1.308 ms) and barely ahead of the mutex; the same README says lfqueue 0.5.1 and 0.8.1 do not compile on current toolchains.
 
 ## Evidence
 
 <details>
-<summary>13 quotes from the sources, checked 2026-12-08</summary>
+<summary>17 quotes from the sources, checked 2026-12-10</summary>
 
 > very fast performance characteristics under high & low contentions.
 >
@@ -107,5 +108,21 @@ A bounded queue is two SCQ index rings, one of free slots and one of filled slot
 > let _ = queue.enqueue(item);
 >
 > — [github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede7…](https://github.com/DiscordJim/lfqueue/blob/d1e68c08524065443937039d97baede740516295/benches/syncqueue.rs)
+
+> 100k `u64` messages, capacity 1024, Criterion, release, Linux numbers (Windows runs consistent within run-to-run noise).
+>
+> — [github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a6953777519…](https://github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a69537775194e70004d/README.md)
+
+> | spsc FIFO | 1.334 ms · 75.0 Melem/s | 1.308 ms · 76.5 Melem/s | 7.930 ms · 12.6 Melem/s | 8.676 ms · 11.5 Melem/s | | mpmc 4p4c | 11.382 ms · 8.79 Melem/s | 13.631 ms · 7.34 Melem/s | 10.666 ms · 9.38 Melem/s | 17.821 ms · 5.61 Melem/s |
+>
+> — [github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a6953777519…](https://github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a69537775194e70004d/README.md)
+
+> `lfqueue` 0.5.1/0.8.1 does not compile on current toolchains (dead const-generic alias); benches use a vendored copy with a 1-line compile fix under `third-party/`, wired via `[patch.crates-io]` — algorithm code untouched.
+>
+> — [github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a6953777519…](https://github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a69537775194e70004d/README.md)
+
+> //! - `crossbeam-queue` `ArrayQueue` (Vyukov, heap on construction) //! - `lfqueue` `AllocBoundedQueue` (SCQ paper, heap segments;
+>
+> — [github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a6953777519…](https://github.com/AxellGS/nure-queue/blob/cb1dc1036cce7df48c5d1a69537775194e70004d/benches/mpmc.rs)
 
 </details>

@@ -50,11 +50,12 @@ One pass finds an approximate longest nondecreasing subsequence, Dropsort-style:
 - Measured in early 2017 against Vec::sort of Rust 1.15 and the pdqsort crate. std's sort is now driftsort and sort_unstable is ipnsort (Rust 1.81), and no comparison with either has been published.
 - The numbers in text are rounded readings of chart images; the harness at HEAD compares only against sort and sort_unstable, not the crates in the charts.
 - sort-research-rs found it loses changes a comparison made through interior mutability when that comparison panics (its second kind of 'observation safety'), reported as issue 23.
+- The only outside numbers are from the author of count_sort, a u8 counting-sort crate, in February 2020 (criterion, no hardware or rustc stated): on uniformly random Vec<u8>, dmsort was about 10% to 14% slower than sort_unstable from 1024 elements up (85.214 against 77.200 us at 4096, 3.4867 against 3.1294 ms at 262144) but several times faster than the then-current merge-sort Vec::sort (derived from page data), consistent with the README's warning about heavily disordered input; mostly sorted data was not tested.
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-08</summary>
+<summary>17 quotes from the sources, checked 2026-12-10</summary>
 
 > Drop-Merge sort is 2-5 times faster than quicksort when sorting long lists (10k elements or more) in cases where >80% of the data is already in order, while being considerably simpler to implement than other adaptive sorting algorithms.
 >
@@ -103,5 +104,25 @@ One pass finds an approximate longest nondecreasing subsequence, Dropsort-style:
 > rust_dmsort_unstable shows that even if exception safety and the first kind of observation safety are given, having the second kind of observation safety is not a guarantee.
 >
 > — [github.com/Voultapher/sort-research-rs/blob/8d3eae46244e527554a302d…](https://github.com/Voultapher/sort-research-rs/blob/8d3eae46244e527554a302dce8358966d1cf7f22/writeup/sort_safety/text.md)
+
+> Time to clone and sort randomly generated Vec<u8> of length specified below.
+>
+> — [github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc3928…](https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/README.md)
+
+> | length | sort_u8   | .sort()   | .sort_unstable() | dmsort    |
+>
+> — [github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc3928…](https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/README.md)
+
+> | 4096   | 7.3327 us | 255.55 us | 77.200 us        | 85.214 us |
+>
+> — [github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc3928…](https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/README.md)
+
+> | 262144 | 296.26 us | 19.938 ms | 3.1294 ms        | 3.4867 ms |
+>
+> — [github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc3928…](https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/README.md)
+
+> dmsort = "1.0"
+>
+> — [github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc3928…](https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/Cargo.toml)
 
 </details>

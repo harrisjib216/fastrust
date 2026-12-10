@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Documents, PDF and office formats](README.md)</sub>
 
-**Tier C** (first-party numbers) · ✅ Holds up · Open source · `Rust core (PyO3, rust_xlsxwriter) with a Python API` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · ✅ Holds up · Open source · `Rust core (PyO3, rust_xlsxwriter) with a Python API` · `MIT` · 🟢 active
 
 > Python bindings over rust_xlsxwriter; writes large .xlsx files 7-9x faster than XlsxWriter and record CSV 4.8x faster than the csv module in its own benchmark.
 
@@ -23,7 +23,7 @@
 
 The README's table supports ~7x-9x over XlsxWriter: 500K and 1M records write in 2.99 s and 5.94 s against 26.72 s and 51.92 s (8.9x, 8.7x), and pandas or Polars DataFrames 7.1x-7.6x faster. Record CSV is 4.8x faster than the csv module. The ~12x pandas CSV figure has no published times (only a ratio from a different machine), and the 30.3x at eight GIL-bound threads reflects XlsxWriter slowing down under contention rather than extra speed from Rust.
 
-**Why tier C:** First-party; benchmark.py is public and XlsxWriter is run in its fair constant_memory mode, but the main table states no CPU, OS or versions.
+**Why tier B:** rustpy-xlsxwriter's own table states no CPU, OS or versions; a competing library's author independently timed it against XlsxWriter's constant_memory mode with the machine, OS, Python and every library version stated and outputs verified.
 
 ## Use it when
 
@@ -49,11 +49,12 @@ Cells are written by rust_xlsxwriter in constant-memory mode, with formats creat
 - No CPU, OS or versions for the main table; the concurrency table is from a different machine
 - The ~12x pandas CSV figure is a ratio only, from another machine
 - The 30.3x at eight threads on the standard build comes from XlsxWriter getting slower past two threads (65.40s to 159.41s), not from rustpy-xlsxwriter
+- jetxl's author, who builds a competing Rust-backed Excel writer, timed rustpy-xlsxwriter 0.9.1 against XlsxWriter 3.3.1 in constant_memory mode on 2026-11-09 (Ryzen 9 7900X, Windows 10, Python 3.13.1, median of five writes, outputs checked cell by cell): 6.31 s vs 35.89 s for 1M rows and 0.58 s vs 4.00 s for 100K, about 5.7x and 6.9x, somewhat below the README's 8.7x (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>16 quotes from the sources, checked 2026-12-08</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > **~7x-9x faster** than [XlsxWriter](https://github.com/jmcnamara/XlsxWriter), **~5x faster** CSV (records) than Python's `csv` module, and **~12x faster** Pandas DataFrame → CSV than `pandas.to_csv` via zero-copy Arrow.
 >
@@ -118,5 +119,29 @@ Cells are written by rust_xlsxwriter in constant-memory mode, with formats creat
 > wb = xlsxwriter.Workbook(path, {"constant_memory": True})
 >
 > — [github.com/rahmadafandi/rustpy-xlsxwriter/blob/9eba31713bd13bb5de66…](https://github.com/rahmadafandi/rustpy-xlsxwriter/blob/9eba31713bd13bb5de66b387af0c84d0ac5259e8/benchmark.py)
+
+> *Benchmark environment: Python 3.13.1, AMD Ryzen 9 7900X 12-Core Processor, 24 logical CPUs, 64 GB RAM, Windows 10. Run on 2026-11-09 with `benchmark/bench.py`: each library and size in its own fresh process, median of 5 timed writes after one warmup, every output file read back and checked cell by cell.*
+>
+> — [github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961a…](https://github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961af675/README.md)
+
+> - Rustpy-xlsxwriter: 0.9.1
+>
+> — [github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961a…](https://github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961af675/README.md)
+
+> - Xlsxwriter: 3.3.1
+>
+> — [github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961a…](https://github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961af675/README.md)
+
+> | rustpy_xlsxwriter | 0.051 | 0.58 | 6.31 |
+>
+> — [github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961a…](https://github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961af675/README.md)
+
+> | xlsxwriter | 0.34 | 4.00 | 35.89 |
+>
+> — [github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961a…](https://github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961af675/README.md)
+
+> Uses more memory while writing (939 MB vs 7 MB in xlsxwriter's `constant_memory` mode at 1M rows)
+>
+> — [github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961a…](https://github.com/omarirfa/jetxl/blob/eb393e9f9d2aeacbdfc8f3a05b12f7cd961af675/README.md)
 
 </details>
