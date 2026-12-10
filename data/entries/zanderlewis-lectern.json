@@ -1,0 +1,122 @@
+{
+  "id": "https://github.com/zanderlewis/lectern",
+  "name": "Lectern (composer-rs), a Rust rewrite of PHP's Composer",
+  "domain": "tooling",
+  "category": "developer-tools",
+  "baseline": "Composer (PHP's standard dependency manager), version not recorded, run with --quiet --no-interaction on the same project",
+  "verdict": "downgrade",
+  "verdict_reason": "The 15x to 220x speedups (install 53.4 ms vs 1212.7 ms, outdated 10.8 ms vs 2374.7 ms, search 4.8 ms vs 581.6 ms) compare a tool answering from its own disk cache with one that asks Packagist. Lectern 0.0.2 caches Packagist search results for 2 hours and package metadata for 12 hours and checks that cache before any request, while Composer revalidates its metadata over the network on each run. The largest ratios (search, outdated) are the commands that are almost pure network round-trips in Composer, so they measure cache freshness policy rather than Rust. Nothing in the report records hardware, versions or how much of Composer's own behaviour Lectern implements.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party. The hyperfine script (bench.sh) and the test composer.json ship in the 0.0.2 crate, but the report omits hardware and both tools' versions, and the GitHub repository has since been rewritten (renamed composer-rs, history restarted in February 2026) so the benchmarked code survives only in the crates.io package.",
+  "claimed_speedup": "hyperfine, warm caches, mean ms (Lectern vs Composer): install 53.4 vs 1212.7 (22.7x); update 44.5 vs 775.3 (17.4x); search 4.8 vs 581.6 (121.2x); show 6.9 vs 129.3 (18.7x); outdated 10.8 vs 2374.7 (219.9x); licenses 5.8 vs 146.9 (25.3x); status 3.9 vs 109.1 (28.0x); require 53.8 vs 816.8 (15.2x); remove 43.4 vs 664.9 (15.3x)",
+  "workload": "A three-dependency PHP project (monolog/monolog ^3.0, guzzlehttp/guzzle ^7.2, phpunit/phpunit ^10.0) set up once by Lectern; nine CLI commands timed with hyperfine (2 warmups and 5 runs, or 1 and 3 for require/remove), install with vendor/ and composer.lock deleted before each run.",
+  "metric": "wall time",
+  "hardware": "",
+  "os": "Linux (the script uses GNU sed -i)",
+  "toolchain": "cargo build --release; Composer and PHP versions not recorded",
+  "benchmark_date": "2025-10-06",
+  "benchmark_url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+  "repo_url": "https://github.com/zanderlewis/lectern",
+  "docs_url": "https://docs.rs/crate/lectern/0.0.2",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Linux; other platforms not stated",
+  "install": "cargo install lectern (0.0.2, October 2025)",
+  "maintenance_status": "stale",
+  "stars": null,
+  "last_commit": "2026-02-03",
+  "one_liner": "A Rust Composer replacement whose 15-220x speedups over Composer come largely from answering search, show and outdated from a local cache that Composer revalidates online.",
+  "how_it_is_fast": "A native binary with no PHP interpreter start-up, async HTTP for Packagist, and an in-memory plus on-disk cache of Packagist responses (search results kept 2 hours, package metadata 12 hours) that is consulted before any network request.",
+  "use_it_when": [
+    "Experimenting with faster read-only Composer queries (show, licenses, status) on a machine where a slightly stale package list is acceptable"
+  ],
+  "skip_it_when": [
+    "You need Composer's exact resolution, plugin and script behaviour; 0.0.2 is an early rewrite with no stated parity",
+    "You need search or outdated to reflect Packagist right now: results can be up to 2 or 12 hours old"
+  ],
+  "caveats": [
+    "Only one 0.0.2 release (October 2025); the repository was later renamed composer-rs and its history restarted, so the benchmarked code is only in the crates.io package",
+    "Hardware, OS and Composer/PHP versions are not in the report even though bench.sh has placeholders for the versions",
+    "Composer was not given an equivalent offline mode (for example COMPOSER_DISABLE_NETWORK or a local Packagist mirror), so network latency is part of every Composer number",
+    "A seven-day dependency-resolution cache is defined in cache.rs but not called anywhere in 0.0.2, so install still resolves"
+  ],
+  "tradeoffs": [
+    "Faster answers come with staleness: search results and package metadata are served from cache for hours"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "Generated on: 2025-10-06 14:55:17"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "Warm cache conditions for both tools"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| install | 53.4 | 1212.7 | 22.7x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| update | 44.5 | 775.3 | 17.4x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| search | 4.8 | 581.6 | 121.2x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| show | 6.9 | 129.3 | 18.7x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| outdated | 10.8 | 2374.7 | 219.9x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| licenses | 5.8 | 146.9 | 25.3x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| status | 3.9 | 109.1 | 28.0x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| require | 53.8 | 816.8 | 15.2x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/BENCHMARK.md",
+      "quote": "| remove | 43.4 | 664.9 | 15.3x |"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/bench.sh",
+      "quote": "--prepare \"rm -rf vendor composer.lock\""
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/bench.sh",
+      "quote": "\"monolog/monolog\": \"^3.0\","
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/bench.sh",
+      "quote": "\"$COMPOSER search monolog --quiet\""
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/src/core/cache.rs",
+      "quote": "const SEARCH_TTL: Duration = Duration::from_secs(7200); // 2 hours for search results"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/src/core/cache.rs",
+      "quote": "const PACKAGE_INFO_TTL: Duration = Duration::from_secs(43200); // 12 hours for package info"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/src/resolver/packagist.rs",
+      "quote": "// First check cache for all packages"
+    },
+    {
+      "url": "https://docs.rs/crate/lectern/0.0.2/source/src/resolver/packagist.rs",
+      "quote": "let cache_key = format!(\"search:{query}\");"
+    }
+  ],
+  "checked": "2026-12-09"
+}
