@@ -37,10 +37,11 @@
     "You need typed values, strings, assignments or booleans as first-class values, which evalexpr or a scripting engine (Rhai) provide"
   ],
   "caveats": [
-    "Measured in December 2019 on a 2012 laptop; no newer comparison, and evalexpr is absent",
+    "Measured in December 2019 on a 2012 laptop, without evalexpr; the only newer comparison found is the exmex author's 2023 run",
     "fasteval rows time 1,000 evaluations per iteration while competitor rows time one, so per-call figures above divide fasteval's by 1,000",
     "Results are the minimum over many runs, not a median",
-    "First-party; competitor benchmark code is not in the repository"
+    "First-party; competitor benchmark code is not in the repository",
+    "Independently, the author of the competing exmex crate benchmarked fasteval 0.2.4 in April 2023 (exmex 0.17.2 README; MacBook Pro M1 Max, criterion, best of several invocations, each figure five evaluations): fasteval took 0.68, 0.78, 1.19 and 1.03 µs on four expressions against 0.42, 0.43, 0.79 and 0.99 µs for meval 0.2.0 and 3.9 to 11.06 µs for evalexpr 6.3.0, and parsed fastest (13.04 µs vs 15.00 µs for meval); that harness inserts three freshly allocated String keys into fasteval's BTreeMap context before every evaluation while meval gets a bound closure, so the evaluation gap partly reflects the harness."
   ],
   "tradeoffs": [
     "Values are f64 only; power is right-associative, which differs from tinyexpr and rsc",
@@ -90,7 +91,39 @@
     {
       "url": "https://github.com/likebike/fasteval/blob/1e5154b4dca3d24575cf853ecfe36a5699e496fe/benches/bench.rs.tmpl",
       "quote": "//     for F in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do echo performance >$F; done"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/README.md",
+      "quote": "The following table shows mean runtimes of 5-evaluation-runs with increasing `x`-values on a Macbook Pro M1 Max in micro-seconds, i.e., smaller means better."
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/README.md",
+      "quote": "| [Evalexpr](https://docs.rs/evalexpr/6.3.0/evalexpr/) | 3.9      | 3.23     | 7.84    | 11.06   | more than mathematical expressions             |"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/README.md",
+      "quote": "| [Fasteval](https://docs.rs/fasteval/0.2.4/fasteval/) | 0.68     | 0.78     | 1.19    | 1.03    | only `f64`, supports a faster, unsafe mode     |"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/README.md",
+      "quote": "| [Meval](https://docs.rs/meval/0.2.0/meval/)          | 0.42     | 0.43     | 0.79    | 0.99    | only `f64`, no custom operators                |"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/README.md",
+      "quote": "| [Fasteval](https://docs.rs/fasteval/0.2.4/fasteval/) | **13.04**       |"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/README.md",
+      "quote": "| [Meval](https://docs.rs/meval/0.2.0/meval/)          | 15.00           |"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/benches/benchmark.rs",
+      "quote": "context.insert(\"x\".to_string(), x);"
+    },
+    {
+      "url": "https://github.com/bertiqwerty/exmex/blob/40081ec955f8666ecfb92b533d499844623f5e1f/benches/benchmark.rs",
+      "quote": ".map(|expr| move |x: f64| expr(x, BENCH_Y, BENCH_Z))"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

@@ -6,8 +6,8 @@
   "baseline": "libzstd 1.5.7 (zstd -b -d, its in-memory benchmark), the C library behind the zstd crate",
   "verdict": "reject",
   "verdict_reason": "The README calls decode throughput at parity with libzstd, but its own table has the best of three decode paths at 0.46x to 0.80x of zstd -b -d on 11 of 12 shapes; only highly repetitive data (3.59x) is faster.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party, with the measuring example in the repository, interleaved runs and the libzstd version stated, but on a shared, heavily loaded Apple Silicon machine with no exact model or toolchain.",
+  "evidence_tier": "B",
+  "tier_reason": "The README table is first-party on a shared, heavily loaded Apple Silicon machine with no exact model or toolchain, but yolowzstd's author, who builds a competing pure-Rust zstd, independently measured the same 0.4.2 release against libzstd 1.5.7 on a stated i7-10700 with locked crate versions and found it slower still.",
   "claimed_speedup": "Decode, MB/s of output, best oxiarc path vs zstd -b -d: text corpus 50 MB level 3 702 vs 1531 (0.46x); RGB8 TIFF strip 288 KiB level 19 213 vs 359 (0.59x); RGB8 TIFF strip 1 MiB level 1 957 vs 1259 (0.76x); incompressible 8 MiB 9507 vs 11815 (0.80x); highly repetitive 8 MiB 10220 vs 2846 (3.59x). Re-measured 50 MB text at level 3: 0.43x-0.54x.",
   "workload": "Decode the same .zst frames (TIFF strips, a 50 MB text corpus, incompressible and highly repetitive 8 MiB buffers at levels 1 to 19) with decompress_into, decompress and the ZstdStream push decoder, against zstd -b -d, in interleaved rounds.",
   "metric": "throughput (MB/s of output)",
@@ -38,7 +38,8 @@
   "caveats": [
     "Measured on a machine shared with other builds at high load; the authors ask readers to trust ratios, not absolute numbers",
     "No comparison with ruzstd, the other pure-Rust zstd decoder",
-    "Decode only; encoder speed was not re-measured"
+    "Decode only; encoder speed was not re-measured",
+    "An independent 2026 run in the README of yolowzstd, a competing pure-Rust zstd, measured oxiarc-zstd 0.4.2 on one pinned core of an i7-10700 over the Silesia corpus (rustc 1.99, fat LTO) at 368.2 and 359.9 MB/s decoding level 3 and level 19 streams against C libzstd 1.5.7's 1,356.0 and 1,216.9 MB/s (0.27x and 0.30x), and encoding at 55.7 and 46.1 MB/s against 479.9 and 255.2 MB/s at levels 1 and 3 (ratios derived from page data), below the README's own 0.46x-0.80x decode range."
   ],
   "tradeoffs": [
     "Slower than libzstd on literal-heavy and typical data",
@@ -84,7 +85,35 @@
     {
       "url": "https://github.com/cool-japan/oxiarc/blob/f99d13bd9aca42f68864e9ed237a9afb072a32c8/README.md",
       "quote": "encoder: Huffman literals + predefined/RLE FSE sequences (custom sequence tables not emitted — ratio, not correctness)"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/README.md",
+      "quote": "| Workload (`MB/s ↑` / Ratio `↑`) | `yolowzstd` | `c_libzstd` | `rust-zstd` | `zstd-pure-rs` | `structured-zstd` | `zstd-rs` | `oxiarc-zstd` | `ruzstd` |"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/README.md",
+      "quote": "| **Decode L3 streams** | **1,110.7** | 1,356.0 | 1,204.2 | 1,038.7 | 1,003.8 | 684.2 | 368.2 | 305.1 |"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/README.md",
+      "quote": "| **Decode L19 streams** | **1,068.3** | 1,216.9 | 1,093.1 | 1,026.7 | 914.0 | 636.3 | 359.9 | 319.5 |"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/README.md",
+      "quote": "| **Encode L1** | 312.1 (**2.92x**) | 479.9 (`2.89x`) | 440.7 (`2.89x`) | 395.6 (`2.89x`) | 460.4 (`2.89x`) | 107.4 (`2.87x`) | 55.7 (`2.71x`) | — |"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/README.md",
+      "quote": "| **Encode L3** | 218.4 (`3.15x`) | 255.2 (`3.20x`) | 238.2 (`3.20x`) | 195.0 (`3.20x`) | 236.2 (`3.19x`) | 91.3 (`3.18x`) | 46.1 (`2.88x`) | — |"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/benchmarks/README.md",
+      "quote": "**Other Rust Zstd crates**: `structured-zstd 0.3.0`, `zstd-rs 0.1.0`, `oxiarc-zstd 0.4.2`, `ruzstd 0.9.1`"
+    },
+    {
+      "url": "https://github.com/YOLOW92/yolowzstd/blob/24d60245e96da07e8947be54fde468bd31c1b245/benchmarks/README.md",
+      "quote": "**CPU model**: Intel(R) Core(TM) i7-10700 CPU @ 2.90 GHz"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

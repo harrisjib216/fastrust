@@ -5,9 +5,9 @@
   "category": "embedded-scripting",
   "baseline": "PUC Lua through mlua with vendored sources: Lua 5.5 with mlua 0.12.2 in script-bench-rs's October 2026 run (0.12.0-rc.2 in June 2026), Lua 5.4 with mlua 0.11.4 and 0.10.5 in the October and June 2025 runs. Luau's own performance page compares it with Lua 5.x and the LuaJIT interpreter in words only.",
   "verdict": "confirm",
-  "verdict_reason": "Luau says its interpreter is 'noticeably faster than Lua 5.x' without publishing numbers. The only public Rust-side measurement, script-bench-rs, agrees in direction: in all four runs from June 2025 to October 2026, Luau through mlua (with codegen, the inliner and -O2) sorted 10,000 Rust objects faster than PUC Lua through mlua. The gap was 1.95x against Lua 5.4 in June 2025 and has shrunk to 1.31x against Lua 5.5 in October 2026 (read from chart labels).",
-  "evidence_tier": "D",
-  "tier_reason": "Luau's own claim is qualitative. The numbers are bar labels on PNG charts from one workload in a suite written by mlua's author; the harness and toolchain are public and stated, but there is no text table, and the Luau side runs with native codegen and -O2 so the interpreter claim is not isolated.",
+  "verdict_reason": "Luau says its interpreter is 'noticeably faster than Lua 5.x' without publishing numbers. script-bench-rs, written by mlua's author, agrees in direction: in all four runs from June 2025 to October 2026, Luau through mlua (with codegen, the inliner and -O2) sorted 10,000 Rust objects faster than PUC Lua through mlua. The gap was 1.95x against Lua 5.4 in June 2025 and has shrunk to 1.31x against Lua 5.5 in October 2026 (read from chart labels). An independent September 2026 table from the author of the competing ulua reimplementation isolates the interpreter: Luau through mlua beats Lua 5.4 by geometric mean (1.02 vs 1.17, relative to ulua) but is slower on 6 of the 9 published benchmarks, with the lead coming from table sorting and coroutines (derived from page data).",
+  "evidence_tier": "B",
+  "tier_reason": "Luau's own claim is qualitative. One independent text table, by the author of the competing ulua reimplementation, times Luau's interpreter through mlua against Lua 5.4 on nine benchmarks with the machine and method stated; the other numbers are bar labels from script-bench-rs, written by mlua's author, whose Luau side runs native codegen with -O2.",
   "claimed_speedup": "Luau performance page: 'noticeably faster than Lua 5.x' (no figures), can 'match the performance of LuaJIT interpreter' on some workloads, and its paged sweeper is 2-3x faster than the linked-list sweeping in Lua/LuaJIT; script-bench-rs October 2026 run (Apple M5 Max), time to build and quicksort 10,000 Rust objects: mlua_luau 11.82 ms vs 15.47 ms for Lua 5.5 through mlua, 1.31x faster (derived from page data: chart bar labels); June 2026 run (M5 Max): 11.94 ms vs 15.72 ms for Lua 5.5, 1.32x (derived from page data); October 2025 run (M3 Pro): 15.58 ms vs 25.27 ms for Lua 5.4, 1.62x (derived from page data); June 2025 run (m6i.16xlarge): 24.55 ms vs 47.96 ms for Lua 5.4, 1.95x (derived from page data)",
   "workload": "script-bench-rs 'Sort Rust objects': a Lua script creates 10,000 RustData userdata values (Rust Rc<str> of random hex characters, built through a registered constructor), quicksorts them in script with every comparison going through the userdata's __lt metamethod into Rust, and returns the table; Criterion via cargo criterion, the bar is the typical estimate. The same .lua script runs on both engines; the Luau build enables sandbox mode, namecall, the JIT inliner and compiler optimization level 2, and the Lua 5.5 build gets a Rust-backed table.create.",
   "metric": "time",
@@ -45,7 +45,8 @@
     "The workload is dominated by calls from script into Rust comparison metamethods",
     "The four runs used different machines, Lua versions (5.4 then 5.5) and mlua versions, so only the ratio within a run compares; the gap narrowed from 1.95x to 1.31x as Lua moved to 5.5",
     "The June 2026 README text still says 'Lua 5.4 and Luau' while its Cargo.toml and chart use Lua 5.5",
-    "No LuaJIT run is published in this suite"
+    "No LuaJIT run is published in this suite",
+    "The ulua comparison (forum post by its author, September 2026, Apple M2 Max, medians in ms) is by a competing reimplementation of Luau: mlua/luau's interpreter took 92.6 ms on recursive fib against 74.9 ms for Lua 5.4 and 93.5 vs 56.2 ms on mandel, but 66.9 vs 241.1 ms on tablesort; the post does not say how Lua 5.4 was embedded."
   ],
   "tradeoffs": [
     "Language is Lua 5.1 plus Luau extensions, not Lua 5.4/5.5",
@@ -137,7 +138,35 @@
     {
       "url": "https://github.com/khvzak/script-bench-rs/blob/277e51fa9d21cb89c97de697b6985595300f199f/README.md",
       "quote": "| mlua     | v0.10.5                       |"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "benchmarks were evaluated using a pure-Rust in-memory test runner on Apple Silicon (Apple M2 Max, arm64)"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "Benchmark Case ulua (Rust Interp) mlua/luau (C++ Interp) ulua (JIT) mlua/luau (C++ JIT) LuaJIT (JIT) Lua 5.4"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "Geometric Mean Ratio (vs ulua) 1.0 (baseline) 1.02 0.52 0.57 0.16 1.17"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "fib (call stack recursion) 83.7 92.6 35.2 34.8 8.4 74.9"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "tablesort (quicksort closure) 64.5 66.9 63.8 67.4 115.2 241.1"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "mandel (floating point loop) 93.2 93.5 25.4 23.3 11.0 56.2"
+    },
+    {
+      "url": "https://users.rust-lang.org/t/ulua-pure-rust-implementation-of-the-luau-language-with-jit-and-webassembly/142724",
+      "quote": "In pure interpretation mode, ulua matches official C++ Luau throughput (1.0 vs 1.02 GeoMean) and is approximately 17% faster than PUC Lua 5.4."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
