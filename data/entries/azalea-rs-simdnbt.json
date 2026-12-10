@@ -6,8 +6,8 @@
   "baseline": "fastnbt 2.5 (the most-downloaded NBT crate, serde-based) decoding into fastnbt::Value, plus hematite-nbt, valence_nbt and the author's earlier azalea-nbt",
   "verdict": "confirm",
   "verdict_reason": "Decoding complex_player.dat, the borrowed decoder reaches 4.3 GiB/s and the owned one 828 MiB/s against 161 MiB/s for fastnbt, about 27x and 5x, and simdnbt also writes fastest. The authors flag that the borrowed path skips MUTF-8 and array decoding that other crates do, so the owned figure is the fairer comparison. One file, no hardware, nightly only.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party criterion comparison (benches/compare.rs) in the repository, with no CPU, OS or nightly version stated.",
+  "evidence_tier": "B",
+  "tier_reason": "First-party criterion comparison with no CPU or toolchain, backed by an independent criterion rerun on simdnbt's own files by the author of the competing na_nbt crate, with the CPU, OS and crate versions stated.",
   "claimed_speedup": "Decoding complex_player.dat: simdnbt::borrow 4.3000 GiB/s, ussr_nbt::borrow 1.2167 GiB/s, simdnbt::owned 828.09 MiB/s, azalea_nbt 328.62 MiB/s, valence_nbt 275.88 MiB/s, hematite_nbt 161.77 MiB/s, fastnbt 160.98 MiB/s. Writing: simdnbt::owned 2.6633 GiB/s, azalea_nbt 2.1755 GiB/s, graphite_binary 1.8010 GiB/s. Borrowed decoding is about 27x fastnbt and owned about 5.1x (derived from page data).",
   "workload": "Decoding and encoding one gunzipped Minecraft player file (complex_player.dat) in memory",
   "metric": "throughput",
@@ -40,7 +40,8 @@
   "caveats": [
     "The authors call the comparison somewhat unfair: the borrowed decoder skips MUTF-8 and integer-array decoding that other crates perform",
     "One input file; no hardware or toolchain version",
-    "The predecessor azalea-nbt claimed to be about twice as fast as Graphite NBT, but this table shows them level (328.62 vs 333.47 MiB/s)"
+    "The predecessor azalea-nbt claimed to be about twice as fast as Graphite NBT, but this table shows them level (328.62 vs 333.47 MiB/s)",
+    "The author of the competing na_nbt crate reran simdnbt's own benchmark files (README as of November 2026; Intel Core i9-14900KF, Linux, criterion with LTO on one pinned core, simdnbt 0.9.0, fastnbt 2.6.0): reading complex_player.dat, simdnbt's borrowed decoder reached 4.72 GB/s and its owned decoder 1.03 GB/s against 0.25 GB/s for fastnbt, about 19x and 4x (derived from page data), with simdnbt ahead of every crate except na_nbt and, for the owned tree, ussr's borrowed reader."
   ],
   "tradeoffs": [
     "Nightly-only",
@@ -82,7 +83,31 @@
     {
       "url": "https://docs.rs/azalea-nbt/0.8.0/azalea_nbt/",
       "quote": "At the time of writing, Azalea NBT is the fastest NBT decoder (approximately twice as fast as Graphite NBT, the second fastest)"
+    },
+    {
+      "url": "https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md",
+      "quote": "- Intel Core i9-14900KF, Linux; [criterion](https://github.com/bheisler/criterion.rs) with LTO, pinned to a single P-core."
+    },
+    {
+      "url": "https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md",
+      "quote": "| simdnbt (borrow)     | 18.01 GB/s (#5) | 4.72 GB/s (#5)     | 9.27 GB/s (#5)  | 157.57 GB/s (#5) | 5.26 GB/s (#5)  | 321.75 GB/s (#5) | 4.94 GB/s (#5)    |"
+    },
+    {
+      "url": "https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md",
+      "quote": "| simdnbt (owned)      | 4.59 GB/s (#9)  | 1.03 GB/s (#9)     | 2.10 GB/s (#9)  | 18.41 GB/s (#9)  | 1.09 GB/s (#9)  | 16.84 GB/s (#11) | 1.38 GB/s (#9)    |"
+    },
+    {
+      "url": "https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/README.md",
+      "quote": "| fastnbt              | 1.15 GB/s (#15) | 0.25 GB/s (#16)    | 0.54 GB/s (#16) | 0.28 GB/s (#16)  | 0.25 GB/s (#16) | 11.48 GB/s (#16) | 0.24 GB/s (#16)   |"
+    },
+    {
+      "url": "https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/bench/Cargo.toml",
+      "quote": "simdnbt = \"0.9.0\""
+    },
+    {
+      "url": "https://github.com/zijinshanren/na_nbt/blob/0981aa8a3a32a08dbfde6e8896621b456e5fe2fb/bench/Cargo.toml",
+      "quote": "fastnbt = \"2.6.0\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

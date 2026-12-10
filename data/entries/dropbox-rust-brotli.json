@@ -6,8 +6,8 @@
   "baseline": "Google's C Brotli library: the -O3 gcc-4.9 decompressor in Dropbox's 2016 test, Brotli C 1.1.0 in Bürli's 2026 charts",
   "verdict": "reject",
   "verdict_reason": "rust-brotli has never been measured faster than the C library. Dropbox's own 2016 numbers put its decompressor at 72% of C's speed (82% with an unsafe build), and a 2026 chart from a competing Rust codec shows rust-brotli 8.0.4 taking about 2.4x C's compress time and about 3x its decompress time at quality 0-5.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party Dropbox numbers with the CPU and the C compiler named, but no benchmark code or rustc version; the newer third-party comparison exists only as SVG bar charts.",
+  "evidence_tier": "B",
+  "tier_reason": "Dropbox's own 2016 numbers (CPU and C compiler named, no benchmark code) are backed by an independent 2026 run by compress-utils, which publishes machines, competitor versions, inputs and methodology for rust-brotli 9 against Google's C Brotli; compress-utils is itself a C-backed codec library, and its tables are one sample per cell.",
   "claimed_speedup": "None: decompression 217 MB/s, 72% of the speed of the -O3 C decompressor; 224 MB/s without zeroed allocations and 249MB/s with unsafe indexing, within 82% of the C code. In Bürli's 2026 q0-q5 web-corpus geomean, rust-brotli 8.0.4 compress time is about 2.4x and decompress time about 3x Google Brotli C 1.1.0's (derived from page data: SVG bar heights).",
   "workload": "Dropbox: decompressing 4 MB blocks of Brotli data. Bürli: compress and decompress a 14-file web corpus (224 B to 7.9 MB) at qualities 0 to 5, geometric mean of seconds per GB.",
   "metric": "throughput",
@@ -40,7 +40,8 @@
     "The newer comparison is from Bürli, a competing pure-Rust Brotli codec, run in a VM and published only as SVG bar charts; the ratios here are read from bar heights",
     "Bürli's corpus is mostly small web files, where per-call setup weighs more than in Dropbox's 4 MB blocks",
     "Bürli tested rust-brotli 8.0.4; the crate is now at 9.1.5, whose 9.1.0 release lists decoder speedups",
-    "The 249 MB/s figure needed a build flag that swapped bounds-checked indexing for get_unchecked"
+    "The 249 MB/s figure needed a build flag that swapped bounds-checked indexing for get_unchecked",
+    "compress-utils, a C-backed multi-codec library whose Rust binding wraps Google's C Brotli, benchmarked rust-brotli (brotli crate 9) against that C core in October 2026 on AWS Graviton4 and Xeon 6975P-C instances, single-threaded, one sample per cell, compressing and decompressing the 10.2 MB dickens text at ratio-matched levels: rust-brotli decompressed at 0.76x to 0.97x and compressed at 0.59x to 0.98x of C's speed, never faster, even though the C side was called through FFI."
   ],
   "tradeoffs": [
     "Slower than the C library in every published comparison",
@@ -82,7 +83,35 @@
     {
       "url": "https://github.com/paddor/burli/blob/c227f575c2c0e37677c32ea89c9139770ad82a5c/README.md",
       "quote": "Encodes and decodes small inputs, from 512 B, faster than rust-brotli, mbrotli, and Google's C library."
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/rust.md",
+      "quote": "The binding calls the C core through hand-written FFI, measured against flate2 (with the pure-Rust miniz_oxide backend and with zlib-rs), the zstd and xz2 crates (which bundle C libzstd and liblzma), the pure-Rust brotli, lz4_flex and snap crates and the bzip2 crate (libbz2-rs)."
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/rust.md",
+      "quote": "| **brotli** | **compress-utils** | **2.52** | **181** | **325** | **3.10** | **27.1** | **407** | **3.57** | **0.65** | **383** |\n| brotli | brotli crate | 2.52 | 127 (0.70x) | 287 (0.88x) | 3.10 | 17.6 (0.65x) | 364 (0.89x) | 3.57 | 0.64 (0.98x) | 372 (0.97x) |"
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/rust.md",
+      "quote": "| **brotli** | **compress-utils** | **2.52** | **198** | **336** | **3.10** | **32.7** | **521** | **3.57** | **0.71** | **494** |\n| brotli | brotli crate | 2.52 | 121 (0.61x) | 254 (0.76x) | 3.10 | 19.4 (0.59x) | 436 (0.84x) | 3.57 | 0.70 (0.98x) | 392 (0.79x) |"
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/README.md",
+      "quote": "c8g is AWS c8g.xlarge (Graviton4, arm64), Linux 7.0.0-1014-aws; c8i is AWS c8i.xlarge (Intel Xeon 6975P-C, x86-64), Linux 7.0.0-1014-aws."
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/README.md",
+      "quote": "brotli brotli crate 9"
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/README.md",
+      "quote": "Treat any gap under 10% as a tie"
+    },
+    {
+      "url": "https://github.com/dupontcyborg/compress-utils/blob/cf73f1d345cae3aa587f6096884de4c2c2f73bb2/docs/benchmarks/rust.md",
+      "quote": "Generated by benchmarks/publish.py from run 2026-10-29, commit c3ae4b7 plus driver fixes; do not edit by hand."
     }
   ],
-  "checked": "2026-12-05"
+  "checked": "2026-12-10"
 }

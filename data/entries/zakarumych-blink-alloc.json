@@ -6,8 +6,8 @@
   "baseline": "bumpalo::Bump through the Allocator API (bumpalo 3.x from a \"3.7\" dev-dependency, resolved version not recorded), not the global allocator; the README's tables have no System or malloc column",
   "verdict": "downgrade",
   "verdict_reason": "blink-alloc's March 2023 tables show allocation 3.83x faster than bumpalo, but in bumpalo's April 2025 suite, which its author says was built after failing to reproduce those results, blink-alloc was 1.21x slower on allocate(u8) and between 1.27x faster and 2.00x slower on the other allocate, grow and shrink cases. In bump-scope's 2026 instruction counts, blink-alloc 0.4.0 executes 14 instructions per u8 allocation to bumpalo's 10. The one lead that holds is growing the last allocation in place: reserve_exact(1) was 135.21x faster in 2023 and still 37.44x faster in bumpalo's own run.",
-  "evidence_tier": "C",
-  "tier_reason": "Criterion code is in the repository, but BENCHMARKS.md states no CPU, OS, rustc version or bumpalo version, and the tables have not been regenerated since March 2023 (blink-alloc 0.2.x); first-party.",
+  "evidence_tier": "B",
+  "tier_reason": "blink-alloc's own BENCHMARKS.md states no CPU, OS, rustc or bumpalo version and dates from March 2023. Three competing arenas have rerun allocation against bumpalo since: bumpalo's author (April 2025, no machine stated), bump-scope (instruction counts) and stumpalo (2026, Ryzen 3900X, Arch Linux, no rustc version).",
   "claimed_speedup": "blink-alloc's tables, 17453 operations per iteration, BlinkAlloc vs bumpalo::Bump: alloc 23.79 us vs 91.14 us (bumpalo 3.83x slower), grow same align 59.37 us vs 152.35 us (2.57x slower), shrink same align 53.86 us vs 103.17 us (1.92x slower), alloc 4 bytes from cold 24.39 us vs 91.73 us (3.76x slower), Vec push 36.96 us vs 42.26 us (1.14x slower), Vec reserve_exact(1) 63.87 us vs 8.64 ms (135.21x slower), from_iter no-drop 1.10 ms vs 1.36 ms (1.24x slower); SyncBlinkAlloc alloc 169.62 us (7.13x slower than BlinkAlloc). bumpalo's rerun, 10007 operations, bumpalo vs BlinkAlloc: allocate(u8) 16.65 us vs 20.13 us (BlinkAlloc 1.21x slower), allocate([u8; 8]) 22.09 us vs 17.41 us (BlinkAlloc 1.27x faster), grow same align 29.65 us vs 31.03 us (1.05x slower), push 16.66 us vs 15.21 us (1.10x faster), reserve_exact(1) 2.26 ms vs 60.24 us (37.44x faster).",
   "workload": "blink-alloc suite: 17453 Allocator-trait allocate, grow or shrink calls on u32-sized layouts into a pre-warmed arena, then a reset; Vec<u32> filled by push or by reserve_exact(1) in each allocator; slices built from iterators. bumpalo's rerun adapts the same cases with 10007 operations.",
   "metric": "time",
@@ -43,7 +43,8 @@
     "The README's tables date from March 2023 (blink-alloc 0.2.x) with an unrecorded bumpalo 3.x, no CPU, OS or rustc stated, and haven't been regenerated for 0.3 or 0.4.",
     "The rerun that contradicts them is in bumpalo's repository, by bumpalo's author, with bumpalo 3.17.0 and blink-alloc 0.3.1 in April 2025, also without CPU, OS or rustc stated.",
     "bump-scope's November 2026 Callgrind counts include blink-alloc 0.4.0 but measure instructions, not time, and are also run by a competitor.",
-    "Microbenchmarks of a single allocation pattern per case; no application-level comparison and no comparison with the system allocator."
+    "Microbenchmarks of a single allocation pattern per case; no application-level comparison and no comparison with the system allocator.",
+    "stumpalo's author, a competitor to both crates, measured blink-alloc 0.4 (Blink::put) against bumpalo 3 in 2026 on an AMD Ryzen 3900X under Arch Linux, rustc not stated, with a fresh arena for each 100,000-allocation sample: blink-alloc took 275.0 µs to bumpalo's 197.8 µs for u8 values (1.39x slower) and was level on u32 (251.0 vs 250.0 µs) and on clear (derived from page data)."
   ],
   "tradeoffs": [
     "Memory is held until reset or drop",
@@ -139,7 +140,31 @@
     {
       "url": "https://github.com/bluurryy/bump-scope/blob/45b4d32adb37147fba02b23796a266addcdc2dee/benches/README.md",
       "quote": "- **blink-alloc** <!-- blink-alloc-version start -->0.4.0<!-- blink-alloc-version end -->"
+    },
+    {
+      "url": "https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md",
+      "quote": "Benchmark machine: AMD Ryzen 3900x, Arch Linux, kernel 7.0.3-arch1-2"
+    },
+    {
+      "url": "https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md",
+      "quote": "operation                        stumpalo              blink-alloc           bumpalo\nalloc_u8                         ✅  1.00x   128.8 µs  🔴  2.14x   275.0 µs  🟠  1.54x   197.8 µs"
+    },
+    {
+      "url": "https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md",
+      "quote": "alloc_u32                        ✅  1.00x    74.8 µs  🟥  3.36x   251.0 µs  🟥  3.34x   250.0 µs"
+    },
+    {
+      "url": "https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/README.md",
+      "quote": "clear                            ✅  1.00x   241.6 µs  ✅  1.04x   251.9 µs  ✅  1.04x   251.0 µs"
+    },
+    {
+      "url": "https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/Cargo.toml",
+      "quote": "blink-alloc = \"0.4\""
+    },
+    {
+      "url": "https://codeberg.org/414owen/stumpalo/raw/commit/c8c4e40d6341f17ac0a34eaebc89375d6432661a/benches/comparison.rs",
+      "quote": "let b = blink_alloc::Blink::new();\n        for _ in 0..NUM_ALLOCS {\n            black_box(b.put(v));"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
