@@ -40,7 +40,8 @@
     "Measured in early 2017 against Vec::sort of Rust 1.15 and the pdqsort crate. std's sort is now driftsort and sort_unstable is ipnsort (Rust 1.81), and no comparison with either has been published.",
     "The numbers in text are rounded readings of chart images; the harness at HEAD compares only against sort and sort_unstable, not the crates in the charts.",
     "sort-research-rs found it loses changes a comparison made through interior mutability when that comparison panics (its second kind of 'observation safety'), reported as issue 23.",
-    "The only outside numbers are from the author of count_sort, a u8 counting-sort crate, in February 2020 (criterion, no hardware or rustc stated): on uniformly random Vec<u8>, dmsort was about 10% to 14% slower than sort_unstable from 1024 elements up (85.214 against 77.200 us at 4096, 3.4867 against 3.1294 ms at 262144) but several times faster than the then-current merge-sort Vec::sort (derived from page data), consistent with the README's warning about heavily disordered input; mostly sorted data was not tested."
+    "The only outside numbers are from the author of count_sort, a u8 counting-sort crate, in February 2020 (criterion, no hardware or rustc stated): on uniformly random Vec<u8>, dmsort was about 10% to 14% slower than sort_unstable from 1024 elements up (85.214 against 77.200 us at 4096, 3.4867 against 3.1294 ms at 262144) but several times faster than the then-current merge-sort Vec::sort (derived from page data), consistent with the README's warning about heavily disordered input; mostly sorted data was not tested.",
+    "Independent: Crate Race, Veniamin Ilmer's automated cross-crate benchmark (unaffiliated with any of the crates; bencher, Intel Core i5-6600, Windows 7, rustc 1.31.1, results committed January 2019), sorted 10,000 u32 with dmsort 1.0.0 and std's sort_unstable (then pdqsort): 239.727 vs 215.558 us on shuffled input, 50.285 vs 6.265 us already sorted and 22.778 vs 8.871 us reversed, so dmsort was slower in every case; partly sorted input, the case dmsort targets, was not tested."
   ],
   "tradeoffs": [
     "Unstable: equal elements may be reordered.",
@@ -114,6 +115,34 @@
     {
       "url": "https://github.com/mkb2091/count-sort/blob/d9b7f270958a4a3097256f4be7dc392819326de4/Cargo.toml",
       "quote": "dmsort = \"1.0\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md",
+      "quote": "| **std** | 0.037 | *6.265* | *8.871* | 215.558 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md",
+      "quote": "| **[dmsort](https://crates.io/crates/dmsort)** | 0.036 | 50.285 | 22.778 | 239.727 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md",
+      "quote": "Speed units are in microseconds per iteration. Less is better."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md",
+      "quote": "dmsort = \"1.0.0\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md",
+      "quote": "rustc 1.31.1 (b6c32da9b 2018-12-18)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_std.rs",
+      "quote": "test_vec.sort_unstable();"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_dmsort.rs",
+      "quote": "dmsort::sort(&mut test_vec);"
     }
   ],
   "checked": "2026-12-10"
