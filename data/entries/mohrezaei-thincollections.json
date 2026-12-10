@@ -39,7 +39,8 @@
     "Baseline is the std HashMap of rustc 1.30, replaced by hashbrown in Rust 1.36",
     "Results are charts only; the raw results file is UTF-16 and unreadable as text",
     "Measured on Windows 10 with the default SipHash hasher on the std side, so part of the gap is the hasher; with the same trivial hasher the README says the lead is smaller",
-    "No commits since April 2023"
+    "No commits since April 2023",
+    "Independent run (July 2026, by the author of the competing pouch crate; Apple M4 Max, macOS 26.3.1, rustc 1.96.0, divan, thincollections 0.5): building 10,000 small sets of u64 (99% with 1 to 4 elements) took 1.44 ms with ThinSet against 1.74 ms with std's hashbrown HashSet in random order and 1.43 against 1.79 ms pre-sorted, about 1.2x faster (derived from page data), but peaked at 3.02 MB against 1.93 MB; lookups were not compared because ThinSet is not Sync."
   ],
   "tradeoffs": [
     "Keys need a reserved sentinel value (ThinMap is for 'thin' key types)",
@@ -85,7 +86,43 @@
     {
       "url": "https://github.com/mohrezaei/thincollections/blob/345384c1ab0636fa3ceeb08987c870ae58546087/src/thin_map.rs",
       "quote": "/// Keys must implement `ThinSentinel`, which is already implemented for all primitives."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "- **Machine:** Apple M4 Max, macOS 26.3.1"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "- **Toolchain:** rustc 1.96.0, `--release`, [divan](https://docs.rs/divan)"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "Heavy-tailed sizes: ~99% hold 1–4 elements, ~1% are hubs of 64–1024."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "| `HashSet` | 1.74 ms | 10001 | 1.925 MB |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "| thincollections | 1.44 ms | 10001 | 3.021 MB |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "| `HashSet` | 1.79 ms | 10001 | 1.925 MB |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/qkniep/pouch/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/BENCHMARKS.md",
+      "quote": "| thincollections | 1.43 ms | 10001 | 3.021 MB |"
+    },
+    {
+      "url": "https://github.com/qkniep/pouch/blob/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/Cargo.toml",
+      "quote": "thincollections = \"0.5\""
+    },
+    {
+      "url": "https://github.com/qkniep/pouch/blob/1b7c915544baf3f4499aeaca4c63d9a5dff966cb/benches/population.rs",
+      "quote": "struct Thin(ThinSet<u64>);"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

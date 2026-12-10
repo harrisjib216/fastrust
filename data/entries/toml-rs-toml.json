@@ -40,7 +40,8 @@
     "One first-party measurement on one large manifest; no CPU, OS or rustc version stated",
     "The rows are not all the same operation: the post's bench commands time toml 0.5 with the typed 'manifest' benchmark while toml 0.9 is timed building an untyped DeTable",
     "toml 0.9 with default features is 501us, only 1.1x faster than the 542us toml_edit path; the 1.7x figure needs the preserve_order feature (derived from page data)",
-    "Further parser changes since (toml 1.1.6 'Reduce allocations when parsing') have no published numbers"
+    "Further parser changes since (toml 1.1.6 'Reduce allocations when parsing') have no published numbers",
+    "Independent run (November 2026, by the author of the competing forgo_lib_toml; Apple Mac14,6, rustc 1.100.0, parse and read every value, MB/s): toml 1.2.3 parsing to Table ran 1.2x to 1.6x faster than toml_edit 0.25.21 (the parser behind toml 0.8) and to the borrowed DeTable 1.8x to 2.5x faster on seven inputs, for example 87.0 and 140 MB/s against 70.9 MB/s on zed's Cargo.toml, and Table ran 1.5x to 3.6x faster than basic-toml 0.1.10, a fork of toml 0.5's parser (ratios derived from page data); its own report marks the single run unpublishable because it ran on battery under load."
   ],
   "tradeoffs": [
     "The maintainer notes the hand-written parser maps less clearly to the TOML grammar than the combinator version and is harder to maintain",
@@ -110,7 +111,43 @@
     {
       "url": "https://github.com/toml-rs/toml/blob/bb7cf00b39c785431b978ae1179bbbc888a84f00/crates/toml/CHANGELOG.md",
       "quote": "## [0.9.0] - 2025-07-08"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "on Mac14,6 (8 performance and 4 efficiency cores, 32 GiB), rustc 1.100.0 (0ef1bc386 2026-11-09), release profile"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "MB/s, higher is better: parse the text, then read every key and value the crate produced, so no crate can defer work until values are read."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "| toml (DeTable) | 185 | 140 | 254 | 225 | 79.8 | 72.1 | 137 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "| toml (Table) | 129 | 87.0 | 190 | 154 | 51.6 | 46.9 | 81.9 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "| toml_edit | 86.8 | 70.9 | 137 | 98.0 | 44.3 | 41.2 | 53.9 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "| basic-toml | 54.7 | 58.9 | 76.6 | 43.2 | — | — | 39.0 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "| toml (Table) | 1.2.3 | 100% | 100% | 100% | 98.2% |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "| toml_edit | 0.25.21 | 100% | 100% | 100% | 98.2% |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/forgo/forgo-rust/51c2a3ea0df5f0697ff882276cfe2ae38d2d25b0/crates/forgo_lib_toml_bench/RESULTS.md",
+      "quote": "- 1 run(s); publishing needs 3"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

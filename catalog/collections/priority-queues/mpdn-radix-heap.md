@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md) › [Priority queues](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🔴 abandoned
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🔴 abandoned
 
 > Monotone priority queue for Dijkstra and A*; 2x faster than BinaryHeap on the author's A* search and 5.2x on a best-case push/pop loop.
 
@@ -23,7 +23,7 @@
 
 The author's Criterion run has the radix heap 2.0x faster than BinaryHeap on an A* search and 5.2x faster on a push/pop loop. The 5.2x comes from the radix heap's best case, where every pushed key is within 3 of the last popped one. The A* run is one short search on one small map. Both numbers come from one 2021 run on an unnamed machine, and only fit monotone workloads.
 
-**Why tier C:** First-party Criterion results with public benchmark code, but the README names only 'my machine', with no CPU, OS or rustc version, and no independent run was found.
+**Why tier B:** An independent 2026 benchmark by the SimdQuickHeap authors (EPYC 9684X, radix-heap 0.4.2) measures the same monotone push/pop use against std's BinaryHeap; the author's own 2021 Criterion run names no machine or toolchain.
 
 ## Use it when
 
@@ -48,15 +48,16 @@ A radix heap keeps one bucket per bit of the key (33 for u32) and files each pus
 
 ## Problems with the evidence
 
-- First-party numbers from November 2021 with no CPU, OS or rustc version; no independent run was found.
+- The author's numbers are from November 2021 with no CPU, OS or rustc version.
 - The 5.2x push/pop result is the radix heap's best case: each popped key is followed by four pushes within 3 of it, which the README itself says makes pop O(1).
 - The A* benchmark is one search taking about 2.7 µs on a single small map, so it says little about large graphs.
-- Measured with the Rust of late 2021; the gap has not been remeasured on a current toolchain.
+- The author's run used the Rust of late 2021; the independent run below used a 2026 toolchain.
+- Independent run (2026, SimdQuickHeap authors Breitling, Groot Koerkamp and Williams, who sell a competing priority queue; AMD EPYC 9684X, radix-heap 0.4.2, monotone push+pop pairs on a queue of constant size n of u64 keys): this crate's RadixHeapMap took 44.1, 45.9, 48.5 and 51.1 ns per push+pop at n = 2^10, 2^15, 2^20 and 2^25 against 27.3, 45.8, 104.1 and 439.5 ns for BinaryHeap, so it was 1.6x slower at 1,024 elements, level at 32,768, and 2.1x and 8.6x faster at a million and 33 million (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > Here is a summary of the benchmarks from running them on my machine:
 >
@@ -97,5 +98,29 @@ A radix heap keeps one bucket per bit of the key (33 for u32) and files each pus
 > criterion = "0.3.5"
 >
 > — [github.com/mpdn/radix-heap/blob/8d3ccc17789ca0717b2520bbb19486c2c96…](https://github.com/mpdn/radix-heap/blob/8d3ccc17789ca0717b2520bbb19486c2c96f0d04/Cargo.toml)
+
+> In this `MonotoneConstantSize` bench, we first push `n` elements and then measure how long it takes on average to do a pair of push and pop operations.
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> | BinaryHeap             |     27.3 |     45.8 |    104.1 |    439.5 |     13.25 |
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> | RadixHeapMap           |     44.1 |     45.9 |     48.5 |     51.1 |      0.05 |
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> Below you can see the results on an AMD Zen 4 EPYC 9684X for 32-bit and 64-bit data.
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> pub type RadixHeap<T> = radix_heap::RadixHeapMap<Reverse<T>, ()>;
+>
+> — [github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebf…](https://github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/quickheap-dev/bench/src/impls.rs)
+
+> radix-heap = "0.4.2"
+>
+> — [github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebf…](https://github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/quickheap-dev/bench/Cargo.toml)
 
 </details>

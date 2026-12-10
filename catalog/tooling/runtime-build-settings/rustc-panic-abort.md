@@ -2,15 +2,15 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Build settings for faster binaries](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Ships with Rust · `Rust` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Ships with Rust · `Rust` · 🟢 active
 
-> Aborting instead of unwinding on panic shrinks binaries; any runtime gain is described as slight and is unmeasured.
+> Aborting instead of unwinding on panic shrinks binaries; the runtime gain is slight, 1% to 3% CPU in one measured web server.
 
 | | |
 |---|---|
 | **Beats** | cargo build --release with the default panic = "unwind" |
 | **Claimed result** | No numbers: 'might reduce binary size and increase runtime speed slightly' (Rust Performance Book); 'another small reduction in warm build time' (third-party warm-build test) |
-| **Workload** | None published: release builds with panic = "abort" against unwinding |
+| **Workload** | Release builds with panic = "abort" against unwinding; one measured application (mergeable-rs webhook handling, process CPU per request and binary size) |
 | **Metric** | time; binary size |
 | **Platforms** | All targets |
 | **Install** | [profile.release] panic = "abort" |
@@ -18,9 +18,9 @@
 
 ## Verdict
 
-The Rust Performance Book only says it might increase runtime speed slightly, and no published benchmark gives a number. The measurable effects reported are smaller binaries and slightly faster builds, and it changes program behaviour.
+The Rust Performance Book only says it might increase runtime speed slightly, and the one independent application measurement found puts the gain at 1% to 3% of CPU time. The measurable effects reported are smaller binaries and slightly faster builds, and it changes program behaviour.
 
-**Why tier D:** Directional statements only; no runtime numbers in any source found.
+**Why tier B:** One independent application measurement (mergeable-rs, November 2026, median of 5 interleaved runs) gives runtime numbers for panic = "abort" against unwinding; the official sources give directions only.
 
 ## Use it when
 
@@ -43,12 +43,13 @@ With unwinding, the compiler emits landing pads and unwind tables so destructors
 
 ## Problems with the evidence
 
-- No published runtime benchmark found; treat any speed gain as unproven for your program
+- Only one published runtime measurement was found, a single web server on Apple Silicon; treat any speed gain as small and unproven for your program
+- Independent measurement (November 2026, the mergeable-rs GitHub webhook server, Apple Silicon under macOS, fat LTO and codegen-units=1, process CPU time per webhook sampled with ps, median of 5 interleaved runs of 20,000 webhooks): panic = "abort" cut CPU per webhook from 392 to 380 µs on the read path and 654 to 649 µs on the write path (about 3% and 1%) and the binary from 12.1 to 10.3 MB; the project kept unwinding because an abort would take down the whole server.
 
 ## Evidence
 
 <details>
-<summary>3 quotes from the sources, checked 2026-10-28</summary>
+<summary>8 quotes from the sources, checked 2026-12-10</summary>
 
 > This might reduce binary size and increase runtime speed slightly, and may even reduce compile times slightly.
 >
@@ -61,5 +62,25 @@ With unwinding, the compiler emits landing pads and unwind tables so destructors
 > Tests, benchmarks, build scripts, and proc macros ignore the panic setting.
 >
 > — [doc.rust-lang.org/cargo/reference/profiles.html](https://doc.rust-lang.org/cargo/reference/profiles.html)
+
+> so the metric is the app process's own CPU time per webhook (sampled with ps), median of 5 interleaved runs.
+>
+> — [raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9…](https://raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9f2d8b795d74fc62833a/BENCHMARK.md)
+
+> | fat LTO + codegen-units=1 + lazy log payloads, panic=unwind (**chosen**) | 392 (-3%) | 654 (-6%) | 12.1 MB (-27%) | 45 s |
+>
+> — [raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9…](https://raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9f2d8b795d74fc62833a/BENCHMARK.md)
+
+> | same with panic=abort | 380 (-6%) | 649 (-7%) | 10.3 MB | 42 s |
+>
+> — [raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9…](https://raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9f2d8b795d74fc62833a/BENCHMARK.md)
+
+> `panic = "abort"` (1-3% more, but a panic in one webhook would abort the whole server instead of failing that webhook)
+>
+> — [raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9…](https://raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9f2d8b795d74fc62833a/BENCHMARK.md)
+
+> Apple Silicon, macOS, release build.
+>
+> — [raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9…](https://raw.githubusercontent.com/Ch4s3r/mergeable-rs/41fc45e76f0e3ad82dbd9f2d8b795d74fc62833a/BENCHMARK.md)
 
 </details>

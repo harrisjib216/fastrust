@@ -39,7 +39,8 @@
   "caveats": [
     "The README figures are from October 2020 and an older version; the comparison benchmark in the repository now uses its own harness rather than Criterion",
     "One struct layout; no CPU or compiler named",
-    "The README also claims parity or better against the bitfield crate, but the linked results gist holds only the crate's own benchmarks, not that comparison"
+    "The README also claims parity or better against the bitfield crate, but the linked results gist holds only the crate's own benchmarks, not that comparison",
+    "Independent run (2026, by the author of the competing bitcram crate; Criterion, modular-bitfield 0.13, one unnamed machine, a 32-bit struct of 4-, 4-, 8- and 16-bit fields): modular-bitfield packed in 967 ps, unpacked in 1.54 ns and round-tripped in 1.99 ns, level with bitfield-struct (970 ps, 1.55 ns, 2.00 ns) and bitcram (934 ps, 1.61 ns, 2.00 ns); it has no hand-written baseline, so it supports parity with peer crates rather than with hand-written code."
   ],
   "tradeoffs": [
     "Proc-macro dependency (syn and quote) at build time",
@@ -85,7 +86,27 @@
     {
       "url": "https://github.com/modular-bitfield/modular-bitfield/blob/3eb7cfce96abc4f0ec2ce05e534d54365e271703/benches/utils/handwritten.rs",
       "quote": "assert!(new_val < (0x01 << 9));"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md",
+      "quote": "Compared against similar crates packing 4 fields (4-bit + 4-bit + 8-bit + 16-bit = 32 bits total):"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md",
+      "quote": "| modular-bitfield | 967 ps | 1.54 ns | 1.99 ns | 4 bytes |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md",
+      "quote": "| bitfield-struct | 970 ps | 1.55 ns | 2.00 ns | 4 bytes |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/malt03/bitcram/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/README.md",
+      "quote": "The three bit-packers are essentially equivalent."
+    },
+    {
+      "url": "https://github.com/malt03/bitcram/blob/cbd44686161fd91cf460c8f26e1547d0cfcedb5b/bitcram_bench/Cargo.toml",
+      "quote": "modular-bitfield = \"0.13\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

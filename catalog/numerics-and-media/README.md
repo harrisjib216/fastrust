@@ -495,6 +495,7 @@
 | [**resize (image resampling)**](images/pistondevelopers-resize.md) | Simple pure-Rust resampler that is 1.3x-2.3x faster than the image crate's resize, but 4x-10x slower than fast_image_resize. | A | 🟡 Holds up in part |
 | [**@napi-rs/image (image transform and encoding for Node.js, against sharp)**](images/brooooooklyn-image.md) | Rust image pipeline for Node.js (image-rs with libwebp, libavif, mozjpeg and oxipng) that beat sharp by 1.1x-1.2x at default settings in 2022, and by 1.8x only for WebP with a bigger thread pool. | B | 🟡 Holds up in part |
 | [**mozjpeg (MozJPEG/libjpeg-turbo bindings, decoding)**](images/imageoptim-mozjpeg-rust.md) | Rust bindings to MozJPEG's libjpeg-turbo decoder; 1.1-1.3x faster than the image crate's zune-jpeg on baseline JPEGs, about even on progressive ones. | B | 🟡 Holds up in part |
+| [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | B | 🟡 Holds up in part |
 | [**webp (libwebp bindings, decoding)**](images/jaredforth-webp.md) | Rust bindings to Google's libwebp; decodes lossy WebP faster than the image crate's pure-Rust decoder, by up to 1.4x or by 2.5-3x depending on who measured. | B | 🟡 Holds up in part |
 | [**zune-png (PNG decoder)**](images/etemesi254-zune-image-zune-png.md) | Pure-Rust PNG/APNG decoder; faster than the png crate on 8-bit interlaced images, but png 0.18 is faster on average across a 2,848-image corpus. | B | 🟡 Holds up in part |
 | [**blurhash-rs (Rust BlurHash with Node.js and Python bindings)**](images/rjulius23-blurhash-rs.md) | Rust BlurHash for Node.js and Python whose 445x headline pits native Rust and a downsampling encoder against blurhash-python; the like-for-like decode gain is about 100x. | C | 🟡 Holds up in part |
@@ -507,7 +508,6 @@
 | [**mtpng (multithreaded PNG encoder)**](images/bvibber-mtpng.md) | Parallel PNG encoder; in 2018 it beat libpng 1.5x on one x86 thread and much more with many, but lost single-threaded on 32-bit ARM and was never compared with the png crate. | C | 🟡 Holds up in part |
 | [**picture (image buffers, views and processing)**](images/vxpm-picture.md) | Image buffer and view crate that matched image 0.24 on three of five benchmarks and ran about 2x faster on pixel diffing and Lanczos upsampling. | C | 🟡 Holds up in part |
 | [**Puhu (Pillow-compatible image library for Python, in Rust)**](images/bgunebakan-puhu.md) | A Pillow-like image API on Rust's image crate that opens and saves about 1.5-2x faster than Pillow but resizes and thumbnails slower. | C | 🟡 Holds up in part |
-| [**qoi (QOI image format encoder and decoder)**](images/aldanor-qoi-rust.md) | Pure-Rust QOI codec; QOI encodes about 29x faster than libpng's PNG, but its decode lead shrinks against today's png crate and files are 16% larger. | C | 🟡 Holds up in part |
 | [**ril (Rust Imaging Library)**](images/jay3332-ril.md) | High-level Rust imaging crate with animation and text support; 902 vs 940 ms against image-rs on a GIF benchmark, 1.53 vs 2.43 ms rendering text. | C | 🟡 Holds up in part |
 | [**zenjpeg (JPEG decoder and jpegli-style encoder)**](images/imazen-zenjpeg.md) | Pure-Rust JPEG codec descended from jpegli; decodes within 6% of libjpeg-turbo on baseline files and 1.35x faster on progressive ones. | C | 🟡 Holds up in part |
 | [**zenwebp (pure-Rust WebP, lossy decoding)**](images/imazen-zenwebp.md) | AGPL-licensed pure-Rust fork of image-webp; measured about 2x faster than image-webp in February 2026 and now reports lossy decoding 10-17% faster than C libwebp. | C | 🟡 Holds up in part |
@@ -663,7 +663,7 @@
 | Entry | What it is | Tier | Verdict |
 |---|---|:-:|---|
 | [**box2d-rust (pure-Rust port of Box2D v3)**](physics/larsbrubaker-box2d-rust.md) | Pure-Rust, bit-exact port of Box2D v3; about 1.25x slower than the C library single-threaded (1.13-1.47x per scene), and it has no multithreading. | A | 🟡 Holds up in part |
-| [**Rapier (2D and 3D rigid-body physics)**](physics/dimforge-rapier.md) | Dimforge's pure-Rust 2D/3D physics engine; 5-8x faster than nphysics in 2020, but trails Box2D v3 on most 2D scenes and Box3D on some 3D ones. | C | 🟡 Holds up in part |
+| [**Rapier (2D and 3D rigid-body physics)**](physics/dimforge-rapier.md) | Dimforge's pure-Rust 2D/3D physics engine; 5-8x faster than nphysics in 2020, but trails Box2D v3 on most 2D scenes and Box3D on some 3D ones. | B | 🟡 Holds up in part |
 
 ## [Spatial indexes](spatial-indexes/README.md)
 

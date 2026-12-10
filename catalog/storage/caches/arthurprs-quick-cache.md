@@ -25,7 +25,7 @@
 
 On the ARC traces it reaches 3x to 5.5x the hit ratio of a mutex-wrapped LRU at small capacities while costing about the same per operation single-threaded, and it scales with threads. It ran 2.6x to 4.3x faster than Mini Moka at similar hit ratios.
 
-**Why tier C:** First-party run of the public mokabench harness with the CPU named, but no rustc version or flags.
+**Why tier C:** First-party run of the public mokabench harness with the CPU named but no rustc version or flags, plus an October 2026 run by the author of a competing cache (nilo_cache) that times quick_cache 0.6 against moka 0.12 with the CPU, OS, build profile and harness published; that run measures throughput against moka, not the hit-ratio traces or Mini Moka the claim rests on.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ S3-FIFO keeps a small probationary queue and a main queue with a ghost list, so 
 
 - First-party run, September 2024, quick_cache 0.6; the crate is now 0.7
 - mokabench charges nothing for a miss, so hit-ratio gains show up only as fewer inserts, not as saved backend latency
+- In October 2026 the author of nilo_cache, a competing Zig cache, timed quick_cache 0.6 against moka 0.12's sync Cache on an AMD Ryzen 7 9700X (Ubuntu 26.04, LTO release build, 50,000 prebuilt keys, 24-byte values, nine reads to a write, a browser holding a core): quick_cache served 161M reads a second on eight threads against 9.9M for moka and 29.5M against 3.8M on one thread, with a hit rate within a point of moka's (65.1% against 64.5% at 2,086 entries) and 105.4 bytes an entry; Mini Moka was not measured.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-10-28</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > Benchmarks performed with [mokabench](https://github.com/moka-rs/mokabench) in a x64 Linux OS + Intel i9-12900H CPU.
 >
@@ -95,5 +96,45 @@ S3-FIFO keeps a small probationary queue and a main queue with a ghost list, so 
 > * LRU+Mutex: hashlink crate + std::sync::Mutex
 >
 > — [github.com/arthurprs/quick-cache/blob/c5f89f146be06a0a9720afd520063…](https://github.com/arthurprs/quick-cache/blob/c5f89f146be06a0a9720afd520063ecfef6a717b/README.md)
+
+> Machine: AMD Ryzen 7 9700X, 8 physical cores / 16 threads, 30 GiB, Ubuntu 26.04, kernel 7.0.0-31-generic.
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> | **quick_cache** (Rust) | **161M** | 117–156M | **1.56× faster than nilo** |
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> | moka (Rust) | 9.9M | 9.5M | nilo 10.4× |
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> | quick_cache | **29.5M** | 1.42× faster than nilo |
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> | moka | 3.8M | nilo 5.5× |
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> | 2,086 | 64.2% | **65.1%** | 64.5% | 63.0% | 60.8% | 55.8% | 52.5% |
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> | **quick_cache** | 105.4 | 99.3% | bounds a count, not bytes |
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> These were taken on a different day, with a browser holding a core and a load average of 4.0
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/result/cache.md)
+
+> The same mix: nine reads to a write.
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/compare-cache/README.md)
+
+> moka = { version = "0.12", features = ["sync"] } quick_cache = "0.6"
+>
+> — [raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef…](https://raw.githubusercontent.com/nevindra/nilo/423ae7759215da2d4dd5ebfcfef2358f8943cc3e/bench/compare-cache/rust/Cargo.toml)
 
 </details>

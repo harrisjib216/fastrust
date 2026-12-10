@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md) › [Priority queues](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT OR Apache-2.0` · 🟢 active
 
 > Generic d-ary heaps with optional decrease-key; the 4-ary heap ran about 1.34x faster than BinaryHeap in a chart-only, not like-for-like author benchmark.
 
@@ -23,7 +23,7 @@
 
 In the author's results image, the 4-ary heap runs a push/pop workload about 1.34x faster than std's BinaryHeap, and the binary variant matches std. But the std side orders entries by node index rather than by the random key the crate's heaps use, so the two sides do different heap work. The README's doubling claim for push_then_pop compares against a separate push and pop, not against std's peek_mut replace. The large decrease-key wins are against priority-queue's hashed queue, which std cannot do at all.
 
-**Why tier D:** Public Criterion benchmark code, but the numbers appear only in a PNG image with no units, hardware, OS or rustc version; the README text gives directions, not numbers.
+**Why tier B:** An independent 2026 benchmark by the SimdQuickHeap authors (EPYC 9684X, orx-priority-queue 1.7.0) times the crate's 4-ary and 8-ary heaps against std's BinaryHeap on the same keys; the author's own figures exist only in a unitless PNG.
 
 ## Use it when
 
@@ -52,12 +52,13 @@ A 4-ary heap is half as deep as a binary heap, so a push sifts up through at mos
 - Numbers are only in a PNG image (docs/bench_results.PNG), with no units, hardware or toolchain; the image dates from August 2024.
 - The std BinaryHeap side is BinaryHeap<(N, K)>, a max-heap ordered by node index first, and nodes are pushed in increasing order, while the crate's heaps are min-heaps on the random key; the two sides do not perform the same sifts.
 - push_then_pop is measured against separate push and pop calls only; std's peek_mut replacement was not tried.
-- First-party benchmark; no independent run was found.
+- The author's figures are first-party.
+- Independent run (2026, SimdQuickHeap authors Breitling, Groot Koerkamp and Williams, who sell a competing priority queue; AMD EPYC 9684X, orx-priority-queue 1.7.0, monotone push+pop pairs on a queue of constant size n of u64 keys, both heaps keyed the same way): the 4-ary DaryHeap took 20.3, 35.3, 64.0 and 348.4 ns per push+pop at n = 2^10, 2^15, 2^20 and 2^25 against 27.3, 45.8, 104.1 and 439.5 ns for std's BinaryHeap, and the 8-ary heap 25.6, 33.2, 73.4 and 297.6 ns, so 1.3x to 1.6x faster for D=4 (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-08</summary>
+<summary>19 quotes from the sources, checked 2026-12-10</summary>
 
 > It is advantageous to have a parametrized d; as for instance, in the benchmarks defined here, `D=4` outperforms `D=2`.
 >
@@ -106,5 +107,33 @@ A 4-ary heap is half as deep as a binary heap, so a push sifts up through at mos
 > pub(crate) const fn offset<const D: usize>() -> usize {
 >
 > — [github.com/orxfun/orx-priority-queue/blob/1caf7b8c5771ef526aefdebe3…](https://github.com/orxfun/orx-priority-queue/blob/1caf7b8c5771ef526aefdebe3f97d81e1028c0c5/src/dary/daryheap_const_helpers.rs)
+
+> In this `MonotoneConstantSize` bench, we first push `n` elements and then measure how long it takes on average to do a pair of push and pop operations.
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> | BinaryHeap             |     27.3 |     45.8 |    104.1 |    439.5 |     13.25 |
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> | Orx-8-ary heap         |     25.6 |     33.2 |     73.4 |    297.6 |      8.27 |
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> | Orx-4-ary heap         |     20.3 |     35.3 |     64.0 |    348.4 |      8.03 |
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> Below you can see the results on an AMD Zen 4 EPYC 9684X for 32-bit and 64-bit data.
+>
+> — [raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec…](https://raw.githubusercontent.com/RagnarGrootKoerkamp/quickheap/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/README.md)
+
+> pub type OrxDaryHeap<T, const N: usize> = orx_priority_queue::DaryHeap<(), T, N>;
+>
+> — [github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebf…](https://github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/quickheap-dev/bench/src/impls.rs)
+
+> orx-priority-queue = "1.7.0"
+>
+> — [github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebf…](https://github.com/RagnarGrootKoerkamp/quickheap/blob/2ec22acd8ec1ba02eeebfbf0827c33f0991e8666/quickheap-dev/bench/Cargo.toml)
 
 </details>

@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Concurrency and runtime](../README.md) › [Object pools and concurrent slabs](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `BSL-1.0` · 🟡 stale
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `BSL-1.0` · 🟡 stale
 
 > Lock-free object pool of 32-slot pages; beats plain allocation and Mutex<Vec<T>> on creation and one-at-a-time hand-off, but was 9x slower than plain allocation with thousands of objects out.
 
@@ -23,7 +23,7 @@
 
 In the README's January 2021 tables and the author's February 2024 rerun, LinearObjectPool beats plain allocation and the Mutex<Vec<T>> pool when objects are created for the first time, dropped, or handed to another thread one at a time (4.2x faster creation and 6.9x faster one-to-one hand-off than allocation in 2024). But in the 2024 reuse benchmark, the case a pool exists for, pulling 8192 objects back out of a pool holding 16384, it took 3.0542 ms against 335.32 us for plain allocation and 463.58 us for the Mutex pool, because every pull scans the pages from the first.
 
-**Why tier C:** Public criterion benchmarks, with the criterion reports committed to the repository, run by the author; no CPU, OS, global allocator or rustc version is stated.
+**Why tier B:** First-party criterion benchmarks with reports committed (no CPU, OS, allocator or rustc stated), plus a September 2026 run by the author of the competing par-buffer-pool crate that times pull-and-drop against fresh allocation and object-pool's Mutex pool with CPU, OS, allocator and rustc stated and the harness published.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ LinearObjectPool keeps objects in a linked list of pages of 32 slots, each page 
 - The allocation benchmarks never return objects, so they measure creating new ones (32 at a time for LinearObjectPool), not reuse; object-pool is given 4 KiB Vecs there while the others get 16 KiB.
 - The multi-threaded and hand-off harnesses divide elapsed time by five whatever the thread count, so the one-writer figures are a fifth of the time per message.
 - The Vecs reserve capacity but are never written and reset is a no-op, so no benchmark includes touching the memory or resetting an object.
+- In September 2026 the author of par-buffer-pool, a competing pool crate, timed LinearObjectPool from lockfree-object-pool 0.1.6 on an AMD Ryzen 9 9950X3D (Linux, glibc malloc, rustc 1.97.1, best of five, harness published): a lease and drop took 9.8 ns on one thread against 26.9 ns for a fresh 1 KiB vec![0u8; N] and 16.1 ns for object-pool 0.6, while with 32 rayon workers and near-zero work it cost 43.0 ns per task against 1.4 ns for a fresh buffer and 1,551.4 ns for object-pool; each thread held at most one object at a time, so the slow scan with thousands out was not exercised.
 
 ## Evidence
 
 <details>
-<summary>40 quotes from the sources, checked 2026-12-08</summary>
+<summary>47 quotes from the sources, checked 2026-12-10</summary>
 
 > Some implementations are lockfree : * LinearObjectPool * SpinLockObjectPool  Other use std::Mutex : * MutexObjectPool  And NoneObjectPool basic allocation without pool.
 >
@@ -219,5 +220,33 @@ LinearObjectPool keeps objects in a linked list of pages of 32 slots, each page 
 > criterion = "0.5.1"
 >
 > — [github.com/EVaillant/lockfree-object-pool/blob/3e85eb7bd4f44160bdf6…](https://github.com/EVaillant/lockfree-object-pool/blob/3e85eb7bd4f44160bdf666c424a230df67467296/Cargo.toml)
+
+> | CPU | AMD Ryzen 9 9950X3D — 16 cores / 32 hardware threads, 1 socket / 1 NUMA node, max boost ≈ 5.7 GHz, `performance` governor |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | Rust | rustc 1.97.1, release profile, `stats` feature off |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | Competitors | object-pool 0.6.0, opool 0.2.0, swimmer 0.3.0, lockfree-object-pool 0.1.6, rayon 1.12.0 (all latest as of the date above) |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | fresh `vec![0u8; N]` | 26.9 | 153 | **241.2** | **1 375** |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | fresh `vec![0u8; N]` | 1.4 | +1.2 | 46.2 | +15.2 | 3 134 | +942 |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | lockfree-object-pool 0.1 | 9.8 | 56 | 10.4 | 59 |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
+
+> | lockfree-object-pool 0.1 | 43.0 | +42.8 | 80.7 | +49.7 | 1 893 | −300 |
+>
+> — [raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b57…](https://raw.githubusercontent.com/ajz34/par-buffer-pool/b86ffe6296e5dfd8b574e60513e1caafef2cc02f/src/comparison.md)
 
 </details>

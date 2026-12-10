@@ -5,9 +5,9 @@
   "category": "images",
   "baseline": "Lossless PNG through the png crate (the image crate's PNG codec); the format's own benchmark compares against libpng",
   "verdict": "downgrade",
-  "verdict_reason": "QOI's encode lead is large: the format's 2021 benchmark has the C reference encoder 29x faster than libpng at the cost of files 16% larger. The decode lead of 3.4x was measured against libpng, which png 0.18 now beats 1.9x on the same image corpus, and png 0.18's 388-411 MP/s on newer CPUs is close to the qoi crate's 427 Mp/s on an M1. No published run puts the qoi crate and the png crate on the same machine.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party numbers: the crate's README states the CPU and corpus and ships its benchmark harness, but no rustc version or flags, and compares only with the C reference implementation; the PNG comparison comes from the format author's C benchmark.",
+  "verdict_reason": "QOI's encode lead is large: the format's 2021 benchmark has the C reference encoder 29x faster than libpng at the cost of files 16% larger. The decode lead of 3.4x was measured against libpng, which png 0.18 now beats 1.9x on the same image corpus, and png 0.18's 388-411 MP/s on newer CPUs is close to the qoi crate's 427 Mp/s on an M1. The one run that puts the qoi crate and the png crate on the same machine, by a competing encoder's authors on a loaded laptop, had qoi 0.4 encoding a 2560x1600 screenshot 9.5x faster than png's default but no faster than png's fdeflate Fast mode (12.0 against 13.2 ms best, 27.0 against 15.0 ms median).",
+  "evidence_tier": "B",
+  "tier_reason": "First-party numbers: the crate's README states the CPU and corpus and ships its benchmark harness, but no rustc version or flags, and compares only with the C reference implementation; the PNG comparison comes from the format author's C benchmark. A November 2026 third-party run by a competing encoder's authors times the qoi crate against the png crate's encoder on one machine with CPU, OS and rustc stated, though on a loaded laptop and one synthetic image, and encode only.",
   "claimed_speedup": "qoi crate vs qoi.h on an Apple M1, 2846 images: decode 427.4 vs 282.9 Mp/s, encode 290.0 vs 225.3 Mp/s (1.51x and 1.29x) (ratios derived from page data). qoi.h vs libpng on an i7-6700K, grand total: decode 226.03 vs 66.56 mpps, encode 161.99 vs 5.54 mpps, size 463 vs 398 kb. That is 3.4x faster decode and 29x faster encode, with files 16% larger (derived from page data). png 0.18 on the same corpus: 410.8 MP/s on a Ryzen 9 7950X and 387.7 MP/s on an Apple M4, vs libpng 218.5 and 207.8 MP/s",
   "workload": "Encoding and decoding the QOI benchmark suite (about 2,850 PNG screenshots, icons, photos and textures) to and from raw RGB/RGBA pixels, single-threaded; megapixels per second.",
   "metric": "throughput",
@@ -38,10 +38,11 @@
     "Your workload is decode-only: png 0.18 decodes at a similar rate, and its fast encoding mode also narrows the encode gap."
   ],
   "caveats": [
-    "The 29x encode figure compares the C reference encoder with libpng at default compression in 2021; png's fdeflate-based fast mode, which its README calls dramatically faster than libpng's fastest mode, has not been measured against QOI.",
+    "The 29x encode figure compares the C reference encoder with libpng at default compression in 2021; png's fdeflate-based fast mode, which its README calls dramatically faster than libpng's fastest mode, has been measured against the qoi crate only in the third-party run described below.",
     "The qoi crate's numbers are from an Apple M1 in January 2022 against qoi.h, not against any PNG codec; the png 0.18 numbers are from a different harness on a Ryzen 9 7950X and an Apple M4, so they cannot be divided into a ratio.",
     "png 0.18 was timed through image::load_from_memory, which includes the image crate's overhead.",
-    "The QOI page states the compression ratio is usually between libpng's and stb_image_write's; the gap depends heavily on image type."
+    "The QOI page states the compression ratio is usually between libpng's and stb_image_write's; the gap depends heavily on image type.",
+    "On 2026-11-29 the authors of cu-image, a competing screenshot encoder with its own QOI encoder, timed qoi 0.4 and png 0.18 encoding a synthetic 2560x1600 desktop on a 15-core Apple M5 Pro shared with about twenty other build jobs (rustc 1.98.1, fat LTO): qoi took 12.0 ms best and 27.0 ms median for 2.0 MiB, png's default 113.4 / 124.4 ms for 1.4 MiB and png's Fast mode 13.2 / 15.0 ms for 2.2 MiB; at 5120x2880 qoi took 45.6 ms best against 51.7 ms for png Fast. Decoding with the qoi crate was not compared."
   ],
   "tradeoffs": [
     "Larger files than PNG at default compression.",
@@ -111,7 +112,35 @@
     {
       "url": "https://github.com/image-rs/image/blob/76e57184f22772dad1138e96954e57945406b15e/Cargo.toml",
       "quote": "qoi = { version = \"0.4\", optional = true }"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "Measured on 2026-11-29 from the code at the commit that last touched this file."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "Apple M5 Pro (15 cores), 24 GB, macOS 26.6, rustc 1.98.1, release profile (fat LTO, `codegen-units = 1`)."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "About twenty other agents were compiling and testing Rust on it at the same time."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "Times are best / median in ms, from the bake-off below."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "| `png` 0.18 default (`Balanced`) | 113.4 / 124.4 | 1.4 MiB | 506.5 / 599.0 | 5.1 MiB |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "| `png` 0.18 `Fast` (fdeflate) | 13.2 / 15.0 | 2.2 MiB | 51.7 / 58.8 | 8.3 MiB |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samfiainc/Computer-Use/9527fee941cd5ca51be65f919e4a2158e60dba13/crates/cu-image/BENCHMARKS.md",
+      "quote": "| `qoi` 0.4 | 12.0 / 27.0 | 2.0 MiB | 45.6 / 50.4 | 7.3 MiB |"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
