@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Storage](../README.md) › [Dataframes and query engines](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > Rust loader from SQL databases straight into Arrow or pandas; 13x faster than pandas.read_sql with 4 parallel partitions, 2x-5x without them (2021 numbers).
 
@@ -23,7 +23,7 @@
 
 The README's 13x faster than pandas (21x against the slowest library) compares ConnectorX splitting the query into 4 partitions on 4 connections with pandas' single connection, in 2021. The authors' own VLDB 2022 paper puts the gain without partitioning at 2.3x-5.2x over pandas on TPC-H and finds partitioning slower for small results. The numbers are real but partly parallelism, and they predate pandas' own Arrow-based loaders.
 
-**Why tier D:** First-party. The times and memory are only in chart images; the text gives rounded multiples, the machine and the command, but no library versions.
+**Why tier B:** The project's own numbers are first-party charts (the text gives rounded multiples, machine and command but no versions); an independent April 2022 run by Architecture & Performance compares ConnectorX with pandas.read_sql on PostgreSQL with versions and the best-of-5 method stated, on a laptop with no CPU named and a 1 million-row table rather than TPC-H.
 
 ## Use it when
 
@@ -51,12 +51,12 @@ ConnectorX reads each database's binary or text wire format and writes values di
 - The benchmark is from 2021 and states no versions; pandas, its database drivers and ConnectorX have all changed since
 - The 13x compares 4 partitions on 4 connections with pandas' single connection; the VLDB 2022 paper (https://www.vldb.org/pvldb/vol15/p2994-wang.pdf) reports 4.2x on PostgreSQL and 2.3x-5.2x across databases without partitioning
 - All measurements are images; the README's 'up to 21x' is against whichever of the other libraries (pandas, Modin, Dask, Turbodbc) did worst, while the figure for pandas is 13x
-- No independent benchmark against pandas was found
+- An independent run by Architecture & Performance (a French data-consulting firm, 20 April 2022; ConnectorX 0.2.5, pandas 1.4.1, PostgreSQL on the same laptop, best of 5) loaded a 1 million-row, 16-column table: pandas.read_sql over SQLAlchemy and psycopg2 took 9.14 s, ConnectorX into pandas 3.95 s on one connection (2.3x) and 1.94 s with 4 partitions (4.7x, derived from page data), in line with the paper's 2.3x-5.2x without partitioning and well below the README's 13x.
 
 ## Evidence
 
 <details>
-<summary>10 quotes from the sources, checked 2026-12-08</summary>
+<summary>18 quotes from the sources, checked 2026-12-10</summary>
 
 > We compared different solutions in Python that provides the `read_sql` function, by loading a 10x TPC-H lineitem table (8.6GB) from Postgres into a DataFrame, with 4 cores parallelism.
 >
@@ -97,5 +97,37 @@ ConnectorX reads each database's binary or text wire format and writes values di
 > In conclusion, ConnectorX uses **3x** less memory and **14x** less time compared with Pandas.
 >
 > — [github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab5…](https://github.com/sfu-db/connector-x/blob/8479637b4c98bf132a6d57995bf1cab50cf274e1/Benchmark.md)
+
+> Database 20 April 2022 7 min read Article in English Loading data from PostgreSQL to Pandas with ConnectorX
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> The table has a million rows and 16 columns.
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> Database server and client are on the same machine [my laptop].
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> connectorx: 0.2.5 turbodbc : 4.5.3 pyodbc : 4.0.32 pandas : 1.4.1
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> Basically, for each strategy, the loading process is repeated 5 times and only the best elapsed time is kept.
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> sqlalchemy_psycopg2 9.14140 0.00000 9.14140
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> cx_pandas 3.95265 0.00000 3.95265
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
+
+> cx_pandas_4 1.93755 0.00000 1.93755
+>
+> — [architecture-performance.fr/en/blog/loading-data-from-postgresql-to…](https://architecture-performance.fr/en/blog/loading-data-from-postgresql-to-pandas-with-connectorx)
 
 </details>

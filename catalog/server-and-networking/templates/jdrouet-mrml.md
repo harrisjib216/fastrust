@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Server and networking](../README.md) › [HTML templates](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT` · 🟢 active
 
 > A Rust reimplementation of the MJML email markup renderer; its README times the CLI at 3.48 ms against 606.59 ms for Node's mjml, a gap mostly due to Node startup.
 
@@ -25,7 +25,7 @@
 
 The README's 606.59 ms for Node against 3.48 ms for Rust (about 174x, derived from page data) is hyperfine timing two command-line processes, so it mostly measures Node starting up and loading mjml on every call, not rendering. The figures are from May 2021 and haven't been rerun. The server claims that matter more for a service (about 20 MB vs 1.7 MB of RAM at startup, twice the requests per second) come with no published numbers, and the script the README points to no longer exists.
 
-**Why tier C:** First-party. The 2021 CI job and the current Docker/hyperfine script are public, but the machine is described only as 'Linux amd64', and the mjml and rustc versions and the run's raw output are not given.
+**Why tier B:** The project's own 2021 hyperfine figures (machine described only as 'Linux amd64', mjml and rustc versions not given) are joined by an independent July 2026 in-process measurement in the README of the competing mjmx renderer, with pinned mrml and mjml versions but a single run on an unnamed machine.
 
 ## Use it when
 
@@ -54,11 +54,12 @@ MJML is parsed into typed Rust structures and rendered straight to HTML in a nat
 - The README's server claim (RAM at startup and under stress, twice the requests per second) says to run `bash script/run-bench.sh`, which is no longer in the repository; no requests-per-second figures are published
 - The README's 'Missing implementations' section still says mj-include is not implemented, while the same README documents mj-include loaders, so parts of it are out of date
 - Machine, mjml version and rustc version are not stated
+- Independent check: the competing mjmx project's README (July 2026, one run on an unnamed machine, 200 warm in-process iterations excluding process start-up) timed mrml 6.0.1 at 17.2 µs per render against 330.1 µs for mjml 5.4.0 and 344.0 µs for mjml 4.18.0, about 19x and 20x (derived from page data), far below the 174x command-line figure but still a large library-level lead; mrml was timed on the 81 fixtures it can render while mjml rendered all 85, and the measurer competes with mrml, so the verdict is unchanged.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > With the same Linux amd64 machine, to render the amario template  - Node: 606.59ms - Rust: 3.48ms
 >
@@ -91,5 +92,29 @@ MJML is parsed into typed Rust structures and rendered straight to HTML in a nat
 > - Node: 606.59ms - Rust: 3.48ms
 >
 > — [github.com/jdrouet/mrml/blob/7be1e0689ed398f56cfef79638235cf07754f4…](https://github.com/jdrouet/mrml/blob/7be1e0689ed398f56cfef79638235cf07754f46f/readme.md)
+
+> Warm in-process render, MJML fixtures, 200 iterations, release build (LTO). Times exclude process startup
+>
+> — [github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618…](https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md)
+
+> | [mrml](https://github.com/jdrouet/mrml) | 6.0.1 | Rust | 17.2 | 58,062 | 0.615× |
+>
+> — [github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618…](https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md)
+
+> | [mjml](https://github.com/mjmlio/mjml) | 5.4.0 | JS (Node) | 330.1 | 3,030 | 0.032× |
+>
+> — [github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618…](https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md)
+
+> | [mjml](https://github.com/mjmlio/mjml) | 4.18.0 | JS (Node) | 344.0 | 2,907 | 0.031× |
+>
+> — [github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618…](https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md)
+
+> Rust engines were timed on the 81 fixtures both render (mrml fails 4); both mjml lines render all 85.
+>
+> — [github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618…](https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md)
+
+> Single machine, single run — directional, not paper-grade.
+>
+> — [github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618…](https://github.com/mjmx-rs/mjmx/blob/11348316b8c48963b50a59b04e3efac6578618c6/README.md)
 
 </details>

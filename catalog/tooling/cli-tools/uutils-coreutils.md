@@ -52,11 +52,12 @@ Per-utility work rather than one technique: SIMD base64 through the base64-simd 
 - The basenc page names no hardware, and its section headings mark both wins and the base16 loss
 - Utility versions move fast (0.2.0 to 0.13.0 between September 2025 and November 2026), so per-utility numbers age quickly
 - The independent cut numbers are from one MacBook run in choose's repository, against GNU cut installed as gcut
+- A second independent cut data point is in the README of tuc, a competing cut replacement (hyperfine on the public all_train.csv data; machine, row count and versions not stated): uutils cut selected three comma-separated fields in 1.764 s against 5.726 s for GNU cut, about 3.2x (derived from page data); like choose's run it covers only cut.
 
 ## Evidence
 
 <details>
-<summary>36 quotes from the sources, checked 2026-12-08</summary>
+<summary>40 quotes from the sources, checked 2026-12-10</summary>
 
 > Compared to GNU:   - `base64` is **1.20x faster**   - `expand` is **1.80x faster**   - `unexpand` is **1.50x faster**   - `nl` is **1.57x faster**   - `sort` is **3.72x faster** for regular sorting and **1.46x faster** for numeric sorting   - `fold` is **1.19x faster** through optimization   - `uniq -c`: **1.13x faster**
 >
@@ -201,5 +202,21 @@ Per-utility work rather than one technique: SIMD base64 through the base64-simd 
 > bench "coreutils cut -f 4-6 -d ' ' ${i}"
 >
 > — [github.com/theryangeary/choose/blob/f1c53eef5706a767b7327889c2bf1c0…](https://github.com/theryangeary/choose/blob/f1c53eef5706a767b7327889c2bf1c09a3c4006e/test/bench.sh)
+
+> | `uutils/coreutils cut -d , -f 1,8,19 tmp/data.csv > /dev/null`           |  1.764 ± 0.008 |   1.756 |   1.774 |  1.63 ± 0.02 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `cut -d, -f1,8,19 tmp/data.csv > /dev/null`                              |  5.726 ± 0.012 |   5.712 |   5.742 |  5.30 ± 0.06 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `uutils/coreutils cut -d , -f 1,19,8 tmp/data.csv > /dev/null`           |  1.769 ± 0.006 |   1.763 |   1.779 |  1.62 ± 0.01 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
+
+> | `cut -d, -f1,19,8 tmp/data.csv > /dev/null`                              |  5.723 ± 0.005 |   5.718 |   5.728 |  5.24 ± 0.03 |
+>
+> — [github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad…](https://github.com/riquito/tuc/blob/a095f7ce9bcdffb525d3be26ed14744b50490ad6/README.md)
 
 </details>

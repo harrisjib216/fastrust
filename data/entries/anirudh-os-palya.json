@@ -1,0 +1,104 @@
+{
+  "id": "https://github.com/anirudh-os/palya",
+  "name": "Palya (static site generator)",
+  "domain": "tooling",
+  "category": "static-sites",
+  "baseline": "Hugo v0.154.4+extended with RSS, sitemap and robots.txt output disabled so both tools render the same post, section and tag pages",
+  "verdict": "confirm",
+  "verdict_reason": "On a seeded 7,500-post corpus, cold builds took 2.134 s with Palya 0.4.0 against 2.986 s with Hugo, 1.40x faster, and used 8.893 s of CPU time against Hugo's 13.692 s. The author reports that a first run showed 1.92x until Hugo's extra RSS and sitemap output was switched off, and that Hugo does more work per page; the remaining margin is modest and from one machine.",
+  "evidence_tier": "C",
+  "tier_reason": "First-party blog post with a committed, seeded corpus generator and hyperfine script, so the run is reproducible; the hardware is only 'Apple M-series' and no Rust toolchain or build flags are given.",
+  "claimed_speedup": "Cold build of 7500 Markdown posts, hyperfine 1 warm-up + 10 runs: Palya 2.134 s ± 0.065 s vs Hugo 2.986 s ± 0.038 s ('palya ran 1.40 ± 0.05 times faster than hugo'); CPU (user) time 8.893s vs 13.692s. An earlier run before disabling Hugo's RSS and sitemaps showed 1.92x. Incremental rebuild of one changed file at that scale: ~2 seconds down to ~400ms (Palya only)",
+  "workload": "Full cold build (output directory deleted before each run) of a generated site: 7,500 Markdown posts across three collections with two tags each and code blocks, rendered through Jinja-style templates; 7,520 HTML files from Palya and 7,527 from Hugo",
+  "metric": "wall time per full build (hyperfine mean)",
+  "hardware": "Apple M-series (model not stated)",
+  "os": "macOS (Darwin 25.1.0)",
+  "toolchain": "Palya 0.4.0 (Rust 2024 edition, build flags not stated); Hugo v0.154.4+extended",
+  "benchmark_date": "2026-04-19",
+  "benchmark_url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+  "repo_url": "https://github.com/anirudh-os/palya",
+  "docs_url": "https://github.com/anirudh-os/palya#readme",
+  "license": "MIT",
+  "usability": "copyable",
+  "language": "Rust",
+  "platforms": "Single binary from GitHub releases; builds from source with cargo",
+  "install": "Download the binary from the GitHub releases page (not published on crates.io)",
+  "maintenance_status": "unknown (single 0.4.0 version; last commit 2026-04-19)",
+  "stars": null,
+  "last_commit": "2026-04-19",
+  "one_liner": "A minimal Rust static site generator that builds a 7,500-post site 1.40x faster than Hugo once Hugo's extra feeds are disabled.",
+  "how_it_is_fast": "Content files are parsed with pulldown-cmark and rendered with MiniJinja in parallel through rayon's par_iter, with syntect highlighting at build time; a BLAKE3 hash cache skips unchanged files on rebuilds. It also does less per page than Hugo, which the author offsets only by disabling RSS, sitemap and robots output.",
+  "use_it_when": [
+    "A Markdown blog or notes site with Jinja-style templates where a single binary and parallel builds are enough",
+    "You want incremental rebuilds that skip unchanged files"
+  ],
+  "skip_it_when": [
+    "You need Hugo's or Zola's themes, shortcodes, image processing, i18n or asset pipeline",
+    "A few hundred pages, where both tools finish in well under a second"
+  ],
+  "caveats": [
+    "First-party, single machine; the 1.40x margin is modest and was 1.92x before the author made the comparison fair",
+    "Hugo does more work per file because it supports many more features, as the post itself notes",
+    "Hugo was not given an incremental comparison; the ~400ms rebuild figure is Palya-only",
+    "The post is dated 19/04/2025 but cites Hugo v0.154.4 and the repository's benchmark commit is from 2026-04-19"
+  ],
+  "tradeoffs": [
+    "Small feature set: no RSS, sitemap, image pipeline or themes",
+    "Not on crates.io; one release so far"
+  ],
+  "evidence": [
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "Time (mean ± σ) : 2.134 s ± 0.065 s"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "Time (mean ± σ) : 2.986 s ± 0.038 s"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "palya ran 1.40 ± 0.05 times faster than hugo"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "Hardware: Apple M-series, macOS Darwin 25.1.0. Hugo v0.154.4+extended, Palya 0.4.0."
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "It generates 7500 Markdown posts distributed across three content collections"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "Hugo’s hugo.toml has disableKinds = [\"RSS\", \"sitemap\", \"robotsTXT\"] set"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "my first run of this benchmark before fixing the methodology showed 1.92x"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "Palya uses 8.893s of CPU across all cores for a 2.134s wall clock. Hugo uses 13.692s of CPU for 2.986s."
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "Results were verified: Palya produced 7520 HTML files, Hugo produced 7527"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "drops the rebuild time of a single modified file from ~2 seconds down to ~400ms"
+    },
+    {
+      "url": "https://shadow-erc.pages.dev/blog/i-built-a-ssg-in-rust-that-beat-hugo/",
+      "quote": "hugo does more work per file due all those features it supports"
+    },
+    {
+      "url": "https://github.com/anirudh-os/palya/blob/8cc62f76f5223f13c73d4c141a1231d1b29b7bf4/benchmarks/bench.sh",
+      "quote": "hyperfine --warmup 1 --runs 10"
+    },
+    {
+      "url": "https://github.com/anirudh-os/palya/blob/8cc62f76f5223f13c73d4c141a1231d1b29b7bf4/Cargo.toml",
+      "quote": "version = \"0.4.0\"\nedition = \"2024\""
+    }
+  ],
+  "checked": "2026-12-09"
+}

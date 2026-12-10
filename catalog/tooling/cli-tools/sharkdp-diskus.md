@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Command-line tools](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust` · `MIT/Apache-2.0` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust` · `MIT/Apache-2.0` · 🟢 active
 
 > Parallel directory-size tool; 10x faster than du -sh on a cold cache and 2.2x on a warm one in its README's 2019 hyperfine runs.
 
@@ -24,7 +24,7 @@
 
 The cold-cache claim holds in the README's hyperfine table (1.746 s vs 17.776 s, 10.18x), but its own warm-cache table shows 2.20x (500.3 ms vs 1098.3 ms), not the 'more than three times' in the text above it, which predates the 2019 re-run. Both runs are from 2019 on an unnamed 8-core laptop.
 
-**Why tier C:** First-party hyperfine runs with the exact commands, but the machine is described only as an 8-core laptop, with no disk, filesystem, OS or versions, and the test folder is private.
+**Why tier B:** diskus's own hyperfine runs are first-party on an unnamed laptop and a private folder; an independent July 2025 warm-cache comparison against du -sh by the author of the competing dumac states the machine (Apple M1 Pro) and how the test tree was generated, though not the diskus version, and has no cold-cache run.
 
 ## Use it when
 
@@ -49,11 +49,12 @@ It walks the tree on a rayon pool of three times as many threads as cores (the c
 - The text's 'more than three times faster with a warm disk cache' was written in 2018; the 2019 table below it shows 2.20x
 - Benchmarks from 2019 on one unnamed laptop; dust has been rewritten since and is no longer comparable to the 2019 version
 - v0.9 (2025-12) changed how directories are counted to match du; not re-benchmarked
+- An independent hyperfine run by Andrew Healey, author of the competing macOS-only dumac (July 2025, Apple M1 Pro, warm disk cache, a generated tree of 4,095 directories and 409,500 small files, diskus version not stated), timed diskus at 1.342 s against 3.330 s for du -sh, about 2.5x (derived from page data): in line with the README's 2.20x warm-cache table rather than its 'more than three times'; no cold-cache run was published.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-08</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > On my 8-core laptop, it is about ten times faster than `du` with a cold disk cache and more than three times faster with a warm disk cache.
 >
@@ -78,5 +79,29 @@ It walks the tree on a rayon pool of three times as many threads as cores (the c
 > hyperfine --warmup 5 'diskus' 'du -sh' 'sn p -d0 -j8' 'dust -d0'
 >
 > — [github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca6…](https://github.com/sharkdp/diskus/blob/90196e950017d25b2940e8e0fda51a321ca66e1a/README.md)
+
+> Maybe the Fastest Disk Usage Program on macOS Jul 2025
+>
+> — [healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos](https://healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos)
+
+> On a large benchmark, dumac is 6.4x faster than du and 2.58x faster than diskus with a warm disk cache.
+>
+> — [healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos](https://healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos)
+
+> My benchmark is a directory with 12 levels, 100 small files per level, with a branching factor of two — 4095 directories, 409500 files.
+>
+> — [healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos](https://healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos)
+
+> Benchmark 1: du -sh temp/deep Time (mean ± σ): 3.330 s ± 0.220 s
+>
+> — [healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos](https://healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos)
+
+> Benchmark 2: diskus temp/deep Time (mean ± σ): 1.342 s ± 0.068 s
+>
+> — [healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos](https://healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos)
+
+> On my Apple M1 Pro, the CPU is not saturated
+>
+> — [healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos](https://healeycodes.com/maybe-the-fastest-disk-usage-program-on-macos)
 
 </details>

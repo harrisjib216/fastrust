@@ -1,0 +1,80 @@
+{
+  "id": "https://github.com/russelltg/wl-screenrec",
+  "name": "wl-screenrec (Wayland screen recorder)",
+  "domain": "numerics-and-media",
+  "category": "video",
+  "baseline": "wf-recorder, the common wlroots screen recorder (C++, encoding through FFmpeg), with its default software encoder and with VAAPI hardware encoding",
+  "verdict": "confirm",
+  "verdict_reason": "Recording a 4K 60 Hz display with vkcube animating, the author saw about 2.5% CPU for wl-screenrec against about 500% for wf-recorder's default software encoding and about 75% for wf-recorder with VAAPI encoding, with visible stutter in vkcube under either wf-recorder setup and none under wl-screenrec. GPU 3D load was slightly higher (+91% vs +88%). The gap comes from keeping frames on the GPU (dma-buf capture, GPU colour conversion and encoding) rather than from Rust itself, and the author calls the test relatively unscientific.",
+  "evidence_tier": "D",
+  "tier_reason": "First-party, approximate readings ('~') from a single setup the author labels relatively unscientific, with no method for sampling CPU or GPU load and no tool versions; the table dates from the 0.1.0 README (October 2023).",
+  "claimed_speedup": "CPU usage while recording: wf-recorder ~500%, wf-recorder -c h264_vaapi ~75%, wl-screenrec ~2.5%; GPU 3D increase +44%, +88% and +91%; GPU video increase 0%, +23% and +30%",
+  "workload": "Recording a 4K 60 Hz Wayland output while vkcube animates on screen (so every frame changes), comparing wf-recorder with software encoding, wf-recorder with VAAPI h264 encoding, and wl-screenrec",
+  "metric": "process CPU usage and change in GPU 3D and video-engine utilisation",
+  "hardware": "Intel Core i9-11900H with its integrated GPU; 4K 60 Hz display",
+  "os": "Linux (wlroots Wayland compositor)",
+  "toolchain": "",
+  "benchmark_date": "2023-10",
+  "benchmark_url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+  "repo_url": "https://github.com/russelltg/wl-screenrec",
+  "docs_url": "https://docs.rs/crate/wl-screenrec/latest",
+  "license": "Apache-2.0",
+  "usability": "platform",
+  "language": "Rust",
+  "platforms": "Linux Wayland compositors with wlr-screencopy or ext-image-copy-capture plus linux-dmabuf; VAAPI encode support (Intel iGPUs, Radeon)",
+  "install": "cargo install wl-screenrec (or your distribution's package)",
+  "maintenance_status": "active",
+  "stars": null,
+  "last_commit": "2026-09-26",
+  "one_liner": "A wlroots screen recorder that captures via dma-buf and converts and encodes on the GPU, using about 2.5% CPU where wf-recorder used about 75-500% in its author's 4K test.",
+  "how_it_is_fast": "Frames are captured as dma-bufs and stay in GPU memory: pixel-format conversion and encoding run on the GPU through FFmpeg's VAAPI path, so raw video never crosses to the CPU. In the author's test wf-recorder still used about 75% CPU with VAAPI encoding, consistent with frames passing through system memory before the encoder.",
+  "use_it_when": [
+    "Recording high-resolution Wayland screens on Intel or AMD GPUs where CPU time or stutter matters",
+    "Screen capture alongside CPU-heavy work such as games or builds"
+  ],
+  "skip_it_when": [
+    "Your GPU or driver lacks VAAPI encoding, or your compositor lacks the required protocols",
+    "You need software encoding for quality or codec reasons; the CPU advantage disappears",
+    "Radeon with a rotated (transformed) monitor, which Mesa VAAPI does not support"
+  ],
+  "caveats": [
+    "Author describes the benchmark as relatively unscientific; values are approximate and from one machine",
+    "The numbers date from the 0.1.0 README (2023) and have not been re-measured since",
+    "GPU load is slightly higher than wf-recorder's VAAPI mode"
+  ],
+  "tradeoffs": [
+    "Hardware encoding only by default; quality and codec options follow the GPU encoder",
+    "Requires specific Wayland protocols and a VAAPI driver"
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+      "quote": "Uses dma-buf transfers to get surface, and uses the GPU to do both the pixel format conversion and the encoding,\nmeaning the raw video data never touches the CPU"
+    },
+    {
+      "url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+      "quote": "(relatively unscientific) benchmark setup:\n- 4kp60 display\n- i9-11900H CPU/GPU"
+    },
+    {
+      "url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+      "quote": "| `wf-recorder`                                 | ~500%     | +44%     | 0%          |"
+    },
+    {
+      "url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+      "quote": "| `wf-recorder -c h264_vaapi -d /dev/dri/card0` | ~75%      | +88%     | +23%        |"
+    },
+    {
+      "url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+      "quote": "| `wl-screenrec`                                | ~2.5%     | +91%     | +30%        |"
+    },
+    {
+      "url": "https://github.com/russelltg/wl-screenrec/blob/32f7810f3ef7543f4460c65851687435f6a24be1/README.md",
+      "quote": "Additionally, with either `wf-recorder` setup there is visible stuttering in the `vkcube` window. `wl-screenrec` does not seem to stutter at all."
+    },
+    {
+      "url": "https://docs.rs/crate/wl-screenrec/0.1.0/source/README.md",
+      "quote": "(relatively unscientific) benchmark setup:"
+    }
+  ],
+  "checked": "2026-12-09"
+}

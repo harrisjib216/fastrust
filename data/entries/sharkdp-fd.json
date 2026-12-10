@@ -6,8 +6,8 @@
   "baseline": "find (GNU findutils assumed; the version is not stated) with -iregex and -iname",
   "verdict": "confirm",
   "verdict_reason": "In the README's hyperfine run fd -u took 854.8 ms against 19.922 s for find -iregex and 11.226 s for find -iname, finding the same 546 files: the stated 23x and 13x match the table. It is one warm-cache run on the author's unpublished home directory and unstated machine, and it compares fd's parallel walk with single-threaded find.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party. The hyperfine scripts are in the separate fd-benchmarks repository, but the search tree is the author's home directory, and the machine, OS, disk and the fd and find versions are not stated.",
+  "evidence_tier": "B",
+  "tier_reason": "Beyond fd's own README run (author's home directory, machine and versions unstated), an independent hyperfine comparison of fd and GNU find on a ~7.6 million-file home directory was published by the author of the competing bfs in July 2023; it states no machine or fd version, and it measures traversal with a never-matching pattern rather than the README's name search.",
   "claimed_speedup": "Searching a home folder of ~750,000 directories and about 4 million files for names ending in [0-9].jpg, warm cache: find -iregex 19.922 s, find -iname 11.226 s, fd -u 854.8 ms; approximately 23 times faster than find -iregex and about 13 times faster than find -iname. An earlier run on a smaller tree (about 190 thousand directories): find -iregex 7.236 s, find -iname 3.914 s, fd -HI 811.6 ms.",
   "workload": "Find files whose names end in a digit followed by .jpg under a home directory, with hidden and ignored paths included in fd (-u) so it walks the same tree as find; hyperfine, warm disk cache",
   "metric": "time",
@@ -41,7 +41,8 @@
     "One benchmark on one machine, as the README says; the hardware, OS, storage and the fd and find versions are not given",
     "The tree is the author's home directory, which is not reproducible",
     "fd uses all cores and find one, so part of the lead is parallelism rather than per-file work",
-    "Warm cache only in the README; it says cold-cache runs show the same trends but publishes no numbers"
+    "Warm cache only in the README; it says cold-cache runs show the same trends but publishes no numbers",
+    "An independent hyperfine run by Tavian Barnes, author of the competing bfs, published 2023-07-18 (his ~7.6 million-file home directory, machine and fd version not stated), found fd slower than GNU find on a full traversal: fd -u with a never-matching regex took 8.209 s against 7.021 s for find -false; when stopping at the first match of a file at depth 3, fd -1 took 2.783 s (±1.761 s) against 4.786 s for find -quit. That pure-traversal result does not reproduce the README's 13x lead over find -iname, but it comes from a competitor and measures traversal with no real matching, so the verdict is kept."
   ],
   "tradeoffs": [
     "Different syntax and defaults from find: regex patterns, smart case, and hidden and ignored files skipped unless -H, -I or -u is passed",
@@ -99,7 +100,35 @@
     {
       "url": "https://github.com/sharkdp/fd-benchmarks/blob/57389548465bbc580fbc5322690b1e5d81462ac4/warm-cache-simple-pattern.sh",
       "quote": "COMMAND_FIND=\"find '$SEARCH_ROOT' -iregex '.*[0-9]\\\\.jpg$'\"\nCOMMAND_FIND2=\"find '$SEARCH_ROOT' -iname '*[0-9].jpg'\""
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "bfs 3.0: the fastest find yet! 2023-07-18 Tavian Barnes"
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "For exploring my entire home directory (~7.6 million files), the new bfs is 2.2× faster than the previous release series, and almost 3× faster than GNU find. Surprisingly, fd was the slowest in this benchmark."
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "Benchmark 1: fd -u '^$' ~ Time ( mean ± σ ): 8.209 s ± 0.023 s"
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "Benchmark 2: find ~ -false Time ( mean ± σ ): 7.021 s ± 0.045 s"
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "Similarly, for fd I used the regex ^$ which never matches a filename."
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "Benchmark 1: fd -usg1 kd-forest.mkv ~ Time ( mean ± σ ): 2.783 s ± 1.761 s"
+    },
+    {
+      "url": "https://tavianator.com/2023/bfs_3.0.html",
+      "quote": "Benchmark 2: find ~ -name kd-forest.mkv -quit Time ( mean ± σ ): 4.786 s ± 0.023 s"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

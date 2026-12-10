@@ -48,11 +48,12 @@ Zensical runs on ZRX, a Rust differential build engine that tracks which inputs 
 - No numbers beyond '5x' and '4 to 5x', and no description of the sites, their size or the machine
 - The post is from the November 2025 launch; the page notes that plans have since changed, and no newer timings are published
 - The 50x Markdown parser figure is for an experimental component not in any release
+- The only outside timing found is anecdotal: on 30 May 2026 the Gadgetbridge website maintainers measured a clean zensical build of their migration branch at 63 s against 6.51 s for mkdocs build on main (about 10x slower), cause unknown, with no machine or versions given and the two branches not identical; it says nothing about the incremental rebuilds the 5x claim is about.
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-08</summary>
+<summary>10 quotes from the sources, checked 2026-12-10</summary>
 
 > November 5, 2025
 >
@@ -85,5 +86,13 @@ Zensical runs on ZRX, a Rust differential build engine that tracks which inputs 
 > Zensical is written in Rust and Python, and is published as a Python package .
 >
 > — [zensical.org/docs/get-started/](https://zensical.org/docs/get-started/)
+
+> joserebelo commented 2026-05-30 00:50:07 +02:00 Author Owner Copy link Copy Markdown I can confirm the massive build time difference: uv run zensical build on your branch - 63s uv run mkdocs build on main - 6.51s Both clean builds. Unclear why.
+>
+> — [codeberg.org/Freeyourgadget/website/issues/205](https://codeberg.org/Freeyourgadget/website/issues/205)
+
+> It does not yet look to offer feature parity with Material for MkDocs , namely for the plugins (blog, macros, rss, redirects, social cards), so we are likely not in a rush to migrate yet.
+>
+> — [codeberg.org/Freeyourgadget/website/issues/205](https://codeberg.org/Freeyourgadget/website/issues/205)
 
 </details>
