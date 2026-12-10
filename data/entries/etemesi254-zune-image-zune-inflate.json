@@ -6,8 +6,8 @@
   "baseline": "flate2 1.1.5 on miniz_oxide 0.8.9 through read::ZlibDecoder / GzDecoder (labelled 'flate/zlib-ng' in the results), and libdeflate through libdeflater 1.25.0",
   "verdict": "downgrade",
   "verdict_reason": "Against flate2's default miniz_oxide backend it is about 1.85x faster on zlib streams but only about 3% faster on gzip files, and libdeflate, the design it ports, is 1.53x to 2.51x faster than it on every input. The results also label the flate2 baseline as zlib-ng, which the lockfile does not support.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party criterion results; the benchmark code is public but the machine is identified only as Darwin, with no CPU or rustc version.",
+  "evidence_tier": "B",
+  "tier_reason": "Beyond the first-party Darwin run, an independent benchmark (deflate-turbo's README, December 2026, public criterion code, CPU not named) measures zune-inflate against miniz_oxide 0.9, zlib-rs and libdeflate on the same DEFLATE streams.",
   "claimed_speedup": "Decode time, flate2 vs zune-inflate vs libdeflate: enwiki zlib 123.1 / 65.40 / 37.99 ms, PNG zlib stream 101.5 / 54.85 / 35.83 ms (zune-inflate 1.88x and 1.85x faster than flate2, 1.72x and 1.53x slower than libdeflate); tokio source gzip 37.48 / 36.33 / 21.88 ms, rustdoc JSON gzip 3.95 / 3.85 / 1.54 ms (1.03x faster than flate2, 1.66x and 2.51x slower than libdeflate) (ratios derived from page data)",
   "workload": "Whole-buffer decompression of a zlib-compressed slice of English Wikipedia, a PNG's zlib stream, the tokio source tarball (gzip) and image-rs rustdoc JSON (gzip); criterion time per file.",
   "metric": "time",
@@ -41,7 +41,8 @@
     "The flate2 rows are labelled 'flate/zlib-ng', but the benchmark crate enables no flate2 backend feature and the lockfile resolves flate2 1.1.5 to miniz_oxide 0.8.9; miniz_oxide 0.9 and flate2's zlib-rs backend were not measured",
     "flate2 reads through a streaming Read into a growing Vec, while zune-inflate gets a 50 MiB size hint and libdeflate a preallocated 50 MiB buffer",
     "Single first-party run on an unspecified Darwin machine; no x86_64 numbers are published alongside",
-    "The benchmark builds zune-inflate from the workspace (version string 0.2.0, with commits through November 2026); the newest release on crates.io is 0.2.54 from April 2023, so `cargo add` gets older code than was measured"
+    "The benchmark builds zune-inflate from the workspace (version string 0.2.0, with commits through November 2026); the newest release on crates.io is 0.2.54 from April 2023, so `cargo add` gets older code than was measured",
+    "An independent run in the deflate-turbo README (criterion, one core, four Silesia files, December 2026, the crates.io zune-inflate 0.2 decoding raw DEFLATE from a buffer) measured the backends the first-party run left out: zune-inflate decoded at 395 MiB/s against 281 for miniz_oxide 0.9 (1.41x faster), 364 for zlib-rs through flate2 (1.09x) and 663 for libdeflate (1.68x slower) (ratios derived from page data)."
   ],
   "tradeoffs": [
     "Whole-buffer API: input and output must fit in memory",
@@ -132,7 +133,47 @@
     {
       "url": "https://github.com/etemesi254/zune-image/blob/1cb5863675ee5a05d04d2dbec3dd7b0b720f489e/crates/zune-inflate/Cargo.toml",
       "quote": "name = \"zune-inflate\"\nversion = \"0.2.0\""
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "`cargo bench` ([criterion.rs](https://github.com/bheisler/criterion.rs)), one core, on `dickens`, `ooffice`, `xml` and `x-ray` from the [Silesia corpus](https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia) (30 MB)."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "Every decoder reads libdeflate's level-6 stream."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| Library | Lang | `unsafe` | Level 1 | Level 6 | Level 9 | Level 12 | Decode |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [zune-inflate](https://crates.io/crates/zune-inflate) | Rust | none | — | — | — | — | 395 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [miniz_oxide](https://crates.io/crates/miniz_oxide) | Rust | none | 115 (55.0%) | 22 (45.2%) | 17 (45.1%) | — | 281 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [zlib-rs](https://crates.io/crates/zlib-rs) | Rust | yes | 130 (62.9%) | 48 (46.6%) | 26 (44.9%) | — | 364 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/README.md",
+      "quote": "| [libdeflate](https://github.com/ebiggers/libdeflate) | C | — | **138** (**48.7%**) | **61** (**45.1%**) | 35 (**44.8%**) | 6.1 (**43.3%**) | **663** |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/Cargo.toml",
+      "quote": "zune-inflate = \"0.2\""
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/Cargo.toml",
+      "quote": "miniz_oxide = \"0.9\""
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/deflate-turbo/raw/commit/67310f202c39b7442ce63332f9450a360feacb1d/benches/compression_bench.rs",
+      "quote": "zune_inflate::DeflateDecoder::new_with_options(input, options)"
     }
   ],
-  "checked": "2026-12-05"
+  "checked": "2026-12-09"
 }

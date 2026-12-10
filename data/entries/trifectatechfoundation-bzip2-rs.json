@@ -6,8 +6,8 @@
   "baseline": "The C libbzip2 that the bzip2 crate linked through bzip2-sys before 0.6.0",
   "verdict": "confirm",
   "verdict_reason": "The Rust port needs 9.66% to 14.87% fewer CPU cycles to compress and 4.48% to 10.00% fewer to decompress across the published inputs. Since bzip2 0.6.0 it is the crate's default, so upgrading gets the gain.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party CPU-cycle counts with no machine, compiler or flags stated.",
+  "evidence_tier": "B",
+  "tier_reason": "Beyond Trifecta's own cycle counts, an independent wall-clock benchmark (bzip2-turbo-rs README, November 2026, public criterion code, CPU stated) compares bzip2 0.6 with bzip2 0.5's C libbzip2 on Silesia files.",
   "claimed_speedup": "Compression: -14.87% CPU cycles (sample3.ref), -14.30% (silesia-small.tar level 1), - 9.66% (level 9); decompression: - 4.48% to -10.00% CPU cycles across six files.",
   "workload": "Compress sample3.ref and silesia-small.tar at levels 1 and 9; decompress six .bz2 files from 2.5M to 2.3G cycles of work.",
   "metric": "CPU cycles",
@@ -37,7 +37,8 @@
   ],
   "caveats": [
     "Cycle counts, not wall time; the post does not name the machine and notes noisier decompression results on its macOS benchmark machine",
-    "First-party numbers with no CPU named"
+    "First-party numbers with no CPU named",
+    "An independent wall-clock run in the bzip2-turbo-rs README (criterion, one core of an AWS c8a.large, AMD EPYC 9R45 Zen 5, November 2026, four Silesia files) compared bzip2 0.6 (libbz2-rs-sys) with bzip2 0.5 (C libbzip2) directly: 21.6 vs 19.9 MiB/s at level 1, 21.2 vs 19.6 at level 9 and 44.3 vs 40.9 MiB/s decoding, about 8% faster in each case (derived from page data), with identical compressed sizes."
   ],
   "tradeoffs": [
     "Contains unsafe code to mirror the C interface; tested under Miri and audited by Radically Open Security",
@@ -83,7 +84,39 @@
     {
       "url": "https://trifectatech.org/blog/bzip2-crate-switches-from-c-to-rust/",
       "quote": "-10.00%"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/README.md",
+      "quote": "`cargo bench` ([criterion.rs](https://github.com/bheisler/criterion.rs)), one core of an AWS `c8a.large` (AMD EPYC 9R45, Zen 5), on `dickens`, `ooffice`, `xml` and `x-ray` from the [Silesia corpus](https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia) (30 MB)."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/README.md",
+      "quote": "| Library | Lang | `unsafe` | Level 1 | Level 9 | Decode |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/README.md",
+      "quote": "| [libbzip2](https://sourceware.org/bzip2/) | C | — | 19.9 (**37.14%**) | 19.6 (33.67%) | 40.9 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/README.md",
+      "quote": "| [libbz2-rs-sys](https://crates.io/crates/libbz2-rs-sys) | Rust | yes | 21.6 (**37.14%**) | 21.2 (33.67%) | 44.3 |"
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/Cargo.toml",
+      "quote": "# libbz2-rs-sys, the Rust port of libbzip2."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/Cargo.toml",
+      "quote": "bzip2 = \"0.6\""
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/Cargo.toml",
+      "quote": "# The C libbzip2."
+    },
+    {
+      "url": "https://tee-git.com/hacer-bark/bzip2-turbo/raw/commit/62940aac34f24211a930b4e9fc30e9fe416dd3dd/Cargo.toml",
+      "quote": "bzip2-c = { package = \"bzip2\", version = \"0.5\" }"
     }
   ],
-  "checked": "2026-10-28"
+  "checked": "2026-12-09"
 }
