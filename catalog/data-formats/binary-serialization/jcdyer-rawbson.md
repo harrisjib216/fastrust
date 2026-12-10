@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Data formats](../README.md) › [Binary serialization](README.md)</sub>
 
-**Tier C** (first-party numbers) · ❌ Doesn't hold up · Open source · `Rust` · `MIT` · 🔴 abandoned
+**Tier B** (independent measurement) · ❌ Doesn't hold up · Open source · `Rust` · `MIT` · 🔴 abandoned
 
 > Zero-copy BSON access, 18x to 39x faster than bson 1.1's Document for iteration and deep lookups; the bson crate has since absorbed the design as RawDocument.
 
@@ -23,7 +23,7 @@
 
 The published Criterion report backs the claims against bson 1.1's Document: iterating a 1000-key document straight from bytes took 29.0 us against 533.8 us, and reaching a value nested 1000 levels deep 33.5 us against 1.297 ms (about 18x and 39x, derived from page data); as the README warns, fetching 50 keys was 2.6x slower than parsing once. But the design was adopted by the default itself: the bson crate now ships RawDocument and RawDocumentBuf with the same API and the same wording, so rawbson, last released in January 2021, no longer has an edge over bson.
 
-**Why tier C:** First-party Criterion HTML reports committed to the repository with the benchmark source; the laptop is named but no OS or rustc version.
+**Why tier B:** First-party Criterion report with the benchmark code in the repository, plus a third-party January 2021 benchmark in NoProto's README that also found reading from raw bytes about 10x faster than bson's Document for all fields and over 100x for one field (derived from page data); no OS or rustc version for either.
 
 ## Skip it when
 
@@ -44,11 +44,12 @@ It keeps the document as its BSON bytes and walks the length-prefixed elements o
 - Measured against bson 1.1; the default crate has since gained the same raw types
 - No OS or rustc version; one Criterion run on a laptop
 - The README calls its performance section a TODO
+- Third-party numbers: the README of NoProto, a competing serialization format by Scott Lott (benchmark results added in January 2021), ran the flatbuffers benchmark object through bson and rawbson and reported, in operations per millisecond, decoding all fields at 1117 for rawbson vs 116 for bson and decoding one field at 17857 vs 123, with encoding and single-field updates level (130 vs 129 and 89 vs 90); no hardware or crate versions are given.
 
 ## Evidence
 
 <details>
-<summary>17 quotes from the sources, checked 2026-12-09</summary>
+<summary>22 quotes from the sources, checked 2026-12-10</summary>
 
 > accessing individual elements within a document and iterating over the elements in order are much faster operations than with the [`bson::Document`] type.
 >
@@ -117,5 +118,25 @@ It keeps the document as its BSON bytes and walks the length-prefixed elements o
 > //! the bytes contained in the document are not fully validated until trying to access the contained
 >
 > — [github.com/mongodb/bson-rust/blob/c00457d8a8115076aaecddfb2788e737f…](https://github.com/mongodb/bson-rust/blob/c00457d8a8115076aaecddfb2788e737f51ad4ea/src/raw.rs)
+
+> |            [bson](https://crates.io/crates/bson)           |     129 |        116 |      123 |       90 |          414 |         216 |
+>
+> — [raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b…](https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md)
+
+> |         [rawbson](https://crates.io/crates/rawbson)        |     130 |       1117 |    17857 |       89 |          414 |         216 |
+>
+> — [raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b…](https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md)
+
+> **Legend**: Ops / Millisecond, higher is better
+>
+> — [raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b…](https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md)
+
+> - **Decode 1**: Deserialize the test object from the `Vec<u8>` into one field.
+>
+> — [raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b…](https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md)
+
+> The format and data used in the benchmarks were taken from the `flatbuffers` benchmarks github repo.
+>
+> — [raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b…](https://raw.githubusercontent.com/only-cliches/NoProto/0cac7dd593bc5b7e662b6d05e91ebbe2ab6a2ba9/README.md)
 
 </details>

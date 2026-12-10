@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Collections](../README.md) › [Sorting and searching](README.md)</sub>
 
-**Tier C** (first-party numbers) · ❌ Doesn't hold up · Open source · `Rust` · `MIT/Apache-2.0` · 🔴 abandoned
+**Tier B** (independent measurement) · ❌ Doesn't hold up · Open source · `Rust` · `MIT/Apache-2.0` · 🔴 abandoned
 
 > 2015 introsort crate that beat std's pre-1.0 merge sort by 1.1-2.7x; slice::sort_unstable has replaced it since Rust 1.20.
 
@@ -25,7 +25,7 @@
 
 Its benchmarks beat the pre-1.0 merge sort by 1.1x on 10,000 random u64 and 2.7x on 10,000 already-sorted u64. That baseline is gone: std's stable sort has been a run-detecting merge sort since Rust 1.15 (driftsort since 1.81), and slice::sort_unstable (Rust 1.20, now ipnsort) is the in-place unstable sort this crate offered. No release since 0.0.5 in 2015.
 
-**Why tier C:** First-party cargo bench output with the CPU and kernel stated and the benchmark code in the repository (copied from std's own sort benchmarks); no rustc version, measured on pre-1.0 nightly.
+**Why tier B:** First-party cargo bench output with the CPU and kernel stated against a pre-1.0 std sort, plus an independent 2018-2019 microbenchmark (Crate Race) that measured sortrs against std's sort_unstable on 10,000 u32 and found it 2x to 12x slower; no rustc version for the first-party run.
 
 ## Skip it when
 
@@ -44,11 +44,12 @@ Introsort sorts in place (quicksort with a heapsort fallback and insertion sort 
 
 - Measured against a pre-1.0 std sort that was replaced in Rust 1.15 and again in 1.81.
 - No rustc version recorded; the benchmarks require the unstable test crate.
+- Independent check: Crate Race, Veniamin Ilmer's automated cross-crate benchmark (unaffiliated with sortrs), bencher on an Intel Core i5-6600 under Windows 7 with rustc 1.31.1, results committed in January 2019, sorted 10,000 u32 with sortrs 0.0.5's introsort and std's sort_unstable: random 430.266 vs 215.558 us, already sorted 76.295 vs 6.265 us, reversed 74.888 vs 8.871 us, so sortrs was 2x to 12x slower than std by Rust 1.31 (derived from page data).
 
 ## Evidence
 
 <details>
-<summary>15 quotes from the sources, checked 2026-12-09</summary>
+<summary>20 quotes from the sources, checked 2026-12-10</summary>
 
 > Introsort outperforms Rust's default merge sort in all of it's own benchmarks,
 >
@@ -109,5 +110,25 @@ Introsort sorts in place (quicksort with a heapsort fallback and insertion sort 
 > Both the stable and unstable sort implementations in the standard library have been updated to new algorithms, improving their runtime performance and compilation time.
 >
 > — [blog.rust-lang.org/2024/09/05/Rust-1.81.0/](https://blog.rust-lang.org/2024/09/05/Rust-1.81.0/)
+
+> | **std** | 0.037 | *6.265* | *8.871* | 215.558 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> | **[sortrs](https://crates.io/crates/sortrs)** | 0.036 | 76.295 | 74.888 | 430.266 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> Speed units are in microseconds per iteration. Less is better.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/README.md)
+
+> test_vec.sort_unstable();
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_std.rs)
+
+> sortrs::introsort(&mut test_vec);
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/vec_intsort/_sortrs.rs)
 
 </details>

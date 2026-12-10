@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| **Beats** | xml-rs (the common Rust XML parser in 2018), with quick-xml, xml5ever and sxd_document in the same choose-your-xml-rs run; roxmltree, today's usual read-only DOM, is not compared |
+| **Beats** | xml-rs (the common Rust XML parser in 2018), with quick-xml, xml5ever and sxd_document in the same choose-your-xml-rs run; roxmltree, today's usual read-only DOM, was not in the author's run and appears only in a third-party one |
 | **Claimed result** | ns/iter, large / medium / small file: dummy_xml 2,085,654 / 613,433 / 4,531; quick-xml 2,043,964 / 489,891 / 6,982; xml5ever 8,014,460 / 7,051,655 / 45,966; xmlrs 28,106,508 / 13,045,977 / 94,883; sxd_document (medium, small) 3,351,998 / 52,789. Against xml-rs that is 13.5x, 21.3x and 20.9x faster; against quick-xml 1.02x slower, 1.25x slower and 1.54x faster (derived from page data) |
 | **Workload** | Parsing three XML files (small, medium, large) from the choose-your-xml-rs suite; dummy_xml, sxd_document and xml5ever build a tree, while quick-xml and xml-rs are pull parsers walked over their events |
 | **Metric** | time (ns/iter) |
@@ -21,7 +21,7 @@
 
 ## Verdict
 
-In the author's March 2018 run dummy_xml built a DOM 13.5x to 21.3x faster than xml-rs and 3.8x to 11.7x faster than xml5ever and sxd_document, but it tied quick-xml on the large file and was 1.25x slower on the medium one (derived from page data). The author calls it a bad, incomplete clone of pugixml: it decodes no entities, has been untouched since March 2018, and was never measured against roxmltree.
+In the author's March 2018 run dummy_xml built a DOM 13.5x to 21.3x faster than xml-rs and 3.8x to 11.7x faster than xml5ever and sxd_document, but it tied quick-xml on the large file and was 1.25x slower on the medium one (derived from page data). The author calls it a bad, incomplete clone of pugixml: it decodes no entities, has been untouched since March 2018, and in a third-party 2018-2019 run it was 1.5x to 5.5x slower than quick-xml outside the trivial case, though 1.9x to 27x faster than roxmltree 0.4 (derived from page data).
 
 **Why tier C:** First-party numbers from libtest benches in RazrFalcon's choose-your-xml-rs harness; no CPU, OS, rustc version or parser versions are given, and the run is from March 2018.
 
@@ -48,11 +48,12 @@ A single hand-written byte scanner over the whole input with no validation, no e
 - Compares a tree builder against pull parsers (quick-xml, xml-rs) that only emit events, so the large xml-rs ratio is partly about xml-rs's per-event cost in 2018
 - March 2018 versions of every parser; xml-rs, quick-xml and xml5ever have all changed since and the run was never repeated
 - Uses unsafe raw-pointer dereferences for its parent and sibling links
+- Independent check: Crate Race, Veniamin Ilmer's automated cross-crate benchmark (unaffiliated with any of the parsers), bencher on an Intel Core i5-6600 under Windows 7 with rustc 1.31.1, results committed in January 2019, parsed synthetic documents and read one text or attribute with dummy_xml 0.1.6, quick-xml 0.13.1 and roxmltree 0.4.1: 1000 serial tags 144.144 vs 95.667 vs 281.645 us, one tag with 1000 attributes 200.536 vs 36.364 vs 2667.008 us, 1000 nested tags 145.042 vs 54.551 vs 3906.095 us; dummy_xml won only the one-tag baseline (0.257 vs 0.331 us); xml-rs was not included.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-09</summary>
+<summary>14 quotes from the sources, checked 2026-12-10</summary>
 
 > A fast DOM XML parser. This is a bad incomplete clone of [pugixml](https://pugixml.org/)
 >
@@ -89,5 +90,25 @@ A single hand-written byte scanner over the whole input with no validation, no e
 > description = "Fast Non-validating XML DOM parser."
 >
 > — [github.com/vietanhto/dummy_xml/blob/b6c4db02859cf8f2e64d8f71ad02d4b…](https://github.com/vietanhto/dummy_xml/blob/b6c4db02859cf8f2e64d8f71ad02d4bdcdccaf0c/Cargo.toml)
+
+> | **[quick_xml](https://crates.io/crates/quick_xml)** | 0.331 | *95.667* | *36.364* | *54.551* |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/xml_parse/README.md)
+
+> | **[dummy_xml](https://crates.io/crates/dummy_xml)** | *0.257* | 144.144 | 200.536 | 145.042 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/xml_parse/README.md)
+
+> | **[roxmltree](https://crates.io/crates/roxmltree)** | 0.761 | 281.645 | 2667.008 | 3906.095 |
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/xml_parse/README.md)
+
+> Speed units are in microseconds per iteration. Less is better.
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/xml_parse/README.md)
+
+> dummy_xml = "0.1.6"
+>
+> — [raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905…](https://raw.githubusercontent.com/veniamin-ilmer/crate-race/9bda3f9dc6f8905569efb96391505d8f259fb00d/benches/xml_parse/README.md)
 
 </details>
