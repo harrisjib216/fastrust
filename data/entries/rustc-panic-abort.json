@@ -9,7 +9,7 @@
   "evidence_tier": "B",
   "tier_reason": "One independent application measurement (mergeable-rs, November 2026, median of 5 interleaved runs) gives runtime numbers for panic = \"abort\" against unwinding; the official sources give directions only.",
   "claimed_speedup": "No numbers: 'might reduce binary size and increase runtime speed slightly' (Rust Performance Book); 'another small reduction in warm build time' (third-party warm-build test)",
-  "workload": "None published: release builds with panic = \"abort\" against unwinding",
+  "workload": "Release builds with panic = \"abort\" against unwinding; one measured application (mergeable-rs webhook handling, process CPU per request and binary size)",
   "metric": "time; binary size",
   "hardware": "",
   "os": "",
