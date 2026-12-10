@@ -5,7 +5,7 @@
   "category": "string-similarity",
   "baseline": "strsim 0.9 (levenshtein, damerau_levenshtein, jaro, jaro_winkler on &str)",
   "verdict": "downgrade",
-  "verdict_reason": "Eddie's December 2019 tables do show it ahead of strsim 0.9, often by the claimed 1.5x to 2x and by 1.9x to 11.8x for Damerau-Levenshtein, but nothing has been measured since. strsim 0.11 (January 2024) cut its Damerau-Levenshtein runtime by more than 70% and sped up OSA, which removes most of eddie's largest lead, and eddie itself has had no release or commit since January 2020. A 2022 third-party run against strsim 0.10 had eddie's Jaro-Winkler slower than strsim on short words, though that run built a new eddie matcher on every call.",
+  "verdict_reason": "Eddie's December 2019 tables do show it ahead of strsim 0.9, often by the claimed 1.5x to 2x and by 1.9x to 11.8x for Damerau-Levenshtein, but the project has not re-measured since; a 2025 third-party run put its Levenshtein only 1.16x to 1.38x ahead of strsim 0.11.1. strsim 0.11 (January 2024) cut its Damerau-Levenshtein runtime by more than 70% and sped up OSA, which removes most of eddie's largest lead, and eddie itself has had no release or commit since January 2020. A 2022 third-party run against strsim 0.10 had eddie's Jaro-Winkler slower than strsim on short words, though that run built a new eddie matcher on every call.",
   "evidence_tier": "C",
   "tier_reason": "First-party criterion benchmarks with the code in the repository and the CPU stated, but no rustc version, results rounded to two significant digits, and seven years old.",
   "claimed_speedup": "Per comparison, eddie (typo pair to unrelated pair) vs strsim 0.9: Levenshtein 60-130 vs 210 ns at 6 characters and 180-610 vs 760 ns at 15 (1.2x to 4.2x); Damerau-Levenshtein 310-740 vs 2000 ns at 6 and 620-3900 vs 7300 ns at 15 (1.9x to 11.8x); Jaro 90 vs 170 ns at 6 (1.9x); Jaro-Winkler 100 vs 220 ns at 6 (2.2x) (ratios derived from page data). README: 'at least 1.5-2x speedup for any given algorithm except Hamming'. Third-party run in the jaro_winkler crate's README, Jaro-Winkler strsim 0.10 vs eddie: 90 vs 102 ns (9 and 10 characters), 47 vs 82 ns (4 and 5)",
@@ -40,7 +40,8 @@
     "Benchmarks from December 2019 against strsim 0.9 on a 2014 laptop CPU; no rustc version",
     "Eddie's numbers are ranges because it is faster on similar words than on unrelated ones; the low end is the easy case",
     "Random word generation runs inside the timed loop for both libraries, which adds the same constant to each and understates the ratios",
-    "The third-party jaro_winkler benchmark constructs a new eddie::JaroWinkler (and its buffers) on every call, which penalises eddie, so its contradicting Jaro-Winkler result is weak evidence"
+    "The third-party jaro_winkler benchmark constructs a new eddie::JaroWinkler (and its buffers) on every call, which penalises eddie, so its contradicting Jaro-Winkler result is weak evidence",
+    "An independent 2025 run in the README of the competing generic_levenshtein crate (0.2.1, AMD Ryzen 7 9700X) timed eddie 0.4.2's Levenshtein against strsim 0.11.1 on 62- and 72-character alphanumeric strings: 1,650 vs 2,279 ns for two strings of the same length and 2,531 vs 2,928 ns for different lengths, so eddie was still the fastest crate there but only 1.38x and 1.16x ahead of current strsim, below the claimed 1.5-2x (ratios derived from page data); identical strings took 61 vs 2,450 ns because eddie returns early."
   ],
   "tradeoffs": [
     "Metric objects hold RefCell buffers, so a single instance is not Sync and must be kept per thread",
@@ -114,7 +115,27 @@
     {
       "url": "https://github.com/joshuaclayton/jaro_winkler/blob/28f3e6cb4505cad173a5f09a6bc72e6a20d3954b/benches/bench.rs",
       "quote": "b.iter(|| eddie::JaroWinkler::new().similarity(black_box($val.0), black_box($val.1)))"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "strsim v0.11.1 2_450 2_279 2_928"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "eddie v0.4.2 61 1_650 2_531"
+    },
+    {
+      "url": "https://static.crates.io/readmes/generic_levenshtein/generic_levenshtein-0.2.1.html",
+      "quote": "All times in ns on an AMD Ryzen 7 9700X @ 3.8GHz."
+    },
+    {
+      "url": "https://docs.rs/crate/generic_levenshtein/0.2.1/source/benches/benches.rs",
+      "quote": "const STRING1: &str = \"abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789\";"
+    },
+    {
+      "url": "https://docs.rs/crate/generic_levenshtein/0.2.1/source/benches/benches.rs",
+      "quote": "make_bench! {@make_one same_length_strings STRING1 STRING2"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

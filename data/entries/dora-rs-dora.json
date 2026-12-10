@@ -5,7 +5,7 @@
   "category": "ipc-and-middleware",
   "baseline": "ROS 2 with rclpy (Python) and rclcpp (C++) on its default Fast DDS middleware",
   "verdict": "downgrade",
-  "verdict_reason": "The '10-17x faster than ROS2 Python' headline matches only multi-megabyte messages: in the project's own table, Dora Python is 15.7x faster than ROS 2 Python at 4 MB, and ROS 2 could not keep up at 40 MB. At 4 KB and 40 KB ROS 2 Python was faster than Dora Python (341 vs 824 µs), and ROS 2 C++ beat Dora Rust from 4 KB to 40 KB. No independent measurement was found.",
+  "verdict_reason": "The '10-17x faster than ROS2 Python' headline matches only multi-megabyte messages: in the project's own table, Dora Python is 15.7x faster than ROS 2 Python at 4 MB, and ROS 2 could not keep up at 40 MB. At 4 KB and 40 KB ROS 2 Python was faster than Dora Python (341 vs 824 µs), and ROS 2 C++ beat Dora Rust from 4 KB to 40 KB. An independent 2026 paper (Retriever) also found dora faster than process-based ROS 2 in a latency sweep, but published only a plot.",
   "evidence_tier": "C",
   "tier_reason": "First-party: the benchmark code is public (dora-rs/dora-benchmark) and the results are text tables, but no CPU, OS or rustc version is stated and the April 2026 run used a pre-release Unix-domain-socket branch of dora.",
   "claimed_speedup": "README: '10-17x faster than ROS2 Python'. dora-benchmark CPU table, average latency in µs per message at 8 B, 4 KB, 40 KB, 400 KB, 4 MB and 40 MB: Dora Python 398, 824, 844, 864, 1170, 3187 vs ROS2 Python 428, 341, 473, 1201, 18422, DNF; Dora Rust 104, 347, 428, 349, 889, 2523 vs ROS2 C++ 279, 283, 321, 349, 20899, DNF. ROS 2 Python's latency is 1.08x, 0.41x, 0.56x, 1.39x and 15.7x Dora Python's; ROS 2 C++'s is 2.7x, 0.82x, 0.75x, 1.0x and 23.5x Dora Rust's (derived from page data).",
@@ -38,11 +38,12 @@
     "Data already lives on the GPU: with CUDA IPC handles all frameworks were within about 100 µs in the same benchmark"
   ],
   "caveats": [
-    "All numbers are first-party, from one unnamed machine, with no independent comparison found.",
+    "All numbers in text are first-party, from one unnamed machine; the only independent comparison found (the Retriever paper below) is a plot without numbers.",
     "The 2026 run used an unreleased Unix-domain-socket branch of dora; the original 2023 '10-17x' figure was a chart for 40 MB messages only, with no numbers in text.",
     "The project's own March 2026 audit lists the 10-17x claim as unsubstantiated, with no ROS 2 comparison benchmark in the repository at the time.",
     "Dora's latency is not flat from 4 KB to 4 MB in this table (347 to 889 µs for Rust), despite the README's 'flat latency' line.",
-    "Averages only for the CPU table; ROS 2's large-message failures are partly Fast DDS defaults that can be tuned."
+    "Averages only for the CPU table; ROS 2's large-message failures are partly Fast DDS defaults that can be tuned.",
+    "Independent: the Retriever paper (arXiv 2607.17213, July 2026, Stanford, MIT and Northeastern authors who use dora as one transport backend and do not develop it) ran a producer-consumer latency sweep over payload sizes and reported Retriever on dora, which closely matched native dora-rs, faster than process-based ROS 2 Python and C++ nodes; the results are only a log-log plot with no numbers in text or hardware stated, and a single-process ROS 2 C++ components baseline was plotted separately."
   ],
   "tradeoffs": [
     "A different programming model (YAML dataflows, operators and nodes) and a smaller ecosystem than ROS 2.",
@@ -108,7 +109,23 @@
     {
       "url": "https://github.com/dora-rs/dora-benchmark/blob/ef3bd8341d22d186e0e42d7079aa7e2be24ff1bb/README.md",
       "quote": "(everyone within ~100 µs)"
+    },
+    {
+      "url": "https://arxiv.org/html/2607.17213v2",
+      "quote": "Retriever: Composing the Perception-Reasoning-Action Loop for Long-Horizon Manipulation"
+    },
+    {
+      "url": "https://arxiv.org/html/2607.17213v2",
+      "quote": "Retriever with the Dora backend closely matches native Dora and is faster than ROS 2 process-based Python/C++ baselines."
+    },
+    {
+      "url": "https://arxiv.org/html/2607.17213v2",
+      "quote": "The comparison includes Retriever in one process, across processes, and with Dora, alongside native dora-rs and ROS 2 C++/Python baselines."
+    },
+    {
+      "url": "https://arxiv.org/html/2607.17213v2",
+      "quote": "This producer--consumer benchmark isolates abstraction overhead rather than full robot throughput."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

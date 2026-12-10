@@ -40,7 +40,8 @@
     "Chart-only results; no text numbers to quote",
     "Measured in 2023 on a laptop CPU with a nightly compiler, against the itoa of that time",
     "The README itself warns that itoa's speed depends heavily on the CPU and libc",
-    "std's format_into (stable since 1.98) was not measured"
+    "std's format_into (stable since 1.98) was not measured",
+    "Independent: the README of itoaaa 0.1.1 (March 2026, a competing integer formatter) charted u64 printing with itoa, itoap and itoaaa on an AMD EPYC 9754 with rustc 1.93.0 and found the three similar overall, with itoap showing spikes at 9 and 17 digits rather than a consistent lead over itoa; again chart-only, with no numbers in text and std not measured."
   ],
   "tradeoffs": [
     "Unmaintained since 2021",
@@ -78,7 +79,27 @@
     {
       "url": "https://github.com/rust-lang/rust/blob/1.99.0/library/core/src/fmt/num.rs",
       "quote": "#[stable(feature = \"int_format_into\", since = \"1.98.0\")]"
+    },
+    {
+      "url": "https://docs.rs/crate/itoaaa/0.1.1/source/README.md",
+      "quote": "This presents the benchmark results for printing u64 values using three crates: `itoa`, `itoap`, and `itoaaa`."
+    },
+    {
+      "url": "https://docs.rs/crate/itoaaa/0.1.1/source/README.md",
+      "quote": "Overall, the three crates have similar performance."
+    },
+    {
+      "url": "https://docs.rs/crate/itoaaa/0.1.1/source/README.md",
+      "quote": "In contrast, `itoap` exhibits performance spikes at 9 and 17 digits due to its underlying implementation algorithm."
+    },
+    {
+      "url": "https://docs.rs/crate/itoaaa/0.1.1/source/README.md",
+      "quote": "- CPU: AMD EPYC 9754 128-Core Processor"
+    },
+    {
+      "url": "https://docs.rs/crate/itoaaa/0.1.1/source/README.md",
+      "quote": "- rustc: 1.93.0 (254b59607 2026-01-19)"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

@@ -5,9 +5,9 @@
   "category": "base64-and-encoding",
   "baseline": "postcard-cobs 0.2 and cobs-rs 1.1 (and cobs 0.1 in the comparison bench); the cobs crate has since been rewritten (0.3 to 0.5, 2025-2026)",
   "verdict": "downgrade",
-  "verdict_reason": "The claim is two rounded ratios in prose (decode about 60x, encode about 3x) with no published output, measured in 2022 against postcard-cobs and cobs 0.1. postcard-cobs has since been folded back into the cobs crate, which has had four releases since 2025 that were not measured, so the gap against today's default is unknown.",
-  "evidence_tier": "D",
-  "tier_reason": "First-party prose ratios only; the criterion comparison bench (benches/comparison.rs) is in the repository, but no output, hardware or toolchain is published.",
+  "verdict_reason": "The claim is two rounded ratios in prose (decode about 60x, encode about 3x) with no published output, measured in 2022 against postcard-cobs and cobs 0.1. postcard-cobs has since been folded back into the cobs crate, which has had four releases since 2025 that were not measured, and the author has not re-measured. An independent April 2026 instruction count (ucobs, a competitor) against cobs 0.5 does find corncobs using 50x to 77x fewer instructions to decode 4 KB of non-zero or mixed data and about 2.8x fewer to encode it, though 3.8x more to encode all zeros.",
+  "evidence_tier": "B",
+  "tier_reason": "The project's own claim is prose ratios with no output, but ucobs's README independently measures corncobs 0.1 against the current cobs 0.5 with iai-callgrind instruction counts on three payload patterns and three sizes; those are deterministic counts rather than wall-clock times, and no hardware is stated.",
   "claimed_speedup": "Decoding about 60x faster and encoding about 3x faster than the alternatives (postcard-cobs, cobs-rs) on non-pathological data, i.e. not all zeroes.",
   "workload": "COBS encoding and decoding of 1 KiB buffers (random, 0xFF-filled and all-zero test files in benches/)",
   "metric": "throughput",
@@ -37,8 +37,9 @@
   ],
   "caveats": [
     "Only rounded prose ratios, no published benchmark output or hardware",
-    "Measured in 2022 against postcard-cobs and cobs 0.1; the cobs crate was rewritten in 2025-2026 and not re-measured",
-    "Encoding of empty messages differs from cobs-rs, which the author considers a cobs-rs bug"
+    "Measured in 2022 against postcard-cobs and cobs 0.1; the cobs crate was rewritten in 2025-2026 and the author has not re-measured it, though ucobs's independent instruction counts below cover cobs 0.5",
+    "Encoding of empty messages differs from cobs-rs, which the author considers a cobs-rs bug",
+    "Independent: the README of ucobs 0.3.4 (April 2026, a competing COBS crate) counted instructions per call with iai-callgrind against cobs 0.5 and corncobs 0.1; on 4 KB payloads corncobs decoded with 77x fewer instructions than cobs for non-zero data and 50x fewer for mixed data, but only 1.6x fewer for all zeros, and encoded with about 2.8x fewer for non-zero and mixed data but 3.8x more for all zeros. These are instruction counts, not times, on unstated hardware (derived from page data)."
   ],
   "tradeoffs": [
     "Throughput drops on data with many zero bytes, the case where COBS has the most work"
@@ -47,7 +48,47 @@
     {
       "url": "https://github.com/cbiffle/corncobs/blob/d03ef8ec8ead5b3536a5fa1113a441c0ecc915dc/README.mkdn",
       "quote": "At the time, I had identified two main alternatives: [`cobs-rs`] and\n[`postcard-cobs`]. (Note: `postcard-cobs` says it's a fork of `cobs-rs`, but it\nisn't, it's a fork of [`cobs`][cobs-crate]. This confused me too.) They didn't\nquite work for my application:\n\n- At about 8 CPU cycles per incoming bit, I needed decoding to be very, very\n  fast. `corncobs` decoding is about 60x faster and met my needs. (Encode is\n  about 3x faster. Both numbers are for non-pathological data, i.e. not all\n  zeroes. See the benchmark suite for details.)"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "[iai-callgrind](https://github.com/iai-callgrind/iai-callgrind) (instruction counts via Valgrind — deterministic, zero run-to-run variance)."
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| Payload | Pattern | μCOBS | `cobs` 0.5 | `corncobs` 0.1 |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| 4096 B  | zeros   | 🤝 65,904 | 🤝 65,897 | 🥉 250,271  |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| 4096 B  | nonzero | 🤝 22,077 | 🥉 61,993 | 🤝 21,711   |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| 4096 B  | mixed   | 🤝 22,932 | 🥉 62,009 | 🤝 22,656   |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| 4096 B  | zeros   | 🥇 25,018 | 🥉 139,698 |   86,435   |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| 4096 B  | nonzero | 🤝 1,315 | 🥉 103,253 |  🤝 1,337   |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "| 4096 B  | mixed   | 🤝 2,086 | 🥉 103,394 |  🤝 2,067   |"
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/README.md",
+      "quote": "Note: `cobs` uses 50–75× more instructions than μCOBS/corncobs for decoding non-zero data."
+    },
+    {
+      "url": "https://docs.rs/crate/ucobs/0.3.4/source/Cargo.toml.orig",
+      "quote": "cobs = \"0.5\"\ncorncobs = \"0.1\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

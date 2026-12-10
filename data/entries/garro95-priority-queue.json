@@ -7,7 +7,7 @@
   "verdict": "downgrade",
   "verdict_reason": "The crate is only faster at changing an item's priority, which BinaryHeap cannot do: 15 ns against 190,345 ns for draining and rebuilding a 100,000-entry std heap. That baseline is the slowest way to do it with std; the common workaround of pushing a duplicate and skipping stale entries on pop was not measured. On plain push and pop the author's own table has BinaryHeap faster, 4 ns vs 31 ns on an empty queue and 71 vs 84 ns at 100,000 entries, and the README says the crate is generally slightly slower.",
   "evidence_tier": "C",
-  "tier_reason": "First-party libtest benchmarks with public code and the CPU named (Ryzen 9 3900X), but no rustc version, OS or flags, and no independent run.",
+  "tier_reason": "First-party libtest benchmarks with public code and the CPU named (Ryzen 9 3900X), but no rustc version, OS or flags, and no independent run against BinaryHeap.",
   "claimed_speedup": "Change one priority, PriorityQueue vs BinaryHeap rebuilt with drain and collect: 15 ns vs 190,345 ns on the large queue and 15 ns vs 1,694 ns on the small one (11 and 10 ns with FxHash). Slower on push then pop: 31 ns vs 4 ns on an empty queue and 84 ns vs 71 ns on the large queue; DoublePriorityQueue 31 and 107 ns. That is about 12,700x and 113x faster at changing a priority and 7.8x and 1.18x slower at push and pop (derived from page data).",
   "workload": "libtest #[bench] loops on (usize, i32) items: push one item and pop it, on an empty queue and on a large queue pre-filled with 100,000 items; change_priority_by halving the priority of item 50,000 in the large queue, or of item 500 in a small queue of 1,000 items. For BinaryHeap, the priority change drains the heap, edits the entry and collects a new heap.",
   "metric": "time per iteration (ns)",
@@ -40,10 +40,11 @@
   ],
   "caveats": [
     "The headline gap compares an O(log n) update with draining and rebuilding the whole std heap, the slowest way to do it with BinaryHeap.",
-    "First-party numbers from November 2022 on one CPU, with no rustc version; no independent run was found.",
+    "First-party numbers from November 2022 on one CPU, with no rustc version; no independent run against BinaryHeap was found.",
     "The std change-priority benchmark orders entries by item index only, so the priority edit does not even move the entry; the time is all rebuild.",
     "The crate's change-priority benchmarks halve the same item's priority on every iteration, so after about 16 iterations it is 0 and the update no longer moves anything in the heap: the 15 ns is mostly a hash lookup.",
-    "Push-then-pop on an empty queue is a microbenchmark of a few nanoseconds."
+    "Push-then-pop on an empty queue is a microbenchmark of a few nanoseconds.",
+    "Independent but not against BinaryHeap: the README of pheap 0.3.0 (June 2021, a competing pairing-heap crate) ran criterion on a Ryzen 7 3800X with priority-queue 1.1.1; on 500,500 inserts and pops priority-queue took 116.84 ms against 20.37 ms for pheap and 111.30 ms for keyed_priority_queue, while with a priority update after every insert it took 0.171 s against pheap's 1.399 s, so its hash-indexed updates pay off only when priorities change."
   ],
   "tradeoffs": [
     "Items must be Hash + Eq, and each one carries an IndexMap entry plus slots in two index arrays (the heap and its reverse map), so memory per item is higher than in a plain BinaryHeap.",
@@ -98,7 +99,35 @@
     {
       "url": "https://github.com/garro95/priority-queue/blob/95499ebb38f221be34ad343acc49f10c2807f9bc/benches/priority_queue.rs",
       "quote": "pq.change_priority_by(&50_000, |p| *p = *p / 2);"
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/README.md",
+      "quote": "|  | Pairing heap<br>(this crate)  | Addressable pairing heap | Pairing heap <br>(Apasel422) | Priority queue | Keyed priority queue"
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/README.md",
+      "quote": "> Each implementation is tasked to execute 1000 insertions / 0 deletes, then 999 insertions / 1 deletes (remove the top element), until the number of deletes is 1000. This means each implementation has to execute 500_500 insertions and 500_500 deletions."
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/README.md",
+      "quote": "|Average time<br>(milliseconds)|20.37|56.6|24.18|116.84|111.30|"
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/README.md",
+      "quote": "> Each implementation is tasked to execute 1000 insertions / 1000 priority update / 0 deletes, then 999 insertions / 999 priority updates | 1 deletes (remove the top element), until the number of deletes is 1000."
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/README.md",
+      "quote": "|Average time<br>(seconds)|1.399|No implementation|No implementation|0.171|0.142|"
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/README.md",
+      "quote": "> CPU: AMD® Ryzen 7 3800x 8-core processor"
+    },
+    {
+      "url": "https://docs.rs/crate/pheap/0.3.0/source/Cargo.toml.orig",
+      "quote": "priority-queue = \"1.1.1\""
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

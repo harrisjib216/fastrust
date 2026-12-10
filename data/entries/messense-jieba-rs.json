@@ -6,8 +6,8 @@
   "baseline": "Python jieba (the original implementation), called from Python against the rjieba binding of jieba-rs 0.6.1; cppjieba (C++) on its own weicheng load test",
   "verdict": "confirm",
   "verdict_reason": "The published numbers are old but point one way: in September 2020, segmenting the novel Weicheng through the Python binding took 106 ms against 1.1 s for Python jieba (about 10x) and 225 ms for the cppjieba-based cjieba; in 2019 the master branch beat cppjieba's own load test, 4,330 ms against 6,219 ms. The maintainer's April 2026 write-up reports a further 2.16x to 2.35x speedup of the core segmentation since v0.7.2, so current releases should be ahead by more.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party (the maintainer and a core contributor), with hardware stated but no toolchain for the comparisons; the Python run is an IPython %timeit transcript in a README, and the cppjieba run is a single timing of each program.",
+  "evidence_tier": "B",
+  "tier_reason": "The 2019 and 2020 numbers are first-party (the maintainer and a core contributor), with hardware stated but no toolchain; a 2026 third-party R binding re-measured jieba-rs 0.11 against cppjieba (through jiebaR) on the same Weicheng novel, with machine, R and package versions stated.",
   "claimed_speedup": "Weicheng novel via Python, MacBook Pro 2018: Python jieba 1.1 s, cjieba 225 ms, rjieba (jieba-rs 0.6.1) 106 ms per full cut. 2019, cppjieba's 50-pass weicheng test on a 2017 MacBook Pro: jieba-rs master 4330ms and an unmerged double-array-trie branch 4138ms against cppjieba's 6.219 seconds, reported as 33% faster. About 10.4x Python jieba and 2.1x cjieba in 2020, 1.44x cppjieba in 2019 on master (derived from page data). Since then, on an Apple M4 Max: core segmentation since v0.7.2 went from 2.85 µs to 1.32 µs per call with HMM and from 2.21 µs to 0.94 µs without",
   "workload": "Segmenting the full text of the novel Weicheng (Fortress Besieged) in default mode with HMM; for cppjieba, its load_test binary run against jieba-rs's weicheng example, which cuts the text 50 times. The 2026 figures are a criterion microbenchmark on one sentence, jieba-rs against its own earlier versions.",
   "metric": "wall time (IPython %timeit mean; single program runs for cppjieba; criterion median per call in 2026)",
@@ -37,10 +37,11 @@
     "Small amounts of text where Python jieba's 0.7 s model load and per-call cost don't matter"
   ],
   "caveats": [
-    "The cross-implementation numbers are from 2019 and 2020, with jieba-rs 0.6.1 and unspecified versions of Python jieba and cppjieba; none has been rerun against current releases",
+    "The project's cross-implementation numbers are from 2019 and 2020, with jieba-rs 0.6.1 and unspecified versions of Python jieba and cppjieba; the project has not rerun them against current releases",
     "The 33% headline came from an unmerged double-array-trie branch (4138ms); master at the time was 4330ms",
     "The Python comparison includes building Python lists of strings on both sides, so it measures the binding, not pure Rust",
-    "The 2026 numbers compare jieba-rs only with itself, on one sentence"
+    "The 2026 numbers compare jieba-rs only with itself, on one sentence",
+    "An independent R package built on jieba-rs 0.11 (jiebaRS 0.4.0, by a third party who offers it as a replacement for the cppjieba-based jiebaR; Apple M5, R 4.6.2, late 2026) segmented the whole Weicheng novel in 3.8 ms against jiebaR 0.11's 43.0 ms (11.3x), but jiebaRS splits long text and segments it in parallel; called once per sentence, the margin was 2.9x (54.2 ms against 154.3 ms), and per-sentence part-of-speech tagging was slower (220.2 ms against 155.6 ms)"
   ],
   "tradeoffs": [
     "Keyword extraction (TF-IDF, TextRank) sits behind optional features",
@@ -98,7 +99,35 @@
     {
       "url": "https://messense.me/making-jieba-rs-2-4x-faster",
       "quote": "it'd be \"stop using HashMap for sequential integer keys\" and \"stop using regex for character class checks.\""
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md",
+      "quote": "jiebaRS 与 jiebaR 都基于 jieba 的分词算法，但在 Rust 后端（jieba-rs）和 C++ 后端（cppjieba）的实现上不可避免地存在细微差异。"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md",
+      "quote": "| 《围城》 | 分词 | 整本（1 条） | 43.0 | 3.8 | 3.9 | 11.3x | 11.1x |"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md",
+      "quote": "| 《围城》 | 分词 | 按句子（8,849 条） | 154.3 | 54.2 | 6.1 | 2.9x | 25.1x |"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md",
+      "quote": "| 《围城》 | 词性标注 | 按句子（8,849 条） | 155.6 | 220.2 | 29.3 | 0.7x | 5.3x |"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md",
+      "quote": "整本单文本时，jiebaRS 会自动把长文本在不影响结果的位置拆分并行处理"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/README.md",
+      "quote": "测试环境：Apple M5，macOS Golden Gate 27.2.1，R version 4.6.2 (2026-10-29)，jiebaRS 0.4.0，jiebaR 0.11。"
+    },
+    {
+      "url": "https://github.com/Yousa-Mirage/jiebaRS/blob/6b8852003b239a41eab1387c8e224b269d00c001/src/rust/Cargo.toml",
+      "quote": "jieba-rs = { version = \"0.11\", features = [\"textrank\", \"tfidf\"] }"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
