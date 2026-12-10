@@ -5,9 +5,9 @@
   "category": "data-infrastructure",
   "baseline": "The log shippers its README compared against in 2019: Fluent Bit 1.1.0, Fluentd (td-agent 3.3.0-1), Logstash 7.0.1, Filebeat 7.1.1 and the Splunk Universal and Heavy Forwarders 7.2",
   "verdict": "reject",
-  "verdict_reason": "Vector's README carried a throughput table against Fluent Bit, Fluentd, Logstash, Filebeat and Splunk until November 2026, but the numbers were from Vector 0.2.0 in June 2019, Fluent Bit already won one test and was within 4% on another, and in November 2026 the test harness's own maintainers audited the cases, rejected every cross-product performance comparison for not establishing equivalent work or verified delivery, and removed the table. Nothing published since compares Vector's speed with another shipper.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party: Vector's own test harness, with public Terraform and Ansible cases, instance types and product versions, but no toolchain or build details, five single-run tests from 2019, and since November 2026 withdrawn by the harness's maintainers as not comparable.",
+  "verdict_reason": "Vector's README carried a throughput table against Fluent Bit, Fluentd, Logstash, Filebeat and Splunk until November 2026, but the numbers were from Vector 0.2.0 in June 2019, Fluent Bit already won one test and was within 4% on another, and in November 2026 the test harness's own maintainers audited the cases, rejected every cross-product performance comparison for not establishing equivalent work or verified delivery, and removed the table. The one recent outside comparison, by VictoriaMetrics (a competing vendor) in March 2026, found Vector 0.53 far ahead of Fluentd and Filebeat but behind Fluent Bit on throughput ceiling (25,000 vs 31,300 logs/s), CPU and memory.",
+  "evidence_tier": "B",
+  "tier_reason": "Vector's own table came from its harness (public cases, 2019 versions, single runs) and was withdrawn in November 2026; a March 2026 benchmark by VictoriaMetrics, independent of Vector but selling a competing collector, compares Vector 0.53 with Fluent Bit, Fluentd, Filebeat and others under identical CPU and memory limits with versions and the VM type stated, on one Kubernetes tailing workload.",
   "claimed_speedup": "README, before the table was removed: \"historical throughput benchmarks from the Vector test harness, in MiB/s\": TCP to Blackhole, Vector 86 vs Fluent Bit 64.4, Fluentd 27.7 and Logstash 40.6; File to TCP, 76.7 vs Filebeat 7.8, Fluent Bit 35, Fluentd 26.1, Logstash 3.1, Splunk UF 40.1 and Splunk HF 39; Regex Parsing, 13.2 vs Fluent Bit 20.5, Fluentd 2.6, Logstash 4.6 and Splunk HF 7.8; TCP to HTTP, 26.7 vs Fluent Bit 19.6, Fluentd <1 and Logstash 2.7; TCP to TCP, 69.9 vs Filebeat 5, Fluent Bit 67.1, Fluentd 3.9, Logstash 10, Splunk UF 70.4 and Splunk HF 7.6. Against Fluent Bit, the closest rival, Vector is 1.34x, 2.19x, 1.36x and 1.04x faster on four tests and 1.55x slower on regex parsing (derived from page data). The underlying runs used Vector 0.2.0 against Fluent Bit 1.1.0 on c5.large instances, and the harness has since \"rejected all remote performance comparisons\" and published only Vector-only timings.",
   "workload": "Five end-to-end pipeline cases on AWS: a TCP or file source feeding a blackhole, TCP or HTTP sink, with one regex-parsing case; each subject on one c5.large (2 vCPU) fed by ten c5.large producers for 60 seconds, throughput averaged from host I/O counters. One run per subject, default-ish configurations written by the Vector team.",
   "metric": "throughput (MiB/s)",
@@ -34,10 +34,11 @@
     "You need a minimal agent on constrained devices, where Fluent Bit's C binary is smaller"
   ],
   "caveats": [
-    "Every number is from Vector 0.2.0 and competitor releases of 2019 (Fluent Bit 1.1.0, Logstash 7.0.1); Vector is now 0.63 and Fluent Bit 4.x, and nothing newer compares them",
+    "Every number in the README table is from Vector 0.2.0 and competitor releases of 2019 (Fluent Bit 1.1.0, Logstash 7.0.1); Vector is now 0.63 and Fluent Bit 4.x",
     "The harness's November 2026 audit says the historical cases \"did not consistently establish equivalent work and verified delivery\": throughput came from host I/O counters, not from records verified at the receiver",
     "Each case was a single 60-second run per subject on one c5.large, with configurations written by the Vector team",
-    "The README kept the table, relabelled as historical, until 12 November 2026; vector.dev still calls Vector \"blistering fast\" without numbers"
+    "The README kept the table, relabelled as historical, until 12 November 2026; vector.dev still calls Vector \"blistering fast\" without numbers",
+    "An independent March 2026 benchmark by VictoriaMetrics, which sells the competing vlagent collector (Kubernetes pod-log tailing to a JSON Lines receiver, 100 pods, each collector limited to 1 core and 1 GiB with Helm-chart defaults, on a Google Cloud n2-highcpu-32), measured Vector 0.53.0 at a 25,000 logs/s ceiling against 31,300 for Fluent Bit 4.2.3, 5,250 for Filebeat and 5,100 for Fluentd, and at 10k logs/s Vector used 0.412 cores and 153.5 MiB against Fluent Bit's 0.260 cores and 78.1 MiB: well ahead of Fluentd and Filebeat, behind Fluent Bit, consistent with the reject verdict."
   ],
   "tradeoffs": [
     "A larger binary and memory floor than Fluent Bit, so it is more often run as an aggregator than as an edge agent on small devices",
@@ -116,7 +117,43 @@
     {
       "url": "https://vector.dev/",
       "quote": "Built in Rust, Vector is blistering fast, memory efficient, and designed to handle the most demanding workloads."
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Benchmarking Kubernetes Log Collectors: vlagent, Vector, Fluent Bit, OpenTelemetry Collector, and more VA Vadim Alekseev Mar 20, 2026"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Collectors under the test: VictoriaLogs Agent (vlagent) v1.48.0 Vector v0.53.0"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Fluent Bit v4.2.3 OpenTelemetry Collector v0.146.1 Filebeat v9.3.1 Fluentd v1.19.1"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "The benchmark ran on a Google Cloud n2-highcpu-32 VM (32 vCPUs, 32 GiB RAM, local SSD disk)"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Every collector was deployed via its official Helm chart with identical resource constraints: CPU limit: 1 core Memory limit: 1 GiB"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Collector Max throughput (logs/sec) vs leader vlagent 143 000 1.0x Fluent Bit 31 300 4.5x Vector 25 000 5.7x OpenTelemetry Collector 20 500 6.9x"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Filebeat 5 250 27.2x fluentd 5 100 28.0x"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Collector CPU at 10k logs/sec vs leader vlagent 0.062 1.0x Fluent Bit 0.260 4.2x Vector 0.412 6.6x"
+    },
+    {
+      "url": "https://victoriametrics.com/blog/log-collectors-benchmark-2026/",
+      "quote": "Fluent Bit 78.10 MiB 2.8x OpenTelemetry Collector 106.83 MiB 3.8x Vector 153.50 MiB 5.5x"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

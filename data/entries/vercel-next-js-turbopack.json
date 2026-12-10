@@ -5,9 +5,9 @@
   "category": "language-tooling",
   "baseline": "webpack as configured by Next.js (next dev / next build --webpack), the bundler Turbopack replaced as the Next.js default in Next.js 16",
   "verdict": "downgrade",
-  "verdict_reason": "Vercel launched Turbopack in October 2022 saying it shows updates 700x faster than webpack on large applications. Vercel's later figures are far smaller: in October 2024 up to 76.7% faster dev startup and 96.3% faster Fast Refresh on vercel.com, in August 2025 production builds 2x to 5x faster on internal sites (with marginal or neutral gains on small projects), and with Next.js 16 '2–5× faster production builds' and 'up to 10× faster Fast Refresh'. Every number is first-party on private apps with no published harness, and no independent run against Next.js's webpack mode was found.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party blog posts from Vercel and the Next.js team; the apps (vercel.com, unnamed customer sites) are private, machines are described only by core count, and no benchmark code or absolute times are published for the current claims.",
+  "verdict_reason": "Vercel launched Turbopack in October 2022 saying it shows updates 700x faster than webpack on large applications. Vercel's later figures are far smaller: in October 2024 up to 76.7% faster dev startup and 96.3% faster Fast Refresh on vercel.com, in August 2025 production builds 2x to 5x faster on internal sites (with marginal or neutral gains on small projects), and with Next.js 16 '2–5× faster production builds' and 'up to 10× faster Fast Refresh'. Those are first-party numbers on private apps; the one independent production-build run found, Catch Metrics on Cal.com with Next.js 15.5.2, measured cold builds only about 19% faster (187.22 s to 152.00 s), and no independent dev-server or Fast Refresh measurement was found.",
+  "evidence_tier": "B",
+  "tier_reason": "Vercel's own figures are first-party on private apps with no harness; an independent cold-build comparison on the public Cal.com repository by Catch Metrics (hyperfine, five runs, M2 MacBook Air, Next.js 15.5.2, command lines published) measures the same production-build claim on one app and one machine.",
   "claimed_speedup": "Launch (October 2022): updates 700x faster than Webpack on large applications, and on an application with 5,000 modules Turbopack takes 4 seconds to boot up, while Vite (with SWC) takes 16.6 seconds. Turbopack Dev on vercel.com (21 Oct 2024): Up to 76.7% faster local server startup, Up to 96.3% faster code updates with Fast Refresh, Up to 45.8% faster initial route compile without caching. Turbopack production builds (beta, 18 Aug 2025): customer site 2x faster on a 4 core machine and 2.2x faster on a 14 core machine; 10K modules 4x, 40K modules 2.5x and 70K modules 5x faster on a 30 core machine; marginal or neutral on smaller machines or projects. Next.js 16 (October 2025): 2–5× faster production builds and Up to 10× faster Fast Refresh",
   "workload": "Next.js dev server startup, route compilation and Fast Refresh, and next build, on Vercel's own applications (vercel.com, v0.app, nextjs.org) and unnamed customer sites of 10K to 70K modules",
   "metric": "wall time (startup, Fast Refresh update, initial route compile, production build), reported as percentages or multiples",
@@ -37,10 +37,11 @@
     "Small projects on small machines, where Vercel itself measured marginal or neutral build gains because of webpack's persistent cache"
   ],
   "caveats": [
-    "All numbers are Vercel's, on private apps, with no harness or absolute times published for the current claims",
+    "All of Vercel's numbers are on private apps, with no harness or absolute times published for the current claims",
     "The 700x figure was an update-time comparison on large applications at launch, with no app, machine or absolute time given on the launch post; Vercel's later claims are two orders of magnitude smaller",
     "Percentages such as '96.3% faster' are ambiguous between a time reduction and a speed increase",
-    "Turbopack is not usable as a standalone bundler outside Next.js, so it cannot be compared on the shared bundler benchmarks that cover Rspack, Vite and Parcel"
+    "Turbopack is not usable as a standalone bundler outside Next.js, so it cannot be compared on the shared bundler benchmarks that cover Rspack, Vite and Parcel",
+    "An independent run by Catch Metrics, a web-performance consultancy (published September 29, 2025), built the open-source Cal.com app with Next.js 15.5.2 on an M2 MacBook Air, five cold hyperfine runs each with TypeScript and ESLint checks disabled: median 187.22 s with webpack against 152.00 s with Turbopack, about 19% less time (1.23x, derived from page data), well below Vercel's 2x to 5x production-build figures; its bundle-size findings were later questioned by Vercel, but the build times were not."
   ],
   "tradeoffs": [
     "Tied to Next.js; webpack configuration and many webpack plugins do not carry over",
@@ -90,7 +91,27 @@
     {
       "url": "https://nextjs.org/blog/next-16",
       "quote": "With Turbopack, you can expect: 2–5× faster production builds Up to 10× faster Fast Refresh"
+    },
+    {
+      "url": "https://www.catchmetrics.io/blog/nextjs-webpack-vs-turbopack-performance-improvements-serious-regression",
+      "quote": "Next.js 15.5: Webpack vs Turbopack - Performance Improvements, Serious Regressions September 29, 2025"
+    },
+    {
+      "url": "https://www.catchmetrics.io/blog/nextjs-webpack-vs-turbopack-performance-improvements-serious-regression",
+      "quote": "Bottom line: In our Cal.com runs on Next 15.5.2, Turbopack reduced cold build time by ~19% (187.22 => 152.00 s)."
+    },
+    {
+      "url": "https://www.catchmetrics.io/blog/nextjs-webpack-vs-turbopack-performance-improvements-serious-regression",
+      "quote": "Machine: M2 MacBook Air Next.js: upgraded to 15.5.2 Build checks disabled: TypeScript and ESLint during build (to isolate bundler differences)"
+    },
+    {
+      "url": "https://www.catchmetrics.io/blog/nextjs-webpack-vs-turbopack-performance-improvements-serious-regression",
+      "quote": "Cold‑build benchmarking: 5 runs each with .next deleted before every run."
+    },
+    {
+      "url": "https://www.catchmetrics.io/blog/nextjs-webpack-vs-turbopack-performance-improvements-serious-regression",
+      "quote": "Important note: Since we published this article, Vercel have contacted us and pointed out the JS size may be inaccurate due to next build issues reporting inaccurate JS file sizes"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
