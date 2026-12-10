@@ -43,7 +43,8 @@
     "The f16 improvement column compares NumKong's f16 kernels with GCC's f16 output, the weakest baseline; against GCC's f32 output the gains are 1.15x to 2.1x, and f16 inputs also halve the memory traffic.",
     "The table has been in the README unchanged since at least SimSIMD 4.4.0 (June 2024); the vector length, flags and date of the measurement are not given.",
     "The old SimSIMD repository has a Criterion benchmark comparing the Rust bindings with native Rust loops, but its results aren't published.",
-    "The project renamed SimSIMD to NumKong; the simsimd crate is no longer updated."
+    "The project renamed SimSIMD to NumKong; the simsimd crate is no longer updated.",
+    "Authors of competing Rust crates have measured the simsimd Rust bindings against plain Rust: hamming-bitwise-fast's README (simsimd 6.5.16, one binary Hamming distance of 64, 128 and 256 bytes) has simsimd at 3.2, 3.6 and 4.7 ns against 4.3, 9.2 and 18.2 ns for a plain u64 loop on an AVX-512 Zen 5 EPYC 9845, but slower than that loop on an AVX2-only Zen 3 EPYC 7713 (10.2, 14.7, 26.0 vs 5.9, 12.7, 23.2 ns) and an Apple M2 Max (4.3, 6.2, 10.1 vs 1.5, 3.3, 6.1 ns); cfavml's August 2024 run (simsimd 5.0.1, 1536-dimension f32, Ryzen 7 PRO 8700GE, fastest of samples) has simsimd's cosine at 74.47 ns against cfavml's 142.3 ns but its dot product and Euclidean distance slower than cfavml's (64.69 vs 54.45 ns, 68.32 vs 50.67 ns)."
   ],
   "tradeoffs": [
     "Builds C sources through build.rs, so cross-compiling needs a C toolchain for the target",
@@ -98,7 +99,83 @@
     {
       "url": "https://github.com/ashvardanian/SimSIMD/blob/fb7cbdda3d187e4875cef71f2d16c1b739bff38f/scripts/bench.rs",
       "quote": ".unwrap_or(1536)"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/Cargo.toml",
+      "quote": "simsimd = \"6.5.16\""
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "#### ARM (Apple M2 Max)"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "| v1 (baseline)       | 1.5ns     | 3.3ns     | 6.1ns     |"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "| simsimd             | 4.3ns     | 6.2ns     | 10.1ns    |"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "#### x86 (AMD EPYC 9845 Zen 5, AVX-512 VPOPCNTDQ, with `lto = true`)"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "| simsimd             | 3.2ns      | 3.6ns      | 4.7ns      |\n| v1 (baseline)       | 4.3ns      | 9.2ns      | 18.2ns     |"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "#### x86 (AMD EPYC 7713 Zen 3, AVX2 only, with `lto = true`)"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "| v1 (baseline)       | 5.9ns      | 12.7ns     | 23.2ns     |"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/README.md",
+      "quote": "| simsimd             | 10.2ns     | 14.7ns     | 26.0ns     |"
+    },
+    {
+      "url": "https://github.com/emschwartz/hamming-bitwise-fast/blob/1ac2bc123d91ddad9dccb7e8a13f0f107046cd87/benches/competitors.rs",
+      "quote": "/// Original v1 implementation - u64 chunking with remainder, no architecture targeting."
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/BENCHMARKS.md",
+      "quote": "Ran on a Hetzner AX42 (`AMD Ryzen™ 7 PRO 8700GE`)"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/Cargo.toml",
+      "quote": "simsimd = \"5.0.1\""
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benches/bench_distance_ops.rs",
+      "quote": "const DIMS: usize = 1536;"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benchmark-runs/hetzner-ax42-amd-cfavml-v0_4_0-2024-08-25.txt",
+      "quote": "├─ cosine                         │               │               │               │         │\n│  ├─ cfavml                      │               │               │               │         │\n│  │  ├─ f32        142.3 ns      │ 908.8 ns      │ 142.8 ns      │ 145.8 ns      │ 2500    │ 12500000"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benchmark-runs/hetzner-ax42-amd-cfavml-v0_4_0-2024-08-25.txt",
+      "quote": "│  ╰─ simsimd                     │               │               │               │         │\n│     ├─ f32        74.47 ns      │ 100.8 ns      │ 78.99 ns      │ 79.13 ns      │ 2500    │ 12500000"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benchmark-runs/hetzner-ax42-amd-cfavml-v0_4_0-2024-08-25.txt",
+      "quote": "├─ dot_product                    │               │               │               │         │\n│  ├─ cfavml                      │               │               │               │         │\n│  │  ├─ f32        54.45 ns      │ 71.52 ns      │ 54.82 ns      │ 54.95 ns      │ 2500    │ 12500000"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benchmark-runs/hetzner-ax42-amd-cfavml-v0_4_0-2024-08-25.txt",
+      "quote": "│  ╰─ simsimd                     │               │               │               │         │\n│     ├─ f32        64.69 ns      │ 82.06 ns      │ 65.63 ns      │ 65.74 ns      │ 2500    │ 12500000"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benchmark-runs/hetzner-ax42-amd-cfavml-v0_4_0-2024-08-25.txt",
+      "quote": "╰─ euclidean                      │               │               │               │         │\n   ├─ cfavml                      │               │               │               │         │\n   │  ├─ f32        50.67 ns      │ 70.4 ns       │ 51.86 ns      │ 52.02 ns      │ 2500    │ 12500000"
+    },
+    {
+      "url": "https://github.com/ChillFish8/cfavml/blob/e08294788e7591c29de691589e6ad23c5dec7109/cfavml/benchmark-runs/hetzner-ax42-amd-cfavml-v0_4_0-2024-08-25.txt",
+      "quote": "   ╰─ simsimd                     │               │               │               │         │\n      ├─ f32        68.32 ns      │ 85.67 ns      │ 69.42 ns      │ 69.58 ns      │ 2500    │ 12500000"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

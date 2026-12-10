@@ -41,7 +41,8 @@
     "First-party benchmark from 2023 against the Ropey and Jumprope of that time; Ropey 2.0.0-beta.1 (2025) has not been measured",
     "The broader synthetic suite (slicing, iteration, random inserts and deletes) is published only as PNG charts",
     "noib3/rope_benches now depends on the git HEAD of crop, Jumprope, Ropey and others, so rerunning it does not reproduce the 2023 table",
-    "Measured on a 2018 laptop with no OS or rustc version stated"
+    "Measured on a 2018 laptop with no OS or rustc version stated",
+    "An independent August 2023 comparison by Troy Hinckley, who was choosing a gap buffer over ropes for his own editor project, found crop, Jumprope and his gap buffer comparable on five real editing traces with Ropey slower, and crop and Jumprope about twice as fast as Ropey with many cursors; his numbers are in charts only, and crop's memory overhead rose almost 20x after edits."
   ],
   "tradeoffs": [
     "Unsafe code in the gap buffer and tree internals",
@@ -105,7 +106,23 @@
     {
       "url": "https://github.com/noib3/rope_benches/blob/8728d3c1252698cc923acc1f29a072123c199f70/Cargo.toml",
       "quote": "crop = { git = \"https://github.com/noib3/crop\" }"
+    },
+    {
+      "url": "https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/",
+      "quote": "To compare editing performance we have a set of 5 real world benchmarks from the author of Jumprope."
+    },
+    {
+      "url": "https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/",
+      "quote": "Aside from Ropey, all the containers have comparable performance."
+    },
+    {
+      "url": "https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/",
+      "quote": "The relationship is almost perfectly linear, with Crop and Jumprope about twice as fast as Ropey but 50% slower than the gap buffer."
+    },
+    {
+      "url": "https://coredumped.dev/2023/08/09/text-showdown-gap-buffers-vs-ropes/",
+      "quote": "Even crop, which had the lowest rope overhead in ideal conditions, has jumped almost 20x."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

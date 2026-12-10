@@ -6,8 +6,8 @@
   "baseline": "tokio-tungstenite, with fastwebsockets 0.4 and soketto in the same benchmark",
   "verdict": "downgrade",
   "verdict_reason": "The \"fastest\" link goes to the author's own benchmark, which shows one run contributed on an i9-13900K: 100,000 14-byte text messages sent, echoed and received through an in-memory buffer took 11.99 ms with web-socket, 16.73 ms with fastwebsockets and 35.43 ms with tokio-tungstenite (3.0x). That supports \"faster on tiny frames with no network\", but it is a single Instant-timed run, competitor versions are unpinned (\"*\") or old (fastwebsockets 0.4), nothing is measured over sockets or with larger payloads, and both crate and benchmark are untouched since 2023 to 2024.",
-  "evidence_tier": "C",
-  "tier_reason": "First-party harness in a public repository with the CPU named, but a single run with no toolchain, flags or repetition, and dependency versions not pinned in the manifest.",
+  "evidence_tier": "B",
+  "tier_reason": "The harness is the author's, but besides the one contributed i9-13900K run, the authors of the competing sockudo-ws reran it independently with CPU, OS and rustc stated; both are single runs on an in-memory stream with competitor versions unpinned.",
   "claimed_speedup": "README: \"This library provides [fastest](https://github.com/nurmohammed840/web-socket-benchmark) and intuitive WebSocket implementation\". Benchmark totals on an i9-13900K: web-socket 11.985043ms, fastwebsockets 16.732845ms, soketto 37.08868ms, tokio_tungstenite 35.427836ms; send 2.369528ms vs 7.722288ms for tokio-tungstenite. web-socket is 3.0x tokio-tungstenite and 1.4x fastwebsockets in total (derived from page data).",
   "workload": "Client sends 100,000 \"Hello, World!\\n\" text frames, server echoes them, client receives them, all through an in-memory Vec-backed stream after the handshake; each phase and the total timed once with Instant.",
   "metric": "time (single run, Instant)",
@@ -40,7 +40,8 @@
     "One run per library, timed with Instant, from June 2023; numbers contributed by a third party on the author's harness",
     "tokio-tungstenite and soketto are \"*\" in the benchmark manifest, so the measured versions are unknown",
     "In-memory stream only: no syscalls, sockets, TLS or fragmentation",
-    "Passes the Autobahn test suite per its README"
+    "Passes the Autobahn test suite per its README",
+    "The authors of the competing sockudo-ws reran the same harness in December 2025 (AMD Ryzen 9 7950X, Linux, target-cpu=native): web-socket took 12.2 ms in total against 12.0 ms for fastwebsockets and 34.8 ms for tokio-tungstenite, so it was 2.9x faster than tokio-tungstenite but no longer ahead of fastwebsockets (ratio derived from page data)."
   ],
   "tradeoffs": [
     "No handshake or TLS; you wire those up yourself",
@@ -90,7 +91,27 @@
     {
       "url": "https://github.com/nurmohammed840/web-socket-benchmark/blob/2d319fe565998315c50f62120354acaa02f06345/Cargo.toml",
       "quote": "fastwebsockets    = \"0.4\"\nsoketto           = \"*\"\ntokio-tungstenite = \"*\""
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "Benchmarked using [web-socket-benchmark](https://github.com/nurmohammed840/web-socket-benchmark) (100,000 iterations of \"Hello, World!\" message):"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "| fastwebsockets | 3.3ms | 5.7ms | 3.0ms | 12.0ms |"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "| web-socket | 2.1ms | 6.8ms | 3.3ms | 12.2ms |"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "| tokio-tungstenite | 6.4ms | 18.2ms | 10.2ms | 34.8ms |"
+    },
+    {
+      "url": "https://github.com/sockudo/sockudo-ws/blob/2d22da2752acd6a96650440abecbeb8f64a1e4b4/README.md",
+      "quote": "Environment: AMD Ryzen 9 7950X, 32GB RAM, Linux 6.18, Rust 1.82"
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }

@@ -42,7 +42,8 @@
     "First-party benchmark on a 2016 MacBook Pro, last updated in June 2024; no rustc version or flags given.",
     "The Disruptor side uses batch_publish for each burst while crossbeam sends events one by one with try_send, which explains most of the 10- and 100-event gains.",
     "Both sides busy-spin; crossbeam-channel's blocking send/recv were not measured, nor was std::sync::mpsc, though the README names it.",
-    "The README says thread pinning and core isolation were not possible on the Mac used."
+    "The README says thread pinning and core isolation were not possible on the Mac used.",
+    "An independent criterion run by GitHub user Venkat2811 (May 2024, M1 MacBook Pro, disruptor 1.1.0 with BusySpin against a bounded crossbeam channel, 10 million events per producer) found no clear SPSC gain (314.71 vs 326.99 ms) and the Disruptor about 2.9x slower with two producers (792.41 vs 274.54 ms); a comment in that bench says the Disruptor still won on Intel while crossbeam was faster for MPSC on M1 and AMD (ratios derived from page data)."
   ],
   "tradeoffs": [
     "Trades CPU and memory for latency: preallocated buffer and spinning consumers.",
@@ -84,7 +85,43 @@
     {
       "url": "https://github.com/nicholassm/disruptor-rs/blob/08b469143ac8e2db9bdc7c1aba0b143fefd25807/benches/spsc.rs",
       "quote": "match s.try_send(event) {"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/README.md",
+      "quote": "We use 2 producer threads and 1 consumer thread in MPSC & 1 producer thread and 1 consumer thread in SPSC setup."
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/README.md",
+      "quote": "On my `13-inch, M1, 2020, 16 GB MacBook Pro`:"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/README.md",
+      "quote": "crossbeam_spsc          time:   [319.63 ms 326.99 ms 334.20 ms]"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/README.md",
+      "quote": "disruptor_spsc          time:   [291.63 ms 314.71 ms 337.12 ms]"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/README.md",
+      "quote": "crossbeam_mpsc          time:   [264.37 ms 274.54 ms 286.64 ms]"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/README.md",
+      "quote": "disruptor_mpsc          time:   [782.81 ms 792.41 ms 801.15 ms]"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/Cargo.toml",
+      "quote": "disruptor = \"1.1.0\""
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/src/disruptor_demo.rs",
+      "quote": "let producer_msg_no = 10_000_000;"
+    },
+    {
+      "url": "https://github.com/Venkat2811/producer-consumer-rust/blob/f4a264109a6cdb4837a8eb71f8fc00eb51ddc645/benches/spsc_mpsc_event_counters.rs",
+      "quote": "However, this benchmark proves that, disruptor implementation in rust still beats crossbeam on Intel CPUs.  On M1 & AMD, crossbeam is faster in MPSC."
     }
   ],
-  "checked": "2026-12-08"
+  "checked": "2026-12-10"
 }
