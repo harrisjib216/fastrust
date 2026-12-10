@@ -1,0 +1,64 @@
+{
+  "id": "https://crates.io/crates/mkdocs",
+  "name": "mkdocs (rusty-ssg's Rust MkDocs compiler crate)",
+  "domain": "tooling",
+  "category": "static-sites",
+  "baseline": "MkDocs (Python), the Markdown documentation site generator",
+  "verdict": "reject",
+  "verdict_reason": "The README of this 0.0.0 crate lists a 100-page site building in 0.8s against 2.5s for Python MkDocs and 35MB against 120MB peak memory, but gives no site, versions, hardware, method or script, and the GitHub repository it names is not public, so the figures cannot be traced or reproduced. The same README lists full theme support and a plugin system as unfinished roadmap items, so whatever was timed did not build what MkDocs builds.",
+  "evidence_tier": "D",
+  "tier_reason": "Bare numbers in a README code block, with no method, environment or reachable source.",
+  "claimed_speedup": "Build time, 100-page site: Python MkDocs 2.5s vs Rust MkDocs Compiler 0.8s; peak memory 120MB vs 35MB",
+  "workload": "Building an unspecified 100-page MkDocs site",
+  "metric": "build time; peak memory",
+  "hardware": "",
+  "os": "",
+  "toolchain": "",
+  "benchmark_date": "2026-03-20",
+  "benchmark_url": "https://docs.rs/crate/mkdocs/0.0.0/source/README.md",
+  "repo_url": null,
+  "docs_url": "https://docs.rs/mkdocs",
+  "license": "AGPL-3.0",
+  "usability": "reference",
+  "language": "Rust",
+  "platforms": "",
+  "install": "cargo install mkdocs (0.0.0)",
+  "maintenance_status": "unknown (single release 0.0.0 on 2026-03-20; the GitHub repository it names, rusty-ssg/rusty-ssg, is not public)",
+  "stars": null,
+  "last_commit": "2026-03-20",
+  "one_liner": "A 0.0.0 Rust MkDocs reimplementation whose README claims 0.8s against MkDocs' 2.5s on a 100-page site, with no method and no public source.",
+  "how_it_is_fast": "Not documented beyond the README's general appeal to native code and async parallel processing.",
+  "use_it_when": [
+    "Not recommended: no public source, and the README lists themes and plugins as unimplemented"
+  ],
+  "skip_it_when": [
+    "You need a working MkDocs replacement; consider Zensical, which is catalogued separately"
+  ],
+  "caveats": [
+    "No site, versions, hardware or script are given for the timing",
+    "The repository named in the crate metadata is not public",
+    "Theme support and plugins are listed as roadmap items, so the timed build was not equivalent to MkDocs"
+  ],
+  "tradeoffs": [
+    "AGPL-3.0 licence"
+  ],
+  "evidence": [
+    {
+      "url": "https://docs.rs/crate/mkdocs/0.0.0/source/README.md",
+      "quote": "# Build time comparison (100-page site)\nPython MkDocs: 2.5s\nRust MkDocs Compiler: 0.8s"
+    },
+    {
+      "url": "https://docs.rs/crate/mkdocs/0.0.0/source/README.md",
+      "quote": "# Memory usage (peak)\nPython MkDocs: 120MB\nRust MkDocs Compiler: 35MB"
+    },
+    {
+      "url": "https://docs.rs/crate/mkdocs/0.0.0/source/README.md",
+      "quote": "- [ ] Full theme support\n- [ ] Plugin system"
+    },
+    {
+      "url": "https://docs.rs/crate/mkdocs/0.0.0/source/README.md",
+      "quote": "- **Build Speed**: Significantly faster than the original Python implementation"
+    }
+  ],
+  "checked": "2026-12-09"
+}
