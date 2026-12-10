@@ -5,9 +5,9 @@
   "category": "cli-tools",
   "baseline": "sort -u (GNU coreutils)",
   "verdict": "downgrade",
-  "verdict_reason": "The README says \"up to 15x faster than sort -u\" and the 2024 announcement said 5x, but neither gives a measurement: no input, timings, machine or command line is published, and the repository has no benchmark. The design (one pass with a hash set, no sort) makes a large gap over sorting plausible for inputs that fit in memory, but the size of the gap is unverified.",
-  "evidence_tier": "D",
-  "tier_reason": "Directional first-party claims only; two different figures (5x, up to 15x) and no published benchmark data.",
+  "verdict_reason": "The README says \"up to 15x faster than sort -u\" and the 2024 announcement said 5x, but neither gives a measurement: no input, timings, machine or command line is published, and the repository has no benchmark. The design (one pass with a hash set, no sort) makes a large gap over sorting plausible for inputs that fit in memory, and two competing deduplicators' READMEs (as of April 2026) measured 5.8x and 18.7x over sort -u on the same synthetic 5-million-line file, on unstated hardware.",
+  "evidence_tier": "B",
+  "tier_reason": "Independent: the READMEs of xuniq and yuniq, both competing tools, time ripuniq against sort -u with hyperfine and published input-generation commands; the author's own 5x and 15x figures have no published data, and neither independent run states hardware or versions.",
   "claimed_speedup": "\"up to 15x faster than sort -u\" (README); \"5x faster than sort -u\" (forum announcement). No measurements published.",
   "workload": "Not stated",
   "metric": "not stated",
@@ -37,8 +37,10 @@
     "You need set operations across several files, which zet covers with published benchmarks"
   ],
   "caveats": [
-    "No benchmark data published; the two quoted speedups disagree",
-    "Memory grows with the number of distinct lines"
+    "The author publishes no benchmark data; the two quoted speedups disagree",
+    "Memory grows with the number of distinct lines",
+    "Timings from the author of hist-rs, a competing tool (README as of December 2025, MacBook M3 Pro, hyperfine, a random 1M-line FASTQ file): ripuniq took 215.5 ms against 1307.1 ms for awk '!seen[$0]++' (about 6.1x) and 2338.3 ms for huniq, and was 1.19x slower than hist; sort -u, the claimed baseline, was not in that run.",
+    "Two competing deduplicators ran ripuniq against sort -u with hyperfine on the same synthetic input, 2.5 million duplicated and 2.5 million unique short lines shuffled together: the xuniq README (as of April 2026) has 1010.3 ms vs 5870.5 ms (about 5.8x) and the yuniq README's 'Old benchmark' table (as of April 2026) 368.5 ms vs 6904.1 ms (about 18.7x); neither states the hardware, sort's locale or ripuniq's version (ratios derived from page data)."
   ],
   "tradeoffs": [
     "Reads stdin only; one option (-z)",
@@ -64,7 +66,47 @@
     {
       "url": "https://users.rust-lang.org/t/ripuniq-fast-async-uniq/112020",
       "quote": "in the process somehow made it 5x faster than sort -u"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/hist-rs/f475ea916b0a6faf01507bdbf2417853ec6cee4b/README.md",
+      "quote": "| `hist` | 180.6 ± 5.8 | 167.2 | 188.9 | 1.00 |\n| `ripuniq` | 215.5 ± 4.7 | 210.4 | 226.2 | 1.19 ± 0.05 |\n| `awk` | 1307.1 ± 20.0 | 1289.3 | 1357.0 | 7.24 ± 0.26 |\n| `huniq` | 2338.3 ± 52.8 | 2257.4 | 2402.7 | 12.95 ± 0.51 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/hist-rs/f475ea916b0a6faf01507bdbf2417853ec6cee4b/README.md",
+      "quote": "I use [`nucgen`](https://crates.io/crates/nucgen) to generate a random 1M line [FASTQ file](https://en.wikipedia.org/wiki/FASTQ_format) and pipe it into different tools to compare their throughput with [`hyperfine`](https://lib.rs/crates/hyperfine)."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/hist-rs/f475ea916b0a6faf01507bdbf2417853ec6cee4b/README.md",
+      "quote": "> Measured on MacBook M3 Pro"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/noamteyssier/hist-rs/f475ea916b0a6faf01507bdbf2417853ec6cee4b/justfile",
+      "quote": "-n \"ripuniq\" \"ripuniq <{{input_file}} >{{output_file}}\""
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lalitshankarch/xuniq/24c77aacaa7dd441ccfab8166913bb29f814256b/README.md",
+      "quote": "| `ripuniq < data.txt > /dev/null`                        |  1010.3 ± 17.1 |    984.0 |   1042.0 |  1.88 ± 0.09 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lalitshankarch/xuniq/24c77aacaa7dd441ccfab8166913bb29f814256b/README.md",
+      "quote": "| `sort -u data.txt > /dev/null`                          |  5870.5 ± 52.8 |   5816.8 |   5967.5 | 10.95 ± 0.52 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/lalitshankarch/xuniq/24c77aacaa7dd441ccfab8166913bb29f814256b/README.md",
+      "quote": "{\n  seq 1 1250000 | awk '{print \"dup_\"$1; print \"dup_\"$1}'; # Duplicated lines\n  seq 1250001 3750000 | awk '{print \"uniq_\"$1}';          # Unique lines\n} | shuf > data.txt"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wyfo/yuniq/fbb1a014a8ac8f38d5a95eb2afe00b1531b2c8f5/README.md",
+      "quote": "| `ripuniq < data.txt > /dev/null` | 368.5 ± 4.8 | 363.2 | 377.2 | 4.23 ± 0.24 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wyfo/yuniq/fbb1a014a8ac8f38d5a95eb2afe00b1531b2c8f5/README.md",
+      "quote": "| `sort -u data.txt > /dev/null` | 6904.1 ± 52.1 | 6862.5 | 7024.8 | 79.18 ± 4.48 |"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/wyfo/yuniq/fbb1a014a8ac8f38d5a95eb2afe00b1531b2c8f5/README.md",
+      "quote": "{\n  seq 1 1250000 | awk '{print \"dup_\"$1; print \"dup_\"$1}'; # Duplicated lines\n  seq 1250001 3750000 | awk '{print \"uniq_\"$1}';          # Unique lines\n} | shuf > data.txt"
     }
   ],
-  "checked": "2026-12-09"
+  "checked": "2026-12-10"
 }

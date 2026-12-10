@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Compression](../README.md) › [Zstandard, LZ4, Snappy and Brotli](README.md)</sub>
 
-**Tier D** (directional only) · 🟡 Holds up in part · Open source · `Rust (#![forbid(unsafe_code)])` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust (#![forbid(unsafe_code)])` · `MIT` · 🟢 active
 
 > Pure-Rust, unsafe-free Brotli codec with a q0-q5 encoder that its charts show ahead of Google's C Brotli on small inputs, with no numbers given in text.
 
@@ -23,7 +23,7 @@
 
 The claim to beat Google's C library is stated only in words and in SVG charts with axis ticks but no data labels, so no ratio can be read off as text. It covers only the q0-q5 encoder (Bürli doesn't encode above q5), was measured in a Linux VM on a 2018 Mac Mini with turbo off, and uses Google Brotli 1.1.0 rather than the current 1.2.0.
 
-**Why tier D:** First-party; the comparison numbers exist only as plotted chart marks, though the harness is in the repository with documented commands.
+**Why tier B:** Independent text tables exist: the mbrotli authors (a competitor) publish per-quality medians of Burli 0.3.3 against Google C Brotli 1.2.0 with method and confidence intervals; Bürli's own comparison exists only as plotted chart marks.
 
 ## Use it when
 
@@ -50,11 +50,12 @@ The encoder targets only the fast end of Brotli (q0-q5): it samples input and st
 - Baseline is Google Brotli C 1.1.0, not the current 1.2.0
 - Measured in a VM on a 2018 Intel Mac Mini with turbo off; compiler flags are not shown with the charts
 - Raw benchmark results stay in a local cache and are not committed
+- An independent comparison by the authors of mbrotli, a competing Rust Brotli crate, recorded 2026-10-30 on one pinned vCPU of an AMD Ryzen 9 7950X VDS (Burli 0.3.3 against Google C Brotli 1.2.0, cold API calls including setup, medians over eight corpora from empty and 44 bytes to 1 MiB), put Burli's decoding at 2.5-3.4x C's speed for streams of every source quality, but its encoding at only 0.79-1.20x C at q1-q5 and 2.01x at q0.
 
 ## Evidence
 
 <details>
-<summary>6 quotes from the sources, checked 2026-12-09</summary>
+<summary>12 quotes from the sources, checked 2026-12-10</summary>
 
 > **Fast on small inputs.** Encodes and decodes small inputs, from 512 B, faster than rust-brotli, mbrotli, and Google's C library.
 >
@@ -79,5 +80,29 @@ The encoder targets only the fast end of Brotli (q0-q5): it samples input and st
 > Encode Throughput vs Input Size (64 distinct Silesia slices per size)
 >
 > — [github.com/paddor/burli/blob/c227f575c2c0e37677c32ea89c9139770ad82a…](https://github.com/paddor/burli/blob/c227f575c2c0e37677c32ea89c9139770ad82a5c/doc/charts/x86_64/small_encode.svg)
+
+> The complete **384-case** run `dec-2026-10-30-amd` compares Google C Brotli 1.2.0, the local mbrotli 0.5.19 checkout, Rust brotli 9.0.0 and Burli 0.3.3.
+>
+> — [raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc2343…](https://raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md)
+
+> | Source quality | Google C | mbrotli | Rust brotli | Burli | mbrotli / Burli | | --- | ---: | ---: | ---: | ---: | ---: | | q0 | 1.000× | 3.059× | 0.446× | 2.873× | 1.036× | | q1 | 1.000× | 3.196× | 0.445× | 3.129× | 1.020× | | q2 | 1.000× | 3.325× | 0.570× | 3.362× | 1.056× | | q3 | 1.000× | 2.548× | 0.563× | 2.536× | 0.986×…
+>
+> — [raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc2343…](https://raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md)
+
+> One process ran at a time on logical CPU 1 of an AMD Ryzen 9 7950X Linux VDS with two KVM vCPUs.
+>
+> — [raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc2343…](https://raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/decoder-comparison.md)
+
+> | Google C | 1.000× | 1.000× | 8 | | mbrotli | 1.349× | 1.000× | 8 | | Rust brotli | 0.090× | 1.095× | 8 | | SIMD Brotli | 0.100× | 1.095× | 8 | | Burli | 2.011× | 1.000× | 8 |
+>
+> — [raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc2343…](https://raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoders/q0.md)
+
+> | Burli | 0.793× | 1.000× | 8 |
+>
+> — [raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc2343…](https://raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoders/q2.md)
+
+> | Burli | 0.942× | 1.000× | 8 |
+>
+> — [raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc2343…](https://raw.githubusercontent.com/m-compressors/mbrotli/f0ba888cc15fbbc234359fa713606072f10a6c30/docs/benchmarks/encoders/q5.md)
 
 </details>

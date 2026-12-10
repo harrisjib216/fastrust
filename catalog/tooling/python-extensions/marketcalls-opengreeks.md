@@ -2,7 +2,7 @@
 
 <sub>[fastrust](../../../README.md) › [Catalog](../../README.md) › [Build and tooling](../README.md) › [Rust-powered Python packages](README.md)</sub>
 
-**Tier C** (first-party numbers) · 🟡 Holds up in part · Open source · `Rust (PyO3)` · `MIT` · 🟢 active
+**Tier B** (independent measurement) · 🟡 Holds up in part · Open source · `Rust (PyO3)` · `MIT` · 🟢 active
 
 > A Rust reimplementation of vollib's Black-76, Black-Scholes and BSM functions with the same names and bit-identical Greeks, roughly 13-58x faster per call.
 
@@ -24,7 +24,7 @@
 
 The 'up to 183x' headline compares OpenGreeks' batch call over 177 strikes with a Python loop of vollib scalar calls; like for like, a single Black-76 call is 12.7-34.2x faster for the price and first-order Greeks and 57.5x for implied volatility, and the chain IV gain is 17x. Those are still large gains with bit-identical Greeks, but no vectorized NumPy baseline is measured.
 
-**Why tier C:** First-party; Python 3.12.12, LTO and the bench script are given, but the machine is only 'macOS arm64 (M-series)', the report was run on opengreeks 0.1.0, and there is no date.
+**Why tier B:** Independent: the author of pyvolr, a competitor, measured opengreeks 0.2.0 against vollib 1.0.11 on an Apple M4 Pro with pinned versions, and the per-call ratios agree with the first-party report, which itself was run on opengreeks 0.1.0 on an unnamed M-series machine with no date.
 
 ## Use it when
 
@@ -48,11 +48,12 @@ Pricing, Greeks and the Let's Be Rational implied-volatility solver run in compi
 - Chain speedups compare a batch call with a per-strike Python loop
 - Measured on opengreeks 0.1.0; the repository is at 0.2.0
 - Machine model and date not stated
+- An independent run by the author of pyvolr, a competing Rust library (README at a December 2026 commit, Apple M4 Pro, Python 3.12, opengreeks 0.2.0 against vollib 1.0.11), found Black-Scholes scalar calls 0.13 µs vs 1.5 µs for the price (about 11.5x) and 0.21 µs vs 13.2 µs for implied volatility (about 63x), and 10k-strike batches 223 µs vs 14.7 ms for prices and 3.35 ms vs 97.7 ms for implied volatility against a vollib scalar loop (ratios derived from page data).
 
 ## Evidence
 
 <details>
-<summary>8 quotes from the sources, checked 2026-12-09</summary>
+<summary>11 quotes from the sources, checked 2026-12-10</summary>
 
 > ## Up to 183× faster than vollib. Bit-identical Greeks. One dependency.
 >
@@ -85,5 +86,17 @@ Pricing, Greeks and the Let's Be Rational implied-volatility solver run in compi
 > | Black-76 | **iv**    | 0.50 µs | 28.75 µs | **57.5×** |
 >
 > — [github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74…](https://github.com/marketcalls/opengreeks/blob/98c18349673b51e0dbf4c7e76d74b84741bfc707/bench/RESULTS.md)
+
+> | Workload                      |       pyvolr | fast-vollib 0.1.6 ¹ | opengreeks 0.2.0 | vollib 1.0.11 ² | | ----------------------------- | -----------: | ------------------: | ---------------: | --------------: | | `bs.price`, scalar ⁴          |      0.25 µs |               88 µs |      **0.13 µs** |          1.5 µs | | `bs.price`, 10k strikes       |       189 µs |          **174 µs** |      …
+>
+> — [raw.githubusercontent.com/yipjunkai/pyvolr/4fd39e3ab9f8227cac703148…](https://raw.githubusercontent.com/yipjunkai/pyvolr/4fd39e3ab9f8227cac703148e4ae074df311fa56/README.md)
+
+> Measured on an Apple M4 Pro
+>
+> — [raw.githubusercontent.com/yipjunkai/pyvolr/4fd39e3ab9f8227cac703148…](https://raw.githubusercontent.com/yipjunkai/pyvolr/4fd39e3ab9f8227cac703148e4ae074df311fa56/README.md)
+
+> entrants := "--python 3.12 --with 'vollib==1.0.11' --with 'opengreeks==0.2.0' --with 'fast-vollib[numba]==0.1.6' --with 'matplotlib>=3.8'"
+>
+> — [raw.githubusercontent.com/yipjunkai/pyvolr/4fd39e3ab9f8227cac703148…](https://raw.githubusercontent.com/yipjunkai/pyvolr/4fd39e3ab9f8227cac703148e4ae074df311fa56/justfile)
 
 </details>
