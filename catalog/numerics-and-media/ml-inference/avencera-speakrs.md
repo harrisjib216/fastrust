@@ -51,11 +51,12 @@ The whole pipeline runs natively with no Python: segmentation and embedding mode
 - speakrs CUDA rows are the median of 3 runs through a batch API that overlaps decoding, GPU work and clustering across files; pyannote was run with batch size 32
 - The cuda-fast and coreml-fast modes use a 2 s step and lose some accuracy (7.4% DER on VoxConverse dev)
 - The RTX 4090 host did not report its CPU model, and no rustc version or build profile is given
+- The competing polyvoice diarizer ran speakrs's CoreML pipeline on the 232-file VoxConverse test set in August 2026 on an Apple M1 Pro with its own scorer: 11.08% DER against speakrs's published 11.1%, at about 144x real time warm; it did not run pyannote, so the speedup over pyannote itself has no independent check.
 
 ## Evidence
 
 <details>
-<summary>9 quotes from the sources, checked 2026-12-08</summary>
+<summary>13 quotes from the sources, checked 2026-12-10</summary>
 
 > On VoxConverse dev on an RTX 4090, speakrs `cuda` is about 60 times faster than an earlier pyannote CUDA run, with 7.0% versus 7.2% DER. `cuda-fast` is about 115 times faster, with 7.4% DER.
 >
@@ -92,5 +93,21 @@ The whole pipeline runs natively with no Python: segmentation and embedding mode
 > Hardware: Apple M4 Pro, macOS 26.3
 >
 > — [github.com/avencera/speakrs/blob/f359ab16a9c5f6fe4af423801c9f9a5bfd…](https://github.com/avencera/speakrs/blob/f359ab16a9c5f6fe4af423801c9f9a5bfd09c691/benchmarks/README.md)
+
+> **Date:** 2026-08-03/04
+>
+> — [github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd63271…](https://github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd6327174aabdcd907/benchmarks/results/speakrs-h2h-2026-08-03/VERDICT.md)
+
+> **Host:** Apple M1 Pro, macOS arm64
+>
+> — [github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd63271…](https://github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd6327174aabdcd907/benchmarks/results/speakrs-h2h-2026-08-03/VERDICT.md)
+
+> **speakrs accuracy claim is real** — 11.08% on our scorer ≈ their published 11.1%.
+>
+> — [github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd63271…](https://github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd6327174aabdcd907/benchmarks/results/speakrs-h2h-2026-08-03/VERDICT.md)
+
+> **Speed:** polyvoice cold CLI ~40× remains strong; speakrs CoreML warm ~144× on M1 Pro (their 631× is M4 Pro / different protocol).
+>
+> — [github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd63271…](https://github.com/ekhodzitsky/polyvoice/blob/4797cf2eb3dff724e7c461bd6327174aabdcd907/benchmarks/results/speakrs-h2h-2026-08-03/VERDICT.md)
 
 </details>

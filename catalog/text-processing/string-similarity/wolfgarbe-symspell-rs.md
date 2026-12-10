@@ -50,11 +50,12 @@ damerau_levenshtein_osa uses Hyyrö's 2003 bit-parallel OSA algorithm, which pro
 - No hardware or compiler is stated
 - The README's '1 million times faster' than Norvig's algorithm and '1,870 times faster' than BK-trees come from earlier benchmarks of the C# implementation against C# baselines, not from this crate
 - The 2.8× lookup speedup compares the crate with its own previous release, not with another library
+- The competing SymSpellCppPy project benchmarked symspell_rs 7.0.1 in its docs (one pinned Ryzen 9 9900X core, rustc 1.100 with LTO, medians of seven rounds, edit distance 2): 1,000 noisy lookups took 2.07 ms against 5.27 ms for SymSpellCppPy called from Python and 39.30 ms for pure-Python symspellpy 6.10.2, and one spelling correction 0.502 µs against 1.93 µs; this tests whole lookups, not the OSA distance against strsim, and the C++ side includes Python binding overhead.
 
 ## Evidence
 
 <details>
-<summary>12 quotes from the sources, checked 2026-12-08</summary>
+<summary>16 quotes from the sources, checked 2026-12-10</summary>
 
 > | max edit distance | [strsim v0.11.1](https://github.com/rapidfuzz/strsim-rs) osa_distance | [SymSpell v7.0.1](https://github.com/wolfgarbe/symspell_rs/) damerau_levenshtein_osa | speedup | |---:|---:|---:|---:| | 1 | 169 ns | 14 ns | 11.89× | | 2 | 180 ns | 16 ns | 11.28× | | 3 | 181 ns | 17 ns | 10.22× |
 >
@@ -103,5 +104,21 @@ damerau_levenshtein_osa uses Hyyrö's 2003 bit-parallel OSA algorithm, which pro
 > I compared three C# implementations of the BK-Tree
 >
 > — [seekstorm.com/blog/symspell-vs-bk-tree/](https://seekstorm.com/blog/symspell-vs-bk-tree/)
+
+> All runs used the same English unigram and bigram files in this repository, the same 1,000 noisy queries, a dictionary edit distance of 2, and a prefix length of 7. Values are medians of seven rounds on one pinned AMD Ryzen 9 9900X core on Linux x86-64. The Python runs used CPython 3.13.15. Rust used rustc 1.100.0 in release mode with link-time optimization.
+>
+> — [github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca…](https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst)
+
+> * - Spelling correction      - 1.93 µs      - 0.502 µs      - 0.496 µs
+>
+> — [github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca…](https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst)
+
+> * - 1,000 noisy queries      - 5.27 ms      - 2.07 ms      - 2.01 ms
+>
+> — [github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca…](https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst)
+
+> * - 1,000 noisy queries      - 5.27 ms      - 39.30 ms      - 19.28 ms
+>
+> — [github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca…](https://github.com/viig99/SymSpellCppPy/blob/533614d95b942345395ed2cd7ee1ca70eeb6aaab/docs/source/benchmarks.rst)
 
 </details>
